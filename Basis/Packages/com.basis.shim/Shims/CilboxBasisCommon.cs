@@ -31,6 +31,7 @@ namespace Cilbox
 			"HVR.Vixxy.HVRVixxyChoiceControl",
 			"HVR.Vixxy.HVRVixxyControlPresentation",
 			"Basis.BasisNetworkBehaviour",
+			"Basis.Shims.BasisNetworkCilboxBehaviour",
 			"Basis.BasisNetworkShim*",
 			"BasisNetworkCommon+EventTiming",
 			"Basis.Shims.BasisOsc*",
@@ -971,6 +972,24 @@ namespace Cilbox
 			mi = null;
 			CilboxProfiler.Resolving(this);
 
+			// Network methods must resolve to the native Cilbox bridge before general whitelist checks.
+			if (declaringType == typeof(Basis.Shims.BasisNetworkCilboxBehaviour))
+			{
+				mi = Basis.Shims.BasisCilboxNetworkRedirect.ResolveNormal(usage, name, parametersIn);
+				return mi != null;
+			}
+			if (declaringType == typeof(Basis.Shims.BasisNetworkAvatarCilboxBehaviour))
+			{
+				mi = Basis.Shims.BasisCilboxNetworkRedirect.ResolveAvatar(usage, name, parametersIn);
+				return mi != null;
+			}
+			if (declaringType == typeof(Basis.Scripts.Behaviour.BasisAvatarMonoBehaviour) &&
+				(name == "OnNetworkReady" || name == "OnNetworkMessageServerReductionSystem"))
+			{
+				mi = Basis.Shims.BasisCilboxNetworkRedirect.ResolveAvatar(usage, name, parametersIn);
+				return mi != null;
+			}
+
 			if (fullSignature != null && fullSignature.IndexOf('*') >= 0) return Beyond(MethodItem(declaringType, name), true);
 
 			if (name.StartsWith("Internal_", StringComparison.Ordinal) || name.EndsWith("_Injected", StringComparison.Ordinal))
@@ -1326,6 +1345,9 @@ namespace Cilbox
 			if (ExtraGetTypeOverride(sType, out t)) return true;
 			switch (sType)
 			{
+				case "Basis.BasisNetworkBehaviour":
+					t = typeof(Basis.Shims.BasisNetworkCilboxBehaviour);
+					return true;
 				case "Basis.Shims.BasisNetworkShim":
 					t = typeof(Basis.BasisNetworkShim);
 					return true;
