@@ -979,6 +979,13 @@ namespace Cilbox
 			mi = null;
 			CilboxProfiler.Resolving(this);
 
+			if (fullSignature != null && fullSignature.IndexOf('*') >= 0) return Beyond(MethodItem(declaringType, name), true);
+
+			if (name.StartsWith("Internal_", StringComparison.Ordinal) || name.EndsWith("_Injected", StringComparison.Ordinal))
+			{
+				return Beyond(MethodItem(declaringType, name), true);
+			}
+
 			// Network methods must resolve to the native Cilbox bridge before general whitelist checks.
 			if (declaringType == typeof(Basis.Shims.BasisNetworkCilboxBehaviour))
 			{
@@ -997,13 +1004,6 @@ namespace Cilbox
 			{
 				mi = Basis.Shims.BasisCilboxNetworkRedirect.ResolveAvatar(usage, name, parametersIn);
 				return mi != null;
-			}
-
-			if (fullSignature != null && fullSignature.IndexOf('*') >= 0) return Beyond(MethodItem(declaringType, name), true);
-
-			if (name.StartsWith("Internal_", StringComparison.Ordinal) || name.EndsWith("_Injected", StringComparison.Ordinal))
-			{
-				return Beyond(MethodItem(declaringType, name), true);
 			}
 
 			if (declaringType != null)
