@@ -15,19 +15,26 @@ public sealed class BasisContentStats
     public enum ContentKind { Avatar, Prop, World }
     public enum Severity { Info, Warning, Error }
     public enum Platform { PC, Android }
+    public enum Fix { None, TextureQuality, TextureReadable, RemoveMissingScripts, TrimMaterialSlots, ShowTextures, ShowMeshes, ShowMaterials }
     public struct Issue
     {
         public Severity Severity;
         public string Message;
         public UObject Context;
+        public Fix Fix;
+        public Platform Platform;
+        public TextureInfo Texture;
+        public MeshInfo Mesh;
     }
     public sealed class TextureInfo
     {
         public Texture Texture;
+        public TextureImporter Importer;
         public string Path, Shape, CurrentFormat, PcFormat, AndroidFormat;
-        public int Width, Height, PcWidth, PcHeight, AndroidWidth, AndroidHeight, Mips, MaterialUses;
+        public int Width, Height, PcWidth, PcHeight, AndroidWidth, AndroidHeight, Mips, MaterialUses, SourceWidth, SourceHeight, PcMaxSize, AndroidMaxSize;
+        public TextureImporterFormat PcSetting, AndroidSetting, PcAutomatic, AndroidAutomatic;
         public long CurrentBytes, PcBytes, AndroidBytes;
-        public bool Readable, Estimated;
+        public bool Readable, Estimated, Mipmapped;
         public long BytesFor(Platform platform)
         {
             return platform == Platform.Android ? AndroidBytes : PcBytes;
@@ -58,6 +65,7 @@ public sealed class BasisContentStats
         public double Value, AndroidValue, PcLimit, AndroidLimit;
         public bool Hard, HasLimit, Bytes, Decimal;
         public int Protected;
+        public Fix Fix;
         public double ValueFor(Platform platform)
         {
             return platform == Platform.Android ? AndroidValue : Value;
@@ -81,7 +89,12 @@ public sealed class BasisContentStats
     public readonly List<KeyValuePair<string, int>> ComponentCounts = new List<KeyValuePair<string, int>>();
     public readonly List<Metric> Metrics = new List<Metric>();
     public readonly List<Issue> Issues = new List<Issue>();
+    public readonly List<GameObject> Roots = new List<GameObject>();
     public double CollectMilliseconds;
+    public static readonly int[] SizeChoices = { 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192 };
+    public static readonly TextureImporterFormat[] PcFormatChoices = { TextureImporterFormat.Automatic, TextureImporterFormat.BC7, TextureImporterFormat.DXT5, TextureImporterFormat.DXT1, TextureImporterFormat.DXT5Crunched, TextureImporterFormat.DXT1Crunched, TextureImporterFormat.BC5, TextureImporterFormat.BC4 };
+    public static readonly TextureImporterFormat[] AndroidFormatChoices = { TextureImporterFormat.Automatic, TextureImporterFormat.ASTC_4x4, TextureImporterFormat.ASTC_5x5, TextureImporterFormat.ASTC_6x6, TextureImporterFormat.ASTC_8x8, TextureImporterFormat.ASTC_10x10, TextureImporterFormat.ASTC_12x12, TextureImporterFormat.ETC2_RGBA8, TextureImporterFormat.ETC2_RGB4 };
+    public const long TextureWarnBytes = 8L * 1024 * 1024, TextureBadBytes = 32L * 1024 * 1024;
     private static readonly string[] UnityColliderNames = { "MeshCollider", "BoxCollider", "SphereCollider", "CapsuleCollider", "TerrainCollider", "WheelCollider", "CharacterController" };
     private static readonly Regex AstcBlock = new Regex(@"ASTC_(?:HDR_)?(?:RGBA?_)?(\d+)x(\d+)", RegexOptions.Compiled);
     public const string PcPlatformName = "Standalone", AndroidPlatformName = "Android";
@@ -130,7 +143,7 @@ public sealed class BasisContentStats
         stats.Root = content.gameObject;
         stats.Name = content.BasisBundleDescription != null && !string.IsNullOrEmpty(content.BasisBundleDescription.AssetBundleName) ? content.BasisBundleDescription.AssetBundleName : content.gameObject.name;
         stats.GraphicsPipeline = GraphicsSettings.currentRenderPipeline == null ? "Built-in" : GraphicsSettings.currentRenderPipeline.GetType().Name;
-        List<GameObject> roots = new List<GameObject>();
+        List<GameObject> roots = stats.Roots;
         if (stats.Kind == ContentKind.World)
         {
             Scene scene = content.gameObject.scene;
@@ -428,7 +441,7 @@ public sealed class BasisContentStats
         info.CurrentBytes = UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(texture);
         info.Readable = texture.isReadable;
         TextureImporter importer = string.IsNullOrEmpty(info.Path) ? null : AssetImporter.GetAtPath(info.Path) as TextureImporter;
-        if (importer == null || !Estimate(importer, texture, PcPlatformName, out info.PcBytes, out info.PcFormat, out info.PcWidth, out info.PcHeight) || !Estimate(importer, texture, AndroidPlatformName, out info.AndroidBytes, out info.AndroidFormat, out info.AndroidWidth, out info.AndroidHeight))
+        if (importer == null || !Estimate(importer, texture, Platform.PC, info) || !Estimate(importer, texture, Platform.Android, info))
         {
             info.PcBytes = info.AndroidBytes = info.CurrentBytes;
             info.PcFormat = info.AndroidFormat = info.CurrentFormat;
@@ -440,15 +453,13 @@ public sealed class BasisContentStats
         {
             info.Estimated = true;
             info.Readable = importer.isReadable;
+            info.Mipmapped = importer.mipmapEnabled;
+            info.Importer = texture is Texture2D ? importer : null;
         }
         return info;
     }
-    private static bool Estimate(TextureImporter importer, Texture texture, string platform, out long bytes, out string format, out int width, out int height)
+    private static bool Estimate(TextureImporter importer, Texture texture, Platform platform, TextureInfo info)
     {
-        bytes = 0;
-        format = null;
-        width = texture.width;
-        height = texture.height;
         int faces = 1;
         if (texture is Cubemap)
         {
@@ -458,18 +469,19 @@ public sealed class BasisContentStats
         {
             return false;
         }
-        TextureImporterPlatformSettings settings = importer.GetPlatformTextureSettings(platform);
-        int maxSize = settings != null && settings.overridden ? settings.maxTextureSize : importer.maxTextureSize;
-        TextureImporterFormat importerFormat = settings != null && settings.overridden ? settings.format : TextureImporterFormat.Automatic;
-        if (importerFormat == TextureImporterFormat.Automatic)
-        {
-            importerFormat = importer.GetAutomaticFormat(platform);
-        }
+        string platformName = PlatformName(platform);
+        TextureImporterPlatformSettings settings = importer.GetPlatformTextureSettings(platformName);
+        bool overridden = settings != null && settings.overridden;
+        int maxSize = overridden ? settings.maxTextureSize : importer.maxTextureSize;
+        TextureImporterFormat setting = overridden ? settings.format : TextureImporterFormat.Automatic;
+        TextureImporterFormat automatic = importer.GetAutomaticFormat(platformName);
+        TextureImporterFormat importerFormat = setting == TextureImporterFormat.Automatic ? automatic : setting;
         double bitsPerPixel = BitsPerPixel(importerFormat.ToString());
         if (bitsPerPixel <= 0)
         {
             return false;
         }
+        int width = texture.width, height = texture.height;
         if (faces == 1)
         {
             importer.GetSourceTextureWidthAndHeight(out int sourceWidth, out int sourceHeight);
@@ -483,20 +495,150 @@ public sealed class BasisContentStats
                 width = Mathf.NextPowerOfTwo(width);
                 height = Mathf.NextPowerOfTwo(height);
             }
-            while (width > maxSize || height > maxSize)
-            {
-                width = Mathf.Max(1, width / 2);
-                height = Mathf.Max(1, height / 2);
-            }
+            info.SourceWidth = width;
+            info.SourceHeight = height;
+            Fit(maxSize, ref width, ref height);
         }
+        long bytes = TextureBytes(width, height, bitsPerPixel, importer.mipmapEnabled) * faces;
+        if (platform == Platform.Android)
+        {
+            info.AndroidBytes = bytes;
+            info.AndroidFormat = importerFormat.ToString();
+            info.AndroidWidth = width;
+            info.AndroidHeight = height;
+            info.AndroidMaxSize = maxSize;
+            info.AndroidSetting = setting;
+            info.AndroidAutomatic = automatic;
+        }
+        else
+        {
+            info.PcBytes = bytes;
+            info.PcFormat = importerFormat.ToString();
+            info.PcWidth = width;
+            info.PcHeight = height;
+            info.PcMaxSize = maxSize;
+            info.PcSetting = setting;
+            info.PcAutomatic = automatic;
+        }
+        return true;
+    }
+    private static void Fit(int maxSize, ref int width, ref int height)
+    {
+        while (width > maxSize || height > maxSize)
+        {
+            width = Mathf.Max(1, width / 2);
+            height = Mathf.Max(1, height / 2);
+        }
+    }
+    private static long TextureBytes(int width, int height, double bitsPerPixel, bool mipmapped)
+    {
         double total = width * (double)height * bitsPerPixel / 8.0;
-        if (importer.mipmapEnabled)
+        if (mipmapped)
         {
             total *= 4.0 / 3.0;
         }
-        bytes = (long)(total * faces);
-        format = importerFormat.ToString();
-        return true;
+        return (long)total;
+    }
+    public static string PlatformName(Platform platform)
+    {
+        return platform == Platform.Android ? AndroidPlatformName : PcPlatformName;
+    }
+    public static int MaxSizeFor(TextureInfo texture, Platform platform)
+    {
+        return platform == Platform.Android ? texture.AndroidMaxSize : texture.PcMaxSize;
+    }
+    public static TextureImporterFormat SettingFor(TextureInfo texture, Platform platform)
+    {
+        return platform == Platform.Android ? texture.AndroidSetting : texture.PcSetting;
+    }
+    public static TextureImporterFormat AutomaticFor(TextureInfo texture, Platform platform)
+    {
+        return platform == Platform.Android ? texture.AndroidAutomatic : texture.PcAutomatic;
+    }
+    public static int LargestSideFor(TextureInfo texture, Platform platform)
+    {
+        return platform == Platform.Android ? Mathf.Max(texture.AndroidWidth, texture.AndroidHeight) : Mathf.Max(texture.PcWidth, texture.PcHeight);
+    }
+    public static string FormatFor(TextureInfo texture, Platform platform)
+    {
+        return platform == Platform.Android ? texture.AndroidFormat : texture.PcFormat;
+    }
+    public static long ProjectBytes(TextureInfo texture, Platform platform, int maxSize, TextureImporterFormat setting)
+    {
+        TextureImporterFormat format = setting == TextureImporterFormat.Automatic ? AutomaticFor(texture, platform) : setting;
+        double bitsPerPixel = BitsPerPixel(format.ToString());
+        if (bitsPerPixel <= 0)
+        {
+            return -1;
+        }
+        int width = texture.SourceWidth, height = texture.SourceHeight;
+        Fit(maxSize, ref width, ref height);
+        return TextureBytes(width, height, bitsPerPixel, texture.Mipmapped);
+    }
+    private static void WriteOverride(TextureImporter importer, Platform platform, int maxSize, TextureImporterFormat format)
+    {
+        string platformName = PlatformName(platform);
+        TextureImporterPlatformSettings settings = importer.GetPlatformTextureSettings(platformName);
+        if (!settings.overridden)
+        {
+            importer.GetDefaultPlatformTextureSettings().CopyTo(settings);
+            settings.name = platformName;
+        }
+        settings.overridden = true;
+        settings.maxTextureSize = maxSize;
+        settings.format = format;
+        importer.SetPlatformTextureSettings(settings);
+    }
+    public static void ApplyTextureQuality(TextureInfo texture, Platform platform, int maxSize, TextureImporterFormat format)
+    {
+        if (texture.Importer == null)
+        {
+            return;
+        }
+        WriteOverride(texture.Importer, platform, maxSize, format);
+        texture.Importer.SaveAndReimport();
+    }
+    public static void DisableReadWrite(TextureInfo texture)
+    {
+        TextureImporter importer = texture.Importer != null ? texture.Importer : AssetImporter.GetAtPath(texture.Path) as TextureImporter;
+        if (importer == null)
+        {
+            return;
+        }
+        importer.isReadable = false;
+        importer.SaveAndReimport();
+    }
+    public void RemoveMissingScripts()
+    {
+        for (int Index = 0; Index < Roots.Count; Index++)
+        {
+            if (Roots[Index] == null)
+            {
+                continue;
+            }
+            Transform[] transforms = Roots[Index].GetComponentsInChildren<Transform>(true);
+            for (int TransformIndex = 0; TransformIndex < transforms.Length; TransformIndex++)
+            {
+                GameObject gameObject = transforms[TransformIndex].gameObject;
+                if (GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(gameObject) > 0)
+                {
+                    Undo.RegisterCompleteObjectUndo(gameObject, "Remove Missing Scripts");
+                    GameObjectUtility.RemoveMonoBehavioursWithMissingScript(gameObject);
+                }
+            }
+        }
+    }
+    public static void TrimMaterialSlots(MeshInfo mesh)
+    {
+        if (mesh == null || mesh.Renderer == null || mesh.SubMeshes <= 0)
+        {
+            return;
+        }
+        Undo.RecordObject(mesh.Renderer, "Trim Material Slots");
+        Material[] shared = mesh.Renderer.sharedMaterials;
+        Array.Resize(ref shared, mesh.SubMeshes);
+        mesh.Renderer.sharedMaterials = shared;
+        PrefabUtility.RecordPrefabInstancePropertyModifications(mesh.Renderer);
     }
     private static double BitsPerPixel(string format)
     {
@@ -569,11 +711,11 @@ public sealed class BasisContentStats
     private void BuildMetrics()
     {
         bool limited = Kind != ContentKind.World;
-        AddMetric("sdk.stats.metric.triangles", Triangles, 2000000, 100000, true, limited);
-        AddMetric("sdk.stats.metric.textureMemory", BeeTextureBytes, 512.0 * 1024 * 1024, 64.0 * 1024 * 1024, true, limited, bytes: true);
-        AddMetric("sdk.stats.metric.materials", UniqueMaterials, 256, 16, true, limited);
-        AddMetric("sdk.stats.metric.skinnedMeshes", SkinnedMeshes, 64, 8, true, limited);
-        AddMetric("sdk.stats.metric.basicMeshes", BasicMeshes, 128, 16, true, limited);
+        AddMetric("sdk.stats.metric.triangles", Triangles, 2000000, 100000, true, limited).Fix = Fix.ShowMeshes;
+        AddMetric("sdk.stats.metric.textureMemory", BeeTextureBytes, 512.0 * 1024 * 1024, 64.0 * 1024 * 1024, true, limited, bytes: true).Fix = Fix.ShowTextures;
+        AddMetric("sdk.stats.metric.materials", UniqueMaterials, 256, 16, true, limited).Fix = Fix.ShowMaterials;
+        AddMetric("sdk.stats.metric.skinnedMeshes", SkinnedMeshes, 64, 8, true, limited).Fix = Fix.ShowMeshes;
+        AddMetric("sdk.stats.metric.basicMeshes", BasicMeshes, 128, 16, true, limited).Fix = Fix.ShowMeshes;
         AddMetric("sdk.stats.metric.bones", Bones, 16384, 16384, true, limited);
         AddMetric("sdk.stats.metric.bounds", BoundsSize, 50, 50, true, limited, isDecimal: true);
         AddMetric("sdk.stats.metric.animators", Animators, 1, 1, false, limited, Kind == ContentKind.Avatar ? 1 : 0);
@@ -636,9 +778,9 @@ public sealed class BasisContentStats
         }
         return BasisEditorUI.State.Good;
     }
-    private void Add(Severity severity, string message, UObject context = null)
+    private void Add(Severity severity, string message, UObject context = null, Fix fix = Fix.None, Platform platform = Platform.PC, TextureInfo texture = null, MeshInfo mesh = null)
     {
-        Issues.Add(new Issue { Severity = severity, Message = message, Context = context });
+        Issues.Add(new Issue { Severity = severity, Message = message, Context = context, Fix = fix, Platform = platform, Texture = texture, Mesh = mesh });
     }
     private void BuildIssues()
     {
@@ -662,26 +804,26 @@ public sealed class BasisContentStats
                 {
                     if (Kind != ContentKind.Avatar)
                     {
-                        Add(Severity.Warning, BasisEditorLocalization.Get("sdk.stats.issue.overBudget", metric.Label, value, limitText, platformLabel));
+                        Add(Severity.Warning, BasisEditorLocalization.Get("sdk.stats.issue.overBudget", metric.Label, value, limitText, platformLabel), null, metric.Fix, platform);
                     }
                     else if (metric.Hard)
                     {
-                        Add(Severity.Error, BasisEditorLocalization.Get("sdk.stats.issue.blocked", metric.Label, value, limitText, platformLabel));
+                        Add(Severity.Error, BasisEditorLocalization.Get("sdk.stats.issue.blocked", metric.Label, value, limitText, platformLabel), null, metric.Fix, platform);
                     }
                     else
                     {
-                        Add(Severity.Warning, BasisEditorLocalization.Get("sdk.stats.issue.trimmed", (long)(amount - kept), metric.Label, platformLabel, (long)kept));
+                        Add(Severity.Warning, BasisEditorLocalization.Get("sdk.stats.issue.trimmed", (long)(amount - kept), metric.Label, platformLabel, (long)kept), null, metric.Fix, platform);
                     }
                 }
                 else if (metric.Hard && limit > 0 && amount >= limit * 0.75)
                 {
-                    Add(Severity.Info, BasisEditorLocalization.Get("sdk.stats.issue.nearLimit", metric.Label, value, limitText, platformLabel));
+                    Add(Severity.Info, BasisEditorLocalization.Get("sdk.stats.issue.nearLimit", metric.Label, value, limitText, platformLabel), null, metric.Fix, platform);
                 }
             }
         }
         if (MissingScripts > 0)
         {
-            Add(Severity.Error, BasisEditorLocalization.Get("sdk.stats.issue.missingScripts", MissingScripts));
+            Add(Severity.Error, BasisEditorLocalization.Get("sdk.stats.issue.missingScripts", MissingScripts), null, Fix.RemoveMissingScripts);
         }
         if (PoliceRemoved > 0)
         {
@@ -708,23 +850,23 @@ public sealed class BasisContentStats
             TextureInfo texture = TextureList[Index];
             if (texture.Readable)
             {
-                Add(Severity.Warning, BasisEditorLocalization.Get("sdk.stats.issue.textureReadable", texture.Texture.name), texture.Texture);
+                Add(Severity.Warning, BasisEditorLocalization.Get("sdk.stats.issue.textureReadable", texture.Texture.name), texture.Texture, Fix.TextureReadable, Platform.PC, texture);
             }
             if (Mathf.Max(texture.PcWidth, texture.PcHeight) > LargeTextureSize)
             {
-                Add(Severity.Warning, BasisEditorLocalization.Get("sdk.stats.issue.textureHuge", texture.Texture.name, texture.PcWidth, texture.PcHeight), texture.Texture);
+                Add(Severity.Warning, BasisEditorLocalization.Get("sdk.stats.issue.textureHuge", texture.Texture.name, texture.PcWidth, texture.PcHeight), texture.Texture, Fix.TextureQuality, Platform.PC, texture);
             }
             if (Mathf.Max(texture.AndroidWidth, texture.AndroidHeight) > LargeAndroidTextureSize)
             {
-                Add(Severity.Info, BasisEditorLocalization.Get("sdk.stats.issue.textureAndroidLarge", texture.Texture.name, texture.AndroidWidth, texture.AndroidHeight), texture.Texture);
+                Add(Severity.Info, BasisEditorLocalization.Get("sdk.stats.issue.textureAndroidLarge", texture.Texture.name, texture.AndroidWidth, texture.AndroidHeight), texture.Texture, Fix.TextureQuality, Platform.Android, texture);
             }
             if (texture.Estimated && IsUncompressed(texture.PcFormat))
             {
-                Add(Severity.Warning, BasisEditorLocalization.Get("sdk.stats.issue.textureUncompressed", texture.Texture.name, texture.PcFormat, PlatformLabel(Platform.PC)), texture.Texture);
+                Add(Severity.Warning, BasisEditorLocalization.Get("sdk.stats.issue.textureUncompressed", texture.Texture.name, texture.PcFormat, PlatformLabel(Platform.PC)), texture.Texture, Fix.TextureQuality, Platform.PC, texture);
             }
             if (texture.Estimated && IsUncompressed(texture.AndroidFormat))
             {
-                Add(Severity.Warning, BasisEditorLocalization.Get("sdk.stats.issue.textureUncompressed", texture.Texture.name, texture.AndroidFormat, PlatformLabel(Platform.Android)), texture.Texture);
+                Add(Severity.Warning, BasisEditorLocalization.Get("sdk.stats.issue.textureUncompressed", texture.Texture.name, texture.AndroidFormat, PlatformLabel(Platform.Android)), texture.Texture, Fix.TextureQuality, Platform.Android, texture);
             }
         }
         for (int Index = 0; Index < MeshList.Count; Index++)
@@ -737,7 +879,7 @@ public sealed class BasisContentStats
             }
             if (mesh.MaterialSlots > mesh.SubMeshes && mesh.SubMeshes > 0)
             {
-                Add(Severity.Warning, BasisEditorLocalization.Get("sdk.stats.issue.extraMaterialSlots", mesh.Renderer.name, mesh.MaterialSlots, mesh.SubMeshes), mesh.Renderer);
+                Add(Severity.Warning, BasisEditorLocalization.Get("sdk.stats.issue.extraMaterialSlots", mesh.Renderer.name, mesh.MaterialSlots, mesh.SubMeshes), mesh.Renderer, Fix.TrimMaterialSlots, Platform.PC, null, mesh);
             }
             if (mesh.Skinned && mesh.Bones == 0 && mesh.BlendShapes == 0)
             {

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Basis.Editor.Localization;
 using UnityEditor;
 using UnityEngine;
+using Fix = BasisContentStats.Fix;
 using Platform = BasisContentStats.Platform;
 using State = BasisEditorUI.State;
 
@@ -13,7 +14,7 @@ public sealed class BasisContentStatsWindow : EditorWindow
     private BasisContentStats stats;
     private Vector2 scroll;
     private const int RowCap = 150, IssueCap = 40;
-    private const float LabelWidth = 150f;
+    private const float LabelWidth = 150f, FixWidth = 100f;
     public static void Open(BasisContentBase target)
     {
         if (target == null)
@@ -213,11 +214,20 @@ public sealed class BasisContentStatsWindow : EditorWindow
                 shown++;
                 EditorGUILayout.BeginHorizontal();
                 BasisEditorUI.Help(issue.Message, type);
+                bool fix = issue.Fix != Fix.None && issue.Fix != Fix.TextureQuality && BasisEditorUI.SecondaryButton(FixLabel(issue.Fix), 22f, GUILayout.Width(FixWidth));
                 if (issue.Context != null && BasisEditorUI.SecondaryButton(L("sdk.stats.select"), 22f, GUILayout.Width(60f)))
                 {
                     Ping(issue.Context);
                 }
                 EditorGUILayout.EndHorizontal();
+                if (fix)
+                {
+                    Perform(issue.Fix, issue.Platform, issue.Texture, issue.Mesh);
+                }
+                if (issue.Fix == Fix.TextureQuality && issue.Texture != null && issue.Texture.Importer != null)
+                {
+                    DrawTextureQuality(issue.Texture, issue.Platform, false);
+                }
             }
             if (count > shown)
             {
@@ -231,6 +241,131 @@ public sealed class BasisContentStatsWindow : EditorWindow
         if (BasisEditorUI.SecondaryButton(L("sdk.stats.showAll", hidden)))
         {
             showAllRows = true;
+        }
+    }
+    private string FixLabel(Fix fix)
+    {
+        switch (fix)
+        {
+            case Fix.TextureReadable:
+            {
+                return L("sdk.stats.fix.readable");
+            }
+            case Fix.RemoveMissingScripts:
+            {
+                return L("sdk.stats.fix.missingScripts");
+            }
+            case Fix.TrimMaterialSlots:
+            {
+                return L("sdk.stats.fix.trimSlots");
+            }
+            default:
+            {
+                return L("sdk.stats.fix.show");
+            }
+        }
+    }
+    private void Perform(Fix fix, Platform platform, BasisContentStats.TextureInfo texture, BasisContentStats.MeshInfo mesh)
+    {
+        switch (fix)
+        {
+            case Fix.ShowTextures:
+            {
+                tabIndex = 1;
+                platformIndex = (int)platform;
+                return;
+            }
+            case Fix.ShowMeshes:
+            {
+                tabIndex = 2;
+                return;
+            }
+            case Fix.ShowMaterials:
+            {
+                tabIndex = 3;
+                platformIndex = (int)platform;
+                return;
+            }
+            case Fix.TextureReadable:
+            {
+                BasisContentStats.DisableReadWrite(texture);
+                break;
+            }
+            case Fix.RemoveMissingScripts:
+            {
+                stats.RemoveMissingScripts();
+                break;
+            }
+            case Fix.TrimMaterialSlots:
+            {
+                BasisContentStats.TrimMaterialSlots(mesh);
+                break;
+            }
+            default:
+            {
+                return;
+            }
+        }
+        Refresh();
+        GUIUtility.ExitGUI();
+    }
+    private static string Projected(long bytes)
+    {
+        return bytes >= 0 ? BasisContentStats.FormatBytes(bytes) : "?";
+    }
+    private void DrawTextureQuality(BasisContentStats.TextureInfo texture, Platform platform, bool readableButton)
+    {
+        int currentSize = BasisContentStats.MaxSizeFor(texture, platform);
+        TextureImporterFormat currentFormat = BasisContentStats.SettingFor(texture, platform);
+        int largestSource = Mathf.Max(32, Mathf.NextPowerOfTwo(Mathf.Max(texture.SourceWidth, texture.SourceHeight)));
+        List<int> sizes = new List<int>();
+        for (int Index = 0; Index < BasisContentStats.SizeChoices.Length; Index++)
+        {
+            int size = BasisContentStats.SizeChoices[Index];
+            if (size <= largestSource || size == currentSize)
+            {
+                sizes.Add(size);
+            }
+        }
+        if (!sizes.Contains(currentSize))
+        {
+            sizes.Add(currentSize);
+            sizes.Sort();
+        }
+        GUIContent[] sizeLabels = new GUIContent[sizes.Count];
+        for (int Index = 0; Index < sizes.Count; Index++)
+        {
+            sizeLabels[Index] = new GUIContent(L("sdk.stats.quality.option", sizes[Index], Projected(BasisContentStats.ProjectBytes(texture, platform, sizes[Index], currentFormat))));
+        }
+        List<TextureImporterFormat> formats = new List<TextureImporterFormat>(platform == Platform.Android ? BasisContentStats.AndroidFormatChoices : BasisContentStats.PcFormatChoices);
+        if (!formats.Contains(currentFormat))
+        {
+            formats.Insert(1, currentFormat);
+        }
+        GUIContent[] formatLabels = new GUIContent[formats.Count];
+        for (int Index = 0; Index < formats.Count; Index++)
+        {
+            string bytes = Projected(BasisContentStats.ProjectBytes(texture, platform, currentSize, formats[Index]));
+            formatLabels[Index] = new GUIContent(formats[Index] == TextureImporterFormat.Automatic ? L("sdk.stats.quality.automatic", BasisContentStats.AutomaticFor(texture, platform), bytes) : L("sdk.stats.quality.option", formats[Index], bytes));
+        }
+        string platformLabel = BasisContentStats.PlatformLabel(platform);
+        EditorGUILayout.BeginHorizontal();
+        GUILayout.Space(12f);
+        EditorGUILayout.LabelField(new GUIContent(L("sdk.stats.quality.label", platformLabel), L("sdk.stats.quality.tooltip", platformLabel)), EditorStyles.miniLabel, GUILayout.Width(90f));
+        int sizeIndex = EditorGUILayout.Popup(sizes.IndexOf(currentSize), sizeLabels, GUILayout.Width(130f));
+        int formatIndex = EditorGUILayout.Popup(formats.IndexOf(currentFormat), formatLabels, GUILayout.Width(200f));
+        GUILayout.FlexibleSpace();
+        bool readable = readableButton && texture.Readable && BasisEditorUI.SecondaryButton(L("sdk.stats.fix.readable"), 20f, GUILayout.Width(FixWidth));
+        EditorGUILayout.EndHorizontal();
+        if (readable)
+        {
+            Perform(Fix.TextureReadable, platform, texture, null);
+        }
+        if (sizes[sizeIndex] != currentSize || formats[formatIndex] != currentFormat)
+        {
+            BasisContentStats.ApplyTextureQuality(texture, platform, sizes[sizeIndex], formats[formatIndex]);
+            Refresh();
+            GUIUtility.ExitGUI();
         }
     }
     private static void Ping(Object target)
@@ -259,7 +394,12 @@ public sealed class BasisContentStatsWindow : EditorWindow
                 BasisEditorUI.Bar(metric.Label, fill, null, state == State.Good ? BasisEditorUI.Good : BasisEditorUI.ColorFor(state), LabelWidth);
                 EditorGUILayout.LabelField(text, EditorStyles.miniLabel, GUILayout.Width(150f));
                 BasisEditorUI.Pill(L(metric.Hard ? "sdk.stats.pill.blocks" : "sdk.stats.pill.trims"), state);
+                bool show = metric.Fix != Fix.None && state != State.Good && BasisEditorUI.SecondaryButton(FixLabel(metric.Fix), 20f, GUILayout.Width(60f));
                 EditorGUILayout.EndHorizontal();
+                if (show)
+                {
+                    Perform(metric.Fix, platform, null, null);
+                }
             }
             BasisEditorUI.Note(L(stats.Kind == BasisContentStats.ContentKind.Avatar ? "sdk.stats.note.limits" : "sdk.stats.note.budget"));
         }
@@ -347,8 +487,12 @@ public sealed class BasisContentStatsWindow : EditorWindow
                 EditorGUILayout.BeginHorizontal();
                 EditorGUILayout.ObjectField(texture.Texture, typeof(Texture), false, GUILayout.Width(210f));
                 EditorGUILayout.LabelField(new GUIContent(width + "x" + height + "  " + format + (texture.Readable ? "  R/W" : string.Empty), L("sdk.stats.tooltip.texture", texture.Shape, texture.Mips, texture.MaterialUses)), EditorStyles.miniLabel, GUILayout.Width(190f));
-                BasisEditorUI.Bar(null, bytes / (float)largest, BasisContentStats.FormatBytes(bytes), BasisEditorUI.ColorFor(bytes >= 32L * 1024 * 1024 ? State.Bad : bytes >= 8L * 1024 * 1024 ? State.Warn : State.Good));
+                BasisEditorUI.Bar(null, bytes / (float)largest, BasisContentStats.FormatBytes(bytes), BasisEditorUI.ColorFor(bytes >= BasisContentStats.TextureBadBytes ? State.Bad : bytes >= BasisContentStats.TextureWarnBytes ? State.Warn : State.Good));
                 EditorGUILayout.EndHorizontal();
+                if (texture.Importer != null)
+                {
+                    DrawTextureQuality(texture, platform, true);
+                }
             }
             BasisEditorUI.Note(L("sdk.stats.note.textures"));
         }
