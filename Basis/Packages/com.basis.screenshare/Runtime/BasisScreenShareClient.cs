@@ -349,9 +349,19 @@ public static partial class BasisScreenShareClient
         if (sub == WatchSub && reader.TryGetBool(out bool watching))
         {
             bool lanes = reader.TryGetByte(out byte flags) && (flags & DirectLanesFlag) != 0;
-            MainThread.Enqueue(() => { if (Local != null) Local.OnDirectWatch(sender, watching, lanes); });
+            PostDirectWatch(sender, watching, lanes);
         }
-        else if (sub == KeyframeSub) MainThread.Enqueue(() => { if (Local != null) Local.OnDirectKeyframe(sender); });
+        else if (sub == KeyframeSub) PostDirectKeyframe(sender);
+    }
+
+    static void PostDirectWatch(ushort sender, bool watching, bool lanes)
+    {
+        MainThread.Enqueue(() => { if (Local != null) Local.OnDirectWatch(sender, watching, lanes); });
+    }
+
+    static void PostDirectKeyframe(ushort sender)
+    {
+        MainThread.Enqueue(() => { if (Local != null) Local.OnDirectKeyframe(sender); });
     }
 
     public static void SetRoute(Remote remote, int route)

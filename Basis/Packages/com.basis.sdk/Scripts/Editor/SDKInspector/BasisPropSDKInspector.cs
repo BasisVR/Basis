@@ -99,6 +99,7 @@ public class BasisPropSDKInspector : Editor
             BasisAssetBundleObject assetBundleObject = AssetDatabase.LoadAssetAtPath<BasisAssetBundleObject>(BasisAssetBundleObject.AssetBundleObject);
             Button BuildButton = BasisHelpersGizmo.Button(uiElementsRoot, BasisSDKConstants.BuildButton);
             BasisSDKCommonInspector.StyleBuildButton(BuildButton);
+            BasisSDKCommonInspector.CreateStatsButton(BuildButton, BasisProp);
             BuildButton.clicked += () => Build(BuildButton, assetBundleObject.selectedTargets, BasisProp.BasisBundleDescription.AssetBundleIcon);
         }
         else

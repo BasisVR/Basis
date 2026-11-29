@@ -20469,6 +20469,14 @@
       "value": "Newest First"
     },
     {
+      "key": "library.sort.builtInFirst",
+      "value": "Built-In First"
+    },
+    {
+      "key": "library.sort.serverProvidedFirst",
+      "value": "Server Provided First"
+    },
+    {
       "key": "library.filter.all",
       "value": "All"
     },
@@ -20531,6 +20539,14 @@
     {
       "key": "library.sort.dateNewestToOldest.tooltip",
       "value": "Show the most recently added items first."
+    },
+    {
+      "key": "library.sort.builtInFirst.tooltip",
+      "value": "Show items that ship with the app first."
+    },
+    {
+      "key": "library.sort.serverProvidedFirst.tooltip",
+      "value": "Show items provided by the current server first."
     },
     {
       "key": "library.filter.all.tooltip",

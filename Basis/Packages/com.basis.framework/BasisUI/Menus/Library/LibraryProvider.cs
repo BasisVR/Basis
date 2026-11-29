@@ -888,6 +888,14 @@ namespace Basis.BasisUI
                                 return DateTime.MinValue;
                             }).ToList();
                             break;
+
+                        case LibraryDateSortMode.BuiltInFirst:
+                            data = data.OrderBy(k => IsEmbeddedAddressable(k) ? 0 : 1).ThenBy(FolderItemName, StringComparer.InvariantCultureIgnoreCase).ToList();
+                            break;
+
+                        case LibraryDateSortMode.ServerProvidedFirst:
+                            data = data.OrderBy(k => BasisServerProvidedItems.IsServerProvided(k) ? 0 : 1).ThenBy(FolderItemName, StringComparer.InvariantCultureIgnoreCase).ToList();
+                            break;
                     }
 
                     // Clear and rebuild the tab content
@@ -2492,6 +2500,15 @@ namespace Basis.BasisUI
                     {
                         return k.SpawnedUtc;
                     }).ToList();
+                    break;
+
+                case LibraryDateSortMode.BuiltInFirst:
+                    collections = collections.OrderBy(k => k.SpawnMethod == BasisRuntimeSpawnRegistry.SpawnMethod.Embedded ? 0 : 1).ThenBy(TitleFromSpawnInstanceMetaData, StringComparer.InvariantCultureIgnoreCase).ToList();
+                    break;
+
+                case LibraryDateSortMode.ServerProvidedFirst:
+                    HashSet<string> serverUrls = new HashSet<string>(BasisServerProvidedItems.Items.Select(item => item.Url).Where(url => !string.IsNullOrEmpty(url)));
+                    collections = collections.OrderBy(k => k.Url != null && serverUrls.Contains(k.Url) ? 0 : 1).ThenBy(TitleFromSpawnInstanceMetaData, StringComparer.InvariantCultureIgnoreCase).ToList();
                     break;
             }
 

@@ -70,7 +70,7 @@ public static class BasisSDKCommonInspector
 
     /// <summary>
     /// Resolves the container for the build target selection, which sits in its own block just
-    /// above the bundle options. Falls back to the inspector root if a content UXML has no such
+    /// above the build button. Falls back to the inspector root if a content UXML has no such
     /// block.
     /// </summary>
     public static VisualElement ResolveBuildTargetsContainer(VisualElement uiElementsRoot)
@@ -176,6 +176,50 @@ public static class BasisSDKCommonInspector
             buildButton.style.borderBottomWidth = 3;
             buildButton.style.marginTop = 2;
         });
+    }
+
+    private static readonly Color StatsBackground = new Color(0.31f, 0.31f, 0.31f, 1f);
+    private static readonly Color StatsHover = new Color(0.40f, 0.40f, 0.40f, 1f);
+    public static Button CreateStatsButton(Button buildButton, BasisContentBase content)
+    {
+        Button statsButton = new Button { name = "StatsButton", text = BasisEditorLocalization.Get("sdk.stats.button"), tooltip = BasisEditorLocalization.Get("sdk.stats.button.tooltip") };
+        statsButton.clicked += () => BasisContentStatsWindow.Open(content);
+        IStyle style = statsButton.style;
+        style.backgroundColor = new StyleColor(StatsBackground);
+        style.color = new StyleColor(Color.white);
+        style.fontSize = 14;
+        style.unityFontStyleAndWeight = FontStyle.Bold;
+        style.unityTextAlign = TextAnchor.MiddleCenter;
+        style.height = 44;
+        style.width = 90;
+        style.flexShrink = 0;
+        style.marginTop = 2;
+        style.marginBottom = 2;
+        style.marginLeft = 0;
+        style.marginRight = 4;
+        style.borderTopLeftRadius = 8;
+        style.borderTopRightRadius = 8;
+        style.borderBottomLeftRadius = 8;
+        style.borderBottomRightRadius = 8;
+        style.borderLeftWidth = 0;
+        style.borderRightWidth = 0;
+        style.borderTopWidth = 0;
+        style.borderBottomWidth = 3;
+        style.borderBottomColor = new StyleColor(BuildAccent);
+        style.backgroundImage = null;
+        statsButton.RegisterCallback<MouseEnterEvent>(evt =>
+        {
+            statsButton.style.backgroundColor = new StyleColor(StatsHover);
+        });
+        statsButton.RegisterCallback<MouseLeaveEvent>(evt =>
+        {
+            statsButton.style.backgroundColor = new StyleColor(StatsBackground);
+        });
+        if (buildButton != null && buildButton.parent != null)
+        {
+            buildButton.parent.Insert(buildButton.parent.IndexOf(buildButton) + 1, statsButton);
+        }
+        return statsButton;
     }
 
     /// <summary>

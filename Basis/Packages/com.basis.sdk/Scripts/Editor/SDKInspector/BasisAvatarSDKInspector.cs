@@ -403,6 +403,7 @@ public partial class BasisAvatarSDKInspector : Editor
         BasisSDKCommonInspector.CreateContentTagsFoldout(BasisSDKCommonInspector.ResolveContentTagsContainer(uiElementsRoot), Avatar);
         BasisSDKCommonInspector.CreateContentGroupIdFoldout(BasisSDKCommonInspector.ResolveContentTagsContainer(uiElementsRoot), Avatar);
         BasisSDKCommonInspector.StyleBuildButton(avatarBundleButton);
+        BasisSDKCommonInspector.CreateStatsButton(avatarBundleButton, Avatar);
         BasisAssetBundleObject assetBundleObject = AssetDatabase.LoadAssetAtPath<BasisAssetBundleObject>(BasisAssetBundleObject.AssetBundleObject);
         // Icon field, plus the capture buttons that fill it in. Bound to the serialized property
         // rather than written by hand so both routes land on the undo stack.

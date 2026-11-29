@@ -385,15 +385,19 @@ namespace Basis.Capture
                     SetStatus(sender, "receiving", c.received, c.total);
                     break;
                 case BasisCaptureProtocol.DataDone:
-                    if (!incoming.TryGetValue(sender, out Incoming d) || session != CollectSession) return;
-                    incoming.Remove(sender);
-                    d.stream.Dispose();
-                    if (d.received != d.total) { SetStatus(sender, "incomplete"); try { File.Delete(d.partPath); } catch { } return; }
-                    string target = Path.Combine(CollectFolder, BasisCaptureFormat.PeersFolder, Safe(d.uuid));
-                    SetStatus(sender, "unpacking", d.received, d.total);
-                    Task.Run(() => { BasisCapturePack.Unpack(d.partPath, target); File.Delete(d.partPath); }).ContinueWith(t => BasisDeviceManagement.EnqueueOnMainThread(() => SetStatus(sender, t.Exception == null ? "received" : "unpack failed: " + t.Exception.GetBaseException().Message, d.received, d.total)));
+                    HandleDone(sender, session);
                     break;
             }
+        }
+        private static void HandleDone(ushort sender, uint session)
+        {
+            if (!incoming.TryGetValue(sender, out Incoming d) || session != CollectSession) return;
+            incoming.Remove(sender);
+            d.stream.Dispose();
+            if (d.received != d.total) { SetStatus(sender, "incomplete"); try { File.Delete(d.partPath); } catch { } return; }
+            string target = Path.Combine(CollectFolder, BasisCaptureFormat.PeersFolder, Safe(d.uuid));
+            SetStatus(sender, "unpacking", d.received, d.total);
+            Task.Run(() => { BasisCapturePack.Unpack(d.partPath, target); File.Delete(d.partPath); }).ContinueWith(t => BasisDeviceManagement.EnqueueOnMainThread(() => SetStatus(sender, t.Exception == null ? "received" : "unpack failed: " + t.Exception.GetBaseException().Message, d.received, d.total)));
         }
         private static void SendAck(ushort target, uint session, int count)
         {

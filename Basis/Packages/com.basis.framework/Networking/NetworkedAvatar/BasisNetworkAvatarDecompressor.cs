@@ -293,19 +293,23 @@ namespace Basis.Scripts.Networking.NetworkedAvatar
                         }
                         snapshot[Index] = entry;
                     }
-                    byte linkedIndex = message.LinkedAvatarIndex;
-                    Basis.Scripts.Device_Management.BasisDeviceManagement.EnqueueOnMainThread(() =>
-                    {
-                        // Re-check on the main thread — an avatar swap may have landed in between.
-                        if (linkedIndex != baseReceiver.LastLinkedAvatarIndex)
-                        {
-                            System.Threading.Interlocked.Increment(ref BasisAdditionalDataDiagnostics.ReceiverDroppedStaleOnDrain);
-                            return;
-                        }
-                        DispatchAdditionalData(baseReceiver, snapshot, size);
-                    });
+                    EnqueueAdditionalData(baseReceiver, snapshot, size, message.LinkedAvatarIndex);
                 }
             }
+        }
+
+        private static void EnqueueAdditionalData(BasisNetworkReceiver baseReceiver, AdditionalAvatarData[] snapshot, int size, byte linkedIndex)
+        {
+            Basis.Scripts.Device_Management.BasisDeviceManagement.EnqueueOnMainThread(() =>
+            {
+                // Re-check on the main thread — an avatar swap may have landed in between.
+                if (linkedIndex != baseReceiver.LastLinkedAvatarIndex)
+                {
+                    System.Threading.Interlocked.Increment(ref BasisAdditionalDataDiagnostics.ReceiverDroppedStaleOnDrain);
+                    return;
+                }
+                DispatchAdditionalData(baseReceiver, snapshot, size);
+            });
         }
 
         private static void DispatchAdditionalData(BasisNetworkReceiver baseReceiver, AdditionalAvatarData[] additional, int size)

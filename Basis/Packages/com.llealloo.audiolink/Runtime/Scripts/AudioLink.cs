@@ -508,7 +508,8 @@ namespace AudioLink
 #if UDONSHARP
                 VRCAsyncGPUReadback.Request(audioRenderTexture, 0, TextureFormat.RGBAFloat, (VRC.Udon.Common.Interfaces.IUdonEventReceiver)(Component)this);
 #else
-                AsyncGPUReadback.Request(audioRenderTexture, 0, TextureFormat.RGBAFloat, OnAsyncGpuReadbackComplete);
+                readbackComplete ??= OnAsyncGpuReadbackComplete;
+                AsyncGPUReadback.Request(audioRenderTexture, 0, TextureFormat.RGBAFloat, readbackComplete);
 #endif
             }
 
@@ -706,15 +707,13 @@ namespace AudioLink
             request.TryGetData(audioData);
         }
 #else
+        System.Action<AsyncGPUReadbackRequest> readbackComplete;
         public void OnAsyncGpuReadbackComplete(AsyncGPUReadbackRequest request)
         {
             if (request.hasError || !request.done) return;
 
             NativeArray<Color> data = request.GetData<Color>();
-            for (int i = 0; i < data.Length; i++)
-            {
-                audioData[i] = data[i];
-            }
+            NativeArray<Color>.Copy(data, 0, audioData, 0, Mathf.Min(data.Length, audioData.Length));
         }
 #endif
 

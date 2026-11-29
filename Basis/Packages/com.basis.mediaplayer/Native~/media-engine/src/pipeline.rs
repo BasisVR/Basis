@@ -496,6 +496,7 @@ pub enum Command {
 
 /// Everything the pipeline threads share.
 pub struct PipelineShared {
+    pub bgra_ahead: crate::bgra_ahead::BgraAhead,
     pub shared: Arc<SessionShared>,
     pub diag: Arc<SessionDiag>,
     pub wall: Arc<EngineWall>,
@@ -2186,6 +2187,29 @@ fn reroute_hw_fallback(
     }
 }
 
+fn convert_ahead(px: &PipelineShared, frame: &VideoFrame, behind: Option<MediaTime>) {
+    let VideoFrame::Nv12(nv12) = frame else {
+        return;
+    };
+    if crate::bgra_ahead::converter().is_none()
+        || (nv12.width as usize) * (nv12.height as usize) < crate::bgra_ahead::AHEAD_MIN_PIXELS
+        || behind.is_some_and(|late| late.as_micros() > crate::bgra_ahead::AHEAD_LATE_MAX_US)
+        || !px.present.consumer_live(px.wall.now())
+        || px.bgra_ahead.backing_off()
+    {
+        return;
+    }
+    let mut data = px.bgra_ahead.nv12_buffer();
+    data.extend_from_slice(&nv12.data);
+    px.bgra_ahead.submit(media_decode::Nv12Frame {
+        width: nv12.width,
+        height: nv12.height,
+        pts_us: nv12.pts_us,
+        color: nv12.color,
+        data,
+    });
+}
+
 /// Video thread: decode into the FramePool and present due frames on the
 /// clock's schedule. Nothing here blocks: a full pool parks the decoded
 /// frame in `pending_frame`, a refusing decoder parks the AU in
@@ -2257,7 +2281,9 @@ pub fn run_video(px: &Arc<PipelineShared>, rx: &Receiver<MediaMsg>) {
                     if let Some(frame) = before_end(px, frame).and_then(|f| unseen.filter(px, f)) {
                         px.shared.frames_decoded.fetch_add(1, Ordering::Relaxed);
                         let pts = MediaTime::from_micros(frame.pts_us());
-                        match behind_the_clock(px, generation, pts) {
+                        let behind = behind_the_clock(px, generation, pts);
+                        convert_ahead(px, &frame, behind);
+                        match behind {
                             Some(late) if !skipping_late && !draining => {
                                 if falling_behind.observe(late) {
                                     falling_behind.clear();

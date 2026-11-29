@@ -79,7 +79,7 @@ pub fn nv12_to_bgra(frame: &Nv12Frame, out: &mut [u8]) -> bool {
         .clamp(1, 8)
         .min(h.div_ceil(2));
     let rows_per_band = h.div_ceil(bands).next_multiple_of(2);
-    if bands <= 1 || h < 64 {
+    if bands <= 1 || h < 64 || w * h < 1280 * 720 {
         convert_rows(frame, &c, 0, out);
         return true;
     }
@@ -90,6 +90,11 @@ pub fn nv12_to_bgra(frame: &Nv12Frame, out: &mut [u8]) -> bool {
         }
     });
     true
+}
+
+pub fn prepare_bgra(frame: &Nv12Frame, out: &mut Vec<u8>) -> bool {
+    out.resize(frame.width as usize * frame.height as usize * 4, 0);
+    nv12_to_bgra(frame, out)
 }
 
 /// # Safety
@@ -104,6 +109,7 @@ pub unsafe extern "C" fn bm_session_take_bgra(
     height: *mut u32,
 ) -> i32 {
     catch_unwind(AssertUnwindSafe(|| {
+        media_engine::bgra_ahead::set_converter(prepare_bgra);
         if dst.is_null() || width.is_null() || height.is_null() {
             return BM_ERR_INVALID_ARG;
         }
@@ -121,6 +127,23 @@ pub unsafe extern "C" fn bm_session_take_bgra(
         let needed = frame.width as usize * frame.height as usize * 4;
         if cap < needed {
             return BM_ERR_SIZE;
+        }
+        if let Some(ahead) = entry.pipeline.bgra_ahead.take(frame.pts_us) {
+            if ahead.width == frame.width && ahead.height == frame.height && ahead.bgra.len() == needed {
+                // SAFETY: caller contract: dst holds cap bytes, checked to cover
+                // the converted frame.
+                unsafe { std::ptr::copy_nonoverlapping(ahead.bgra.as_ptr(), dst, needed) };
+                entry.pipeline.bgra_ahead.recycle(ahead.bgra);
+                entry.pipeline.bgra_ahead.hit();
+                entry
+                    .shared
+                    .frames_presented
+                    .fetch_add(1, Ordering::Relaxed);
+                return 1;
+            }
+            entry.pipeline.bgra_ahead.recycle(ahead.bgra);
+        } else {
+            entry.pipeline.bgra_ahead.missed(frame.pts_us);
         }
         // SAFETY: caller contract: dst holds cap bytes, checked to cover the
         // converted frame.
@@ -183,20 +206,38 @@ mod tests {
 
     #[test]
     fn banded_conversion_matches_single_pass() {
-        let mut f = frame(256, 144, 0, 0, 0, YuvMatrix::Bt601, YuvRange::Full);
-        for (i, b) in f.data.iter_mut().enumerate() {
-            *b = (i * 7 % 251) as u8;
+        for (w, h) in [(256u32, 144u32), (1280, 720), (1920, 1080)] {
+            let mut f = frame(w, h, 0, 0, 0, YuvMatrix::Bt601, YuvRange::Full);
+            for (i, b) in f.data.iter_mut().enumerate() {
+                *b = (i * 7 % 251) as u8;
+            }
+            let mut banded = vec![0u8; (w * h * 4) as usize];
+            let mut single = vec![0u8; (w * h * 4) as usize];
+            assert!(nv12_to_bgra(&f, &mut banded));
+            convert_rows(
+                &f,
+                &coefficients(YuvMatrix::Bt601, YuvRange::Full),
+                0,
+                &mut single,
+            );
+            assert!(banded == single, "{w}x{h}");
         }
-        let mut banded = vec![0u8; 256 * 144 * 4];
-        let mut single = vec![0u8; 256 * 144 * 4];
-        assert!(nv12_to_bgra(&f, &mut banded));
-        convert_rows(
-            &f,
-            &coefficients(YuvMatrix::Bt601, YuvRange::Full),
-            0,
-            &mut single,
-        );
-        assert_eq!(banded, single);
+    }
+
+    #[test]
+    fn prepared_frames_match_the_takes_conversion() {
+        let mut prepared = Vec::new();
+        for (w, h) in [(1920u32, 1080u32), (1280, 720), (16, 16), (1280, 736)] {
+            let mut f = frame(w, h, 0, 0, 0, YuvMatrix::Bt709, YuvRange::Limited);
+            for (i, b) in f.data.iter_mut().enumerate() {
+                *b = (i * 7 % 251) as u8;
+            }
+            assert!(prepare_bgra(&f, &mut prepared));
+            let mut taken = vec![0u8; (w * h * 4) as usize];
+            assert!(nv12_to_bgra(&f, &mut taken));
+            assert!(prepared == taken, "{w}x{h}");
+        }
+        assert!(!prepare_bgra(&Nv12Frame { data: vec![0; 4], ..frame(16, 16, 0, 0, 0, YuvMatrix::Bt709, YuvRange::Limited) }, &mut prepared));
     }
 
     #[test]

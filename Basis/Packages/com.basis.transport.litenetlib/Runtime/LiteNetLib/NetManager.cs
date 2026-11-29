@@ -175,6 +175,9 @@ namespace LiteNetLib
         private const int ParallelPeerThreshold = 8;
         private float _currentElapsed;
         private readonly Action<NetPeer> _peerUpdateBody;
+        private readonly Func<SendBatcher> _beginPeerBatch;
+        private readonly Func<NetPeer, System.Threading.Tasks.ParallelLoopState, SendBatcher, SendBatcher> _peerBatchBody;
+        private static readonly Action<SendBatcher> EndPeerBatch = EndBatch;
 
         /// <summary>
         ///     Used with <see cref="SimulateLatency"/> and <see cref="SimulatePacketLoss"/> to tag packets that
@@ -873,6 +876,8 @@ namespace LiteNetLib
             NatPunchModule = new NatPunchModule(this);
             _extraPacketLayer = extraPacketLayer;
             _peerUpdateBody = UpdatePeer;
+            _beginPeerBatch = () => BeginBatch(this);
+            _peerBatchBody = (peer, _, batcher) => { _peerUpdateBody(peer); return batcher; };
         }
 
         private void UpdatePeer(NetPeer netPeer)
@@ -1152,9 +1157,9 @@ namespace LiteNetLib
                         System.Threading.Tasks.Parallel.ForEach(
                             _updateSnapshot,
                             PeerUpdateOptions,
-                            () => BeginBatch(this),
-                            (peer, _, batcher) => { _peerUpdateBody(peer); return batcher; },
-                            EndBatch);
+                            _beginPeerBatch,
+                            _peerBatchBody,
+                            EndPeerBatch);
                     }
 
                     // 3. Remove peers under write lock

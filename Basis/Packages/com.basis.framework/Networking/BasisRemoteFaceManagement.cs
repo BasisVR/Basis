@@ -46,6 +46,7 @@ public static partial class BasisRemoteFaceManagement
     // Pre-computed eye localRotation outputs from the burst job.
     [NoAutoStaticsCleanup] public static NativeArray<quaternion> eyeRotL;
     [NoAutoStaticsCleanup] public static NativeArray<quaternion> eyeRotR;
+    [NoAutoStaticsCleanup] public static NativeArray<byte> eyeWrite;
 
     // Last blink weight (0..100) actually written to SkinnedMeshRenderer per slot.
     // NaN sentinel forces first-write through. Used to skip SetBlendShapeWeight
@@ -177,6 +178,7 @@ public static partial class BasisRemoteFaceManagement
             float* pMaxLook = (float*)eyeMaxLookRad.GetUnsafePtr();
             byte* pUse = (byte*)useJobEye.GetUnsafePtr();
             byte* pLastHas = (byte*)lastHasEyeBones.GetUnsafePtr();
+            byte* pWrite = (byte*)eyeWrite.GetUnsafePtr();
 
             if (fullScan)
             {
@@ -198,6 +200,7 @@ public static partial class BasisRemoteFaceManagement
 
                     pUse[Index] = (pLastHas[Index] != 0 && !Face.OverrideEye) ? (byte)1 : (byte)0;
                 }
+                UnsafeUtility.MemClear(pWrite, count);
             }
             else
             {
@@ -208,10 +211,19 @@ public static partial class BasisRemoteFaceManagement
                     if (lastFaceGen[Index] != Face.FaceGeneration)
                     {
                         if (BlitSlot(Face, Index, pCalL, pCalR, pMaxLook, pLastHas)) needRebuild = true;
+                        pWrite[Index] = 0;
                     }
 
                     pUse[Index] = (pLastHas[Index] != 0 && !Face.OverrideEye) ? (byte)1 : (byte)0;
+                    if (pUse[Index] == 0)
+                    {
+                        pWrite[Index] = 0;
+                    }
                 }
+            }
+            if (needRebuild)
+            {
+                UnsafeUtility.MemClear(pWrite, count);
             }
         }
 
@@ -252,6 +264,7 @@ public static partial class BasisRemoteFaceManagement
             useJobEye = useJobEye,
             eyeRotL = eyeRotL,
             eyeRotR = eyeRotR,
+            eyeWrite = eyeWrite,
         };
 
         JobHandle animHandle = job.Schedule(count, BatchSize);
@@ -264,7 +277,7 @@ public static partial class BasisRemoteFaceManagement
             var writeJob = new EyeTransformWriteJob
             {
                 pairToSlot = pairToSlot,
-                useJobEye = useJobEye,
+                eyeWrite = eyeWrite,
                 eyeRotL = eyeRotL,
                 eyeRotR = eyeRotR,
             };
@@ -700,6 +713,7 @@ public static partial class BasisRemoteFaceManagement
         var newUseJobEye = new NativeArray<byte>(newCap, Allocator.Persistent, NativeArrayOptions.ClearMemory);
         var newEyeRotL = new NativeArray<quaternion>(newCap, Allocator.Persistent, NativeArrayOptions.ClearMemory);
         var newEyeRotR = new NativeArray<quaternion>(newCap, Allocator.Persistent, NativeArrayOptions.ClearMemory);
+        var newEyeWrite = new NativeArray<byte>(newCap, Allocator.Persistent, NativeArrayOptions.ClearMemory);
 
         // lastHasEyeBones starts at 0 for every slot so the first Simulate after a
         // grow will compare-mismatch any new eye-having receiver and trigger a rebuild.
@@ -743,6 +757,7 @@ public static partial class BasisRemoteFaceManagement
         useJobEye = newUseJobEye;
         eyeRotL = newEyeRotL;
         eyeRotR = newEyeRotR;
+        eyeWrite = newEyeWrite;
         lastHasEyeBones = newLastHasEyeBones;
         lastBlinkApplied = newLastBlinkApplied;
 
@@ -918,6 +933,7 @@ public static partial class BasisRemoteFaceManagement
         if (useJobEye.IsCreated) useJobEye.Dispose();
         if (eyeRotL.IsCreated) eyeRotL.Dispose();
         if (eyeRotR.IsCreated) eyeRotR.Dispose();
+        if (eyeWrite.IsCreated) eyeWrite.Dispose();
         if (lastHasEyeBones.IsCreated) lastHasEyeBones.Dispose();
         if (lastBlinkApplied.IsCreated) lastBlinkApplied.Dispose();
     }
@@ -981,8 +997,9 @@ public static partial class BasisRemoteFaceManagement
         [ReadOnly] public NativeArray<byte> useJobEye;
 
         // Per-slot computed eye bone rotations (canonical→rig). Apply consumes these.
-        [WriteOnly] public NativeArray<quaternion> eyeRotL;
-        [WriteOnly] public NativeArray<quaternion> eyeRotR;
+        public NativeArray<quaternion> eyeRotL;
+        public NativeArray<quaternion> eyeRotR;
+        public NativeArray<byte> eyeWrite;
 
         public void Execute(int Index)
         {
@@ -1046,8 +1063,18 @@ public static partial class BasisRemoteFaceManagement
             // no asin, no quaternion muls on the main thread.
             if (useJobEye[Index] != 0)
             {
-                eyeRotL[Index] = ComputeEyeRotation(eyeCalLeft[Index], e.hL, e.vL, maxLookRad);
-                eyeRotR[Index] = ComputeEyeRotation(eyeCalRight[Index], e.hR, e.vR, maxLookRad);
+                quaternion left = ComputeEyeRotation(eyeCalLeft[Index], e.hL, e.vL, maxLookRad);
+                quaternion right = ComputeEyeRotation(eyeCalRight[Index], e.hR, e.vR, maxLookRad);
+                if (eyeWrite[Index] != 0 && math.all(left.value == eyeRotL[Index].value) && math.all(right.value == eyeRotR[Index].value))
+                {
+                    eyeWrite[Index] = 1;
+                }
+                else
+                {
+                    eyeRotL[Index] = left;
+                    eyeRotR[Index] = right;
+                    eyeWrite[Index] = 2;
+                }
             }
 
             // --------------------
@@ -1148,7 +1175,7 @@ public static partial class BasisRemoteFaceManagement
     public struct EyeTransformWriteJob : IJobParallelForTransform
     {
         [ReadOnly] public NativeArray<int> pairToSlot;
-        [ReadOnly] public NativeArray<byte> useJobEye;
+        [ReadOnly] public NativeArray<byte> eyeWrite;
         [ReadOnly] public NativeArray<quaternion> eyeRotL;
         [ReadOnly] public NativeArray<quaternion> eyeRotR;
 
@@ -1156,9 +1183,10 @@ public static partial class BasisRemoteFaceManagement
         {
             int pair = index >> 1;
             int slot = pairToSlot[pair];
-            // Slot turned OverrideEye between Simulate and now — main-thread Apply
-            // will write face-tracking values for this slot; leave the transform alone.
-            if (useJobEye[slot] == 0) return;
+            if (eyeWrite[slot] != 2)
+            {
+                return;
+            }
 
             bool isLeft = (index & 1) == 0;
             transform.localRotation = isLeft ? eyeRotL[slot] : eyeRotR[slot];

@@ -129,6 +129,7 @@ public class BasisSceneSDKInspector : Editor
             // Build Button
             Button buildButton = BasisHelpersGizmo.Button(uiElementsRoot, BasisSDKConstants.BuildButton);
             BasisSDKCommonInspector.StyleBuildButton(buildButton);
+            BasisSDKCommonInspector.CreateStatsButton(buildButton, BasisScene);
 
             BasisAssetBundleObject assetBundleObject = AssetDatabase.LoadAssetAtPath<BasisAssetBundleObject>(BasisAssetBundleObject.AssetBundleObject);
             buildButton.clicked += () => Build(assetBundleObject.selectedTargets, BasisScene.BasisBundleDescription.AssetBundleIcon);

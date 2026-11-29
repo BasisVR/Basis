@@ -153,6 +153,8 @@ public static partial class BasisMediaSessionGovernor
         return entry;
     }
 
+    static Vector3 sortListener;
+    static readonly System.Comparison<Entry> CompareForSlotAtListener = (a, b) => CompareForSlot(a, b, sortListener);
     static void Evaluate()
     {
         int cap = MaxActive;
@@ -196,8 +198,8 @@ public static partial class BasisMediaSessionGovernor
 
         if (ranked.Count == 0) return;
 
-        Vector3 listener = ListenerPosition();
-        ranked.Sort((a, b) => CompareForSlot(a, b, listener));
+        sortListener = ListenerPosition();
+        ranked.Sort(CompareForSlotAtListener);
 
         // The retained set is chosen before anything moves, so a dormant
         // player held off by the swap margin leaves the one it would have
@@ -213,7 +215,7 @@ public static partial class BasisMediaSessionGovernor
                 Active = !entry.Dormant,
                 Promoted = IsPromoted(entry, now),
                 Held = now - entry.SettledAt < DwellSeconds,
-                Distance = DistanceTo(entry, listener),
+                Distance = DistanceTo(entry, sortListener),
             });
         }
 

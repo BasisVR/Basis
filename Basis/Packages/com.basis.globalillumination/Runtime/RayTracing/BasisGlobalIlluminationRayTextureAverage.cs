@@ -180,6 +180,11 @@ public sealed class BasisGlobalIlluminationRayTextureAverage : IDisposable
         }
 
         pending.Add(key);
+        IssueReadback(scratch, key, updateCount);
+    }
+
+    private void IssueReadback(RenderTexture scratch, EntityId key, uint updateCount)
+    {
         AsyncGPUReadback.Request(scratch, ScratchMip, TextureFormat.RGBAFloat, request =>
         {
             RenderTexture.ReleaseTemporary(scratch);

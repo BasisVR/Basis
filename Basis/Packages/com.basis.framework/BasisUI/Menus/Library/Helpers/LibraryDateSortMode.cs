@@ -4,6 +4,8 @@ namespace Basis.BasisUI
     {
         Name,
         DateOldestToNewest,
-        DateNewestToOldest
+        DateNewestToOldest,
+        BuiltInFirst,
+        ServerProvidedFirst
     }
 }

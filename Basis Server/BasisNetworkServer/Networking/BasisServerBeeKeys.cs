@@ -16,7 +16,14 @@ namespace Basis.Network.Server.Generic
     {
         public const int HeaderBytes = 8, IterationCount = 10000, IvBytes = 16;
         public const long MaxConnectorBytes = 64L * 1024 * 1024, MaxSkipBytes = 512L * 1024 * 1024;
-        private static readonly HttpClient http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+        public const string UserAgent = "BasisServer/1.0 (Basis content keys) UnityPlayer/6000.7.0b11";
+        private static readonly HttpClient http = CreateClient();
+        private static HttpClient CreateClient()
+        {
+            HttpClient client = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+            client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", UserAgent);
+            return client;
+        }
         public static async Task<(byte[] Grant, string Error)> DeriveAsync(string url, string password, CancellationToken cancellationToken = default)
         {
             try

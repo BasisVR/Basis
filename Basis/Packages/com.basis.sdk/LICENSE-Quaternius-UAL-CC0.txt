@@ -1,0 +1,9 @@
+Animator/Animations/JumpStart.anim, HumanoidFall.anim and JumpLand.anim (the stock locomotion's Jump,
+Falling and Landing poses) are made from Jump_Start, Jump_Loop and Jump_Land of the Universal
+Animation Library (Standard) by Quaternius, each cut to a window and retimed to the stock clip's length.
+
+https://opengameart.org/content/universal-animation-library
+https://quaternius.com/packs/universalanimationlibrary.html
+
+License: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/

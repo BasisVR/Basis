@@ -4,6 +4,7 @@
 //! FramePool carries decoded frames to the present pass.
 
 mod audio;
+pub mod bgra_ahead;
 mod capabilities;
 mod pipeline;
 mod playable;
@@ -394,6 +395,7 @@ impl Session {
         );
 
         let px = Arc::new(PipelineShared {
+            bgra_ahead: bgra_ahead::BgraAhead::default(),
             shared: Arc::clone(&shared),
             diag,
             wall,

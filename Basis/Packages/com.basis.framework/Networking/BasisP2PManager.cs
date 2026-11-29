@@ -1251,7 +1251,7 @@ namespace Basis.Scripts.Networking
                 else if (header == BasisNetworkCommons.DeltaControlLinkCapabilities && reader.TryGetByte(out byte capabilities))
                 {
                     session.RemoteCapabilities = capabilities;
-                    BasisDeviceManagement.EnqueueOnMainThread(() => OnPeerCapabilities?.Invoke(expectedOtherId));
+                    PostPeerCapabilities(expectedOtherId);
                 }
                 return true;
             }
@@ -1269,6 +1269,11 @@ namespace Basis.Scripts.Networking
             return BasisNetworkHandleAvatarDelta.Handle(reader);
         }
 
+        private static void PostPeerCapabilities(ushort otherId)
+        {
+            BasisDeviceManagement.EnqueueOnMainThread(() => OnPeerCapabilities?.Invoke(otherId));
+        }
+
         private static void HandleDirectP2PPacket(byte channel, NetPacketReader reader, ushort senderPlayerId, DeliveryMethod deliveryMethod)
         {
             if (channel == BasisNetworkCommons.DirectSceneChannel)
@@ -1276,8 +1281,7 @@ namespace Basis.Scripts.Networking
                 if (reader.AvailableBytes < sizeof(ushort)) return;
                 ushort messageIndex = reader.GetUShort();
                 byte[] payload = reader.AvailableBytes > 0 ? reader.GetRemainingBytes() : Array.Empty<byte>();
-                DirectInbound.Enqueue(() =>
-                    BasisNetworkGenericMessages.HandleDirectP2PSceneMessage(senderPlayerId, messageIndex, payload, deliveryMethod));
+                PostDirectSceneMessage(senderPlayerId, messageIndex, payload, deliveryMethod);
             }
             else
             {
@@ -1285,9 +1289,18 @@ namespace Basis.Scripts.Networking
                 byte messageIndex = reader.GetByte();
                 byte avatarLinkIndex = reader.GetByte();
                 byte[] payload = reader.AvailableBytes > 0 ? reader.GetRemainingBytes() : Array.Empty<byte>();
-                DirectInbound.Enqueue(() =>
-                    BasisNetworkGenericMessages.HandleDirectP2PAvatarMessage(senderPlayerId, messageIndex, avatarLinkIndex, payload, deliveryMethod));
+                PostDirectAvatarMessage(senderPlayerId, messageIndex, avatarLinkIndex, payload, deliveryMethod);
             }
+        }
+
+        private static void PostDirectSceneMessage(ushort senderPlayerId, ushort messageIndex, byte[] payload, DeliveryMethod deliveryMethod)
+        {
+            DirectInbound.Enqueue(() => BasisNetworkGenericMessages.HandleDirectP2PSceneMessage(senderPlayerId, messageIndex, payload, deliveryMethod));
+        }
+
+        private static void PostDirectAvatarMessage(ushort senderPlayerId, byte messageIndex, byte avatarLinkIndex, byte[] payload, DeliveryMethod deliveryMethod)
+        {
+            DirectInbound.Enqueue(() => BasisNetworkGenericMessages.HandleDirectP2PAvatarMessage(senderPlayerId, messageIndex, avatarLinkIndex, payload, deliveryMethod));
         }
 
         private static bool IsPluginChannel(byte channel) => channel == BasisNetworkCommons.PluginReliableChannel || channel == BasisNetworkCommons.PluginSequencedChannel || channel == BasisNetworkCommons.PluginUnreliableChannel;

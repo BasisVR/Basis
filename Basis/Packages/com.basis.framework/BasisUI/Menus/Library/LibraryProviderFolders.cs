@@ -171,6 +171,12 @@ namespace Basis.BasisUI
                 case LibraryDateSortMode.DateNewestToOldest:
                     rows = rows.OrderByDescending(row => row.Folder.CreatedUtcTicks).ToList();
                     break;
+                case LibraryDateSortMode.BuiltInFirst:
+                    rows = rows.OrderBy(row => row.Items.Any(IsEmbeddedAddressable) ? 0 : 1).ThenBy(row => row.Folder.Name).ToList();
+                    break;
+                case LibraryDateSortMode.ServerProvidedFirst:
+                    rows = rows.OrderBy(row => row.Items.Any(BasisServerProvidedItems.IsServerProvided) ? 0 : 1).ThenBy(row => row.Folder.Name).ToList();
+                    break;
             }
 
             ClearTabContent(tab.Descriptor.ContentParent);
