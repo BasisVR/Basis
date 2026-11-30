@@ -91,7 +91,8 @@ namespace Basis.IK
         public Vector3 BendNormal, AnteriorNormal;
         public Quaternion HintRotation;
         public bool HintIsTracker, HasHintRotation;
-        public Vector3 FootForward, Up, HipsForward, HipsRight;
+        public Quaternion FootRotation;
+        public Vector3 Up, HipsForward, HipsRight;
         public bool HasBodyFrame;
     }
     public struct BasisLegSolveResult

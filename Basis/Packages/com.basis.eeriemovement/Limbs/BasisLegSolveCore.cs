@@ -7,7 +7,7 @@ namespace Basis.IK
         public const float MinKneeInteriorDeg = 20f, MaxKneeInteriorDeg = 176f, KneeAnteriorSoftDeg = 85f;
         public const float KneeAnteriorHardDeg = 89.5f, KneeAnteriorTaperStartDeg = 160f, TrackerShinRollMaxDeg = 45f;
         public const float KneeHintForward = 0.75f;
-        public const float KneeHintFootFlatTrust = 0.3f;
+        public const float KneeHintFootSwingFull = 0.5f, KneeHintFootSwingZero = 0.26f;
         public const float KneeHintFootAgreeFull = -0.34f, KneeHintFootAgreeZero = -0.94f;
         public const float KneeHintHingeFadeStart = 0.4f, KneeHintHingeFadeFull = 0.6f;
         public const float KneeTrackerHintBias = 0.06f;
@@ -69,7 +69,7 @@ namespace Basis.IK
                 legAxis = legLen > epsilon ? legAxis / legLen : -i.Up;
 
                 // The knee bends around the hips' left/right axis, so the kneecap faces leg x hipsRight
-                Vector3 hipsPerp = Vector3.ProjectOnPlane(i.HipsForward, legAxis), footPerp = Vector3.ProjectOnPlane(i.FootForward, legAxis);
+                Vector3 hipsPerp = Vector3.ProjectOnPlane(i.HipsForward, legAxis);
                 Vector3 pushDir = hipsPerp.sqrMagnitude > sqrEpsilon ? hipsPerp.normalized : i.HipsForward;
                 Vector3 hingeDir = Vector3.Cross(legAxis, i.HipsRight);
                 float hingeLen = hingeDir.magnitude; // sin of the leg/hipsRight angle
@@ -80,19 +80,16 @@ namespace Basis.IK
                     pushDir = Vector3.Slerp(pushDir, hingeDir / hingeLen, hingeTrust).normalized;
                 }
 
-                // The foot steers the knee only when it points clearly out from the leg and roughly the same way as the knee.
-                // Its pull fades as it turns away so a splayed or pointed foot doesn't pop the knee.
-                float footLen = footPerp.magnitude;
-                if (footLen > epsilon)
-                {
-                    Vector3 footN = footPerp / footLen;
-                    float agree = Mathf.Clamp01((Vector3.Dot(footN, pushDir) - KneeHintFootAgreeZero) / (KneeHintFootAgreeFull - KneeHintFootAgreeZero));
-                    float footTrust = Mathf.Clamp01(footLen / KneeHintFootFlatTrust) * agree * agree * (3f - 2f * agree);
-                    if (footTrust > 0f)
-                    {
-                        pushDir = Vector3.Slerp(pushDir, footN, footTrust).normalized;
-                    }
-                }
+                Vector3 legUp = -legAxis;
+                Quaternion footOffset = i.FootRotation * Quaternion.Inverse(Quaternion.LookRotation(pushDir, legUp));
+                float footTwist = BasisIKMath.TwistAngleRad(footOffset, legUp);
+                float twistSin = footOffset.x * legUp.x + footOffset.y * legUp.y + footOffset.z * legUp.z;
+                float swingCos = Mathf.Sqrt(twistSin * twistSin + footOffset.w * footOffset.w);
+                float swingTrust = Mathf.Clamp01((swingCos - KneeHintFootSwingZero) / (KneeHintFootSwingFull - KneeHintFootSwingZero));
+                swingTrust = swingTrust * swingTrust * (3f - 2f * swingTrust);
+                float agree = Mathf.Clamp01((Mathf.Cos(footTwist) - KneeHintFootAgreeZero) / (KneeHintFootAgreeFull - KneeHintFootAgreeZero));
+                float footTrust = swingTrust * agree * agree * (3f - 2f * agree);
+                pushDir = (BasisIKMath.AngleAxisRad(footTwist * footTrust, legUp) * pushDir).normalized;
 
                 // Start on the leg line where the knee sits, then push out in front of it.
                 float kneeFrac = maxReach > epsilon ? abLen / maxReach : 0.5f;

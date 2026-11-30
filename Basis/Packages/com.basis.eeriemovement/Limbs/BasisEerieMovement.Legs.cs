@@ -104,7 +104,7 @@ namespace Basis.IK
             input.HasBodyFrame = bodyFrame.Valid;
             input.HipsForward = bodyFrame.Forward;
             input.HipsRight = bodyFrame.Right;
-            input.FootForward = (isLeft ? targetRotationLeftLowerLeg : targetRotationRightLowerLeg) * Vector3.forward; // Foot target's control rotation, before any preserveTip swap
+            input.FootRotation = isLeft ? targetRotationLeftLowerLeg : targetRotationRightLowerLeg; // Foot target's control rotation, before any preserveTip swap
             input.Up = playerUp;
 
             BasisLegSolveCore.Solve(input, out BasisLegSolveResult result);
