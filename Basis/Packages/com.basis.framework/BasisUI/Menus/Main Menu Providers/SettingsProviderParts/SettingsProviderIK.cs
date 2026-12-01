@@ -293,6 +293,11 @@ public static partial class SettingsProviderIK
 
             CreateRememberCalibrationControls(trackingParent);
 
+            var lockHipsToggle = PanelToggle.CreateNewEntry(trackingParent);
+            lockHipsToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.spineLock.hips"));
+            lockHipsToggle.AssignBinding(BasisSettingsDefaults.FBIKLockHips);
+            lockHipsToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.spineLock.hips.tooltip"));
+
             var trackerVisualsDropdown = PanelDropdown.CreateNewEntry(trackingParent);
             trackerVisualsDropdown.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.trackerVisuals.title"));
             trackerVisualsDropdown.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.trackerVisuals.tooltip"));
@@ -1051,6 +1056,7 @@ public static partial class SettingsProviderIK
         BasisSettingsDefaults.FBIKProtectElbow.ResetToDefault();
         BasisSettingsDefaults.FBIKCollideTrackedElbow.ResetToDefault();
         BasisSettingsDefaults.FBIKElbowHintRotationOnly.ResetToDefault();
+        BasisSettingsDefaults.FBIKLockHips.ResetToDefault();
         BasisSettingsDefaults.FBIKChestRadius.ResetToDefault();
         BasisSettingsDefaults.FBIKCollisionSkin.ResetToDefault();
         BasisSettingsDefaults.FBIKHandRadius.ResetToDefault();
