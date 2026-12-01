@@ -74,7 +74,6 @@ namespace Basis.IK
         public float restChordHeadHips, restChordHeadLumbar, restChordHeadUpper, restReachHeadLumbar;
         public Quaternion chestTrackedRot, chestRestFromHead;
         public const float SpineHeadFollow = 0.3f; // How much spine bends with head, no hip tracker,
-        public const float TrackedHipsRotationFollow = 0f;
         public bool shoulderSolveEnabled;
         public float shoulderElevationFactor, shoulderProtractionFactor, shoulderTrackerBlendTime;
         public bool protectElbow, collideTrackedElbow, elbowHintRotationOnly, lockHips;
