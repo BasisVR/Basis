@@ -30,7 +30,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             bool influencing = IsInfluencing(desktopCenterEye.GetState()) ||
                             IsInfluencing(leftHand.GetState()) ||
                             IsInfluencing(rightHand.GetState());
-            if (!skipExtras && !influencing)
+            if (!skipExtras && !influencing && extras != null)
             {
                 for (int i = 0; i < extras.Length; i++)
                 {
@@ -49,7 +49,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             bool interacting = desktopCenterEye.GetState() == BasisInteractInputState.Interacting ||
                             leftHand.GetState() == BasisInteractInputState.Interacting ||
                             rightHand.GetState() == BasisInteractInputState.Interacting;
-            if (!skipExtras && !interacting)
+            if (!skipExtras && !interacting && extras != null)
             {
                 for (int i = 0; i < extras.Length; i++)
                 {
@@ -74,7 +74,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             if (rightHand.GetState() == state)
                 func(rightHand.Source);
 
-            if (!skipExtras)
+            if (!skipExtras && extras != null)
             {
                 for (int i = 0; i < extras.Length; i++)
                 {
@@ -143,7 +143,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             }
 
             // Extras
-            if (!skipExtras)
+            if (!skipExtras && extras != null)
             {
                 foreach (var x in extras)
                 {
@@ -162,11 +162,12 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
         public readonly BasisInputWrapper[] ToArray()
         {
-            primary[0] = desktopCenterEye;
-            primary[1] = leftHand;
-            primary[2] = rightHand;
+            BasisInputWrapper[] scratch = primary ?? new BasisInputWrapper[3];
+            scratch[0] = desktopCenterEye;
+            scratch[1] = leftHand;
+            scratch[2] = rightHand;
 
-            if (extras.Length != 0)
+            if (extras != null && extras.Length != 0)
             {
                 BasisInputWrapper[] all = new BasisInputWrapper[3 + extras.Length];
                 all[0] = desktopCenterEye;
@@ -175,7 +176,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 Array.Copy(extras, 0, all, 3, extras.Length);
                 return all;
             }
-            return primary;
+            return scratch;
         }
 
         public static bool IsInteractionRole(BasisBoneTrackedRole role)

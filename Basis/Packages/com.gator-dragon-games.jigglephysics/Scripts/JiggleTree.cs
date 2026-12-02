@@ -94,7 +94,9 @@ public unsafe class JiggleTree {
     public void ResampleRestPose() {
         var bonesLength = bones.Length;
         for(int i=0;i<bonesLength;i++) {
-            bones[i].GetLocalPositionAndRotation(out var pos, out var rot);
+            var bone = bones[i];
+            if (!bone) continue;
+            bone.GetLocalPositionAndRotation(out var pos, out var rot);
             restPositions[i] = pos;
             restRotations[i] = rot;
         }

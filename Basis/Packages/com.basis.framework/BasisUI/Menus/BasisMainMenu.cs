@@ -54,6 +54,11 @@ namespace Basis.BasisUI
 
         public BasisMainMenu()
         {
+            if (!MenuObjectInstance)
+            {
+                BasisDebug.LogError("Main menu root failed to load, menu not built.");
+                return;
+            }
             HotbarMenu = BasisMenuPanel.CreateNew(BasisMenuPanel.PanelData.Toolbar(MenuTitle), MenuObjectInstance.PanelRoot);
             HotbarMenu.SetLayer(BasisMenuPanel.PanelLayer.MainMenu);
 
@@ -437,6 +442,13 @@ namespace Basis.BasisUI
             _hiddenToggleRequested = null;
 
             Instance = new BasisMainMenu();
+            if (!Instance.MenuObjectInstance)
+            {
+                Instance.Release();
+                Instance = null;
+                BasisMenuStateMemory.WasOpen = false;
+                return;
+            }
             BasisMenuPromptRestore.SetOwner(Instance.MenuObjectInstance);
             BasisCursorManagement.UnlockCursor(nameof(BasisMainMenu));
             SetMicrophoneIconHudVisible(false);
@@ -558,10 +570,10 @@ namespace Basis.BasisUI
             Instance = null;
             IsTemporarilyHidden = false;
             _hiddenToggleRequested = null;
+            BasisMenuStateMemory.WasOpen = false;
             BasisCursorManagement.LockCursor(nameof(BasisMainMenu));
             BasisUILoadingBar.SetHudSuppressed(false);
             SetMicrophoneIconHudVisible(true);
-            BasisMenuStateMemory.WasOpen = false;
             OpenStateChanged?.Invoke(false);
         }
 
@@ -577,7 +589,7 @@ namespace Basis.BasisUI
 
         public static BasisMenuPanel CreateActiveMenu(BasisMenuPanel.PanelData data, string style, BasisMenuActionProvider<BasisMainMenu> provider = null)
         {
-            if (!Instance)
+            if (!Instance || !Instance.MenuObjectInstance)
             {
                 return null;
             }

@@ -627,11 +627,15 @@ public static class JigglePhysics {
             lastJiggleRig = currentJiggleTreeSegment.jiggleRigData;
         }
         if (!lastJiggleRig.GetIsExcluded(t)) {
+            if (!lastJiggleRig.TryGetCache(t, out var cache)) {
+                newIndex = -1;
+                return;
+            }
             var children = BorrowVisitChildList(depth);
             lastJiggleRig.GetValidChildrenInto(t, children);
+            DropUncachedChildren(lastJiggleRig, children);
             var validChildrenCount = children.Count;
             var currentPosition = t.position;
-            var cache = lastJiggleRig.GetCache(t);
             if (Vector3.Distance(currentPosition, lastPosition) < MERGE_DISTANCE) {
                 if (validChildrenCount > 0) {
                     for (int i = 0; i < validChildrenCount; i++) {
@@ -732,6 +736,24 @@ public static class JigglePhysics {
             newIndex = -1;
         }
 
+    }
+
+    /// <summary>
+    /// Drops children the rig's cache has never seen and no nested rig owns. Those were parented onto
+    /// the chain after the cache was built (content clipping a prop to a bone); they are not part of
+    /// the simulation, and visiting them would fail the cache lookup and abort every tree build.
+    /// </summary>
+    private static void DropUncachedChildren(JiggleRigData rig, List<Transform> children) {
+        for (int i = children.Count - 1; i >= 0; i--) {
+            var child = children[i];
+            if (rig.TryGetCache(child, out _)) {
+                continue;
+            }
+            if (Application.isPlaying && GetJiggleTreeSegmentByBone(child, out _)) {
+                continue;
+            }
+            children.RemoveAt(i);
+        }
     }
 
     private static List<Transform> BorrowVisitChildList(int depth) {

@@ -255,6 +255,10 @@ namespace UnityEngine.Rendering.Universal
             for (var probeIndex = 0; probeIndex < probeCount; probeIndex++)
             {
                 var probe = probes[probeIndex];
+                if (!probe.reflectionProbe)
+                {
+                    continue;
+                }
 
                 var texture = probe.texture;
                 var id = probe.reflectionProbe.GetEntityId();
@@ -382,6 +386,11 @@ namespace UnityEngine.Rendering.Universal
             for (var probeIndex = 0; probeIndex < probeCount; probeIndex++)
             {
                 var probe = probes[probeIndex];
+                if (!probe.reflectionProbe)
+                {
+                    skipCount++;
+                    continue;
+                }
                 var id = probe.reflectionProbe.GetEntityId();
                 var dataIndex = probeIndex - skipCount;
 #pragma warning disable 618 // Todo(@daniel.andersen): Remove deprecated API usage

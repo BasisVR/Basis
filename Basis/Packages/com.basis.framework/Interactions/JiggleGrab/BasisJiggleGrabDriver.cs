@@ -61,6 +61,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             public JiggleTree tree;
             public int resolvedRootID;
             public int resolvedPointIndex = -1;
+            public Transform resolvedBone;
             public Animator cachedGrabberAnimator;
             public Transform cachedGrabberHand;
         }
@@ -915,11 +916,16 @@ namespace Basis.Scripts.BasisSdk.Interactions
             {
                 return false;
             }
-            if (ReferenceEquals(state.tree, tree) && state.resolvedRootID == tree.rootID && state.resolvedPointIndex >= 0)
+            Transform[] bones = tree.bones;
+            // JiggleTree.Set rebuilds in place under the same object and rootID, so a tree that
+            // lost or gained a bone (a prop parented onto the chain, then deleted) keeps passing the
+            // reference check while the cached index now points past the end or at another bone.
+            int cached = state.resolvedPointIndex;
+            if (ReferenceEquals(state.tree, tree) && state.resolvedRootID == tree.rootID && cached >= 0
+                && cached < bones.Length && cached < tree.pointCount && ReferenceEquals(bones[cached], state.resolvedBone))
             {
                 return true;
             }
-            Transform[] bones = tree.bones;
             int resolved = -1;
             if (state.pointIndex < bones.Length && bones[state.pointIndex]
                 && HashBoneName(bones[state.pointIndex].name) == state.boneNameHash)
@@ -945,6 +951,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             state.tree = tree;
             state.resolvedRootID = tree.rootID;
             state.resolvedPointIndex = resolved;
+            state.resolvedBone = bones[resolved];
             return true;
         }
 
@@ -1073,7 +1080,8 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 {
                     if (state.tree == null || state.tree.bones == null || state.resolvedPointIndex < 0
                         || state.resolvedPointIndex >= state.tree.bones.Length
-                        || !state.tree.bones[state.resolvedPointIndex])
+                        || !state.tree.bones[state.resolvedPointIndex]
+                        || !ReferenceEquals(state.tree.bones[state.resolvedPointIndex], state.resolvedBone))
                     {
                         removalScratch.Add(state);
                         continue;
@@ -1178,6 +1186,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 state.applied = false;
                 state.tree = null;
                 state.resolvedPointIndex = -1;
+                state.resolvedBone = null;
                 state.unresolvedSince = 0f;
                 applied.Remove(state);
             }
@@ -1296,6 +1305,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 tree = tree,
                 resolvedRootID = tree.rootID,
                 resolvedPointIndex = pointIndex,
+                resolvedBone = tree.bones[pointIndex],
                 editorMaxStretchFactor = rig.GetMaxGrabStretch(),
             };
             allGrabs.Add(editorGrab);

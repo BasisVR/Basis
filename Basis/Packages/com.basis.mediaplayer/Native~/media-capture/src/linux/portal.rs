@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::os::fd::OwnedFd;
+use std::path::PathBuf;
 use std::pin::Pin;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::task::{Context, Poll, Waker};
@@ -23,6 +24,10 @@ const SOURCE_WINDOW: u32 = 2;
 const CURSOR_HIDDEN: u32 = 1;
 const CURSOR_EMBEDDED: u32 = 2;
 const RESPONSE_TIMEOUT: Duration = Duration::from_secs(120);
+/// `persist_mode` 2: the permission lasts until the user revokes it, so a later share restores the same screen or window
+/// without the desktop's dialog (ScreenCast version 4 and later).
+const PERSIST_UNTIL_REVOKED: u32 = 2;
+const RESTORE_TOKEN_FILE: &str = "screencast-restore-token";
 const POLL: Duration = Duration::from_millis(50);
 
 struct Session {
@@ -105,6 +110,76 @@ pub(crate) fn available() -> bool {
         .ok()
         .and_then(|conn| property_u32(&conn, "version"))
         .is_some_and(|v| v >= 1)
+}
+
+/// Where the last approved choice is kept: `$XDG_STATE_HOME/basis`, else `~/.local/state/basis`.
+fn restore_token_path_from(state_home: Option<String>, home: Option<String>) -> Option<PathBuf> {
+    let base = match state_home.filter(|s| s.starts_with('/')) {
+        Some(state) => PathBuf::from(state),
+        None => PathBuf::from(home.filter(|h| !h.is_empty())?).join(".local/state"),
+    };
+    Some(base.join("basis").join(RESTORE_TOKEN_FILE))
+}
+
+fn restore_token_path() -> Option<PathBuf> {
+    restore_token_path_from(
+        std::env::var("XDG_STATE_HOME").ok(),
+        std::env::var("HOME").ok(),
+    )
+}
+
+/// A token the portal handed back: printable, no whitespace, of a sane length; anything else is not sent back.
+fn valid_restore_token(token: &str) -> bool {
+    !token.is_empty() && token.len() <= 512 && token.chars().all(|c| c.is_ascii_graphic())
+}
+
+fn load_restore_token() -> Option<String> {
+    let text = std::fs::read_to_string(restore_token_path()?).ok()?;
+    let token = text.trim();
+    valid_restore_token(token).then(|| token.to_string())
+}
+
+fn write_restore_token(path: &std::path::Path, token: &str) -> std::io::Result<()> {
+    use std::io::Write;
+    use std::os::unix::fs::OpenOptionsExt;
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    let partial = path.with_extension("tmp");
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .mode(0o600)
+        .open(&partial)?;
+    file.write_all(token.as_bytes())?;
+    file.sync_all()?;
+    std::fs::rename(&partial, path)
+}
+
+fn save_restore_token(token: &str) {
+    let Some(path) = restore_token_path() else {
+        return;
+    };
+    if let Err(e) = write_restore_token(&path, token) {
+        media_diag::diag_log!("capture: could not keep the screen cast choice: {e}");
+    }
+}
+
+/// Forgets the remembered screen or window: the next share asks in the desktop's dialog again. Called when the user ends
+/// the share from the desktop (its own stop control), which is how a different screen or window is chosen next time, and
+/// when a remembered choice no longer starts.
+pub(crate) fn forget_restore_token() {
+    if let Some(path) = restore_token_path() {
+        let _ = std::fs::remove_file(path);
+    }
+}
+
+fn restore_token(results: &Results) -> Option<String> {
+    match unwrap_variant(results.get("restore_token")?) {
+        Value::Str(s) if valid_restore_token(s.as_str()) => Some(s.to_string()),
+        _ => None,
+    }
 }
 
 fn sender_path_part(unique: &str) -> String {
@@ -354,10 +429,18 @@ pub(crate) fn request_screencast(
     if let Some(mode) = cursor_mode(cursor, property_u32(&conn, "AvailableCursorModes")) {
         options.insert("cursor_mode", Value::U32(mode));
     }
-    if version >= 4 {
-        options.insert("persist_mode", Value::U32(0));
-    }
-    call_request(
+    // Version 4 keeps the choice: the first share asks, later ones restore it without a dialog.
+    let restoring = if version >= 4 {
+        options.insert("persist_mode", Value::U32(PERSIST_UNTIL_REVOKED));
+        let saved = load_restore_token();
+        if let Some(saved) = &saved {
+            options.insert("restore_token", Value::from(saved.clone()));
+        }
+        saved.is_some()
+    } else {
+        false
+    };
+    let selected = call_request(
         &conn,
         &mut responses,
         &sender,
@@ -365,7 +448,11 @@ pub(crate) fn request_screencast(
         &(session_ref, options),
         &request_token,
         stop,
-    )?;
+    );
+    if selected.is_err() && restoring {
+        forget_restore_token();
+    }
+    selected?;
 
     let request_token = token();
     let options: Options<'_> =
@@ -378,7 +465,18 @@ pub(crate) fn request_screencast(
         &(session_ref, "", options),
         &request_token,
         stop,
-    )?;
+    );
+    if started.is_err() && restoring {
+        forget_restore_token();
+    }
+    let started = started?;
+    // A token is good for one restore: the portal hands back the next one with every start.
+    if version >= 4 {
+        match restore_token(&started) {
+            Some(next) => save_restore_token(&next),
+            None => forget_restore_token(),
+        }
+    }
     let (node_id, size) = first_stream(&started)
         .ok_or_else(|| CaptureError("the desktop portal shared no stream".into()))?;
 
@@ -425,6 +523,54 @@ mod tests {
         let t = token();
         assert!(t.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'));
         assert_ne!(t, token());
+    }
+
+    #[test]
+    fn restore_token_lives_in_the_state_folder() {
+        assert_eq!(
+            restore_token_path_from(Some("/state".into()), Some("/home/a".into())),
+            Some(PathBuf::from("/state/basis/screencast-restore-token"))
+        );
+        assert_eq!(
+            restore_token_path_from(None, Some("/home/a".into())),
+            Some(PathBuf::from("/home/a/.local/state/basis/screencast-restore-token"))
+        );
+        assert_eq!(
+            restore_token_path_from(Some("relative".into()), Some("/home/a".into())),
+            Some(PathBuf::from("/home/a/.local/state/basis/screencast-restore-token"))
+        );
+        assert_eq!(restore_token_path_from(None, None), None);
+        assert_eq!(restore_token_path_from(None, Some(String::new())), None);
+    }
+
+    #[test]
+    fn restore_token_read_from_the_start_results() {
+        let mut results = Results::new();
+        assert_eq!(restore_token(&results), None);
+        results.insert(
+            "restore_token".into(),
+            OwnedValue::try_from(Value::from("a1b2-c3")).unwrap(),
+        );
+        assert_eq!(restore_token(&results).as_deref(), Some("a1b2-c3"));
+        results.insert(
+            "restore_token".into(),
+            OwnedValue::try_from(Value::from("two words")).unwrap(),
+        );
+        assert_eq!(restore_token(&results), None);
+        assert!(!valid_restore_token(""));
+        assert!(!valid_restore_token(&"x".repeat(513)));
+    }
+
+    #[test]
+    fn restore_token_written_owner_only() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("basis_restore_token_{}", std::process::id()));
+        let path = dir.join("basis").join(RESTORE_TOKEN_FILE);
+        write_restore_token(&path, "first").unwrap();
+        write_restore_token(&path, "second").unwrap();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "second");
+        assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o600);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
