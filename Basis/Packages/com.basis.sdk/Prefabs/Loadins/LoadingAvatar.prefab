@@ -265,6 +265,8 @@ MonoBehaviour:
   AnimatorHumanScale: {x: 0.9921644, y: 0.9921644, z: 0.9921644}
   Renders:
   - {fileID: 8839165641088738499}
+  FirstPersonHiddenRenderers: []
+  FirstPersonOnlyRenderers: []
   TransformStorage:
     HumanoidBones: []
   ProcessingAvatarOptions:

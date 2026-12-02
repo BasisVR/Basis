@@ -40,6 +40,8 @@ namespace Basis.Scripts.BasisSdk.Interactions
         public const int MaxTouchTestsPerFrame = 512;
         /// <summary>How often a listener re-resolves the jiggle rigs under its root.</summary>
         public const float RigRefreshSeconds = 2f;
+        /// <summary>Cap on events waiting for delivery, so a feedback loop cannot grow the queue.</summary>
+        public const int MaxPendingEvents = 1024;
 
         public enum InteractionKind : byte
         {
@@ -70,6 +72,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
         {
             public Transform Root;
             public Action<InteractionEvent> Handler;
+            public bool Registered = true;
             public JiggleRig[] Rigs = Array.Empty<JiggleRig>();
             public float RigsRefreshedAt = float.NegativeInfinity;
             // Keyed by (playerId << 8 | hand): is that hand currently on one of these chains.
@@ -83,7 +86,18 @@ namespace Basis.Scripts.BasisSdk.Interactions
             public Vector3 Position;
         }
 
+        private struct PendingEvent
+        {
+            public Listener Listener;
+            public InteractionEvent Event;
+        }
+
         private static readonly List<Listener> listeners = new List<Listener>();
+        // Handlers run content code that can destroy its own object, release a grab or touch the
+        // grab lists, all of which mutate what the reporting loops are walking. Events are queued
+        // and delivered from FlushPending, after every loop that produced them has finished.
+        private static List<PendingEvent> pending = new List<PendingEvent>();
+        private static List<PendingEvent> delivering = new List<PendingEvent>();
         private static readonly List<int> touchScratch = new List<int>();
         private static int scanCursor;
 
@@ -123,6 +137,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             {
                 if (listeners[Index].Root == root && listeners[Index].Handler == handler)
                 {
+                    listeners[Index].Registered = false;
                     listeners.RemoveAt(Index);
                 }
             }
@@ -130,7 +145,13 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
         public static void Clear()
         {
+            for (int Index = 0; Index < listeners.Count; Index++)
+            {
+                listeners[Index].Registered = false;
+            }
             listeners.Clear();
+            pending.Clear();
+            delivering.Clear();
         }
 
         /// <summary>
@@ -248,6 +269,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             int listenerCount = listeners.Count;
             if (listenerCount == 0)
             {
+                pending.Clear();
                 return;
             }
 
@@ -262,6 +284,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 Listener listener = listeners[scanCursor];
                 if (listener.Root == null)
                 {
+                    listener.Registered = false;
                     listeners.RemoveAt(scanCursor);
                     listenerCount = listeners.Count;
                     if (listenerCount == 0)
@@ -278,6 +301,42 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 }
                 ScanListener(listener, now, ref budget);
             }
+            FlushPending();
+        }
+
+        /// <summary>
+        /// Delivers queued events. Anything a handler raises while this runs waits for the next
+        /// flush, and a listener that unregistered after its event was queued is skipped.
+        /// </summary>
+        private static void FlushPending()
+        {
+            if (pending.Count == 0)
+            {
+                return;
+            }
+            List<PendingEvent> swap = delivering;
+            delivering = pending;
+            pending = swap;
+            int count = delivering.Count;
+            for (int Index = 0; Index < count; Index++)
+            {
+                PendingEvent queued = delivering[Index];
+                if (!queued.Listener.Registered || queued.Listener.Root == null)
+                {
+                    continue;
+                }
+                try
+                {
+                    queued.Listener.Handler(queued.Event);
+                }
+                catch (Exception exception)
+                {
+                    // A listener that throws is a bug in that listener, not a reason to drop the rest of
+                    // this frame's events for everyone else.
+                    BasisDebug.LogError($"Jiggle interaction listener threw: {exception}");
+                }
+            }
+            delivering.Clear();
         }
 
         private static void ScanListener(Listener listener, float now, ref int budget)
@@ -466,16 +525,11 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
         private static void Dispatch(Listener listener, InteractionEvent interaction)
         {
-            try
+            if (pending.Count >= MaxPendingEvents)
             {
-                listener.Handler(interaction);
+                return;
             }
-            catch (Exception exception)
-            {
-                // A listener that throws is a bug in that listener, not a reason to drop the rest of
-                // this frame's events for everyone else.
-                BasisDebug.LogError($"Jiggle interaction listener threw: {exception}");
-            }
+            pending.Add(new PendingEvent { Listener = listener, Event = interaction });
         }
 
         private static int IndexOfRig(Listener listener, JiggleRig rig)

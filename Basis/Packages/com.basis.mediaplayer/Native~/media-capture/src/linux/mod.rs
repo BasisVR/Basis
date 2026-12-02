@@ -239,6 +239,8 @@ fn capture_video(shared: &Arc<Shared>) -> Result<(), CaptureError> {
             return Err(CaptureError(failure));
         }
         if cast.closed() {
+            // Ended from the desktop's own stop control: the next share asks which screen or window again.
+            portal::forget_restore_token();
             return Ok(());
         }
         if size == (0, 0) {

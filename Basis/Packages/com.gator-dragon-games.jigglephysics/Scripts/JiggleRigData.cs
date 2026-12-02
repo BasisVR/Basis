@@ -289,6 +289,18 @@ public struct JiggleRigData {
         }
         return true;
     }
+    /// <summary>
+    /// Cache lookup that reports a miss instead of throwing. A transform parented onto the chain at
+    /// runtime (a prop clipped to a bone) is not in the cache until a bone dies and forces a rebuild.
+    /// </summary>
+    public bool TryGetCache(Transform t, out JiggleTransformCachedData cachedData) {
+        if (transformToCachedDataMap == null || ReferenceEquals(t, null)) {
+            cachedData = default;
+            return false;
+        }
+        return transformToCachedDataMap.TryGetValue(t, out cachedData);
+    }
+
     public JiggleTransformCachedData GetCache(Transform t) {
 #if UNITY_EDITOR
         if (transformToCachedDataMap == null) {
@@ -317,8 +329,10 @@ public struct JiggleRigData {
         var boneCount = bones.Length;
         for (int i = 0; i < boneCount; i++) {
             var bone = bones[i];
-            var cache = GetCache(bone);
-            var parameter = GetJiggleBoneParameter(cache.normalizedDistanceFromRoot);
+            // The point count has to stay matched, so a bone the cache no longer knows (destroyed, or
+            // rebuilt out from under this tree) still gets a parameter, taken at the chain tip.
+            var distance = TryGetCache(bone, out var cache) ? cache.normalizedDistanceFromRoot : 1f;
+            var parameter = GetJiggleBoneParameter(distance);
             // Mirror the pinned override CreateJiggleTree's Visit assigns, otherwise every
             // animated-parameter push unpins an excluded root and the whole chain sways.
             // Slot 0 is exempt: it is the back projected virtual root, which only borrows the root

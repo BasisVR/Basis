@@ -61,7 +61,19 @@ namespace Basis.BasisUI
         }
 
         public PanelData Data;
-        public PanelElementDescriptor Descriptor { get; private set; }
+        public PanelElementDescriptor Descriptor
+        {
+            get
+            {
+                if (!_descriptor)
+                {
+                    _descriptor = GetComponent<PanelElementDescriptor>();
+                }
+                return _descriptor;
+            }
+            private set => _descriptor = value;
+        }
+        private PanelElementDescriptor _descriptor;
 
         /// <summary>The stack this panel is currently drawn in.</summary>
         public PanelLayer Layer { get; private set; }
