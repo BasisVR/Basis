@@ -63,6 +63,10 @@ public class RalivIKSpine
     public const float curveNeckLook = 0.35f;
     public const float curveMaxStep = 90f;
     public const float curveTolerance = 0.01f;
+    public const float chestMaxOffset = 0.2f;
+    public const float chestHorizontalWeight = 0.8f;
+    public const float chestBendFadeStart = 20f;
+    public const float chestBendFadeEnd = 60f;
     public static void SolveSpine(ref SpineData spineData)
     {
 
@@ -86,6 +90,10 @@ public class RalivIKSpine
         if (spineData.evenCurve)
         {
             BuildEvenCurve(ref spineData, hipRotationOffset, headRotationOffset);
+            if (spineData.chestHintWeight > 0f)
+            {
+                LimitChestTargetToCurve(ref spineData, hipRotationOffset);
+            }
         }
         else
         {
@@ -377,6 +385,36 @@ public class RalivIKSpine
                 target = spineData.headTargetPosition + fromHead.normalized * chestToHead;
             }
             spineData.chestTargetPosition = target;
+        }
+        static void LimitChestTargetToCurve(ref SpineData spineData, Quaternion hipRotationOffset)
+        {
+            const int chest = 2;
+            if (spineData.targetSpinePositions.Length <= chest + 1)
+            {
+                return;
+            }
+            Vector3 curveChest = spineData.targetSpinePositions[chest];
+            Vector3 chestUp = spineData.targetSpinePositions[chest + 1] - curveChest;
+            if (chestUp.sqrMagnitude < BasisEerieMovement.sqrEpsilon)
+            {
+                return;
+            }
+            chestUp = chestUp.normalized;
+            Vector3 offset = spineData.chestTargetPosition - curveChest;
+            Vector3 along = chestUp * Vector3.Dot(offset, chestUp);
+            offset = along + (offset - along) * chestHorizontalWeight;
+
+            float maxOffset = spineData.length * chestMaxOffset;
+            if (offset.sqrMagnitude > maxOffset * maxOffset)
+            {
+                offset = offset.normalized * maxOffset;
+            }
+
+            Quaternion chestRotationOffset = spineData.chestTargetRotation * Quaternion.Inverse(spineData.restRotations[chest]);
+            float hipToChestAngle = Quaternion.Angle(hipRotationOffset, chestRotationOffset);
+            offset *= 1f - Mathf.InverseLerp(chestBendFadeStart, chestBendFadeEnd, hipToChestAngle);
+
+            spineData.chestTargetPosition = curveChest + offset;
         }
         static Quaternion SafeFromToRotation(Vector3 from, Vector3 to)
         {
