@@ -85,9 +85,11 @@ namespace Basis.IK
             SpineData.headTargetRotation = headTargetRotation;
             // A tracked hip is the tracker's pose, not something to pull toward the head.
             SpineData.clampHipDistance = !plan.headPinnedHips && !plan.hipsTracked;
-            SpineData.hipPositionFollow = plan.hipsTracked ? TrackedHipsPositionFollow : 1f;
-            SpineData.hipRotationFollow = plan.hipsTracked ? TrackedHipsRotationFollow : 1f;
+            SpineData.hipPositionFollow = plan.hipsTracked && lockHips ? 0f : 1f;
+            SpineData.hipRotationFollow = plan.hipsTracked ? 0f : 1f;
             SpineData.headFollow = plan.headPinnedHips ? SpineHeadFollow : 1f;
+            SpineData.evenCurve = plan.hipsTracked;
+            SpineData.neckLook = plan.hasNeck ? RalivIKSpine.curveNeckLook : 0f;
             int chestIndex = count - 1 - plan.chestIdx;
             bool hasTrackedChest = plan.chestTracked && plan.chestChain && chestIndex > 0 && chestIndex < count - 1;
             SpineData.chestIndex = chestIndex;
@@ -104,6 +106,10 @@ namespace Basis.IK
                 poseStream.SetRotation(handle, SpineData.rotations[index]);
             }
 
+            if (SpineData.hipPositionFollow <= 0f)
+            {
+                return;
+            }
             BasisBoneHandle headHandle = chainHeadToSpine[0];
             Vector3 headCorrection = headTargetPosition - poseStream.GetPosition(headHandle);
             if (headCorrection.sqrMagnitude > sqrEpsilon)

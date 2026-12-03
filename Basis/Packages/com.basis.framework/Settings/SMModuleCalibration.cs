@@ -146,6 +146,7 @@ public partial class SMModuleCalibration : BasisSettingsBase
     private static string K_FBIK_PROTECT_ELBOW => BasisSettingsDefaults.FBIKProtectElbow.BindingKey;
     private static string K_FBIK_COLLIDE_TRACKED_ELBOW => BasisSettingsDefaults.FBIKCollideTrackedElbow.BindingKey;
     private static string K_FBIK_ELBOW_HINT_ROTATION_ONLY => BasisSettingsDefaults.FBIKElbowHintRotationOnly.BindingKey;
+    private static string K_FBIK_LOCK_HIPS => BasisSettingsDefaults.FBIKLockHips.BindingKey;
     private static string K_FBIK_CHEST_RADIUS => BasisSettingsDefaults.FBIKChestRadius.BindingKey;
     private static string K_FBIK_COLLISION_SKIN => BasisSettingsDefaults.FBIKCollisionSkin.BindingKey;
     private static string K_FBIK_HAND_RADIUS => BasisSettingsDefaults.FBIKHandRadius.BindingKey;
@@ -594,6 +595,10 @@ public partial class SMModuleCalibration : BasisSettingsBase
 
             case var s when s == K_FBIK_ELBOW_HINT_ROTATION_ONLY:
                 if (bool.TryParse(optionValue, out var ehroVal)) ApplyIKDataBool((ref BasisEerieMovement d) => d.elbowHintRotationOnly = ehroVal);
+                break;
+
+            case var s when s == K_FBIK_LOCK_HIPS:
+                if (bool.TryParse(optionValue, out var lhVal)) ApplyIKDataBool((ref BasisEerieMovement d) => d.lockHips = lhVal);
                 break;
 
             case var s when s == K_FBIK_CHEST_RADIUS:

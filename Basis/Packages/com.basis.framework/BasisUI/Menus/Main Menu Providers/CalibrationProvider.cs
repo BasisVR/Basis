@@ -119,6 +119,11 @@ namespace Basis.BasisUI
             seatedModeDropdown.AssignBinding(BasisSettingsDefaults.SitStand);
             NarrowDropdownForPanel(seatedModeDropdown);
 
+            var lockHipsToggle = PanelToggle.CreateNewEntry(container);
+            lockHipsToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.spineLock.hips"));
+            lockHipsToggle.AssignBinding(BasisSettingsDefaults.FBIKLockHips);
+            lockHipsToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.spineLock.hips.tooltip"));
+
             // How the avatar is sized against the player, by eye height or by arms, with
             // the arm ratio right under it. Auto picks arms in 3-point and eye height in full body.
             var scalingModeDropdown = PanelDropdown.CreateNewEntry(container);
