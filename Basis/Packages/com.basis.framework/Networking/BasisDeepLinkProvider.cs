@@ -33,8 +33,8 @@ namespace Basis.Scripts.Networking
         public static string Scheme => DeepLinkScheme + "://";
         public const string BundleUrlName = "org.basisvr." + DeepLinkScheme;
 
-        /// <summary>When true, only one Windows client instance runs at a time. Change before building.</summary>
-        private const bool SingleInstance = false;
+        /// <summary>When true, a Windows launch carrying a link or .BEE file hands it to the running client and exits; plain launches still start. Change before building.</summary>
+        private const bool SingleInstance = true;
 
         private const string DeepLinkEntryId = "__deeplink__";
 
@@ -335,6 +335,9 @@ namespace Basis.Scripts.Networking
         private static extern IntPtr CreateFileW(string name, uint access, uint share, IntPtr security,
             uint creation, uint flags, IntPtr tmpl);
 
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+        private static extern bool WaitNamedPipeW(string name, uint timeout);
+
         [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
         private static extern bool WriteFile(IntPtr file, byte[] buf, uint toWrite, out uint written, IntPtr overlapped);
 
@@ -353,16 +356,23 @@ namespace Basis.Scripts.Networking
                 bool forwarded = false;
                 IntPtr pipe = CreateFileW(PipeName, 0x40000000u /*GENERIC_WRITE*/, 0,
                     IntPtr.Zero, 3u /*OPEN_EXISTING*/, 0, IntPtr.Zero);
+                if (pipe == new IntPtr(-1) && WaitNamedPipeW(PipeName, 2000))
+                {
+                    pipe = CreateFileW(PipeName, 0x40000000u /*GENERIC_WRITE*/, 0,
+                        IntPtr.Zero, 3u /*OPEN_EXISTING*/, 0, IntPtr.Zero);
+                }
                 if (pipe != new IntPtr(-1))
                 {
                     forwarded = WriteFile(pipe, data, (uint)data.Length, out _, IntPtr.Zero);
                     CloseHandle(pipe);
                 }
 
-                if (forwarded)
-                    BasisDebug.Log($"[BasisDeepLink] Another instance is already running — forwarded {url} to it; closing this second instance.");
-                else
-                    BasisDebug.LogWarning($"[BasisDeepLink] Another instance is already running — could not forward {url} over the pipe; closing this second instance anyway.");
+                if (!forwarded)
+                {
+                    BasisDebug.LogWarning($"[BasisDeepLink] Another instance is running but could not take {url} over the pipe; opening it here instead.");
+                    return true;
+                }
+                BasisDebug.Log($"[BasisDeepLink] Another instance is already running, forwarded {url} to it; closing this second instance.");
                 System.Diagnostics.Process.GetCurrentProcess().Kill();
                 return false;
             }

@@ -12,6 +12,7 @@ namespace Basis.Scripts.Networking
         public const string BeeFileProductName = "Basis Unity";
         public const string BeeFileProgId = "BasisLabs.BEE";
         public const string BeeFileMimeType = "application/x-basis-bee";
+        public const string BeeFileTypeName = "Basis Encrypted Extension";
         public static bool OwnsBeeFiles => Application.productName == BeeFileProductName;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void InitializeBeeFiles()
@@ -83,15 +84,21 @@ namespace Basis.Scripts.Networking
             const int KEY_ALL_ACCESS = 0xF003F, REG_SZ = 1, RRF_RT_REG_SZ = 0x2, SHCNE_ASSOCCHANGED = 0x08000000;
             IntPtr hkcu = new IntPtr(unchecked((int)0x80000001));
             string cmd = $"\"{exePath}\" \"%1\"";
-            if (PlayerPrefs.GetString(prefsKey, string.Empty) == cmd) return;
+            string progKey = @"Software\Classes\" + BeeFileProgId;
+            System.Text.StringBuilder typeName = new System.Text.StringBuilder(256);
+            int typeNameSize = typeName.Capacity * 2;
+            bool typeNameCurrent = RegGetValueW(hkcu, progKey, null, RRF_RT_REG_SZ, out _, typeName, ref typeNameSize) == 0 && typeName.ToString() == BeeFileTypeName;
+            if (PlayerPrefs.GetString(prefsKey, string.Empty) == cmd && typeNameCurrent)
+            {
+                return;
+            }
             string extensionKey = @"Software\Classes\" + BasisBeeConstants.BasisEncryptedExtension.ToLowerInvariant();
             System.Text.StringBuilder current = new System.Text.StringBuilder(256);
             int size = current.Capacity * 2;
             bool claimDefault = RegGetValueW(hkcu, extensionKey, null, RRF_RT_REG_SZ, out _, current, ref size) != 0 || current.Length == 0 || current.ToString() == BeeFileProgId;
             if (!SetRegistryString(hkcu, extensionKey, claimDefault ? string.Empty : null, BeeFileProgId)) return;
             SetRegistryString(hkcu, extensionKey + @"\OpenWithProgids", BeeFileProgId, string.Empty);
-            string progKey = @"Software\Classes\" + BeeFileProgId;
-            if (!SetRegistryString(hkcu, progKey, string.Empty, Application.productName + " Bundle")) return;
+            if (!SetRegistryString(hkcu, progKey, string.Empty, BeeFileTypeName)) return;
             SetRegistryString(hkcu, progKey + @"\DefaultIcon", string.Empty, $"\"{exePath}\",0");
             if (!SetRegistryString(hkcu, progKey + @"\shell\open\command", string.Empty, cmd)) return;
             SHChangeNotify(SHCNE_ASSOCCHANGED, 0, IntPtr.Zero, IntPtr.Zero);
@@ -113,7 +120,11 @@ namespace Basis.Scripts.Networking
         {
             const string prefsKey = "__basis_beeFileCommand__";
             string safeExe = exePath.Replace("\n", "").Replace("\r", "");
-            if (PlayerPrefs.GetString(prefsKey, string.Empty) == safeExe) return;
+            string remembered = safeExe + "\n" + BeeFileTypeName;
+            if (PlayerPrefs.GetString(prefsKey, string.Empty) == remembered)
+            {
+                return;
+            }
             string share = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share");
             string mimeRoot = Path.Combine(share, "mime");
             string mimePackages = Path.Combine(mimeRoot, "packages");
@@ -124,7 +135,7 @@ namespace Basis.Scripts.Networking
                 "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
                 "<mime-info xmlns=\"http://www.freedesktop.org/standards/shared-mime-info\">\n" +
                 $"  <mime-type type=\"{BeeFileMimeType}\">\n" +
-                "    <comment>Basis encrypted bundle</comment>\n" +
+                $"    <comment>{BeeFileTypeName}</comment>\n" +
                 "    <glob pattern=\"*.bee\"/>\n" +
                 "    <glob pattern=\"*.BEE\"/>\n" +
                 "  </mime-type>\n" +
@@ -140,7 +151,7 @@ namespace Basis.Scripts.Networking
             RunProcess("update-mime-database", mimeRoot);
             RunProcess("xdg-mime", $"default {desktopName} {BeeFileMimeType}");
             RunProcess("update-desktop-database", desktopDir);
-            PlayerPrefs.SetString(prefsKey, safeExe);
+            PlayerPrefs.SetString(prefsKey, remembered);
             PlayerPrefs.Save();
         }
 #endif
