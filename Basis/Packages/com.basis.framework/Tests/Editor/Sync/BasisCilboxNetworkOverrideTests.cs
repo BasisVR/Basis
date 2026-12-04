@@ -65,6 +65,75 @@ namespace Basis.Tests.Sync
         }
 
         [Test]
+        public void Interpreter_PreservesThisThroughHelper_AndRedirectsItsNetworkingMethods()
+        {
+            var probe = new SerializedTypeDescriptor { assemblyName = "Assembly-CSharp", typeName = "NetworkThisProbe" };
+            SerializedTypeDescriptor network = SerializedTypeDescriptorBuilder.FromNativeType(typeof(BasisNetworkBehaviour));
+            var identity = new SerializedMethod
+            {
+                methodName = "Identity", fullSignature = "BasisNetworkBehaviour Identity()", maxStack = 1, isVoid = false,
+                body = new byte[] { 0x02, 0x2a }, // return this;
+                locals = Array.Empty<SerializedField>(), parameters = Array.Empty<SerializedField>(),
+                exceptionHandlers = Array.Empty<SerializedExceptionHandler>(),
+            };
+            var readOwner = new SerializedMethod
+            {
+                methodName = "ReadOwner", fullSignature = "Boolean ReadOwner()", maxStack = 1, isVoid = false,
+                body = new byte[] { 0x02, 0x28, 1, 0, 0, 0, 0x6f, 2, 0, 0, 0, 0x2a }, // return Identity().IsLocalOwner();
+                locals = Array.Empty<SerializedField>(), parameters = Array.Empty<SerializedField>(),
+                exceptionHandlers = Array.Empty<SerializedExceptionHandler>(),
+            };
+            var assembly = new SerializedAssembly
+            {
+                classes = new[]
+                {
+                    new SerializedClass
+                    {
+                        className = probe.typeName, staticFields = Array.Empty<SerializedField>(),
+                        instanceFields = Array.Empty<SerializedField>(), baseClassNames = Array.Empty<string>(),
+                        methods = new[] { identity, readOwner },
+                    },
+                },
+                metadata = new[]
+                {
+                    new SerializedMetadataToken
+                    {
+                        metaTokenIndex = 1, metaTokenType = (byte)MetaTokenType.mtMethod,
+                        typeDescriptor = probe, name = identity.methodName, methodFullSignature = identity.fullSignature,
+                        methodAssembly = "Assembly-CSharp", methodParameters = Array.Empty<SerializedTypeDescriptor>(),
+                        methodGenericArguments = Array.Empty<SerializedTypeDescriptor>(),
+                    },
+                    new SerializedMetadataToken
+                    {
+                        metaTokenIndex = 2, metaTokenType = (byte)MetaTokenType.mtMethod,
+                        typeDescriptor = network, name = nameof(BasisNetworkBehaviour.IsLocalOwner), methodFullSignature = "Boolean IsLocalOwner()",
+                        methodAssembly = typeof(BasisNetworkBehaviour).Assembly.GetName().Name,
+                        methodParameters = Array.Empty<SerializedTypeDescriptor>(), methodGenericArguments = Array.Empty<SerializedTypeDescriptor>(),
+                    },
+                },
+                enums = Array.Empty<SerializedEnum>(),
+            };
+            var box = root.AddComponent<CilboxSceneBasis>();
+            box.assemblyData = assembly.SerializeString();
+            box.BoxInitialize();
+            var proxy = root.AddComponent<CilboxProxy>();
+            proxy.box = box;
+            proxy.className = probe.typeName;
+            proxy.cls = box.GetClass(probe.typeName);
+            proxy.fields = Array.Empty<StackElement>();
+            var bridge = root.AddComponent<BasisNetworkCilboxBehaviour>();
+            bridge.Bind(proxy);
+            bridge.HasNetworkID = true;
+            bridge.IsOwnedLocallyOnServer = true;
+
+            Assert.AreSame(proxy, proxy.cls.methods[proxy.cls.methodNameToIndex[identity.methodName]].Interpret(proxy, Array.Empty<object>()));
+            CilboxMethod read = proxy.cls.methods[proxy.cls.methodNameToIndex[readOwner.methodName]];
+            Assert.AreEqual(true, read.Interpret(proxy, Array.Empty<object>()));
+            bridge.IsOwnedLocallyOnServer = false;
+            Assert.AreEqual(false, read.Interpret(proxy, Array.Empty<object>()));
+        }
+
+        [Test]
         public void SceneAndPropBoxes_OverrideGenericNetworkBehaviour()
         {
             AssertGenericOverride(root.AddComponent<CilboxSceneBasis>());
