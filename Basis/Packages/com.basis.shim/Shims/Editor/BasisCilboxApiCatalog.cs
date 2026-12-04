@@ -1683,8 +1683,8 @@ void OnDestroy() { manager.Unregister(this); }",
             },
             new CilboxApiNote
             {
-                TitleKey = "sdk.cilbox.note.noNetworkBehaviour.title",
-                BodyKey = "sdk.cilbox.note.noNetworkBehaviour.body",
+                TitleKey = "sdk.cilbox.note.networkBehaviour.title",
+                BodyKey = "sdk.cilbox.note.networkBehaviour.body",
             },
             new CilboxApiNote
             {
