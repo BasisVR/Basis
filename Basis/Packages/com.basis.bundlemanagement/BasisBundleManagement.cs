@@ -349,6 +349,121 @@ public static class BasisBundleManagement
         return (result.Value.Connector, string.Empty);
     }
 
+    public static async Task<(BasisBundleSection Section, bool FromCache, string ErrorMessage)> LoadExtraSection(BasisTrackedBundleWrapper bundleWrapper, int sectionIndex, long maxSectionBytes, bool forceDownload, CancellationToken cancellationToken)
+    {
+        BasisBundleConnector connector = bundleWrapper?.LoadableBundle?.BasisBundleConnector;
+        BasisBundleGenerated[] sections = connector?.BasisBundleGenerated;
+        if (sections == null || sectionIndex < 0 || sectionIndex >= sections.Length || sections[sectionIndex] == null)
+        {
+            return (default, false, "No such section.");
+        }
+        long sectionLength = sections[sectionIndex].EndByte;
+        if (sectionLength <= 0 || sectionLength > maxSectionBytes)
+        {
+            return (default, false, $"Section length {sectionLength} is out of range.");
+        }
+        long sectionsBefore = 0;
+        for (int Index = 0; Index < sectionIndex; Index++)
+        {
+            if (sections[Index] == null || sections[Index].EndByte <= 0)
+            {
+                return (default, false, "Section table is invalid.");
+            }
+            sectionsBefore += sections[Index].EndByte;
+        }
+        BasisRemoteEncyptedBundle remote = bundleWrapper.LoadableBundle.BasisRemoteBundleEncrypted;
+        string location = remote?.RemoteBeeFileLocation;
+        if (string.IsNullOrWhiteSpace(location))
+        {
+            return (default, false, "The bundle has no location.");
+        }
+        if (!remote.IsNetworkSourced && TryResolveLocalBeePath(location, out string localPath))
+        {
+            try
+            {
+                using (FileStream stream = new FileStream(localPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    byte[] header = new byte[BasisBeeConstants.RemoteHeaderSize];
+                    if (stream.Read(header, 0, header.Length) != header.Length)
+                    {
+                        return (default, false, "Local bee file is too small.");
+                    }
+                    long connectorLength = BitConverter.ToInt64(header, 0);
+                    long offset = BasisBeeConstants.RemoteHeaderSize + connectorLength + sectionsBefore;
+                    if (connectorLength <= 0 || connectorLength > BasisBeeConstants.MaxConnectorBytes || offset + sectionLength > stream.Length)
+                    {
+                        return (default, false, "Local bee file does not hold this section.");
+                    }
+                    return (BasisBundleSection.FromFile(localPath, offset, sectionLength), false, string.Empty);
+                }
+            }
+            catch (Exception exception)
+            {
+                return (default, false, "Local bee read failed: " + exception.Message);
+            }
+        }
+        string cachePath = null;
+        if (!string.IsNullOrWhiteSpace(connector.UniqueVersion))
+        {
+            try
+            {
+                cachePath = GetSectionCacheFilePath(location, connector.UniqueVersion, sections[sectionIndex].Platform);
+            }
+            catch (Exception)
+            {
+                cachePath = null;
+            }
+        }
+        if (cachePath != null && File.Exists(cachePath))
+        {
+            if (!forceDownload && new FileInfo(cachePath).Length == sectionLength)
+            {
+                return (BasisBundleSection.FromFile(cachePath, 0, sectionLength), true, string.Empty);
+            }
+            try
+            {
+                File.Delete(cachePath);
+            }
+            catch (Exception)
+            {
+            }
+        }
+        var (headerBytes, headerError) = await DownloadRangeAsync(location, 0, BasisBeeConstants.RemoteHeaderSize, cancellationToken);
+        if (headerBytes == null)
+        {
+            return (default, false, "Header download failed: " + headerError);
+        }
+        long remoteConnectorLength = BitConverter.ToInt64(headerBytes, 0);
+        if (remoteConnectorLength <= 0 || remoteConnectorLength > BasisBeeConstants.MaxConnectorBytes)
+        {
+            return (default, false, "Remote header is invalid.");
+        }
+        long start = BasisBeeConstants.RemoteHeaderSize + remoteConnectorLength + sectionsBefore;
+        var (sectionBytes, sectionError) = await DownloadRangeAsync(location, start, checked((int)sectionLength), cancellationToken);
+        if (sectionBytes == null)
+        {
+            return (default, false, "Section download failed: " + sectionError);
+        }
+        if (cachePath != null)
+        {
+            try
+            {
+                string temporary = cachePath + ".part";
+                File.WriteAllBytes(temporary, sectionBytes);
+                if (File.Exists(cachePath))
+                {
+                    File.Delete(cachePath);
+                }
+                File.Move(temporary, cachePath);
+            }
+            catch (Exception exception)
+            {
+                BasisDebug.LogWarning("Could not cache section: " + exception.Message, BasisDebug.LogTag.Event);
+            }
+        }
+        return (BasisBundleSection.FromBytes(sectionBytes), false, string.Empty);
+    }
+
     private static bool TryGetPlatform(BasisBundleConnector connector, out BasisBundleGenerated generated, out string error)
     {
         generated = null;

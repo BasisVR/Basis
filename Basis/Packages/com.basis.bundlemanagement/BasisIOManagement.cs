@@ -108,6 +108,11 @@ public static partial class BasisIOManagement
         return GenerateFilePath(BuildPlatformAwareCacheFileName(ScopedCacheStem(sourceUrl, uniqueVersion), BasisBeeConstants.BasisConnectorExtension, downloadedPlatform), BasisBeeConstants.AssetBundlesFolder);
     }
 
+    public static string GetSectionCacheFilePath(string sourceUrl, string uniqueVersion, string sectionPlatform)
+    {
+        return GenerateFilePath(BuildPlatformAwareCacheFileName(ScopedCacheStem(sourceUrl, uniqueVersion), BasisBeeConstants.BasisSectionExtension, sectionPlatform), BasisBeeConstants.AssetBundlesFolder);
+    }
+
     public static string GetMetaCacheFilePath(string sourceUrl, string uniqueVersion, string downloadedPlatform)
     {
         return GenerateFilePath(BuildPlatformAwareCacheFileName(ScopedCacheStem(sourceUrl, uniqueVersion), BasisBeeConstants.BasisMetaExtension, downloadedPlatform), BasisBeeConstants.AssetBundlesFolder);

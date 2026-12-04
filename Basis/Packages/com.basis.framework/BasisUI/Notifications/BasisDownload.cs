@@ -17,6 +17,7 @@ namespace Basis.BasisUI
         public volatile string Stage;
         public volatile bool CancelRequested;
         public volatile string DisplayName, Details;
+        public string KindLabelKey, KindIconAddress;
         public Action CancelAction;
         public Func<bool> CancelAllowed;
 

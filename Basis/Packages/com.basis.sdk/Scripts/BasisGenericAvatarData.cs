@@ -60,8 +60,8 @@ public class BasisGenericAvatarData
     public string ComponentsJson;
 
     // Humanoid rig description mirroring UnityEngine.HumanDescription. Skeleton bones are
-    // captured from the live (build-time) hierarchy in depth-first order, root first, so the
-    // authored pose acts as the T-pose reference — Basis avatars are authored in T-pose.
+    // captured from the live (build-time) hierarchy in depth-first order, root first, then
+    // overlaid with the Animator avatar's own skeleton so its T-pose reference survives.
     public BasisHumanBoneEntry[] HumanBones;
     public BasisSkeletonBoneEntry[] SkeletonBones;
     public float ArmStretch = 0.05f;
@@ -137,6 +137,18 @@ public class BasisGenericAvatarData
         }
 
         Transform root = avatar.transform;
+        HumanDescription built = animator.avatar.humanDescription;
+        Dictionary<string, HumanBone> builtHuman = new Dictionary<string, HumanBone>();
+        if (built.human != null)
+        {
+            foreach (HumanBone bone in built.human)
+            {
+                if (!string.IsNullOrEmpty(bone.humanName) && !builtHuman.ContainsKey(bone.humanName))
+                {
+                    builtHuman.Add(bone.humanName, bone);
+                }
+            }
+        }
 
         List<BasisHumanBoneEntry> humanBones = new List<BasisHumanBoneEntry>();
         for (int boneIndex = 0; boneIndex < (int)HumanBodyBones.LastBone; boneIndex++)
@@ -146,17 +158,27 @@ public class BasisGenericAvatarData
             {
                 continue;
             }
-            humanBones.Add(new BasisHumanBoneEntry
+            BasisHumanBoneEntry humanEntry = new BasisHumanBoneEntry
             {
                 HumanName = HumanTrait.BoneName[boneIndex],
                 BoneName = boneTransform.name,
                 UseDefaultValues = true,
-            });
+            };
+            if (builtHuman.TryGetValue(humanEntry.HumanName, out HumanBone builtBone) && !builtBone.limit.useDefaultValues)
+            {
+                humanEntry.UseDefaultValues = false;
+                humanEntry.LimitMin = builtBone.limit.min;
+                humanEntry.LimitMax = builtBone.limit.max;
+                humanEntry.LimitCenter = builtBone.limit.center;
+                humanEntry.AxisLength = builtBone.limit.axisLength;
+            }
+            humanBones.Add(humanEntry);
         }
 
         List<BasisSkeletonBoneEntry> skeletonBones = new List<BasisSkeletonBoneEntry>();
         List<string> inactiveNodePaths = new List<string>();
         CaptureSkeletonRecursive(root, root, skeletonBones, inactiveNodePaths);
+        ApplyBuiltSkeleton(built, skeletonBones);
 
         List<string> disabledRendererPaths = new List<string>();
         Renderer[] renderers = root.GetComponentsInChildren<Renderer>(true);
@@ -196,7 +218,50 @@ public class BasisGenericAvatarData
             DisabledRendererPaths = disabledRendererPaths.ToArray(),
             HumanBones = humanBones.ToArray(),
             SkeletonBones = skeletonBones.ToArray(),
+            ArmStretch = built.skeleton != null && built.skeleton.Length > 0 ? built.armStretch : 0.05f,
+            LegStretch = built.skeleton != null && built.skeleton.Length > 0 ? built.legStretch : 0.05f,
+            UpperArmTwist = built.skeleton != null && built.skeleton.Length > 0 ? built.upperArmTwist : 0.5f,
+            LowerArmTwist = built.skeleton != null && built.skeleton.Length > 0 ? built.lowerArmTwist : 0.5f,
+            UpperLegTwist = built.skeleton != null && built.skeleton.Length > 0 ? built.upperLegTwist : 0.5f,
+            LowerLegTwist = built.skeleton != null && built.skeleton.Length > 0 ? built.lowerLegTwist : 0.5f,
+            FeetSpacing = built.skeleton != null && built.skeleton.Length > 0 ? built.feetSpacing : 0f,
+            HasTranslationDoF = built.skeleton != null && built.skeleton.Length > 0 && built.hasTranslationDoF,
         };
+    }
+    private static readonly HashSet<string> ArmChain = new HashSet<string> { "LeftShoulder", "RightShoulder", "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand" };
+
+    private static void ApplyBuiltSkeleton(HumanDescription built, List<BasisSkeletonBoneEntry> skeletonBones)
+    {
+        if (built.skeleton == null || built.skeleton.Length == 0 || built.human == null || skeletonBones.Count == 0)
+        {
+            return;
+        }
+        HashSet<string> arms = new HashSet<string>();
+        foreach (HumanBone human in built.human)
+        {
+            if (ArmChain.Contains(human.humanName) && !string.IsNullOrEmpty(human.boneName))
+            {
+                arms.Add(human.boneName);
+            }
+        }
+        Dictionary<string, SkeletonBone> reference = new Dictionary<string, SkeletonBone>();
+        for (int Index = 1; Index < built.skeleton.Length; Index++)
+        {
+            SkeletonBone bone = built.skeleton[Index];
+            if (arms.Contains(bone.name) && !reference.ContainsKey(bone.name))
+            {
+                reference.Add(bone.name, bone);
+            }
+        }
+        for (int Index = 1; Index < skeletonBones.Count; Index++)
+        {
+            BasisSkeletonBoneEntry entry = skeletonBones[Index];
+            if (reference.TryGetValue(entry.Name, out SkeletonBone bone))
+            {
+                entry.Rotation = bone.rotation;
+                skeletonBones[Index] = entry;
+            }
+        }
     }
 
     private static string[] CaptureShapeNames(Mesh mesh, int[] shapeIndices)

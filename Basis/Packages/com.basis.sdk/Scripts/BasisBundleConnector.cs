@@ -294,6 +294,8 @@ public struct BasisBundleAuthorship
 [System.Serializable]
 public class BasisBundleGenerated
 {
+    public const int CurrentFormatVersion = 1;
+    public int FormatVersion;
     public string AssetBundleHash;//hash stored separately
     public string AssetMode;//Scene or Gameobject
     public string AssetToLoadName;// assets name we are using out of the box.
@@ -327,6 +329,7 @@ public class BasisBundleGenerated
     }
     public BasisBundleGenerated(string assetBundleHash, string assetMode, string assetToLoadName, uint assetBundleCRC, bool isEncrypted, string password, string platform, long endbyte, string[] graphicsAPIs = null)
     {
+        FormatVersion = CurrentFormatVersion;
         AssetBundleHash = assetBundleHash ?? throw new ArgumentNullException(nameof(assetBundleHash));
         AssetMode = assetMode ?? throw new ArgumentNullException(nameof(assetMode));
         AssetToLoadName = assetToLoadName ?? throw new ArgumentNullException(nameof(assetToLoadName));

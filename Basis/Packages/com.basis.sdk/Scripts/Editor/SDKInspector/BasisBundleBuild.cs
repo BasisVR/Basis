@@ -58,7 +58,7 @@ public static class BasisBundleBuild
         }
         try
         {
-            return BasisFarLodGenerator.GenerateBase64(avatar);
+            return BasisFarLodEditorGenerator.GenerateBase64(avatar);
         }
         catch (Exception ex)
         {

@@ -372,7 +372,7 @@ public sealed class BasisVrmDocument
             }
         }
     }
-    private static MToon ReadMToon0(JToken property)
+    public static MToon ReadMToon0(JToken property)
     {
         JToken floats = property["floatProperties"], vectors = property["vectorProperties"], textures = property["textureProperties"];
         float F(string name, float fallback) => Float(floats?[name], fallback);

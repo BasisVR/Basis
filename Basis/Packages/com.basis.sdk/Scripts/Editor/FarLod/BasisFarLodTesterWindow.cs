@@ -218,7 +218,7 @@ public class BasisFarLodTesterWindow : EditorWindow
         BasisFarLodGenerator.ActiveReport = _report;
         try
         {
-            generated = BasisFarLodGenerator.Generate(_avatar);
+            generated = BasisFarLodEditorGenerator.Generate(_avatar);
         }
         catch (System.Exception e)
         {
@@ -435,7 +435,7 @@ public class BasisFarLodTesterWindow : EditorWindow
         }
 
         _sourceAnimator = _avatar.Animator;
-        _sourceTposeLocals = BasisFarLodGenerator.CaptureActualTposeLocals(_sourceAnimator);
+        _sourceTposeLocals = BasisFarLodEditorGenerator.CaptureActualTposeLocals(_sourceAnimator);
 
         _previewRoot = new GameObject($"{ScenePreviewPrefix}{_avatar.name})")
         {

@@ -1,9 +1,7 @@
 using Unity.Scripting.LifecycleManagement;
 using System;
 using System.Collections.Generic;
-using Basis.Editor.Localization;
 using Basis.Scripts.BasisSdk;
-using UnityEditor;
 using UnityEngine;
 
 /// <summary>
@@ -48,13 +46,42 @@ public static class BasisFarLodGenerator
 
     public static GenerationReport ActiveReport;
 
+    public sealed class GenerationContext
+    {
+        public RuntimeAnimatorController TposeController;
+        public Action<string, float> Progress;
+        public Func<string, object[], string> Localize;
+        public Func<Texture2D, TextureFormat, bool> Compress;
+        public Action<Mesh, float> Unwrap;
+        public Shader PartIdShader;
+        public Shader ProbeShader;
+    }
+
     private static double _stageStart;
+    private static GenerationContext currentContext;
+
+    public static string Localize(GenerationContext context, string key, params object[] args)
+    {
+        if (context != null && context.Localize != null)
+        {
+            return context.Localize(key, args);
+        }
+        return args == null || args.Length == 0 ? key : key + " " + string.Join(", ", args);
+    }
+
+    private static string Text(string key, params object[] args)
+    {
+        return Localize(currentContext, key, args);
+    }
 
     private static void Stage(string label, float progress)
     {
-        double now = EditorApplication.timeSinceStartup;
+        double now = Time.realtimeSinceStartupAsDouble;
         CloseStage(now);
-        EditorUtility.DisplayProgressBar(BasisEditorLocalization.Get("sdk.farLod.stage.title"), label, progress);
+        if (currentContext != null && currentContext.Progress != null)
+        {
+            currentContext.Progress(label, progress);
+        }
         ActiveReport?.Entries.Add(new GenerationReport.Entry { Label = label });
         if (VerboseLogging)
         {
@@ -88,31 +115,6 @@ public static class BasisFarLodGenerator
         {
             Debug.Log($"[FarAvatar] {detail}");
         }
-    }
-
-    /// <summary>
-    /// The controller the runtime calibrates against (BasisPlayerFactory.TPose loads the same
-    /// asset through its Addressables key). It ships INSIDE the SDK package; the name search
-    /// covers projects that relocated it.
-    /// </summary>
-    public const string TposeControllerPath = "Packages/com.basis.sdk/Animator/Animated TPose.controller";
-
-    private static RuntimeAnimatorController LoadTposeController()
-    {
-        RuntimeAnimatorController tpose = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(TposeControllerPath);
-        if (tpose == null)
-        {
-            string[] guids = AssetDatabase.FindAssets("\"Animated TPose\" t:RuntimeAnimatorController");
-            for (int i = 0; i < guids.Length; i++)
-            {
-                RuntimeAnimatorController candidate = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(AssetDatabase.GUIDToAssetPath(guids[i]));
-                if (candidate != null)
-                {
-                    return candidate;
-                }
-            }
-        }
-        return tpose;
     }
 
     /// <summary>
@@ -193,9 +195,14 @@ public static class BasisFarLodGenerator
     /// </summary>
     public static string LastFailureReason;
 
-    public static string GenerateBase64(BasisAvatar avatar)
+    public static string GenerateBase64(BasisAvatar avatar, RuntimeAnimatorController tposeController, Action<string, float> progress = null)
     {
-        BasisFarLodPayload payload = Generate(avatar);
+        return GenerateBase64(avatar, new GenerationContext { TposeController = tposeController, Progress = progress });
+    }
+
+    public static string GenerateBase64(BasisAvatar avatar, GenerationContext context)
+    {
+        BasisFarLodPayload payload = Generate(avatar, context);
         if (payload == null)
         {
             return null;
@@ -211,8 +218,17 @@ public static class BasisFarLodGenerator
         return System.Convert.ToBase64String(bytes);
     }
 
-    public static BasisFarLodPayload Generate(BasisAvatar avatar)
+    public static BasisFarLodPayload Generate(BasisAvatar avatar, RuntimeAnimatorController tposeController, Action<string, float> progress = null)
     {
+        return Generate(avatar, new GenerationContext { TposeController = tposeController, Progress = progress });
+    }
+
+    public static BasisFarLodPayload Generate(BasisAvatar avatar, GenerationContext context)
+    {
+        if (context == null)
+        {
+            context = new GenerationContext();
+        }
         LastFailureReason = null;
         if (avatar == null || avatar.Animator == null || avatar.Animator.avatar == null || !avatar.Animator.avatar.isHuman)
         {
@@ -223,8 +239,9 @@ public static class BasisFarLodGenerator
 
         Animator animator = avatar.Animator;
         Transform root = animator.transform;
-        double startTime = EditorApplication.timeSinceStartup;
+        double startTime = Time.realtimeSinceStartupAsDouble;
         _stageStart = startTime;
+        currentContext = context;
 
         TransformPoseSnapshot poseSnapshot = TransformPoseSnapshot.Capture(root);
         RuntimeAnimatorController savedController = animator.runtimeAnimatorController;
@@ -233,8 +250,8 @@ public static class BasisFarLodGenerator
             // Park the clone on an isolated island so multi-view captures see nothing else.
             root.position = new Vector3(4096f, 4096f, 4096f);
 
-            Stage(BasisEditorLocalization.Get("sdk.farLod.stage.tpose"), 0.05f);
-            ApplyTPose(animator);
+            Stage(Text("sdk.farLod.stage.tpose"), 0.05f);
+            ApplyTPose(animator, context.TposeController);
 
             FarLodSkeleton skeleton = CaptureSkeleton(animator, root);
             if (skeleton.Count == 0)
@@ -244,9 +261,9 @@ public static class BasisFarLodGenerator
                 return null;
             }
 
-            Stage(BasisEditorLocalization.Get("sdk.farLod.stage.snapshot"), 0.15f);
+            Stage(Text("sdk.farLod.stage.snapshot"), 0.15f);
             SnapshotSoup soup = SnapshotGeometry(animator, root, skeleton);
-            StageDetail(BasisEditorLocalization.Get("sdk.farLod.stage.snapshot.detail", soup.Positions.Count, soup.Indices.Count / 3, skeleton.Count));
+            StageDetail(Text("sdk.farLod.stage.snapshot.detail", soup.Positions.Count, soup.Indices.Count / 3, skeleton.Count));
             if (soup.Indices.Count < 3)
             {
                 LastFailureReason = "no triangle geometry found";
@@ -256,11 +273,11 @@ public static class BasisFarLodGenerator
 
             // Exterior-visibility cull before decimation: budget spent on skin under clothing,
             // linings and inner mouths is budget stolen from the silhouette.
-            Stage(BasisEditorLocalization.Get("sdk.farLod.stage.cull"), 0.24f);
+            Stage(Text("sdk.farLod.stage.cull"), 0.24f);
             int hiddenRemoved = BasisFarLodVisibilityCuller.RemoveHiddenTriangles(soup.Positions, soup.Indices, root, TargetTriangleCount, out byte[] vertexHiddenFlags);
             StageDetail(hiddenRemoved > 0
-                ? BasisEditorLocalization.Get("sdk.farLod.stage.cull.detail", hiddenRemoved, soup.Indices.Count / 3)
-                : BasisEditorLocalization.Get("sdk.farLod.stage.cull.none"));
+                ? Text("sdk.farLod.stage.cull.detail", hiddenRemoved, soup.Indices.Count / 3)
+                : Text("sdk.farLod.stage.cull.none"));
             List<byte> hiddenFlags = new List<byte>(soup.Positions.Count);
             if (vertexHiddenFlags != null)
             {
@@ -279,10 +296,10 @@ public static class BasisFarLodGenerator
             // unchanged — the mask pass just renders cheaper.
             BasisFarLodAtlasBaker.BakeMask bakeMask = BuildBakeMask(skeleton, soup);
 
-            Stage(BasisEditorLocalization.Get("sdk.farLod.stage.simplify"), 0.3f);
+            Stage(Text("sdk.farLod.stage.simplify"), 0.3f);
             int soupTriangles = soup.Indices.Count / 3;
             BasisFarLodMeshSimplifier.Simplify(soup.Positions, soup.BoneA, soup.BoneB, soup.WeightA, hiddenFlags, soup.Indices, TargetTriangleCount);
-            StageDetail(BasisEditorLocalization.Get("sdk.farLod.stage.simplify.detail", soupTriangles, soup.Indices.Count / 3, soup.Positions.Count));
+            StageDetail(Text("sdk.farLod.stage.simplify.detail", soupTriangles, soup.Indices.Count / 3, soup.Positions.Count));
             if (soup.Positions.Count == 0 || soup.Indices.Count < 3)
             {
                 LastFailureReason = $"simplification left no geometry ({soup.Positions.Count} verts, {soup.Indices.Count / 3} tris)";
@@ -290,7 +307,7 @@ public static class BasisFarLodGenerator
                 return null;
             }
 
-            Stage(BasisEditorLocalization.Get("sdk.farLod.stage.unwrap"), 0.5f);
+            Stage(Text("sdk.farLod.stage.unwrap"), 0.5f);
             Mesh unwrapped = BuildUnwrappedMesh(soup, hiddenFlags, out byte[] boneA, out byte[] boneB, out byte[] weightA, out byte[] texelHidden);
             RepackChartsByImportance(unwrapped, boneA, texelHidden, skeleton);
             try
@@ -306,7 +323,7 @@ public static class BasisFarLodGenerator
                     return null;
                 }
 
-                Stage(BasisEditorLocalization.Get("sdk.farLod.stage.bakeAtlas"), 0.65f);
+                Stage(Text("sdk.farLod.stage.bakeAtlas"), 0.65f);
                 BasisFarLodAtlasBaker.RegionOfInterest[] regions = BuildCaptureRegions(skeleton, positions, boneA, boneB, weightA);
                 bakeMask.TexelVertexGroup = new byte[boneA.Length];
                 for (int i = 0; i < boneA.Length; i++)
@@ -317,7 +334,7 @@ public static class BasisFarLodGenerator
                 // Captures must keep pace with the atlas or a big atlas just magnifies blur.
                 int effectiveCaptureSize = Mathf.Max(CaptureSize, AtlasSize);
                 BasisFarLodPayload.FarLodTexture[] textures = BasisFarLodAtlasBaker.Bake(
-                    root, unwrapped, positions, normals, uv, indices, AtlasSize, effectiveCaptureSize, regions, bakeMask);
+                    root, unwrapped, positions, normals, uv, indices, AtlasSize, effectiveCaptureSize, context, regions, bakeMask);
                 if (textures == null || textures.Length == 0)
                 {
                     if (string.IsNullOrEmpty(LastFailureReason))
@@ -327,11 +344,11 @@ public static class BasisFarLodGenerator
                     Debug.LogWarning("Far avatar generation skipped: atlas bake failed.");
                     return null;
                 }
-                StageDetail(BasisEditorLocalization.Get("sdk.farLod.stage.bakeAtlas.detail", AtlasSize, textures.Length));
+                StageDetail(Text("sdk.farLod.stage.bakeAtlas.detail", AtlasSize, textures.Length));
 
-                Stage(BasisEditorLocalization.Get("sdk.farLod.stage.serialize"), 0.95f);
+                Stage(Text("sdk.farLod.stage.serialize"), 0.95f);
                 BasisFarLodPayload payload = AssemblePayload(avatar, root, skeleton, positions, normals, uv, indices, boneA, boneB, weightA, textures);
-                double elapsed = EditorApplication.timeSinceStartup - startTime;
+                double elapsed = Time.realtimeSinceStartupAsDouble - startTime;
                 Debug.Log($"Far avatar generated: {indices.Length / 3} triangles, {positions.Length} vertices, {skeleton.Count} bones, {AtlasSize}px atlas, {elapsed:0.00}s.");
                 return payload;
             }
@@ -342,21 +359,20 @@ public static class BasisFarLodGenerator
         }
         finally
         {
-            double endTime = EditorApplication.timeSinceStartup;
+            double endTime = Time.realtimeSinceStartupAsDouble;
             CloseStage(endTime);
             if (ActiveReport != null)
             {
                 ActiveReport.TotalSeconds = endTime - startTime;
             }
-            EditorUtility.ClearProgressBar();
+            currentContext = null;
             animator.runtimeAnimatorController = savedController;
             poseSnapshot.Restore();
         }
     }
 
-    public static void ApplyTPose(Animator animator)
+    public static void ApplyTPose(Animator animator, RuntimeAnimatorController tpose)
     {
-        RuntimeAnimatorController tpose = LoadTposeController();
         if (tpose != null)
         {
             animator.runtimeAnimatorController = tpose;
@@ -370,7 +386,7 @@ public static class BasisFarLodGenerator
 
         // The runtime computes bone deltas against Animated TPose's clip, and BasisTPose.anim
         // is NOT muscle-zero — a payload baked from this fallback WILL desync limb bends.
-        Debug.LogError("[FarAvatar] Animated TPose.controller not found in this project — falling back to muscle-zero T-pose. Runtime deltas are computed against that controller's clip, so far avatar limb bends will not match the real avatar. Make sure the SDK's Animator folder is present.");
+        Debug.LogError("[FarAvatar] No Animated TPose controller was provided, falling back to muscle-zero T-pose. Runtime deltas are computed against that controller's clip, so far avatar limb bends will not match the real avatar. Pass the Animated TPose controller (editor: the SDK Animator folder, runtime: BasisPlayerFactory.TposeController).");
         HumanPoseHandler handler = new HumanPoseHandler(animator.avatar, animator.transform);
         try
         {
@@ -394,14 +410,14 @@ public static class BasisFarLodGenerator
     /// against). Used by the far avatar tester to reproduce the runtime's
     /// `rest * delta` composition. Momentarily T-poses the avatar and restores it.
     /// </summary>
-    public static Dictionary<HumanBodyBones, Quaternion> CaptureActualTposeLocals(Animator animator)
+    public static Dictionary<HumanBodyBones, Quaternion> CaptureActualTposeLocals(Animator animator, RuntimeAnimatorController tposeController)
     {
         Dictionary<HumanBodyBones, Quaternion> locals = new Dictionary<HumanBodyBones, Quaternion>(CoreBones.Length);
         TransformPoseSnapshot snapshot = TransformPoseSnapshot.Capture(animator.transform);
         RuntimeAnimatorController savedController = animator.runtimeAnimatorController;
         try
         {
-            ApplyTPose(animator);
+            ApplyTPose(animator, tposeController);
             for (int i = 0; i < CoreBones.Length; i++)
             {
                 Transform bone = animator.GetBoneTransform(CoreBones[i]);
@@ -529,8 +545,7 @@ public static class BasisFarLodGenerator
             }
             else if (renderer is MeshRenderer meshRenderer)
             {
-                MeshFilter filter = meshRenderer.GetComponent<MeshFilter>();
-                if (filter != null && filter.sharedMesh != null)
+                if (meshRenderer.TryGetComponent(out MeshFilter filter) && filter.sharedMesh != null)
                 {
                     AppendRigidMesh(soup, filter.sharedMesh, meshRenderer.transform, root, rootWorldToLocal, skeleton, ancestorCache);
                 }
@@ -860,16 +875,14 @@ public static class BasisFarLodGenerator
             positionToSource[soup.Positions[i]] = i;
         }
 
-        UnwrapParam.SetDefaults(out UnwrapParam unwrapParam);
-        // Fewer, larger charts: default unwrap settings shatter a high-budget decimated mesh
-        // into hundreds of tiny islands, and bilinear/mip sampling across their borders reads
-        // as texture misalignment. Distortion inside big charts is harmless here — the texture
-        // is projected onto the final UVs, not authored against them.
-        unwrapParam.hardAngle = 180f;
-        unwrapParam.angleError = 0.25f;
-        unwrapParam.areaError = 0.35f;
-        unwrapParam.packMargin = 4f / AtlasSize;
-        Unwrapping.GenerateSecondaryUVSet(mesh, unwrapParam);
+        if (currentContext != null && currentContext.Unwrap != null)
+        {
+            currentContext.Unwrap(mesh, 4f / AtlasSize);
+        }
+        else
+        {
+            BasisFarLodChartUnwrapper.Unwrap(mesh, 4f / AtlasSize);
+        }
 
         Vector3[] vertices = mesh.vertices;
         Vector2[] uv2 = mesh.uv2;

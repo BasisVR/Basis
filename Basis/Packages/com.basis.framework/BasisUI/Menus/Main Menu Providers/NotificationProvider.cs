@@ -222,9 +222,13 @@ namespace Basis.BasisUI
         private static string TitleFor(BasisNotification n) =>
             string.IsNullOrEmpty(n.Title) ? BasisLocalization.Get("notifications.dialog.generic") : n.Title;
 
-        private static string KindLabel(BasisDownloadKind kind)
+        private static string KindLabel(BasisDownload d)
         {
-            switch (kind)
+            if (!string.IsNullOrEmpty(d.KindLabelKey))
+            {
+                return BasisLocalization.Get(d.KindLabelKey);
+            }
+            switch (d.Kind)
             {
                 case BasisDownloadKind.World:
                     return BasisLocalization.Get("notifications.downloads.kind.world");
@@ -235,9 +239,13 @@ namespace Basis.BasisUI
             }
         }
 
-        private static string KindIcon(BasisDownloadKind kind)
+        private static string KindIcon(BasisDownload d)
         {
-            switch (kind)
+            if (!string.IsNullOrEmpty(d.KindIconAddress))
+            {
+                return d.KindIconAddress;
+            }
+            switch (d.Kind)
             {
                 case BasisDownloadKind.World:
                     return AddressableAssets.Sprites.World;
@@ -251,12 +259,12 @@ namespace Basis.BasisUI
         private static string DownloadTitle(BasisDownload d)
         {
             if (d.Kind == BasisDownloadKind.Avatar && !string.IsNullOrWhiteSpace(d.Owner)) return d.Owner;
-            return d.ContentName ?? UrlLeaf(d.Url) ?? KindLabel(d.Kind);
+            return d.ContentName ?? UrlLeaf(d.Url) ?? KindLabel(d);
         }
 
         private static string DownloadSummary(BasisDownload d)
         {
-            string summary = KindLabel(d.Kind);
+            string summary = KindLabel(d);
             string name = d.ContentName;
             if (name != null && !string.Equals(name, DownloadTitle(d), StringComparison.Ordinal))
             {
@@ -1033,7 +1041,7 @@ namespace Basis.BasisUI
                 card.Cancelling = false;
                 card.Button.Descriptor.SetTitle(DownloadTitle(download));
 
-                string icon = KindIcon(download.Kind);
+                string icon = KindIcon(download);
                 if (!string.Equals(card.IconAddress, icon, StringComparison.Ordinal))
                 {
                     card.IconAddress = icon;
@@ -1288,7 +1296,7 @@ namespace Basis.BasisUI
                 BasisMenuPanel panel = ResolvePanel();
                 if (panel == null || _downloadDialog != null) return;
 
-                DialogBox<bool> dialog = DialogBox<bool>.Create(panel, new Vector2(1000, 480), DownloadTitle(download), null, KindIcon(download.Kind));
+                DialogBox<bool> dialog = DialogBox<bool>.Create(panel, new Vector2(1000, 480), DownloadTitle(download), null, KindIcon(download));
                 if (dialog.Descriptor == null) return;
                 _downloadDialog = dialog;
                 _downloadDialogTarget = download;

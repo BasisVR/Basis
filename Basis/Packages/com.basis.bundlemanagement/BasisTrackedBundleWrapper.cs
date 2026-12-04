@@ -33,6 +33,20 @@ public partial class BasisTrackedBundleWrapper
     public UnityEngine.Avatar GltfBuiltAvatar;
     [System.NonSerialized]
     public System.Collections.Generic.List<UnityEngine.Object> GltfOwnedObjects;
+    [System.NonSerialized]
+    public System.Collections.Generic.List<System.IDisposable> GltfLeases;
+    public void DisposeGltfLeases()
+    {
+        if (GltfLeases == null)
+        {
+            return;
+        }
+        foreach (System.IDisposable lease in GltfLeases)
+        {
+            lease?.Dispose();
+        }
+        GltfLeases = null;
+    }
     /// <summary>
     /// Content validator the HTTP host reported for the bytes this wrapper actually downloaded
     /// (ETag, else Last-Modified). Set by the download path and consumed when the cache meta is
@@ -132,6 +146,7 @@ public partial class BasisTrackedBundleWrapper
             }
             GltfOwnedObjects = null;
         }
+        DisposeGltfLeases();
         if (GltfImport != null)
         {
             GltfImport.Dispose();

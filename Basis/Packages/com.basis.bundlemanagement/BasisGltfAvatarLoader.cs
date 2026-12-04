@@ -11,8 +11,19 @@ using UnityEngine;
 /// result as an inactive template on the wrapper — the glTF equivalent of a loaded AssetBundle,
 /// which the normal instantiate/ContentPolice path then clones per player.
 /// </summary>
+public sealed class BasisGltfAvatarLoadContext
+{
+    public BasisTrackedBundleWrapper Wrapper;
+    public BasisBundleGenerated Section;
+    public GltfImport Gltf;
+    public byte[] Glb;
+    public Transform AvatarRoot;
+    public readonly System.Collections.Generic.List<UnityEngine.Object> Owned = new System.Collections.Generic.List<UnityEngine.Object>();
+}
 public static class BasisGltfAvatarLoader
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] public static readonly System.Collections.Generic.List<Func<BasisGltfAvatarLoadContext, Task>> Extensions = new System.Collections.Generic.List<Func<BasisGltfAvatarLoadContext, Task>>();
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] public static readonly System.Collections.Generic.List<Action<Transform, HumanDescription>> HumanDescriptionProcessors = new System.Collections.Generic.List<Action<Transform, HumanDescription>>();
     public static async Task<bool> LoadTemplate(BasisTrackedBundleWrapper wrapper, BasisBundleGenerated generated, BasisBundleSection encryptedSection, BasisProgressReport report)
     {
         if (wrapper?.LoadableBundle == null || generated == null || !encryptedSection.HasPayload)
@@ -57,6 +68,7 @@ public static class BasisGltfAvatarLoader
         GltfImport gltf = new GltfImport(BasisGltfNoDownloadProvider.Instance);
         GameObject holder = null;
         Avatar humanoidAvatar = null;
+        System.Collections.Generic.List<UnityEngine.Object> ownedObjects = null;
         try
         {
             ImportSettings importSettings = new ImportSettings
@@ -113,9 +125,20 @@ public static class BasisGltfAvatarLoader
             // and blink indices can be re-resolved against what actually exists now.
             blendshapeSidecar?.ApplyTo(avatarRoot.transform);
 
+            if (Extensions.Count > 0)
+            {
+                BasisGltfAvatarLoadContext context = new BasisGltfAvatarLoadContext { Wrapper = wrapper, Section = generated, Gltf = gltf, Glb = glbBytes, AvatarRoot = avatarRoot.transform };
+                ownedObjects = context.Owned;
+                foreach (Func<BasisGltfAvatarLoadContext, Task> extension in Extensions.ToArray())
+                {
+                    await extension(context);
+                }
+            }
+
             BasisAvatar basisAvatar = avatarRoot.AddComponent<BasisAvatar>();
             basisAvatar.Animator = animator;
             avatarData.ApplyWiring(basisAvatar, avatarRoot.transform);
+            basisAvatar.AnimatorHumanScale = Vector3.one / Basis.Scripts.BasisSdk.Helpers.BasisHelpers.SafeHumanScale(animator.humanScale);
             avatarData.RemapShapeIndicesByName(basisAvatar);
 
             // Rebuild replicated components (jiggle, face tracking, colliders, ...) on the
@@ -134,6 +157,10 @@ public static class BasisGltfAvatarLoader
             basisAvatar.HumanScale = animator.humanScale;
 
             wrapper.GltfImport = gltf;
+            if (ownedObjects != null && ownedObjects.Count > 0)
+            {
+                wrapper.GltfOwnedObjects = ownedObjects;
+            }
             wrapper.GltfTemplateHolder = holder;
             wrapper.GltfBuiltAvatar = humanoidAvatar;
             wrapper.GltfTemplateAvatarRoot = avatarRoot;
@@ -160,6 +187,17 @@ public static class BasisGltfAvatarLoader
                     UnityEngine.Object.Destroy(humanoidAvatar);
                 }
                 gltf.Dispose();
+                if (ownedObjects != null)
+                {
+                    foreach (UnityEngine.Object owned in ownedObjects)
+                    {
+                        if (owned != null)
+                        {
+                            UnityEngine.Object.Destroy(owned);
+                        }
+                    }
+                }
+                wrapper.DisposeGltfLeases();
             }
         }
     }
@@ -219,6 +257,10 @@ public static class BasisGltfAvatarLoader
     internal static Avatar BuildHumanoidAvatar(GameObject holder, GameObject avatarRoot, BasisGenericAvatarData avatarData)
     {
         HumanDescription description = avatarData.ToHumanDescription();
+        foreach (Action<Transform, HumanDescription> processor in HumanDescriptionProcessors.ToArray())
+        {
+            processor(avatarRoot.transform, description);
+        }
         Vector3 originalPosition = holder.transform.position;
         holder.transform.position = new Vector3(0f, -4096f, 0f);
         holder.SetActive(true);

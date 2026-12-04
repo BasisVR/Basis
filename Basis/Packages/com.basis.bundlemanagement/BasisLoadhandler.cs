@@ -644,12 +644,21 @@ public static partial class BasisLoadHandler
             if (TryResolveRecordedCachePath(meta.StoredLocal.DownloadedBeeFileLocation, out string bee)) referenced.Add(Path.GetFullPath(bee));
             if (TryResolveRecordedCachePath(meta.StoredLocal.DownloadedConnectorFileLocation, out string connector)) referenced.Add(Path.GetFullPath(connector));
         }
+        HashSet<string> referencedStems = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string path in referenced)
+        {
+            referencedStems.Add(CacheStemOf(Path.GetFileName(path)));
+        }
         int removed = 0;
         foreach (string file in Directory.GetFiles(folder))
         {
             string extension = Path.GetExtension(file);
-            if (!string.Equals(extension, BasisBeeConstants.BasisEncryptedExtension, StringComparison.OrdinalIgnoreCase) && !string.Equals(extension, BasisBeeConstants.BasisConnectorExtension, StringComparison.OrdinalIgnoreCase)) continue;
-            if (referenced.Contains(Path.GetFullPath(file))) continue;
+            if (string.Equals(extension, BasisBeeConstants.BasisSectionExtension, StringComparison.OrdinalIgnoreCase))
+            {
+                if (referencedStems.Contains(CacheStemOf(Path.GetFileName(file)))) continue;
+            }
+            else if (!string.Equals(extension, BasisBeeConstants.BasisEncryptedExtension, StringComparison.OrdinalIgnoreCase) && !string.Equals(extension, BasisBeeConstants.BasisConnectorExtension, StringComparison.OrdinalIgnoreCase)) continue;
+            else if (referenced.Contains(Path.GetFullPath(file))) continue;
             try
             {
                 if (File.GetLastWriteTimeUtc(file) >= olderThanUtc) continue;
@@ -663,6 +672,13 @@ public static partial class BasisLoadHandler
         }
         if (removed > 0) BasisDebug.Log($"Removed {removed} cached files no entry refers to.", BasisDebug.LogTag.Event);
         return removed;
+    }
+
+    private static string CacheStemOf(string fileName)
+    {
+        int first = fileName.IndexOf('.');
+        int second = first < 0 ? -1 : fileName.IndexOf('.', first + 1);
+        return second < 0 ? fileName : fileName.Substring(0, second);
     }
 
     private static bool HasAnyCachedPayload(BasisBEEExtensionMeta discInfo)

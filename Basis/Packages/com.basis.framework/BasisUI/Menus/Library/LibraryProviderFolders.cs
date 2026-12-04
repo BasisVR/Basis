@@ -109,7 +109,7 @@ namespace Basis.BasisUI
             icon.rectTransform.sizeDelta = new Vector2(40, 40);
         }
 
-        internal static void SetCardFace(PanelButton card, Sprite sprite, bool isAddressable = false)
+        public static void SetCardFace(PanelButton card, Sprite sprite, bool isAddressable = false)
         {
             PanelElementDescriptor desc = card.Descriptor;
             card.SetIcon(sprite, isAddressable);

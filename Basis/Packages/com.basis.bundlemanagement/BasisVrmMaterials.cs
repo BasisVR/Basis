@@ -59,50 +59,51 @@ public static class BasisVrmMaterials
             if (changed) renderer.sharedMaterials = materials;
         }
     }
-    private static Material Create(GltfImport gltf, BasisVrmDocument.MToon m, string name)
+    private static Material Create(GltfImport gltf, BasisVrmDocument.MToon m, string name) => Create(m, index => Texture(gltf, index), name);
+    public static Material Create(BasisVrmDocument.MToon m, Func<int, Texture2D> texture, string name)
     {
         Material material = new Material(MToonShader) { name = name };
         bool linearProject = QualitySettings.activeColorSpace == ColorSpace.Linear;
         material.SetColor("_Color", m.BaseColor);
-        Texture2D main = Texture(gltf, m.BaseTex);
+        Texture2D main = texture(m.BaseTex);
         material.SetTexture("_MainTex", main);
         material.SetTextureScale("_MainTex", new Vector2(m.MainST.x, m.MainST.y));
         material.SetTextureOffset("_MainTex", new Vector2(m.MainST.z, m.MainST.w));
         material.SetColor("_ShadeColor", m.ShadeColor);
-        Texture2D shade = Texture(gltf, m.ShadeTex);
+        Texture2D shade = texture(m.ShadeTex);
         material.SetTexture("_ShadeTex", shade);
         material.SetFloat("_BasisShadeTexLinear", linearProject && shade != null && !shade.isDataSRGB ? 1f : 0f);
-        Texture2D normal = Texture(gltf, m.NormalTex);
+        Texture2D normal = texture(m.NormalTex);
         material.SetTexture("_BumpMap", normal);
         material.SetFloat("_BumpScale", m.NormalScale);
         material.SetFloat("_ShadingShiftFactor", Mathf.Clamp(m.ShadingShift, -1f, 1f));
-        Texture2D shadingShift = Texture(gltf, m.ShadingShiftTex);
+        Texture2D shadingShift = texture(m.ShadingShiftTex);
         material.SetTexture("_ShadingShiftTex", shadingShift);
         material.SetFloat("_ShadingShiftTexScale", m.ShadingShiftScale);
         material.SetFloat("_ShadingToonyFactor", Mathf.Clamp01(m.ShadingToony));
         material.SetFloat("_GiEqualization", Mathf.Clamp01(m.GiEqualization));
         material.SetColor("_EmissionColor", m.Emission);
-        Texture2D emission = Texture(gltf, m.EmissionTex);
+        Texture2D emission = texture(m.EmissionTex);
         material.SetTexture("_EmissionMap", emission);
         material.SetColor("_MatcapColor", m.Matcap);
-        Texture2D matcap = Texture(gltf, m.MatcapTex);
+        Texture2D matcap = texture(m.MatcapTex);
         material.SetTexture("_MatcapTex", matcap);
         material.SetFloat("_BasisMatcapTexLinear", linearProject && matcap != null && !matcap.isDataSRGB ? 1f : 0f);
         material.SetColor("_RimColor", m.Rim);
         material.SetFloat("_RimFresnelPower", Mathf.Max(0f, m.RimPower));
         material.SetFloat("_RimLift", Mathf.Clamp01(m.RimLift));
-        Texture2D rim = Texture(gltf, m.RimTex);
+        Texture2D rim = texture(m.RimTex);
         material.SetTexture("_RimTex", rim);
         material.SetFloat("_BasisRimTexLinear", linearProject && rim != null && !rim.isDataSRGB ? 1f : 0f);
         material.SetFloat("_RimLightingMix", Mathf.Clamp01(m.RimMix));
         bool outline = m.OutlineMode != 0 && m.OutlineWidth > 0f;
         material.SetInt("_OutlineWidthMode", outline ? m.OutlineMode : 0);
         material.SetFloat("_OutlineWidth", Mathf.Max(0f, m.OutlineWidth));
-        Texture2D outlineWidth = Texture(gltf, m.OutlineWidthTex);
+        Texture2D outlineWidth = texture(m.OutlineWidthTex);
         material.SetTexture("_OutlineWidthTex", outlineWidth);
         material.SetColor("_OutlineColor", m.OutlineColor);
         material.SetFloat("_OutlineLightingMix", Mathf.Clamp01(m.OutlineMix));
-        Texture2D uvMask = Texture(gltf, m.UvMaskTex);
+        Texture2D uvMask = texture(m.UvMaskTex);
         material.SetTexture("_UvAnimMaskTex", uvMask);
         material.SetFloat("_UvAnimScrollXSpeed", m.ScrollX);
         material.SetFloat("_UvAnimScrollYSpeed", m.ScrollY);

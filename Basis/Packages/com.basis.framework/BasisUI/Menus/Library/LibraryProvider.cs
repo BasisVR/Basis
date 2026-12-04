@@ -282,6 +282,7 @@ namespace Basis.BasisUI
             addNewContentButton = tabGroup.AddExtraAction(BasisLocalization.Get("library.addNewContent"), async () => await LibraryProviderDialogAdd.PromptUserForNewContent(panel), new Vector2(70, 80));
             newFolderButton = tabGroup.AddExtraAction(BasisLocalization.Get("library.folder.new"), async () => await PromptCreateFolder(), new Vector2(70, 80));
             if (Basis.Scripts.Platform.BasisDesktopFileDrop.CanPickFiles) tabGroup.AddExtraAction(BasisLocalization.Get("library.openFile"), Basis.Scripts.Platform.BasisDesktopFileDrop.PickFiles, new Vector2(70, 80));
+            AddRegisteredExtraActions(tabGroup);
 
             if (!SyncFoldersTab() && _currentPage == Page.Folders) _currentPage = Page.Avatar;
 
@@ -1589,6 +1590,14 @@ namespace Basis.BasisUI
                             // The platform-agnostic glTF section — it carries a .glb rather than a
                             // per-platform AssetBundle, so it loads anywhere and has no vendor logo.
                             panelImage.SetIcon(AddressableAssets.Sprites.PlatformGeneric);
+                            break;
+
+                        default:
+                            string registeredIcon = UserListProvider.GetPlatformIconAddress(platform);
+                            if (!string.IsNullOrEmpty(registeredIcon))
+                            {
+                                panelImage.SetIcon(registeredIcon);
+                            }
                             break;
                     }
                 }

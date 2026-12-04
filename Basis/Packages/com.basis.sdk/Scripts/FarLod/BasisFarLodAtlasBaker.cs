@@ -2,7 +2,6 @@ using Unity.Scripting.LifecycleManagement;
 using System;
 using System.Collections.Generic;
 using Unity.Collections;
-using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -46,6 +45,7 @@ public static class BasisFarLodAtlasBaker
     // probed with real geometry and the first one that provably renders wins.
     private static bool sUseRenderRequest;
     private static bool sUseMsaaTargets;
+    private static string sProbeReport;
 
     /// <summary>A body part that deserves its own close-up capture set (bounds in root space).</summary>
     public struct RegionOfInterest
@@ -100,7 +100,7 @@ public static class BasisFarLodAtlasBaker
 
     public static BasisFarLodPayload.FarLodTexture[] Bake(Transform root, Mesh decimatedMesh,
         Vector3[] positions, Vector3[] normals, Vector2[] uv, int[] indices, int atlasSize, int captureSize,
-        RegionOfInterest[] regions = null, BakeMask mask = default)
+        BasisFarLodGenerator.GenerationContext context, RegionOfInterest[] regions = null, BakeMask mask = default)
     {
         Bounds rootBounds = new Bounds(positions[0], Vector3.zero);
         for (int i = 1; i < positions.Length; i++)
@@ -171,12 +171,12 @@ public static class BasisFarLodAtlasBaker
             bodyLinearReadback = NewLinearReadback(captureSize);
             regionLinearReadback = NewLinearReadback(regionCaptureSize);
 
-            if (!DetectCaptureMode(camera, bodyReadback, captureSize))
+            if (!DetectCaptureMode(camera, bodyReadback, captureSize, context))
             {
                 // Errors, not warnings, for every skip: the far avatar silently vanishing from a
                 // bundle must surface in the same red stream creators actually read.
-                BasisFarLodGenerator.LastFailureReason = "no capture path passed the geometry probe (render requests and Camera.Render, MSAA and 1x targets)";
-                Debug.LogError("[FarAvatar] No capture path renders correctly on this pipeline (render requests and Camera.Render, with both MSAA and 1x targets, all failed the geometry probe). Skipping the far avatar instead of baking garbage.");
+                BasisFarLodGenerator.LastFailureReason = $"no capture path passed the geometry probe ({sProbeReport})";
+                Debug.LogError($"[FarAvatar] No capture path renders correctly on this pipeline (render requests and Camera.Render, with both MSAA and 1x targets, all failed the geometry probe: {sProbeReport}). Skipping the far avatar instead of baking garbage.");
                 return null;
             }
             Debug.Log($"[FarAvatar] Capture mode: {(sUseRenderRequest ? "render request" : "Camera.Render")} into {(sUseMsaaTargets ? "4x MSAA" : "1x")} targets.");
@@ -197,7 +197,7 @@ public static class BasisFarLodAtlasBaker
 
             if (mask.IsValid)
             {
-                Shader maskShader = Shader.Find("Hidden/BasisFarLodPartId");
+                Shader maskShader = context != null && context.PartIdShader != null ? context.PartIdShader : Shader.Find("Hidden/BasisFarLodPartId");
                 if (maskShader != null)
                 {
                     maskMesh = new Mesh
@@ -340,7 +340,7 @@ public static class BasisFarLodAtlasBaker
             {
                 return null;
             }
-            return CompressAtlas(atlas, atlasSize);
+            return CompressAtlas(atlas, atlasSize, context);
         }
         finally
         {
@@ -670,7 +670,7 @@ public static class BasisFarLodAtlasBaker
     /// <see cref="sUseRenderRequest"/>/<see cref="sUseMsaaTargets"/>. False when nothing
     /// works — the bake then ships no far avatar instead of garbage.
     /// </summary>
-    private static bool DetectCaptureMode(Camera camera, Texture2D readback, int size)
+    private static bool DetectCaptureMode(Camera camera, Texture2D readback, int size, BasisFarLodGenerator.GenerationContext context)
     {
         int savedMask = camera.cullingMask;
         RenderTexture savedTarget = camera.targetTexture;
@@ -685,15 +685,15 @@ public static class BasisFarLodAtlasBaker
             {
                 Object.DestroyImmediate(probeCollider);
             }
-            Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            Shader unlit = context != null && context.ProbeShader != null ? context.ProbeShader : Shader.Find("Universal Render Pipeline/Unlit");
             if (unlit == null)
             {
                 unlit = Shader.Find("Unlit/Color");
             }
-            if (unlit != null)
+            if (unlit != null && probe.TryGetComponent(out MeshRenderer probeRenderer))
             {
                 probeMaterial = new Material(unlit) { hideFlags = HideFlags.HideAndDontSave, color = Color.red };
-                probe.GetComponent<MeshRenderer>().sharedMaterial = probeMaterial;
+                probeRenderer.sharedMaterial = probeMaterial;
             }
             probe.transform.position = new Vector3(0f, -8192f, 0f);
 
@@ -707,6 +707,7 @@ public static class BasisFarLodAtlasBaker
             // probe and then landing a wrong internal buffer in the readback mid-sequence on
             // live editor sessions — Camera.Render has not. The per-view freshness check in
             // CaptureOne is the backstop either way.
+            sProbeReport = $"shader {(unlit != null ? unlit.name + (unlit.isSupported ? string.Empty : " unsupported") : "none")}";
             (bool useRequest, bool useMsaa)[] candidates =
             {
                 (false, true), (false, false), (true, true), (true, false),
@@ -721,6 +722,7 @@ public static class BasisFarLodAtlasBaker
                 camera.targetTexture = probeTarget;
                 sUseRenderRequest = useRequest;
                 sUseMsaaTargets = useMsaa;
+                sProbeReport += $" | {(useRequest ? "request" : "render")}+{(useMsaa ? "4x" : "1x")}";
                 if (CaptureProbeWorks(camera, readback, size))
                 {
                     return true;
@@ -757,6 +759,7 @@ public static class BasisFarLodAtlasBaker
         // Row order is pipeline-dependent (see DetectSampleFlip) but the probe is centered, so
         // only the corner needs care — all four corners are background in this framing anyway.
         bool clearedGreen = corner.g > 180 && corner.r < 100 && corner.b < 100;
+        sProbeReport += $" center {center.r},{center.g},{center.b} corner {corner.r},{corner.g},{corner.b}";
         if (!geometryRendered || !clearedGreen)
         {
             return false;
@@ -764,6 +767,7 @@ public static class BasisFarLodAtlasBaker
         // Magenta pass: the corner must follow the new background — stale content can't.
         Color32[] onMagenta = RenderAndRead(camera, readback, size, new Color(1f, 0f, 1f, 1f));
         Color32 cornerMagenta = onMagenta[(size / 8) * size + size / 8];
+        sProbeReport += $" magenta {cornerMagenta.r},{cornerMagenta.g},{cornerMagenta.b}";
         return cornerMagenta.r > 180 && cornerMagenta.b > 180 && cornerMagenta.g < 100;
     }
 
@@ -1640,7 +1644,7 @@ public static class BasisFarLodAtlasBaker
         }
     }
 
-    private static BasisFarLodPayload.FarLodTexture[] CompressAtlas(Color32[] atlas, int atlasSize)
+    private static BasisFarLodPayload.FarLodTexture[] CompressAtlas(Color32[] atlas, int atlasSize, BasisFarLodGenerator.GenerationContext context)
     {
         Texture2D source = new Texture2D(atlasSize, atlasSize, TextureFormat.RGBA32, true, false)
         {
@@ -1653,8 +1657,16 @@ public static class BasisFarLodAtlasBaker
             source.Apply(false, false);
 
             List<BasisFarLodPayload.FarLodTexture> textures = new List<BasisFarLodPayload.FarLodTexture>(2);
-            AppendCompressed(textures, source, TextureFormat.DXT1, BasisFarLodPayload.FarLodTextureFormat.BC1);
-            AppendCompressed(textures, source, TextureFormat.ASTC_6x6, BasisFarLodPayload.FarLodTextureFormat.ASTC6x6);
+            if (context != null && context.Compress != null)
+            {
+                AppendCompressed(textures, source, TextureFormat.DXT1, BasisFarLodPayload.FarLodTextureFormat.BC1, context.Compress);
+                AppendCompressed(textures, source, TextureFormat.ASTC_6x6, BasisFarLodPayload.FarLodTextureFormat.ASTC6x6, context.Compress);
+            }
+            else
+            {
+                AppendRuntimeBc1(textures, source);
+                AppendUncompressed(textures, source, RuntimeUncompressedMaxSize);
+            }
             return textures.ToArray();
         }
         finally
@@ -1696,15 +1708,93 @@ public static class BasisFarLodAtlasBaker
         }
     }
 
+    public const int RuntimeUncompressedMaxSize = 512;
+
+    private static void AppendRuntimeBc1(List<BasisFarLodPayload.FarLodTexture> textures, Texture2D source)
+    {
+        Texture2D copy = new Texture2D(source.width, source.height, TextureFormat.RGB24, source.mipmapCount, false)
+        {
+            hideFlags = HideFlags.HideAndDontSave,
+        };
+        try
+        {
+            for (int mip = 0; mip < source.mipmapCount; mip++)
+            {
+                copy.SetPixels32(source.GetPixels32(mip), mip);
+            }
+            copy.Apply(false, false);
+            copy.Compress(true);
+            if (copy.format != TextureFormat.DXT1)
+            {
+                Debug.LogWarning($"Far avatar atlas runtime compression produced {copy.format} instead of DXT1; shipping the uncompressed payload only.");
+                return;
+            }
+            textures.Add(new BasisFarLodPayload.FarLodTexture
+            {
+                Format = BasisFarLodPayload.FarLodTextureFormat.BC1,
+                Width = (ushort)copy.width,
+                Height = (ushort)copy.height,
+                MipCount = (byte)copy.mipmapCount,
+                Data = copy.GetRawTextureData(),
+            });
+        }
+        finally
+        {
+            Object.DestroyImmediate(copy);
+        }
+    }
+
+    private static void AppendUncompressed(List<BasisFarLodPayload.FarLodTexture> textures, Texture2D source, int maxSize)
+    {
+        int skip = 0;
+        while (skip < source.mipmapCount - 1 && Mathf.Max(1, source.width >> skip) > maxSize)
+        {
+            skip++;
+        }
+        int levels = source.mipmapCount - skip;
+        int width = Mathf.Max(1, source.width >> skip);
+        int height = Mathf.Max(1, source.height >> skip);
+        int total = 0;
+        for (int mip = skip; mip < source.mipmapCount; mip++)
+        {
+            total += Mathf.Max(1, source.width >> mip) * Mathf.Max(1, source.height >> mip) * 4;
+        }
+        if (total > BasisFarLodPayload.MaxTexturePayloadBytes)
+        {
+            Debug.LogWarning($"Far avatar uncompressed atlas is {total} bytes, over the payload limit; skipping it.");
+            return;
+        }
+        byte[] data = new byte[total];
+        int offset = 0;
+        for (int mip = skip; mip < source.mipmapCount; mip++)
+        {
+            Color32[] pixels = source.GetPixels32(mip);
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                data[offset++] = pixels[i].r;
+                data[offset++] = pixels[i].g;
+                data[offset++] = pixels[i].b;
+                data[offset++] = pixels[i].a;
+            }
+        }
+        textures.Add(new BasisFarLodPayload.FarLodTexture
+        {
+            Format = BasisFarLodPayload.FarLodTextureFormat.RGBA32,
+            Width = (ushort)width,
+            Height = (ushort)height,
+            MipCount = (byte)levels,
+            Data = data,
+        });
+    }
+
     private static void AppendCompressed(List<BasisFarLodPayload.FarLodTexture> textures, Texture2D source,
-        TextureFormat format, BasisFarLodPayload.FarLodTextureFormat payloadFormat)
+        TextureFormat format, BasisFarLodPayload.FarLodTextureFormat payloadFormat, Func<Texture2D, TextureFormat, bool> compress)
     {
         Texture2D copy = Object.Instantiate(source);
         copy.hideFlags = HideFlags.HideAndDontSave;
         try
         {
-            EditorUtility.CompressTexture(copy, format, TextureCompressionQuality.Normal);
-            if (copy.format != format)
+            if (!compress(copy, format) || copy.format != format)
             {
                 Debug.LogWarning($"Far avatar atlas compression to {format} was not applied on this platform; skipping that payload.");
                 return;

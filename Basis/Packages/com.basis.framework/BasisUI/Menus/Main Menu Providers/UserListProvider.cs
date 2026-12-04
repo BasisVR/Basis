@@ -200,9 +200,25 @@ namespace Basis.BasisUI
         private static PanelImage AddPinIcon(PanelButton buttonPanel) =>
             AddOverlayIcon(buttonPanel, AddressableAssets.Sprites.Pin, new Vector2(1, 0.5f), new Vector2(-116, 0), 28f);
 
+        [NoAutoStaticsCleanup] private static readonly Dictionary<string, (string IconAddress, string LabelKey)> registeredPlatforms = new Dictionary<string, (string IconAddress, string LabelKey)>(StringComparer.OrdinalIgnoreCase);
+        public static void RegisterPlatform(string platform, string iconAddress, string labelKey)
+        {
+            if (!string.IsNullOrEmpty(platform))
+            {
+                registeredPlatforms[platform] = (iconAddress, labelKey);
+            }
+        }
+        public static void UnregisterPlatform(string platform)
+        {
+            if (!string.IsNullOrEmpty(platform))
+            {
+                registeredPlatforms.Remove(platform);
+            }
+        }
         public static string GetPlatformIconAddress(string platform)
         {
             if (string.IsNullOrEmpty(platform)) return string.Empty;
+            if (registeredPlatforms.TryGetValue(platform, out (string IconAddress, string LabelKey) registered) && !string.IsNullOrEmpty(registered.IconAddress)) return registered.IconAddress;
             string lower = platform.ToLowerInvariant();
             if (lower.Contains("windows")) return AddressableAssets.Sprites.PlatformStandaloneWindows64;
             if (lower.Contains("osx") || lower.Contains("mac")) return AddressableAssets.Sprites.PlatformStandaloneOSX;
@@ -216,6 +232,7 @@ namespace Basis.BasisUI
         public static string GetPlatformLabel(string platform)
         {
             if (string.IsNullOrEmpty(platform)) return BasisLocalization.Get("ui.unknown");
+            if (registeredPlatforms.TryGetValue(platform, out (string IconAddress, string LabelKey) registered) && !string.IsNullOrEmpty(registered.LabelKey)) return BasisLocalization.Get(registered.LabelKey);
             string lower = platform.ToLowerInvariant();
             // Platform names are proper nouns and don't get translated.
             if (lower.Contains("windows")) return "Windows";
