@@ -229,6 +229,7 @@ namespace Basis.Shims.Editor
 
         private static List<string> FindUnsupportedInheritedNetworkStateFields(Type scriptType)
         {
+            BuildOpcodes();
             var result = new HashSet<string>(StringComparer.Ordinal);
             if (scriptType == null ||
                 !typeof(Basis.BasisNetworkBehaviour).IsAssignableFrom(scriptType))

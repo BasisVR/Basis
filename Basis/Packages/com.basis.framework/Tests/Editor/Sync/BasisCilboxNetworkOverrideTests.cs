@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using Basis;
@@ -52,6 +53,15 @@ namespace Basis.Tests.Sync
             {
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        [Test]
+        public void NativeAdapters_HaveMonoScriptsForPrefabSerialization()
+        {
+            var generic = root.AddComponent<BasisNetworkCilboxBehaviour>();
+            var avatar = root.AddComponent<BasisNetworkAvatarCilboxBehaviour>();
+            Assert.AreEqual(typeof(BasisNetworkCilboxBehaviour), UnityEditor.MonoScript.FromMonoBehaviour(generic)?.GetClass());
+            Assert.AreEqual(typeof(BasisNetworkAvatarCilboxBehaviour), UnityEditor.MonoScript.FromMonoBehaviour(avatar)?.GetClass());
         }
 
         [Test]
@@ -351,6 +361,9 @@ namespace Basis.Tests.Sync
             Type[] parameters,
             string expectedRedirect)
         {
+            // These unit tests resolve native signatures without loading a serialized
+            // assembly. Supply the empty interpreted-type table normally built at load.
+            box.classes ??= new Dictionary<string, int>();
             var descriptors = new SerializedTypeDescriptor[parameters.Length];
             for (int i = 0; i < parameters.Length; i++)
             {
