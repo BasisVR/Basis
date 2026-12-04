@@ -25,7 +25,20 @@ namespace Basis.Shims
 
         public void Bind(CilboxProxy proxy)
         {
+            BasisCilboxNetworkDispatch.Unregister(target, this);
             target = proxy;
+            BasisCilboxNetworkDispatch.Register(target, this);
+        }
+
+        private void Awake()
+        {
+            BasisCilboxNetworkDispatch.Register(target, this);
+        }
+
+        public override void OnDestroy()
+        {
+            BasisCilboxNetworkDispatch.Unregister(target, this);
+            base.OnDestroy();
         }
 
         public override void OnNetworkReady()
@@ -40,33 +53,33 @@ namespace Basis.Shims
 
         public override void OnOwnershipTransfer(BasisNetworkPlayer newOwner)
         {
-            BasisCilboxNetworkDispatch.Invoke(target, nameof(OnOwnershipTransfer), new object[] { newOwner });
+            BasisCilboxNetworkDispatch.InvokeOne(target, nameof(OnOwnershipTransfer), newOwner);
         }
 
         public override void OnNetworkMessage(ushort playerId, byte[] buffer, DeliveryMethod deliveryMethod)
         {
-            BasisCilboxNetworkDispatch.Invoke(
+            BasisCilboxNetworkDispatch.InvokeMessage(
                 target,
                 nameof(OnNetworkMessage),
-                new object[] { playerId, buffer, deliveryMethod });
+                playerId, buffer, deliveryMethod);
         }
 
         public override void OnDirectNetworkMessage(ushort playerId, byte[] buffer, DeliveryMethod deliveryMethod)
         {
-            BasisCilboxNetworkDispatch.Invoke(
+            BasisCilboxNetworkDispatch.InvokeMessage(
                 target,
                 nameof(OnDirectNetworkMessage),
-                new object[] { playerId, buffer, deliveryMethod });
+                playerId, buffer, deliveryMethod);
         }
 
         public override void OnPlayerLeft(BasisNetworkPlayer player)
         {
-            BasisCilboxNetworkDispatch.Invoke(target, nameof(OnPlayerLeft), new object[] { player });
+            BasisCilboxNetworkDispatch.InvokeOne(target, nameof(OnPlayerLeft), player);
         }
 
         public override void OnPlayerJoined(BasisNetworkPlayer player)
         {
-            BasisCilboxNetworkDispatch.Invoke(target, nameof(OnPlayerJoined), new object[] { player });
+            BasisCilboxNetworkDispatch.InvokeOne(target, nameof(OnPlayerJoined), player);
         }
     }
 

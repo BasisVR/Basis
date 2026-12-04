@@ -478,6 +478,8 @@ using Cilbox;
 [Cilboxable]
 public class Door : BasisNetworkBehaviour
 {
+    public bool open;
+
     public override void OnNetworkReady() { }
 
     public override void OnNetworkMessage(ushort sender, byte[] buffer, DeliveryMethod method)
@@ -502,7 +504,7 @@ public class Door : BasisNetworkBehaviour
 @"// Frequent, short-lived updates such as a held object's aim or a scoreboard tick.
 // Players with a direct connection get it peer to peer, everyone else through the
 // server. It arrives in the same NetworkMessageReceived handler as other messages.
-net.SendCustomNetworkEventDirect(state, DeliveryMethod.Sequenced);
+SendCustomNetworkEventDirect(state, DeliveryMethod.Sequenced);
 
 // Keep messages that late joiners or ownership depend on on SendCustomNetworkEvent.",
             },
@@ -522,7 +524,7 @@ TakeOwnership();
 
 public override void OnOwnershipTransfer(BasisNetworkPlayer newOwner)
 {
-    Debug.Log($""owner {newOwner.playerId}"");
+    // React to the new owner here.
 }",
             },
             new CilboxApiEntry
@@ -533,8 +535,8 @@ public override void OnOwnershipTransfer(BasisNetworkPlayer newOwner)
                 Requires = new[] { new CilboxApiRequirement("Basis.BasisNetworkBehaviour") },
                 Example =
 @"// Cilboxed scripts have no coroutines. Delayed callbacks replace them.
-net.SendCustomEventDelayedSeconds(Close, 3f);
-net.SendCustomEventDelayedFrames(Rebuild, 2);",
+SendCustomEventDelayedSeconds(Close, 3f);
+SendCustomEventDelayedFrames(Rebuild, 2);",
             },
             new CilboxApiEntry
             {
@@ -560,9 +562,9 @@ sync.Enabled = true;",
 @"using Basis.Shims;
 
 // LZ4 on the host. Data that does not shrink is sent as is, plus one byte.
-net.SendCustomNetworkEvent(BasisCompressionShim.Compress(state), DeliveryMethod.ReliableOrdered);
+SendCustomNetworkEvent(BasisCompressionShim.Compress(state), DeliveryMethod.ReliableOrdered);
 
-void OnMessage(ushort sender, byte[] buffer, DeliveryMethod method)
+public override void OnNetworkMessage(ushort sender, byte[] buffer, DeliveryMethod method)
 {
     // Anything malformed, or bigger than MaxLength (1 MB) once unpacked, is null.
     byte[] state = BasisCompressionShim.Decompress(buffer);

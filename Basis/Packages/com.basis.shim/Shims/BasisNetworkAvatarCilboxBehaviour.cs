@@ -28,8 +28,15 @@ namespace Basis.Shims
 
         public void Bind(CilboxProxy proxy, bool genericNetworkBehaviourApi = false)
         {
+            BasisCilboxNetworkDispatch.Unregister(target, this);
             target = proxy;
+            BasisCilboxNetworkDispatch.Register(target, this);
             useGenericNetworkBehaviourApi = genericNetworkBehaviourApi;
+        }
+
+        private void Awake()
+        {
+            BasisCilboxNetworkDispatch.Register(target, this);
         }
 
         private void Start()
@@ -45,6 +52,7 @@ namespace Basis.Shims
 
         private void OnDestroy()
         {
+            BasisCilboxNetworkDispatch.Unregister(target, this);
             if (!useGenericNetworkBehaviourApi)
             {
                 return;
@@ -62,7 +70,7 @@ namespace Basis.Shims
             }
             else
             {
-                BasisCilboxNetworkDispatch.Invoke(target, nameof(OnNetworkReady), new object[] { isLocallyOwned });
+                BasisCilboxNetworkDispatch.InvokeBool(target, nameof(OnNetworkReady), isLocallyOwned);
             }
         }
 
@@ -70,34 +78,34 @@ namespace Basis.Shims
         {
             if (!useGenericNetworkBehaviourApi)
             {
-                BasisCilboxNetworkDispatch.Invoke(target, nameof(OnNetworkTerminated), new object[] { wasLocallyOwned });
+                BasisCilboxNetworkDispatch.InvokeBool(target, nameof(OnNetworkTerminated), wasLocallyOwned);
             }
         }
 
         public override void OnNetworkMessageReceived(ushort remoteUser, byte[] buffer, DeliveryMethod deliveryMethod)
         {
-            BasisCilboxNetworkDispatch.Invoke(
+            BasisCilboxNetworkDispatch.InvokeMessage(
                 target,
                 useGenericNetworkBehaviourApi ? "OnNetworkMessage" : nameof(OnNetworkMessageReceived),
-                new object[] { remoteUser, buffer, deliveryMethod });
+                remoteUser, buffer, deliveryMethod);
         }
 
         public override void OnDirectNetworkMessageReceived(ushort remoteUser, byte[] buffer, DeliveryMethod deliveryMethod)
         {
-            BasisCilboxNetworkDispatch.Invoke(
+            BasisCilboxNetworkDispatch.InvokeMessage(
                 target,
                 useGenericNetworkBehaviourApi ? "OnDirectNetworkMessage" : nameof(OnDirectNetworkMessageReceived),
-                new object[] { remoteUser, buffer, deliveryMethod });
+                remoteUser, buffer, deliveryMethod);
         }
 
         public override void OnNetworkMessageServerReductionSystem(byte[] buffer)
         {
             if (!useGenericNetworkBehaviourApi)
             {
-                BasisCilboxNetworkDispatch.Invoke(
+                BasisCilboxNetworkDispatch.InvokeOne(
                     target,
                     nameof(OnNetworkMessageServerReductionSystem),
-                    new object[] { buffer });
+                    buffer);
             }
         }
 
@@ -138,6 +146,9 @@ namespace Basis.Shims
             StartCoroutine(InvokeGenericActionAfterFrames(callback, delayFrames, timing));
         }
 
+        private readonly WaitForFixedUpdate fixedYield = new WaitForFixedUpdate();
+        private readonly WaitForEndOfFrame lateYield = new WaitForEndOfFrame();
+
         private IEnumerator InvokeGenericActionAfterSeconds(Action callback, float delaySeconds, EventTiming timing)
         {
             switch (timing)
@@ -146,7 +157,7 @@ namespace Basis.Shims
                     float fixedElapsed = 0f;
                     while (fixedElapsed < delaySeconds)
                     {
-                        yield return new WaitForFixedUpdate();
+                        yield return fixedYield;
                         fixedElapsed += Time.fixedDeltaTime;
                     }
                     break;
@@ -154,7 +165,7 @@ namespace Basis.Shims
                     float lateElapsed = 0f;
                     while (lateElapsed < delaySeconds)
                     {
-                        yield return new WaitForEndOfFrame();
+                        yield return lateYield;
                         lateElapsed += Time.deltaTime;
                     }
                     break;
@@ -173,10 +184,10 @@ namespace Basis.Shims
                 switch (timing)
                 {
                     case EventTiming.FixedUpdate:
-                        yield return new WaitForFixedUpdate();
+                        yield return fixedYield;
                         break;
                     case EventTiming.LateUpdate:
-                        yield return new WaitForEndOfFrame();
+                        yield return lateYield;
                         break;
                     default:
                         yield return null;
@@ -189,12 +200,12 @@ namespace Basis.Shims
 
         private void OnGenericPlayerJoined(BasisNetworkPlayer player)
         {
-            BasisCilboxNetworkDispatch.Invoke(target, "OnPlayerJoined", new object[] { player });
+            BasisCilboxNetworkDispatch.InvokeOne(target, "OnPlayerJoined", player);
         }
 
         private void OnGenericPlayerLeft(BasisNetworkPlayer player)
         {
-            BasisCilboxNetworkDispatch.Invoke(target, "OnPlayerLeft", new object[] { player });
+            BasisCilboxNetworkDispatch.InvokeOne(target, "OnPlayerLeft", player);
         }
     }
 

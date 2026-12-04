@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Basis;
 using Basis.Scripts.Networking.Behaviour;
 using Basis.Shims;
@@ -136,8 +137,9 @@ namespace Basis.Tests.Sync
         [Test]
         public void SceneAndPropBoxes_OverrideGenericNetworkBehaviour()
         {
-            AssertGenericOverride(root.AddComponent<CilboxSceneBasis>());
-            UnityEngine.Object.DestroyImmediate(root.GetComponent<CilboxSceneBasis>());
+            var scene = root.AddComponent<CilboxSceneBasis>();
+            AssertGenericOverride(scene);
+            UnityEngine.Object.DestroyImmediate(scene);
 
             AssertGenericOverride(root.AddComponent<CilboxPropBasis>());
         }
@@ -346,7 +348,7 @@ namespace Basis.Tests.Sync
 
             LogAssert.Expect(
                 LogType.Error,
-                "[BasisCilboxNetwork] No BasisNetworkCilboxBehaviour is bound to this interpreted networking instance; the operation was ignored.");
+                new Regex(Regex.Escape("[BasisCilboxNetwork] No BasisNetworkCilboxBehaviour is bound to this interpreted networking instance; the operation was ignored.")));
 
             Assert.AreEqual(0, BasisCilboxNetworkRedirect.GetNetworkID(proxy));
             Assert.IsFalse(BasisCilboxNetworkRedirect.IsLocalOwner(proxy));
@@ -363,7 +365,7 @@ namespace Basis.Tests.Sync
 
             LogAssert.Expect(
                 LogType.Error,
-                "[BasisCilboxNetwork] No BasisNetworkAvatarCilboxBehaviour is bound to this interpreted networking instance; the operation was ignored.");
+                new Regex(Regex.Escape("[BasisCilboxNetwork] No BasisNetworkAvatarCilboxBehaviour is bound to this interpreted networking instance; the operation was ignored.")));
 
             Assert.DoesNotThrow(() => BasisCilboxNetworkRedirect.NetworkMessageSend(
                 proxy, null, Basis.Network.Core.DeliveryMethod.Unreliable, null));
@@ -411,7 +413,7 @@ namespace Basis.Tests.Sync
 
             LogAssert.Expect(
                 LogType.Error,
-                "[BasisCilboxNetwork] TestNetworkScript.OnNetworkMessage expected 1 arguments, got 0.");
+                new Regex(Regex.Escape("[BasisCilboxNetwork] TestNetworkScript.OnNetworkMessage expected 1 arguments, got 0.")));
 
             InvokeDispatch(proxy, "OnNetworkMessage", null);
         }
@@ -422,6 +424,74 @@ namespace Basis.Tests.Sync
                 box.GetTypeOverride(typeof(BasisNetworkBehaviour).FullName, out Type replacement));
             Assert.AreEqual(typeof(BasisNetworkCilboxBehaviour), replacement);
             Assert.IsTrue(typeof(BasisNetworkBehaviour).IsAssignableFrom(replacement));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RepeatedNetworkCallbacksAndHostLookup_DoNotAllocate(bool avatar)
+        {
+            var descriptor = new SerializedTypeDescriptor { assemblyName = "Assembly-CSharp", typeName = "NetworkAllocationProbe" };
+            var parameters = new[]
+            {
+                new SerializedField { name = "sender", type = SerializedTypeDescriptorBuilder.FromNativeType(typeof(ushort)) },
+                new SerializedField { name = "buffer", type = SerializedTypeDescriptorBuilder.FromNativeType(typeof(byte[])) },
+                new SerializedField { name = "delivery", type = SerializedTypeDescriptorBuilder.FromNativeType(typeof(Basis.Network.Core.DeliveryMethod)) },
+            };
+            string callback = avatar ? "OnNetworkMessageReceived" : "OnNetworkMessage";
+            var assembly = new SerializedAssembly
+            {
+                classes = new[]
+                {
+                    new SerializedClass
+                    {
+                        className = descriptor.typeName, staticFields = Array.Empty<SerializedField>(),
+                        instanceFields = Array.Empty<SerializedField>(), baseClassNames = Array.Empty<string>(),
+                        methods = new[]
+                        {
+                            new SerializedMethod
+                            {
+                                methodName = callback, fullSignature = "Void " + callback + "(UInt16, Byte[], DeliveryMethod)",
+                                maxStack = 1, isVoid = true, body = new byte[] { 0x2a },
+                                locals = Array.Empty<SerializedField>(), parameters = parameters,
+                                exceptionHandlers = Array.Empty<SerializedExceptionHandler>(),
+                            },
+                        },
+                    },
+                },
+                metadata = Array.Empty<SerializedMetadataToken>(), enums = Array.Empty<SerializedEnum>(),
+            };
+            var box = root.AddComponent<CilboxSceneBasis>();
+            box.assemblyData = assembly.SerializeString();
+            box.BoxInitialize();
+            var proxy = root.AddComponent<CilboxProxy>();
+            proxy.box = box;
+            proxy.className = descriptor.typeName;
+            proxy.cls = box.GetClass(descriptor.typeName);
+            proxy.fields = Array.Empty<StackElement>();
+            var normal = avatar ? null : root.AddComponent<BasisNetworkCilboxBehaviour>();
+            var avatarHost = avatar ? root.AddComponent<BasisNetworkAvatarCilboxBehaviour>() : null;
+            if (avatar) avatarHost.Bind(proxy);
+            else normal.Bind(proxy);
+            byte[] payload = { 1 };
+            Action<ushort> invoke = sender =>
+            {
+                if (avatar)
+                {
+                    avatarHost.OnNetworkMessageReceived(sender, payload, Basis.Network.Core.DeliveryMethod.Sequenced);
+                    BasisCilboxNetworkRedirect.AvatarGenericGetNetworkID(proxy);
+                }
+                else
+                {
+                    normal.OnNetworkMessage(sender, payload, Basis.Network.Core.DeliveryMethod.Sequenced);
+                    BasisCilboxNetworkRedirect.GetNetworkID(proxy);
+                }
+            };
+            invoke(0); // Initialize the interpreter's pool and callback lookup.
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (ushort i = 0; i < 1024; i++) invoke(i);
+            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.AreEqual(0, allocated, "Adapter callbacks and cached host lookup must not allocate per packet.");
+            Assert.IsFalse(proxy.disabled);
         }
 
         private static void AssertAvatarGenericRedirect(

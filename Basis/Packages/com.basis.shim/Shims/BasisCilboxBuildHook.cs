@@ -359,7 +359,7 @@ public class BasisCilboxBuildHook
             Type sourceType = FindLoadedType(proxy.className);
             if (sourceType == null)
             {
-                Debug.LogWarning($"Basis Cilbox networking could not resolve source type {proxy.className}.", proxy);
+                BasisDebug.LogWarning($"Basis Cilbox networking could not resolve source type {proxy.className}.", BasisDebug.LogTag.Editor);
                 continue;
             }
 
@@ -443,8 +443,9 @@ public class BasisCilboxBuildHook
 
     private static Type FindLoadedType(string fullName)
     {
-        System.Reflection.Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
-        for (int i = 0; i < assemblies.Length; i++)
+        var assemblies = UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies();
+        int count = assemblies.Count;
+        for (int i = 0; i < count; i++)
         {
             try
             {

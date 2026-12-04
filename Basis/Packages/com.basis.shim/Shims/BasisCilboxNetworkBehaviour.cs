@@ -13,46 +13,151 @@ using static BasisNetworkCommon;
 
 namespace Basis.Shims
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     internal static class BasisCilboxNetworkDispatch
     {
-        public static void Invoke(CilboxProxy proxy, string methodName, object[] arguments = null)
+        private sealed class Binding
         {
-            if (proxy == null || proxy.disabled || !proxy.enabled)
-            {
-                return;
-            }
+            public BasisNetworkCilboxBehaviour Normal;
+            public BasisNetworkAvatarCilboxBehaviour Avatar;
+            public CilboxClass Class;
+            public readonly Dictionary<(string, int), CilboxMethod> Methods = new Dictionary<(string, int), CilboxMethod>(32);
+            public readonly object[] One = new object[1];
+            public readonly object[] Three = new object[3];
+            public Binding() { }
+        }
 
+        private static readonly ConditionalWeakTable<CilboxProxy, Binding> Bindings = new ConditionalWeakTable<CilboxProxy, Binding>();
+        private static readonly ConditionalWeakTable<CilboxProxy, Binding>.CreateValueCallback NewBinding = CreateBinding;
+        // Box the finite ushort domain once at adapter initialization, not once per message.
+        private static readonly object[] SenderIds = CreateSenderIds();
+        private static readonly Dictionary<DeliveryMethod, object> DeliveryMethods = CreateDeliveryMethods();
+        private static readonly object True = true, False = false;
+
+        private static Binding CreateBinding(CilboxProxy proxy) => new Binding();
+
+        private static object[] CreateSenderIds()
+        {
+            var values = new object[ushort.MaxValue + 1];
+            int count = values.Length;
+            for (int i = 0; i < count; i++) values[i] = (ushort)i;
+            return values;
+        }
+
+        private static Dictionary<DeliveryMethod, object> CreateDeliveryMethods()
+        {
+            var values = new Dictionary<DeliveryMethod, object>();
+            foreach (DeliveryMethod value in Enum.GetValues(typeof(DeliveryMethod))) values.Add(value, value);
+            return values;
+        }
+
+        public static void Register(CilboxProxy proxy, BasisNetworkCilboxBehaviour host)
+        {
+            if (proxy != null) Bindings.GetValue(proxy, NewBinding).Normal = host;
+        }
+
+        public static void Register(CilboxProxy proxy, BasisNetworkAvatarCilboxBehaviour host)
+        {
+            if (proxy != null) Bindings.GetValue(proxy, NewBinding).Avatar = host;
+        }
+
+        public static void Unregister(CilboxProxy proxy, Component host)
+        {
+            if (proxy == null || !Bindings.TryGetValue(proxy, out Binding binding)) return;
+            if (binding.Normal == host) binding.Normal = null;
+            if (binding.Avatar == host) binding.Avatar = null;
+        }
+
+        public static bool TryNormal(CilboxProxy proxy, out BasisNetworkCilboxBehaviour host)
+        {
+            host = proxy != null && Bindings.TryGetValue(proxy, out Binding binding) ? binding.Normal : null;
+            return host != null && host.Target == proxy;
+        }
+
+        public static bool TryAvatar(CilboxProxy proxy, out BasisNetworkAvatarCilboxBehaviour host)
+        {
+            host = proxy != null && Bindings.TryGetValue(proxy, out Binding binding) ? binding.Avatar : null;
+            return host != null && host.Target == proxy;
+        }
+
+        private static CilboxMethod Method(CilboxProxy proxy, string name, int arity, out Binding binding)
+        {
+            binding = null;
+            if (proxy == null || proxy.disabled || !proxy.enabled) return null;
             proxy.RuntimeProxyLoad();
             CilboxClass cls = proxy.cls;
-            if (cls == null || cls.methodNameToIndex == null ||
-                !cls.methodNameToIndex.TryGetValue(methodName, out uint methodIndex))
+            if (cls == null || cls.methodNameToIndex == null) return null;
+            binding = Bindings.GetValue(proxy, NewBinding);
+            if (binding.Class != cls)
             {
-                return;
+                binding.Class = cls;
+                binding.Methods.Clear();
             }
+            var key = (name, arity);
+            if (binding.Methods.TryGetValue(key, out CilboxMethod method)) return method;
+            if (cls.methodNameToIndex.TryGetValue(name, out uint index))
+            {
+                method = cls.methods[index];
+                if (method != null && !method.isStatic)
+                {
+                    int expected = method.signatureParameters?.Length ?? 0;
+                    if (expected != arity)
+                    {
+#if UNITY_EDITOR
+                        BasisDebug.LogError($"[BasisCilboxNetwork] {proxy.className}.{name} expected {expected} arguments, got {arity}.", proxy, BasisDebug.LogTag.Networking);
+#endif
+                        method = null;
+                    }
+                }
+                else method = null;
+            }
+            binding.Methods[key] = method;
+            return method;
+        }
 
-            CilboxMethod method = cls.methods[methodIndex];
-            if (method == null || method.isStatic)
-            {
-                return;
-            }
+        public static void Invoke(CilboxProxy proxy, string methodName, object[] arguments = null)
+        {
+            CilboxMethod method = Method(proxy, methodName, arguments?.Length ?? 0, out _);
+            if (method != null) Interpret(proxy, method, arguments);
+        }
 
-            int expected = method.signatureParameters != null ? method.signatureParameters.Length : 0;
-            int supplied = arguments != null ? arguments.Length : 0;
-            if (expected != supplied)
-            {
-                Debug.LogError(
-                    $"[BasisCilboxNetwork] {proxy.className}.{methodName} expected {expected} arguments, got {supplied}.",
-                    proxy);
-                return;
-            }
+        public static void InvokeOne(CilboxProxy proxy, string methodName, object argument)
+        {
+            CilboxMethod method = Method(proxy, methodName, 1, out Binding binding);
+            if (method == null) return;
+            binding.One[0] = argument;
+            // Interpret copies the arguments to its pooled stack before executing script code,
+            // so synchronous reentrant callbacks can reuse this buffer safely.
+            try { Interpret(proxy, method, binding.One); }
+            finally { binding.One[0] = null; }
+        }
 
-            try
-            {
-                method.Interpret(proxy, arguments);
-            }
+        public static void InvokeBool(CilboxProxy proxy, string methodName, bool argument)
+            => InvokeOne(proxy, methodName, argument ? True : False);
+
+        public static void InvokeMessage(CilboxProxy proxy, string methodName, ushort sender, byte[] buffer, DeliveryMethod delivery)
+        {
+            CilboxMethod method = Method(proxy, methodName, 3, out Binding binding);
+            if (method == null || !DeliveryMethods.TryGetValue(delivery, out object boxedDelivery)) return;
+            object[] arguments = binding.Three;
+            arguments[0] = SenderIds[sender];
+            arguments[1] = buffer;
+            arguments[2] = boxedDelivery;
+            try { Interpret(proxy, method, arguments); }
+            finally { Array.Clear(arguments, 0, 3); }
+        }
+
+        private static void Interpret(CilboxProxy proxy, CilboxMethod method, object[] arguments)
+        {
+            try { method.Interpret(proxy, arguments); }
             catch (Exception exception)
             {
-                Debug.LogException(exception, proxy);
+                _ = exception;
+#if UNITY_EDITOR
+                BasisDebug.LogError(exception, BasisDebug.LogTag.Networking);
+#endif
+                // Cilbox disables an interpreted proxy when its callback fails. Keep one bad
+                // content script from aborting the rest of the framework's network tick.
             }
         }
     }
@@ -62,6 +167,7 @@ namespace Basis.Shims
     /// networking companion generated for that proxy. The source script still targets the
     /// ordinary Basis networking API.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class BasisCilboxNetworkRedirect
     {
         internal static MethodInfo ResolveNormal(
@@ -474,15 +580,10 @@ namespace Basis.Shims
 
             if (self is CilboxProxy proxy)
             {
-                BasisNetworkCilboxBehaviour[] hosts =
-                    proxy.GetComponents<BasisNetworkCilboxBehaviour>();
-                for (int i = 0; i < hosts.Length; i++)
+                if (BasisCilboxNetworkDispatch.TryNormal(proxy, out BasisNetworkCilboxBehaviour bound))
                 {
-                    if (hosts[i] != null && hosts[i].Target == proxy)
-                    {
-                        host = hosts[i];
-                        return true;
-                    }
+                    host = bound;
+                    return true;
                 }
             }
 
@@ -501,15 +602,10 @@ namespace Basis.Shims
 
             if (self is CilboxProxy proxy)
             {
-                BasisNetworkAvatarCilboxBehaviour[] hosts =
-                    proxy.GetComponents<BasisNetworkAvatarCilboxBehaviour>();
-                for (int i = 0; i < hosts.Length; i++)
+                if (BasisCilboxNetworkDispatch.TryAvatar(proxy, out BasisNetworkAvatarCilboxBehaviour bound))
                 {
-                    if (hosts[i] != null && hosts[i].Target == proxy)
-                    {
-                        host = hosts[i];
-                        return true;
-                    }
+                    host = bound;
+                    return true;
                 }
             }
 
@@ -520,6 +616,7 @@ namespace Basis.Shims
 
         private static void LogMissingHostOnce(object self, string hostType)
         {
+#if UNITY_EDITOR
             if (self != null)
             {
                 lock (MissingHostLogLock)
@@ -532,9 +629,10 @@ namespace Basis.Shims
                 }
             }
 
-            Debug.LogError(
+            BasisDebug.LogError(
                 $"[BasisCilboxNetwork] No {hostType} is bound to this interpreted networking instance; the operation was ignored.",
-                self as UnityEngine.Object);
+                self as UnityEngine.Object, BasisDebug.LogTag.Networking);
+#endif
         }
     }
 }
