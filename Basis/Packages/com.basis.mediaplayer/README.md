@@ -38,7 +38,7 @@ on Linux.
 `Basis > Tools > Media Player > Insert Player (existing scene)` adds a player
 to the open scene, in a **Stereo** or an eight-speaker **Multi-Channel**
 version (the prefabs `MediaPlayerStreaming` and
-`MediaPlayerMultiChannelStreaming` in `Prefabs/`). Enter a URL in **URL** and
+`MediaPlayerMultiChannelStreaming` in `Prefabs/`). Put a URL in **URL** and
 enter Play Mode.
 
 | Field | What it does |
@@ -51,13 +51,13 @@ enter Play Mode.
 | **Advanced > Engine capture** | Writes the engine's diagnostics to a file |
 | **Advanced > Allow Local Addresses** | Allows sources on private and loopback addresses, for testing |
 | **Display Name** | What the Media Players menu calls this player. Empty uses the GameObject's name |
-| **Playback > Auto Play On Source Assigned** | Play as soon as a source opens. Off, the session opens and holds on its first frame until Play. On by default |
+| **Playback > Auto Play On Source Assigned** | Play as soon as a source opens. When off, the session opens and holds on its first frame until Play. On by default |
 | **Playback > Loop**, **Loop Restart Delay** | Start again from the beginning when an on-demand source ends, after the delay |
 | **Playback > Stop After** | Stop after this much playback, in seconds. Paused time does not count; 0 never stops |
 | **Playback > Stop On Disable** | Stop the session when the component is disabled. On by default; off keeps the session decoding, unpolled, until the component is enabled again |
 | **Playback > Volume**, **Mute** | Handed to the audio sink's own Volume Gain and Mute when they change; the sink's values are what the audio reads |
 | **Advanced > Verbose Logging** | Logs this player's own actions to the Console. Engine events are logged regardless |
-| **Advanced > Flip Screenshots Vertically** | Inverts `CaptureScreenshot` images relative to what the player works out for the graphics API. Only if they still come out upside down |
+| **Advanced > Flip Screenshots Vertically** | Inverts `CaptureScreenshot` images relative to what the player works out for the graphics API. Use it only if they still come out upside down |
 
 From code:
 
@@ -94,13 +94,13 @@ route. An `http(s)` URL ending in one of the extensions above (or `.m4v`,
 `.m4a`, `.m4s`, `.m2ts`, `.mts`) opens directly. Any other goes first to an
 installed page resolver such as yt-dlp, and opens directly only when none
 takes it. Private and loopback addresses (`localhost`, `192.168.…`, `10.…`) are refused
-unless **Allow Local Addresses** is ticked. The tick is cleared on avatars and props as
-they load, as **Play On Start** is: imported content cannot reach the viewer's own
-network, whatever its author set.
+unless **Allow Local Addresses** is ticked. Avatars and props have the tick cleared
+as they load, along with **Play On Start**, so imported content cannot reach the
+viewer's own network whatever its author set.
 
-A track nothing here can play is refused and the reason shown in the Media
-Players panel: HEVC inside MPEG-TS, VP8 on Windows, VP8 and VP9 where the
-platform has no decoder, and AV1 on Quest Pro. When the refused track has
+The player refuses a track it can't play and shows the reason in the Media
+Players panel. Refused tracks are HEVC inside MPEG-TS, VP8 on Windows, VP8 and
+VP9 where the platform has no decoder, and AV1 on Quest Pro. When the refused track has
 audio beside it, the audio plays; with nothing left to play, the player stops
 with an error. `BasisMediaPlayer.LastErrorMessage` carries the reason.
 `BasisMediaPlayer.EngineCapabilities` lists what the current machine can play,
@@ -116,9 +116,9 @@ the host or the domain, in the same `BasisTrustedUrls` list the rest of the
 client keeps. If **Play** is pressed while the prompt is up, playback starts
 once the user accepts.
 
-No route skips the prompt. A URL typed into the Media Players panel is asked
-about over the panel, even with do-not-disturb on. A follower in shared playback
-is asked about each untrusted URL the owner shares; while it waits, its screen
+No route skips the prompt. A URL typed into the Media Players panel prompts
+over the panel, even with do-not-disturb on. A follower in shared playback
+is prompted for each untrusted URL the owner shares; while it waits, its screen
 is stopped and it keeps the owner's state, so accepting later lands it at the
 owner's position. A follower that declines is not asked again about that URL
 while the room stays on it, and pressing **Play** or **Local Resync** asks
@@ -140,14 +140,14 @@ otherwise, or `TexturePropertyName`). `BasisVideoDisplay` sets it on a uGUI
 `RawImage` and can drive an `AspectRatioFitter`. `BasisVideoTextureOutput`
 copies it into a `RenderTexture` (`TargetTexture`) each frame the player
 presents one, for anything that samples a texture instead of drawing a screen,
-such as a lighting system's colour source. The copy fills the target, only the
-flips below apply to it, and the target holds `ClearColor` while there is no
+such as a lighting system's colour source. The copy fills the target, and only
+the flips below apply to it. The target holds `ClearColor` while there is no
 video. A target assigned or re-created while it runs is filled at once. A
 `CustomRenderTexture` target must not have a material assigned, or its update
 draws over the copy.
 
 Aspect, stereo eye and flips are applied to texture coordinates; the mesh is
-not resized. `AspectMode`:
+not resized. `AspectMode` takes these values:
 
 | `AspectMode` | Behaviour |
 |---|---|
@@ -185,7 +185,7 @@ ITU BS.775 coefficients.
   `BasisMediaPlayerAudioTap`; above it they receive silence. The inspector
   flags and fixes the order.
 - Each `AudioSource`'s `Volume` and `Mute` apply to that output;
-  `BasisMediaPlayerAudio`'s `VolumeGain` and `Mute` to the whole player. They
+  `BasisMediaPlayerAudio`'s `VolumeGain` and `Mute` apply to the whole player. They
   multiply with the viewer's main volume and with the volume they set for the
   player in the Media Players panel (`ListeningVolume`). Both prefabs route
   their outputs to the mixer's `world` group, so the viewer's World Volume
@@ -194,11 +194,12 @@ ITU BS.775 coefficients.
   Effects** unticked, or the spatialiser receives silence.
 - AudioLink and other `GetOutputData` analysers read silence from a normal
   output. Set `BasisMediaAudioChannel.AnalysisFeed` on the analyser's own
-  `AudioSource`; it adds a small delay. The feed follows Master Volume but
-  not the viewer's panel volume, so the analyser keeps reacting when they turn
-  the player down or off.
-  Keep the feed's own `AudioSource` near silent, as AudioLink's input is
-  (volume 0.01), or it stays audible when the viewer turns the player down.
+  `AudioSource`; it runs about 50 ms behind the other outputs (see
+  [Why outputs use a DSP tap](#why-outputs-use-a-dsp-tap)). The feed follows
+  Master Volume but not the viewer's panel volume, so the analyser keeps
+  reacting when the viewer turns the player down or off. Set the feed's
+  `AudioSource` volume to 0.01, as AudioLink's own input does, or it stays
+  audible when the viewer turns the player down.
 - FLAC and Opus carry up to 7.1, AAC up to 5.1.
 
 For files with several audio tracks (MP4 and Matroska), `AudioTracks` lists
@@ -206,6 +207,35 @@ them with their language and name where the file has them, and
 `SelectAudioTrack(index)` switches, reopening at the current position. A file
 with one track returns an empty list. Label tracks by position as well; many
 have no metadata.
+
+### Why outputs use a DSP tap
+
+Each output's `AudioSource` plays a short silent looping clip, and its
+`BasisMediaPlayerAudioTap` overwrites that silence in `OnAudioFilterRead` with
+the output's mix. The tap runs on the audio thread once per DSP block and
+reads the newest decoded audio, so the delay to the speaker is about one DSP
+buffer (tens of milliseconds). A streaming `AudioClip`, created with a PCM
+reader callback, would be the usual choice. Unity keeps several hundred
+milliseconds of it buffered ahead of the speaker where the callback can't
+reach, and the sound falls behind the picture.
+
+Because the tap is a filter, it runs before the spatialiser when **Spatialize
+Post Effects** is ticked, and Steam Audio or Unity's 3D panning process the
+stream like any other source.
+
+The limits listed above follow from this design. Unity applies an
+`AudioSource`'s volume, mute and pitch to the clip it plays, which here is the
+silent one. The tap reapplies volume and mute itself; pitch has no
+equivalent. Filters above the tap receive the silent clip before it's
+overwritten. Unity's per-source readback (`GetOutputData` and the spectrum
+calls) only sees clip playback, so analysers read silence.
+
+`AnalysisFeed` works around the last of these by writing the mix into a real
+looping clip, a little ahead of its playhead. `AudioClip.SetData` only works
+on the main thread, so the feed writes once a frame and has to stay far
+enough ahead to cover a frame and the odd hitch. That margin is the feed's
+delay. It's set by `AnalysisFeedLatency` (50 ms by default) and is never less
+than 2048 frames, about 43 ms at 48 kHz.
 
 ## Captions and subtitles
 
@@ -231,8 +261,8 @@ resolves it.
 | `PositionHeartbeatSeconds` | How often the owner sends its position (3 by default). 0 turns it off |
 
 On an on-demand source, a seek while paused shows everyone the new frame and
-leaves them paused, and each client reaches the end on its own. A follower
-compares the owner's position with its own:
+leaves them paused. Each client reaches the end on its own. A follower
+compares the owner's position with its own and corrects like this:
 
 | Difference | What the follower does |
 | --- | --- |
@@ -262,8 +292,8 @@ track, buffer depth and decode preference are per viewer.
 The player treats a source that states its length and serves byte ranges as
 on-demand, and anything else as live. RTSP, WHEP and RIST are always live, and
 HLS playlists state which they are. **Liveness** under **Advanced** overrides
-this, for a server that misreports: an on-demand file served without a length
-or byte ranges otherwise plays as live.
+this for a server that misreports. Left on Auto, an on-demand file served with
+no length or byte ranges plays as live.
 
 Live playback starts with the sound; the picture joins at the next keyframe.
 Within a player the sound keeps real time and the picture adjusts to it.
@@ -277,8 +307,8 @@ if (player.Duration > TimeSpan.Zero)
 
 Live sources cannot be seeked. A video seek shows the requested frame,
 decoding from the keyframe before it, unless that keyframe is more than 720
-frames back at the video's frame rate (or 12 seconds, if that is longer), when
-it shows the keyframe. MP4, Matroska and HLS seek by index.
+frames back at the video's frame rate (or 12 seconds, if that is longer), in
+which case it shows the keyframe. MP4, Matroska and HLS seek by index.
 WAV lands on the exact sample and FLAC on a frame. MP3, Ogg Opus and raw AAC
 estimate their position.
 
@@ -290,8 +320,8 @@ Players panel changes the selected player.
 - **Buffer depth**: how far ahead the player buffers. 0 (Auto) sizes it from
   the viewer's connection. Changing it re-opens that player where it was.
 - **Session cap**: the most players open at once, 2 on Android and 3 elsewhere
-  by default, 0 for no limit. The furthest players beyond it go dormant: closed,
-  with their URL and position remembered for when they wake. Selecting a player
+  by default, 0 for no limit. Beyond it, the players furthest from the viewer go
+  dormant: closed, with their URL and position remembered for when they wake. Selecting a player
   in the panel keeps it awake.
 - **Decode route**: hardware with software fallback (default), hardware only,
   or software only.
@@ -304,10 +334,12 @@ Advanced.
 
 ## Troubleshooting
 
+Look in these places, in order:
+
 1. The Console. A failed player logs
    `[BasisMedia] session error <code> (<category>): <reason> [<url>]`, and the
    Media Players panel shows the reason. Common reasons: an unsupported codec,
-   a private address, a refusing server. When a server admin has locked media
+   a private address, a server refusing the request. When a server admin has locked media
    players, nothing opens and the log says so. On a shared player the owner logs
    `sharing '<url>'` and a follower logs `loading '<url>' from player <id>`. A
    follower with no such line never received the URL. Logged URLs leave out the
@@ -332,9 +364,9 @@ playback; the sections above cover each.
 ### Open and control
 
 `LoadUrl(url)` opens a stream, file or page URL and plays it unless
-`AutoPlayOnSourceAssigned` is off. `LoadLocalPath(path)` opens a file and
-`LoadSource(BasisMediaSource)` a source described with its audio leg, start
-position, loop and volume. `Play`, `Pause`, `Resume`, `TogglePause`, `Stop`
+`AutoPlayOnSourceAssigned` is off. `LoadLocalPath(path)` opens a file, and
+`LoadSource(BasisMediaSource)` opens a source described with its audio leg,
+start position, loop and volume. `Play`, `Pause`, `Resume`, `TogglePause`, `Stop`
 and `Reload` do what they say. `Seek(TimeSpan)` moves an on-demand source and
 is refused by a live one. `Loop`, `LoopRestartDelaySeconds`, `StopAfterSeconds`,
 `StopOnDisable`, `Volume` and `Mute` are fields a prefab or a prop can set.
@@ -359,25 +391,30 @@ player.OnEnded += () => player.LoadUrl(nextUrl);
 
 ### Events
 
-`OnReady` once per load when it first reaches playback, `OnStarted` when
-playback starts and again after every pause, `OnFirstFrameReady` once per
-load when a frame has been presented, `OnPaused` on a pause,
-`OnSeekCompleted(TimeSpan)` when the engine has acted on a seek, `OnLooped`
-when `Loop` restarts the source, `OnEnded` at the end, and
-`OnError(Exception)` on a failure. `OnStarted` can arrive before
-`OnFirstFrameReady`; wait for the latter before reading the picture.
-`OnOutputTextureChanged` announces the texture (null when it is dropped),
-`OnMetadataChanged` what is known about the source, `OnAudioTrackChanged`
-and `OnSubtitleTrackChanged` a change of track, and `OnCaptionCueChanged`
-each caption. All run on the main thread. Unsubscribe in `OnDisable`.
+| Event | Raised |
+| --- | --- |
+| `OnReady` | Once per load, when it first reaches playback |
+| `OnStarted` | When playback starts, and again each time it resumes from a pause. Can arrive before `OnFirstFrameReady`; wait for that before reading the picture |
+| `OnFirstFrameReady` | Once per load, when a frame has been presented |
+| `OnPaused` | On a pause |
+| `OnSeekCompleted(TimeSpan)` | When the engine has acted on a seek |
+| `OnLooped` | When `Loop` restarts the source |
+| `OnEnded` | At the end of the source |
+| `OnError(Exception)` | On a failure |
+| `OnOutputTextureChanged` | When the output texture changes, with null when it is dropped |
+| `OnMetadataChanged` | When what is known about the source changes |
+| `OnAudioTrackChanged`, `OnSubtitleTrackChanged` | On a change of track |
+| `OnCaptionCueChanged` | For each caption |
+
+All run on the main thread. Unsubscribe in `OnDisable`.
 
 ### Picture, audio and captions
 
-`OutputTexture` (null until the first frame), `VideoSize` and
-`CaptureScreenshot`; `AudioTracks` and `SelectAudioTrack`; `CaptionsEnabled`,
-`CaptionTextOpacity`, `CaptionBackgroundOpacity`, `SubtitleTracks` and
-`SelectSubtitleTrack`. `Metadata` and `CurrentTransport` describe what is
-playing. The sections above have the detail.
+The picture has `OutputTexture` (null until the first frame), `VideoSize` and
+`CaptureScreenshot`; audio has `AudioTracks` and `SelectAudioTrack`; captions
+have `CaptionsEnabled`, `CaptionTextOpacity`, `CaptionBackgroundOpacity`,
+`SubtitleTracks` and `SelectSubtitleTrack`. `Metadata` and `CurrentTransport`
+describe what is playing. The sections above have the detail.
 
 ### Not for scripts
 
@@ -466,8 +503,8 @@ SEI survives repackaging but not re-encoding.
 Scripts and props written against the previous player keep working: the
 members they used are the members here, with the same names and signatures.
 The ones that behave differently are listed first. A script that names a
-member from the last list does not compile, and a prefab value saved for one
-of those fields is dropped.
+member listed under "Gone without a stub" does not compile, and a prefab value
+saved for one of those fields is dropped.
 
 | Member | What is different |
 | --- | --- |
@@ -501,18 +538,21 @@ replacement in the message):
 - `BasisMediaPlayerNetworking.SetDriftSeekThresholdSeconds`: the engine's
   sync ladder decides when a follower seeks rather than slews.
 
-Gone without a stub, because nothing here corresponds to it: `BufferMode`,
-`MaxQueueLength`, `OverflowPolicy`, `LateFrameSkipUs`, `PresentationOffsetUs`,
-`BufferMilliseconds`, `PlaybackRate` and the DVR settings (the engine owns
-pacing, the frame pool and the 40 ms presentation rule; a serialised
-per-player buffer depth is deliberately not offered, the client setting and
-the panel's override being the two routes); the frame-queue counters
-(`QueuedFrameCount`, the drop and skip counts, `HeadFramePtsUs`,
-`TailFramePtsUs`: the diagnostics component and the engine capture carry
-them); `Source`, `Renderer`, `Clock`, `NativeEngine`, `ActiveMediaSource`;
-`OnFramePresented`; and the types `BasisVideoBufferMode`,
-`QueueOverflowPolicy`, the playlist and the frame-source types. A prefab
-value saved for one of these fields is dropped when the prefab loads.
+Gone without a stub, because nothing here corresponds to them. A prefab value
+saved for one of these fields is dropped when the prefab loads.
+
+- `BufferMode`, `MaxQueueLength`, `OverflowPolicy`, `LateFrameSkipUs`,
+  `PresentationOffsetUs`, `BufferMilliseconds`, `PlaybackRate` and the DVR
+  settings. The engine owns pacing, the frame pool and the 40 ms presentation
+  rule. Buffer depth is deliberately not a serialised per-player field; the
+  client setting or the panel's override sets it.
+- The frame-queue counters (`QueuedFrameCount`, the drop and skip counts,
+  `HeadFramePtsUs`, `TailFramePtsUs`). The diagnostics component and the
+  engine capture carry them.
+- `Source`, `Renderer`, `Clock`, `NativeEngine`, `ActiveMediaSource` and
+  `OnFramePresented`.
+- The types `BasisVideoBufferMode` and `QueueOverflowPolicy`, the playlist
+  types and the frame-source types.
 
 Scripts written against the engine's own names in the first release of this
 package on `experimental-branch-major-changes` have these replacements:
@@ -525,7 +565,7 @@ reported a seek as it was issued; `OnSeekCompleted` reports it once the
 engine has acted on it. `SetSyncTarget` and `ClearSyncTarget` belong to
 shared playback and have no replacement.
 
-Props built against the previous player load. A prop may set `playOnStart`,
+Props built against the previous player still load. A prop may set `playOnStart`,
 `liveness`, `maxDivergenceMs`, `BufferDepthOverrideMs`, `DisplayName`,
 `AutoPlayOnSourceAssigned`, `Loop`, `LoopRestartDelaySeconds`,
 `StopAfterSeconds`, `Volume`, `Mute` and `VerboseLogging`; `OpenResolved`,
