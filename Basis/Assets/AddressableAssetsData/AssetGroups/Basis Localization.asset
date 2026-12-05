@@ -120,6 +120,13 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 1c0e34a9d39f48599d20bba301934503
+    m_Address: Languages/dev.hai-vr.basis.freehand-menu/es-MX
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 1ccaa2e3045349a6ad8fc495497a18e6
     m_Address: Languages/com.basis.imagepickup/ur
     m_ReadOnly: 0
@@ -136,6 +143,13 @@ MonoBehaviour:
     m_FolderGuid: 
   - m_GUID: 1ff4547646d661344928f3b538b06b99
     m_Address: Languages/ja
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 21382f00284145d3bfde9c9c381db9bb
+    m_Address: Languages/dev.hai-vr.basis.freehand-menu/ar
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -211,6 +225,13 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 2c5b19511e6f4460b131b59096d8095b
+    m_Address: Languages/dev.hai-vr.basis.freehand-menu/es
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 37b0700be4ebfb84e98f6cc5e965eebb
     m_Address: Languages/com.basis.developer.recorder/es
     m_ReadOnly: 0
@@ -234,6 +255,13 @@ MonoBehaviour:
     m_FolderGuid: 
   - m_GUID: 3ac36cd0f517ed84c956bfb54be40683
     m_Address: Languages/com.basis.developer.recorder/de
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 3ec2327410ac4a63bb4a86c2cd8f228d
+    m_Address: Languages/dev.hai-vr.basis.freehand-menu/ko
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -267,6 +295,27 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 44f24aff65814127bef0a1a6a0e724f3
+    m_Address: Languages/dev.hai-vr.basis.freehand-menu/zh-Hans
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 45d631d1d32f439b8145997f6be669eb
+    m_Address: Languages/dev.hai-vr.basis.freehand-menu/hi
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 481fa8a1fecd4fdbbee8476f878083db
+    m_Address: Languages/dev.hai-vr.basis.freehand-menu/bn
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 485c9e87e5b9406b871deb474578f424
     m_Address: Languages/com.basis.imagepickup/es-MX
     m_ReadOnly: 0
@@ -276,6 +325,13 @@ MonoBehaviour:
     m_FolderGuid: 
   - m_GUID: 4bb3e761313d3044b93f2259fc04c3e2
     m_Address: Languages/com.basis.developer.exceptions/ja
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 4be7db5b5b574e65b889c93ba0f7f3b5
+    m_Address: Languages/dev.hai-vr.basis.freehand-menu/nl
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -423,6 +479,13 @@ MonoBehaviour:
     m_FolderGuid: 
   - m_GUID: 78fc28257dfde5d4cb414ba26bc8b9a6
     m_Address: Languages/com.basis.developer.recorder/hi
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 7a6f50821a3d40da8b3cd08d407ddf10
+    m_Address: Languages/dev.hai-vr.basis.freehand-menu/ur
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -652,6 +715,13 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: b283ed528652456c82bdef55605d80ff
+    m_Address: Languages/dev.hai-vr.basis.freehand-menu/ja
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: b2da8ec233f1350498289aa78bc21c6e
     m_Address: Languages/com.basis.developer.exceptions/fr
     m_ReadOnly: 0
@@ -701,6 +771,13 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: be8838799c5943f39d2a52bffdd954eb
+    m_Address: Languages/dev.hai-vr.basis.freehand-menu/de
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: beed07369b87acd40b5146ba90078d46
     m_Address: Languages/com.basis.provider.servers/fr
     m_ReadOnly: 0
@@ -736,6 +813,13 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: c553c61930b54eee9708b3aa05c190d4
+    m_Address: Languages/dev.hai-vr.basis.freehand-menu/ru
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: c7b0f2a7e6d145599e32479163450ab1
     m_Address: Languages/com.basis.inspector/hi
     m_ReadOnly: 0
@@ -757,8 +841,36 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: cc785dc39f1445f4a04ccf37f076e3dc
+    m_Address: Languages/dev.hai-vr.basis.freehand-menu/it
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: cf26e85a80ff4ce9a646880a421b7d51
+    m_Address: Languages/dev.hai-vr.basis.freehand-menu/fr
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: d134141214b74ce7a36bbd9238771d02
+    m_Address: Languages/dev.hai-vr.basis.freehand-menu/pt
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: d3a2fa1a361440c4ebd718ccfd92481b
     m_Address: Languages/com.basis.developer.recorder/ar
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: d3db6d169fc74cd996c922b65b2f7c4a
+    m_Address: Languages/dev.hai-vr.basis.freehand-menu/en
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -808,6 +920,13 @@ MonoBehaviour:
     m_FolderGuid: 
   - m_GUID: dd63edf4176e1554ca31ecc744dddd70
     m_Address: Languages/com.basis.developer.recorder/ur
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: dd766edd582346f288a2b3d4ac683098
+    m_Address: Languages/dev.hai-vr.basis.freehand-menu/zh-Hant
     m_ReadOnly: 0
     m_SerializedLabels:
     - language

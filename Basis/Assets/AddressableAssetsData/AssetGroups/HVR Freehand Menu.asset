@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: HVR Freehand Menu
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: HVR Freehand Menu
+  m_GUID: ac6d7eb111a9bab408c764cd13f2141e
+  m_SerializeEntries:
+  - m_GUID: 62ad5c0e05fa4ff8bc60992acf73ebc3
+    m_Address: HVR.Freehand/Shared/FreehandMenuTextGhost
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 958a381ddf544b1da41a894828817bda
+    m_Address: HVR.Freehand/Shared/FreehandMenuKnockGhost
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: a0610e52da56420e84b18b810107c0ed
+    m_Address: HVR.Freehand/Shared/FreehandMenuText
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: ad770ceec517beb45ac20275651a5086
+    m_Address: HVR.Freehand/Shared/MenuFontDynIcons
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: b30e5580565b44846ac6bfbd5841ea31
+    m_Address: HVR.Freehand/FreehandMenu
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: efb07c7b3c964425ab2902dddd60ac55
+    m_Address: HVR.Freehand/Shared/FreehandMenuKnock
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 8959b13be1add604380750c0f2e2f9f5, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: c3c90697d6aac8747b8e61c8da9dc941, type: 2}
+    - {fileID: 11400000, guid: cbb4fb1f60fa3284bb91a2e53e23a79a, type: 2}
+    m_SchemaDisplayOrder:
+    - HVR Freehand Menu_BundledAssetGroupSchema
+    - HVR Freehand Menu_ContentUpdateGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1
