@@ -1,0 +1,139 @@
+class HVR.Freehand.BasisFreehandMenuShim
+  ctor(UnityEngine.MonoBehaviour owner)
+  event System.Action<System.String> OnIconRequested
+  method System.Boolean AddLocalization(System.String lang, System.String json)
+  method System.Boolean AddLocalization(System.String lang, UnityEngine.TextAsset jsonAsset)
+  method System.Boolean AddLocalizations(System.String jsonKeyedByLang)
+  method System.Boolean AddLocalizations(UnityEngine.TextAsset jsonAssetKeyedByLang)
+  method System.Boolean AddRoot(HVR.Freehand.FreehandRootMenu rootMenu)
+  method System.Void AddLocalization(System.String lang, System.Collections.Generic.Dictionary<System.String, System.String> texts)
+  method System.Void ClearIcons(System.String menuId, System.String itemId)
+  method System.Void PumpEvents()
+  method System.Void SendIconTexture(System.String name, UnityEngine.Texture texture)
+  method System.Void SetCustomIcon(System.String menuId, System.String itemId, System.String name)
+  method System.Void SetFallbackLanguage(System.String lang)
+  method System.Void SetFlags(System.String menuId, System.String itemId, HVR.Freehand.FreehandItemFlags flags, HVR.Freehand.FreehandItemList list = Default)
+  method System.Void SetIcon(System.String menuId, System.String itemId, HVR.Freehand.FreehandIconRef icon)
+  method System.Void SetLabelKey(System.String menuId, System.String itemId, System.String localizationKey)
+  method System.Void SetLabelRaw(System.String menuId, System.String itemId, System.String text)
+  method System.Void SetSliderValue(System.String menuId, System.String itemId, System.Single value)
+  method System.Void SetValueKey(System.String menuId, System.String itemId, System.String localizationKey)
+  method System.Void SetValueRaw(System.String menuId, System.String itemId, System.String text)
+  method System.Void SkipIcon(System.String name)
+  method System.Void Stop()
+enum HVR.Freehand.FreehandHand, System.IComparable, System.IConvertible, System.IFormattable
+  underlying System.Int32
+  LeftHand = 0
+  NonHand = 2
+  RightHand = 1
+struct HVR.Freehand.FreehandIconRef
+  method static HVR.Freehand.FreehandIconRef FromCodePoint(System.Int32 codePoint)
+  method static HVR.Freehand.FreehandIconRef FromName(System.String materialIconName)
+  property System.Boolean IsSet { get; }
+struct HVR.Freehand.FreehandInteractionEvent
+  field HVR.Freehand.FreehandHand Hand
+  field HVR.Freehand.FreehandInteractionEventType EventType
+  field System.Single Value
+  field System.String Id
+enum HVR.Freehand.FreehandInteractionEventType, System.IComparable, System.IConvertible, System.IFormattable
+  underlying System.Int32
+  DragBegan = 6
+  DragEnded = 7
+  HoverEnd = 3
+  HoverStart = 2
+  Press = 0
+  Release = 1
+  ValueChanged = 4
+  ValueDragged = 5
+class HVR.Freehand.FreehandItem
+  ctor(System.String id, System.Action<HVR.Freehand.FreehandInteractionEvent> onPress)
+  ctor(System.String id, System.String localizationKey = null)
+  ctor(System.String id, System.String localizationKey, System.Action<HVR.Freehand.FreehandInteractionEvent> onPress)
+  event System.Action<HVR.Freehand.FreehandInteractionEvent> OnHoverEnd
+  event System.Action<HVR.Freehand.FreehandInteractionEvent> OnHoverStart
+  event System.Action<HVR.Freehand.FreehandInteractionEvent> OnPress
+  event System.Action<HVR.Freehand.FreehandInteractionEvent> OnRelease
+  field HVR.Freehand.FreehandIconRef Icon
+  field HVR.Freehand.FreehandItemFlags Flags
+  field HVR.Freehand.FreehandItemList List
+  field HVR.Freehand.FreehandMenu Submenu
+  field HVR.Freehand.FreehandSlider Slider
+  field System.String CustomIcon
+  field System.String Id
+  field System.String LabelRaw
+  field System.String LocalizationKey
+  field System.String ValueKey
+  field System.String ValueRaw
+enum HVR.Freehand.FreehandItemFlags, System.IComparable, System.IConvertible, System.IFormattable
+  underlying System.Int32 [Flags]
+  Centered = 4
+  CloseMenuOnRelease = 8192
+  Hidden = 16
+  HiddenButTakesSpace = 32
+  IconLeftSide = 16384
+  IconRightSide = 32768
+  LeftHandOnly = 64
+  NonHandOnly = 256
+  None = 0
+  RightHandOnly = 128
+  Submenu = 1
+  Unclickable = 2
+  ValueIsCaption = 8
+enum HVR.Freehand.FreehandItemList, System.IComparable, System.IConvertible, System.IFormattable
+  underlying System.Int32
+  Default = 0
+  Down = 2
+  Left = 3
+  Right = 4
+  Up = 1
+enum HVR.Freehand.FreehandLayout, System.IComparable, System.IConvertible, System.IFormattable
+  underlying System.Int32
+  Cardinal = 4
+  CenterAndSides = 6
+  Horizontal = 2
+  RadialClockwise = 3
+  RadialUpDown = 5
+  Settings = 1
+  Vertical = 0
+class HVR.Freehand.FreehandMenu
+  ctor()
+  field HVR.Freehand.FreehandLayout Layout
+  field HVR.Freehand.FreehandMenuFlags Flags
+  field HVR.Freehand.FreehandPositionHint PositionHint
+  field System.Collections.Generic.List<HVR.Freehand.FreehandItem> Items
+enum HVR.Freehand.FreehandMenuFlags, System.IComparable, System.IConvertible, System.IFormattable
+  underlying System.Int32 [Flags]
+  Flip = 1
+  None = 0
+  Reserved0 = 1
+enum HVR.Freehand.FreehandPositionHint, System.IComparable, System.IConvertible, System.IFormattable
+  underlying System.Int32
+  Default = 0
+  Up = 1
+class HVR.Freehand.FreehandRootMenu
+  ctor(System.String propUuid, System.String id, System.String localizationKey, HVR.Freehand.FreehandMenu menu)
+  field HVR.Freehand.FreehandMenu Menu
+  field System.Boolean HasThemeColor
+  field System.String Id
+  field System.String LocalizationKey
+  field System.String PropUuid
+  field UnityEngine.Color ThemeColor
+  field UnityEngine.Transform Anchor
+class HVR.Freehand.FreehandSlider
+  ctor()
+  ctor(System.Single min, System.Single max, System.Single value)
+  event System.Action<HVR.Freehand.FreehandInteractionEvent> OnDragBegan
+  event System.Action<HVR.Freehand.FreehandInteractionEvent> OnDragEnded
+  event System.Action<HVR.Freehand.FreehandInteractionEvent> OnValueChanged
+  event System.Action<HVR.Freehand.FreehandInteractionEvent> OnValueDragged
+  field HVR.Freehand.FreehandSliderApplyMode ApplyMode
+  field System.Single Max
+  field System.Single Min
+  field System.Single Value
+enum HVR.Freehand.FreehandSliderApplyMode, System.IComparable, System.IConvertible, System.IFormattable
+  underlying System.Int32
+  OnRelease = 0
+  WhileDragging = 1
+class HVR.Freehand.HVRFreehandMenuItem : UnityEngine.MonoBehaviour
+  ctor()
+  property System.String Id { get; }

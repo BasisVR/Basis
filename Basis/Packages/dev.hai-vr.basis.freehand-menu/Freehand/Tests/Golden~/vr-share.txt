@@ -1,0 +1,22 @@
+MenuDots/Dot1 | p 0.2548 -0.5096 0.0425 | r 58.9 55.8 21.9 | s 0.0160 0.0160 0.7500
+MenuTexts/MenuText192 | p 0.1544 -0.2816 0.4098 | r 33.5 20.7 0.0 | s 0.1400 0.1400 0.7500 | c 0.793 0.793 0.793 1.000 | "This setting controls whether or not other\nusers can see your Freehand menu when you are\nusing it."
+MenuTexts/MenuText192/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1544 -0.2816 0.4098 | r 33.5 20.7 0.0 | s 0.1400 0.1400 0.7500
+MenuTexts/MenuText193 | p 0.1486 -0.3056 0.3943 | r 35.7 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Yes"
+MenuTexts/MenuText193/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1486 -0.3056 0.3943 | r 35.7 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText194 | p 0.1448 -0.3203 0.3841 | r 37.1 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Yes, except Avatar menu"
+MenuTexts/MenuText194/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1448 -0.3203 0.3841 | r 37.1 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText195 | p 0.1408 -0.3348 0.3736 | r 38.5 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> No"
+MenuTexts/MenuText195/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1408 -0.3348 0.3736 | r 38.5 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText208 | p 0.1603 -0.2555 0.4252 | r 31.1 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Back"
+MenuTexts/MenuText208/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1603 -0.2555 0.4252 | r 31.1 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText210 | p 0.0596 -0.2350 0.4662 | r 29.3 11.1 354.5 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | ""
+MenuTexts/MenuText210/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.0596 -0.2350 0.4662 | r 29.3 11.1 354.5 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText245 | p 0.1635 -0.2396 0.4340 | r 29.7 20.7 0.0 | s 0.3000 0.3000 0.7500 | c 0.793 0.793 0.793 1.000 | "Show menu to other users"
+MenuTexts/MenuText245/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1635 -0.2396 0.4340 | r 29.7 20.7 0.0 | s 0.3000 0.3000 0.7500
+MenuTexts/MenuText247 | p 0.1475 -0.2292 0.4459 | r 28.8 19.0 359.0 | s 0.1000 0.1000 0.7500 | c 0.793 0.793 0.793 1.000 | "Home <voffset=-0.14em></voffset>"
+MenuTexts/MenuText247/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1475 -0.2292 0.4459 | r 28.8 19.0 359.0 | s 0.1000 0.1000 0.7500
+MenuTexts/MenuText248 | p 0.1763 -0.2293 0.4352 | r 28.8 21.7 0.6 | s 0.1000 0.1000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Options <voffset=-0.14em></voffset>"
+MenuTexts/MenuText248/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1763 -0.2293 0.4352 | r 28.8 21.7 0.6 | s 0.1000 0.1000 0.7500
+MenuTexts/MenuText255 | p 0.2629 -0.2350 0.3896 | r 29.3 30.2 5.5 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | ""
+MenuTexts/MenuText255/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.2629 -0.2350 0.3896 | r 29.3 30.2 5.5 | s 0.2000 0.2000 0.7500
+MenuGlow1 | p 0.1500 -0.3000 0.3980 | r 35.2 20.7 0.0 | s 0.3333 0.3333 0.7500

@@ -1,0 +1,4 @@
+MenuDots/Dot1 | p 0.1440 -0.2816 0.4136 | r 33.5 19.6 359.4 | s 0.0160 0.0160 0.7500
+MenuTexts/MenuText192 | p 0.1425 -0.2786 0.4093 | r 33.5 19.6 359.4 | s 0.3104 0.3104 0.7500 | c 0.793 0.489 0.347 1.000 | "Alpha"
+MenuTexts/MenuText192/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1425 -0.2786 0.4093 | r 33.5 19.6 359.4 | s 0.3104 0.3104 0.7500
+MenuGlow1 | p 0.1500 -0.3000 0.3980 | r 35.2 20.7 0.0 | s 0.3333 0.3333 0.7500

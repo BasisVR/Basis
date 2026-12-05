@@ -1,0 +1,318 @@
+{
+  "code": "ru",
+  "nativeName": "Русский",
+  "entries": [
+    {
+      "key": "freehand.avatar.group",
+      "value": "Группа"
+    },
+    {
+      "key": "freehand.avatar.rename_folder",
+      "value": "Переименовать группу"
+    },
+    {
+      "key": "freehand.bookmarks.editable",
+      "value": "Изменяемые"
+    },
+    {
+      "key": "freehand.bookmarks.hidden",
+      "value": "Скрытые"
+    },
+    {
+      "key": "freehand.bookmarks.shown",
+      "value": "Видимые"
+    },
+    {
+      "key": "freehand.common.are_you_sure",
+      "value": "Вы уверены?"
+    },
+    {
+      "key": "freehand.common.delete",
+      "value": "Удалить"
+    },
+    {
+      "key": "freehand.common.none",
+      "value": "Нет"
+    },
+    {
+      "key": "freehand.common.off",
+      "value": "ВЫКЛ"
+    },
+    {
+      "key": "freehand.common.on",
+      "value": "ВКЛ"
+    },
+    {
+      "key": "freehand.common.remove",
+      "value": "Убрать"
+    },
+    {
+      "key": "freehand.favourites.change_order",
+      "value": "Изменить порядок и группы"
+    },
+    {
+      "key": "freehand.favourites.edit_description_desktop",
+      "value": "Добавляйте и убирайте избранное, нажимая правую кнопку мыши на элементах в настройках главного меню или на панели быстрого доступа главного меню."
+    },
+    {
+      "key": "freehand.favourites.edit_description_vr",
+      "value": "Добавляйте и убирайте избранное, нажимая на стик на элементах в настройках главного меню или на панели быстрого доступа главного меню."
+    },
+    {
+      "key": "freehand.favourites.edit_mode",
+      "value": "Режим редактирования"
+    },
+    {
+      "key": "freehand.favourites.remove_favourites",
+      "value": "Убрать избранное"
+    },
+    {
+      "key": "freehand.favourites.title",
+      "value": "Избранное"
+    },
+    {
+      "key": "freehand.home",
+      "value": "Главная"
+    },
+    {
+      "key": "freehand.main.avatar",
+      "value": "Аватар"
+    },
+    {
+      "key": "freehand.main.options",
+      "value": "Параметры"
+    },
+    {
+      "key": "freehand.main.props",
+      "value": "Реквизит"
+    },
+    {
+      "key": "freehand.menu_title",
+      "value": "Меню Freehand"
+    },
+    {
+      "key": "freehand.nav.back",
+      "value": "Назад"
+    },
+    {
+      "key": "freehand.options.appearance",
+      "value": "Внешний вид"
+    },
+    {
+      "key": "freehand.options.background_opacity",
+      "value": "Непрозрачность фона"
+    },
+    {
+      "key": "freehand.options.background_transparency",
+      "value": "Непрозрачность фона текста"
+    },
+    {
+      "key": "freehand.options.bookmark_paths",
+      "value": "Пути закладок"
+    },
+    {
+      "key": "freehand.options.bookmarks",
+      "value": "Закладки"
+    },
+    {
+      "key": "freehand.options.color_picker",
+      "value": "Выбор цвета"
+    },
+    {
+      "key": "freehand.options.debug",
+      "value": "Отладка"
+    },
+    {
+      "key": "freehand.options.hold_and_release_to_click",
+      "value": "Смена оружия в стиле Alyx"
+    },
+    {
+      "key": "freehand.options.alyx_weapon_switch.description",
+      "value": "Когда смена оружия в стиле Alyx включена, можно удерживать кнопку, чтобы открыть меню, и отпустить её на пункте, чтобы выбрать его. Работает только в круговых меню."
+    },
+    {
+      "key": "freehand.options.keep_centered",
+      "value": "Держать меню по центру (VR)"
+    },
+    {
+      "key": "freehand.options.language",
+      "value": "Язык (Language)"
+    },
+    {
+      "key": "freehand.options.user_content_language",
+      "value": "Язык пользовательского контента"
+    },
+    {
+      "key": "freehand.options.user_content_language.description",
+      "value": "Реквизит, миры и аватары, созданные пользователями, не всегда переведены на текущий язык интерфейса. Этот параметр определяет, какой язык будет показан, в порядке доступности."
+    },
+    {
+      "key": "freehand.content_language.current_default",
+      "value": "Текущий язык, язык реквизита по умолчанию"
+    },
+    {
+      "key": "freehand.content_language.current_english_default",
+      "value": "Текущий язык, английский, язык реквизита по умолчанию"
+    },
+    {
+      "key": "freehand.content_language.english_default",
+      "value": "Английский, язык реквизита по умолчанию"
+    },
+    {
+      "key": "freehand.content_language.default",
+      "value": "Язык реквизита по умолчанию"
+    },
+    {
+      "key": "freehand.options.menu_sound",
+      "value": "Звук меню"
+    },
+    {
+      "key": "freehand.options.reset_to_defaults",
+      "value": "Сбросить на значения по умолчанию"
+    },
+    {
+      "key": "freehand.options.reset_values_to_defaults",
+      "value": "Сбросить значения"
+    },
+    {
+      "key": "freehand.options.show_close_button",
+      "value": "Показывать кнопку закрытия"
+    },
+    {
+      "key": "freehand.options.show_root_title",
+      "value": "Показывать заголовок корневого меню"
+    },
+    {
+      "key": "freehand.options.snap_sliders",
+      "value": "Привязка ползунков"
+    },
+    {
+      "key": "freehand.options.text_brightness",
+      "value": "Яркость текста"
+    },
+    {
+      "key": "freehand.options.text_color",
+      "value": "Цвет текста"
+    },
+    {
+      "key": "freehand.options.text_shadow",
+      "value": "Тень текста"
+    },
+    {
+      "key": "freehand.options.text_size_vr",
+      "value": "Размер текста (VR)"
+    },
+    {
+      "key": "freehand.options.text_size_non_vr",
+      "value": "Размер текста (не VR)"
+    },
+    {
+      "key": "freehand.options.thumbstick_select",
+      "value": "Разрешить выбор стиком"
+    },
+    {
+      "key": "freehand.settings.not_loaded",
+      "value": "Меню Freehand не загружено."
+    },
+    {
+      "key": "freehand.settings.opening",
+      "value": "Открытие меню"
+    },
+    {
+      "key": "freehand.settings.opening.description",
+      "value": "Способы открыть меню Freehand. Отключите те, которые используются для другого."
+    },
+    {
+      "key": "freehand.settings.left_stick",
+      "value": "Нажатие левого стика"
+    },
+    {
+      "key": "freehand.settings.left_stick.description",
+      "value": "Нажмите левый стик, чтобы открыть меню Freehand левой руки (VR)."
+    },
+    {
+      "key": "freehand.settings.right_stick",
+      "value": "Нажатие правого стика"
+    },
+    {
+      "key": "freehand.settings.right_stick.description",
+      "value": "Нажмите правый стик, чтобы открыть меню Freehand правой руки (VR)."
+    },
+    {
+      "key": "freehand.settings.hold_main_menu",
+      "value": "Удержание кнопки главного меню"
+    },
+    {
+      "key": "freehand.settings.hold_main_menu.description",
+      "value": "Удерживайте кнопку главного меню, чтобы открыть меню Freehand вместо меню Basis."
+    },
+    {
+      "key": "freehand.settings.r_key",
+      "value": "Клавиша R (компьютер)"
+    },
+    {
+      "key": "freehand.settings.r_key.description",
+      "value": "Нажмите R, чтобы открыть меню Freehand в режиме компьютера."
+    },
+    {
+      "key": "freehand.settings.options.description",
+      "value": "Параметры меню Freehand: те же, что на его странице «Параметры»."
+    },
+    {
+      "key": "freehand.settings.appearance.description",
+      "value": "Внешний вид меню Freehand: то же, что на его странице «Внешний вид»."
+    },
+    {
+      "key": "freehand.settings.text_color_hue",
+      "value": "Цвет текста (тон)"
+    },
+    {
+      "key": "freehand.settings.text_color_chroma",
+      "value": "Цвет текста (цветность)"
+    },
+    {
+      "key": "freehand.share.description",
+      "value": "Этот параметр определяет, могут ли другие пользователи видеть ваше меню Freehand, когда вы им пользуетесь."
+    },
+    {
+      "key": "freehand.share.no",
+      "value": "Нет"
+    },
+    {
+      "key": "freehand.share.see_others_menus",
+      "value": "Показывать меню других пользователей"
+    },
+    {
+      "key": "freehand.share.show_menu_to_others",
+      "value": "Показывать меню другим пользователям"
+    },
+    {
+      "key": "freehand.share.yes",
+      "value": "Да"
+    },
+    {
+      "key": "freehand.share.yes_except_avatar",
+      "value": "Да, кроме меню аватара"
+    },
+    {
+      "key": "freehand.snap.at_25_50_75",
+      "value": "На 25%, 50%, 75%"
+    },
+    {
+      "key": "freehand.snap.at_50",
+      "value": "На 50%"
+    },
+    {
+      "key": "freehand.snap.every_1",
+      "value": "Каждый 1% (без дробей)"
+    },
+    {
+      "key": "freehand.snap.every_10",
+      "value": "Каждые 10%"
+    },
+    {
+      "key": "freehand.snap.every_5",
+      "value": "Каждые 5%"
+    }
+  ]
+}

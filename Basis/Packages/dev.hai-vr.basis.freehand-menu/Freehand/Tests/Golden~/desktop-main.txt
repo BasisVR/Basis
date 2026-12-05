@@ -1,0 +1,13 @@
+MenuDots/Dot1 | p 0.4516 -0.2509 0.5018 | r 9.7 17.9 0.0 | s 0.0160 0.0160 1.4940
+MenuTexts/MenuText193 | p 0.0000 0.0583 0.5989 | r 357.8 0.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Options <voffset=-0.14em></voffset>"
+MenuTexts/MenuText193/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.0000 0.0583 0.5989 | r 357.8 0.0 0.0 | s 0.4000 0.4000 1.5000
+MenuTexts/MenuText210 | p -0.1314 0.1117 0.5901 | r 355.7 355.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | ""
+MenuTexts/MenuText210/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p -0.1314 0.1117 0.5901 | r 355.7 355.0 0.0 | s 0.4000 0.4000 1.5000
+MenuTexts/MenuText245 | p 0.0000 0.1117 0.5958 | r 355.7 0.0 0.0 | s 0.6000 0.6000 1.5000 | c 0.793 0.793 0.793 1.000 | "Freehand menu"
+MenuTexts/MenuText255 | p 0.1314 0.1117 0.5901 | r 355.7 5.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | ""
+MenuTexts/MenuText255/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1314 0.1117 0.5901 | r 355.7 5.0 0.0 | s 0.4000 0.4000 1.5000
+MenuTexts/MenuText320 | p -0.1186 0.0183 0.5952 | r 359.3 355.5 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "Avatar <voffset=-0.14em></voffset>"
+MenuTexts/MenuText320/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p -0.1186 0.0183 0.5952 | r 359.3 355.5 0.0 | s 0.4000 0.4000 1.5000
+MenuTexts/MenuText323 | p -0.1186 -0.0183 0.5952 | r 0.7 355.5 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "Favourites <voffset=-0.14em></voffset>"
+MenuTexts/MenuText323/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p -0.1186 -0.0183 0.5952 | r 0.7 355.5 0.0 | s 0.4000 0.4000 1.5000
+MenuGlow1 | p 0.0000 0.0000 0.6000 | r 0.0 0.0 0.0 | s 0.6667 0.6667 1.5000

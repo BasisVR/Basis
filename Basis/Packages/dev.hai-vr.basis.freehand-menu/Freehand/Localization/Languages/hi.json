@@ -1,0 +1,318 @@
+{
+  "code": "hi",
+  "nativeName": "हिन्दी",
+  "entries": [
+    {
+      "key": "freehand.avatar.group",
+      "value": "समूह"
+    },
+    {
+      "key": "freehand.avatar.rename_folder",
+      "value": "समूह का नाम बदलें"
+    },
+    {
+      "key": "freehand.bookmarks.editable",
+      "value": "संपादन योग्य"
+    },
+    {
+      "key": "freehand.bookmarks.hidden",
+      "value": "छिपे हुए"
+    },
+    {
+      "key": "freehand.bookmarks.shown",
+      "value": "दिखाए गए"
+    },
+    {
+      "key": "freehand.common.are_you_sure",
+      "value": "क्या आप निश्चित हैं?"
+    },
+    {
+      "key": "freehand.common.delete",
+      "value": "हटाएँ"
+    },
+    {
+      "key": "freehand.common.none",
+      "value": "कोई नहीं"
+    },
+    {
+      "key": "freehand.common.off",
+      "value": "बंद"
+    },
+    {
+      "key": "freehand.common.on",
+      "value": "चालू"
+    },
+    {
+      "key": "freehand.common.remove",
+      "value": "हटाएँ"
+    },
+    {
+      "key": "freehand.favourites.change_order",
+      "value": "क्रम और समूह बदलें"
+    },
+    {
+      "key": "freehand.favourites.edit_description_desktop",
+      "value": "मुख्य मेनू की सेटिंग्स या मुख्य मेनू के हॉटबार में आइटम पर राइट-क्लिक करके पसंदीदा जोड़ें और हटाएँ।"
+    },
+    {
+      "key": "freehand.favourites.edit_description_vr",
+      "value": "मुख्य मेनू की सेटिंग्स या मुख्य मेनू के हॉटबार में आइटम पर थंबस्टिक दबाकर पसंदीदा जोड़ें और हटाएँ।"
+    },
+    {
+      "key": "freehand.favourites.edit_mode",
+      "value": "संपादन मोड"
+    },
+    {
+      "key": "freehand.favourites.remove_favourites",
+      "value": "पसंदीदा हटाएँ"
+    },
+    {
+      "key": "freehand.favourites.title",
+      "value": "पसंदीदा"
+    },
+    {
+      "key": "freehand.home",
+      "value": "होम"
+    },
+    {
+      "key": "freehand.main.avatar",
+      "value": "अवतार"
+    },
+    {
+      "key": "freehand.main.options",
+      "value": "विकल्प"
+    },
+    {
+      "key": "freehand.main.props",
+      "value": "प्रॉप्स"
+    },
+    {
+      "key": "freehand.menu_title",
+      "value": "फ़्रीहैंड मेनू"
+    },
+    {
+      "key": "freehand.nav.back",
+      "value": "वापस"
+    },
+    {
+      "key": "freehand.options.appearance",
+      "value": "दिखावट"
+    },
+    {
+      "key": "freehand.options.background_opacity",
+      "value": "पृष्ठभूमि की अपारदर्शिता"
+    },
+    {
+      "key": "freehand.options.background_transparency",
+      "value": "टेक्स्ट पृष्ठभूमि की अपारदर्शिता"
+    },
+    {
+      "key": "freehand.options.bookmark_paths",
+      "value": "बुकमार्क पथ"
+    },
+    {
+      "key": "freehand.options.bookmarks",
+      "value": "बुकमार्क"
+    },
+    {
+      "key": "freehand.options.color_picker",
+      "value": "रंग चयनकर्ता"
+    },
+    {
+      "key": "freehand.options.debug",
+      "value": "डीबग"
+    },
+    {
+      "key": "freehand.options.hold_and_release_to_click",
+      "value": "Alyx-शैली हथियार बदलना"
+    },
+    {
+      "key": "freehand.options.alyx_weapon_switch.description",
+      "value": "Alyx-शैली हथियार बदलना चालू होने पर, आप मेनू खोलने के लिए बटन दबाए रख सकते हैं, और किसी आइटम पर छोड़कर उसे चला सकते हैं। यह केवल गोल मेनू में काम करता है।"
+    },
+    {
+      "key": "freehand.options.keep_centered",
+      "value": "मेनू को केंद्र में रखें (VR)"
+    },
+    {
+      "key": "freehand.options.language",
+      "value": "भाषा (Language)"
+    },
+    {
+      "key": "freehand.options.user_content_language",
+      "value": "उपयोगकर्ता सामग्री की भाषा"
+    },
+    {
+      "key": "freehand.options.user_content_language.description",
+      "value": "उपयोगकर्ताओं के बनाए प्रॉप्स, वर्ल्ड और अवतार में हमेशा मौजूदा इंटरफ़ेस भाषा का अनुवाद नहीं होता। यह सेटिंग तय करती है कि उपलब्धता के क्रम में कौन-सी भाषा दिखाई जाएगी।"
+    },
+    {
+      "key": "freehand.content_language.current_default",
+      "value": "मौजूदा भाषा, प्रॉप की डिफ़ॉल्ट"
+    },
+    {
+      "key": "freehand.content_language.current_english_default",
+      "value": "मौजूदा भाषा, अंग्रेज़ी, प्रॉप की डिफ़ॉल्ट"
+    },
+    {
+      "key": "freehand.content_language.english_default",
+      "value": "अंग्रेज़ी, प्रॉप की डिफ़ॉल्ट"
+    },
+    {
+      "key": "freehand.content_language.default",
+      "value": "प्रॉप की डिफ़ॉल्ट"
+    },
+    {
+      "key": "freehand.options.menu_sound",
+      "value": "मेनू ध्वनि"
+    },
+    {
+      "key": "freehand.options.reset_to_defaults",
+      "value": "डिफ़ॉल्ट पर रीसेट करें"
+    },
+    {
+      "key": "freehand.options.reset_values_to_defaults",
+      "value": "मान डिफ़ॉल्ट पर रीसेट करें"
+    },
+    {
+      "key": "freehand.options.show_close_button",
+      "value": "बंद करने का बटन दिखाएँ"
+    },
+    {
+      "key": "freehand.options.show_root_title",
+      "value": "मूल मेनू का शीर्षक दिखाएँ"
+    },
+    {
+      "key": "freehand.options.snap_sliders",
+      "value": "स्लाइडर स्नैप करें"
+    },
+    {
+      "key": "freehand.options.text_brightness",
+      "value": "टेक्स्ट की चमक"
+    },
+    {
+      "key": "freehand.options.text_color",
+      "value": "टेक्स्ट का रंग"
+    },
+    {
+      "key": "freehand.options.text_shadow",
+      "value": "टेक्स्ट की छाया"
+    },
+    {
+      "key": "freehand.options.text_size_vr",
+      "value": "टेक्स्ट का आकार (VR)"
+    },
+    {
+      "key": "freehand.options.text_size_non_vr",
+      "value": "टेक्स्ट का आकार (गैर-VR)"
+    },
+    {
+      "key": "freehand.options.thumbstick_select",
+      "value": "थंबस्टिक से चयन की अनुमति दें"
+    },
+    {
+      "key": "freehand.settings.not_loaded",
+      "value": "फ़्रीहैंड मेनू लोड नहीं हुआ है।"
+    },
+    {
+      "key": "freehand.settings.opening",
+      "value": "मेनू खोलना"
+    },
+    {
+      "key": "freehand.settings.opening.description",
+      "value": "फ़्रीहैंड मेनू खोलने के तरीके। जिन्हें आप किसी और काम के लिए इस्तेमाल करते हैं, उन्हें बंद कर दें।"
+    },
+    {
+      "key": "freehand.settings.left_stick",
+      "value": "बायाँ थंबस्टिक क्लिक"
+    },
+    {
+      "key": "freehand.settings.left_stick.description",
+      "value": "बाएँ हाथ का फ़्रीहैंड मेनू खोलने के लिए बायाँ थंबस्टिक दबाएँ (VR)।"
+    },
+    {
+      "key": "freehand.settings.right_stick",
+      "value": "दायाँ थंबस्टिक क्लिक"
+    },
+    {
+      "key": "freehand.settings.right_stick.description",
+      "value": "दाएँ हाथ का फ़्रीहैंड मेनू खोलने के लिए दायाँ थंबस्टिक दबाएँ (VR)।"
+    },
+    {
+      "key": "freehand.settings.hold_main_menu",
+      "value": "मुख्य मेनू बटन दबाए रखना"
+    },
+    {
+      "key": "freehand.settings.hold_main_menu.description",
+      "value": "Basis के मेनू के बजाय फ़्रीहैंड मेनू खोलने के लिए मुख्य मेनू बटन दबाए रखें।"
+    },
+    {
+      "key": "freehand.settings.r_key",
+      "value": "R कुंजी (डेस्कटॉप)"
+    },
+    {
+      "key": "freehand.settings.r_key.description",
+      "value": "डेस्कटॉप मोड में फ़्रीहैंड मेनू खोलने के लिए R दबाएँ।"
+    },
+    {
+      "key": "freehand.settings.options.description",
+      "value": "फ़्रीहैंड मेनू के विकल्प: वही जो इसके «विकल्प» पेज पर हैं।"
+    },
+    {
+      "key": "freehand.settings.appearance.description",
+      "value": "फ़्रीहैंड मेनू कैसा दिखता है: वही जो इसके «दिखावट» पेज पर है।"
+    },
+    {
+      "key": "freehand.settings.text_color_hue",
+      "value": "टेक्स्ट का रंग (ह्यू)"
+    },
+    {
+      "key": "freehand.settings.text_color_chroma",
+      "value": "टेक्स्ट का रंग (क्रोमा)"
+    },
+    {
+      "key": "freehand.share.description",
+      "value": "यह सेटिंग तय करती है कि जब आप अपना फ़्रीहैंड मेनू इस्तेमाल कर रहे हों तो अन्य उपयोगकर्ता उसे देख सकते हैं या नहीं।"
+    },
+    {
+      "key": "freehand.share.no",
+      "value": "नहीं"
+    },
+    {
+      "key": "freehand.share.see_others_menus",
+      "value": "अन्य उपयोगकर्ताओं के मेनू दिखाएँ"
+    },
+    {
+      "key": "freehand.share.show_menu_to_others",
+      "value": "अन्य उपयोगकर्ताओं को मेनू दिखाएँ"
+    },
+    {
+      "key": "freehand.share.yes",
+      "value": "हाँ"
+    },
+    {
+      "key": "freehand.share.yes_except_avatar",
+      "value": "हाँ, अवतार मेनू को छोड़कर"
+    },
+    {
+      "key": "freehand.snap.at_25_50_75",
+      "value": "25%, 50%, 75% पर"
+    },
+    {
+      "key": "freehand.snap.at_50",
+      "value": "50% पर"
+    },
+    {
+      "key": "freehand.snap.every_1",
+      "value": "हर 1% पर (दशमलव के बिना)"
+    },
+    {
+      "key": "freehand.snap.every_10",
+      "value": "हर 10% पर"
+    },
+    {
+      "key": "freehand.snap.every_5",
+      "value": "हर 5% पर"
+    }
+  ]
+}

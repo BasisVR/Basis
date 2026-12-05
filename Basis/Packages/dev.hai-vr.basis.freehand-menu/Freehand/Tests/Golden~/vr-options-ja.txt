@@ -1,0 +1,35 @@
+MenuDots/Dot1 | p 0.2548 -0.5096 0.0425 | r 58.9 55.8 21.9 | s 0.0160 0.0160 0.7500
+MenuTexts/MenuText210 | p 0.1082 -0.2107 0.4683 | r 27.2 15.2 356.8 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | ""
+MenuTexts/MenuText210/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1082 -0.2107 0.4683 | r 27.2 15.2 356.8 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText255 | p 0.2278 -0.2107 0.4232 | r 27.2 26.1 3.2 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | ""
+MenuTexts/MenuText255/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.2278 -0.2107 0.4232 | r 27.2 26.1 3.2 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText576 | p 0.1622 -0.2461 0.4304 | r 30.3 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "外観 <voffset=-0.14em></voffset>"
+MenuTexts/MenuText576/TMP SubMesh [MenuShadowLocal1 + MenuFontDynIcons Atlas] | p 0.1622 -0.2461 0.4304 | r 30.3 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText584 | p 0.1319 -0.3649 0.3499 | r 41.5 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "デバッグ <voffset=-0.14em></voffset>"
+MenuTexts/MenuText584/TMP SubMesh [MenuShadowLocal1 + MenuFontDynIcons Atlas] | p 0.1319 -0.3649 0.3499 | r 41.5 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText592 | p 0.1657 -0.2286 0.4397 | r 28.8 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> 戻る"
+MenuTexts/MenuText592/TMP SubMesh [MenuShadowLocal1 + MenuFontDynIcons Atlas] | p 0.1657 -0.2286 0.4397 | r 28.8 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText629 | p 0.1688 -0.2123 0.4478 | r 27.4 20.7 0.0 | s 0.3000 0.3000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> オプション"
+MenuTexts/MenuText629/TMP SubMesh [MenuShadowLocal1 + MenuFontDynIcons Atlas] | p 0.1688 -0.2123 0.4478 | r 27.4 20.7 0.0 | s 0.3000 0.3000 0.7500
+MenuTexts/MenuText631 | p 0.1707 -0.2018 0.4528 | r 26.5 20.7 0.0 | s 0.1000 0.1000 0.7500 | c 0.793 0.793 0.793 1.000 | "ホーム <voffset=-0.14em></voffset>"
+MenuTexts/MenuText631/TMP SubMesh [MenuShadowLocal1 + MenuFontDynIcons Atlas] | p 0.1707 -0.2018 0.4528 | r 26.5 20.7 0.0 | s 0.1000 0.1000 0.7500
+MenuTexts/MenuText641 | p 0.1831 -0.2616 0.4121 | r 31.7 23.0 1.3 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "編集可能 <voffset=-0.14em></voffset>"
+MenuTexts/MenuText641/TMP SubMesh [MenuShadowLocal1 + MenuFontDynIcons Atlas] | p 0.1831 -0.2616 0.4121 | r 31.7 23.0 1.3 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText642 | p 0.1796 -0.2771 0.4028 | r 33.1 23.0 1.4 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "50%で <voffset=-0.14em></voffset>"
+MenuTexts/MenuText642/TMP SubMesh [MenuShadowLocal1 + MenuFontDynIcons Atlas] | p 0.1796 -0.2771 0.4028 | r 33.1 23.0 1.4 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText643 | p 0.1760 -0.2924 0.3933 | r 34.5 23.1 1.4 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "オフ"
+MenuTexts/MenuText644 | p 0.1723 -0.3073 0.3834 | r 35.9 23.1 1.4 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "はい（アバターメニューを除く） <voffset=-0.14em></voffset>"
+MenuTexts/MenuText644/TMP SubMesh [MenuShadowLocal1 + MenuFontDynIcons Atlas] | p 0.1723 -0.3073 0.3834 | r 35.9 23.1 1.4 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText645 | p 0.1684 -0.3221 0.3732 | r 37.3 23.1 1.4 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "オン"
+MenuTexts/MenuText646 | p 0.1644 -0.3365 0.3626 | r 38.7 23.2 1.5 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "オン"
+MenuTexts/MenuText647 | p 0.1603 -0.3507 0.3517 | r 40.1 23.2 1.5 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "現在の言語、プロップの既定 <voffset=-0.14em></voffset>"
+MenuTexts/MenuText647/TMP SubMesh [MenuShadowLocal1 + MenuFontDynIcons Atlas] | p 0.1603 -0.3507 0.3517 | r 40.1 23.2 1.5 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText705 | p 0.1344 -0.2616 0.4304 | r 31.7 18.3 358.7 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "ブックマーク"
+MenuTexts/MenuText706 | p 0.1310 -0.2771 0.4212 | r 33.1 18.3 358.6 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "スライダーをスナップ"
+MenuTexts/MenuText707 | p 0.1274 -0.2924 0.4116 | r 34.5 18.2 358.6 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "スティックでの選択を許可"
+MenuTexts/MenuText707/TMP SubMesh [MenuShadowLocal1 + MenuFontDynIcons Atlas] | p 0.1274 -0.2924 0.4116 | r 34.5 18.2 358.6 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText708 | p 0.1236 -0.3073 0.4017 | r 35.9 18.2 358.6 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "他のユーザーにメニューを表示"
+MenuTexts/MenuText709 | p 0.1198 -0.3221 0.3915 | r 37.3 18.2 358.6 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "他のユーザーのメニューを表示"
+MenuTexts/MenuText710 | p 0.1158 -0.3365 0.3809 | r 38.7 18.1 358.5 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "メニュー音"
+MenuTexts/MenuText711 | p 0.1117 -0.3507 0.3700 | r 40.1 18.1 358.5 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "ユーザーコンテンツの言語"
+MenuGlow1 | p 0.1500 -0.3000 0.3980 | r 35.2 20.7 0.0 | s 0.3333 0.3333 0.7500

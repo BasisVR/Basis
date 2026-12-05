@@ -1,0 +1,52 @@
+MenuDots/Dot1 | p 0.2548 -0.5096 0.0425 | r 58.9 55.8 21.9 | s 0.0160 0.0160 0.7500
+MenuTexts/MenuText192 | p 0.1757 -0.1717 0.4661 | r 23.9 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> English"
+MenuTexts/MenuText192/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1757 -0.1717 0.4661 | r 23.9 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText193 | p 0.1729 -0.1887 0.4588 | r 25.3 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Português"
+MenuTexts/MenuText193/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1729 -0.1887 0.4588 | r 25.3 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText197 | p 0.1606 -0.2538 0.4262 | r 31.0 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Español"
+MenuTexts/MenuText197/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1606 -0.2538 0.4262 | r 31.0 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText198 | p 0.1572 -0.2694 0.4171 | r 32.4 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Nederlands"
+MenuTexts/MenuText198/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1572 -0.2694 0.4171 | r 32.4 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText200 | p 0.1500 -0.2999 0.3981 | r 35.2 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Deutsch"
+MenuTexts/MenuText200/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1500 -0.2999 0.3981 | r 35.2 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText202 | p 0.1423 -0.3294 0.3776 | r 38.0 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Español (México)"
+MenuTexts/MenuText202/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1423 -0.3294 0.3776 | r 38.0 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText205 | p 0.1298 -0.3716 0.3443 | r 42.2 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Italiano"
+MenuTexts/MenuText205/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1298 -0.3716 0.3443 | r 42.2 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText207 | p 0.1208 -0.3984 0.3204 | r 45.0 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "»"
+MenuTexts/MenuText208 | p 0.1156 -0.4126 0.3067 | r 46.6 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Back"
+MenuTexts/MenuText208/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1156 -0.4126 0.3067 | r 46.6 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText210 | p 0.1246 -0.1468 0.4940 | r 21.8 15.9 357.2 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | ""
+MenuTexts/MenuText210/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1246 -0.1468 0.4940 | r 21.8 15.9 357.2 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText245 | p 0.1792 -0.1481 0.4754 | r 22.0 20.7 0.0 | s 0.3000 0.3000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Language"
+MenuTexts/MenuText245/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1792 -0.1481 0.4754 | r 22.0 20.7 0.0 | s 0.3000 0.3000 0.7500
+MenuTexts/MenuText247 | p 0.1506 -0.1366 0.4903 | r 21.0 18.0 358.4 | s 0.1000 0.1000 0.7500 | c 0.793 0.793 0.793 1.000 | "Home <voffset=-0.14em></voffset>"
+MenuTexts/MenuText247/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1506 -0.1366 0.4903 | r 21.0 18.0 358.4 | s 0.1000 0.1000 0.7500
+MenuTexts/MenuText248 | p 0.1795 -0.1370 0.4800 | r 21.0 20.5 359.9 | s 0.1000 0.1000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Options <voffset=-0.14em></voffset>"
+MenuTexts/MenuText248/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1795 -0.1370 0.4800 | r 21.0 20.5 359.9 | s 0.1000 0.1000 0.7500
+MenuTexts/MenuText249 | p 0.2093 -0.1366 0.4682 | r 21.0 23.2 1.5 | s 0.1000 0.1000 0.7500 | c 0.793 0.793 0.793 1.000 | "Debug <voffset=-0.14em></voffset>"
+MenuTexts/MenuText249/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.2093 -0.1366 0.4682 | r 21.0 23.2 1.5 | s 0.1000 0.1000 0.7500
+MenuTexts/MenuText255 | p 0.2324 -0.1468 0.4533 | r 21.8 25.4 2.8 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | ""
+MenuTexts/MenuText255/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.2324 -0.1468 0.4533 | r 21.8 25.4 2.8 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText578 | p 0.1700 -0.2053 0.4512 | r 26.8 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> 日本語"
+MenuTexts/MenuText578/TMP SubMesh [MenuShadowLocal1 + MenuFontDynIcons Atlas] | p 0.1700 -0.2053 0.4512 | r 26.8 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText1358 | p 0.1253 -0.3851 0.3325 | r 43.6 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> 繁體中文"
+MenuTexts/MenuText1358/TMP SubMesh [MenuShadowLocal3 + MenuFontDynIcons Atlas] | p 0.1253 -0.3851 0.3325 | r 43.6 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText1732 | p 0.1639 -0.2379 0.4348 | r 29.6 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> 简体中文"
+MenuTexts/MenuText1732/TMP SubMesh [MenuShadowLocal4 + MenuFontDynIcons Atlas] | p 0.1639 -0.2379 0.4348 | r 29.6 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText2119 | p 0.1537 -0.2848 0.4078 | r 33.8 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Русский"
+MenuTexts/MenuText2119/TMP SubMesh [MenuShadowLocal5 + MenuFontDynIcons Atlas] | p 0.1537 -0.2848 0.4078 | r 33.8 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText2119/TMP SubMesh [MenuShadowLocal5 + Segoe UI - Regular Atlas] | p 0.1537 -0.2848 0.4078 | r 33.8 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText2507 | p 0.1383 -0.3437 0.3668 | r 39.4 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> اردو"
+MenuTexts/MenuText2507/TMP SubMesh [MenuShadowLocal6 + MenuFontDynIcons Atlas] | p 0.1383 -0.3437 0.3668 | r 39.4 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText2507/TMP SubMesh [MenuShadowLocal6 + Segoe UI - Regular Atlas] | p 0.1383 -0.3437 0.3668 | r 39.4 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText2508 | p 0.1341 -0.3578 0.3558 | r 40.8 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> العربية"
+MenuTexts/MenuText2508/TMP SubMesh [MenuShadowLocal6 + MenuFontDynIcons Atlas] | p 0.1341 -0.3578 0.3558 | r 40.8 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText2508/TMP SubMesh [MenuShadowLocal6 + Segoe UI - Regular Atlas] | p 0.1341 -0.3578 0.3558 | r 40.8 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText2889 | p 0.1462 -0.3148 0.3880 | r 36.6 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> हिन्दी"
+MenuTexts/MenuText2889/TMP SubMesh [MenuShadowLocal7 + MenuFontDynIcons Atlas] | p 0.1462 -0.3148 0.3880 | r 36.6 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText2889/TMP SubMesh [MenuShadowLocal7 + Nirmala UI - Regular Atlas] | p 0.1462 -0.3148 0.3880 | r 36.6 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText3267 | p 0.1670 -0.2218 0.4432 | r 28.2 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> বাংলা"
+MenuTexts/MenuText3267/TMP SubMesh [MenuShadowLocal8 + MenuFontDynIcons Atlas] | p 0.1670 -0.2218 0.4432 | r 28.2 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText3267/TMP SubMesh [MenuShadowLocal8 + Nirmala UI - Regular Atlas] | p 0.1670 -0.2218 0.4432 | r 28.2 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuGlow1 | p 0.1500 -0.3000 0.3980 | r 35.2 20.7 0.0 | s 0.3333 0.3333 0.7500

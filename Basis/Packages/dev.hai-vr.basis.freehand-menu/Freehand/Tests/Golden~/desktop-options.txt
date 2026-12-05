@@ -1,0 +1,35 @@
+MenuDots/Dot1 | p 0.4516 -0.2509 0.5018 | r 9.7 17.9 0.0 | s 0.0160 0.0160 1.4940
+MenuTexts/MenuText192 | p 0.0000 0.1280 0.5945 | r 355.1 0.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "Appearance <voffset=-0.14em></voffset>"
+MenuTexts/MenuText192/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.0000 0.1280 0.5945 | r 355.1 0.0 0.0 | s 0.4000 0.4000 1.5000
+MenuTexts/MenuText200 | p 0.0000 -0.1653 0.5909 | r 6.3 0.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "Debug <voffset=-0.14em></voffset>"
+MenuTexts/MenuText200/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.0000 -0.1653 0.5909 | r 6.3 0.0 0.0 | s 0.4000 0.4000 1.5000
+MenuTexts/MenuText208 | p 0.0000 0.1680 0.5906 | r 353.6 0.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Back"
+MenuTexts/MenuText208/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.0000 0.1680 0.5906 | r 353.6 0.0 0.0 | s 0.4000 0.4000 1.5000
+MenuTexts/MenuText210 | p -0.1074 0.2047 0.5821 | r 352.2 355.9 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | ""
+MenuTexts/MenuText210/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p -0.1074 0.2047 0.5821 | r 352.2 355.9 0.0 | s 0.4000 0.4000 1.5000
+MenuTexts/MenuText245 | p 0.0000 0.2047 0.5860 | r 352.2 0.0 0.0 | s 0.6000 0.6000 1.5000 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Options"
+MenuTexts/MenuText245/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.0000 0.2047 0.5860 | r 352.2 0.0 0.0 | s 0.6000 0.6000 1.5000
+MenuTexts/MenuText247 | p 0.0000 0.2280 0.5826 | r 351.3 0.0 0.0 | s 0.2000 0.2000 1.5000 | c 0.793 0.793 0.793 1.000 | "Home <voffset=-0.14em></voffset>"
+MenuTexts/MenuText247/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.0000 0.2280 0.5826 | r 351.3 0.0 0.0 | s 0.2000 0.2000 1.5000
+MenuTexts/MenuText255 | p 0.1074 0.2047 0.5821 | r 352.2 4.1 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | ""
+MenuTexts/MenuText255/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1074 0.2047 0.5821 | r 352.2 4.1 0.0 | s 0.4000 0.4000 1.5000
+MenuTexts/MenuText257 | p 0.0520 0.0913 0.5963 | r 356.5 2.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "Editable <voffset=-0.14em></voffset>"
+MenuTexts/MenuText257/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.0520 0.0913 0.5963 | r 356.5 2.0 0.0 | s 0.4000 0.4000 1.5000
+MenuTexts/MenuText258 | p 0.0520 0.0547 0.5981 | r 357.9 2.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "At 50% <voffset=-0.14em></voffset>"
+MenuTexts/MenuText258/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.0520 0.0547 0.5981 | r 357.9 2.0 0.0 | s 0.4000 0.4000 1.5000
+MenuTexts/MenuText259 | p 0.0520 0.0180 0.5990 | r 359.3 2.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "OFF"
+MenuTexts/MenuText260 | p 0.0520 -0.0187 0.5990 | r 0.7 2.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "Yes, except Avatar menu <voffset=-0.14em></voffset>"
+MenuTexts/MenuText260/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.0520 -0.0187 0.5990 | r 0.7 2.0 0.0 | s 0.4000 0.4000 1.5000
+MenuTexts/MenuText261 | p 0.0520 -0.0553 0.5981 | r 2.1 2.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "ON"
+MenuTexts/MenuText262 | p 0.0520 -0.0920 0.5963 | r 3.5 2.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "ON"
+MenuTexts/MenuText263 | p 0.0520 -0.1287 0.5936 | r 4.9 2.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "Current language, Prop default <voffset=-0.14em></voffset>"
+MenuTexts/MenuText263/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.0520 -0.1287 0.5936 | r 4.9 2.0 0.0 | s 0.4000 0.4000 1.5000
+MenuTexts/MenuText321 | p -0.0520 0.0913 0.5963 | r 356.5 358.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "Bookmarks"
+MenuTexts/MenuText322 | p -0.0520 0.0547 0.5981 | r 357.9 358.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "Snap sliders"
+MenuTexts/MenuText323 | p -0.0520 0.0180 0.5990 | r 359.3 358.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "Allow thumbstick select"
+MenuTexts/MenuText323/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p -0.0520 0.0180 0.5990 | r 359.3 358.0 0.0 | s 0.4000 0.4000 1.5000
+MenuTexts/MenuText324 | p -0.0520 -0.0187 0.5990 | r 0.7 358.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "Show menu to other users"
+MenuTexts/MenuText325 | p -0.0520 -0.0553 0.5981 | r 2.1 358.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "Show other users' menus"
+MenuTexts/MenuText326 | p -0.0520 -0.0920 0.5963 | r 3.5 358.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "Menu sound"
+MenuTexts/MenuText327 | p -0.0520 -0.1287 0.5936 | r 4.9 358.0 0.0 | s 0.4000 0.4000 1.5000 | c 0.793 0.793 0.793 1.000 | "User-content language"
+MenuGlow1 | p 0.0000 0.0000 0.6000 | r 0.0 0.0 0.0 | s 0.6667 0.6667 1.5000

@@ -1,0 +1,23 @@
+MenuLines/SliderCapsule1 | p 0.0730 -0.3220 0.4048 | r 0.0 0.0 0.0 | s 1.0000 1.0000 1.0000
+MenuLines/SliderCapsuleShadow1 | p 0.0730 -0.3220 0.4048 | r 0.0 0.0 0.0 | s 1.0000 1.0000 1.0000
+MenuDots/Dot1 | p 0.2548 -0.5096 0.0425 | r 58.9 55.8 21.9 | s 0.0160 0.0160 0.7500
+MenuDiscs/MenuDisc1 | p 0.1019 -0.3206 0.3919 | r 37.5 18.3 358.6 | s 0.3333 0.3333 0.3333
+MenuTexts/MenuText193 | p 0.1890 -0.3232 0.3629 | r 37.4 25.4 2.7 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "31%"
+MenuTexts/MenuText193/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1890 -0.3232 0.3629 | r 37.4 25.4 2.7 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText195 | p 0.1134 -0.3500 0.3701 | r 40.0 18.2 358.6 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "Reset to defaults"
+MenuTexts/MenuText208 | p 0.1443 -0.2201 0.4522 | r 28.0 18.5 358.8 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Back"
+MenuTexts/MenuText208/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1443 -0.2201 0.4522 | r 28.0 18.5 358.8 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText210 | p 0.0919 -0.2013 0.4774 | r 26.4 13.6 355.9 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | ""
+MenuTexts/MenuText210/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.0919 -0.2013 0.4774 | r 26.4 13.6 355.9 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText245 | p 0.1473 -0.2037 0.4601 | r 26.6 18.6 358.8 | s 0.3000 0.3000 0.7500 | c 0.793 0.793 0.793 1.000 | "Text colour"
+MenuTexts/MenuText245/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1473 -0.2037 0.4601 | r 26.6 18.6 358.8 | s 0.3000 0.3000 0.7500
+MenuTexts/MenuText247 | p 0.1125 -0.1918 0.4769 | r 25.6 15.3 356.9 | s 0.1000 0.1000 0.7500 | c 0.793 0.793 0.793 1.000 | "Home <voffset=-0.14em></voffset>"
+MenuTexts/MenuText247/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1125 -0.1918 0.4769 | r 25.6 15.3 356.9 | s 0.1000 0.1000 0.7500
+MenuTexts/MenuText248 | p 0.1418 -0.1929 0.4675 | r 25.7 17.9 358.4 | s 0.1000 0.1000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Options <voffset=-0.14em></voffset>"
+MenuTexts/MenuText248/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1418 -0.1929 0.4675 | r 25.7 17.9 358.4 | s 0.1000 0.1000 0.7500
+MenuTexts/MenuText249 | p 0.1780 -0.1933 0.4545 | r 25.7 21.2 0.3 | s 0.1000 0.1000 0.7500 | c 0.793 0.793 0.793 1.000 | "Appearance <voffset=-0.14em></voffset>"
+MenuTexts/MenuText249/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1780 -0.1933 0.4545 | r 25.7 21.2 0.3 | s 0.1000 0.1000 0.7500
+MenuTexts/MenuText255 | p 0.2014 -0.2035 0.4395 | r 26.6 23.5 1.7 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | ""
+MenuTexts/MenuText255/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.2014 -0.2035 0.4395 | r 26.6 23.5 1.7 | s 0.2000 0.2000 0.7500
+MenuHues/Hue1 | p 0.1342 -0.2693 0.4254 | r 32.4 18.4 358.7 | s 0.0800 0.0800 0.7500 | c 0.941 0.918 0.596 0.212 | "........................"
+MenuGlow1 | p 0.1500 -0.3000 0.3980 | r 35.2 20.7 0.0 | s 0.3333 0.3333 0.7500

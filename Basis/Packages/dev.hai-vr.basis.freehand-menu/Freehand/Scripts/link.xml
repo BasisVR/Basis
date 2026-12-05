@@ -1,0 +1,22 @@
+<!-- Keeps the public API of the Freehand menu in player builds. Props call it through Cilbox (by reflection), and
+     the client itself never calls most of it (FreehandIconRef.FromName, PumpEvents, ...), so managed code
+     stripping removed those members and Cilbox failed with "Could not find reference to". Keep in step with the
+     HVR.Freehand types marked [BasisCilboxAllow] (BasisFreehandMenuShim.cs). The internals are not listed. -->
+<linker>
+    <assembly fullname="HVR.Freehand">
+        <type fullname="HVR.Freehand.BasisFreehandMenuShim" preserve="all"/>
+        <type fullname="HVR.Freehand.FreehandMenu" preserve="all"/>
+        <type fullname="HVR.Freehand.FreehandItem" preserve="all"/>
+        <type fullname="HVR.Freehand.FreehandIconRef" preserve="all"/>
+        <type fullname="HVR.Freehand.FreehandSlider" preserve="all"/>
+        <type fullname="HVR.Freehand.FreehandSliderApplyMode" preserve="all"/>
+        <type fullname="HVR.Freehand.FreehandItemFlags" preserve="all"/>
+        <type fullname="HVR.Freehand.FreehandMenuFlags" preserve="all"/>
+        <type fullname="HVR.Freehand.FreehandLayout" preserve="all"/>
+        <type fullname="HVR.Freehand.FreehandPositionHint" preserve="all"/>
+        <type fullname="HVR.Freehand.FreehandItemList" preserve="all"/>
+        <type fullname="HVR.Freehand.FreehandHand" preserve="all"/>
+        <type fullname="HVR.Freehand.FreehandInteractionEvent" preserve="all"/>
+        <type fullname="HVR.Freehand.FreehandInteractionEventType" preserve="all"/>
+    </assembly>
+</linker>
