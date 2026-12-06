@@ -1,0 +1,318 @@
+{
+  "code": "ar",
+  "nativeName": "العربية",
+  "entries": [
+    {
+      "key": "freehand.avatar.group",
+      "value": "مجموعة"
+    },
+    {
+      "key": "freehand.avatar.rename_folder",
+      "value": "إعادة تسمية المجموعة"
+    },
+    {
+      "key": "freehand.bookmarks.editable",
+      "value": "قابلة للتعديل"
+    },
+    {
+      "key": "freehand.bookmarks.hidden",
+      "value": "مخفية"
+    },
+    {
+      "key": "freehand.bookmarks.shown",
+      "value": "ظاهرة"
+    },
+    {
+      "key": "freehand.common.are_you_sure",
+      "value": "هل أنت متأكد؟"
+    },
+    {
+      "key": "freehand.common.delete",
+      "value": "حذف"
+    },
+    {
+      "key": "freehand.common.none",
+      "value": "لا شيء"
+    },
+    {
+      "key": "freehand.common.off",
+      "value": "إيقاف"
+    },
+    {
+      "key": "freehand.common.on",
+      "value": "تشغيل"
+    },
+    {
+      "key": "freehand.common.remove",
+      "value": "إزالة"
+    },
+    {
+      "key": "freehand.favourites.change_order",
+      "value": "تغيير الترتيب والمجموعات"
+    },
+    {
+      "key": "freehand.favourites.edit_description_desktop",
+      "value": "أضف المفضلات أو أزلها بالنقر بزر الفأرة الأيمن على العناصر في إعدادات القائمة الرئيسية أو في الشريط السريع للقائمة الرئيسية."
+    },
+    {
+      "key": "freehand.favourites.edit_description_vr",
+      "value": "أضف المفضلات أو أزلها بالضغط على عصا التحكم على العناصر في إعدادات القائمة الرئيسية أو في الشريط السريع للقائمة الرئيسية."
+    },
+    {
+      "key": "freehand.favourites.edit_mode",
+      "value": "وضع التعديل"
+    },
+    {
+      "key": "freehand.favourites.remove_favourites",
+      "value": "إزالة المفضلات"
+    },
+    {
+      "key": "freehand.favourites.title",
+      "value": "المفضلات"
+    },
+    {
+      "key": "freehand.home",
+      "value": "الرئيسية"
+    },
+    {
+      "key": "freehand.main.avatar",
+      "value": "الأفاتار"
+    },
+    {
+      "key": "freehand.main.options",
+      "value": "الخيارات"
+    },
+    {
+      "key": "freehand.main.props",
+      "value": "المجسمات"
+    },
+    {
+      "key": "freehand.menu_title",
+      "value": "قائمة Freehand"
+    },
+    {
+      "key": "freehand.nav.back",
+      "value": "رجوع"
+    },
+    {
+      "key": "freehand.options.appearance",
+      "value": "المظهر"
+    },
+    {
+      "key": "freehand.options.background_opacity",
+      "value": "عتامة الخلفية"
+    },
+    {
+      "key": "freehand.options.background_transparency",
+      "value": "عتامة خلفية النص"
+    },
+    {
+      "key": "freehand.options.bookmark_paths",
+      "value": "مسارات الإشارات المرجعية"
+    },
+    {
+      "key": "freehand.options.bookmarks",
+      "value": "الإشارات المرجعية"
+    },
+    {
+      "key": "freehand.options.color_picker",
+      "value": "منتقي الألوان"
+    },
+    {
+      "key": "freehand.options.debug",
+      "value": "تصحيح الأخطاء"
+    },
+    {
+      "key": "freehand.options.hold_and_release_to_click",
+      "value": "تبديل الأسلحة بأسلوب Alyx"
+    },
+    {
+      "key": "freehand.options.alyx_weapon_switch.description",
+      "value": "عند تشغيل تبديل الأسلحة بأسلوب Alyx، يمكنك الضغط مع الاستمرار على الزر لفتح القائمة، ثم تحريره فوق عنصر لتفعيله. يعمل هذا في القوائم الدائرية فقط."
+    },
+    {
+      "key": "freehand.options.keep_centered",
+      "value": "إبقاء القوائم في المنتصف (واقع افتراضي)"
+    },
+    {
+      "key": "freehand.options.language",
+      "value": "اللغة (Language)"
+    },
+    {
+      "key": "freehand.options.user_content_language",
+      "value": "لغة محتوى المستخدمين"
+    },
+    {
+      "key": "freehand.options.user_content_language.description",
+      "value": "قد لا تتضمن المجسمات والعوالم والأفاتارات التي ينشئها المستخدمون دائمًا ترجمات بلغة الواجهة الحالية. يتحكم هذا الإعداد في اللغة التي ستُعرض، حسب ترتيب التوفر."
+    },
+    {
+      "key": "freehand.content_language.current_default",
+      "value": "اللغة الحالية، الافتراضية للمجسم"
+    },
+    {
+      "key": "freehand.content_language.current_english_default",
+      "value": "اللغة الحالية، الإنجليزية، الافتراضية للمجسم"
+    },
+    {
+      "key": "freehand.content_language.english_default",
+      "value": "الإنجليزية، الافتراضية للمجسم"
+    },
+    {
+      "key": "freehand.content_language.default",
+      "value": "الافتراضية للمجسم"
+    },
+    {
+      "key": "freehand.options.menu_sound",
+      "value": "صوت القائمة"
+    },
+    {
+      "key": "freehand.options.reset_to_defaults",
+      "value": "استعادة الإعدادات الافتراضية"
+    },
+    {
+      "key": "freehand.options.reset_values_to_defaults",
+      "value": "استعادة القيم الافتراضية"
+    },
+    {
+      "key": "freehand.options.show_close_button",
+      "value": "إظهار زر الإغلاق"
+    },
+    {
+      "key": "freehand.options.show_root_title",
+      "value": "إظهار عنوان القائمة الرئيسية"
+    },
+    {
+      "key": "freehand.options.snap_sliders",
+      "value": "محاذاة المنزلقات"
+    },
+    {
+      "key": "freehand.options.text_brightness",
+      "value": "سطوع النص"
+    },
+    {
+      "key": "freehand.options.text_color",
+      "value": "لون النص"
+    },
+    {
+      "key": "freehand.options.text_shadow",
+      "value": "ظل النص"
+    },
+    {
+      "key": "freehand.options.text_size_vr",
+      "value": "حجم النص (واقع افتراضي)"
+    },
+    {
+      "key": "freehand.options.text_size_non_vr",
+      "value": "حجم النص (بدون واقع افتراضي)"
+    },
+    {
+      "key": "freehand.options.thumbstick_select",
+      "value": "السماح بالتحديد بعصا التحكم"
+    },
+    {
+      "key": "freehand.settings.not_loaded",
+      "value": "لم يتم تحميل قائمة Freehand."
+    },
+    {
+      "key": "freehand.settings.opening",
+      "value": "فتح القائمة"
+    },
+    {
+      "key": "freehand.settings.opening.description",
+      "value": "طرق فتح قائمة Freehand. أوقف الطرق التي تستخدمها لغرض آخر."
+    },
+    {
+      "key": "freehand.settings.left_stick",
+      "value": "ضغط عصا التحكم اليسرى"
+    },
+    {
+      "key": "freehand.settings.left_stick.description",
+      "value": "اضغط على عصا التحكم اليسرى لفتح قائمة Freehand لليد اليسرى (VR)."
+    },
+    {
+      "key": "freehand.settings.right_stick",
+      "value": "ضغط عصا التحكم اليمنى"
+    },
+    {
+      "key": "freehand.settings.right_stick.description",
+      "value": "اضغط على عصا التحكم اليمنى لفتح قائمة Freehand لليد اليمنى (VR)."
+    },
+    {
+      "key": "freehand.settings.hold_main_menu",
+      "value": "الضغط المطوّل على زر القائمة الرئيسية"
+    },
+    {
+      "key": "freehand.settings.hold_main_menu.description",
+      "value": "اضغط مطولًا على زر القائمة الرئيسية لفتح قائمة Freehand بدلًا من قائمة Basis."
+    },
+    {
+      "key": "freehand.settings.r_key",
+      "value": "مفتاح R (سطح المكتب)"
+    },
+    {
+      "key": "freehand.settings.r_key.description",
+      "value": "اضغط على R لفتح قائمة Freehand في وضع سطح المكتب."
+    },
+    {
+      "key": "freehand.settings.options.description",
+      "value": "خيارات قائمة Freehand: هي نفسها الموجودة في صفحة «الخيارات»."
+    },
+    {
+      "key": "freehand.settings.appearance.description",
+      "value": "شكل قائمة Freehand: كما في صفحة «المظهر»."
+    },
+    {
+      "key": "freehand.settings.text_color_hue",
+      "value": "لون النص (تدرج اللون)"
+    },
+    {
+      "key": "freehand.settings.text_color_chroma",
+      "value": "لون النص (الكروما)"
+    },
+    {
+      "key": "freehand.share.description",
+      "value": "يتحكم هذا الإعداد في ما إذا كان بإمكان المستخدمين الآخرين رؤية قائمة Freehand الخاصة بك أثناء استخدامك لها."
+    },
+    {
+      "key": "freehand.share.no",
+      "value": "لا"
+    },
+    {
+      "key": "freehand.share.see_others_menus",
+      "value": "إظهار قوائم المستخدمين الآخرين"
+    },
+    {
+      "key": "freehand.share.show_menu_to_others",
+      "value": "إظهار القائمة للمستخدمين الآخرين"
+    },
+    {
+      "key": "freehand.share.yes",
+      "value": "نعم"
+    },
+    {
+      "key": "freehand.share.yes_except_avatar",
+      "value": "نعم، باستثناء قائمة الأفاتار"
+    },
+    {
+      "key": "freehand.snap.at_25_50_75",
+      "value": "عند 25%، 50%، 75%"
+    },
+    {
+      "key": "freehand.snap.at_50",
+      "value": "عند 50%"
+    },
+    {
+      "key": "freehand.snap.every_1",
+      "value": "كل 1% (بدون كسور)"
+    },
+    {
+      "key": "freehand.snap.every_10",
+      "value": "كل 10%"
+    },
+    {
+      "key": "freehand.snap.every_5",
+      "value": "كل 5%"
+    }
+  ]
+}

@@ -1,0 +1,318 @@
+{
+  "code": "ja",
+  "nativeName": "日本語",
+  "entries": [
+    {
+      "key": "freehand.avatar.group",
+      "value": "グループ"
+    },
+    {
+      "key": "freehand.avatar.rename_folder",
+      "value": "グループ名を変更"
+    },
+    {
+      "key": "freehand.bookmarks.editable",
+      "value": "編集可能"
+    },
+    {
+      "key": "freehand.bookmarks.hidden",
+      "value": "非表示"
+    },
+    {
+      "key": "freehand.bookmarks.shown",
+      "value": "表示"
+    },
+    {
+      "key": "freehand.common.are_you_sure",
+      "value": "よろしいですか？"
+    },
+    {
+      "key": "freehand.common.delete",
+      "value": "削除"
+    },
+    {
+      "key": "freehand.common.none",
+      "value": "なし"
+    },
+    {
+      "key": "freehand.common.off",
+      "value": "オフ"
+    },
+    {
+      "key": "freehand.common.on",
+      "value": "オン"
+    },
+    {
+      "key": "freehand.common.remove",
+      "value": "削除"
+    },
+    {
+      "key": "freehand.favourites.change_order",
+      "value": "並び順とグループを変更"
+    },
+    {
+      "key": "freehand.favourites.edit_description_desktop",
+      "value": "メインメニューの設定項目やメインメニューのホットバーの項目を右クリックすると、お気に入りに追加・削除できます。"
+    },
+    {
+      "key": "freehand.favourites.edit_description_vr",
+      "value": "メインメニューの設定項目やメインメニューのホットバーの項目でスティックを押すと、お気に入りに追加・削除できます。"
+    },
+    {
+      "key": "freehand.favourites.edit_mode",
+      "value": "編集モード"
+    },
+    {
+      "key": "freehand.favourites.remove_favourites",
+      "value": "お気に入りを削除"
+    },
+    {
+      "key": "freehand.favourites.title",
+      "value": "お気に入り"
+    },
+    {
+      "key": "freehand.home",
+      "value": "ホーム"
+    },
+    {
+      "key": "freehand.main.avatar",
+      "value": "アバター"
+    },
+    {
+      "key": "freehand.main.options",
+      "value": "オプション"
+    },
+    {
+      "key": "freehand.main.props",
+      "value": "プロップ"
+    },
+    {
+      "key": "freehand.menu_title",
+      "value": "Freehand メニュー"
+    },
+    {
+      "key": "freehand.nav.back",
+      "value": "戻る"
+    },
+    {
+      "key": "freehand.options.appearance",
+      "value": "外観"
+    },
+    {
+      "key": "freehand.options.background_opacity",
+      "value": "背景の不透明度"
+    },
+    {
+      "key": "freehand.options.background_transparency",
+      "value": "テキスト背景の不透明度"
+    },
+    {
+      "key": "freehand.options.bookmark_paths",
+      "value": "ブックマークのパス"
+    },
+    {
+      "key": "freehand.options.bookmarks",
+      "value": "ブックマーク"
+    },
+    {
+      "key": "freehand.options.color_picker",
+      "value": "カラーピッカー"
+    },
+    {
+      "key": "freehand.options.debug",
+      "value": "デバッグ"
+    },
+    {
+      "key": "freehand.options.hold_and_release_to_click",
+      "value": "Alyx風の武器切り替え"
+    },
+    {
+      "key": "freehand.options.alyx_weapon_switch.description",
+      "value": "Alyx風の武器切り替えがONのときは、ボタンを押したままメニューを開き、項目の上で離すとその項目を実行できます。円形のメニューでのみ使えます。"
+    },
+    {
+      "key": "freehand.options.keep_centered",
+      "value": "メニューを中央に保つ (VR)"
+    },
+    {
+      "key": "freehand.options.language",
+      "value": "言語 (Language)"
+    },
+    {
+      "key": "freehand.options.user_content_language",
+      "value": "ユーザーコンテンツの言語"
+    },
+    {
+      "key": "freehand.options.user_content_language.description",
+      "value": "ユーザーが作成したプロップ、ワールド、アバターには、現在のUI言語の翻訳が含まれていないことがあります。この設定では、どの言語を表示するかを、利用できる順に指定します。"
+    },
+    {
+      "key": "freehand.content_language.current_default",
+      "value": "現在の言語、プロップの既定"
+    },
+    {
+      "key": "freehand.content_language.current_english_default",
+      "value": "現在の言語、英語、プロップの既定"
+    },
+    {
+      "key": "freehand.content_language.english_default",
+      "value": "英語、プロップの既定"
+    },
+    {
+      "key": "freehand.content_language.default",
+      "value": "プロップの既定"
+    },
+    {
+      "key": "freehand.options.menu_sound",
+      "value": "メニュー音"
+    },
+    {
+      "key": "freehand.options.reset_to_defaults",
+      "value": "初期設定に戻す"
+    },
+    {
+      "key": "freehand.options.reset_values_to_defaults",
+      "value": "値を初期設定に戻す"
+    },
+    {
+      "key": "freehand.options.show_close_button",
+      "value": "閉じるボタンを表示"
+    },
+    {
+      "key": "freehand.options.show_root_title",
+      "value": "ルートメニューのタイトルを表示"
+    },
+    {
+      "key": "freehand.options.snap_sliders",
+      "value": "スライダーをスナップ"
+    },
+    {
+      "key": "freehand.options.text_brightness",
+      "value": "テキストの明るさ"
+    },
+    {
+      "key": "freehand.options.text_color",
+      "value": "テキストの色"
+    },
+    {
+      "key": "freehand.options.text_shadow",
+      "value": "テキストの影"
+    },
+    {
+      "key": "freehand.options.text_size_vr",
+      "value": "文字サイズ (VR)"
+    },
+    {
+      "key": "freehand.options.text_size_non_vr",
+      "value": "文字サイズ (非VR)"
+    },
+    {
+      "key": "freehand.options.thumbstick_select",
+      "value": "スティックでの選択を許可"
+    },
+    {
+      "key": "freehand.settings.not_loaded",
+      "value": "Freehand メニューが読み込まれていません。"
+    },
+    {
+      "key": "freehand.settings.opening",
+      "value": "メニューの開き方"
+    },
+    {
+      "key": "freehand.settings.opening.description",
+      "value": "Freehand メニューを開く方法です。ほかの用途で使うものはオフにしてください。"
+    },
+    {
+      "key": "freehand.settings.left_stick",
+      "value": "左スティックの押し込み"
+    },
+    {
+      "key": "freehand.settings.left_stick.description",
+      "value": "左スティックを押し込むと、左手の Freehand メニューを開きます（VR）。"
+    },
+    {
+      "key": "freehand.settings.right_stick",
+      "value": "右スティックの押し込み"
+    },
+    {
+      "key": "freehand.settings.right_stick.description",
+      "value": "右スティックを押し込むと、右手の Freehand メニューを開きます（VR）。"
+    },
+    {
+      "key": "freehand.settings.hold_main_menu",
+      "value": "メインメニューボタンの長押し"
+    },
+    {
+      "key": "freehand.settings.hold_main_menu.description",
+      "value": "メインメニューボタンを長押しすると、Basis のメニューの代わりに Freehand メニューを開きます。"
+    },
+    {
+      "key": "freehand.settings.r_key",
+      "value": "R キー（デスクトップ）"
+    },
+    {
+      "key": "freehand.settings.r_key.description",
+      "value": "デスクトップモードで R キーを押すと、Freehand メニューを開きます。"
+    },
+    {
+      "key": "freehand.settings.options.description",
+      "value": "Freehand メニューのオプションです。メニューの「オプション」ページと同じ内容です。"
+    },
+    {
+      "key": "freehand.settings.appearance.description",
+      "value": "Freehand メニューの見た目です。メニューの「外観」ページと同じ内容です。"
+    },
+    {
+      "key": "freehand.settings.text_color_hue",
+      "value": "テキストの色（色相）"
+    },
+    {
+      "key": "freehand.settings.text_color_chroma",
+      "value": "テキストの色（彩度）"
+    },
+    {
+      "key": "freehand.share.description",
+      "value": "この設定は、あなたがFreehand メニューを使用しているときに、他のユーザーがそのメニューを見られるかどうかを決めます。"
+    },
+    {
+      "key": "freehand.share.no",
+      "value": "いいえ"
+    },
+    {
+      "key": "freehand.share.see_others_menus",
+      "value": "他のユーザーのメニューを表示"
+    },
+    {
+      "key": "freehand.share.show_menu_to_others",
+      "value": "他のユーザーにメニューを表示"
+    },
+    {
+      "key": "freehand.share.yes",
+      "value": "はい"
+    },
+    {
+      "key": "freehand.share.yes_except_avatar",
+      "value": "はい（アバターメニューを除く）"
+    },
+    {
+      "key": "freehand.snap.at_25_50_75",
+      "value": "25%、50%、75%で"
+    },
+    {
+      "key": "freehand.snap.at_50",
+      "value": "50%で"
+    },
+    {
+      "key": "freehand.snap.every_1",
+      "value": "1%ごと（小数なし）"
+    },
+    {
+      "key": "freehand.snap.every_10",
+      "value": "10%ごと"
+    },
+    {
+      "key": "freehand.snap.every_5",
+      "value": "5%ごと"
+    }
+  ]
+}

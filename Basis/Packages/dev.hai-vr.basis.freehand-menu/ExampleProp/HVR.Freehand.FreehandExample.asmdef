@@ -1,0 +1,14 @@
+{
+    "name": "HVR.Freehand.FreehandExample",
+    "rootNamespace": "",
+    "references": ["HVR.Freehand","Cilbox","Basis Framework","BasisSDK","BasisShims","BasisNetworkCore","Unity.TextMeshPro"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: HVR Freehand Menu Fonts
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: HVR Freehand Menu Fonts
+  m_GUID: 656c9d6be13802e46a9a9c9ad85586bd
+  m_SerializeEntries:
+  - m_GUID: 03994b6de6a95f54a8fdafbb8b4f5d57
+    m_Address: HVR.Freehand/FontSet/Ko
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 6caa9ef01fbab2d4a94b6dacfd682b27
+    m_Address: HVR.Freehand/FontSet/Ja
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 94e94d55d5bdf55489a7d59a36af1d10
+    m_Address: HVR.Freehand/FontSet/ZhCn
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: b0bc1993e12e4da9a7f954d1685fb7de
+    m_Address: HVR.Freehand/FontSet/ZhHk
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
+  - m_GUID: be9bcc34f67b0e5488986e2f555bbfa2
+    m_Address: HVR.Freehand/FontSet/ZhTw
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 8959b13be1add604380750c0f2e2f9f5, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 508fbeee542683243b3b9227b22dd583, type: 2}
+    - {fileID: 11400000, guid: 0ada70f5f5e3dfc4795625b2098ef18b, type: 2}
+    m_SchemaDisplayOrder:
+    - HVR Freehand Menu Fonts_BundledAssetGroupSchema
+    - HVR Freehand Menu Fonts_ContentUpdateGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

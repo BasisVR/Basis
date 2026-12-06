@@ -1,0 +1,318 @@
+{
+  "code": "zh-Hant",
+  "nativeName": "繁體中文",
+  "entries": [
+    {
+      "key": "freehand.avatar.group",
+      "value": "群組"
+    },
+    {
+      "key": "freehand.avatar.rename_folder",
+      "value": "重新命名群組"
+    },
+    {
+      "key": "freehand.bookmarks.editable",
+      "value": "可編輯"
+    },
+    {
+      "key": "freehand.bookmarks.hidden",
+      "value": "隱藏"
+    },
+    {
+      "key": "freehand.bookmarks.shown",
+      "value": "顯示"
+    },
+    {
+      "key": "freehand.common.are_you_sure",
+      "value": "確定嗎？"
+    },
+    {
+      "key": "freehand.common.delete",
+      "value": "刪除"
+    },
+    {
+      "key": "freehand.common.none",
+      "value": "無"
+    },
+    {
+      "key": "freehand.common.off",
+      "value": "關閉"
+    },
+    {
+      "key": "freehand.common.on",
+      "value": "開啟"
+    },
+    {
+      "key": "freehand.common.remove",
+      "value": "移除"
+    },
+    {
+      "key": "freehand.favourites.change_order",
+      "value": "變更順序與群組"
+    },
+    {
+      "key": "freehand.favourites.edit_description_desktop",
+      "value": "在主選單設定的項目或主選單快捷列的項目上按右鍵，即可新增或移除我的最愛。"
+    },
+    {
+      "key": "freehand.favourites.edit_description_vr",
+      "value": "在主選單設定的項目或主選單快捷列的項目上按下搖桿，即可新增或移除我的最愛。"
+    },
+    {
+      "key": "freehand.favourites.edit_mode",
+      "value": "編輯模式"
+    },
+    {
+      "key": "freehand.favourites.remove_favourites",
+      "value": "移除我的最愛"
+    },
+    {
+      "key": "freehand.favourites.title",
+      "value": "我的最愛"
+    },
+    {
+      "key": "freehand.home",
+      "value": "首頁"
+    },
+    {
+      "key": "freehand.main.avatar",
+      "value": "虛擬形象"
+    },
+    {
+      "key": "freehand.main.options",
+      "value": "選項"
+    },
+    {
+      "key": "freehand.main.props",
+      "value": "道具"
+    },
+    {
+      "key": "freehand.menu_title",
+      "value": "Freehand 選單"
+    },
+    {
+      "key": "freehand.nav.back",
+      "value": "返回"
+    },
+    {
+      "key": "freehand.options.appearance",
+      "value": "外觀"
+    },
+    {
+      "key": "freehand.options.background_opacity",
+      "value": "背景不透明度"
+    },
+    {
+      "key": "freehand.options.background_transparency",
+      "value": "文字背景不透明度"
+    },
+    {
+      "key": "freehand.options.bookmark_paths",
+      "value": "書籤路徑"
+    },
+    {
+      "key": "freehand.options.bookmarks",
+      "value": "書籤"
+    },
+    {
+      "key": "freehand.options.color_picker",
+      "value": "顏色選擇器"
+    },
+    {
+      "key": "freehand.options.debug",
+      "value": "除錯"
+    },
+    {
+      "key": "freehand.options.hold_and_release_to_click",
+      "value": "Alyx 式武器切換"
+    },
+    {
+      "key": "freehand.options.alyx_weapon_switch.description",
+      "value": "開啟 Alyx 式武器切換後，可以按住按鈕開啟選單，在某個項目上放開即可觸發它。僅適用於圓形選單。"
+    },
+    {
+      "key": "freehand.options.keep_centered",
+      "value": "保持選單置中 (VR)"
+    },
+    {
+      "key": "freehand.options.language",
+      "value": "語言 (Language)"
+    },
+    {
+      "key": "freehand.options.user_content_language",
+      "value": "使用者內容語言"
+    },
+    {
+      "key": "freehand.options.user_content_language.description",
+      "value": "使用者製作的道具、世界和虛擬形象，不一定附有目前介面語言的翻譯。此設定控制要顯示哪一種語言，依序使用第一個可用的語言。"
+    },
+    {
+      "key": "freehand.content_language.current_default",
+      "value": "目前語言、道具預設"
+    },
+    {
+      "key": "freehand.content_language.current_english_default",
+      "value": "目前語言、英文、道具預設"
+    },
+    {
+      "key": "freehand.content_language.english_default",
+      "value": "英文、道具預設"
+    },
+    {
+      "key": "freehand.content_language.default",
+      "value": "道具預設"
+    },
+    {
+      "key": "freehand.options.menu_sound",
+      "value": "選單音效"
+    },
+    {
+      "key": "freehand.options.reset_to_defaults",
+      "value": "重設為預設值"
+    },
+    {
+      "key": "freehand.options.reset_values_to_defaults",
+      "value": "將數值重設為預設值"
+    },
+    {
+      "key": "freehand.options.show_close_button",
+      "value": "顯示關閉按鈕"
+    },
+    {
+      "key": "freehand.options.show_root_title",
+      "value": "顯示根選單標題"
+    },
+    {
+      "key": "freehand.options.snap_sliders",
+      "value": "滑桿吸附"
+    },
+    {
+      "key": "freehand.options.text_brightness",
+      "value": "文字亮度"
+    },
+    {
+      "key": "freehand.options.text_color",
+      "value": "文字顏色"
+    },
+    {
+      "key": "freehand.options.text_shadow",
+      "value": "文字陰影"
+    },
+    {
+      "key": "freehand.options.text_size_vr",
+      "value": "文字大小 (VR)"
+    },
+    {
+      "key": "freehand.options.text_size_non_vr",
+      "value": "文字大小 (非 VR)"
+    },
+    {
+      "key": "freehand.options.thumbstick_select",
+      "value": "允許搖桿選取"
+    },
+    {
+      "key": "freehand.settings.not_loaded",
+      "value": "Freehand 選單尚未載入。"
+    },
+    {
+      "key": "freehand.settings.opening",
+      "value": "開啟選單"
+    },
+    {
+      "key": "freehand.settings.opening.description",
+      "value": "開啟 Freehand 選單的方式。請關閉您另有他用的方式。"
+    },
+    {
+      "key": "freehand.settings.left_stick",
+      "value": "按下左搖桿"
+    },
+    {
+      "key": "freehand.settings.left_stick.description",
+      "value": "按下左搖桿以開啟左手的 Freehand 選單（VR）。"
+    },
+    {
+      "key": "freehand.settings.right_stick",
+      "value": "按下右搖桿"
+    },
+    {
+      "key": "freehand.settings.right_stick.description",
+      "value": "按下右搖桿以開啟右手的 Freehand 選單（VR）。"
+    },
+    {
+      "key": "freehand.settings.hold_main_menu",
+      "value": "長按主選單按鈕"
+    },
+    {
+      "key": "freehand.settings.hold_main_menu.description",
+      "value": "長按主選單按鈕會開啟 Freehand 選單，而非 Basis 的選單。"
+    },
+    {
+      "key": "freehand.settings.r_key",
+      "value": "R 鍵（桌面）"
+    },
+    {
+      "key": "freehand.settings.r_key.description",
+      "value": "在桌面模式下按 R 鍵開啟 Freehand 選單。"
+    },
+    {
+      "key": "freehand.settings.options.description",
+      "value": "Freehand 選單的選項，與選單中的「選項」頁面相同。"
+    },
+    {
+      "key": "freehand.settings.appearance.description",
+      "value": "Freehand 選單的外觀，與選單中的「外觀」頁面相同。"
+    },
+    {
+      "key": "freehand.settings.text_color_hue",
+      "value": "文字顏色（色相）"
+    },
+    {
+      "key": "freehand.settings.text_color_chroma",
+      "value": "文字顏色（彩度）"
+    },
+    {
+      "key": "freehand.share.description",
+      "value": "此設定控制其他使用者是否能在你使用 Freehand 選單時看到它。"
+    },
+    {
+      "key": "freehand.share.no",
+      "value": "否"
+    },
+    {
+      "key": "freehand.share.see_others_menus",
+      "value": "顯示其他使用者的選單"
+    },
+    {
+      "key": "freehand.share.show_menu_to_others",
+      "value": "向其他使用者顯示選單"
+    },
+    {
+      "key": "freehand.share.yes",
+      "value": "是"
+    },
+    {
+      "key": "freehand.share.yes_except_avatar",
+      "value": "是（虛擬形象選單除外）"
+    },
+    {
+      "key": "freehand.snap.at_25_50_75",
+      "value": "於 25%、50%、75%"
+    },
+    {
+      "key": "freehand.snap.at_50",
+      "value": "於 50%"
+    },
+    {
+      "key": "freehand.snap.every_1",
+      "value": "每 1%（無小數）"
+    },
+    {
+      "key": "freehand.snap.every_10",
+      "value": "每 10%"
+    },
+    {
+      "key": "freehand.snap.every_5",
+      "value": "每 5%"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+MenuDots/Dot1 | p 0.2548 -0.5096 0.0425 | r 58.9 55.8 21.9 | s 0.0160 0.0160 0.7500
+MenuTexts/MenuText192 | p 0.1380 -0.2711 0.4229 | r 32.5 18.8 359.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "Alpha"
+MenuTexts/MenuText192/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1380 -0.2711 0.4229 | r 32.5 18.8 359.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText193 | p 0.1239 -0.3277 0.3856 | r 37.8 18.7 358.9 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "Beta"
+MenuTexts/MenuText193/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1239 -0.3277 0.3856 | r 37.8 18.7 358.9 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText194 | p 0.1123 -0.2994 0.4113 | r 35.1 16.9 357.8 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "Gamma"
+MenuTexts/MenuText195 | p 0.1871 -0.2994 0.3831 | r 35.1 24.4 2.2 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "Ex"
+MenuTexts/MenuText196 | p 0.1754 -0.2711 0.4088 | r 32.5 22.5 1.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "Why"
+MenuTexts/MenuText197 | p 0.1614 -0.3277 0.3714 | r 37.8 22.6 1.1 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "Zed"
+MenuTexts/MenuText208 | p 0.1500 -0.3000 0.3980 | r 35.2 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Back"
+MenuTexts/MenuText208/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1500 -0.3000 0.3980 | r 35.2 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText210 | p 0.1141 -0.2486 0.4449 | r 30.5 16.2 357.4 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | ""
+MenuTexts/MenuText210/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1141 -0.2486 0.4449 | r 30.5 16.2 357.4 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText245 | p 0.1615 -0.2496 0.4285 | r 30.6 20.7 0.0 | s 0.3000 0.3000 0.7500 | c 0.793 0.793 0.793 1.000 | "Test menu"
+MenuTexts/MenuText247 | p 0.1516 -0.2394 0.4385 | r 29.7 19.5 359.3 | s 0.1000 0.1000 0.7500 | c 0.793 0.793 0.793 1.000 | "Home <voffset=-0.14em></voffset>"
+MenuTexts/MenuText247/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1516 -0.2394 0.4385 | r 29.7 19.5 359.3 | s 0.1000 0.1000 0.7500
+MenuTexts/MenuText248 | p 0.1743 -0.2394 0.4299 | r 29.7 21.7 0.6 | s 0.1000 0.1000 0.7500 | c 0.793 0.793 0.793 1.000 | "Props <voffset=-0.14em></voffset>"
+MenuTexts/MenuText248/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1743 -0.2394 0.4299 | r 29.7 21.7 0.6 | s 0.1000 0.1000 0.7500
+MenuTexts/MenuText255 | p 0.2079 -0.2486 0.4096 | r 30.5 25.1 2.6 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | ""
+MenuTexts/MenuText255/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.2079 -0.2486 0.4096 | r 30.5 25.1 2.6 | s 0.2000 0.2000 0.7500
+MenuGlow1 | p 0.1500 -0.3000 0.3980 | r 35.2 20.7 0.0 | s 0.3333 0.3333 0.7500

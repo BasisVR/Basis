@@ -1,0 +1,318 @@
+{
+  "code": "zh-Hans",
+  "nativeName": "简体中文",
+  "entries": [
+    {
+      "key": "freehand.avatar.group",
+      "value": "分组"
+    },
+    {
+      "key": "freehand.avatar.rename_folder",
+      "value": "重命名分组"
+    },
+    {
+      "key": "freehand.bookmarks.editable",
+      "value": "可编辑"
+    },
+    {
+      "key": "freehand.bookmarks.hidden",
+      "value": "隐藏"
+    },
+    {
+      "key": "freehand.bookmarks.shown",
+      "value": "显示"
+    },
+    {
+      "key": "freehand.common.are_you_sure",
+      "value": "确定吗？"
+    },
+    {
+      "key": "freehand.common.delete",
+      "value": "删除"
+    },
+    {
+      "key": "freehand.common.none",
+      "value": "无"
+    },
+    {
+      "key": "freehand.common.off",
+      "value": "关闭"
+    },
+    {
+      "key": "freehand.common.on",
+      "value": "开启"
+    },
+    {
+      "key": "freehand.common.remove",
+      "value": "移除"
+    },
+    {
+      "key": "freehand.favourites.change_order",
+      "value": "更改顺序和分组"
+    },
+    {
+      "key": "freehand.favourites.edit_description_desktop",
+      "value": "在主菜单设置的项目或主菜单快捷栏的项目上点击右键，即可添加或移除收藏。"
+    },
+    {
+      "key": "freehand.favourites.edit_description_vr",
+      "value": "在主菜单设置的项目或主菜单快捷栏的项目上按下摇杆，即可添加或移除收藏。"
+    },
+    {
+      "key": "freehand.favourites.edit_mode",
+      "value": "编辑模式"
+    },
+    {
+      "key": "freehand.favourites.remove_favourites",
+      "value": "移除收藏"
+    },
+    {
+      "key": "freehand.favourites.title",
+      "value": "收藏"
+    },
+    {
+      "key": "freehand.home",
+      "value": "主页"
+    },
+    {
+      "key": "freehand.main.avatar",
+      "value": "虚拟形象"
+    },
+    {
+      "key": "freehand.main.options",
+      "value": "选项"
+    },
+    {
+      "key": "freehand.main.props",
+      "value": "道具"
+    },
+    {
+      "key": "freehand.menu_title",
+      "value": "Freehand 菜单"
+    },
+    {
+      "key": "freehand.nav.back",
+      "value": "返回"
+    },
+    {
+      "key": "freehand.options.appearance",
+      "value": "外观"
+    },
+    {
+      "key": "freehand.options.background_opacity",
+      "value": "背景不透明度"
+    },
+    {
+      "key": "freehand.options.background_transparency",
+      "value": "文字背景不透明度"
+    },
+    {
+      "key": "freehand.options.bookmark_paths",
+      "value": "书签路径"
+    },
+    {
+      "key": "freehand.options.bookmarks",
+      "value": "书签"
+    },
+    {
+      "key": "freehand.options.color_picker",
+      "value": "颜色选择器"
+    },
+    {
+      "key": "freehand.options.debug",
+      "value": "调试"
+    },
+    {
+      "key": "freehand.options.hold_and_release_to_click",
+      "value": "Alyx 式武器切换"
+    },
+    {
+      "key": "freehand.options.alyx_weapon_switch.description",
+      "value": "开启 Alyx 式武器切换后，可以按住按钮打开菜单，在某个项目上松开即可触发它。仅适用于圆形菜单。"
+    },
+    {
+      "key": "freehand.options.keep_centered",
+      "value": "保持菜单居中 (VR)"
+    },
+    {
+      "key": "freehand.options.language",
+      "value": "语言 (Language)"
+    },
+    {
+      "key": "freehand.options.user_content_language",
+      "value": "用户内容语言"
+    },
+    {
+      "key": "freehand.options.user_content_language.description",
+      "value": "用户制作的道具、世界和虚拟形象不一定包含当前界面语言的翻译。此设置控制显示哪种语言，按顺序使用第一个可用的语言。"
+    },
+    {
+      "key": "freehand.content_language.current_default",
+      "value": "当前语言、道具默认"
+    },
+    {
+      "key": "freehand.content_language.current_english_default",
+      "value": "当前语言、英语、道具默认"
+    },
+    {
+      "key": "freehand.content_language.english_default",
+      "value": "英语、道具默认"
+    },
+    {
+      "key": "freehand.content_language.default",
+      "value": "道具默认"
+    },
+    {
+      "key": "freehand.options.menu_sound",
+      "value": "菜单音效"
+    },
+    {
+      "key": "freehand.options.reset_to_defaults",
+      "value": "重置为默认值"
+    },
+    {
+      "key": "freehand.options.reset_values_to_defaults",
+      "value": "将数值重置为默认值"
+    },
+    {
+      "key": "freehand.options.show_close_button",
+      "value": "显示关闭按钮"
+    },
+    {
+      "key": "freehand.options.show_root_title",
+      "value": "显示根菜单标题"
+    },
+    {
+      "key": "freehand.options.snap_sliders",
+      "value": "滑块吸附"
+    },
+    {
+      "key": "freehand.options.text_brightness",
+      "value": "文字亮度"
+    },
+    {
+      "key": "freehand.options.text_color",
+      "value": "文字颜色"
+    },
+    {
+      "key": "freehand.options.text_shadow",
+      "value": "文字阴影"
+    },
+    {
+      "key": "freehand.options.text_size_vr",
+      "value": "文字大小 (VR)"
+    },
+    {
+      "key": "freehand.options.text_size_non_vr",
+      "value": "文字大小 (非 VR)"
+    },
+    {
+      "key": "freehand.options.thumbstick_select",
+      "value": "允许摇杆选择"
+    },
+    {
+      "key": "freehand.settings.not_loaded",
+      "value": "Freehand 菜单未加载。"
+    },
+    {
+      "key": "freehand.settings.opening",
+      "value": "打开菜单"
+    },
+    {
+      "key": "freehand.settings.opening.description",
+      "value": "打开 Freehand 菜单的方式。请关闭您另作他用的方式。"
+    },
+    {
+      "key": "freehand.settings.left_stick",
+      "value": "按下左摇杆"
+    },
+    {
+      "key": "freehand.settings.left_stick.description",
+      "value": "按下左摇杆打开左手的 Freehand 菜单（VR）。"
+    },
+    {
+      "key": "freehand.settings.right_stick",
+      "value": "按下右摇杆"
+    },
+    {
+      "key": "freehand.settings.right_stick.description",
+      "value": "按下右摇杆打开右手的 Freehand 菜单（VR）。"
+    },
+    {
+      "key": "freehand.settings.hold_main_menu",
+      "value": "长按主菜单按钮"
+    },
+    {
+      "key": "freehand.settings.hold_main_menu.description",
+      "value": "长按主菜单按钮会打开 Freehand 菜单，而不是 Basis 的菜单。"
+    },
+    {
+      "key": "freehand.settings.r_key",
+      "value": "R 键（桌面）"
+    },
+    {
+      "key": "freehand.settings.r_key.description",
+      "value": "在桌面模式下按 R 键打开 Freehand 菜单。"
+    },
+    {
+      "key": "freehand.settings.options.description",
+      "value": "Freehand 菜单的选项，与菜单中的“选项”页面相同。"
+    },
+    {
+      "key": "freehand.settings.appearance.description",
+      "value": "Freehand 菜单的外观，与菜单中的“外观”页面相同。"
+    },
+    {
+      "key": "freehand.settings.text_color_hue",
+      "value": "文字颜色（色相）"
+    },
+    {
+      "key": "freehand.settings.text_color_chroma",
+      "value": "文字颜色（彩度）"
+    },
+    {
+      "key": "freehand.share.description",
+      "value": "此设置控制其他用户是否能在你使用 Freehand 菜单时看到它。"
+    },
+    {
+      "key": "freehand.share.no",
+      "value": "否"
+    },
+    {
+      "key": "freehand.share.see_others_menus",
+      "value": "显示其他用户的菜单"
+    },
+    {
+      "key": "freehand.share.show_menu_to_others",
+      "value": "向其他用户显示菜单"
+    },
+    {
+      "key": "freehand.share.yes",
+      "value": "是"
+    },
+    {
+      "key": "freehand.share.yes_except_avatar",
+      "value": "是（虚拟形象菜单除外）"
+    },
+    {
+      "key": "freehand.snap.at_25_50_75",
+      "value": "在 25%、50%、75%"
+    },
+    {
+      "key": "freehand.snap.at_50",
+      "value": "在 50%"
+    },
+    {
+      "key": "freehand.snap.every_1",
+      "value": "每 1%（无小数）"
+    },
+    {
+      "key": "freehand.snap.every_10",
+      "value": "每 10%"
+    },
+    {
+      "key": "freehand.snap.every_5",
+      "value": "每 5%"
+    }
+  ]
+}

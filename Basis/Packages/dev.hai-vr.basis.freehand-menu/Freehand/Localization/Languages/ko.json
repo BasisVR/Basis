@@ -1,0 +1,318 @@
+{
+  "code": "ko",
+  "nativeName": "한국어",
+  "entries": [
+    {
+      "key": "freehand.avatar.group",
+      "value": "그룹"
+    },
+    {
+      "key": "freehand.avatar.rename_folder",
+      "value": "그룹 이름 바꾸기"
+    },
+    {
+      "key": "freehand.bookmarks.editable",
+      "value": "편집 가능"
+    },
+    {
+      "key": "freehand.bookmarks.hidden",
+      "value": "숨김"
+    },
+    {
+      "key": "freehand.bookmarks.shown",
+      "value": "표시"
+    },
+    {
+      "key": "freehand.common.are_you_sure",
+      "value": "확실합니까?"
+    },
+    {
+      "key": "freehand.common.delete",
+      "value": "삭제"
+    },
+    {
+      "key": "freehand.common.none",
+      "value": "없음"
+    },
+    {
+      "key": "freehand.common.off",
+      "value": "꺼짐"
+    },
+    {
+      "key": "freehand.common.on",
+      "value": "켜짐"
+    },
+    {
+      "key": "freehand.common.remove",
+      "value": "제거"
+    },
+    {
+      "key": "freehand.favourites.change_order",
+      "value": "순서 및 그룹 변경"
+    },
+    {
+      "key": "freehand.favourites.edit_description_desktop",
+      "value": "메인 메뉴 설정의 항목이나 메인 메뉴 핫바의 항목을 마우스 오른쪽 버튼으로 클릭하면 즐겨찾기를 추가하거나 제거할 수 있습니다."
+    },
+    {
+      "key": "freehand.favourites.edit_description_vr",
+      "value": "메인 메뉴 설정의 항목이나 메인 메뉴 핫바의 항목에서 썸스틱을 누르면 즐겨찾기를 추가하거나 제거할 수 있습니다."
+    },
+    {
+      "key": "freehand.favourites.edit_mode",
+      "value": "편집 모드"
+    },
+    {
+      "key": "freehand.favourites.remove_favourites",
+      "value": "즐겨찾기 제거"
+    },
+    {
+      "key": "freehand.favourites.title",
+      "value": "즐겨찾기"
+    },
+    {
+      "key": "freehand.home",
+      "value": "홈"
+    },
+    {
+      "key": "freehand.main.avatar",
+      "value": "아바타"
+    },
+    {
+      "key": "freehand.main.options",
+      "value": "옵션"
+    },
+    {
+      "key": "freehand.main.props",
+      "value": "프롭"
+    },
+    {
+      "key": "freehand.menu_title",
+      "value": "Freehand 메뉴"
+    },
+    {
+      "key": "freehand.nav.back",
+      "value": "뒤로"
+    },
+    {
+      "key": "freehand.options.appearance",
+      "value": "외관"
+    },
+    {
+      "key": "freehand.options.background_opacity",
+      "value": "배경 불투명도"
+    },
+    {
+      "key": "freehand.options.background_transparency",
+      "value": "텍스트 배경 불투명도"
+    },
+    {
+      "key": "freehand.options.bookmark_paths",
+      "value": "북마크 경로"
+    },
+    {
+      "key": "freehand.options.bookmarks",
+      "value": "북마크"
+    },
+    {
+      "key": "freehand.options.color_picker",
+      "value": "색상 선택기"
+    },
+    {
+      "key": "freehand.options.debug",
+      "value": "디버그"
+    },
+    {
+      "key": "freehand.options.hold_and_release_to_click",
+      "value": "Alyx 스타일 무기 전환"
+    },
+    {
+      "key": "freehand.options.alyx_weapon_switch.description",
+      "value": "Alyx 스타일 무기 전환이 켜져 있으면 버튼을 누른 채로 메뉴를 열고, 항목 위에서 버튼을 떼어 실행할 수 있습니다. 원형 메뉴에서만 작동합니다."
+    },
+    {
+      "key": "freehand.options.keep_centered",
+      "value": "메뉴를 중앙에 유지 (VR)"
+    },
+    {
+      "key": "freehand.options.language",
+      "value": "언어 (Language)"
+    },
+    {
+      "key": "freehand.options.user_content_language",
+      "value": "사용자 콘텐츠 언어"
+    },
+    {
+      "key": "freehand.options.user_content_language.description",
+      "value": "사용자가 만든 프롭, 월드, 아바타에는 현재 UI 언어의 번역이 없을 수 있습니다. 이 설정은 어떤 언어를 표시할지, 사용할 수 있는 순서대로 정합니다."
+    },
+    {
+      "key": "freehand.content_language.current_default",
+      "value": "현재 언어, 프롭 기본값"
+    },
+    {
+      "key": "freehand.content_language.current_english_default",
+      "value": "현재 언어, 영어, 프롭 기본값"
+    },
+    {
+      "key": "freehand.content_language.english_default",
+      "value": "영어, 프롭 기본값"
+    },
+    {
+      "key": "freehand.content_language.default",
+      "value": "프롭 기본값"
+    },
+    {
+      "key": "freehand.options.menu_sound",
+      "value": "메뉴 효과음"
+    },
+    {
+      "key": "freehand.options.reset_to_defaults",
+      "value": "기본값으로 재설정"
+    },
+    {
+      "key": "freehand.options.reset_values_to_defaults",
+      "value": "값을 기본값으로 재설정"
+    },
+    {
+      "key": "freehand.options.show_close_button",
+      "value": "닫기 버튼 표시"
+    },
+    {
+      "key": "freehand.options.show_root_title",
+      "value": "루트 메뉴 제목 표시"
+    },
+    {
+      "key": "freehand.options.snap_sliders",
+      "value": "슬라이더 스냅"
+    },
+    {
+      "key": "freehand.options.text_brightness",
+      "value": "텍스트 밝기"
+    },
+    {
+      "key": "freehand.options.text_color",
+      "value": "텍스트 색상"
+    },
+    {
+      "key": "freehand.options.text_shadow",
+      "value": "텍스트 그림자"
+    },
+    {
+      "key": "freehand.options.text_size_vr",
+      "value": "글자 크기 (VR)"
+    },
+    {
+      "key": "freehand.options.text_size_non_vr",
+      "value": "글자 크기 (비VR)"
+    },
+    {
+      "key": "freehand.options.thumbstick_select",
+      "value": "썸스틱으로 선택 허용"
+    },
+    {
+      "key": "freehand.settings.not_loaded",
+      "value": "Freehand 메뉴가 로드되지 않았습니다."
+    },
+    {
+      "key": "freehand.settings.opening",
+      "value": "메뉴 열기"
+    },
+    {
+      "key": "freehand.settings.opening.description",
+      "value": "Freehand 메뉴를 여는 방법입니다. 다른 용도로 쓰는 것은 끄세요."
+    },
+    {
+      "key": "freehand.settings.left_stick",
+      "value": "왼쪽 썸스틱 클릭"
+    },
+    {
+      "key": "freehand.settings.left_stick.description",
+      "value": "왼쪽 썸스틱을 누르면 왼손의 Freehand 메뉴가 열립니다(VR)."
+    },
+    {
+      "key": "freehand.settings.right_stick",
+      "value": "오른쪽 썸스틱 클릭"
+    },
+    {
+      "key": "freehand.settings.right_stick.description",
+      "value": "오른쪽 썸스틱을 누르면 오른손의 Freehand 메뉴가 열립니다(VR)."
+    },
+    {
+      "key": "freehand.settings.hold_main_menu",
+      "value": "메인 메뉴 버튼 길게 누르기"
+    },
+    {
+      "key": "freehand.settings.hold_main_menu.description",
+      "value": "메인 메뉴 버튼을 길게 누르면 Basis 메뉴 대신 Freehand 메뉴가 열립니다."
+    },
+    {
+      "key": "freehand.settings.r_key",
+      "value": "R 키(데스크톱)"
+    },
+    {
+      "key": "freehand.settings.r_key.description",
+      "value": "데스크톱 모드에서 R 키를 누르면 Freehand 메뉴가 열립니다."
+    },
+    {
+      "key": "freehand.settings.options.description",
+      "value": "Freehand 메뉴의 옵션입니다. 메뉴의 옵션 페이지와 같습니다."
+    },
+    {
+      "key": "freehand.settings.appearance.description",
+      "value": "Freehand 메뉴의 모양입니다. 메뉴의 외관 페이지와 같습니다."
+    },
+    {
+      "key": "freehand.settings.text_color_hue",
+      "value": "텍스트 색상(색조)"
+    },
+    {
+      "key": "freehand.settings.text_color_chroma",
+      "value": "텍스트 색상(채도)"
+    },
+    {
+      "key": "freehand.share.description",
+      "value": "이 설정은 Freehand 메뉴를 사용하는 동안 다른 사용자가 내 메뉴를 볼 수 있는지 여부를 제어합니다."
+    },
+    {
+      "key": "freehand.share.no",
+      "value": "아니요"
+    },
+    {
+      "key": "freehand.share.see_others_menus",
+      "value": "다른 사용자의 메뉴 표시"
+    },
+    {
+      "key": "freehand.share.show_menu_to_others",
+      "value": "다른 사용자에게 메뉴 표시"
+    },
+    {
+      "key": "freehand.share.yes",
+      "value": "예"
+    },
+    {
+      "key": "freehand.share.yes_except_avatar",
+      "value": "예(아바타 메뉴 제외)"
+    },
+    {
+      "key": "freehand.snap.at_25_50_75",
+      "value": "25%, 50%, 75%에서"
+    },
+    {
+      "key": "freehand.snap.at_50",
+      "value": "50%에서"
+    },
+    {
+      "key": "freehand.snap.every_1",
+      "value": "1%마다 (소수점 없음)"
+    },
+    {
+      "key": "freehand.snap.every_10",
+      "value": "10%마다"
+    },
+    {
+      "key": "freehand.snap.every_5",
+      "value": "5%마다"
+    }
+  ]
+}

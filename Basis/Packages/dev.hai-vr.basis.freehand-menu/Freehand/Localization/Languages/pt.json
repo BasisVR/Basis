@@ -1,0 +1,318 @@
+{
+  "code": "pt",
+  "nativeName": "Português",
+  "entries": [
+    {
+      "key": "freehand.avatar.group",
+      "value": "Grupo"
+    },
+    {
+      "key": "freehand.avatar.rename_folder",
+      "value": "Renomear grupo"
+    },
+    {
+      "key": "freehand.bookmarks.editable",
+      "value": "Editáveis"
+    },
+    {
+      "key": "freehand.bookmarks.hidden",
+      "value": "Ocultos"
+    },
+    {
+      "key": "freehand.bookmarks.shown",
+      "value": "Visíveis"
+    },
+    {
+      "key": "freehand.common.are_you_sure",
+      "value": "Tem certeza?"
+    },
+    {
+      "key": "freehand.common.delete",
+      "value": "Excluir"
+    },
+    {
+      "key": "freehand.common.none",
+      "value": "Nenhum"
+    },
+    {
+      "key": "freehand.common.off",
+      "value": "Desligado"
+    },
+    {
+      "key": "freehand.common.on",
+      "value": "Ligado"
+    },
+    {
+      "key": "freehand.common.remove",
+      "value": "Remover"
+    },
+    {
+      "key": "freehand.favourites.change_order",
+      "value": "Alterar ordem e grupos"
+    },
+    {
+      "key": "freehand.favourites.edit_description_desktop",
+      "value": "Adicione e remova favoritos clicando com o botão direito nos itens das configurações do menu principal ou da barra de atalhos do menu principal."
+    },
+    {
+      "key": "freehand.favourites.edit_description_vr",
+      "value": "Adicione e remova favoritos pressionando o direcional analógico nos itens das configurações do menu principal ou da barra de atalhos do menu principal."
+    },
+    {
+      "key": "freehand.favourites.edit_mode",
+      "value": "Modo de edição"
+    },
+    {
+      "key": "freehand.favourites.remove_favourites",
+      "value": "Remover favoritos"
+    },
+    {
+      "key": "freehand.favourites.title",
+      "value": "Favoritos"
+    },
+    {
+      "key": "freehand.home",
+      "value": "Início"
+    },
+    {
+      "key": "freehand.main.avatar",
+      "value": "Avatar"
+    },
+    {
+      "key": "freehand.main.options",
+      "value": "Opções"
+    },
+    {
+      "key": "freehand.main.props",
+      "value": "Adereços"
+    },
+    {
+      "key": "freehand.menu_title",
+      "value": "Menu Freehand"
+    },
+    {
+      "key": "freehand.nav.back",
+      "value": "Voltar"
+    },
+    {
+      "key": "freehand.options.appearance",
+      "value": "Aparência"
+    },
+    {
+      "key": "freehand.options.background_opacity",
+      "value": "Opacidade do fundo"
+    },
+    {
+      "key": "freehand.options.background_transparency",
+      "value": "Opacidade do fundo do texto"
+    },
+    {
+      "key": "freehand.options.bookmark_paths",
+      "value": "Caminhos dos marcadores"
+    },
+    {
+      "key": "freehand.options.bookmarks",
+      "value": "Marcadores"
+    },
+    {
+      "key": "freehand.options.color_picker",
+      "value": "Seletor de cores"
+    },
+    {
+      "key": "freehand.options.debug",
+      "value": "Depuração"
+    },
+    {
+      "key": "freehand.options.hold_and_release_to_click",
+      "value": "Troca de arma estilo Alyx"
+    },
+    {
+      "key": "freehand.options.alyx_weapon_switch.description",
+      "value": "Com a troca de arma estilo Alyx ativada, você pode segurar o botão para abrir o menu e soltá-lo sobre um item para acioná-lo. Isso só funciona em menus circulares."
+    },
+    {
+      "key": "freehand.options.keep_centered",
+      "value": "Manter menus centralizados (VR)"
+    },
+    {
+      "key": "freehand.options.language",
+      "value": "Idioma (Language)"
+    },
+    {
+      "key": "freehand.options.user_content_language",
+      "value": "Idioma do conteúdo de usuários"
+    },
+    {
+      "key": "freehand.options.user_content_language.description",
+      "value": "Adereços, mundos e avatares criados por usuários nem sempre têm traduções para o idioma atual da interface. Esta configuração controla qual idioma é exibido, na ordem de disponibilidade."
+    },
+    {
+      "key": "freehand.content_language.current_default",
+      "value": "Idioma atual, padrão do adereço"
+    },
+    {
+      "key": "freehand.content_language.current_english_default",
+      "value": "Idioma atual, inglês, padrão do adereço"
+    },
+    {
+      "key": "freehand.content_language.english_default",
+      "value": "Inglês, padrão do adereço"
+    },
+    {
+      "key": "freehand.content_language.default",
+      "value": "Padrão do adereço"
+    },
+    {
+      "key": "freehand.options.menu_sound",
+      "value": "Som do menu"
+    },
+    {
+      "key": "freehand.options.reset_to_defaults",
+      "value": "Restaurar padrões"
+    },
+    {
+      "key": "freehand.options.reset_values_to_defaults",
+      "value": "Restaurar valores padrão"
+    },
+    {
+      "key": "freehand.options.show_close_button",
+      "value": "Mostrar botão de fechar"
+    },
+    {
+      "key": "freehand.options.show_root_title",
+      "value": "Mostrar título do menu principal"
+    },
+    {
+      "key": "freehand.options.snap_sliders",
+      "value": "Encaixar controles deslizantes"
+    },
+    {
+      "key": "freehand.options.text_brightness",
+      "value": "Brilho do texto"
+    },
+    {
+      "key": "freehand.options.text_color",
+      "value": "Cor do texto"
+    },
+    {
+      "key": "freehand.options.text_shadow",
+      "value": "Sombra do texto"
+    },
+    {
+      "key": "freehand.options.text_size_vr",
+      "value": "Tamanho do texto (VR)"
+    },
+    {
+      "key": "freehand.options.text_size_non_vr",
+      "value": "Tamanho do texto (sem VR)"
+    },
+    {
+      "key": "freehand.options.thumbstick_select",
+      "value": "Permitir seleção com o direcional analógico"
+    },
+    {
+      "key": "freehand.settings.not_loaded",
+      "value": "O menu Freehand não está carregado."
+    },
+    {
+      "key": "freehand.settings.opening",
+      "value": "Abrir o menu"
+    },
+    {
+      "key": "freehand.settings.opening.description",
+      "value": "As formas de abrir o menu Freehand. Desative as que você usa para outra coisa."
+    },
+    {
+      "key": "freehand.settings.left_stick",
+      "value": "Clique do direcional analógico esquerdo"
+    },
+    {
+      "key": "freehand.settings.left_stick.description",
+      "value": "Pressione o direcional analógico esquerdo para abrir o menu Freehand da mão esquerda (VR)."
+    },
+    {
+      "key": "freehand.settings.right_stick",
+      "value": "Clique do direcional analógico direito"
+    },
+    {
+      "key": "freehand.settings.right_stick.description",
+      "value": "Pressione o direcional analógico direito para abrir o menu Freehand da mão direita (VR)."
+    },
+    {
+      "key": "freehand.settings.hold_main_menu",
+      "value": "Segurar o botão do menu principal"
+    },
+    {
+      "key": "freehand.settings.hold_main_menu.description",
+      "value": "Segure o botão do menu principal para abrir o menu Freehand em vez do menu do Basis."
+    },
+    {
+      "key": "freehand.settings.r_key",
+      "value": "Tecla R (desktop)"
+    },
+    {
+      "key": "freehand.settings.r_key.description",
+      "value": "Pressione R para abrir o menu Freehand no modo desktop."
+    },
+    {
+      "key": "freehand.settings.options.description",
+      "value": "As opções do menu Freehand: as mesmas da página Opções."
+    },
+    {
+      "key": "freehand.settings.appearance.description",
+      "value": "A aparência do menu Freehand: a mesma da página Aparência."
+    },
+    {
+      "key": "freehand.settings.text_color_hue",
+      "value": "Cor do texto (matiz)"
+    },
+    {
+      "key": "freehand.settings.text_color_chroma",
+      "value": "Cor do texto (croma)"
+    },
+    {
+      "key": "freehand.share.description",
+      "value": "Esta configuração controla se os outros usuários podem ver o seu menu Freehand enquanto você o usa."
+    },
+    {
+      "key": "freehand.share.no",
+      "value": "Não"
+    },
+    {
+      "key": "freehand.share.see_others_menus",
+      "value": "Mostrar menus de outros usuários"
+    },
+    {
+      "key": "freehand.share.show_menu_to_others",
+      "value": "Mostrar menu para outros usuários"
+    },
+    {
+      "key": "freehand.share.yes",
+      "value": "Sim"
+    },
+    {
+      "key": "freehand.share.yes_except_avatar",
+      "value": "Sim, exceto o menu Avatar"
+    },
+    {
+      "key": "freehand.snap.at_25_50_75",
+      "value": "Em 25%, 50%, 75%"
+    },
+    {
+      "key": "freehand.snap.at_50",
+      "value": "Em 50%"
+    },
+    {
+      "key": "freehand.snap.every_1",
+      "value": "A cada 1% (sem decimais)"
+    },
+    {
+      "key": "freehand.snap.every_10",
+      "value": "A cada 10%"
+    },
+    {
+      "key": "freehand.snap.every_5",
+      "value": "A cada 5%"
+    }
+  ]
+}

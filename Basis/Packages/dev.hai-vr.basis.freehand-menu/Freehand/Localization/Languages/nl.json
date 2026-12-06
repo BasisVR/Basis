@@ -1,0 +1,318 @@
+{
+  "code": "nl",
+  "nativeName": "Nederlands",
+  "entries": [
+    {
+      "key": "freehand.avatar.group",
+      "value": "Groep"
+    },
+    {
+      "key": "freehand.avatar.rename_folder",
+      "value": "Groep hernoemen"
+    },
+    {
+      "key": "freehand.bookmarks.editable",
+      "value": "Bewerkbaar"
+    },
+    {
+      "key": "freehand.bookmarks.hidden",
+      "value": "Verborgen"
+    },
+    {
+      "key": "freehand.bookmarks.shown",
+      "value": "Zichtbaar"
+    },
+    {
+      "key": "freehand.common.are_you_sure",
+      "value": "Weet je het zeker?"
+    },
+    {
+      "key": "freehand.common.delete",
+      "value": "Verwijderen"
+    },
+    {
+      "key": "freehand.common.none",
+      "value": "Geen"
+    },
+    {
+      "key": "freehand.common.off",
+      "value": "UIT"
+    },
+    {
+      "key": "freehand.common.on",
+      "value": "AAN"
+    },
+    {
+      "key": "freehand.common.remove",
+      "value": "Verwijderen"
+    },
+    {
+      "key": "freehand.favourites.change_order",
+      "value": "Volgorde en groepen wijzigen"
+    },
+    {
+      "key": "freehand.favourites.edit_description_desktop",
+      "value": "Voeg favorieten toe en verwijder ze door met de rechtermuisknop op items te klikken in de instellingen van het hoofdmenu of in de snelbalk van het hoofdmenu."
+    },
+    {
+      "key": "freehand.favourites.edit_description_vr",
+      "value": "Voeg favorieten toe en verwijder ze door op de thumbstick te drukken bij items in de instellingen van het hoofdmenu of in de snelbalk van het hoofdmenu."
+    },
+    {
+      "key": "freehand.favourites.edit_mode",
+      "value": "Bewerkmodus"
+    },
+    {
+      "key": "freehand.favourites.remove_favourites",
+      "value": "Favorieten verwijderen"
+    },
+    {
+      "key": "freehand.favourites.title",
+      "value": "Favorieten"
+    },
+    {
+      "key": "freehand.home",
+      "value": "Start"
+    },
+    {
+      "key": "freehand.main.avatar",
+      "value": "Avatar"
+    },
+    {
+      "key": "freehand.main.options",
+      "value": "Opties"
+    },
+    {
+      "key": "freehand.main.props",
+      "value": "Props"
+    },
+    {
+      "key": "freehand.menu_title",
+      "value": "Freehand-menu"
+    },
+    {
+      "key": "freehand.nav.back",
+      "value": "Terug"
+    },
+    {
+      "key": "freehand.options.appearance",
+      "value": "Uiterlijk"
+    },
+    {
+      "key": "freehand.options.background_opacity",
+      "value": "Dekking van de achtergrond"
+    },
+    {
+      "key": "freehand.options.background_transparency",
+      "value": "Dekking van de tekstachtergrond"
+    },
+    {
+      "key": "freehand.options.bookmark_paths",
+      "value": "Paden van bladwijzers"
+    },
+    {
+      "key": "freehand.options.bookmarks",
+      "value": "Bladwijzers"
+    },
+    {
+      "key": "freehand.options.color_picker",
+      "value": "Kleurkiezer"
+    },
+    {
+      "key": "freehand.options.debug",
+      "value": "Debug"
+    },
+    {
+      "key": "freehand.options.hold_and_release_to_click",
+      "value": "Wapenwissel in Alyx-stijl"
+    },
+    {
+      "key": "freehand.options.alyx_weapon_switch.description",
+      "value": "Als de wapenwissel in Alyx-stijl AAN staat, kun je de knop ingedrukt houden om het menu te openen en hem boven een item loslaten om het te activeren. Dit werkt alleen bij cirkelvormige menu's."
+    },
+    {
+      "key": "freehand.options.keep_centered",
+      "value": "Menu's gecentreerd houden (VR)"
+    },
+    {
+      "key": "freehand.options.language",
+      "value": "Taal (Language)"
+    },
+    {
+      "key": "freehand.options.user_content_language",
+      "value": "Taal van gebruikerscontent"
+    },
+    {
+      "key": "freehand.options.user_content_language.description",
+      "value": "Door gebruikers gemaakte props, werelden en avatars bevatten niet altijd vertalingen in de huidige taal van de interface. Deze instelling bepaalt welke taal wordt getoond, in volgorde van beschikbaarheid."
+    },
+    {
+      "key": "freehand.content_language.current_default",
+      "value": "Huidige taal, standaard van de prop"
+    },
+    {
+      "key": "freehand.content_language.current_english_default",
+      "value": "Huidige taal, Engels, standaard van de prop"
+    },
+    {
+      "key": "freehand.content_language.english_default",
+      "value": "Engels, standaard van de prop"
+    },
+    {
+      "key": "freehand.content_language.default",
+      "value": "Standaard van de prop"
+    },
+    {
+      "key": "freehand.options.menu_sound",
+      "value": "Menugeluid"
+    },
+    {
+      "key": "freehand.options.reset_to_defaults",
+      "value": "Standaardwaarden herstellen"
+    },
+    {
+      "key": "freehand.options.reset_values_to_defaults",
+      "value": "Waarden op standaard herstellen"
+    },
+    {
+      "key": "freehand.options.show_close_button",
+      "value": "Sluitknop tonen"
+    },
+    {
+      "key": "freehand.options.show_root_title",
+      "value": "Titel van het hoofdmenu tonen"
+    },
+    {
+      "key": "freehand.options.snap_sliders",
+      "value": "Schuifregelaars laten vastklikken"
+    },
+    {
+      "key": "freehand.options.text_brightness",
+      "value": "Helderheid van tekst"
+    },
+    {
+      "key": "freehand.options.text_color",
+      "value": "Tekstkleur"
+    },
+    {
+      "key": "freehand.options.text_shadow",
+      "value": "Tekstschaduw"
+    },
+    {
+      "key": "freehand.options.text_size_vr",
+      "value": "Tekstgrootte (VR)"
+    },
+    {
+      "key": "freehand.options.text_size_non_vr",
+      "value": "Tekstgrootte (niet-VR)"
+    },
+    {
+      "key": "freehand.options.thumbstick_select",
+      "value": "Selecteren met de thumbstick toestaan"
+    },
+    {
+      "key": "freehand.settings.not_loaded",
+      "value": "Het Freehand-menu is niet geladen."
+    },
+    {
+      "key": "freehand.settings.opening",
+      "value": "Het menu openen"
+    },
+    {
+      "key": "freehand.settings.opening.description",
+      "value": "De manieren om het Freehand-menu te openen. Schakel uit wat je voor iets anders gebruikt."
+    },
+    {
+      "key": "freehand.settings.left_stick",
+      "value": "Klik met linkerthumbstick"
+    },
+    {
+      "key": "freehand.settings.left_stick.description",
+      "value": "Druk op de linkerthumbstick om het Freehand-menu van de linkerhand te openen (VR)."
+    },
+    {
+      "key": "freehand.settings.right_stick",
+      "value": "Klik met rechterthumbstick"
+    },
+    {
+      "key": "freehand.settings.right_stick.description",
+      "value": "Druk op de rechterthumbstick om het Freehand-menu van de rechterhand te openen (VR)."
+    },
+    {
+      "key": "freehand.settings.hold_main_menu",
+      "value": "Hoofdmenuknop ingedrukt houden"
+    },
+    {
+      "key": "freehand.settings.hold_main_menu.description",
+      "value": "Houd de hoofdmenuknop ingedrukt om het Freehand-menu te openen in plaats van het menu van Basis."
+    },
+    {
+      "key": "freehand.settings.r_key",
+      "value": "R-toets (desktop)"
+    },
+    {
+      "key": "freehand.settings.r_key.description",
+      "value": "Druk op R om het Freehand-menu te openen in desktopmodus."
+    },
+    {
+      "key": "freehand.settings.options.description",
+      "value": "De opties van het Freehand-menu: dezelfde als op de pagina Opties."
+    },
+    {
+      "key": "freehand.settings.appearance.description",
+      "value": "Het uiterlijk van het Freehand-menu: hetzelfde als op de pagina Uiterlijk."
+    },
+    {
+      "key": "freehand.settings.text_color_hue",
+      "value": "Tekstkleur (tint)"
+    },
+    {
+      "key": "freehand.settings.text_color_chroma",
+      "value": "Tekstkleur (chroma)"
+    },
+    {
+      "key": "freehand.share.description",
+      "value": "Deze instelling bepaalt of andere gebruikers je Freehand-menu kunnen zien terwijl je het gebruikt."
+    },
+    {
+      "key": "freehand.share.no",
+      "value": "Nee"
+    },
+    {
+      "key": "freehand.share.see_others_menus",
+      "value": "Menu's van andere gebruikers tonen"
+    },
+    {
+      "key": "freehand.share.show_menu_to_others",
+      "value": "Menu tonen aan andere gebruikers"
+    },
+    {
+      "key": "freehand.share.yes",
+      "value": "Ja"
+    },
+    {
+      "key": "freehand.share.yes_except_avatar",
+      "value": "Ja, behalve het avatarmenu"
+    },
+    {
+      "key": "freehand.snap.at_25_50_75",
+      "value": "Op 25%, 50%, 75%"
+    },
+    {
+      "key": "freehand.snap.at_50",
+      "value": "Op 50%"
+    },
+    {
+      "key": "freehand.snap.every_1",
+      "value": "Elke 1% (geen decimalen)"
+    },
+    {
+      "key": "freehand.snap.every_10",
+      "value": "Elke 10%"
+    },
+    {
+      "key": "freehand.snap.every_5",
+      "value": "Elke 5%"
+    }
+  ]
+}

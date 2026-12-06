@@ -1,0 +1,24 @@
+MenuDots/Dot1 | p 0.2548 -0.5096 0.0425 | r 58.9 55.8 21.9 | s 0.0160 0.0160 0.7500
+MenuTexts/MenuText192 | p 0.1576 -0.2679 0.4181 | r 32.2 20.7 0.0 | s 0.1400 0.1400 0.7500 | c 0.793 0.793 0.793 1.000 | "User-created props, worlds, and avatars may\nnot always contain translations matching the\ncurrent UI language. This setting controls\nwhich language will be displayed, in the\norder of availability."
+MenuTexts/MenuText192/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1576 -0.2679 0.4181 | r 32.2 20.7 0.0 | s 0.1400 0.1400 0.7500
+MenuTexts/MenuText193 | p 0.1495 -0.3021 0.3966 | r 35.4 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Current language, Prop default"
+MenuTexts/MenuText193/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1495 -0.3021 0.3966 | r 35.4 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText194 | p 0.1457 -0.3169 0.3865 | r 36.8 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Current language, English, Prop default"
+MenuTexts/MenuText194/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1457 -0.3169 0.3865 | r 36.8 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText195 | p 0.1417 -0.3314 0.3761 | r 38.2 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> English, Prop default"
+MenuTexts/MenuText195/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1417 -0.3314 0.3761 | r 38.2 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText196 | p 0.1377 -0.3457 0.3653 | r 39.6 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Prop default"
+MenuTexts/MenuText196/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1377 -0.3457 0.3653 | r 39.6 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText208 | p 0.1653 -0.2309 0.4385 | r 29.0 20.7 0.0 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Back"
+MenuTexts/MenuText208/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1653 -0.2309 0.4385 | r 29.0 20.7 0.0 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText210 | p 0.0759 -0.2109 0.4761 | r 27.2 12.3 355.2 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | ""
+MenuTexts/MenuText210/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.0759 -0.2109 0.4761 | r 27.2 12.3 355.2 | s 0.2000 0.2000 0.7500
+MenuTexts/MenuText245 | p 0.1684 -0.2146 0.4467 | r 27.5 20.7 0.0 | s 0.3000 0.3000 0.7500 | c 0.793 0.793 0.793 1.000 | "User-content language"
+MenuTexts/MenuText245/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1684 -0.2146 0.4467 | r 27.5 20.7 0.0 | s 0.3000 0.3000 0.7500
+MenuTexts/MenuText247 | p 0.1522 -0.2040 0.4583 | r 26.6 19.0 359.0 | s 0.1000 0.1000 0.7500 | c 0.793 0.793 0.793 1.000 | "Home <voffset=-0.14em></voffset>"
+MenuTexts/MenuText247/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1522 -0.2040 0.4583 | r 26.6 19.0 359.0 | s 0.1000 0.1000 0.7500
+MenuTexts/MenuText248 | p 0.1810 -0.2041 0.4476 | r 26.6 21.6 0.6 | s 0.1000 0.1000 0.7500 | c 0.793 0.793 0.793 1.000 | "<voffset=-0.14em></voffset> Options <voffset=-0.14em></voffset>"
+MenuTexts/MenuText248/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.1810 -0.2041 0.4476 | r 26.6 21.6 0.6 | s 0.1000 0.1000 0.7500
+MenuTexts/MenuText255 | p 0.2572 -0.2109 0.4077 | r 27.2 29.0 4.8 | s 0.2000 0.2000 0.7500 | c 0.793 0.793 0.793 1.000 | ""
+MenuTexts/MenuText255/TMP SubMesh [MenuShadowLocal0 + MenuFontDynIcons Atlas] | p 0.2572 -0.2109 0.4077 | r 27.2 29.0 4.8 | s 0.2000 0.2000 0.7500
+MenuGlow1 | p 0.1500 -0.3000 0.3980 | r 35.2 20.7 0.0 | s 0.3333 0.3333 0.7500

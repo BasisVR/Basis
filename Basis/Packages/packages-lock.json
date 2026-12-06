@@ -840,6 +840,14 @@
         "com.unity.mathematics": "1.3.3"
       }
     },
+    "dev.hai-vr.basis.freehand-menu": {
+      "version": "file:dev.hai-vr.basis.freehand-menu",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.unity.addressables": "4.2.0"
+      }
+    },
     "dev.hai-vr.basis.ndmf": {
       "version": "file:dev.hai-vr.basis.ndmf",
       "depth": 0,

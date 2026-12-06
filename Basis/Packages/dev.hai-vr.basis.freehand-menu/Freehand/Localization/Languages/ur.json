@@ -1,0 +1,318 @@
+{
+  "code": "ur",
+  "nativeName": "اردو",
+  "entries": [
+    {
+      "key": "freehand.avatar.group",
+      "value": "گروپ"
+    },
+    {
+      "key": "freehand.avatar.rename_folder",
+      "value": "گروپ کا نام بدلیں"
+    },
+    {
+      "key": "freehand.bookmarks.editable",
+      "value": "قابلِ ترمیم"
+    },
+    {
+      "key": "freehand.bookmarks.hidden",
+      "value": "چھپے ہوئے"
+    },
+    {
+      "key": "freehand.bookmarks.shown",
+      "value": "دکھائے گئے"
+    },
+    {
+      "key": "freehand.common.are_you_sure",
+      "value": "کیا آپ کو یقین ہے؟"
+    },
+    {
+      "key": "freehand.common.delete",
+      "value": "حذف کریں"
+    },
+    {
+      "key": "freehand.common.none",
+      "value": "کوئی نہیں"
+    },
+    {
+      "key": "freehand.common.off",
+      "value": "بند"
+    },
+    {
+      "key": "freehand.common.on",
+      "value": "چالو"
+    },
+    {
+      "key": "freehand.common.remove",
+      "value": "ہٹائیں"
+    },
+    {
+      "key": "freehand.favourites.change_order",
+      "value": "ترتیب اور گروپ تبدیل کریں"
+    },
+    {
+      "key": "freehand.favourites.edit_description_desktop",
+      "value": "مرکزی مینو کی سیٹنگز یا مرکزی مینو کی فوری پٹی میں آئٹمز پر رائٹ کلک کر کے پسندیدہ شامل یا خارج کریں۔"
+    },
+    {
+      "key": "freehand.favourites.edit_description_vr",
+      "value": "مرکزی مینو کی سیٹنگز یا مرکزی مینو کی فوری پٹی میں آئٹمز پر تھمب اسٹک دبا کر پسندیدہ شامل یا خارج کریں۔"
+    },
+    {
+      "key": "freehand.favourites.edit_mode",
+      "value": "ترمیمی موڈ"
+    },
+    {
+      "key": "freehand.favourites.remove_favourites",
+      "value": "پسندیدہ ہٹائیں"
+    },
+    {
+      "key": "freehand.favourites.title",
+      "value": "پسندیدہ"
+    },
+    {
+      "key": "freehand.home",
+      "value": "ہوم"
+    },
+    {
+      "key": "freehand.main.avatar",
+      "value": "اوتار"
+    },
+    {
+      "key": "freehand.main.options",
+      "value": "اختیارات"
+    },
+    {
+      "key": "freehand.main.props",
+      "value": "پراپس"
+    },
+    {
+      "key": "freehand.menu_title",
+      "value": "فری ہینڈ مینو"
+    },
+    {
+      "key": "freehand.nav.back",
+      "value": "واپس"
+    },
+    {
+      "key": "freehand.options.appearance",
+      "value": "ظاہری شکل"
+    },
+    {
+      "key": "freehand.options.background_opacity",
+      "value": "پس منظر کی غیر شفافیت"
+    },
+    {
+      "key": "freehand.options.background_transparency",
+      "value": "متن کے پس منظر کی غیر شفافیت"
+    },
+    {
+      "key": "freehand.options.bookmark_paths",
+      "value": "بک مارک کے راستے"
+    },
+    {
+      "key": "freehand.options.bookmarks",
+      "value": "بک مارکس"
+    },
+    {
+      "key": "freehand.options.color_picker",
+      "value": "رنگ منتخب کنندہ"
+    },
+    {
+      "key": "freehand.options.debug",
+      "value": "ڈی بگ"
+    },
+    {
+      "key": "freehand.options.hold_and_release_to_click",
+      "value": "Alyx طرز کا ہتھیار بدلنا"
+    },
+    {
+      "key": "freehand.options.alyx_weapon_switch.description",
+      "value": "جب Alyx طرز کا ہتھیار بدلنا آن ہو، تو آپ مینو کھولنے کے لیے بٹن دبائے رکھ سکتے ہیں، اور کسی آئٹم پر چھوڑ کر اسے چلا سکتے ہیں۔ یہ صرف گول مینو میں کام کرتا ہے۔"
+    },
+    {
+      "key": "freehand.options.keep_centered",
+      "value": "مینو کو مرکز میں رکھیں (VR)"
+    },
+    {
+      "key": "freehand.options.language",
+      "value": "زبان (Language)"
+    },
+    {
+      "key": "freehand.options.user_content_language",
+      "value": "صارف کے مواد کی زبان"
+    },
+    {
+      "key": "freehand.options.user_content_language.description",
+      "value": "صارفین کے بنائے ہوئے پراپس، دنیاؤں اور اوتاروں میں ہمیشہ موجودہ انٹرفیس زبان کا ترجمہ نہیں ہوتا۔ یہ سیٹنگ طے کرتی ہے کہ دستیابی کی ترتیب سے کون سی زبان دکھائی جائے۔"
+    },
+    {
+      "key": "freehand.content_language.current_default",
+      "value": "موجودہ زبان، پراپ کی طے شدہ"
+    },
+    {
+      "key": "freehand.content_language.current_english_default",
+      "value": "موجودہ زبان، انگریزی، پراپ کی طے شدہ"
+    },
+    {
+      "key": "freehand.content_language.english_default",
+      "value": "انگریزی، پراپ کی طے شدہ"
+    },
+    {
+      "key": "freehand.content_language.default",
+      "value": "پراپ کی طے شدہ"
+    },
+    {
+      "key": "freehand.options.menu_sound",
+      "value": "مینو کی آواز"
+    },
+    {
+      "key": "freehand.options.reset_to_defaults",
+      "value": "ڈیفالٹ پر بحال کریں"
+    },
+    {
+      "key": "freehand.options.reset_values_to_defaults",
+      "value": "اقدار کو ڈیفالٹ پر بحال کریں"
+    },
+    {
+      "key": "freehand.options.show_close_button",
+      "value": "بند کرنے کا بٹن دکھائیں"
+    },
+    {
+      "key": "freehand.options.show_root_title",
+      "value": "مرکزی مینو کا عنوان دکھائیں"
+    },
+    {
+      "key": "freehand.options.snap_sliders",
+      "value": "سلائیڈرز کو سنیپ کریں"
+    },
+    {
+      "key": "freehand.options.text_brightness",
+      "value": "متن کی چمک"
+    },
+    {
+      "key": "freehand.options.text_color",
+      "value": "متن کا رنگ"
+    },
+    {
+      "key": "freehand.options.text_shadow",
+      "value": "متن کا سایہ"
+    },
+    {
+      "key": "freehand.options.text_size_vr",
+      "value": "متن کا سائز (VR)"
+    },
+    {
+      "key": "freehand.options.text_size_non_vr",
+      "value": "متن کا سائز (غیر VR)"
+    },
+    {
+      "key": "freehand.options.thumbstick_select",
+      "value": "تھمب اسٹک سے انتخاب کی اجازت دیں"
+    },
+    {
+      "key": "freehand.settings.not_loaded",
+      "value": "فری ہینڈ مینو لوڈ نہیں ہوا۔"
+    },
+    {
+      "key": "freehand.settings.opening",
+      "value": "مینو کھولنا"
+    },
+    {
+      "key": "freehand.settings.opening.description",
+      "value": "فری ہینڈ مینو کھولنے کے طریقے۔ جو طریقے آپ کسی اور کام کے لیے استعمال کرتے ہیں انہیں بند کر دیں۔"
+    },
+    {
+      "key": "freehand.settings.left_stick",
+      "value": "بائیں تھمب اسٹک کا کلک"
+    },
+    {
+      "key": "freehand.settings.left_stick.description",
+      "value": "بائیں ہاتھ کا فری ہینڈ مینو کھولنے کے لیے بائیں تھمب اسٹک دبائیں (VR)۔"
+    },
+    {
+      "key": "freehand.settings.right_stick",
+      "value": "دائیں تھمب اسٹک کا کلک"
+    },
+    {
+      "key": "freehand.settings.right_stick.description",
+      "value": "دائیں ہاتھ کا فری ہینڈ مینو کھولنے کے لیے دائیں تھمب اسٹک دبائیں (VR)۔"
+    },
+    {
+      "key": "freehand.settings.hold_main_menu",
+      "value": "مرکزی مینو کا بٹن دبائے رکھنا"
+    },
+    {
+      "key": "freehand.settings.hold_main_menu.description",
+      "value": "Basis کے مینو کی جگہ فری ہینڈ مینو کھولنے کے لیے مرکزی مینو کا بٹن دبائے رکھیں۔"
+    },
+    {
+      "key": "freehand.settings.r_key",
+      "value": "R کلید (ڈیسک ٹاپ)"
+    },
+    {
+      "key": "freehand.settings.r_key.description",
+      "value": "ڈیسک ٹاپ موڈ میں فری ہینڈ مینو کھولنے کے لیے R دبائیں۔"
+    },
+    {
+      "key": "freehand.settings.options.description",
+      "value": "فری ہینڈ مینو کے اختیارات: وہی جو اس کے «اختیارات» صفحے پر ہیں۔"
+    },
+    {
+      "key": "freehand.settings.appearance.description",
+      "value": "فری ہینڈ مینو کیسا دکھتا ہے: وہی جو اس کے «ظاہری شکل» صفحے پر ہے۔"
+    },
+    {
+      "key": "freehand.settings.text_color_hue",
+      "value": "متن کا رنگ (رنگت)"
+    },
+    {
+      "key": "freehand.settings.text_color_chroma",
+      "value": "متن کا رنگ (کروما)"
+    },
+    {
+      "key": "freehand.share.description",
+      "value": "یہ سیٹنگ طے کرتی ہے کہ جب آپ اپنا فری ہینڈ مینو استعمال کر رہے ہوں تو دوسرے صارفین اسے دیکھ سکتے ہیں یا نہیں۔"
+    },
+    {
+      "key": "freehand.share.no",
+      "value": "نہیں"
+    },
+    {
+      "key": "freehand.share.see_others_menus",
+      "value": "دوسرے صارفین کے مینو دکھائیں"
+    },
+    {
+      "key": "freehand.share.show_menu_to_others",
+      "value": "دوسرے صارفین کو مینو دکھائیں"
+    },
+    {
+      "key": "freehand.share.yes",
+      "value": "ہاں"
+    },
+    {
+      "key": "freehand.share.yes_except_avatar",
+      "value": "ہاں، سوائے اوتار مینو کے"
+    },
+    {
+      "key": "freehand.snap.at_25_50_75",
+      "value": "25%، 50%، 75% پر"
+    },
+    {
+      "key": "freehand.snap.at_50",
+      "value": "50% پر"
+    },
+    {
+      "key": "freehand.snap.every_1",
+      "value": "ہر 1% پر (اعشاریہ کے بغیر)"
+    },
+    {
+      "key": "freehand.snap.every_10",
+      "value": "ہر 10% پر"
+    },
+    {
+      "key": "freehand.snap.every_5",
+      "value": "ہر 5% پر"
+    }
+  ]
+}

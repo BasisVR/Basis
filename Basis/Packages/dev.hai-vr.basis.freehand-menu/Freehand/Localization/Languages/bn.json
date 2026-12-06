@@ -1,0 +1,318 @@
+{
+  "code": "bn",
+  "nativeName": "বাংলা",
+  "entries": [
+    {
+      "key": "freehand.avatar.group",
+      "value": "গ্রুপ"
+    },
+    {
+      "key": "freehand.avatar.rename_folder",
+      "value": "গ্রুপের নাম পরিবর্তন করুন"
+    },
+    {
+      "key": "freehand.bookmarks.editable",
+      "value": "সম্পাদনাযোগ্য"
+    },
+    {
+      "key": "freehand.bookmarks.hidden",
+      "value": "লুকানো"
+    },
+    {
+      "key": "freehand.bookmarks.shown",
+      "value": "দেখানো"
+    },
+    {
+      "key": "freehand.common.are_you_sure",
+      "value": "আপনি কি নিশ্চিত?"
+    },
+    {
+      "key": "freehand.common.delete",
+      "value": "মুছুন"
+    },
+    {
+      "key": "freehand.common.none",
+      "value": "কিছু নয়"
+    },
+    {
+      "key": "freehand.common.off",
+      "value": "বন্ধ"
+    },
+    {
+      "key": "freehand.common.on",
+      "value": "চালু"
+    },
+    {
+      "key": "freehand.common.remove",
+      "value": "সরান"
+    },
+    {
+      "key": "freehand.favourites.change_order",
+      "value": "ক্রম ও গ্রুপ পরিবর্তন করুন"
+    },
+    {
+      "key": "freehand.favourites.edit_description_desktop",
+      "value": "প্রধান মেনুর সেটিংস বা প্রধান মেনুর হটবারের আইটেমে রাইট-ক্লিক করে পছন্দের তালিকায় যোগ করুন ও সরান।"
+    },
+    {
+      "key": "freehand.favourites.edit_description_vr",
+      "value": "প্রধান মেনুর সেটিংস বা প্রধান মেনুর হটবারের আইটেমে থাম্বস্টিক চেপে পছন্দের তালিকায় যোগ করুন ও সরান।"
+    },
+    {
+      "key": "freehand.favourites.edit_mode",
+      "value": "সম্পাদনা মোড"
+    },
+    {
+      "key": "freehand.favourites.remove_favourites",
+      "value": "পছন্দের তালিকা থেকে সরান"
+    },
+    {
+      "key": "freehand.favourites.title",
+      "value": "পছন্দের তালিকা"
+    },
+    {
+      "key": "freehand.home",
+      "value": "হোম"
+    },
+    {
+      "key": "freehand.main.avatar",
+      "value": "অ্যাভাটার"
+    },
+    {
+      "key": "freehand.main.options",
+      "value": "বিকল্প"
+    },
+    {
+      "key": "freehand.main.props",
+      "value": "প্রপস"
+    },
+    {
+      "key": "freehand.menu_title",
+      "value": "ফ্রিহ্যান্ড মেনু"
+    },
+    {
+      "key": "freehand.nav.back",
+      "value": "পেছনে"
+    },
+    {
+      "key": "freehand.options.appearance",
+      "value": "চেহারা"
+    },
+    {
+      "key": "freehand.options.background_opacity",
+      "value": "পটভূমির অস্বচ্ছতা"
+    },
+    {
+      "key": "freehand.options.background_transparency",
+      "value": "লেখার পটভূমির অস্বচ্ছতা"
+    },
+    {
+      "key": "freehand.options.bookmark_paths",
+      "value": "বুকমার্কের পথ"
+    },
+    {
+      "key": "freehand.options.bookmarks",
+      "value": "বুকমার্ক"
+    },
+    {
+      "key": "freehand.options.color_picker",
+      "value": "রঙ বাছাইকারী"
+    },
+    {
+      "key": "freehand.options.debug",
+      "value": "ডিবাগ"
+    },
+    {
+      "key": "freehand.options.hold_and_release_to_click",
+      "value": "Alyx-ধাঁচের অস্ত্র বদল"
+    },
+    {
+      "key": "freehand.options.alyx_weapon_switch.description",
+      "value": "Alyx-ধাঁচের অস্ত্র বদল চালু থাকলে, মেনু খুলতে বোতাম চেপে ধরে রাখতে পারেন, আর কোনো আইটেমের উপর ছেড়ে দিলে সেটি চালু হবে। এটি শুধু বৃত্তাকার মেনুতে কাজ করে।"
+    },
+    {
+      "key": "freehand.options.keep_centered",
+      "value": "মেনু মাঝখানে রাখুন (VR)"
+    },
+    {
+      "key": "freehand.options.language",
+      "value": "ভাষা (Language)"
+    },
+    {
+      "key": "freehand.options.user_content_language",
+      "value": "ব্যবহারকারীর কনটেন্টের ভাষা"
+    },
+    {
+      "key": "freehand.options.user_content_language.description",
+      "value": "ব্যবহারকারীদের তৈরি প্রপস, ওয়ার্ল্ড ও অ্যাভাটারে সবসময় বর্তমান ইন্টারফেস ভাষার অনুবাদ নাও থাকতে পারে। কোন ভাষা দেখানো হবে, প্রাপ্যতার ক্রম অনুযায়ী এই সেটিং তা ঠিক করে।"
+    },
+    {
+      "key": "freehand.content_language.current_default",
+      "value": "বর্তমান ভাষা, প্রপের ডিফল্ট"
+    },
+    {
+      "key": "freehand.content_language.current_english_default",
+      "value": "বর্তমান ভাষা, ইংরেজি, প্রপের ডিফল্ট"
+    },
+    {
+      "key": "freehand.content_language.english_default",
+      "value": "ইংরেজি, প্রপের ডিফল্ট"
+    },
+    {
+      "key": "freehand.content_language.default",
+      "value": "প্রপের ডিফল্ট"
+    },
+    {
+      "key": "freehand.options.menu_sound",
+      "value": "মেনুর শব্দ"
+    },
+    {
+      "key": "freehand.options.reset_to_defaults",
+      "value": "ডিফল্টে ফিরুন"
+    },
+    {
+      "key": "freehand.options.reset_values_to_defaults",
+      "value": "মান ডিফল্টে ফিরিয়ে দিন"
+    },
+    {
+      "key": "freehand.options.show_close_button",
+      "value": "বন্ধ করার বোতাম দেখান"
+    },
+    {
+      "key": "freehand.options.show_root_title",
+      "value": "মূল মেনুর শিরোনাম দেখান"
+    },
+    {
+      "key": "freehand.options.snap_sliders",
+      "value": "স্লাইডার স্ন্যাপ করুন"
+    },
+    {
+      "key": "freehand.options.text_brightness",
+      "value": "লেখার উজ্জ্বলতা"
+    },
+    {
+      "key": "freehand.options.text_color",
+      "value": "লেখার রঙ"
+    },
+    {
+      "key": "freehand.options.text_shadow",
+      "value": "লেখার ছায়া"
+    },
+    {
+      "key": "freehand.options.text_size_vr",
+      "value": "লেখার আকার (VR)"
+    },
+    {
+      "key": "freehand.options.text_size_non_vr",
+      "value": "লেখার আকার (VR ছাড়া)"
+    },
+    {
+      "key": "freehand.options.thumbstick_select",
+      "value": "থাম্বস্টিক দিয়ে নির্বাচনের অনুমতি দিন"
+    },
+    {
+      "key": "freehand.settings.not_loaded",
+      "value": "ফ্রিহ্যান্ড মেনু লোড হয়নি।"
+    },
+    {
+      "key": "freehand.settings.opening",
+      "value": "মেনু খোলা"
+    },
+    {
+      "key": "freehand.settings.opening.description",
+      "value": "ফ্রিহ্যান্ড মেনু খোলার উপায়গুলো। যেগুলো অন্য কাজে ব্যবহার করেন সেগুলো বন্ধ করুন।"
+    },
+    {
+      "key": "freehand.settings.left_stick",
+      "value": "বাম থাম্বস্টিক ক্লিক"
+    },
+    {
+      "key": "freehand.settings.left_stick.description",
+      "value": "বাম হাতের ফ্রিহ্যান্ড মেনু খুলতে বাম থাম্বস্টিক চাপুন (VR)।"
+    },
+    {
+      "key": "freehand.settings.right_stick",
+      "value": "ডান থাম্বস্টিক ক্লিক"
+    },
+    {
+      "key": "freehand.settings.right_stick.description",
+      "value": "ডান হাতের ফ্রিহ্যান্ড মেনু খুলতে ডান থাম্বস্টিক চাপুন (VR)।"
+    },
+    {
+      "key": "freehand.settings.hold_main_menu",
+      "value": "প্রধান মেনু বোতাম ধরে রাখা"
+    },
+    {
+      "key": "freehand.settings.hold_main_menu.description",
+      "value": "Basis-এর মেনুর বদলে ফ্রিহ্যান্ড মেনু খুলতে প্রধান মেনু বোতাম চেপে ধরে রাখুন।"
+    },
+    {
+      "key": "freehand.settings.r_key",
+      "value": "R কী (ডেস্কটপ)"
+    },
+    {
+      "key": "freehand.settings.r_key.description",
+      "value": "ডেস্কটপ মোডে ফ্রিহ্যান্ড মেনু খুলতে R চাপুন।"
+    },
+    {
+      "key": "freehand.settings.options.description",
+      "value": "ফ্রিহ্যান্ড মেনুর বিকল্পগুলো: এর «বিকল্প» পাতায় যা আছে তা-ই।"
+    },
+    {
+      "key": "freehand.settings.appearance.description",
+      "value": "ফ্রিহ্যান্ড মেনু কেমন দেখায়: এর «চেহারা» পাতায় যা আছে তা-ই।"
+    },
+    {
+      "key": "freehand.settings.text_color_hue",
+      "value": "লেখার রঙ (হিউ)"
+    },
+    {
+      "key": "freehand.settings.text_color_chroma",
+      "value": "লেখার রঙ (ক্রোমা)"
+    },
+    {
+      "key": "freehand.share.description",
+      "value": "আপনি যখন আপনার ফ্রিহ্যান্ড মেনু ব্যবহার করছেন, তখন অন্য ব্যবহারকারীরা তা দেখতে পারবেন কি না, এই সেটিং তা নিয়ন্ত্রণ করে।"
+    },
+    {
+      "key": "freehand.share.no",
+      "value": "না"
+    },
+    {
+      "key": "freehand.share.see_others_menus",
+      "value": "অন্য ব্যবহারকারীদের মেনু দেখান"
+    },
+    {
+      "key": "freehand.share.show_menu_to_others",
+      "value": "অন্য ব্যবহারকারীদের কাছে মেনু দেখান"
+    },
+    {
+      "key": "freehand.share.yes",
+      "value": "হ্যাঁ"
+    },
+    {
+      "key": "freehand.share.yes_except_avatar",
+      "value": "হ্যাঁ, অ্যাভাটার মেনু বাদে"
+    },
+    {
+      "key": "freehand.snap.at_25_50_75",
+      "value": "২৫%, ৫০%, ৭৫%-এ"
+    },
+    {
+      "key": "freehand.snap.at_50",
+      "value": "৫০%-এ"
+    },
+    {
+      "key": "freehand.snap.every_1",
+      "value": "প্রতি ১%-এ (দশমিক ছাড়া)"
+    },
+    {
+      "key": "freehand.snap.every_10",
+      "value": "প্রতি ১০%-এ"
+    },
+    {
+      "key": "freehand.snap.every_5",
+      "value": "প্রতি ৫%-এ"
+    }
+  ]
+}
