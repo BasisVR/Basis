@@ -1,5 +1,5 @@
 // The thumbsticks in VR.
-// While the menu of a hand is visible, that hand's thumbstick does not do what it normally does (walking, strafing, turning, as bound: Basis/FreehandThumbsticks.cs); the other stick
+// While the menu of a hand is visible, that hand's thumbstick does not do what it normally does (walking, strafing, turning, as bound: it takes the hand's thumbstick lock of Basis, BasisLocks.LeftThumbstick / RightThumbstick); the other stick
 // keeps working. After the menu closes this lasts until the stick is back at rest.
 // Allow thumbstick select (Options, default OFF): while it is ON, the direction of the thumbstick of a hand picks the item of that hand's menu, instead of where the palm is aimed. The picking
 // starts once the thumbstick has been moved (in a direction other than
@@ -247,39 +247,25 @@ namespace HVR.Freehand.Internal
         // picking an item with it, must not turn or walk the player at once).
         internal void UpdateQuiet(int hand, FreehandControllerHand ch)
         {
-            if (_menu._hands[hand].Open == 1 || _menu._hands[hand].Drawn == 1) _quiet[hand] = true;
+            if (_menu._hands[hand].Open == 1 || _menu._hands[hand].Drawn == 1) SetQuiet(hand, true);
             else if (_quiet[hand])
             {
                 Vector2 s = Vector2.zero;
                 try { s = FreehandControllerInput.GetStick(ch); }
                 catch (Exception) { }   // (cannot be read: given back)
-                if (s.magnitude < StickRest) _quiet[hand] = false;
+                if (s.magnitude < StickRest) SetQuiet(hand, false);
             }
         }
 
         // Gives the stick of the hand back at once.
-        internal void ClearQuiet(int hand) => _quiet[hand] = false;
+        internal void ClearQuiet(int hand) => SetQuiet(hand, false);
 
-        // What the player's sticks may not do right now.
-        internal void QuietFunctions(out bool movement, out bool turning)
+        // The stick of the hand is quiet exactly while Basis' lock of that thumbstick is ours: every action bound to the hand reads it centred (see BasisLocks.LeftThumbstick).
+        private void SetQuiet(int hand, bool quiet)
         {
-            movement = false;
-            turning = false;
-            for (int hand = 0; hand < 2; hand++)
-            {
-                if (!_quiet[hand]) continue;
-                FreehandThumbsticks.Functions(hand, out bool moves, out bool turns);
-                movement |= moves;
-                turning |= turns;
-            }
-        }
-
-        // Every frame, after the hands' input was applied and before the character moves.
-        internal void QuietSticks()
-        {
-            if (!_quiet[0] && !_quiet[1]) return;
-            QuietFunctions(out bool movement, out bool turning);
-            if (movement || turning) FreehandThumbsticks.Stop(movement, turning);
+            if (_quiet[hand] == quiet) return;
+            _quiet[hand] = quiet;
+            FreehandLocks.Change(hand == 0 ? FreehandPlayerLock.LeftThumbstick : FreehandPlayerLock.RightThumbstick, quiet);
         }
     }
 }

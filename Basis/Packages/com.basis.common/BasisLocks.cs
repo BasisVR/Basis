@@ -21,6 +21,14 @@ namespace Basis.Scripts.Common
         public const string Movement = "Movement";
         public const string Crouching = "Crouching";
 
+        /// <summary>
+        /// While held, the left / right controller's thumbstick reads as centred for every action bound to that hand (walking, strafing, turning, the one-handed
+        /// mode), whatever those actions are. Its buttons and the other hand are untouched. Unlike <see cref="Movement"/>, which stops locomotion from every input,
+        /// this silences one stick so that a menu in that hand can use it.
+        /// </summary>
+        public const string LeftThumbstick = "LeftThumbstick";
+        public const string RightThumbstick = "RightThumbstick";
+
         private static readonly ConcurrentDictionary<string, ContextState> States =
             new ConcurrentDictionary<string, ContextState>();
 

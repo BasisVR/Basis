@@ -5,7 +5,7 @@ using Unity.Scripting.LifecycleManagement;
 namespace HVR.Freehand.Internal
 {
     [Flags]
-    internal enum FreehandPlayerLock { None = 0, Movement = 1, LookRotation = 2, Crouching = 4, All = Movement | LookRotation | Crouching }
+    internal enum FreehandPlayerLock { None = 0, Movement = 1, LookRotation = 2, Crouching = 4, LeftThumbstick = 8, RightThumbstick = 16, All = Movement | LookRotation | Crouching | LeftThumbstick | RightThumbstick }
 
     // Direct use of the Basis lock registry (replaces BasisLockShim). This is first-party code: no consent prompt. The owner key is
     // ours alone; the locks are released when the user respawns (as the shim did) and when the menu is destroyed (ReleaseAll).
@@ -18,6 +18,8 @@ namespace HVR.Freehand.Internal
             BasisLocks.GetContext(BasisLocks.Movement),
             BasisLocks.GetContext(BasisLocks.LookRotation),
             BasisLocks.GetContext(BasisLocks.Crouching),
+            BasisLocks.GetContext(BasisLocks.LeftThumbstick),
+            BasisLocks.GetContext(BasisLocks.RightThumbstick),
         };
         private static int _mask;
 
@@ -29,7 +31,7 @@ namespace HVR.Freehand.Internal
 
         internal static void ReleaseAll() => Change(FreehandPlayerLock.All, false);
 
-        private static bool Change(FreehandPlayerLock kinds, bool add)
+        internal static bool Change(FreehandPlayerLock kinds, bool add)
         {
             if (kinds == FreehandPlayerLock.None || ((int)kinds & ~(int)FreehandPlayerLock.All) != 0) return false;
             for (int k = 0; k < Contexts.Length; k++)

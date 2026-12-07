@@ -196,14 +196,12 @@ namespace HVR.Freehand.Internal
         {
             FreehandTick.Add(_controls.Tick);
             FreehandRender.Add(_drawer.OnBeforeRender);
-            FreehandThumbsticks.AddBeforeMovement(_stick.QuietSticks);
         }
 
         internal void OnDisable()
         {
             FreehandTick.Remove(_controls.Tick);
             FreehandRender.Remove(_drawer.OnBeforeRender);
-            FreehandThumbsticks.RemoveBeforeMovement(_stick.QuietSticks);
             ReleasePlayer();
         }
 

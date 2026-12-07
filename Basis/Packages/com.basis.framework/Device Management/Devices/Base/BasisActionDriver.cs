@@ -518,6 +518,23 @@ public static partial class BasisActionDriver
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void UpdatePlayerControl(BasisBoneTrackedRole trackedRole, ref BasisInputState CurrentInputState, ref BasisInputState LastInputState)
     {
+        if ((trackedRole == BasisBoneTrackedRole.LeftHand && s_LeftThumbstickLock) || (trackedRole == BasisBoneTrackedRole.RightHand && s_RightThumbstickLock))
+        {
+            // BasisLocks.LeftThumbstick / RightThumbstick: the actions of that hand see its stick centred (the buttons, and so the edges against LastInputState, are as they were)
+            CurrentInputState.CopyTo(s_ThumbstickLockedState);
+            s_ThumbstickLockedState.Primary2DAxisRaw = Vector2.zero;
+            DispatchPlayerControl(trackedRole, ref s_ThumbstickLockedState, ref LastInputState);
+            return;
+        }
+        DispatchPlayerControl(trackedRole, ref CurrentInputState, ref LastInputState);
+    }
+
+    [NoAutoStaticsCleanup] private static readonly Basis.Scripts.Common.BasisLocks.LockContext s_LeftThumbstickLock = Basis.Scripts.Common.BasisLocks.GetContext(Basis.Scripts.Common.BasisLocks.LeftThumbstick);
+    [NoAutoStaticsCleanup] private static readonly Basis.Scripts.Common.BasisLocks.LockContext s_RightThumbstickLock = Basis.Scripts.Common.BasisLocks.GetContext(Basis.Scripts.Common.BasisLocks.RightThumbstick);
+    [NoAutoStaticsCleanup] private static BasisInputState s_ThumbstickLockedState = new BasisInputState();
+
+    private static void DispatchPlayerControl(BasisBoneTrackedRole trackedRole, ref BasisInputState CurrentInputState, ref BasisInputState LastInputState)
+    {
         if (BasisOneHanded.IsHand(trackedRole) && BasisOneHanded.TryGetHand(out BasisBoneTrackedRole oneHand))
         {
             if (trackedRole == oneHand)

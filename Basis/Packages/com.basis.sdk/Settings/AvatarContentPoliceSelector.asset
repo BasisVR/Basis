@@ -176,5 +176,6 @@ MonoBehaviour:
   - Basis.Shims.BasisPermissionEventShim
   - BasisPlatformSwitch
   - Basis.Shims.BasisPlatformEventShim
+  - HVR.Freehand.HVRFreehandMenuItem
   IncludePackageApprovals: 1
   Kind: 0

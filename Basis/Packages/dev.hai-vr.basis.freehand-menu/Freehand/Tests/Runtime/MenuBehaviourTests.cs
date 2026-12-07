@@ -427,31 +427,31 @@ namespace HVR.Freehand.Tests
                 BasisActionDriver.Bind(turn, right);
                 Assert.AreEqual("", Quiet(), "nothing while no menu is open");
                 yield return _m.Open(R);
-                Assert.AreEqual("turn", Quiet(), "the right menu: the right stick's turning");
+                Assert.AreEqual("right", Quiet(), "the right menu: the right stick");
                 Assert.IsFalse(FreehandLocks.IsLocking(FreehandPlayerLock.Movement), "no lock on the locomotion");
                 yield return _m.ClickLabel("Options");
                 yield return _m.ClickLabel("Allow thumbstick select");
-                Assert.AreEqual("turn", Quiet(), "the same with thumbstick select");
+                Assert.AreEqual("right", Quiet(), "the same with thumbstick select");
                 Assert.IsFalse(FreehandLocks.IsLocking(FreehandPlayerLock.Movement), "and still no lock");
                 yield return _m.Open(L);
-                Assert.AreEqual("move turn", Quiet(), "both menus");
+                Assert.AreEqual("left right", Quiet(), "both menus");
                 yield return _m.Close(R);
-                Assert.AreEqual("move", Quiet(), "the left menu: the left stick's walking");
+                Assert.AreEqual("left", Quiet(), "the left menu: the left stick");
                 var stick = _m.Input.Hand(HVR.Freehand.Internal.FreehandControllerHand.Left);
                 stick.Stick = new Vector2(0f, 1f);
                 yield return _m.Close(L);
                 Assert.IsFalse(_m.IsOpen(L), "closed" + Shown());
-                Assert.AreEqual("move", Quiet(), "a stick still held when the menu closes stays quiet");
+                Assert.AreEqual("left", Quiet(), "a stick still held when the menu closes stays quiet");
                 stick.Stick = Vector2.zero;
                 yield return _m.Frames(3);
                 Assert.AreEqual("", Quiet(), "given back once at rest");
                 BasisActionDriver.Unbind(move, left);
                 BasisActionDriver.Bind(move, right);
                 yield return _m.Open(R);
-                Assert.AreEqual("move turn", Quiet(), "rebound: both on the right stick");
+                Assert.AreEqual("right", Quiet(), "rebound: the right stick is still the one quiet");
                 yield return _m.Close(R);
                 yield return _m.Open(L);
-                Assert.AreEqual("", Quiet(), "and nothing on the left one");
+                Assert.AreEqual("left", Quiet(), "and the left stick, whatever it is bound to");
             }
             finally
             {
@@ -463,8 +463,9 @@ namespace HVR.Freehand.Tests
 
         private string Quiet()
         {
-            _m.Menu._stick.QuietFunctions(out bool movement, out bool turning);
-            return ((movement ? "move " : "") + (turning ? "turn" : "")).Trim();
+            bool left = FreehandLocks.IsLocking(FreehandPlayerLock.LeftThumbstick);
+            bool right = FreehandLocks.IsLocking(FreehandPlayerLock.RightThumbstick);
+            return ((left ? "left " : "") + (right ? "right" : "")).Trim();
         }
 
         // ================================================================== options
