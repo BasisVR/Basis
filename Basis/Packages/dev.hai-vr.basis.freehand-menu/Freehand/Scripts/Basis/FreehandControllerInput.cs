@@ -30,26 +30,26 @@ namespace HVR.Freehand.Internal
 
         internal static bool IsBlocked => BasisMainMenu.Instance != null || (BasisInputModuleHandler.Instance != null && BasisInputModuleHandler.Instance.HasHoverONInput);
 
-        // Tests only: when set, the controllers, keyboard and mouse are read from it instead of Basis and the Input System (and nothing is blocked).
-        internal static FreehandFakeInput Fake;
+        // Seam for the tests (Tests/Runtime/FreehandFakeInput.cs): when set, the controllers, keyboard and mouse are read from it instead of Basis and the Input System (and nothing is blocked).
+        internal static IFreehandInputSource Fake;
 
         internal static float GetTrigger(FreehandControllerHand hand)
         {
-            if (Fake != null) return Mathf.Clamp01(Fake.Hand(hand).Trigger);
+            if (Fake != null) return Mathf.Clamp01(Fake.Trigger(hand));
             HandState state = LiveState(hand);
             return state != null ? Mathf.Clamp01(state.Current.Trigger) : 0f;
         }
 
         internal static Vector2 GetStick(FreehandControllerHand hand)
         {
-            if (Fake != null) return Fake.Hand(hand).Stick;
+            if (Fake != null) return Fake.Stick(hand);
             HandState state = LiveState(hand);
             return state != null ? state.Current.Primary2DAxisDeadZoned : Vector2.zero;
         }
 
         internal static bool GetButton(FreehandControllerHand hand, FreehandButton button)
         {
-            if (Fake != null) return Fake.Hand(hand).Pressed(button);
+            if (Fake != null) return Fake.Pressed(hand, button);
             HandState state = LiveState(hand);
             return state != null && Pressed(state.Current, button);
         }
@@ -63,11 +63,7 @@ namespace HVR.Freehand.Internal
         internal static bool GetMainMenuButton(out FreehandControllerHand hand)
         {
             hand = FreehandControllerHand.Right;
-            if (Fake != null)
-            {
-                if (Fake.Left.Secondary) { hand = FreehandControllerHand.Left; return true; }
-                return Fake.Right.Secondary;
-            }
+            if (Fake != null) return Fake.MainMenuButton(out hand);
             var roles = BasisActionDriver.GetBindings(BasisActionDriver.ActionId.ToggleHamburgerOnSecondaryRelease);
             for (int i = 0, iEnd = roles.Count; i < iEnd; i++)
             {
@@ -109,45 +105,20 @@ namespace HVR.Freehand.Internal
         }
     }
 
-    // Tests only: the state of the fake controllers, keyboard and mouse (FreehandControllerInput.Fake, FreehandDesktopInput).
-    internal sealed class FreehandFakeInput
+    // What the tests stand in for the controllers, the keyboard and the mouse (FreehandControllerInput.Fake).
+    internal interface IFreehandInputSource
     {
-        internal sealed class Controller
-        {
-            internal float Trigger;
-            internal Vector2 Stick;
-            internal bool StickClick;
-            private bool Grip;
-            private bool Primary;
-            internal bool Secondary;
-            internal bool Menu;
-
-            internal bool Pressed(FreehandButton button)
-            {
-                switch (button)
-                {
-                    case FreehandButton.Trigger: return Trigger >= FreehandControllerInput.TriggerPressThreshold;
-                    case FreehandButton.Grip: return Grip;
-                    case FreehandButton.Primary: return Primary;
-                    case FreehandButton.Secondary: return Secondary;
-                    case FreehandButton.StickClick: return StickClick;
-                    case FreehandButton.Menu: return Menu;
-                    default: return false;
-                }
-            }
-        }
-
-        internal readonly Controller Left = new Controller();
-        internal readonly Controller Right = new Controller();
-        internal bool RKey;
-        internal bool MainMenuKey;        // the key that opens Basis' main menu on the desktop (Escape unless rebound)
-        internal bool TabKey;
-        internal bool MouseLeft;
-        internal bool MouseMiddle;
-        internal Vector2 MouseDelta;      // this frame's movement (pixels)
-        internal Vector2 MousePosition;   // screen pixels
-
-        internal Controller Hand(FreehandControllerHand hand) => hand == FreehandControllerHand.Left ? Left : Right;
+        float Trigger(FreehandControllerHand hand);
+        Vector2 Stick(FreehandControllerHand hand);
+        bool Pressed(FreehandControllerHand hand, FreehandButton button);
+        bool MainMenuButton(out FreehandControllerHand hand);   // the button that opens Basis' main menu while a controller is used, and the hand that holds it
+        bool RKey { get; }
+        bool MainMenuKey { get; }
+        bool TabKey { get; }
+        bool MouseLeft { get; }
+        bool MouseMiddle { get; }
+        Vector2 MouseDelta { get; }
+        Vector2 MousePosition { get; }
     }
 
     // The desktop keys and mouse the menu reads (R, TAB, the left and middle buttons, the cursor). Everything Basis has an action for is read from Basis' own input actions

@@ -373,7 +373,7 @@ namespace HVR.Freehand.Tests
             string rootTitleHk = menu.Host.GhostTextSeenIn(shim, "", -1, "zh-HK");
             string rootTitleJa = menu.Host.GhostTextSeenIn(shim, "", -1, "ja");
             string lastItemFr = menu.Host.GhostTextSeenIn(shim, "", 8, "fr");
-            int packetLength = menu.Host.LastGhostPacketLength;
+            int packetLength = PropHostTestSupport.LastGhostPacketLength;
             menu.Host.SetLanguageForTest("en");
             shim.Stop();
             Object.Destroy(owner);

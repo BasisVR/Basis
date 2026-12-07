@@ -237,7 +237,7 @@ namespace HVR.Freehand.Tests
         private void MakeRig()
         {
             _rigObject = new GameObject("Freehand test rig");
-            FreehandPlayers.FakeRig rig = new FreehandPlayers.FakeRig { Animator = _rigObject.AddComponent<Animator>(), Scale = 1f };
+            FakeRig rig = new FakeRig { Animator = _rigObject.AddComponent<Animator>(), Scale = 1f };
             HumanBodyBones[][] fingers =
             {
                 new[] { HumanBodyBones.LeftIndexProximal, HumanBodyBones.LeftMiddleProximal, HumanBodyBones.LeftRingProximal, HumanBodyBones.LeftLittleProximal },

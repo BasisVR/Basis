@@ -6,6 +6,14 @@ using UnityEngine;
 
 namespace HVR.Freehand.Internal
 {
+    // What the tests stand in for the local player's avatar (FreehandPlayers.Fake): its bones are plain transforms.
+    internal interface IFreehandRig
+    {
+        Animator Animator { get; }   // only its identity is used: a new one means a new avatar
+        float Scale { get; }
+        Transform Bone(HumanBodyBones bone);
+    }
+
     // Direct call into Basis (replaces BasisPlayersShim.Local and GetAvatarScale).
     internal static class FreehandPlayers
     {
@@ -18,15 +26,8 @@ namespace HVR.Freehand.Internal
             return avatar != null && avatar.IsReady ? avatar.HumanScale : 0f;
         }
 
-        // Tests only: a stand-in for the local player's avatar (its bones are plain transforms).
-        internal sealed class FakeRig
-        {
-            internal Animator Animator;   // only its identity is used: a new one means a new avatar
-            internal float Scale = 1f;
-            internal readonly Dictionary<HumanBodyBones, Transform> Bones = new Dictionary<HumanBodyBones, Transform>();
-        }
-
-        internal static FakeRig Fake;
+        // Seam for the tests (Tests/Runtime/FakeRig.cs): a stand-in for the local player's avatar.
+        internal static IFreehandRig Fake;
 
         /// <summary>The animator of the local player's avatar (null when there is none) and the avatar's scale (0 when unknown).</summary>
         internal static Animator LocalAnimator(out float scale)
@@ -77,7 +78,7 @@ namespace HVR.Freehand.Internal
         /// <summary>A humanoid bone of the local avatar (null when it has none).</summary>
         internal static Transform Bone(Animator animator, HumanBodyBones bone)
         {
-            if (Fake != null) return Fake.Bones.TryGetValue(bone, out Transform t) ? t : null;
+            if (Fake != null) return Fake.Bone(bone);
             return animator != null ? animator.GetBoneTransform(bone) : null;
         }
     }

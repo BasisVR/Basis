@@ -541,12 +541,7 @@ namespace HVR.Freehand.Internal
 
         // ---- receiving ----
 
-        internal void OnNetMessageTest(ushort playerID, byte[] buffer)
-        {
-            OnNetMessage(playerID, buffer, default(DeliveryMethod));
-        }
-
-        private void OnNetMessage(ushort playerID, byte[] buffer, DeliveryMethod method)
+        internal void OnNetMessage(ushort playerID, byte[] buffer, DeliveryMethod method)
         {
             if (buffer == null || buffer.Length < 2) return;
             if (buffer[0] == PacketSee)

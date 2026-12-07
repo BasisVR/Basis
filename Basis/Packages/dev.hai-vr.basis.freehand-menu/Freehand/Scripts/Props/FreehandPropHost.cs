@@ -16,7 +16,7 @@ namespace HVR.Freehand.Internal
 {
     internal sealed class FreehandPropHost : IFreehandMenuHost
     {
-        private readonly FreehandMenuCore _menu;
+        internal readonly FreehandMenuCore _menu;   // (internal: the test helpers in Tests/Runtime/PropHostTestSupport.cs read the menu through it)
 
         internal FreehandPropHost(FreehandMenuCore menu)
         {
@@ -62,7 +62,7 @@ namespace HVR.Freehand.Internal
         // The colour the menu ships with, in OKLch: chroma 0.126 and hue 280 degrees (Options > Appearance > Text colour changes it, in steps of 0.002 and 1 degree: see _opt.TextChroma, _opt.TextHue).
 
         // ---- Registered props (the API) ----
-        private FreehandMenuRegistry _registry => _menu._registry;   // (the menu's: it holds our own menus too, Menus/FreehandMenuRegistry.cs)
+        internal FreehandMenuRegistry _registry => _menu._registry;   // (the menu's: it holds our own menus too, Menus/FreehandMenuRegistry.cs)
         private float _expireAt;
 
         // ---- the API: messages from props ----
@@ -186,7 +186,7 @@ namespace HVR.Freehand.Internal
         }
 
         // The place of the item itemId in the prop's own menu (menuId "") or in its sub-menu menuId: registry place reg and item j. false when there is none.
-        private bool FindItemPlace(BasisFreehandMenuShim prop, string menuId, string itemId, out int reg, out int j)
+        internal bool FindItemPlace(BasisFreehandMenuShim prop, string menuId, string itemId, out int reg, out int j)
         {
             reg = -1; j = -1;
             int i = _registry.FindProp(prop);
@@ -199,105 +199,6 @@ namespace HVR.Freehand.Internal
             }
             j = _registry.FindItem(reg, itemId);
             return j >= 0;
-        }
-
-        // For tests: the text the menu shows now for the label of an item of the prop's own menu (menuId "") or of its sub-menu menuId; null when there is no such item.
-        internal string ShownLabel(BasisFreehandMenuShim prop, string menuId, string itemId)
-        {
-            int reg, j;
-            return FindItemPlace(prop, menuId, itemId, out reg, out j) ? _registry.Label[reg * MaxItems + j] : null;
-        }
-
-        // For tests: opens the prop's menu on hand 0 and gives its title as the ghost packet would carry it for that language (index of LangTagOf), null when it carries none.
-        private string GhostTitleIn(BasisFreehandMenuShim prop, string menuId, string langTag)
-        {
-            for (int i = 0; i < MaxProps; i++)
-            {
-                if (_registry.Prop[i] != prop) continue;
-                int reg = string.IsNullOrEmpty(menuId) ? i : _registry.FindSub(i, FreehandMenuRegistry.SubIdOf(menuId));
-                if (reg < 0) return null;
-                _menu._nav.OpenPageAt(0, KindProp, reg, 0f, 0f);
-                return _menu._propText.PropSlotLabelIn(0, SlotTitle, LangIndex(langTag), out _);
-            }
-            return null;
-        }
-
-        // For tests: sends the open prop menu of hand 0 through the packet and reads it back as the player with language viewerTag would draw the title of the ghost.
-        internal string GhostTitleSeenIn(BasisFreehandMenuShim prop, string menuId, string senderTag, string viewerTag)
-        {
-            int saved = _menu._translations.Lang;
-            _menu._translations.Lang = LangIndex(senderTag);
-            GhostTitleIn(prop, menuId, senderTag);   // (opens the page, which also makes the arrays below)
-            _menu._hands[0].MenuRot = Quaternion.identity;
-            _menu._hands[0].MScale = 1f;
-            _menu._hands[0].Radius = 0.3f;
-            _menu._hands[0].Normal = Vector3.back;
-            _menu._hands[0].Sph = Vector3.zero;
-            byte[] packet = _menu._mirror.BuildMenuPacket(0, true);
-            _menu._translations.Lang = LangIndex(viewerTag);
-            _menu._mirror.OnNetMessageTest(99, packet);
-            string seen = null;
-            for (int ghost = 0; ghost < Ghosts; ghost++)
-            {
-                if (_menu._ghostView._ghosts.State[ghost].Id != 99 * 2) continue;
-                int ghostSlot = ghost * FreehandNetSlots.Slots + FreehandNetSlots.SlotTitle;
-                if (_menu._ghostView._ghosts.On[ghostSlot] == 0) seen = "(title not in the packet)";
-                else seen = _menu._ghostView.GhostLabel(ghostSlot, out _);
-                _menu._ghostView.FreeGhost(ghost);
-            }
-            _menu._translations.Lang = saved;
-            return seen;
-        }
-
-        // For tests: the display language, as the Language page sets it (every prop text is picked again, asked for in that language).
-        internal void SetLanguageForTest(string langTag)
-        {
-            int lang = LangIndex(langTag);
-            global::Basis.BasisUI.BasisLocalization.LoadLanguage(lang == LangZhHk ? "zh-Hant" : LangCodes[lang]);   // (the menu's own texts follow the framework's language; the event makes the menu read them)
-            _menu._translations.Lang = lang;
-            _menu._menus.OnLanguageChanged();
-        }
-
-        internal int LastGhostPacketLength;   // for tests: the size of the packet GhostTextSeenIn sent
-
-        // For tests: hand 0 goes Main > Props > the prop's menu (> its sub-menu menuId), the way a player opens it, in the current language; that menu goes through the packet and is read back by
-        // a player with the language viewerTag (and the "User-content language" viewerOrder; -1: the sender's own, as one menu plays both); returns the text that player's ghost draws in the slot
-        // (SlotTitle when slot < 0), null when the slot is not in the packet.
-        internal string GhostTextSeenIn(BasisFreehandMenuShim prop, string menuId, int slot, string viewerTag, int viewerOrder = -1)
-        {
-            int i = _registry.FindProp(prop);
-            if (i < 0) return null;
-            int reg = string.IsNullOrEmpty(menuId) ? i : _registry.FindSub(i, FreehandMenuRegistry.SubIdOf(menuId));
-            if (reg < 0) return null;
-            _menu._hands[0].Depth = 0;
-            _menu._nav.OpenPageAt(0, KindProps, 0, 0f, 0f);
-            _menu._nav.OpenPageAt(0, KindProp, i, 0f, 0f);
-            if (reg != i) _menu._nav.OpenPageAt(0, KindProp, reg, 0f, 0f);
-            _menu._hands[0].MenuRot = Quaternion.identity;
-            _menu._hands[0].MScale = 1f;
-            _menu._hands[0].Radius = 0.3f;
-            _menu._hands[0].Normal = Vector3.back;
-            _menu._hands[0].Sph = Vector3.zero;
-            byte[] packet = _menu._mirror.BuildMenuPacket(0, true);
-            LastGhostPacketLength = packet.Length;
-            int saved = _menu._translations.Lang;
-            byte savedOrder = _menu._settings._options.ContentLanguage;
-            if (viewerOrder >= 0) _menu._settings._options.ContentLanguage = (byte)viewerOrder;
-            _menu._translations.Lang = LangIndex(viewerTag);
-            _menu._mirror.OnNetMessageTest(98, packet);
-            string seen = null;
-            int shownSlot = slot < 0 ? FreehandNetSlots.SlotTitle : slot;
-            for (int ghost = 0; ghost < Ghosts; ghost++)
-            {
-                if (_menu._ghostView._ghosts.State[ghost].Id != 98 * 2) continue;
-                int ghostSlot = ghost * FreehandNetSlots.Slots + shownSlot;
-                if (_menu._ghostView._ghosts.On[ghostSlot] == 1) seen = _menu._ghostView.GhostLabel(ghostSlot, out _);   // as DrawGhost picks it
-                _menu._ghostView.FreeGhost(ghost);
-            }
-            _menu._translations.Lang = saved;
-            _menu._settings._options.ContentLanguage = savedOrder;
-            _menu._hands[0].Depth = 0;
-            return seen;
         }
 
         public void SetItemValueRaw(BasisFreehandMenuShim prop, string menuId, string itemId, string value)
@@ -350,14 +251,6 @@ namespace HVR.Freehand.Internal
             if (icon < 0) icon = _menu._bigIcons.NewIcon(i, name);
             _menu._bigIcons.DropPicture(icon);
             _menu._bigIcons._icState[icon] = 3;
-        }
-
-        // For tests: the state of the picture of that name (1 asked, 2 there, 3 skipped, 4 wanted), -1 when the menu knows nothing about it.
-        internal int IconStateForTest(BasisFreehandMenuShim prop, string name)
-        {
-            int i = _registry.FindProp(prop);
-            int icon = i < 0 ? -1 : _menu._bigIcons.FindIcon(i, name);
-            return icon < 0 ? -1 : _menu._bigIcons._icState[icon];
         }
 
         public void SetIconTexture(BasisFreehandMenuShim prop, string name, Texture texture)
