@@ -2566,7 +2566,7 @@
     { "key": "settings.tab.chatui", "value": "聊天與介面" },
     { "key": "settings.tab.bodytracking", "value": "身體追蹤" },
     { "key": "settings.tab.nameplates", "value": "名牌" },
-    { "key": "settings.tab.myavatar", "value": "虛擬形象自訂" },
+    { "key": "settings.tab.myavatar", "value": "虛擬形象選項" },
     { "key": "settings.tab.downloadsurls", "value": "下載與 URL" },
     { "key": "settings.tab.admin", "value": "管理員" },
     { "key": "settings.tab.moderator", "value": "版主" },

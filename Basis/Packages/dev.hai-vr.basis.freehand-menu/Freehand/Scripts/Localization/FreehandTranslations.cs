@@ -163,7 +163,35 @@ namespace HVR.Freehand.Internal
         internal const int T_ContentCurrentEnglishDefault = 81;
         internal const int T_ContentEnglishDefault = 82;
         internal const int T_ContentDefault = 83;
-        internal const int TKeys = 84;
+        internal const int T_Tracking = 84;
+        internal const int T_TrackingSub = 85;
+        internal const int T_FaceTracking = 86;
+        internal const int T_FaceTrackingSub = 87;
+        internal const int T_EyeTracking = 88;
+        internal const int T_EyeTrackingSub = 89;
+        internal const int T_EyePosition = 90;
+        internal const int T_EyePositionSub = 91;
+        internal const int T_AutoFace = 92;
+        internal const int T_IdleExpr = 93;
+        internal const int T_AutoEye = 94;
+        internal const int T_LookRangeOverride = 95;
+        internal const int T_LookRange = 96;
+        internal const int T_EyeHeight = 97;
+        internal const int T_EyeForward = 98;
+        internal const int T_EyeReset = 99;
+        internal const int T_EyeGizmo = 100;
+        internal const int T_OverrideLimits = 101;
+        internal const int T_OverrideLimitsSub = 102;
+        internal const int T_ResetEye = 103;
+        internal const int T_LimitX = 104;
+        internal const int T_LimitY = 105;
+        internal const int T_GainX = 106;
+        internal const int T_GainY = 107;
+        internal const int T_Convergence = 108;
+        internal const int T_OffsetX = 109;
+        internal const int T_OffsetY = 110;
+        internal const int T_ResetAsk = 111;
+        internal const int TKeys = 112;
         // The icons of the keys that have one: Material Icons, in the voffset the menu's icons use. They are not part of the label (neither in the translation files nor in Label): only what the menu
         // draws has them (T), as only the menu's own fonts have these characters.
         private const string IconBack = "<voffset=-0.14em>\ue5c4</voffset> ";       // arrow_back
@@ -239,6 +267,29 @@ namespace HVR.Freehand.Internal
             (T_ContentCurrentEnglishDefault, "freehand.content_language.current_english_default"),
             (T_ContentEnglishDefault, "freehand.content_language.english_default"),
             (T_ContentDefault, "freehand.content_language.default"),
+            (T_Tracking, "freehand.main.tracking"),
+            (T_ResetAsk, "freehand.common.reset_value_ask"),
+            (T_FaceTracking, "settings.myAvatar.face"),
+            (T_EyeTracking, "settings.faceTracking.eyeTracking"),
+            (T_EyePosition, "settings.myAvatar.eyePosition"),
+            (T_AutoFace, "settings.myAvatar.autoDetectFaceTracking"),
+            (T_IdleExpr, "settings.myAvatar.idleExpressions"),
+            (T_AutoEye, "settings.myAvatar.autoDetectEyeTracking"),
+            (T_LookRangeOverride, "settings.myAvatar.eyeLookRangeOverride"),
+            (T_LookRange, "settings.myAvatar.eyeLookRange"),
+            (T_EyeHeight, "settings.myAvatar.eyePosition.height"),
+            (T_EyeForward, "settings.myAvatar.eyePosition.forward"),
+            (T_EyeReset, "settings.myAvatar.eyePosition.reset"),
+            (T_EyeGizmo, "settings.myAvatar.eyePosition.gizmo"),
+            (T_OverrideLimits, "settings.faceTracking.overrideRotationLimits"),
+            (T_ResetEye, "settings.faceTracking.resetEyeTracking"),
+            (T_LimitX, "freehand.tracking.horizontal_limit"),
+            (T_LimitY, "freehand.tracking.vertical_limit"),
+            (T_GainX, "freehand.tracking.horizontal_gain"),
+            (T_GainY, "freehand.tracking.vertical_gain"),
+            (T_Convergence, "freehand.tracking.convergence"),
+            (T_OffsetX, "freehand.tracking.horizontal_offset"),
+            (T_OffsetY, "freehand.tracking.vertical_offset"),
         };
 
         internal FreehandTranslations()
@@ -264,8 +315,8 @@ namespace HVR.Freehand.Internal
                 }
                 _label[Keys[k].Key] = text;
             }
-            int[] plain = { T_Appearance, T_Props, T_Options, T_Language, T_Avatar, T_Debug, T_BookmarkPaths, T_Favourites, T_ColorPicker, T_FavOrder, T_FavRemove, T_EditMode };
-            int[] sub = { T_AppearanceSub, T_PropsSub, T_OptionsSub, T_LanguageSub, T_AvatarSub, T_DebugSub, T_BookmarkPathsSub, T_FavouritesSub, T_ColorPickerSub, T_FavOrderSub, T_FavRemoveSub, T_EditModeSub };
+            int[] plain = { T_Appearance, T_Props, T_Options, T_Language, T_Avatar, T_Debug, T_BookmarkPaths, T_Favourites, T_ColorPicker, T_FavOrder, T_FavRemove, T_EditMode, T_Tracking, T_FaceTracking, T_EyeTracking, T_EyePosition, T_OverrideLimits };
+            int[] sub = { T_AppearanceSub, T_PropsSub, T_OptionsSub, T_LanguageSub, T_AvatarSub, T_DebugSub, T_BookmarkPathsSub, T_FavouritesSub, T_ColorPickerSub, T_FavOrderSub, T_FavRemoveSub, T_EditModeSub, T_TrackingSub, T_FaceTrackingSub, T_EyeTrackingSub, T_EyePositionSub, T_OverrideLimitsSub };
             for (int q = 0; q < plain.Length; q++) _label[sub[q]] = _label[plain[q]];
             _label[10] = _label[43] = _label[44] = _label[45] = "";   // the unused keys: empty texts rather than null, should an older client ever send them
             // What the menu draws: the labels, then the icons.

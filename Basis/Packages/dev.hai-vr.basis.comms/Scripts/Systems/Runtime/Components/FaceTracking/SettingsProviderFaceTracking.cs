@@ -22,7 +22,6 @@ namespace HVR.Basis.Comms
         {
             SettingsProvider.FaceTrackingDebugBuilder = BuildFaceTrackingSection;
             SettingsProvider.EyeTrackingDebugBuilder = BuildEyeTrackingSection;
-            SettingsProvider.AvatarCustomizationBuilder = BuildAvatarCustomizationSection;
         }
 
         static void BuildFaceTrackingSection(RectTransform parent)
@@ -59,13 +58,6 @@ namespace HVR.Basis.Comms
                 fieldEyeLeftX, fieldEyeRightX, fieldEyeY);
             refreshButton.OnClicked += Refresh;
             Refresh();
-        }
-
-        static void BuildAvatarCustomizationSection(RectTransform parent)
-        {
-            InitializeVixxyPanel(parent);
-            InitializeFacePanel(parent);
-            InitializeEyeTrackingPanel(parent);
         }
 
         static void RefreshFaceState(
@@ -149,24 +141,7 @@ namespace HVR.Basis.Comms
             return field;
         }
 
-        private static void InitializeFacePanel(RectTransform container)
-        {
-            var sectionToggle = PanelSectionToggle.CreateNewEntry(container);
-            var faceGroup = PanelSectionToggleHelpers.CreateCollapsibleContentGroup(sectionToggle, container, BasisLocalization.Get("settings.myAvatar.face"));
-            faceGroup.SetDescription(BasisLocalization.Get("settings.myAvatar.face.description"));
-            BuildBindingToggle(faceGroup, "settings.myAvatar.autoDetectFaceTracking", BasisSettingsDefaults.AutoDetectFaceTracking);
-            BuildBindingToggle(faceGroup, "settings.myAvatar.idleExpressions", BasisSettingsDefaults.IdleFaceExpressions);
-            PanelSectionToggleHelpers.FinalizeCollapsibleGroup(sectionToggle, faceGroup, true);
-        }
-
-        private static void BuildBindingToggle(PanelElementDescriptor group, string key, BasisSettingsBinding<bool> binding)
-        {
-            var toggle = PanelToggle.CreateNewEntry(group.ContentParent);
-            toggle.Descriptor.SetTitle(BasisLocalization.Get(key));
-            toggle.Descriptor.SetDescription(BasisLocalization.Get(key + ".description"));
-            toggle.AssignBinding(binding);
-        }
-
+        /*
         private static void InitializeVixxyPanel(RectTransform container)
         {
             var localPlayer = BasisLocalPlayer.Instance;
@@ -214,146 +189,7 @@ namespace HVR.Basis.Comms
 
             PanelSectionToggleHelpers.FinalizeCollapsibleGroup(sectionToggle, menuGroup, true);
         }
-
-        private static void InitializeEyeTrackingPanel(RectTransform container)
-        {
-            var localPlayer = BasisLocalPlayer.Instance;
-            var avatar = localPlayer?.BasisAvatar;
-            var eyeActuation = avatar != null ? avatar.GetComponentInChildren<EyeTrackingBoneActuation>(true) : null;
-
-            var sectionToggle = PanelSectionToggle.CreateNewEntry(container);
-            var eyeGroup = PanelSectionToggleHelpers.CreateCollapsibleContentGroup(
-                sectionToggle, container, BasisLocalization.Get("settings.faceTracking.eyeTracking"));
-            eyeGroup.SetDescription(BasisLocalization.Get("settings.faceTracking.eyeTracking.description"));
-            BuildBindingToggle(eyeGroup, "settings.myAvatar.autoDetectEyeTracking", BasisSettingsDefaults.AutoDetectEyeTracking);
-
-            var lookRangeToggle = PanelToggle.CreateNewEntry(eyeGroup.ContentParent);
-            lookRangeToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.myAvatar.eyeLookRangeOverride"));
-            lookRangeToggle.Descriptor.SetDescription(BasisLocalization.Get("settings.myAvatar.eyeLookRangeOverride.description"));
-            lookRangeToggle.AssignBinding(BasisSettingsDefaults.EyeMaxLookAngleOverride);
-            var lookRangeSlider = PanelSlider.CreateEntryAndBind(eyeGroup.ContentParent, new PanelSlider.SliderSettings
-            {
-                SliderMin = BasisLocalEyeDriverData.MinUserLookAngle,
-                SliderMax = BasisLocalEyeDriverData.MaxUserLookAngle,
-                DecimalPlaces = 0,
-                DisplayMode = ValueDisplayMode.Degrees,
-            }, BasisSettingsDefaults.EyeMaxLookAngleOverrideDegrees);
-            lookRangeSlider.Descriptor.SetTitle(BasisLocalization.Get("settings.myAvatar.eyeLookRange"));
-            lookRangeSlider.Descriptor.SetDescription(BasisLocalization.Get("settings.myAvatar.eyeLookRange.description"));
-            void ApplyLookRangeVisibility(bool visible)
-            {
-                lookRangeSlider.gameObject.SetActive(visible);
-                eyeGroup.ForceRebuild();
-            }
-            ApplyLookRangeVisibility(BasisSettingsDefaults.EyeMaxLookAngleOverride.RawValue);
-            lookRangeToggle.OnValueChanged += ApplyLookRangeVisibility;
-
-            if (eyeActuation == null)
-            {
-                PanelSectionToggleHelpers.FinalizeCollapsibleGroup(sectionToggle, eyeGroup, true,
-                    visible => { if (visible) ApplyLookRangeVisibility(BasisSettingsDefaults.EyeMaxLookAngleOverride.RawValue); });
-                return;
-            }
-
-            var overrideToggle = PanelToggle.CreateNewEntry(eyeGroup.ContentParent);
-            overrideToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.faceTracking.overrideRotationLimits"));
-            overrideToggle.Descriptor.SetDescription(BasisLocalization.Get("settings.faceTracking.overrideRotationLimits.description"));
-            overrideToggle.SetValueWithoutNotify(eyeActuation.RuntimeOverrideEnabled);
-
-            var sliders = new List<PanelSlider>();
-            var resetters = new List<Action>
-            {
-                BuildOverrideSlider(eyeGroup, sliders, "Horizontal Limit", "Maximum eye rotation left or right of center.",
-                    0f, EyeTrackingBoneActuation.MaxAngleLimitDeg, 0, ValueDisplayMode.Degrees,
-                    () => eyeActuation.RuntimeMaxAngleXDeg, value => eyeActuation.RuntimeMaxAngleXDeg = value,
-                    EyeTrackingBoneActuation.MaxAngleLimitDeg),
-                BuildOverrideSlider(eyeGroup, sliders, "Vertical Limit", "Maximum eye rotation up or down from center.",
-                    0f, EyeTrackingBoneActuation.MaxAngleLimitDeg, 0, ValueDisplayMode.Degrees,
-                    () => eyeActuation.RuntimeMaxAngleYDeg, value => eyeActuation.RuntimeMaxAngleYDeg = value,
-                    EyeTrackingBoneActuation.MaxAngleLimitDeg),
-                BuildOverrideSlider(eyeGroup, sliders, "Horizontal Gain", "Multiplier applied to horizontal eye tracking angles. Replaces the avatar's authored multiplier.",
-                    0f, Mathf.Max(2f, eyeActuation.DefaultMultiplyX), 2, ValueDisplayMode.Raw,
-                    () => eyeActuation.RuntimeMultiplyX, value => eyeActuation.RuntimeMultiplyX = value,
-                    eyeActuation.DefaultMultiplyX),
-                BuildOverrideSlider(eyeGroup, sliders, "Vertical Gain", "Multiplier applied to vertical eye tracking angles. Replaces the avatar's authored multiplier.",
-                    0f, Mathf.Max(2f, eyeActuation.DefaultMultiplyY), 2, ValueDisplayMode.Raw,
-                    () => eyeActuation.RuntimeMultiplyY, value => eyeActuation.RuntimeMultiplyY = value,
-                    eyeActuation.DefaultMultiplyY),
-                BuildOverrideSlider(eyeGroup, sliders, "Convergence", "How strongly the eyes turn toward each other. Lower it if this avatar looks cross-eyed. At 0 both eyes stay parallel.",
-                    0f, EyeTrackingBoneActuation.MaxConvergence, 2, ValueDisplayMode.Raw,
-                    () => eyeActuation.RuntimeConvergence, value => eyeActuation.RuntimeConvergence = value,
-                    1f),
-                BuildOverrideSlider(eyeGroup, sliders, "Horizontal Offset", "Turns both eyes outward (positive) or inward (negative). Corrects eyes that rest crossed or wall-eyed.",
-                    -EyeTrackingBoneActuation.MaxOffsetDeg, EyeTrackingBoneActuation.MaxOffsetDeg, 1, ValueDisplayMode.Degrees,
-                    () => eyeActuation.RuntimeOffsetXDeg, value => eyeActuation.RuntimeOffsetXDeg = value,
-                    0f),
-                BuildOverrideSlider(eyeGroup, sliders, "Vertical Offset", "Raises (positive) or lowers (negative) both eyes.",
-                    -EyeTrackingBoneActuation.MaxOffsetDeg, EyeTrackingBoneActuation.MaxOffsetDeg, 1, ValueDisplayMode.Degrees,
-                    () => eyeActuation.RuntimeOffsetYDeg, value => eyeActuation.RuntimeOffsetYDeg = value,
-                    0f),
-            };
-
-            void ApplySliderVisibility(bool visible)
-            {
-                foreach (var slider in sliders) slider.gameObject.SetActive(visible);
-                eyeGroup.ForceRebuild();
-            }
-            ApplySliderVisibility(eyeActuation.RuntimeOverrideEnabled);
-            overrideToggle.OnValueChanged += value =>
-            {
-                eyeActuation.RuntimeOverrideEnabled = value;
-                ApplySliderVisibility(value);
-            };
-
-            var resetButton = PanelButton.CreateNew(eyeGroup.ContentParent);
-            resetButton.Descriptor.SetTitle(BasisLocalization.Get("settings.faceTracking.resetEyeTracking"));
-            resetButton.Descriptor.SetDescription(BasisLocalization.Get("settings.faceTracking.resetEyeTracking.description"));
-            resetButton.OnClicked += () =>
-            {
-                eyeActuation.RuntimeOverrideEnabled = false;
-                overrideToggle.SetValueWithoutNotify(false);
-                foreach (var reset in resetters) reset();
-                ApplySliderVisibility(false);
-            };
-
-            PanelSectionToggleHelpers.FinalizeCollapsibleGroup(sectionToggle, eyeGroup, true,
-                visible =>
-                {
-                    if (visible)
-                    {
-                        ApplySliderVisibility(eyeActuation.RuntimeOverrideEnabled);
-                        ApplyLookRangeVisibility(BasisSettingsDefaults.EyeMaxLookAngleOverride.RawValue);
-                    }
-                });
-        }
-
-        private static Action BuildOverrideSlider(PanelElementDescriptor group, List<PanelSlider> sliders, string title, string description,
-            float min, float max, int decimalPlaces, ValueDisplayMode displayMode,
-            Func<float> getValue, Action<float> setValue, float defaultValue)
-        {
-            var slider = PanelSlider.CreateNew(group.ContentParent);
-            sliders.Add(slider);
-            slider.SetSliderSettings(new PanelSlider.SliderSettings
-            {
-                SliderMin = min,
-                SliderMax = max,
-                DecimalPlaces = decimalPlaces,
-                DisplayMode = displayMode,
-            });
-            slider.Descriptor.SetTitle(title);
-            slider.Descriptor.SetDescription(description);
-            void WhenValueChanged(float value) => setValue(value);
-            slider.SliderComponent.onValueChanged.AddListener(WhenValueChanged);
-            slider.OnValueChanged += WhenValueChanged;
-            slider.SetValueWithoutNotify(getValue());
-
-            return () =>
-            {
-                setValue(defaultValue);
-                slider.SetValueWithoutNotify(defaultValue);
-            };
-        }
-
+        */
         private static Action BuildToggle(PanelElementDescriptor menuGroup, HVRVixxyMenuItem menuItem, HVRVixxyControl control)
         {
             var toggle = PanelToggle.CreateNewEntry(menuGroup.ContentParent);

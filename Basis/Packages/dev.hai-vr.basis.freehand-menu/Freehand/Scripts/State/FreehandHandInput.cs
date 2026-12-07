@@ -12,6 +12,7 @@ namespace HVR.Freehand.Internal
         internal byte CloseOnRelease;           // 1 = the item clicked by the trigger / mouse button has CloseMenuOnRelease: the menu closes when that button goes up
         internal byte RKeyOn;                   // desktop: 1 while the R key is held (the thumbstick click of hand 1)
         internal byte MouseOn;
+        internal byte MiddleOn;                 // desktop: 1 while the middle mouse button is held
         internal byte StickDeb;
         internal float StickDebT;
         internal Vector2 StickV;                // the thumbstick, read in Tick

@@ -8,89 +8,10 @@ using UnityEngine.UI;
 namespace Basis.BasisUI
 {
     /// <summary>
-    /// Hosts the Avatar Customization tab and its avatar diagnostics helpers. The
-    /// System Info &amp; Statistics section (texture/VRAM) sits at the
-    /// bottom of the tab and is only built while Show Developer Tab is on.
+    /// Avatar diagnostics helpers: the tracker roles list and the texture / VRAM statistics.
     /// </summary>
     public static class SettingsProviderAvatarStats
     {
-        public static PanelTabPage AvatarStatsTab(PanelTabGroup tabGroup)
-        {
-            PanelTabPage tab = PanelTabPage.CreateVertical(tabGroup.Descriptor.ContentParent);
-            PanelElementDescriptor descriptor = tab.Descriptor;
-            descriptor.SetIcon(AddressableAssets.Sprites.Settings);
-            descriptor.SetTitle(BasisLocalization.Get("settings.tab.myavatar"));
-            descriptor.ForceRebuild();
-
-            RectTransform content = tab.Descriptor.ContentParent;
-            BuildEyePositionSection(content);
-            SettingsProvider.AvatarCustomizationBuilder?.Invoke(content);
-
-            if (content.childCount == 0)
-            {
-                PanelElementDescriptor emptyGroup =
-                    PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, content);
-                emptyGroup.SetTitle(BasisLocalization.Get("settings.myAvatar.noCustomization"));
-                emptyGroup.SetDescription(BasisLocalization.Get("settings.myAvatar.noCustomization.description"));
-                descriptor.ForceRebuild();
-            }
-
-            // ---- System Info & Statistics (texture/VRAM), developer mode only ----
-            if (BasisSettingsDefaults.ShowDeveloperTab.RawValue)
-            {
-                PanelSectionToggle systemInfoSection = null;
-                systemInfoSection = PanelSectionToggleHelpers.CreateLazyFlatSection(content,
-                    BasisLocalization.Get("settings.developer.group.systemInfo"), () =>
-                    {
-                        PanelElementDescriptor textureGroup = SettingsProvider.CreateDiagnosticSubGroup(content,
-                            BasisLocalization.Get("settings.developer.textureStats"));
-                        PopulateStatsInto(textureGroup.ContentParent);
-                    }, false, _ => PanelSectionToggleHelpers.RebuildSectionLayout(systemInfoSection, content));
-            }
-
-            return tab;
-        }
-
-        static void BuildEyePositionSection(RectTransform content)
-        {
-            if (!BasisPerAvatarEyeOffset.CanEditCurrent())
-            {
-                return;
-            }
-            PanelSectionToggle sectionToggle = PanelSectionToggle.CreateNewEntry(content);
-            PanelElementDescriptor group = PanelSectionToggleHelpers.CreateCollapsibleContentGroup(sectionToggle, content, BasisLocalization.Get("settings.myAvatar.eyePosition"));
-            group.SetDescription(BasisLocalization.Get("settings.myAvatar.eyePosition.description"));
-            PanelToggle gizmoToggle = PanelToggle.CreateNewEntry(group.ContentParent);
-            gizmoToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.myAvatar.eyePosition.gizmo"));
-            gizmoToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.myAvatar.eyePosition.gizmo.tooltip"));
-            gizmoToggle.SetValueWithoutNotify(BasisEyePositionGizmo.Show);
-            gizmoToggle.OnValueChanged += BasisEyePositionGizmo.SetShow;
-            Vector2 current = BasisPerAvatarEyeOffset.Current;
-            PanelSlider heightSlider = EyeOffsetSlider(group, "settings.myAvatar.eyePosition.height", BasisPerAvatarEyeOffset.MinHeight, BasisPerAvatarEyeOffset.MaxHeight, current.x);
-            PanelSlider forwardSlider = EyeOffsetSlider(group, "settings.myAvatar.eyePosition.forward", BasisPerAvatarEyeOffset.MinForward, BasisPerAvatarEyeOffset.MaxForward, current.y);
-            heightSlider.OnValueChanged += value => BasisPerAvatarEyeOffset.SetForCurrentAvatar(new Vector2(value, BasisPerAvatarEyeOffset.Current.y));
-            forwardSlider.OnValueChanged += value => BasisPerAvatarEyeOffset.SetForCurrentAvatar(new Vector2(BasisPerAvatarEyeOffset.Current.x, value));
-            PanelButton resetButton = PanelButton.CreateNew(group.ContentParent);
-            resetButton.Descriptor.SetTitle(BasisLocalization.Get("settings.myAvatar.eyePosition.reset"));
-            resetButton.OnClicked += () =>
-            {
-                BasisPerAvatarEyeOffset.ClearForCurrentAvatar();
-                heightSlider.SetValueWithoutNotify(BasisPerAvatarEyeOffset.Current.x);
-                forwardSlider.SetValueWithoutNotify(BasisPerAvatarEyeOffset.Current.y);
-            };
-            PanelSectionToggleHelpers.FinalizeCollapsibleGroup(sectionToggle, group, true);
-        }
-
-        static PanelSlider EyeOffsetSlider(PanelElementDescriptor group, string key, float min, float max, float value)
-        {
-            PanelSlider slider = PanelSlider.CreateNew(group.ContentParent);
-            slider.SetSliderSettings(PanelSlider.SliderSettings.Advanced(BasisLocalization.Get(key), min, max, false, 3, ValueDisplayMode.Meters));
-            slider.Descriptor.SetTooltip(BasisLocalization.Get(key + ".tooltip"));
-            slider.SetValueWithoutNotify(value);
-            slider.SetResetDefault(0f);
-            return slider;
-        }
-
         public static void PopulateTrackerRoles(PanelElementDescriptor group)
         {
             group.SetBackgroundVisible(false);

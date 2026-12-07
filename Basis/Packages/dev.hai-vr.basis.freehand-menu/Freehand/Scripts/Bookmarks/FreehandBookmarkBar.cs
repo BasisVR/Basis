@@ -34,6 +34,7 @@ namespace HVR.Freehand.Internal
         internal const string KeyProps = "props";
         internal const string KeyAvatars = "avatars";
         internal const string KeyOptions = "options";
+        internal const string KeyTracking = "tracking";
         internal const string KeyFavourites = "shortcuts";   // (the Favourites page was once called Shortcuts; saved bookmarks keep the old key, as do the KeyFav* keys below)
         internal const string KeyLanguage = "languages";
         internal const string KeyContentLanguage = "options/user-content-language";

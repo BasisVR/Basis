@@ -2514,7 +2514,7 @@
     { "key": "settings.tab.chatui", "value": "Chat e IU" },
     { "key": "settings.tab.bodytracking", "value": "Seguimiento corporal" },
     { "key": "settings.tab.nameplates", "value": "Placas de nombre" },
-    { "key": "settings.tab.myavatar", "value": "Personalización del avatar" },
+    { "key": "settings.tab.myavatar", "value": "Opciones del avatar" },
     { "key": "settings.tab.downloadsurls", "value": "Descargas y URLs" },
     { "key": "settings.tab.admin", "value": "Administrador" },
     { "key": "settings.tab.moderator", "value": "Moderador" },

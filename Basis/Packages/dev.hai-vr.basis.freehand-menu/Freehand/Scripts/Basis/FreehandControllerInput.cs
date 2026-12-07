@@ -143,6 +143,7 @@ namespace HVR.Freehand.Internal
         internal bool MainMenuKey;        // the key that opens Basis' main menu on the desktop (Escape unless rebound)
         internal bool TabKey;
         internal bool MouseLeft;
+        internal bool MouseMiddle;
         internal Vector2 MouseDelta;      // this frame's movement (pixels)
         internal Vector2 MousePosition;   // screen pixels
 
@@ -158,6 +159,7 @@ namespace HVR.Freehand.Internal
         internal static bool TabKey => FreehandControllerInput.Fake != null ? FreehandControllerInput.Fake.TabKey : UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.tabKey.isPressed;
         internal static bool HasMouse => FreehandControllerInput.Fake != null || UnityEngine.InputSystem.Mouse.current != null;
         internal static bool MouseLeft => FreehandControllerInput.Fake != null ? FreehandControllerInput.Fake.MouseLeft : UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.isPressed;
+        internal static bool MouseMiddle => FreehandControllerInput.Fake != null ? FreehandControllerInput.Fake.MouseMiddle : UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.middleButton.isPressed;
         internal static Vector2 MouseDelta => FreehandControllerInput.Fake != null ? FreehandControllerInput.Fake.MouseDelta : (UnityEngine.InputSystem.Mouse.current != null ? UnityEngine.InputSystem.Mouse.current.delta.ReadValue() : Vector2.zero);
         internal static Vector2 MousePosition => FreehandControllerInput.Fake != null ? FreehandControllerInput.Fake.MousePosition : (UnityEngine.InputSystem.Mouse.current != null ? UnityEngine.InputSystem.Mouse.current.position.ReadValue() : Vector2.zero);
     }

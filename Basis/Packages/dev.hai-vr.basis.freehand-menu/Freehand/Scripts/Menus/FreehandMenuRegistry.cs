@@ -12,7 +12,7 @@ namespace HVR.Freehand.Internal
         internal const int MaxProps = 8;
         internal const int MaxSubs = 32;                    // nested sub-menus (all props together)
         internal const int Regs = MaxProps + MaxSubs;       // the places of the props (roots, then sub-menus)
-        private const int MaxOwn = 32;                     // the menu's own menus, after the props' places
+        private const int MaxOwn = 48;                     // the menu's own menus, after the props' places
         internal const int OwnBase = Regs;
         internal const int Places = Regs + MaxOwn;
         internal const int MainTheme = Places;              // the entry of the theme arrays that holds the main menu's colour

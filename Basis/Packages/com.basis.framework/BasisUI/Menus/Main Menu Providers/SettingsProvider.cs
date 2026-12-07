@@ -84,7 +84,6 @@ namespace Basis.BasisUI
         /// </summary>
         public static Action<RectTransform> EyeTrackingDebugBuilder;
 
-        public static Action<RectTransform> AvatarCustomizationBuilder;
 
         /// <summary>
         /// External hook to append extra sections to the Tracker Settings tab. Packages
@@ -359,7 +358,6 @@ namespace Basis.BasisUI
             AddLazyTab(tabGroup, "settings.tab.audio", () => AudioTab(tabGroup));
             AddLazyTab(tabGroup, "settings.tab.microphone", () => MicrophoneTab(tabGroup));
             AddLazyTab(tabGroup, "settings.tab.graphics", () => GraphicsTab(tabGroup));
-            AddLazyTab(tabGroup, "settings.tab.myavatar", () => SettingsProviderAvatarStats.AvatarStatsTab(tabGroup));
             AddLazyTab(tabGroup, "settings.tab.controls", () => SettingsProviderControllerConfig.OpenControllerConfig(tabGroup));
             AddLazyTab(tabGroup, ChatTabKey, () => ChatTab(tabGroup));
             AddLazyTab(tabGroup, "settings.tab.bodytracking", () => SettingsProviderIK.IKTab(tabGroup));
@@ -442,8 +440,7 @@ namespace Basis.BasisUI
         /// <paramref name="tabKey"/> is the localization key used both for the
         /// displayed label and for stable navigation across language changes.
         /// </summary>
-        private static void AddLazyTab(PanelTabGroup tabGroup, string tabKey, Func<PanelTabPage> builder)
-            => AddLazyTab(tabGroup, tabKey, BasisLocalization.Get(tabKey), builder);
+        private static void AddLazyTab(PanelTabGroup tabGroup, string tabKey, Func<PanelTabPage> builder) => AddLazyTab(tabGroup, tabKey, BasisLocalization.Get(tabKey), builder);
 
         private static void AddLazyTab(PanelTabGroup tabGroup, string tabKey, string label, Func<PanelTabPage> builder)
         {
@@ -677,8 +674,16 @@ namespace Basis.BasisUI
                     BasisLocalization.Get(GeneralSectionBuilders[i].TitleKey),
                     () =>
                     {
+                        int builderStart = container.childCount;
                         try { builder?.Invoke(container); }
                         catch (Exception ex) { BasisDebug.LogWarning($"General section builder failed: {ex.Message}"); }
+                        for (int c = builderStart; c < container.childCount; c++)
+                        {
+                            if (container.GetChild(c).TryGetComponent(out PanelSectionToggle inner))
+                            {
+                                inner.OnExpandedChanged += _ => PanelSectionToggleHelpers.RebuildSectionLayout(packageSection, container);
+                            }
+                        }
                     },
                     false, _ => PanelSectionToggleHelpers.RebuildSectionLayout(packageSection, container));
             }

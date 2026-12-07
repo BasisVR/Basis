@@ -2566,7 +2566,7 @@
     { "key": "settings.tab.chatui", "value": "Chat & UI" },
     { "key": "settings.tab.bodytracking", "value": "Body-Tracking" },
     { "key": "settings.tab.nameplates", "value": "Namensschilder" },
-    { "key": "settings.tab.myavatar", "value": "Avatar-Anpassung" },
+    { "key": "settings.tab.myavatar", "value": "Avatar-Optionen" },
     { "key": "settings.tab.downloadsurls", "value": "Downloads & URLs" },
     { "key": "settings.tab.admin", "value": "Admin" },
     { "key": "settings.tab.moderator", "value": "Moderator" },

@@ -109,6 +109,30 @@ namespace HVR.Freehand.Internal
             item.ApplyValue(lo + _menu._input[hand].DragFrac * (hi - lo));
         }
 
+        // Reset value (the thumbstick click of the hand in VR, the middle mouse button on the desktop): on a slider page of ours that has a default, or on a hovered row of ours that has one, it opens
+        // the "Reset to default?" page (Yes / No) in place of the page; Yes does the reset and goes back. Returns true when the press was used (the thumbstick click then does not close the menu).
+        internal readonly System.Action[] _resetPending = new System.Action[2];
+
+        internal bool ResetPress(int hand)
+        {
+            System.Action reset = null;
+            FreehandOwnSlider own = _menu._own.SliderOf(hand);
+            if (own != null)
+            {
+                reset = own.Reset;
+            }
+            else
+            {
+                FreehandOwnItem row = _menu._menus.OwnItemAt(hand, _menu._hands[hand].Hover);
+                if (row != null) reset = row.Reset;
+            }
+            if (reset == null) return false;
+            if (_menu._input[hand].Drag == 1) return true;
+            _resetPending[hand] = reset;
+            _menu._own.OpenConfirmReset(hand, _menu._hands[hand].Hover >= 0 ? _menu._hands[hand].Hover : 0);
+            return true;
+        }
+
         internal void StartDrag(int hand)
         {
             FreehandOwnSlider own = _menu._own.SliderOf(hand);

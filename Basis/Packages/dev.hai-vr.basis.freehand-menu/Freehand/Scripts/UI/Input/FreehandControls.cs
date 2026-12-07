@@ -201,6 +201,7 @@ namespace HVR.Freehand.Internal
                     stickUp = !stickRaw;
                 }
                 if (stickDown && _menu._hands[hand].Open == 0 && !_menu._settings._open.StickOpens(hand)) stickDown = false;   // this stick does not open the menu (a stick that has opened it still closes it)
+                if (stickDown && _menu._hands[hand].Open == 1 && _menu._slider.ResetPress(hand)) stickDown = false;   // on a slider page with a default the click asks to reset it, it does not close the menu
                 if (stickDown || stickUp || _menu._hands[hand].CloseAt > 0f) MenuButton(hand, stickDown, stickUp);
                 _menu._stick.ReadStick(hand, ch);   // Allow thumbstick select (UI/Input/FreehandStickInput.cs)
                 _menu._stick.UpdateQuiet(hand, ch);   // with the menu open, the stick does not walk or turn the player
@@ -223,12 +224,14 @@ namespace HVR.Freehand.Internal
             if (_inputDenied == 1) return;
             bool rDown;
             bool mouseDown;
+            bool middleDown;
             Vector2 delta;
             try
             {
                 rDown = FreehandDesktopInput.RKey;
                 _tabHeld = FreehandDesktopInput.TabKey ? (byte)1 : (byte)0;
                 mouseDown = FreehandDesktopInput.MouseLeft;
+                middleDown = FreehandDesktopInput.MouseMiddle;
                 delta = FreehandDesktopInput.MouseDelta;
                 if (_tabHeld == 1 && FreehandDesktopInput.HasMouse) _mouseScreen = FreehandDesktopInput.MousePosition;
             }
@@ -261,6 +264,8 @@ namespace HVR.Freehand.Internal
             if (mouseDown && _menu._input[hand].MouseOn == 0 && _menu._hands[hand].Open == 1) TriggerClick(hand);
             if (!mouseDown && _menu._input[hand].MouseOn == 1) _menu._org.ReleaseTrigger(hand);
             _menu._input[hand].MouseOn = mouseDown ? (byte)1 : (byte)0;
+            if (middleDown && _menu._input[hand].MiddleOn == 0 && _menu._hands[hand].Open == 1) _menu._slider.ResetPress(hand);   // middle mouse button: Reset value on a slider page with a default
+            _menu._input[hand].MiddleOn = middleDown ? (byte)1 : (byte)0;
         }
 
         // The API forces the menu of the hand: mode 0 toggles it, 1 opens it (nothing when it is open), 2 closes it (nothing when it is closed). It is as if the thumbstick was clicked, without

@@ -26,6 +26,7 @@ namespace HVR.Freehand.Internal
     {
         internal Func<int> Get;
         internal Action<int> Set;                  // (the value, clamped to 0-100 by the caller's own setter) on every frame of a drag and at its end
+        internal Action Reset;                     // puts the value back to its default (the thumbstick click / the middle mouse button, asked twice); null = the page cannot be reset
     }
 
     // The colour a colour picker page of ours picks. The units are those of the picker: lightness in steps of 0.005 (-1 = the lightness the menu uses for its own colours),
@@ -52,6 +53,7 @@ namespace HVR.Freehand.Internal
         internal Func<int, int, int> ValueKey;     // (hand, row) the same for the value; null = -1
         internal Func<int, int, bool> Activate;    // (hand, row) it was clicked; returns true when the menu stays open. null = nothing happens (true)
         internal FreehandOwnMenu Opens;            // clicking it opens this menu of our own (after Activate), its < Back where the item is
+        internal Action Reset;                     // puts the setting of the row back to its default (the thumbstick click / the middle mouse button on the hovered row, asked twice); null = none
         internal bool OwnClick;                    // it plays its click itself (Options > Menu sound: OFF is silent, ON clicks)
 
         internal int TextKeyAt(int hand, int row)

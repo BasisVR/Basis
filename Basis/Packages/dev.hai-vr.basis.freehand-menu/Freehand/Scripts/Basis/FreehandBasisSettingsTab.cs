@@ -8,9 +8,9 @@ using static HVR.Freehand.Internal.FreehandTranslations;
 
 namespace HVR.Freehand.Internal
 {
-    // The "Freehand menu" tab of Basis' Settings: the same options as the Options page of the Freehand menu (and its Appearance page), reading and writing the menu's own
+    // The "Freehand menu" section of the General tab of Basis' Settings: the same options as the Options page of the Freehand menu (and its Appearance page), reading and writing the menu's own
     // settings (FreehandMenuSettings), so a change here shows in the menu at once and the other way round when the tab is opened again.
-    // Registered in SettingsProvider.ExternalTabs, which the framework lists as a tab of its own: no framework hook that another package uses is taken over.
+    // Registered in SettingsProvider.GeneralSectionBuilders, which the framework lists as a section of the General tab: no framework hook that another package uses is taken over.
     internal static class FreehandBasisSettingsTab
     {
         private const string TabName = "freehand.menu_title";   // a localization key: the framework shows its text as the tab's name
@@ -29,27 +29,19 @@ namespace HVR.Freehand.Internal
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
         {
-            for (int i = 0; i < SettingsProvider.ExternalTabs.Count; i++)
-                if (SettingsProvider.ExternalTabs[i].TabName == TabName) return;
-            SettingsProvider.ExternalTabs.Add((TabName, BuildTab));
+            SettingsProvider.GeneralSectionBuilders.Remove((TabName, BuildSection));
+            SettingsProvider.GeneralSectionBuilders.Add((TabName, BuildSection));
         }
 
-        private static PanelTabPage BuildTab(PanelTabGroup tabGroup)
+        private static void BuildSection(RectTransform container)
         {
-            PanelTabPage tab = PanelTabPage.CreateVertical(tabGroup.Descriptor.ContentParent);
-            PanelElementDescriptor descriptor = tab.Descriptor;
-            descriptor.SetIcon(AddressableAssets.Sprites.Settings);
-            descriptor.SetTitle(Text(TabName));
-            RectTransform container = descriptor.ContentParent;
-
             FreehandMenuCore menu = FreehandBootstrap.Menu;
             if (menu == null || menu._settings == null)
             {
                 PanelElementDescriptor none = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, container);
                 none.SetTitle(Text(TabName));
                 none.SetDescription(Local("not_loaded"));
-                descriptor.ForceRebuild();
-                return tab;
+                return;
             }
 
             var refresh = new List<Action>();   // each sets its control from the settings, without notifying
@@ -61,7 +53,7 @@ namespace HVR.Freehand.Internal
 
             // ---- How the menu is opened (only here, not in the menu's Options): at the very top. Short titles, the whole sentence in the tooltip ----
             FreehandOpenSettings open = s._open;
-            Section(descriptor, Local("opening"), Local("opening.description"), op =>
+            Section(container, Local("opening"), Local("opening.description"), op =>
             {
                 Toggle(op, refresh, Local("left_stick"), () => open.LeftStick, v => { open.LeftStick = v; open.Save(); }, Local("left_stick.description"));
                 Toggle(op, refresh, Local("right_stick"), () => open.RightStick, v => { open.RightStick = v; open.Save(); }, Local("right_stick.description"));
@@ -70,7 +62,7 @@ namespace HVR.Freehand.Internal
             });
 
             // ---- Options ----
-            Section(descriptor, t.Label(T_Options), Local("options.description"), opt =>
+            Section(container, t.Label(T_Options), Local("options.description"), opt =>
             {
                 Dropdown(opt, refresh, t.Label(T_Lock),
                     new[] { t.Label(T_BmEditable), t.Label(T_BmShown), t.Label(T_BmHidden) },
@@ -102,7 +94,7 @@ namespace HVR.Freehand.Internal
             });
 
             // ---- Appearance ----
-            Section(descriptor, t.Label(T_Appearance), Local("appearance.description"), ap =>
+            Section(container, t.Label(T_Appearance), Local("appearance.description"), ap =>
             {
                 Dropdown(ap, refresh, t.Label(T_TextSize), new[] { s.SizeText(0), s.SizeText(1), s.SizeText(2), s.SizeText(3) },
                     () => o.TextSize, i => s.ActivateTextSize(i));
@@ -132,16 +124,13 @@ namespace HVR.Freehand.Internal
             };
 
             for (int i = 0; i < refresh.Count; i++) refresh[i]();
-            descriptor.ForceRebuild();
-            return tab;
         }
 
         // ---- controls ----
 
         // A collapsible section of the tab, open by default (Basis remembers it open or closed), as in Basis' Body Tracking tab: the header shows the tooltip on hover, the content is a group with the same title.
-        private static void Section(PanelElementDescriptor tab, string title, string tooltip, Action<RectTransform> addContent)
+        private static void Section(RectTransform parent, string title, string tooltip, Action<RectTransform> addContent)
         {
-            RectTransform parent = tab.ContentParent;
             PanelSectionToggle header = PanelSectionToggle.CreateNewEntry(parent);
             header.Descriptor.SetTooltip(tooltip);
             PanelElementDescriptor group = PanelSectionToggleHelpers.CreateCollapsibleContentGroup(header, parent, title);

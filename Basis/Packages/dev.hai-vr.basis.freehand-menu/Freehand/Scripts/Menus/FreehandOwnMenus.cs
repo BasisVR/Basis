@@ -19,7 +19,7 @@ using static HVR.Freehand.Internal.FreehandTranslations;
 
 namespace HVR.Freehand.Internal
 {
-    internal sealed class FreehandOwnMenus
+    internal sealed partial class FreehandOwnMenus
     {
         private readonly FreehandMenuCore _menu;
 
@@ -125,6 +125,7 @@ namespace HVR.Freehand.Internal
                 },
             };
             Register(ColorTest, FreehandLayout.Vertical, ColorItems(ColorTest, false));
+            BuildTracking();
             Register(Main, FreehandLayout.CenterAndSides, MainItems());
             Register(FavEdit, FreehandLayout.Vertical, FavEditItems());
             FavRemove.Count = h => _menu._favs.FavRemoveCount();
@@ -360,7 +361,7 @@ namespace HVR.Freehand.Internal
         // ---- the main menu: a "Center and sides" menu: Options on top, Avatar and Favourites on the left, Props on the right, nothing at the bottom ----
         private FreehandItemSpec[] MainItems()
         {
-            FreehandItemSpec[] items = new FreehandItemSpec[4];
+            FreehandItemSpec[] items = new FreehandItemSpec[5];
             items[SlotAvatar] = Item("avatar", new FreehandOwnItem
             {
                 Text = T_AvatarSub,
@@ -387,6 +388,7 @@ namespace HVR.Freehand.Internal
                 Text = T_FavouritesSub,
                 Activate = (h, i) => { _menu._nav.OpenPage(h, KindFavourites, -1, i); return true; },
             }, ListLeft);
+            items[SlotTracking] = Item("tracking", new FreehandOwnItem { Text = T_TrackingSub, Opens = Tracking }, ListUp);
             return items;
         }
 
@@ -491,7 +493,7 @@ namespace HVR.Freehand.Internal
     // The items of the main menu (other code opens them by their place: tests, the bookmarks bar).
     internal static class FreehandMainItems
     {
-        internal const int SlotAvatar = 0, SlotOptions = 1, SlotProps = 2, SlotFavourites = 3;
+        internal const int SlotAvatar = 0, SlotOptions = 1, SlotProps = 2, SlotFavourites = 3, SlotTracking = 4;
         internal const int ListUp = 0, ListLeft = 8, ListRight = 12;   // the list of each item (FlagListMask)
     }
 

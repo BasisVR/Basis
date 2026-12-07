@@ -19,7 +19,7 @@ namespace HVR.Freehand.Tests
         private const int R = MenuHarness.Right;
         private const int L = MenuHarness.Left;
         private const string Uuid = "7d3c1f0a-5b2e-4c8d-9e6f-1a2b3c4d5e6f";
-        private static readonly string[] MainItems = { "Avatar", "Options", "Favourites" };
+        private static readonly string[] MainItems = { "Avatar", "Options", "Favourites", "Tracking" };
 
         private readonly List<string> _ours = new List<string>();
         private MenuHarness _m;
