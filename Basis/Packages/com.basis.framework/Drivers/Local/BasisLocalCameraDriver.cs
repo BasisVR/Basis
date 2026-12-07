@@ -4,7 +4,7 @@ using Basis.Scripts.BasisSdk.Helpers;
 using Basis.Scripts.BasisSdk.Players;
 using Basis.Scripts.Device_Management;
 using Basis.Scripts.TransformBinders;
-#if STEAMAUDIO_ENABLED && !UNITY_WEBGL
+#if BASIS_HAS_STEAMAUDIO && STEAMAUDIO_ENABLED && !UNITY_WEBGL
 using SteamAudio;
 #endif
 using UnityEngine;
@@ -35,7 +35,7 @@ namespace Basis.Scripts.Drivers
 
         public Transform ListenerTransform;
         public AudioListener Listener;
-#if STEAMAUDIO_ENABLED && !UNITY_WEBGL
+#if BASIS_HAS_STEAMAUDIO && STEAMAUDIO_ENABLED && !UNITY_WEBGL
         public SteamAudioListener SteamListener;
 #endif
 
@@ -464,7 +464,7 @@ namespace Basis.Scripts.Drivers
 
             avatarPreviewDriver.Initialize(this);
 
-#if STEAMAUDIO_ENABLED && !UNITY_WEBGL
+#if BASIS_HAS_STEAMAUDIO && STEAMAUDIO_ENABLED && !UNITY_WEBGL
             if (SteamListener != null)
             {
                 SteamAudioManager.NotifyAudioListenerChanged();
@@ -482,7 +482,7 @@ namespace Basis.Scripts.Drivers
 
             ListenerTransform = null;
             Listener = null;
-#if STEAMAUDIO_ENABLED && !UNITY_WEBGL
+#if BASIS_HAS_STEAMAUDIO && STEAMAUDIO_ENABLED && !UNITY_WEBGL
             SteamListener = null;
 #endif
 

@@ -520,6 +520,7 @@ namespace Cilbox
 			{ typeof(Basis.Scripts.BasisSdk.Interactions.BasisPickupInteractable), new HashSet<string> { } },
 			{ typeof(Basis.Scripts.BasisSdk.Interactions.BasisInteractableObject), new HashSet<string> { } },
 			{ typeof(Basis.Scripts.Device_Management.Devices.BasisInput), new HashSet<string> { } },
+#if BASIS_HAS_COMMS
 			{ typeof(HVR.Vixxy.HVRVixxyMenuItem), new HashSet<string>{
 				nameof(HVR.Vixxy.HVRVixxyMenuItem.GetValue),
 				nameof(HVR.Vixxy.HVRVixxyMenuItem.ApplyValue),
@@ -552,6 +553,7 @@ namespace Cilbox
 				nameof(Basis.Shims.BasisVixxyShim.GetLocalMenuItems),
 				nameof(Basis.Shims.BasisVixxyShim.FindLocalMenuItem),
 				} },
+#endif
 #if BASIS_HAS_EXAMPLES
 			{ typeof(global::BasisPlatformSwitch), new HashSet<string> { nameof(global::BasisPlatformSwitch.Apply) } },
 #endif

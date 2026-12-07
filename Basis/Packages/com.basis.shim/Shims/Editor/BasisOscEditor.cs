@@ -1,3 +1,4 @@
+#if BASIS_HAS_COMMS
 #if UNITY_EDITOR
 using Basis.Editor.Localization;
 using Basis.Scripts.BasisSdk;
@@ -157,4 +158,5 @@ namespace Basis.Shims.Editor
         }
     }
 }
+#endif
 #endif

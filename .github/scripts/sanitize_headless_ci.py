@@ -10,14 +10,13 @@ PACKAGE_DIRS_TO_REMOVE = (
     "Packages/com.valvesoftware.unity.openvr",
     "Packages/com.basis.openvr",
     "Packages/com.basis.openxr",
-    "Packages/com.basis.webxr",
-    "Packages/com.llealloo.audiolink",
-    "Packages/com.basis.examples",
-    "Packages/com.basis.pooltable",
 )
 
 PACKAGE_DEPENDENCIES_TO_REMOVE = (
     "com.llealloo.audiolink",
+    "com.basis.webxr",
+    "com.basis.pooltable",
+    "com.basis.examples",
     "com.unity.xr.openxr",
     "com.valvesoftware.openxr.utils",
     "com.valvesoftware.unity.openvr",

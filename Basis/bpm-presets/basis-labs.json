@@ -1,0 +1,161 @@
+{
+  "id": "basis-labs",
+  "name": "Basis Labs",
+  "description": "The packages that make the Basis Labs app on top of the Basis framework: handheld camera, media player, screen share, lighting and audio extras, tracking integrations, developer tools, example components and demo scenes.",
+  "author": "BasisVR",
+  "icon": "🧪",
+  "packages": [
+    {
+      "id": "at.pimaker.ltcgi",
+      "version": "https://github.com/towneh/ltcgi.git"
+    },
+    {
+      "id": "com.basis.addon.snapcontrols",
+      "version": "https://github.com/BasisVR/BasisSnapControls.git"
+    },
+    {
+      "id": "com.basis.camera",
+      "version": "https://github.com/BasisVR/BasisCamera.git"
+    },
+    {
+      "id": "com.basis.capture",
+      "version": "https://github.com/BasisVR/BasisSceneCapture.git"
+    },
+    {
+      "id": "com.basis.developer.exceptions",
+      "version": "https://github.com/BasisVR/BasisDeveloperExceptions.git"
+    },
+    {
+      "id": "com.basis.developer.recorder",
+      "version": "https://github.com/BasisVR/BasisDeveloperRecorder.git"
+    },
+    {
+      "id": "com.basis.developer.streamingmeta",
+      "version": "https://github.com/BasisVR/BasisDeveloperStreamingMeta.git"
+    },
+    {
+      "id": "com.basis.examples",
+      "version": "https://github.com/BasisVR/BasisExamples.git"
+    },
+    {
+      "id": "com.basis.globalillumination",
+      "version": "https://github.com/BasisVR/BasisGlobalIllumination.git"
+    },
+    {
+      "id": "com.basis.imagepickup",
+      "version": "https://github.com/BasisVR/BasisImagePickup.git"
+    },
+    {
+      "id": "com.basis.inspector",
+      "version": "https://github.com/BasisVR/BasisInspector.git"
+    },
+    {
+      "id": "com.basis.integration.audiolink",
+      "version": "https://github.com/BasisVR/BasisAudioLinkIntegration.git"
+    },
+    {
+      "id": "com.basis.integration.ltcgi",
+      "version": "https://github.com/towneh/BasisLTCGIIntegration.git#v0.1.0"
+    },
+    {
+      "id": "com.basis.integration.metabodytracking",
+      "version": "https://github.com/BasisVR/BasisMetaBodyTrackingIntegration.git"
+    },
+    {
+      "id": "com.basis.integration.slimevr",
+      "version": "https://github.com/BasisVR/BasisSlimeVRIntegration.git"
+    },
+    {
+      "id": "com.basis.integration.trackerobjects",
+      "version": "https://github.com/BasisVR/BasisTrackerObjectsIntegration.git"
+    },
+    {
+      "id": "com.basis.integration.ytdlp",
+      "version": "https://github.com/BasisVR/BasisYtDlpIntegration.git"
+    },
+    {
+      "id": "com.basis.landiscovery",
+      "version": "https://github.com/Toys0125/LANDiscovery.git#v0.1.0"
+    },
+    {
+      "id": "com.basis.mediapipe",
+      "version": "https://github.com/BasisVR/BasisMediaPipe.git"
+    },
+    {
+      "id": "com.basis.mediaplayer",
+      "version": "https://github.com/BasisVR/BasisMediaPlayer.git"
+    },
+    {
+      "id": "com.basis.pooltable",
+      "version": "https://github.com/BasisVR/BasisPoolTable.git"
+    },
+    {
+      "id": "com.basis.provider.servers",
+      "version": "https://github.com/BasisVR/BasisServersPanel.git"
+    },
+    {
+      "id": "com.basis.rtao",
+      "version": "https://github.com/BasisVR/BasisRTAO.git"
+    },
+    {
+      "id": "com.basis.screenshare",
+      "version": "https://github.com/BasisVR/BasisScreenShare.git"
+    },
+    {
+      "id": "com.basis.trackerobjects",
+      "version": "https://github.com/BasisVR/BasisTrackerObjects.git"
+    },
+    {
+      "id": "com.basis.vehicles",
+      "version": "https://github.com/BasisVR/BasisVehicles.git"
+    },
+    {
+      "id": "com.basis.visualtrackers",
+      "version": "https://github.com/BasisVR/BasisVisualTrackers.git"
+    },
+    {
+      "id": "com.basis.webxr",
+      "version": "https://github.com/BasisVR/BasisWebXR.git"
+    },
+    {
+      "id": "com.cqf.urpvolumetricfog",
+      "version": "https://github.com/BasisVR/URPVolumetricFog.git"
+    },
+    {
+      "id": "com.github.homuler.mediapipe",
+      "version": "https://github.com/BasisVR/MediaPipeUnityPlugin.git"
+    },
+    {
+      "id": "com.llealloo.audiolink",
+      "version": "https://github.com/BasisVR/audiolink.git"
+    },
+    {
+      "id": "com.steam.steamaudio",
+      "version": "https://github.com/BasisVR/steam-audio.git"
+    },
+    {
+      "id": "dev.hai-vr.basis.comms",
+      "version": "https://github.com/BasisVR/HVRBasisComms.git"
+    },
+    {
+      "id": "dev.hai-vr.basis.freehand-menu",
+      "version": "https://github.com/BasisVR/HVRBasisFreehandMenu.git"
+    },
+    {
+      "id": "dev.hai-vr.basis.ndmf",
+      "version": "https://github.com/BasisVR/HVRBasisNDMF.git"
+    },
+    {
+      "id": "dev.hai-vr.hvr.license-review",
+      "version": "https://github.com/BasisVR/HVRLicenseReview.git"
+    },
+    {
+      "id": "jp.keijiro.klak.spout",
+      "version": "https://github.com/BasisVR/KlakSpout.git"
+    },
+    {
+      "id": "jp.keijiro.klak.syphon",
+      "version": "https://github.com/BasisVR/KlakSyphon.git"
+    }
+  ]
+}

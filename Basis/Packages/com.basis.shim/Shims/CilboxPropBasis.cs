@@ -374,6 +374,7 @@ namespace Cilbox
 		public override bool CheckMethodAllowed(out MethodInfo mi, Type declaringType, string name,
 			SerializedTypeDescriptor[] parametersIn, SerializedTypeDescriptor[] genericArgumentsIn, string fullSignature)
 		{
+#if BASIS_HAS_MEDIAPLAYER
 			if (declaringType == typeof(global::BasisMediaPlayer))
 			{
 				// A prop opens URLs only through routes that ask the user first (Open,
@@ -401,6 +402,7 @@ namespace Cilbox
 					return false;
 				}
 			}
+#endif
 
 			return base.CheckMethodAllowed(out mi, declaringType, name, parametersIn, genericArgumentsIn, fullSignature);
 		}

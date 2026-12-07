@@ -18,8 +18,6 @@
     "com.basis.openlipsync": "0.2.0",
     "com.basis.profilerintergration": "0.0.1",
     "com.gator-dragon-games.jigglephysics": "16.0.0",
-    "com.steam.steamaudio": "0.0.1",
-    "com.basis.sdk": "0.0.1",
-    "dev.hai-vr.basis.comms": "0.0.1"
+    "com.basis.sdk": "0.0.1"
   }
 }

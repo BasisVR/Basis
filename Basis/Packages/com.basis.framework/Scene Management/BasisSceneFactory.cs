@@ -247,7 +247,7 @@ public static partial class BasisSceneFactory
             return;
         }
         BasisDebug.Log("Forced adaptive probe volume baking set load for scene: " + scene.name, BasisDebug.LogTag.Scene);
-#if Basis_VOLUMETRIC_SUPPORTED
+#if BASIS_HAS_VOLUMETRIC_FOG && Basis_VOLUMETRIC_SUPPORTED
         // The world's APV is now registered, so ask the volumetric fog's baked APV mode to (re)bake its
         // static world-space in-scatter volume from it. No-op unless a fog volume is set to baked APV mode.
         VolumetricFogAPVBaker.RequestRebake();

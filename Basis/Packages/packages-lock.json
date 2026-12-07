@@ -6,12 +6,6 @@
       "source": "embedded",
       "dependencies": {}
     },
-    "com.basis.addon.snapcontrols": {
-      "version": "file:com.basis.addon.snapcontrols",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {}
-    },
     "com.basis.authoredmotion": {
       "version": "file:com.basis.authoredmotion",
       "depth": 0,
@@ -26,25 +20,6 @@
         "com.unity.addressables": "5.0.0"
       }
     },
-    "com.basis.camera": {
-      "version": "file:com.basis.camera",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.addressables": "5.0.0",
-        "com.unity.ugui": "2.7.0"
-      }
-    },
-    "com.basis.capture": {
-      "version": "file:com.basis.capture",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.burst": "2.0.0",
-        "com.unity.collections": "6.7.0",
-        "com.unity.mathematics": "1.4.0"
-      }
-    },
     "com.basis.common": {
       "version": "file:com.basis.common",
       "depth": 0,
@@ -55,28 +30,6 @@
     },
     "com.basis.constraints": {
       "version": "file:com.basis.constraints",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {}
-    },
-    "com.basis.developer.exceptions": {
-      "version": "file:com.basis.developer.exceptions",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.ugui": "2.7.0"
-      }
-    },
-    "com.basis.developer.recorder": {
-      "version": "file:com.basis.developer.recorder",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.ugui": "2.7.0"
-      }
-    },
-    "com.basis.developer.streamingmeta": {
-      "version": "file:com.basis.developer.streamingmeta",
       "depth": 0,
       "source": "embedded",
       "dependencies": {}
@@ -94,19 +47,6 @@
       "dependencies": {
         "com.unity.inputsystem": "6.7.0",
         "com.unity.render-pipelines.core": "17.7.0",
-        "com.unity.render-pipelines.universal": "17.7.0"
-      }
-    },
-    "com.basis.examples": {
-      "version": "file:com.basis.examples",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.addressables": "5.0.0",
-        "com.unity.burst": "2.0.0",
-        "com.unity.collections": "6.7.0",
-        "com.unity.inputsystem": "6.7.0",
-        "com.unity.mathematics": "1.4.0",
         "com.unity.render-pipelines.universal": "17.7.0"
       }
     },
@@ -147,84 +87,6 @@
         "com.unity.ugui": "2.7.0"
       }
     },
-    "com.basis.globalillumination": {
-      "version": "file:com.basis.globalillumination",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.render-pipelines.universal": "17.7.0"
-      }
-    },
-    "com.basis.imagepickup": {
-      "version": "file:com.basis.imagepickup",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.ugui": "2.7.0",
-        "com.unity.render-pipelines.universal": "17.7.0"
-      }
-    },
-    "com.basis.inspector": {
-      "version": "file:com.basis.inspector",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.addressables": "5.0.0",
-        "com.unity.ugui": "2.7.0"
-      }
-    },
-    "com.basis.integration.audiolink": {
-      "version": "file:com.basis.integration.audiolink",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {}
-    },
-    "com.basis.integration.metabodytracking": {
-      "version": "file:com.basis.integration.metabodytracking",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.xr.openxr": "1.19.0"
-      }
-    },
-    "com.basis.integration.slimevr": {
-      "version": "file:com.basis.integration.slimevr",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {}
-    },
-    "com.basis.integration.trackerobjects": {
-      "version": "file:com.basis.integration.trackerobjects",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.ugui": "2.7.0"
-      }
-    },
-    "com.basis.integration.ytdlp": {
-      "version": "file:com.basis.integration.ytdlp",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {}
-    },
-    "com.basis.mediapipe": {
-      "version": "file:com.basis.mediapipe",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.addressables": "5.0.0",
-        "com.unity.collections": "6.7.0",
-        "com.unity.mathematics": "1.4.0"
-      }
-    },
-    "com.basis.mediaplayer": {
-      "version": "file:com.basis.mediaplayer",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.ugui": "2.7.0"
-      }
-    },
     "com.basis.openlipsync": {
       "version": "file:com.basis.openlipsync",
       "depth": 0,
@@ -257,47 +119,12 @@
         "com.unity.xr.management": "6.0.0"
       }
     },
-    "com.basis.pooltable": {
-      "version": "file:com.basis.pooltable",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.inputsystem": "6.7.0",
-        "com.unity.ugui": "2.7.0"
-      }
-    },
     "com.basis.profilerintergration": {
       "version": "file:com.basis.profilerintergration",
       "depth": 0,
       "source": "embedded",
       "dependencies": {
         "com.unity.profiling.core": "1.0.3"
-      }
-    },
-    "com.basis.provider.servers": {
-      "version": "file:com.basis.provider.servers",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.addressables": "5.0.0",
-        "com.unity.ugui": "2.7.0"
-      }
-    },
-    "com.basis.rtao": {
-      "version": "file:com.basis.rtao",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.render-pipelines.universal": "17.7.0"
-      }
-    },
-    "com.basis.screenshare": {
-      "version": "file:com.basis.screenshare",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.addressables": "5.0.0",
-        "com.unity.ugui": "2.7.0"
       }
     },
     "com.basis.sdk": {
@@ -345,49 +172,14 @@
       "source": "embedded",
       "dependencies": {}
     },
-    "com.basis.trackerobjects": {
-      "version": "file:com.basis.trackerobjects",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {}
-    },
     "com.basis.transport.litenetlib": {
       "version": "file:com.basis.transport.litenetlib",
       "depth": 0,
       "source": "embedded",
       "dependencies": {}
     },
-    "com.basis.vehicles": {
-      "version": "file:com.basis.vehicles",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.inputsystem": "6.7.0"
-      }
-    },
-    "com.basis.visualtrackers": {
-      "version": "file:com.basis.visualtrackers",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {}
-    },
-    "com.basis.webxr": {
-      "version": "file:com.basis.webxr",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.xr.management": "6.0.0",
-        "com.unity.inputsystem": "6.7.0"
-      }
-    },
     "com.cnlohr.cilbox": {
       "version": "file:com.cnlohr.cilbox",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {}
-    },
-    "com.cqf.urpvolumetricfog": {
-      "version": "file:com.cqf.urpvolumetricfog",
       "depth": 0,
       "source": "embedded",
       "dependencies": {}
@@ -400,27 +192,6 @@
         "com.unity.mathematics": "1.0.0",
         "com.unity.collections": "2.0.0"
       }
-    },
-    "com.github.homuler.mediapipe": {
-      "version": "file:com.github.homuler.mediapipe",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.ugui": "1.0.0",
-        "com.unity.test-framework": "1.0.0"
-      }
-    },
-    "com.llealloo.audiolink": {
-      "version": "file:com.llealloo.audiolink",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {}
-    },
-    "com.steam.steamaudio": {
-      "version": "file:com.steam.steamaudio",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {}
     },
     "com.steam.steamvr": {
       "version": "file:com.steam.steamvr",
@@ -830,51 +601,6 @@
       "depth": 0,
       "source": "embedded",
       "dependencies": {}
-    },
-    "dev.hai-vr.basis.comms": {
-      "version": "file:dev.hai-vr.basis.comms",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.addressables": "2.9.1",
-        "com.unity.mathematics": "1.3.3"
-      }
-    },
-    "dev.hai-vr.basis.freehand-menu": {
-      "version": "file:dev.hai-vr.basis.freehand-menu",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.addressables": "4.2.0"
-      }
-    },
-    "dev.hai-vr.basis.ndmf": {
-      "version": "file:dev.hai-vr.basis.ndmf",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {}
-    },
-    "dev.hai-vr.hvr.license-review": {
-      "version": "file:dev.hai-vr.hvr.license-review",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {}
-    },
-    "jp.keijiro.klak.spout": {
-      "version": "file:jp.keijiro.klak.spout",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.modules.screencapture": "1.0.0"
-      }
-    },
-    "jp.keijiro.klak.syphon": {
-      "version": "file:jp.keijiro.klak.syphon",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {
-        "com.unity.modules.screencapture": "1.0.0"
-      }
     },
     "nuget.meamod.dns": {
       "version": "file:nuget.meamod.dns",

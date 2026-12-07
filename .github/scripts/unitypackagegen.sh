@@ -26,58 +26,27 @@ if [[ "$1" == "full" ]]; then
 
   # Need this for framework (But only framework)
   SUBFOLDERS+=":Packages/com.avionblock.opussharp:
-              Packages/com.basis.addon.snapcontrols:
               Packages/com.basis.authoredmotion:
-              Packages/com.basis.camera:
-              Packages/com.basis.capture:
               Packages/com.basis.common:
               Packages/com.basis.constraints:
-              Packages/com.basis.developer.exceptions:
-              Packages/com.basis.developer.recorder:
-              Packages/com.basis.developer.streamingmeta:
               Packages/com.basis.eeriemovement:
               Packages/com.basis.eventdriver:
-              Packages/com.basis.examples:
               Packages/com.basis.framework:
               Packages/com.basis.framework.editor:
               Packages/com.basis.gizmos:
-              Packages/com.basis.globalillumination:
-              Packages/com.basis.imagepickup:
-              Packages/com.basis.integration.audiolink:
-              Packages/com.basis.integration.metabodytracking:
-              Packages/com.basis.integration.slimevr:
-              Packages/com.basis.integration.trackerobjects:
-              Packages/com.basis.integration.ytdlp:
-              Packages/com.basis.mediapipe:
-              Packages/com.basis.mediaplayer:
               Packages/com.basis.openlipsync:
               Packages/com.basis.openvr:
               Packages/com.basis.openxr:
-              Packages/com.basis.pooltable:
               Packages/com.basis.profilerintergration:
-              Packages/com.basis.provider.servers:
-              Packages/com.basis.rtao:
               Packages/com.basis.settings:
               Packages/com.basis.shim:
               Packages/com.basis.soundpack:
               Packages/com.basis.textmeshpro:
-              Packages/com.basis.trackerobjects:
-              Packages/com.basis.vehicles:
-              Packages/com.basis.visualtrackers:
               Packages/com.cnlohr.cilbox:
-              Packages/com.cqf.urpvolumetricfog:
-              Packages/com.github.homuler.mediapipe:
-              Packages/com.llealloo.audiolink:
-              Packages/com.steam.steamaudio:
               Packages/com.steam.steamvr:
               Packages/com.unity.3rdpersondemo:
               Packages/com.unity.render-pipelines.universal:
               Packages/com.xiph.rnnoise:
-              Packages/dev.hai-vr.basis.comms:
-              Packages/dev.hai-vr.basis.ndmf:
-              Packages/dev.hai-vr.hvr.license-review:
-              Packages/jp.keijiro.klak.spout:
-              Packages/jp.keijiro.klak.syphon:
               Packages/nuget.meamod.dns:
               Packages/org.basisvr.zstdsharp:
               Assets/AddressableAssetsData:

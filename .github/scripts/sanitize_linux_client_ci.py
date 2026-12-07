@@ -9,11 +9,11 @@ from pathlib import Path
 
 PACKAGE_DIRS_TO_REMOVE = (
     "Packages/com.basis.openxr",
-    "Packages/com.basis.webxr",
     "Packages/com.meta.xr.sdk.core",
 )
 
 PACKAGE_DEPENDENCIES_TO_REMOVE = (
+    "com.basis.webxr",
     "com.unity.xr.openxr",
     "com.valvesoftware.openxr.utils",
 )

@@ -379,7 +379,7 @@ public class BasisOpenXRHandInput : BasisInputController
             return OffsetCoords.rotation * rawRot;
         }
 
-        bool writeFingers = !IgnoresFingers;
+        bool writeFingers = !IgnoresFingers && updateType == XRHandSubsystem.UpdateType.BeforeRender;
         switch (assignedRole)
         {
             case BasisBoneTrackedRole.LeftHand:

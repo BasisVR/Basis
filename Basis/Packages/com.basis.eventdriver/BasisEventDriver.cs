@@ -14,8 +14,10 @@ using Basis.BasisUI;
 using Basis.Scripts.UI;
 using Basis.Scripts.UI.NamePlate;
 using GatorDragonGames.JigglePhysics;
+#if BASIS_HAS_COMMS
 using HVR.Basis.Comms;
-#if STEAMAUDIO_ENABLED && !UNITY_WEBGL
+#endif
+#if BASIS_HAS_STEAMAUDIO && STEAMAUDIO_ENABLED && !UNITY_WEBGL
 using SteamAudio;
 #endif
 using System;
@@ -316,10 +318,12 @@ namespace Basis.EventDriver
                 }
             }
 
+#if BASIS_HAS_COMMS
             using (Prof.OscAcquisition.Auto())
             {
                 OSCAcquisitionServer.Simulate();
             }
+#endif
             using (Prof.PerformanceLimits.Auto())
             {
                 SMModuleAvatarPerformanceLimits.Simulate();
@@ -506,10 +510,12 @@ namespace Basis.EventDriver
                 Basis.Scripts.Device_Management.EyeTracking.BasisEyeTrackingManager.Simulate();
             }
 
+#if BASIS_HAS_COMMS
             using (Prof.CommsActuators.Auto())
             {
                 HVRCommsUpdateDriver.SimulateActuators();
             }
+#endif
 
             using (Prof.NetworkApply.Auto())
             {
@@ -743,7 +749,7 @@ namespace Basis.EventDriver
                 catch (Exception ex) { BasisDebug.LogErrorOnce($"ScheduleTransmitJobs failed: {ex}", BasisDebug.LogTag.Event); }
             }
 
-#if STEAMAUDIO_ENABLED && !UNITY_WEBGL
+#if BASIS_HAS_STEAMAUDIO && STEAMAUDIO_ENABLED && !UNITY_WEBGL
             // Stays after the local eye apply: the listener/source gather TAA can share the local
             // player hierarchy with the eye-write job, and the two have never been in flight
             // together — the gather also wants the final camera-side poses for this frame.
@@ -762,6 +768,7 @@ namespace Basis.EventDriver
             }
             ProfileEnd(PROF_REMOTE_AUDIO_APPLY);
 
+#if BASIS_HAS_COMMS
             try
             {
                 using (Prof.BuiltInAddresses.Auto())
@@ -773,6 +780,7 @@ namespace Basis.EventDriver
             {
                 BasisDebug.LogErrorOnce($"HVRBasisBuiltInAddresses.Simulate failed: {ex}", BasisDebug.LogTag.Event);
             }
+#endif
 
             // ── BlendShape apply ──
             if (BasisSettingsDefaults.LocalHeadBlendShapes.RawValue)
@@ -794,10 +802,12 @@ namespace Basis.EventDriver
             {
                 authoredMotionJob = BasisAuthoredMotionSystem.Schedule();
             }
+#if BASIS_HAS_COMMS
             using (Prof.VariableNetworking.Auto())
             {
                 HVRCommsUpdateDriver.SimulateVariableNetworking();
             }
+#endif
             using (Prof.AuthoredMotionComplete.Auto())
             {
                 BasisAuthoredMotionSystem.Complete(authoredMotionJob);
@@ -959,7 +969,7 @@ namespace Basis.EventDriver
             ProfileEnd(PROF_NAMEPLATE_COMPLETE);
             BasisFiniteWatchdog.CheckpointRemote("PostNamePlates");
 
-#if STEAMAUDIO_ENABLED && !UNITY_WEBGL
+#if BASIS_HAS_STEAMAUDIO && STEAMAUDIO_ENABLED && !UNITY_WEBGL
             // ── SteamAudio apply ──
             // After the jiggle pose schedule, not in OnBeforeRender: its reap/push/snapshot
             // main-thread cost overlaps the in-flight pose jobs. Nothing it reads is fresher

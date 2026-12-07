@@ -1,3 +1,4 @@
+#if BASIS_HAS_COMMS
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -1134,3 +1135,4 @@ namespace Basis.Shims
         }
     }
 }
+#endif

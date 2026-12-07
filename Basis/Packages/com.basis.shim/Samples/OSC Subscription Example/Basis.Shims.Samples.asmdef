@@ -15,7 +15,15 @@
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
+    "defineConstraints": [
+        "BASIS_HAS_COMMS"
+    ],
+    "versionDefines": [
+        {
+            "name": "dev.hai-vr.basis.comms",
+            "expression": "",
+            "define": "BASIS_HAS_COMMS"
+        }
+    ],
     "noEngineReferences": false
 }
