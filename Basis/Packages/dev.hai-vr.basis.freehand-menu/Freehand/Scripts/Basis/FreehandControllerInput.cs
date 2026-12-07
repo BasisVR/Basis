@@ -150,17 +150,21 @@ namespace HVR.Freehand.Internal
         internal Controller Hand(FreehandControllerHand hand) => hand == FreehandControllerHand.Left ? Left : Right;
     }
 
-    // The desktop keys and mouse the menu reads (R, TAB, the left button, the cursor).
+    // The desktop keys and mouse the menu reads (R, TAB, the left and middle buttons, the cursor). Everything Basis has an action for is read from Basis' own input actions
+    // (BasisLocalInputActions, so the player's key bindings and Basis' typing / mode handling apply): TAB, the left and middle mouse buttons, the pointer position and Escape.
+    // R has no action in Basis, and the mouse movement is read raw (Basis' Look action also carries thumbsticks and keys, and is already turned into camera rotation).
     internal static class FreehandDesktopInput
     {
+        private static bool Held(UnityEngine.InputSystem.InputAction action) => action != null && action.enabled && action.IsPressed();
+
         internal static bool RKey => FreehandControllerInput.Fake != null ? FreehandControllerInput.Fake.RKey : UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.rKey.isPressed;
         // The key that opens Basis' main menu (Escape, as the player has bound it).
-        internal static bool MainMenuKey => FreehandControllerInput.Fake != null ? FreehandControllerInput.Fake.MainMenuKey : BasisLocalInputActions.Escape != null && BasisLocalInputActions.Escape.IsPressed();
-        internal static bool TabKey => FreehandControllerInput.Fake != null ? FreehandControllerInput.Fake.TabKey : UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.tabKey.isPressed;
+        internal static bool MainMenuKey => FreehandControllerInput.Fake != null ? FreehandControllerInput.Fake.MainMenuKey : Held(BasisLocalInputActions.Escape);
+        internal static bool TabKey => FreehandControllerInput.Fake != null ? FreehandControllerInput.Fake.TabKey : Held(BasisLocalInputActions.Tab);
         internal static bool HasMouse => FreehandControllerInput.Fake != null || UnityEngine.InputSystem.Mouse.current != null;
-        internal static bool MouseLeft => FreehandControllerInput.Fake != null ? FreehandControllerInput.Fake.MouseLeft : UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.isPressed;
-        internal static bool MouseMiddle => FreehandControllerInput.Fake != null ? FreehandControllerInput.Fake.MouseMiddle : UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.middleButton.isPressed;
+        internal static bool MouseLeft => FreehandControllerInput.Fake != null ? FreehandControllerInput.Fake.MouseLeft : Held(BasisLocalInputActions.LeftMousePressed);
+        internal static bool MouseMiddle => FreehandControllerInput.Fake != null ? FreehandControllerInput.Fake.MouseMiddle : Held(BasisLocalInputActions.MiddleMouseScrollClick);
         internal static Vector2 MouseDelta => FreehandControllerInput.Fake != null ? FreehandControllerInput.Fake.MouseDelta : (UnityEngine.InputSystem.Mouse.current != null ? UnityEngine.InputSystem.Mouse.current.delta.ReadValue() : Vector2.zero);
-        internal static Vector2 MousePosition => FreehandControllerInput.Fake != null ? FreehandControllerInput.Fake.MousePosition : (UnityEngine.InputSystem.Mouse.current != null ? UnityEngine.InputSystem.Mouse.current.position.ReadValue() : Vector2.zero);
+        internal static Vector2 MousePosition => FreehandControllerInput.Fake != null ? FreehandControllerInput.Fake.MousePosition : BasisLocalInputActions.Pointer;
     }
 }
