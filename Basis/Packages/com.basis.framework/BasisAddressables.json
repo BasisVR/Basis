@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "path": "Interactions/Interactable/InteractLineMat.mat",
+      "address": "Interactable/InteractLineMat.mat",
+      "group": "Basis Foundation Assets",
+      "labels": []
+    },
+    {
+      "path": "Interactions/Interactable/InteractHighlightMat.mat",
+      "address": "Interactable/InteractHighlightMat.mat",
+      "group": "Basis Foundation Assets",
+      "labels": []
+    },
+    {
+      "path": "Device Management/Fallback/FallbackSphere.prefab",
+      "address": "FallbackSphere",
+      "group": "Basis Foundation Assets",
+      "labels": []
+    }
+  ]
+}
