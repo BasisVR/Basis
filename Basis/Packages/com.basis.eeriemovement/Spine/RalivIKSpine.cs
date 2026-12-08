@@ -61,6 +61,7 @@ public class RalivIKSpine
     public const int iterations = 10;
     public const int curveIterations = 6;
     public const float curveNeckLook = 0.35f;
+    public const float curveNeckTwist = 0.5f;
     public const float curveMaxStep = 90f;
     public const float curveTolerance = 0.01f;
     public const float chestMaxOffset = 0.2f;
@@ -306,11 +307,11 @@ public class RalivIKSpine
                     remaining = headRotationOffset * Quaternion.Inverse(spineData.rotations[last - 1]);
                 }
 
-                float twist = BasisIKMath.TwistAngleRad(remaining, CurveSegment(ref spineData, last - 1).normalized) * Mathf.Rad2Deg;
-                twist /= (segments + 1f) * (segments + 2f);
-                for (int index = 1; index < last; index++)
+                if (segments >= 2)
                 {
-                    spineData.rotations[index] = Quaternion.AngleAxis(twist * index * (index + 1), CurveSegment(ref spineData, index).normalized) * spineData.rotations[index];
+                    Vector3 neckDir = CurveSegment(ref spineData, last - 1).normalized;
+                    float twist = BasisIKMath.TwistAngleRad(remaining, neckDir) * Mathf.Rad2Deg;
+                    spineData.rotations[last - 1] = Quaternion.AngleAxis(twist * curveNeckTwist, neckDir) * spineData.rotations[last - 1];
                 }
             }
 
