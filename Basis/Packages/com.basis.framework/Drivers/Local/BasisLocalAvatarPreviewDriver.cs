@@ -242,6 +242,7 @@ namespace Basis.Scripts.Drivers
 
             // --- Camera (world-space, not parented to anything) ---
             cameraGO = new GameObject("BasisAvatarPreviewCamera");
+            Object.DontDestroyOnLoad(cameraGO);
             PreviewCamera = cameraGO.AddComponent<Camera>();
             PreviewCamera.cullingMask = 1 << BasisLayerMapper.LocalAvatarLayer;
             PreviewCamera.targetTexture = PreviewRT;
@@ -351,6 +352,15 @@ namespace Basis.Scripts.Drivers
             if (!active)
             {
                 return;
+            }
+            if (PreviewCamera == null || displayGO == null)
+            {
+                DestroyObjects();
+                CreateObjects();
+                if (!active)
+                {
+                    return;
+                }
             }
             Vector3 feetPos = BasisLocalPlayer.Instance.transform.position;
             float playerHeight = BasisHeightDriver.SelectedScaledPlayerHeight;
