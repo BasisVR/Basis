@@ -686,10 +686,12 @@ public static class BasisFarLodAtlasBaker
             // it stays visible even when the avatar fills the frame. Center it vertically
             // so the sample is stable on pipelines with flipped rows.
             float pixelWidth = 2f * camera.orthographicSize / size;
-            marker.transform.localPosition = new Vector3(
+            Transform markerTransform = marker.transform;
+            Vector3 markerPosition = new Vector3(
                 -camera.orthographicSize + RegionMarkerSize * 0.5f * pixelWidth, 0f,
                 camera.nearClipPlane + Mathf.Max(0.0001f, camera.nearClipPlane * 0.00001f));
-            marker.transform.localScale = new Vector3(RegionMarkerSize * pixelWidth, RegionMarkerSize * pixelWidth, 1f);
+            markerTransform.SetLocalPositionAndRotation(markerPosition, Quaternion.identity);
+            markerTransform.localScale = new Vector3(RegionMarkerSize * pixelWidth, RegionMarkerSize * pixelWidth, 1f);
             markerMaterial = marker.sharedMaterial;
             markerMaterial.color = Color.red;
             marker.gameObject.SetActive(true);
@@ -843,7 +845,11 @@ public static class BasisFarLodAtlasBaker
         {
             Object.DestroyImmediate(collider);
         }
-        Renderer renderer = marker.GetComponent<Renderer>();
+        if (!marker.TryGetComponent(out Renderer renderer))
+        {
+            Object.DestroyImmediate(marker);
+            throw new InvalidOperationException($"The {shape} capture marker has no renderer.");
+        }
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         renderer.receiveShadows = false;
         return renderer;
