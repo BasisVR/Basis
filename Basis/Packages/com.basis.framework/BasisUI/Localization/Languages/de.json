@@ -4339,6 +4339,8 @@
     { "key": "ui.resetPage.title", "value": "{0} zurücksetzen" },
     { "key": "ui.resetPage.description", "value": "Setzt diese Seite auf die Standardwerte zurück." },
     { "key": "ui.resetPage.confirm", "value": "Alle {0}-Einstellungen auf die Standardwerte zurücksetzen?" },
+    { "key": "ui.changedMarker.tooltip", "value": "Vom Standard geändert: {0} (Standard {1}). Zum Zurücksetzen klicken." },
+    { "key": "ui.changedMarker.tooltip.short", "value": "Vom Standard geändert. Zum Zurücksetzen klicken." },
     { "key": "ui.panelOptions.title", "value": "Optionen" },
     { "key": "ui.panelOptions.body", "value": "Wähle, was mit {0} geschehen soll." },
     { "key": "ui.resetValue.hint.desktop", "value": "Mittelklick für Optionen." },

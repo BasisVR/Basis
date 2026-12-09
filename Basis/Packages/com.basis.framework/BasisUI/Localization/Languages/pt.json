@@ -4247,6 +4247,8 @@
     { "key": "ui.resetPage.title", "value": "Redefinir {0}" },
     { "key": "ui.resetPage.description", "value": "Redefine esta página para os padrões." },
     { "key": "ui.resetPage.confirm", "value": "Redefinir todas as configurações de {0} para os padrões?" },
+    { "key": "ui.changedMarker.tooltip", "value": "Alterado do padrão: {0} (padrão {1}). Clique para redefinir." },
+    { "key": "ui.changedMarker.tooltip.short", "value": "Alterado do padrão. Clique para redefinir." },
     { "key": "ui.panelOptions.title", "value": "Opções" },
     { "key": "ui.panelOptions.body", "value": "Escolha o que fazer com {0}." },
     { "key": "ui.resetValue.hint.desktop", "value": "Clique com o botão do meio para ver as opções." },

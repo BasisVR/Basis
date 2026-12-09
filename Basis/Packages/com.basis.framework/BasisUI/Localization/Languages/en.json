@@ -14743,6 +14743,14 @@
       "value": "Reset all {0} settings to defaults?"
     },
     {
+      "key": "ui.changedMarker.tooltip",
+      "value": "Changed from default: {0} (default {1}). Click to reset."
+    },
+    {
+      "key": "ui.changedMarker.tooltip.short",
+      "value": "Changed from default. Click to reset."
+    },
+    {
       "key": "ui.panelOptions.title",
       "value": "Options"
     },
@@ -16092,11 +16100,11 @@
     },
     {
       "key": "settings.microphone.icon.alwaysVisible",
-      "value": "AlwaysVisible"
+      "value": "Always Visible"
     },
     {
       "key": "settings.microphone.icon.activityDetection",
-      "value": "ActivityDetection"
+      "value": "Activity Detection"
     },
     {
       "key": "settings.microphone.icon.hidden",

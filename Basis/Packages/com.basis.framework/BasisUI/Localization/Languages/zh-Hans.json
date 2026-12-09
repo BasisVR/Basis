@@ -4339,6 +4339,8 @@
     { "key": "ui.resetPage.title", "value": "重置 {0}" },
     { "key": "ui.resetPage.description", "value": "将此页面重置为默认值。" },
     { "key": "ui.resetPage.confirm", "value": "将所有 {0} 设置重置为默认值？" },
+    { "key": "ui.changedMarker.tooltip", "value": "已更改默认值：{0}（默认 {1}）。点击重置。" },
+    { "key": "ui.changedMarker.tooltip.short", "value": "已更改默认值。点击重置。" },
     { "key": "ui.panelOptions.title", "value": "选项" },
     { "key": "ui.panelOptions.body", "value": "选择对 {0} 执行的操作。" },
     { "key": "ui.resetValue.hint.desktop", "value": "单击鼠标中键查看选项。" },

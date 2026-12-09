@@ -4339,6 +4339,8 @@
     { "key": "ui.resetPage.title", "value": "Сбросить {0}" },
     { "key": "ui.resetPage.description", "value": "Сбрасывает эту страницу к настройкам по умолчанию." },
     { "key": "ui.resetPage.confirm", "value": "Сбросить все настройки {0} к значениям по умолчанию?" },
+    { "key": "ui.changedMarker.tooltip", "value": "Изменено по сравнению со значением по умолчанию: {0} (по умолчанию {1}). Нажмите, чтобы сбросить." },
+    { "key": "ui.changedMarker.tooltip.short", "value": "Изменено по сравнению со значением по умолчанию. Нажмите, чтобы сбросить." },
     { "key": "ui.panelOptions.title", "value": "Параметры" },
     { "key": "ui.panelOptions.body", "value": "Выберите, что сделать с «{0}»." },
     { "key": "ui.resetValue.hint.desktop", "value": "Нажмите среднюю кнопку мыши, чтобы открыть параметры." },

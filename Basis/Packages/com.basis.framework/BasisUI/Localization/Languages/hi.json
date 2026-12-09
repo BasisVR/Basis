@@ -4339,6 +4339,8 @@
     { "key": "ui.resetPage.title", "value": "{0} रीसेट करें" },
     { "key": "ui.resetPage.description", "value": "इस पृष्ठ को डिफ़ॉल्ट पर रीसेट करता है।" },
     { "key": "ui.resetPage.confirm", "value": "सभी {0} सेटिंग्स को डिफ़ॉल्ट पर रीसेट करें?" },
+    { "key": "ui.changedMarker.tooltip", "value": "डिफ़ॉल्ट से बदला गया: {0} (डिफ़ॉल्ट {1})। रीसेट करने के लिए क्लिक करें।" },
+    { "key": "ui.changedMarker.tooltip.short", "value": "डिफ़ॉल्ट से बदला गया। रीसेट करने के लिए क्लिक करें।" },
     { "key": "ui.panelOptions.title", "value": "ऑप्शन" },
     { "key": "ui.panelOptions.body", "value": "{0} के साथ क्या करना है चुनें।" },
     { "key": "ui.resetValue.hint.desktop", "value": "विकल्पों के लिए मिडिल-क्लिक करें।" },

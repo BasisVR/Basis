@@ -4339,6 +4339,8 @@
     { "key": "ui.resetPage.title", "value": "Restablecer {0}" },
     { "key": "ui.resetPage.description", "value": "Restablece esta página a los valores por defecto." },
     { "key": "ui.resetPage.confirm", "value": "¿Restablecer todos los ajustes de {0} a los valores por defecto?" },
+    { "key": "ui.changedMarker.tooltip", "value": "Cambiado del valor predeterminado: {0} (predeterminado {1}). Haz clic para restablecer." },
+    { "key": "ui.changedMarker.tooltip.short", "value": "Cambiado del valor predeterminado. Haz clic para restablecer." },
     { "key": "ui.panelOptions.title", "value": "Opciones" },
     { "key": "ui.panelOptions.body", "value": "Elige qué hacer con {0}." },
     { "key": "ui.resetValue.hint.desktop", "value": "Clic central para ver opciones." },

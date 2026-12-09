@@ -4339,6 +4339,8 @@
     { "key": "ui.resetPage.title", "value": "إعادة تعيين {0}" },
     { "key": "ui.resetPage.description", "value": "يعيد تعيين هذه الصفحة إلى الافتراضيات." },
     { "key": "ui.resetPage.confirm", "value": "إعادة تعيين جميع إعدادات {0} إلى الافتراضيات؟" },
+    { "key": "ui.changedMarker.tooltip", "value": "تم التغيير عن الافتراضي: {0} (الافتراضي {1}). انقر لإعادة التعيين." },
+    { "key": "ui.changedMarker.tooltip.short", "value": "تم التغيير عن الافتراضي. انقر لإعادة التعيين." },
     { "key": "ui.panelOptions.title", "value": "خيارات" },
     { "key": "ui.panelOptions.body", "value": "اختر ماذا تفعل بـ {0}." },
     { "key": "ui.resetValue.hint.desktop", "value": "انقر بالزر الأوسط لعرض الخيارات." },

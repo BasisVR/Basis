@@ -4339,6 +4339,8 @@
     { "key": "ui.resetPage.title", "value": "Réinitialiser {0}" },
     { "key": "ui.resetPage.description", "value": "Réinitialise cette page aux valeurs par défaut." },
     { "key": "ui.resetPage.confirm", "value": "Réinitialiser tous les paramètres de {0} aux valeurs par défaut ?" },
+    { "key": "ui.changedMarker.tooltip", "value": "Modifié par rapport à la valeur par défaut : {0} (par défaut {1}). Cliquez pour réinitialiser." },
+    { "key": "ui.changedMarker.tooltip.short", "value": "Modifié par rapport à la valeur par défaut. Cliquez pour réinitialiser." },
     { "key": "ui.panelOptions.title", "value": "Options" },
     { "key": "ui.panelOptions.body", "value": "Choisissez ce qu'il faut faire de {0}." },
     { "key": "ui.resetValue.hint.desktop", "value": "Clic central pour les options." },

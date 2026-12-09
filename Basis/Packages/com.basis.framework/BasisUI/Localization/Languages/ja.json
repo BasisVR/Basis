@@ -4339,6 +4339,8 @@
     { "key": "ui.resetPage.title", "value": "{0}をリセット" },
     { "key": "ui.resetPage.description", "value": "このページをデフォルトに戻します。" },
     { "key": "ui.resetPage.confirm", "value": "{0}の設定をすべてデフォルトに戻しますか？" },
+    { "key": "ui.changedMarker.tooltip", "value": "既定値から変更済み: {0}（既定値 {1}）。クリックでリセット。" },
+    { "key": "ui.changedMarker.tooltip.short", "value": "既定値から変更済み。クリックでリセット。" },
     { "key": "ui.panelOptions.title", "value": "オプション" },
     { "key": "ui.panelOptions.body", "value": "{0} に対する操作を選んでください。" },
     { "key": "ui.resetValue.hint.desktop", "value": "中クリックでオプションを表示します。" },

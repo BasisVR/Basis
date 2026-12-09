@@ -4339,6 +4339,8 @@
     { "key": "ui.resetPage.title", "value": "{0} ری سیٹ کریں" },
     { "key": "ui.resetPage.description", "value": "اس صفحہ کو ڈیفالٹس پر ری سیٹ کرتا ہے۔" },
     { "key": "ui.resetPage.confirm", "value": "تمام {0} ترتیبات کو ڈیفالٹس پر ری سیٹ کریں؟" },
+    { "key": "ui.changedMarker.tooltip", "value": "ڈیفالٹ سے تبدیل شدہ: {0} (ڈیفالٹ {1})۔ ری سیٹ کرنے کے لیے کلک کریں۔" },
+    { "key": "ui.changedMarker.tooltip.short", "value": "ڈیفالٹ سے تبدیل شدہ۔ ری سیٹ کرنے کے لیے کلک کریں۔" },
     { "key": "ui.panelOptions.title", "value": "آپشنز" },
     { "key": "ui.panelOptions.body", "value": "{0} کے ساتھ کیا کرنا ہے منتخب کریں۔" },
     { "key": "ui.resetValue.hint.desktop", "value": "اختیارات کے لیے مڈل کلک کریں۔" },

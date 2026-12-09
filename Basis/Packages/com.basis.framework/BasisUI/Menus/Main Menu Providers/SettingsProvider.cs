@@ -1215,6 +1215,7 @@ namespace Basis.BasisUI
                 RefreshNetworkingStatus(_networkingStatusPainted);
                 _networkingStatusPainted = true;
                 statusField.ForceRebuild();
+                PanelElementDescriptor.RebuildLayoutChain(statusField.transform.parent as RectTransform, container);
             }
             _networkingStatusPainted = false;
             RefreshDirectConnectionVisibility(toggleDirectConnections.Value);
@@ -1239,13 +1240,13 @@ namespace Basis.BasisUI
             AddDeveloperGizmoToggle(container, "settings.developer.networkPlayersBandwidth", BasisSettingsDefaults.GizmoNetworkPlayersBandwidth);
             AddDeveloperGizmoToggle(container, "settings.developer.networkAdditionalInfo", BasisSettingsDefaults.GizmoNetworkAdditionalInfo);
 
-            PanelSectionToggleHelpers.FinalizeFlatSectionFromIndex(networkingToggle, container, networkingStart, directConnected, visible =>
+            PanelSectionToggleHelpers.FinalizeBoxedSectionFromIndex(networkingToggle, container, networkingStart, directConnected, visible =>
             {
                 if (visible)
                 {
                     RefreshDirectConnectionVisibility(toggleDirectConnections.Value);
                 }
-                tabDescriptor?.ForceRebuild();
+                PanelSectionToggleHelpers.RebuildSectionLayout(networkingToggle, container);
             });
         }
 

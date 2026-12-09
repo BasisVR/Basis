@@ -4339,6 +4339,8 @@
     { "key": "ui.resetPage.title", "value": "重置 {0}" },
     { "key": "ui.resetPage.description", "value": "將此頁面重設為預設值。" },
     { "key": "ui.resetPage.confirm", "value": "將所有 {0} 設定重設為預設值？" },
+    { "key": "ui.changedMarker.tooltip", "value": "已變更預設值：{0}（預設 {1}）。點擊以重設。" },
+    { "key": "ui.changedMarker.tooltip.short", "value": "已變更預設值。點擊以重設。" },
     { "key": "ui.panelOptions.title", "value": "選項" },
     { "key": "ui.panelOptions.body", "value": "選擇要如何處理「{0}」。" },
     { "key": "ui.resetValue.hint.desktop", "value": "按一下滑鼠中鍵查看選項。" },
