@@ -10,10 +10,10 @@ namespace Basis.IK
 {
     public struct BasisArmState
     {
-        public float SwivelDeg, SwitchTimer, PriorDeg, RawDeg, ReachRatio, ElbowDeg, HumeralDeg, PronationDeg, WristFlexDeg, WristDevDeg, Cost, ShoulderBlend, UpperPoleDeg;
+        public float SwivelDeg, SwitchTimer, PriorDeg, RawDeg, ReachRatio, ElbowDeg, HumeralDeg, PronationDeg, WristFlexDeg, WristDevDeg, Cost, ShoulderBlend, UpperPoleDeg, HandRollDeg, HandTwistDeg;
         public Vector3 LastTarget, LastAxis, ElbowDir, PriorDir, HintPosition, ConstrainedHintPosition;
         public Quaternion ShoulderHold;
-        public bool Seeded, Switched, ShoulderHeld, PoleSeeded;
+        public bool Seeded, Switched, ShoulderHeld, PoleSeeded, TwistSeeded;
     }
     public struct BasisLegSlotState
     {
