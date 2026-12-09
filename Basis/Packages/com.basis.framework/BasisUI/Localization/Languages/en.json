@@ -21525,6 +21525,22 @@
       "value": "override"
     },
     {
+      "key": "settings.controls.keyboard.map.movement",
+      "value": "Movement"
+    },
+    {
+      "key": "settings.controls.keyboard.map.key.tooltip",
+      "value": "{0}: {1}. Click to change it."
+    },
+    {
+      "key": "settings.controls.keyboard.map.key.unbound",
+      "value": "{0} is not bound to anything."
+    },
+    {
+      "key": "settings.controls.keyboard.map.listening",
+      "value": "Press the new key for {0}. Escape cancels."
+    },
+    {
       "key": "settings.controls.keyboard.movementWasd",
       "value": "Movement (WASD)"
     },
@@ -21711,10 +21727,6 @@
     {
       "key": "settings.controls.keyboard.resetAll.tooltip",
       "value": "Put every key back to its default."
-    },
-    {
-      "key": "settings.controls.keyboard.resetAll.none",
-      "value": "Every key is already at its default."
     },
     {
       "key": "settings.controls.roles.boundTo",

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public static class SettingsProviderKeyboardBindings
+public static partial class SettingsProviderKeyboardBindings
 {
     public const string BindingOverridesKey = "InputBindingOverrides";
 
@@ -23,6 +23,8 @@ public static class SettingsProviderKeyboardBindings
         // One section for every key, each kind of key under its own heading.
         CreateCollapsibleSection(container, BasisLocalization.Get("settings.controls.keyboardBindings.title"), BasisLocalization.Get("settings.controls.keyboardBindings.description"), section =>
         {
+            KeyboardMapView map = CreateKeyboardMap(section);
+
             // Movement — split WASD vs Arrow Keys
             BuildSplitCompositeGroups(section, playerMap.FindAction("Move"),
                 BasisLocalization.Get("settings.controls.keyboard.movementWasd"), BasisLocalization.Get("settings.controls.keyboard.movementWasd.description"),
@@ -30,11 +32,11 @@ public static class SettingsProviderKeyboardBindings
                 session);
 
             // Vertical Movement
-            BuildActionGroup(section, playerMap.FindAction("MoveLocalUpDown"), "fly",
+            BuildActionGroup(section, playerMap.FindAction("MoveLocalUpDown"), "fly", CategoryVertical,
                 BasisLocalization.Get("settings.controls.keyboard.verticalMovement"), BasisLocalization.Get("settings.controls.keyboard.verticalMovement.description"), session);
 
             // Actions
-            BuildSimpleGroup(section, playerMap, session, BasisLocalization.Get("settings.controls.keyboard.actions"), BasisLocalization.Get("settings.controls.keyboard.actions.description"),
+            BuildSimpleGroup(section, playerMap, session, CategoryActions, BasisLocalization.Get("settings.controls.keyboard.actions"), BasisLocalization.Get("settings.controls.keyboard.actions.description"),
                 ("Jump", BasisLocalization.Get("settings.controls.keyboard.action.jump")),
                 ("Running", BasisLocalization.Get("settings.controls.keyboard.action.sprint")),
                 ("Crouch", BasisLocalization.Get("settings.controls.keyboard.action.crouch")),
@@ -42,21 +44,22 @@ public static class SettingsProviderKeyboardBindings
                 ("ToggleMicMute", BasisLocalization.Get("settings.controls.keyboard.action.microphoneInput")));
 
             // Camera
-            BuildActionGroup(section, playerMap.FindAction("Look Delta"), "look",
+            BuildActionGroup(section, playerMap.FindAction("Look Delta"), "look", CategoryCamera,
                 BasisLocalization.Get("settings.controls.keyboard.camera"), BasisLocalization.Get("settings.controls.keyboard.camera.description"), session);
 
             // Menu
-            BuildSimpleGroup(section, playerMap, session, BasisLocalization.Get("settings.controls.keyboard.menu"), BasisLocalization.Get("settings.controls.keyboard.menu.description"),
+            BuildSimpleGroup(section, playerMap, session, CategoryMenu, BasisLocalization.Get("settings.controls.keyboard.menu"), BasisLocalization.Get("settings.controls.keyboard.menu.description"),
                 ("Tab", BasisLocalization.Get("settings.controls.keyboard.action.freeCursor")),
                 ("OpenChat", BasisLocalization.Get("settings.controls.keyboard.action.openChat")));
 
             // Mode Switching
-            BuildSimpleGroup(section, playerMap, session, BasisLocalization.Get("settings.controls.keyboard.modeSwitching"), BasisLocalization.Get("settings.controls.keyboard.modeSwitching.description"),
+            BuildSimpleGroup(section, playerMap, session, CategoryMode, BasisLocalization.Get("settings.controls.keyboard.modeSwitching"), BasisLocalization.Get("settings.controls.keyboard.modeSwitching.description"),
                 ("HotSwitchToDesktop", BasisLocalization.Get("settings.controls.keyboard.action.desktopMode")),
                 ("HotSwtichToXR", BasisLocalization.Get("settings.controls.keyboard.action.xrMode")),
                 ("HotSwtichToVR", BasisLocalization.Get("settings.controls.keyboard.action.vrMode")));
 
             CreateResetAllButton(section, session);
+            map.Bind(session);
             session.RefreshAll();
             BindingOverridesChanged += session.RefreshAll;
         });
@@ -99,19 +102,19 @@ public static class SettingsProviderKeyboardBindings
         {
             PanelElementDescriptor group = CreateSubGroup(section, primaryTitle, primaryDesc);
             foreach (var (index, label) in primaryEntries)
-                CreateBindingRow(group, action, index, label, session);
+                CreateBindingRow(group, action, index, label, session, CategoryMovement);
         }
 
         if (altEntries.Count > 0)
         {
             PanelElementDescriptor group = CreateSubGroup(section, altTitle, altDesc);
             foreach (var (index, label) in altEntries)
-                CreateBindingRow(group, action, index, label, session);
+                CreateBindingRow(group, action, index, label, session, CategoryMovement);
         }
     }
 
     private static void BuildActionGroup(
-        PanelElementDescriptor section, InputAction action, string actionKey,
+        PanelElementDescriptor section, InputAction action, string actionKey, int category,
         string groupTitle, string groupDesc,
         RebindSession session)
     {
@@ -154,12 +157,12 @@ public static class SettingsProviderKeyboardBindings
         {
             PanelElementDescriptor group = CreateSubGroup(section, groupTitle, groupDesc);
             foreach (var (index, label) in entries)
-                CreateBindingRow(group, action, index, label, session);
+                CreateBindingRow(group, action, index, label, session, category);
         }
     }
 
     private static void BuildSimpleGroup(
-        PanelElementDescriptor section, InputActionMap playerMap, RebindSession session,
+        PanelElementDescriptor section, InputActionMap playerMap, RebindSession session, int category,
         string groupTitle, string groupDesc,
         params (string actionName, string label)[] actions)
     {
@@ -183,7 +186,7 @@ public static class SettingsProviderKeyboardBindings
         {
             PanelElementDescriptor group = CreateSubGroup(section, groupTitle, groupDesc);
             foreach (var (action, index, label) in entries)
-                CreateBindingRow(group, action, index, label, session);
+                CreateBindingRow(group, action, index, label, session, category);
         }
     }
 
@@ -295,6 +298,9 @@ public static class SettingsProviderKeyboardBindings
         public int Index;
         public string Label;
         public string DefaultKey;
+        public int Category;
+        public string Note;
+        public PanelElementDescriptor Group;
 
         public bool IsGone => Button == null || Button.IsReleased || Button.Descriptor == null;
 
@@ -318,6 +324,13 @@ public static class SettingsProviderKeyboardBindings
         public PanelButton ResetAllButton;
         public BindingRow Active;
         public Action Cancel;
+        public GameObject GuardHost;
+        public event Action Changed;
+
+        public void NotifyChanged()
+        {
+            Changed?.Invoke();
+        }
 
         public RebindSession(InputActionAsset asset)
         {
@@ -354,7 +367,13 @@ public static class SettingsProviderKeyboardBindings
             }
 
             bool any = HasAnyOverride(Asset);
-            ResetAllButton.SetInteractable(any, any ? null : BasisLocalization.Get("settings.controls.keyboard.resetAll.none"));
+            GameObject resetObject = ResetAllButton.gameObject;
+            if (resetObject.activeSelf != any)
+            {
+                resetObject.SetActive(any);
+                RebuildUpward(resetObject.transform.parent as RectTransform);
+            }
+            NotifyChanged();
         }
 
         public void ShowRow(BindingRow row, string note)
@@ -364,6 +383,7 @@ public static class SettingsProviderKeyboardBindings
                 return;
             }
 
+            row.Note = note;
             string title = FormatTitle(row.Label, row.DefaultKey, row.CurrentKey);
             row.Button.Descriptor.SetTitle(note == null ? title : $"{title} {note}");
 
@@ -391,13 +411,15 @@ public static class SettingsProviderKeyboardBindings
     }
 
     private static void CreateBindingRow(PanelElementDescriptor parent, InputAction action,
-        int bindingIndex, string label, RebindSession session)
+        int bindingIndex, string label, RebindSession session, int category)
     {
         BindingRow row = new BindingRow
         {
             Action = action,
             Index = bindingIndex,
             Label = label,
+            Category = category,
+            Group = parent,
             DefaultKey = ReadableKey(action.bindings[bindingIndex].path),
         };
 
@@ -535,9 +557,10 @@ public static class SettingsProviderKeyboardBindings
 
         button.Descriptor.SetTitle($"{row.Label} — {BasisLocalization.Get("settings.controls.keyboard.pressKey")}");
 
-        if (!button.TryGetComponent(out RebindGuard guard))
+        GameObject guardHost = button.gameObject.activeInHierarchy || session.GuardHost == null ? button.gameObject : session.GuardHost;
+        if (!guardHost.TryGetComponent(out RebindGuard guard))
         {
-            guard = button.gameObject.AddComponent<RebindGuard>();
+            guard = guardHost.AddComponent<RebindGuard>();
         }
 
         bool wasEnabled = action.enabled;
@@ -560,6 +583,7 @@ public static class SettingsProviderKeyboardBindings
             if (session.Active == row)
             {
                 session.Active = null;
+                session.NotifyChanged();
             }
             if (guard != null)
             {
@@ -609,6 +633,7 @@ public static class SettingsProviderKeyboardBindings
 
         session.Active = row;
         session.Cancel = cancel;
+        session.NotifyChanged();
         guard.Lost = cancel;
         button.OnInstanceReleased += cancel;
         operation.Start();
