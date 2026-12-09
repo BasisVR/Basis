@@ -8,7 +8,7 @@ namespace Basis.IK
         public const float MinElbowInteriorDeg = 20f;
         public const float HeadFadeStartSin = 0.15f, HeadFadeFullSin = 0.45f, RestOutward = 0.35f, RestBack = 0.25f;
         public const float MinReachFraction = 0.05f, MinReachDirectionFraction = 0.15f,ModelWeight = 0.85f, TeleportFraction = 0.6f;
-        public const float ForearmHandTwistShare = 0.75f;
+        public const float ForearmHandTwistShare = 0.70f, UpperArmHandTwistShare = 0.25f;
         public const float ForearmRollMaxDeg = 120f, WrapFadeStartDeg = 155f, WrapFadeEndDeg = 178f;
         public const float UpperArmPoleTwistShare = 0.5f, UpperArmPoleUnwrapMaxDeg = 270f;
         public const float UpperArmPoleRaisedShare = 1f, UpperArmPoleRaiseStart = 0.1f, UpperArmPoleRaiseEnd = 0.8f;
@@ -315,7 +315,13 @@ namespace Basis.IK
                 upperRot = Quaternion.AngleAxis(UnwrapPole(poleDeg, ref state) * UpperArmPoleShare(u, i.TorsoUp), u) * upperRot;
             }
             lowerRot = Align(restLowerRot, w0, w, h0, r.Hinge, 1f);
-            forearmRollDeg = ForearmRoll(i, r, lowerRot, restLowerRot);
+            float demand = HandTwistDemand(i, r, lowerRot, restLowerRot);
+            forearmRollDeg = TwistRoll(demand, ForearmHandTwistShare);
+            float upperRollDeg = TwistRoll(demand, UpperArmHandTwistShare);
+            if (upperRollDeg > 0.001f || upperRollDeg < -0.001f)
+            {
+                upperRot = Quaternion.AngleAxis(upperRollDeg, u) * upperRot;
+            }
         }
         public static float UpperArmPoleShare(Vector3 upperDir, Vector3 torsoUp)
         {
@@ -333,7 +339,15 @@ namespace Basis.IK
             state.PoleSeeded = true;
             return poleDeg;
         }
-        public static float ForearmRoll(in BasisArmSolveInput i, in BasisArmSolveResult r, Quaternion lowerRot, Quaternion restLowerRot)
+        public static float ForearmRoll(in BasisArmSolveInput i, in BasisArmSolveResult r, Quaternion lowerRot, Quaternion restLowerRot) => TwistRoll(HandTwistDemand(i, r, lowerRot, restLowerRot), ForearmHandTwistShare);
+        public static float TwistRoll(float demand, float share)
+        {
+            float magnitude = Mathf.Abs(demand);
+            float roll = magnitude * share * (1f - Smoothstep(WrapFadeStartDeg, WrapFadeEndDeg, magnitude));
+            if (roll > ForearmRollMaxDeg) roll = ForearmRollMaxDeg;
+            return demand < 0f ? -roll : roll;
+        }
+        public static float HandTwistDemand(in BasisArmSolveInput i, in BasisArmSolveResult r, Quaternion lowerRot, Quaternion restLowerRot)
         {
             Vector3 forearm = r.Hand - r.Elbow;
             float forearmSqr = forearm.sqrMagnitude;
@@ -343,10 +357,7 @@ namespace Basis.IK
             }
             Quaternion lowerInv = Quaternion.Inverse(lowerRot);
             Quaternion delta = lowerInv * i.TargetRotation * Quaternion.Inverse(Quaternion.Inverse(restLowerRot) * i.RestHandRotation);
-            float demand = BasisTwistSolveCore.SignedTwistAngleDeg(delta, lowerInv * (forearm / Mathf.Sqrt(forearmSqr))), magnitude = Mathf.Abs(demand);
-            float roll = magnitude * ForearmHandTwistShare * (1f - Smoothstep(WrapFadeStartDeg, WrapFadeEndDeg, magnitude));
-            if (roll > ForearmRollMaxDeg) roll = ForearmRollMaxDeg;
-            return demand < 0f ? -roll : roll;
+            return BasisTwistSolveCore.SignedTwistAngleDeg(delta, lowerInv * (forearm / Mathf.Sqrt(forearmSqr)));
         }
         // Swing rest so from points along to, then roll about to by twistShare of the angle that lines the rest hinge up with hinge.
         static Quaternion Align(Quaternion rest, Vector3 from, Vector3 to, Vector3 hingeRest, Vector3 hinge, float twistShare)
