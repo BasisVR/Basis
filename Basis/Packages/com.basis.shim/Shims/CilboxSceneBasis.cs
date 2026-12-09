@@ -296,10 +296,12 @@ namespace Cilbox
 			// bypassing the VideoPlayerShim URL trust prompt.
 			// OutputFrameIsTopLeftOrigin is the per-client orientation flag DMX/video sinks XOR
 			// into their flip so the grid isn't upside-down on GPUs that can't normalize it.
+#if BASIS_HAS_MEDIAPLAYER
 			{ typeof(BasisMediaPlayer), new HashSet<string>{
 				$"get_{nameof(BasisMediaPlayer.OutputTexture)}",
 				$"get_{nameof(BasisMediaPlayer.OutputFrameIsTopLeftOrigin)}",
 				} },
+#endif
 			{ typeof(Basis.Shims.BasisVoiceRoutingShim), new HashSet<string>{
 				nameof(Basis.Shims.BasisVoiceRoutingShim.HasConsent),
 				nameof(Basis.Shims.BasisVoiceRoutingShim.RouteVoiceToObject),

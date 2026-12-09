@@ -115,7 +115,6 @@ This would not be possible without the following:
 This project includes third-party software under the following licenses:
 
 ### Apache License 2.0
-- [Steam Audio](https://github.com/ValveSoftware/steam-audio) - See `Basis/Packages/com.steam.steamaudio/LICENSE.md`
 - [OpenLipSync ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT) - See `Basis/Packages/com.basisvr.openlipsync/THIRD_PARTY_NOTICES.md`
 - [SQLitePCLRaw](https://github.com/ericsink/SQLitePCL.raw) - Copyright Eric Sink and contributors. NuGet dependency of the standalone server's sqlite player storage.
 
@@ -129,10 +128,7 @@ This project includes third-party software under the following licenses:
 ### MIT
 - [uLipSync](https://github.com/hecomi/uLipSync) - Copyright 2021 hecomi. See `Basis/Packages/com.hecomi.ulipsync/LICENSE.md`
 - [OpusSharp](https://github.com/AvionBlock/OpusSharp) - Copyright 2026 AvionBlock. See `Basis/Packages/com.avionblock.opussharp/LICENSE.txt`
-- [URP Volumetric Fog](https://github.com/cqf2186863072/URP-Volumetric-Fog) - Copyright 2025 Cristian Qiu Felez. See `Basis/Packages/com.cqf.urpvolumetricfog/LICENSE.md`
 - [RNNoise.Net](https://github.com/Yellow-Dog-Man/RNNoise.Net) - Copyright 2023 Yellow Dog Man Studios. See `Basis/Packages/com.xiph.rnnoise/LICENSE`
-- [HVR Basis Comms](https://github.com/BasisVR/Basis/tree/developer/Basis/Packages/dev.hai-vr.basis.comms) - Copyright 2025 Hai~ and MR LUKE B DOOLAN. See `Basis/Packages/dev.hai-vr.basis.comms/LICENSE`
-- [HVR Basis NDMF](https://github.com/BasisVR/Basis/tree/developer/Basis/Packages/dev.hai-vr.basis.ndmf) - Copyright (c) 2025 Haï~. See `Basis/Packages/dev.hai-vr.basis.ndmf/LICENSE`
 - [MeaMod.DNS](https://github.com/meamod/MeaMod.DNS) - Copyright 2021 James Weston. See `Basis/Packages/nuget.meamod.dns/LICENSE`
 - [Newtonsoft.Json](https://github.com/JamesNK/Newtonsoft.Json) - Copyright 2007 James Newton-King. See `Basis/Packages/org.basisvr.newtonsoft.json/LICENSE`
 - [BouncyCastle](https://github.com/bcgit/bc-csharp) - Copyright 2000-2024 The Legion of the Bouncy Castle Inc. See `Basis/Packages/org.basisvr.bouncycastle/LICENSE`

@@ -120,6 +120,7 @@ namespace Basis.BasisUI
             if (AlternateButton != null)
             {
                 AlternateButton.Descriptor.SetTitle(label);
+                FitButtonsToContent();
                 return;
             }
 
@@ -131,6 +132,7 @@ namespace Basis.BasisUI
             AlternateButton.rectTransform.SetSiblingIndex(DeclineButton.rectTransform.GetSiblingIndex());
             MatchButtonMetrics(AcceptButton, AlternateButton);
             AlternateButton.OnClicked += ResolveAlternate;
+            FitButtonsToContent();
         }
 
         public PanelButton AddOption(string label, Action onChosen, bool closes = true)
@@ -148,6 +150,7 @@ namespace Basis.BasisUI
                 onChosen();
                 if (closes) Resolve(true);
             };
+            FitButtonsToContent();
             return button;
         }
 
@@ -206,7 +209,7 @@ namespace Basis.BasisUI
             RectTransform scrollArea = scroll.rectTransform;
             scrollArea.anchorMin = Vector2.zero;
             scrollArea.anchorMax = Vector2.one;
-            scrollArea.offsetMin = new Vector2(DetailSideInset, DetailBottomInset);
+            scrollArea.offsetMin = new Vector2(DetailSideInset, FooterClearance(host) + DetailBottomInset);
             scrollArea.offsetMax = new Vector2(-DetailSideInset, -(questionHeight + DetailTopGap));
 
             RectTransform content = scroll.ContentParent;
@@ -252,6 +255,30 @@ namespace Basis.BasisUI
             {
                 scrollView.verticalNormalizedPosition = 1f;
             }
+        }
+
+        private float FooterClearance(RectTransform host)
+        {
+            RectTransform footer = AcceptButton != null ? AcceptButton.rectTransform.parent as RectTransform : null;
+            if (footer == null)
+            {
+                return 0f;
+            }
+
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rectTransform);
+            Vector3[] corners = new Vector3[4];
+            float top = float.MinValue;
+            footer.GetWorldCorners(corners);
+            top = Mathf.Max(top, host.InverseTransformPoint(corners[1]).y);
+            for (int Index = 0; Index < footer.childCount; Index++)
+            {
+                if (footer.GetChild(Index) is RectTransform child && child.gameObject.activeSelf)
+                {
+                    child.GetWorldCorners(corners);
+                    top = Mathf.Max(top, host.InverseTransformPoint(corners[1]).y);
+                }
+            }
+            return Mathf.Max(0f, top - host.rect.yMin);
         }
 
         private void GrowForDetails(float questionHeight, float listHeight)
@@ -630,17 +657,7 @@ namespace Basis.BasisUI
 
         private float GetUsableDescriptionHeight(TextMeshProUGUI descriptionLabel)
         {
-            float height = descriptionLabel.rectTransform.rect.height;
-            RectTransform footer = AcceptButton != null
-                ? AcceptButton.rectTransform.parent as RectTransform
-                : null;
-            if (footer == null)
-            {
-                return height;
-            }
-
-            LayoutRebuilder.ForceRebuildLayoutImmediate(footer);
-            return Mathf.Max(0f, height - footer.rect.height);
+            return Mathf.Max(0f, descriptionLabel.rectTransform.rect.height - FooterClearance(descriptionLabel.rectTransform));
         }
 
         public void FillDialogue(string title, string description, string accept, string decline = null)
@@ -669,6 +686,82 @@ namespace Basis.BasisUI
             }
 
             FitDescriptionToContent();
+            FitButtonsToContent();
+        }
+
+        public void FitButtonsToContent()
+        {
+            RectTransform footer = AcceptButton != null ? AcceptButton.rectTransform.parent as RectTransform : null;
+            if (footer == null)
+            {
+                return;
+            }
+
+            List<TextMeshProUGUI> labels = new List<TextMeshProUGUI>();
+            PanelButton[] buttons = footer.GetComponentsInChildren<PanelButton>(false);
+            for (int Index = 0; Index < buttons.Length; Index++)
+            {
+                TextMeshProUGUI label = buttons[Index].Descriptor != null ? buttons[Index].Descriptor.TitleLabel : null;
+                if (label == null)
+                {
+                    continue;
+                }
+                if (_buttonFontSizes.TryGetValue(label, out float baseSize))
+                {
+                    label.enableAutoSizing = false;
+                    label.fontSize = baseSize;
+                }
+                else
+                {
+                    _buttonFontSizes[label] = label.fontSize;
+                }
+                labels.Add(label);
+            }
+            if (labels.Count == 0)
+            {
+                return;
+            }
+
+            float maximumWidth = PanelData.Standard(string.Empty).PanelSize.x;
+            float bottomEdge = Data.PanelPosition.y - Data.PanelSize.y * 0.5f;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(footer);
+            while (ButtonLabelOverflows(labels) && Data.PanelSize.x + 0.5f < maximumWidth)
+            {
+                ApplyPanelSize(new Vector2(Mathf.Min(maximumWidth, Data.PanelSize.x + PanelWidthStep), Data.PanelSize.y), Data.PanelPosition, bottomEdge);
+                LayoutRebuilder.ForceRebuildLayoutImmediate(rectTransform);
+            }
+
+            for (int Index = 0; Index < labels.Count; Index++)
+            {
+                TextMeshProUGUI label = labels[Index];
+                if (ButtonLabelOverflow(label) > 0.5f)
+                {
+                    label.fontSizeMax = label.fontSize;
+                    label.fontSizeMin = Mathf.Min(ButtonLabelMinFontSize, label.fontSize);
+                    label.enableAutoSizing = true;
+                    label.ForceMeshUpdate();
+                }
+            }
+        }
+
+        private const float ButtonLabelMinFontSize = 14f;
+        private readonly Dictionary<TextMeshProUGUI, float> _buttonFontSizes = new Dictionary<TextMeshProUGUI, float>();
+
+        private static float ButtonLabelOverflow(TextMeshProUGUI label)
+        {
+            return label.GetPreferredValues(label.text ?? string.Empty, Mathf.Infinity, Mathf.Infinity).x - label.rectTransform.rect.width;
+        }
+
+        private static bool ButtonLabelOverflows(List<TextMeshProUGUI> labels)
+        {
+            for (int Index = 0; Index < labels.Count; Index++)
+            {
+                if (ButtonLabelOverflow(labels[Index]) > 0.5f)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 }

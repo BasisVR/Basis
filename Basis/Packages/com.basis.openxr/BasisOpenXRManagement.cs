@@ -235,10 +235,6 @@ namespace Basis.Scripts.Device_Management.Devices.UnityInputSystem
         }
         private void OnHandUpdate(XRHandSubsystem subsystem, XRHandSubsystem.UpdateSuccessFlags flags, XRHandSubsystem.UpdateType type)
         {
-            if (type != XRHandSubsystem.UpdateType.BeforeRender)
-            {
-                return;
-            }
             LeftHand.OnHandUpdate(subsystem, flags, type);
             RightHand.OnHandUpdate(subsystem, flags, type);
         }

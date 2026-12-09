@@ -13,6 +13,7 @@ using UnityEngine.Rendering;
 /// </summary>
 public class SMModuleVolumetricFogOverrideURP : BasisSettingsBase
 {
+#if BASIS_HAS_VOLUMETRIC_FOG
     private sealed class AuthoredFogState
     {
         public bool EnabledOverride;
@@ -207,4 +208,13 @@ public class SMModuleVolumetricFogOverrideURP : BasisSettingsBase
             }
         }
     }
+#else
+    public override void ValidSettingsChange(string matchedSettingName, string optionValue)
+    {
+    }
+
+    public override void ChangedSettings()
+    {
+    }
+#endif
 }

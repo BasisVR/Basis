@@ -20,29 +20,37 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 9ff92ac3eafa96c459f32beeab49e82d
-    m_Address: Packages/com.basis.mediapipe/Models/face_landmarker.task.bytes
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: aa28600e346aa26409295d1d4143988a
-    m_Address: Packages/com.basis.mediapipe/Models/pose_landmarker_lite.task.bytes
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 991c8534233d48c9b9663f4d2f7f77a6
     m_Address: Packages/com.basis.mediapipe/Models/pose_landmarker_full.task.bytes
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 9ff92ac3eafa96c459f32beeab49e82d
+    m_Address: Packages/com.basis.mediapipe/Models/face_landmarker.task.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: aa28600e346aa26409295d1d4143988a
+    m_Address: Packages/com.basis.mediapipe/Models/pose_landmarker_lite.task.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: f85b89cd7e994d67aa953a781ae0b408
     m_Address: Packages/com.basis.mediapipe/Models/pose_landmarker_heavy.task.bytes
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 8959b13be1add604380750c0f2e2f9f5, type: 2}
   m_SchemaSet:
     m_Schemas:
     - {fileID: 11400000, guid: fe317f0d0692a564e88ad2061c6b9006, type: 2}
     - {fileID: 11400000, guid: 36a8cfe2eeeff644e8fac6d297563e38, type: 2}
+    m_SchemaDisplayOrder: []
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

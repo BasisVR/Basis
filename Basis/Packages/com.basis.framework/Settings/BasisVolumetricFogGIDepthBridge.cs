@@ -1,4 +1,4 @@
-#if BASIS_HAS_GI && !UNITY_ANDROID && !UNITY_WEBGL
+#if BASIS_HAS_GI && BASIS_HAS_VOLUMETRIC_FOG && !UNITY_ANDROID && !UNITY_WEBGL
 using UnityEngine;
 
 /// <summary>

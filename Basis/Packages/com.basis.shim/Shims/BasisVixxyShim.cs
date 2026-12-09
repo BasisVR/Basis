@@ -1,3 +1,4 @@
+#if BASIS_HAS_COMMS
 using System;
 using Basis.Scripts.BasisSdk.Players;
 using HVR.Vixxy;
@@ -122,3 +123,4 @@ namespace Basis.Shims
         }
     }
 }
+#endif

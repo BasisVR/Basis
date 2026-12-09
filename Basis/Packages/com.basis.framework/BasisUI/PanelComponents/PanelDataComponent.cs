@@ -42,6 +42,7 @@ namespace Basis.BasisUI
             SettingsBinding?.SetValue(value);
             OnValueChanged?.Invoke(value);
             ApplyValue();
+            RefreshChangedMarker();
             if (LiveFavouriteKey != null) BasisSettingFavourites.LiveChanged(LiveFavouriteKey);
         }
 
@@ -49,6 +50,51 @@ namespace Basis.BasisUI
         {
             Value = value;
             ApplyValue();
+            RefreshChangedMarker();
+        }
+
+        public override void OnCreateEvent()
+        {
+            base.OnCreateEvent();
+            FitTitleToWidth();
+        }
+
+        private void FitTitleToWidth()
+        {
+            TMPro.TextMeshProUGUI title = Descriptor != null ? Descriptor.TitleLabel : null;
+            if (title == null || title.enableAutoSizing || title.textWrappingMode != TMPro.TextWrappingModes.NoWrap)
+            {
+                return;
+            }
+            float size = title.fontSize;
+            title.fontSizeMax = size;
+            title.fontSizeMin = Mathf.Round(size * 0.7f);
+            title.enableAutoSizing = true;
+            title.overflowMode = TMPro.TextOverflowModes.Ellipsis;
+            Vector4 margin = title.margin;
+            margin.z = Mathf.Max(margin.z, 16f);
+            title.margin = margin;
+        }
+
+        private PanelChangedMarker changedMarker;
+
+        protected void RefreshChangedMarker()
+        {
+            if (!Application.isPlaying)
+            {
+                return;
+            }
+            PanelChangedMarker.Refresh(this, ref changedMarker, HasResetDefault && !IsDefaultValue(Value));
+        }
+
+        private bool IsDefaultValue(T value)
+        {
+            T standard = ResetDefaultValue;
+            if (value is float a && standard is float b)
+            {
+                return Mathf.Abs(a - b) <= 0.0001f * Mathf.Max(1f, Mathf.Abs(b));
+            }
+            return EqualityComparer<T>.Default.Equals(value, standard);
         }
 
         protected virtual void ApplyValue()
@@ -73,6 +119,7 @@ namespace Basis.BasisUI
         {
             _resetDefault = value;
             _hasExplicitResetDefault = true;
+            RefreshChangedMarker();
         }
 
         public override bool HasResetDefault =>

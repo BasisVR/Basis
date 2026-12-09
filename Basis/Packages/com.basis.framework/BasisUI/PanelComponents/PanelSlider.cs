@@ -514,6 +514,7 @@ namespace Basis.BasisUI
 
             _lastCurrentValueText = null;
             _hasLastFormattedValue = false;
+            FitValueLabel();
 
             // Paint the fill and the value label now. Nothing else calls ApplyValue until the
             // value changes, so a slider that is never pushed a value — or is pushed one only
@@ -522,6 +523,34 @@ namespace Basis.BasisUI
             // Slider rather than Value also picks up the clamp the new min/max just applied.
             Value = SliderComponent.value;
             ApplyValue();
+        }
+
+        private LayoutElement valueLabelLayout;
+        private float valueLabelBaseMin = -1f;
+
+        private void FitValueLabel()
+        {
+            if (CurrentValueLabel == null || !Application.isPlaying)
+            {
+                return;
+            }
+            if (valueLabelLayout == null && !CurrentValueLabel.TryGetComponent(out valueLabelLayout))
+            {
+                return;
+            }
+            if (valueLabelBaseMin < 0f)
+            {
+                valueLabelBaseMin = Mathf.Max(0f, valueLabelLayout.minWidth);
+            }
+            CurrentValueLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            float widest = Mathf.Max(MeasureValueLabel(Settings.SliderMin), MeasureValueLabel(Settings.SliderMax), MeasureValueLabel(SliderComponent.value));
+            valueLabelLayout.minWidth = Mathf.Max(valueLabelBaseMin, Mathf.Ceil(widest) + 4f);
+        }
+
+        private float MeasureValueLabel(float value)
+        {
+            string text = FormatDisplayValue(value);
+            return string.IsNullOrEmpty(text) ? 0f : CurrentValueLabel.GetPreferredValues(text).x;
         }
 
         public override void SetValueWithoutNotify(float value)

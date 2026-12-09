@@ -14743,6 +14743,14 @@
       "value": "Reset all {0} settings to defaults?"
     },
     {
+      "key": "ui.changedMarker.tooltip",
+      "value": "Changed from default: {0} (default {1}). Click to reset."
+    },
+    {
+      "key": "ui.changedMarker.tooltip.short",
+      "value": "Changed from default. Click to reset."
+    },
+    {
       "key": "ui.panelOptions.title",
       "value": "Options"
     },
@@ -16092,11 +16100,11 @@
     },
     {
       "key": "settings.microphone.icon.alwaysVisible",
-      "value": "AlwaysVisible"
+      "value": "Always Visible"
     },
     {
       "key": "settings.microphone.icon.activityDetection",
-      "value": "ActivityDetection"
+      "value": "Activity Detection"
     },
     {
       "key": "settings.microphone.icon.hidden",
@@ -21517,6 +21525,22 @@
       "value": "override"
     },
     {
+      "key": "settings.controls.keyboard.map.movement",
+      "value": "Movement"
+    },
+    {
+      "key": "settings.controls.keyboard.map.key.tooltip",
+      "value": "{0}: {1}. Click to change it."
+    },
+    {
+      "key": "settings.controls.keyboard.map.key.unbound",
+      "value": "{0} is not bound to anything."
+    },
+    {
+      "key": "settings.controls.keyboard.map.listening",
+      "value": "Press the new key for {0}. Escape cancels."
+    },
+    {
       "key": "settings.controls.keyboard.movementWasd",
       "value": "Movement (WASD)"
     },
@@ -21703,10 +21727,6 @@
     {
       "key": "settings.controls.keyboard.resetAll.tooltip",
       "value": "Put every key back to its default."
-    },
-    {
-      "key": "settings.controls.keyboard.resetAll.none",
-      "value": "Every key is already at its default."
     },
     {
       "key": "settings.controls.roles.boundTo",

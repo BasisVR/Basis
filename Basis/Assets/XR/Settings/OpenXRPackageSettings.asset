@@ -335,6 +335,28 @@ MonoBehaviour:
   targetOpenXRApiVersion: 
   required: 0
   customRuntimeLoaderName: 
+--- !u!114 &-6929382076558867614
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1dd64057c785437297711b76aff2a2e1, type: 3}
+  m_Name: BasisMetaBodyTrackingFeature Standalone
+  m_EditorClassIdentifier: Basis.Integration.MetaBodyTracking::Basis.Integration.MetaBodyTracking.BasisMetaBodyTrackingFeature
+  m_enabled: 0
+  nameUi: Basis Meta Body Tracking
+  version: 1.0.0
+  featureIdInternal: com.basis.openxr.feature.metabodytracking
+  openxrExtensionStrings: XR_FB_body_tracking XR_META_body_tracking_full_body XR_META_body_tracking_fidelity XR_META_body_tracking_calibration
+  company: Basis
+  priority: 0
+  targetOpenXRApiVersion: 
+  required: 0
+  customRuntimeLoaderName: 
 --- !u!114 &-6839859109901797412
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1643,6 +1665,28 @@ MonoBehaviour:
   hasReferenceSpaceStage: 0
   hasLeftHandTracker: 0
   hasRightHandTracker: 0
+--- !u!114 &-214976926896632287
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1dd64057c785437297711b76aff2a2e1, type: 3}
+  m_Name: BasisMetaBodyTrackingFeature Android
+  m_EditorClassIdentifier: Basis.Integration.MetaBodyTracking::Basis.Integration.MetaBodyTracking.BasisMetaBodyTrackingFeature
+  m_enabled: 0
+  nameUi: Basis Meta Body Tracking
+  version: 1.0.0
+  featureIdInternal: com.basis.openxr.feature.metabodytracking
+  openxrExtensionStrings: XR_FB_body_tracking XR_META_body_tracking_full_body XR_META_body_tracking_fidelity XR_META_body_tracking_calibration
+  company: Basis
+  priority: 0
+  targetOpenXRApiVersion: 
+  required: 0
+  customRuntimeLoaderName: 
 --- !u!114 &-180047907785125432
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1731,7 +1775,6 @@ MonoBehaviour:
   - {fileID: -4148702767030345292}
   - {fileID: -2354888520993758764}
   - {fileID: -3726446428451588314}
-  - {fileID: 3530917015374028387}
   - {fileID: -8687052475330539911}
   - {fileID: 6283546102346626354}
   - {fileID: -5527199331342034506}
@@ -1744,6 +1787,7 @@ MonoBehaviour:
   - {fileID: 7250268967059146152}
   - {fileID: 65470078155227922}
   - {fileID: -5050395117703223360}
+  - {fileID: -214976926896632287}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 0
@@ -2798,7 +2842,6 @@ MonoBehaviour:
   - {fileID: 569210618942339098}
   - {fileID: -8573264130738293855}
   - {fileID: 9082714065171438442}
-  - {fileID: 2831433334673402095}
   - {fileID: 2947820175386002555}
   - {fileID: 3034969476798155702}
   - {fileID: -7403029748343024022}
@@ -2808,6 +2851,7 @@ MonoBehaviour:
   - {fileID: -3286007569747978312}
   - {fileID: 8094227650706747954}
   - {fileID: 3555321080560329026}
+  - {fileID: -6929382076558867614}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 0

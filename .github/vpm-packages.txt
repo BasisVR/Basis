@@ -16,21 +16,12 @@ com.basis.gizmos
 com.basis.settings
 com.basis.shim
 com.basis.textmeshpro
-com.basis.visualtrackers
-com.basis.examples
-com.basis.addon.snapcontrols
-com.basis.integration.audiolink
-com.basis.mediapipe
-com.basis.mediaplayer
-com.basis.pooltable
-com.basis.provider.servers
 com.basis.eeriemovement
 com.basis.constraints
 com.basis.authoredmotion
-com.basis.developer.streamingmeta
 
 # Re-distributed (sometimes tweaked) MIT/Apache/BSD
-# deps used by sdk, server, openlipsync, framework, hvr-comms.
+# deps used by sdk, server, openlipsync, framework.
 org.basisvr.newtonsoft.json
 org.basisvr.bouncycastle
 org.basisvr.k4os.compression.lz4
@@ -43,20 +34,9 @@ com.unity.render-pipelines.universal
 # Unity-asset deps used by framework, eventdriver, shim.
 com.gator-dragon-games.jigglephysics
 com.avionblock.opussharp
-com.cqf.urpvolumetricfog
-com.llealloo.audiolink
 com.xiph.rnnoise
 com.cnlohr.cilbox
-dev.hai-vr.basis.comms
 
-# MediaPipe face/hand tracking (homuler, MIT) - used by com.basis.mediapipe.
-com.github.homuler.mediapipe
-
-# HVR NDMF hook + license-review tooling (Hai, MIT).
-dev.hai-vr.basis.ndmf
-dev.hai-vr.hvr.license-review
-
-# VR / spatial-audio (Apache 2.0 / BSD-3).
-com.steam.steamaudio
+# VR (BSD-3).
 com.steam.steamvr
 com.valvesoftware.unity.openvr

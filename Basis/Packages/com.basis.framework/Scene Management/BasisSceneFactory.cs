@@ -40,6 +40,7 @@ public static partial class BasisSceneFactory
         BasisScene.Ready -= Initialize;
         BasisScene.Destroyed -= BasisSceneDestroyed;
         SceneManager.sceneUnloaded -= OnSceneUnloaded;
+        ReleasePhysicsCatchUp();
     }
     private static void OnSceneUnloaded(Scene unloadedScene)
     {
@@ -134,6 +135,7 @@ public static partial class BasisSceneFactory
             }
         }
         BasisScene = scene;
+        HoldPhysicsCatchUp();
         AttachMixerToAllSceneAudioSources();
         RespawnCheckTimer = BasisScene.RespawnCheckTimer;
         RespawnHeight = BasisScene.RespawnHeight;
@@ -175,6 +177,42 @@ public static partial class BasisSceneFactory
             BasisLocalPlayer = GameObject.FindAnyObjectByType<BasisLocalPlayer>(FindObjectsInactive.Exclude);
         }
         ForceLoadProbeVolumeData(scene.gameObject.scene);
+    }
+    private const int PhysicsHoldFrames = 8;
+    private static bool s_physicsHeld;
+    private static float s_maximumDeltaTimeBefore;
+    private static int s_physicsHoldVersion;
+
+    /// <summary>
+    /// The frames after a world activates run at most two physics steps each: the activation frame is long, and the fixed-step
+    /// catch-up after it (up to maximumDeltaTime, 16 steps at 50 Hz) stacked another stall on the frames right after it.
+    /// </summary>
+    private static async void HoldPhysicsCatchUp()
+    {
+        if (!s_physicsHeld)
+        {
+            s_maximumDeltaTimeBefore = Time.maximumDeltaTime;
+            s_physicsHeld = true;
+        }
+        Time.maximumDeltaTime = Mathf.Min(s_maximumDeltaTimeBefore, Time.fixedDeltaTime * 2f);
+        int version = ++s_physicsHoldVersion;
+        for (int Index = 0; Index < PhysicsHoldFrames; Index++)
+        {
+            await Awaitable.NextFrameAsync();
+        }
+        if (version == s_physicsHoldVersion)
+        {
+            ReleasePhysicsCatchUp();
+        }
+    }
+    private static void ReleasePhysicsCatchUp()
+    {
+        if (!s_physicsHeld)
+        {
+            return;
+        }
+        Time.maximumDeltaTime = s_maximumDeltaTimeBefore;
+        s_physicsHeld = false;
     }
     private static void ForceLoadProbeVolumeData(Scene scene)
     {
@@ -247,7 +285,7 @@ public static partial class BasisSceneFactory
             return;
         }
         BasisDebug.Log("Forced adaptive probe volume baking set load for scene: " + scene.name, BasisDebug.LogTag.Scene);
-#if Basis_VOLUMETRIC_SUPPORTED
+#if BASIS_HAS_VOLUMETRIC_FOG && Basis_VOLUMETRIC_SUPPORTED
         // The world's APV is now registered, so ask the volumetric fog's baked APV mode to (re)bake its
         // static world-space in-scatter volume from it. No-op unless a fog volume is set to baked APV mode.
         VolumetricFogAPVBaker.RequestRebake();

@@ -8,7 +8,7 @@ using Basis.Scripts.Networking.Receivers;
 using Cilbox;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
-#if STEAMAUDIO_ENABLED && !UNITY_WEBGL
+#if BASIS_HAS_STEAMAUDIO && STEAMAUDIO_ENABLED && !UNITY_WEBGL
 using SteamAudio;
 using NativeMaterial = SteamAudio.Material;
 using NativeVector3 = SteamAudio.Vector3;
@@ -23,7 +23,7 @@ namespace Basis.Shims
 		public const int MaxReflectionSourcesWorld = 16, MaxReflectionSourcesProp = 2, MaxReflectionSourcesAvatar = 1;
 		public const int MaxOcclusionSamplesShared = 16, MaxTransmissionSurfacesWorld = 8, MaxTransmissionSurfacesShared = 4;
 		public const int MaxGeometryTrianglesWorld = 512000;
-#if STEAMAUDIO_ENABLED && !UNITY_WEBGL
+#if BASIS_HAS_STEAMAUDIO && STEAMAUDIO_ENABLED && !UNITY_WEBGL
 		private struct Tracked { public SteamAudioSource source; public CilboxBasisCommon box; }
 		private sealed class Geometry { public MeshFilter filter; public CilboxBasisCommon box; public NativeMaterial material; public Scene sub, parent; public InstancedMesh instance; public bool inScene; public int triangles; public UnityEngine.Matrix4x4 pose; }
 		private static readonly List<Tracked> added = new List<Tracked>(), reflecting = new List<Tracked>();
@@ -346,7 +346,7 @@ namespace Basis.Shims
 	[AutoStaticsCleanup]
 	public static partial class BasisRemotePlayerAudioShim
 	{
-#if STEAMAUDIO_ENABLED && !UNITY_WEBGL
+#if BASIS_HAS_STEAMAUDIO && STEAMAUDIO_ENABLED && !UNITY_WEBGL
 		private sealed class Override { public BasisNetworkReceiver player; public ushort id; public CilboxBasisCommon box; public bool? occlusion, transmission, airAbsorption, directivity, reflections; public float dipoleWeight, dipolePower, reflectionsMix; }
 		private static readonly List<Override> overrides = new List<Override>();
 		public static bool SetOcclusion(object self, BasisNetworkPlayer player, bool enabled)

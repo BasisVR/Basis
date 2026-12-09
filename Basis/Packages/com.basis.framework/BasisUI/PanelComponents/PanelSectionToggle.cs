@@ -8,8 +8,8 @@ namespace Basis.BasisUI
 {
     public sealed class PanelSectionToggle : PanelDataComponent<bool>
     {
-        private const string CollapsedArrow = ">";
-        private const string ExpandedArrow = "\u25bc";
+        private const string ArrowGlyph = "\u25bc";
+        private const float CollapsedArrowAngle = 90f;
         private const float CompactHeightScale = 0.8f;
 
         // Avoid scaling inappropriately large or sentinel preferred-height values.
@@ -497,8 +497,10 @@ namespace Basis.BasisUI
             {
                 _arrowLabel.font = titleLabel.font;
                 _arrowLabel.fontSharedMaterial = titleLabel.fontSharedMaterial;
-                _arrowLabel.color = titleLabel.color;
-                _arrowLabel.fontSize = titleLabel.fontSize;
+                Color arrowColor = titleLabel.color;
+                arrowColor.a *= 0.7f;
+                _arrowLabel.color = arrowColor;
+                _arrowLabel.fontSize = titleLabel.fontSize * 0.8f;
                 _arrowLabel.fontStyle = titleLabel.fontStyle;
             }
         }
@@ -617,10 +619,12 @@ namespace Basis.BasisUI
 
         private void UpdateArrow()
         {
-            if (_arrowLabel != null)
+            if (_arrowLabel == null)
             {
-                _arrowLabel.SetText(Expanded ? ExpandedArrow : CollapsedArrow);
+                return;
             }
+            _arrowLabel.SetText(ArrowGlyph);
+            _arrowLabel.transform.localRotation = Quaternion.Euler(0f, 0f, Expanded ? 0f : CollapsedArrowAngle);
         }
     }
 

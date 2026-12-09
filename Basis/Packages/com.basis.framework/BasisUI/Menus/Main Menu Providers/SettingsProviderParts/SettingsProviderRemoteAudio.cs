@@ -1,7 +1,7 @@
 ﻿using Unity.Scripting.LifecycleManagement;
 using Basis.Scripts.Networking;
 using Basis.Scripts.Networking.Receivers;
-#if STEAMAUDIO_ENABLED && !UNITY_WEBGL
+#if BASIS_HAS_STEAMAUDIO && STEAMAUDIO_ENABLED && !UNITY_WEBGL
 using SteamAudio;
 #endif
 using System;
@@ -756,7 +756,7 @@ namespace Basis.BasisUI
             source.spatialize = true;
             source.spatializePostEffects = true;
 
-#if STEAMAUDIO_ENABLED && !UNITY_WEBGL
+#if BASIS_HAS_STEAMAUDIO && STEAMAUDIO_ENABLED && !UNITY_WEBGL
             // Steam Audio settings
             if (source.TryGetComponent<SteamAudioSource>(out var sa))
             {
@@ -841,7 +841,7 @@ namespace Basis.BasisUI
         /// manager singleton exists — <c>SetActiveHRTF</c> returns false — is retried rather
         /// than swallowed. Null until the first successful apply.
         /// </summary>
-#if STEAMAUDIO_ENABLED && !UNITY_WEBGL
+#if BASIS_HAS_STEAMAUDIO && STEAMAUDIO_ENABLED && !UNITY_WEBGL
         private static string _appliedHrtfProfile;
 #endif
 
@@ -852,7 +852,7 @@ namespace Basis.BasisUI
         /// </summary>
         public static void ApplyHrtfProfile()
         {
-#if STEAMAUDIO_ENABLED && !UNITY_WEBGL
+#if BASIS_HAS_STEAMAUDIO && STEAMAUDIO_ENABLED && !UNITY_WEBGL
             string requested = BasisSettingsDefaults.RAHrtfProfile.RawValue;
             if (_appliedHrtfProfile != null && string.Equals(_appliedHrtfProfile, requested, StringComparison.Ordinal))
             {
@@ -875,7 +875,7 @@ namespace Basis.BasisUI
 
         private static List<string> GetHrtfProfileEntries()
         {
-#if STEAMAUDIO_ENABLED && !UNITY_WEBGL
+#if BASIS_HAS_STEAMAUDIO && STEAMAUDIO_ENABLED && !UNITY_WEBGL
             string[] names = (SteamAudioManager.Singleton != null) ? SteamAudioManager.Singleton.hrtfNames : null;
             if (names != null && names.Length > 0)
             {
@@ -905,7 +905,7 @@ namespace Basis.BasisUI
             return AudioRolloffMode.Custom;
         }
 
-#if STEAMAUDIO_ENABLED && !UNITY_WEBGL
+#if BASIS_HAS_STEAMAUDIO && STEAMAUDIO_ENABLED && !UNITY_WEBGL
         private static HRTFInterpolation ParseInterpolation(string value)
         {
             if (string.Equals(value, "bilinear", StringComparison.OrdinalIgnoreCase))

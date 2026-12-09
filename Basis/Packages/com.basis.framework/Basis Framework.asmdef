@@ -80,6 +80,16 @@
             "name": "com.unity.modules.amd",
             "expression": "",
             "define": "BASIS_HAS_AMD"
+        },
+        {
+            "name": "com.steam.steamaudio",
+            "expression": "",
+            "define": "BASIS_HAS_STEAMAUDIO"
+        },
+        {
+            "name": "com.cqf.urpvolumetricfog",
+            "expression": "",
+            "define": "BASIS_HAS_VOLUMETRIC_FOG"
         }
     ],
     "noEngineReferences": false

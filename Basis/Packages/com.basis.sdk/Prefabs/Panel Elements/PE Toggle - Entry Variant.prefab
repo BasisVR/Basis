@@ -565,8 +565,8 @@ MonoBehaviour:
   Background: {fileID: 2885130199011414187}
   ToggleVisualOffset: 35
   TweenDuration: 0.2
-  OffColor: {r: 0.4, g: 0.4, b: 0.4, a: 1}
-  OnColor: {r: 0.5377359, g: 0.5377359, b: 0.7169812, a: 1}
+  OffColor: {r: 0.27, g: 0.27, b: 0.32, a: 1}
+  OnColor: {r: 0.55, g: 0.45, b: 1, a: 1}
 --- !u!224 &1145583136380266281 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8906398806221495751, guid: 00eaf66b466c4644eb2568c728a1dac8, type: 3}

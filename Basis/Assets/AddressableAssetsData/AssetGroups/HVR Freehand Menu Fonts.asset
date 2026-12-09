@@ -38,7 +38,7 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: be9bcc34f67b0e5488986e2f555bbfa2
     m_Address: HVR.Freehand/FontSet/ZhTw
     m_ReadOnly: 0

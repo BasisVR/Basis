@@ -161,10 +161,35 @@ namespace Basis.BasisUI
                     }
                     else
                     {
-                        BasisDebug.LogError($" Unable to build pinned provider for item = {key.Url} failed to get item from cache");
+                        BuildWhenCached(key);
                     }
                 }
             }
+        }
+
+        private static async void BuildWhenCached(BasisDataStoreItemKeys.ItemKey key)
+        {
+            try
+            {
+                await CachedMetaData.PreloadMetaDataForItem(key);
+            }
+            catch (System.Exception ex)
+            {
+                BasisDebug.LogError(ex);
+            }
+            if (!CachedMetaData.TryGetMeta(key.Url, out _))
+            {
+                BasisDebug.LogError($" Unable to build pinned provider for item = {key.Url} failed to get item from cache");
+                return;
+            }
+            foreach (var provider in BasisMenuBase<BasisMainMenu>.Providers)
+            {
+                if (provider is PinnedItemProvider pinned && pinned._key != null && pinned._key.Url == key.Url)
+                {
+                    return;
+                }
+            }
+            RefreshPinnedProviders();
         }
 
     }
