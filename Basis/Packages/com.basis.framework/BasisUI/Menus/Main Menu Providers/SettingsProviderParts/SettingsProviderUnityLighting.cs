@@ -10,7 +10,7 @@ namespace Basis.BasisUI
     [NoAutoStaticsCleanup]
     public static class SettingsProviderUnityLighting
     {
-        public const string Root = "settings.graphics.unity.";
+        public const string Root = "settings.graphics.builtin.";
         private static readonly string[] LowMediumHighLabels = { Root + "option.low", Root + "option.medium", Root + "option.high" };
         private static readonly string[] SsaoQualityLabels = { Root + "option.low", Root + "option.medium", Root + "option.high", Root + "option.custom" };
         private static readonly string[] SurfaceCacheQualityLabels = { Root + "option.low", Root + "option.medium", Root + "option.high", Root + "option.ultra", Root + "option.custom" };

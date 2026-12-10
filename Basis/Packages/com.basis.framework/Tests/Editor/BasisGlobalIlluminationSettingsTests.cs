@@ -593,11 +593,11 @@ namespace Basis.Tests.Graphics
                 Assert.IsTrue(module.GlobalIllumination.enable);
                 Assert.IsTrue(module.GlobalIllumination.specular);
 
-                module.ValidSettingsChange(BasisSettingsDefaults.GlobalIlluminationSolution.BindingKey, "unity");
+                module.ValidSettingsChange(BasisSettingsDefaults.GlobalIlluminationSolution.BindingKey, "builtin");
                 Assert.IsFalse(module.GlobalIllumination.enable);
                 Assert.IsTrue(module.GlobalIllumination.specular, "the global illumination solution must not decide the reflections");
 
-                module.ValidSettingsChange(BasisSettingsDefaults.ReflectionsSolution.BindingKey, "unity");
+                module.ValidSettingsChange(BasisSettingsDefaults.ReflectionsSolution.BindingKey, "builtin");
                 Assert.IsFalse(module.GlobalIllumination.specular);
             }
             finally

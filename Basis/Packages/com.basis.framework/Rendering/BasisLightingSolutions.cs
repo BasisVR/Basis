@@ -13,9 +13,9 @@ namespace Basis.Scripts.Rendering
     public static partial class BasisLightingSolutions
     {
         public const string SolutionBasis = "Basis";
-        public const string SolutionUnity = "Unity";
-        [NoAutoStaticsCleanup] public static readonly string[] SolutionOptions = { SolutionBasis, SolutionUnity };
-        [NoAutoStaticsCleanup] public static readonly string[] SolutionLabelKeys = { "settings.graphics.solution.basis", "settings.graphics.solution.unity" };
+        public const string SolutionBuiltin = "Builtin";
+        [NoAutoStaticsCleanup] public static readonly string[] SolutionOptions = { SolutionBasis, SolutionBuiltin };
+        [NoAutoStaticsCleanup] public static readonly string[] SolutionLabelKeys = { "settings.graphics.solution.basis", "settings.graphics.solution.builtin" };
         [NoAutoStaticsCleanup] private static readonly Dictionary<ScriptableRendererFeature, bool> authored = new Dictionary<ScriptableRendererFeature, bool>();
         [NoAutoStaticsCleanup] private static readonly List<ScriptableRendererFeature> features = new List<ScriptableRendererFeature>();
         [NoAutoStaticsCleanup] private static readonly List<ScriptableRendererFeature> lookup = new List<ScriptableRendererFeature>();
@@ -29,7 +29,7 @@ namespace Basis.Scripts.Rendering
         public static bool UnityGlobalIlluminationRunning => globalIlluminationRunning;
         public static bool UnityReflectionsRunning => reflectionsRunning;
 
-        public static bool IsUnity(string solution) => string.Equals(solution?.Trim(), SolutionUnity, StringComparison.OrdinalIgnoreCase);
+        public static bool IsUnity(string solution) => string.Equals(solution?.Trim(), SolutionBuiltin, StringComparison.OrdinalIgnoreCase);
         public static bool PicksUnityAmbientOcclusion(string solution) => IsUnity(solution) && HasUnityAmbientOcclusion;
         public static bool PicksUnityGlobalIllumination(string solution) => IsUnity(solution) && HasUnityGlobalIllumination;
         public static bool PicksUnityReflections(string solution) => IsUnity(solution) && HasUnityReflections;
