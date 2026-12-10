@@ -63,7 +63,6 @@ Shader "Universal Render Pipeline/2D/Sprite-Lit-Default"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SKINNED_VERTEX_COMPUTE(input);
-                SetUpSpriteInstanceProperties();
                 input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
 
                 Varyings o = CommonLitVertex(input);
@@ -117,7 +116,6 @@ Shader "Universal Render Pipeline/2D/Sprite-Lit-Default"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SKINNED_VERTEX_COMPUTE(input);
-                SetUpSpriteInstanceProperties();
                 input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
 
                 Varyings o = CommonNormalsVertex(input);
@@ -128,9 +126,6 @@ Shader "Universal Render Pipeline/2D/Sprite-Lit-Default"
 
             half4 NormalsRenderingFragment(Varyings input) : SV_Target
             {
-                // Setup instancing for SpriteFlip is used in NormalsRenderingShared
-                SetUpSpriteInstanceProperties();
-
                 return CommonNormalsFragment(input, input.color);
             }
             ENDHLSL
@@ -174,7 +169,6 @@ Shader "Universal Render Pipeline/2D/Sprite-Lit-Default"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SKINNED_VERTEX_COMPUTE(input);
-                SetUpSpriteInstanceProperties();
                 input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
 
                 Varyings o = CommonUnlitVertex(input);

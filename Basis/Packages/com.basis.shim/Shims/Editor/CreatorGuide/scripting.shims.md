@@ -59,6 +59,7 @@ Shims come in three shapes:
 | `BasisSteamAudioShim` | Steam Audio on your own audio sources, plus world acoustic geometry | [Rendering and Audio](/en/docs/scripting/shims/rendering-and-audio) |
 | `BasisRemotePlayerAudioShim` | Override Steam Audio on a remote player's voice | [Rendering and Audio](/en/docs/scripting/shims/rendering-and-audio) |
 | `BasisSpawnShim` | Choose where players arrive and respawn | [Spawning](/en/docs/scripting/shims/spawning) |
+| `BasisSceneShim` | Keep a world as the main scene while it loads other scenes | [Spawning](/en/docs/scripting/shims/spawning) |
 | `Instantiate` (`BasisCilboxInstantiateShim`) | `Instantiate` with the clone cleaned before it turns on | [Spawning](/en/docs/scripting/shims/spawning) |
 | `BasisModelShim` | Build models from GLB, glTF, OBJ, STL or PLY bytes | [Spawning](/en/docs/scripting/shims/spawning) |
 | `BasisScriptBus` | Messages and published values between content on this client | [Script Bus](/en/docs/scripting/shims/script-bus) |

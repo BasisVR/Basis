@@ -17,7 +17,7 @@
 
 #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/SoftShadowProjectVertex.hlsl"
 
-// UnityFlipSprite / SetUpSpriteInstanceProperties / unity_SpriteProps for the sprite caster variant.
+// UnityFlipSprite / unity_SpriteProps for the sprite caster variant.
 #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
 
 // Set per caster by ShadowRendering (from ShadowCaster2D.alphaCutoff), so it is component state rather

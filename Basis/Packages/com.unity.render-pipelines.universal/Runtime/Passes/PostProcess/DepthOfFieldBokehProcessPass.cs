@@ -121,6 +121,7 @@ namespace UnityEngine.Rendering.Universal
                 passData.sourceTexture = sourceTexture;
                 builder.UseTexture(sourceTexture, AccessFlags.Read);
 
+                Debug.Assert(resourceData.cameraDepthTexture.IsValid(), "Camera depth texture is invalid. Depth Of Field requires a depth texture.");
                 passData.depthTexture = resourceData.cameraDepthTexture;
                 builder.UseTexture(resourceData.cameraDepthTexture, AccessFlags.Read);
 

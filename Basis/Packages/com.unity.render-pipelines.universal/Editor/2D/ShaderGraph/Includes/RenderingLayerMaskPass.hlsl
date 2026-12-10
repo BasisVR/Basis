@@ -10,7 +10,6 @@ PackedVaryings vert(Attributes input)
     UNITY_SETUP_INSTANCE_ID(input);
 
 #if !_ENABLE_SORT_3D_AS_2D_COMPATIBLE
-    SetUpSpriteInstanceProperties();
     input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
 #endif
     output = BuildVaryings(input);

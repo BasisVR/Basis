@@ -199,6 +199,7 @@ namespace Basis.Scripts.Networking
 
                 _lastTarget = isHostMode ? null : entry;
                 _lastUserName = isHostMode ? null : BasisLocalPlayer.Instance.DisplayName;
+                BasisCurrentServer.Record(entry, isHostMode, probe);
 
                 ReportConnectionProgress(90f, BasisLocalization.Get("menu.servers.status.connecting"));
                 BasisNetworkManagement.Connect();

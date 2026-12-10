@@ -877,6 +877,34 @@ namespace UnityEditor.Rendering.Universal.Tools
         }
 
         [Test]
+        public void FilterConverters_ReturnsConvertersSortedByElementInfoOrderThenByName()
+        {
+            var types = (IList<Type>)Converters.FilterConverters("BuiltInToURP", new List<string>(), false);
+
+            // Verify relative ordering based on ElementInfo.Order values:
+            // RenderSettings (int.MinValue) < Material (100) < AnimationClip (110) < PPv2 (int.MaxValue)
+            var renderSettingsIndex = types.IndexOf(typeof(BuiltInToURP3DRenderSettingsConverter));
+            var materialIndex = types.IndexOf(typeof(BuiltInToURP3DMaterialUpgrader));
+            var readonlyMaterialIndex = types.IndexOf(typeof(BuiltInToURP3DReadonlyMaterialConverter));
+            var animationClipIndex = types.IndexOf(typeof(AnimationClipConverter));
+            var ppv2Index = types.IndexOf(typeof(PPv2Converter));
+
+            Assert.That(renderSettingsIndex, Is.LessThan(materialIndex),
+                "RenderSettings (Order=int.MinValue) should come before Material (Order=100)");
+            Assert.That(renderSettingsIndex, Is.LessThan(readonlyMaterialIndex),
+                "RenderSettings (Order=int.MinValue) should come before ReadonlyMaterial (Order=100)");
+            Assert.That(materialIndex, Is.LessThan(animationClipIndex),
+                "Material (Order=100) should come before AnimationClip (Order=110)");
+            Assert.That(animationClipIndex, Is.LessThan(ppv2Index),
+                "AnimationClip (Order=110) should come before PPv2 (Order=int.MaxValue)");
+
+            // Verify name tiebreaker for converters with same Order value (100):
+            // "Material Reference Converter" < "Material Shader Converter"
+            Assert.That(readonlyMaterialIndex, Is.LessThan(materialIndex),
+                "ReadonlyMaterial (Name='Material Reference Converter') should come before Material (Name='Material Shader Converter') when Order is equal");
+        }
+
+        [Test]
         public void CommandLine_ArgumentsParsedProperly()
         {
             // case 1 - working command

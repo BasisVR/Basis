@@ -24,12 +24,14 @@ public static partial class BasisNetworkEvents
     /// <summary>Registers the core channel handlers if not already done. Safe to call repeatedly.</summary>
     public static void EnsureInitialized()
     {
-        if (_coreHandlersRegistered)
+        if (!_coreHandlersRegistered)
         {
-            return;
+            _coreHandlersRegistered = true;
+            RegisterCoreHandlers();
         }
-        _coreHandlersRegistered = true;
-        RegisterCoreHandlers();
+        BasisAvatarHostClient.Initialize();
+        BasisContentKeyClient.Initialize();
+        BasisNetworkPreloadManager.Initialize();
     }
 
     public static void NetworkReceiveEvent(NetPeer peer, NetPacketReader Reader, byte channel, DeliveryMethod deliveryMethod)
@@ -787,9 +789,6 @@ public static partial class BasisNetworkEvents
         });
 
         BasisClientMessageRegistry.RegisterCore(BasisNetworkCommons.StorageChannel, BasisServerStorageClient.HandleReply);
-        BasisAvatarHostClient.Initialize();
-        BasisContentKeyClient.Initialize();
-        BasisNetworkPreloadManager.Initialize();
     }
     [AutoStaticsCleanup] public static Action<BasisNetworkStatistics.Snapshot> Snapshotdata;
     public static void IncomingData(NetPacketReader Reader)

@@ -89,7 +89,6 @@ Shader "Basis/UI/MicrophoneLevelRing"
             {
                 Varyings OUT;
                 UNITY_SETUP_INSTANCE_ID(IN);
-                SetUpSpriteInstanceProperties();
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);
                 OUT.positionHCS = TransformObjectToHClip(IN.positionOS.xyz);
                 // Unity supplies the renderer tint separately from the mesh vertex colour. Include

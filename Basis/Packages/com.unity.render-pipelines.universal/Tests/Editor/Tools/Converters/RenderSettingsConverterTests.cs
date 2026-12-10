@@ -18,22 +18,27 @@ namespace UnityEditor.Rendering.Universal.Tools
                 Assert.Ignore("Project without quality settings. Skipping test");
         }
 
-        RenderPipelineAsset m_RenderPipelineAsset;
-        RenderPipelineAsset m_DefaultRenderPipeline;
+        RenderPipelineAsset m_PreviousQualityPipeline;
+        RenderPipelineAsset m_PreviousDefaultPipeline;
         int m_QualityLevel = -1;
-        string m_DefaultFolder = string.Empty;
+        string m_PreviousProjectSettingsFolderPath = string.Empty;
         string m_QualityLevelName = string.Empty;
+        URPLightFalloffSettings m_LightFalloffSettings;
+        LightFalloffMode m_PreviousLightFalloffMode;
 
         [SetUp]
         public void Setup()
         {
-            m_RenderPipelineAsset = QualitySettings.renderPipeline;
+            if (EditorGraphicsSettings.TryGetRenderPipelineSettingsForPipeline<URPLightFalloffSettings, UniversalRenderPipeline>(out m_LightFalloffSettings))
+                m_PreviousLightFalloffMode = m_LightFalloffSettings.lightFalloffMode;
+
+            m_PreviousQualityPipeline = QualitySettings.renderPipeline;
             QualitySettings.renderPipeline = null;
-            m_DefaultRenderPipeline = GraphicsSettings.defaultRenderPipeline;
+            m_PreviousDefaultPipeline = GraphicsSettings.defaultRenderPipeline;
             m_QualityLevel = QualitySettings.GetQualityLevel();
             m_QualityLevelName = QualitySettings.names[m_QualityLevel];
 
-            m_DefaultFolder = UniversalProjectSettings.projectSettingsFolderPath;
+            m_PreviousProjectSettingsFolderPath = UniversalProjectSettings.projectSettingsFolderPath;
             UniversalProjectSettings.projectSettingsFolderPath = nameof(RenderSettingsConverterTests);
         }
 
@@ -47,9 +52,12 @@ namespace UnityEditor.Rendering.Universal.Tools
                 AssetDatabase.Refresh();
             }
 
-            QualitySettings.renderPipeline = m_RenderPipelineAsset;
-            GraphicsSettings.defaultRenderPipeline = m_DefaultRenderPipeline;
-            UniversalProjectSettings.projectSettingsFolderPath = m_DefaultFolder;
+            QualitySettings.renderPipeline = m_PreviousQualityPipeline;
+            GraphicsSettings.defaultRenderPipeline = m_PreviousDefaultPipeline;
+            UniversalProjectSettings.projectSettingsFolderPath = m_PreviousProjectSettingsFolderPath;
+
+            if (m_LightFalloffSettings != null)
+                m_LightFalloffSettings.lightFalloffMode = m_PreviousLightFalloffMode;
         }
 
         [Test]
@@ -140,40 +148,32 @@ namespace UnityEditor.Rendering.Universal.Tools
             if (lightFalloffSettings == null)
                 Assert.Ignore("URP is not the default render pipeline. Skipping test");
 
-            var previousLightFalloffMode = lightFalloffSettings.lightFalloffMode;
             lightFalloffSettings.lightFalloffMode = LightFalloffMode.InverseSquared;
             GraphicsSettings.defaultRenderPipeline = null;
 
-            try
+            var renderSettingsConverter = new BuiltInToURP3DRenderSettingsConverter();
+
+            void OnScanFinished(List<IRenderPipelineConverterItem> scanItems)
             {
-                var renderSettingsConverter = new BuiltInToURP3DRenderSettingsConverter();
-
-                void OnScanFinished(List<IRenderPipelineConverterItem> scanItems)
+                IFolderRenderPipelineConverterItem qualityFolder = null;
+                foreach (var item in scanItems)
                 {
-                    IFolderRenderPipelineConverterItem qualityFolder = null;
-                    foreach (var item in scanItems)
+                    if (item is IFolderRenderPipelineConverterItem folder && folder.name == "Quality")
                     {
-                        if (item is IFolderRenderPipelineConverterItem folder && folder.name == "Quality")
-                        {
-                            qualityFolder = folder;
-                            break;
-                        }
+                        qualityFolder = folder;
+                        break;
                     }
-
-                    Assert.IsNotNull(qualityFolder, "Quality folder not found in scan results");
-
-                    var status = renderSettingsConverter.Convert(qualityFolder.children[m_QualityLevel], out string msg);
-                    Assert.IsTrue(status != Status.Error, msg);
                 }
 
-                renderSettingsConverter.Scan(OnScanFinished);
+                Assert.IsNotNull(qualityFolder, "Quality folder not found in scan results");
 
-                Assert.AreEqual(LightFalloffMode.Quadratic, lightFalloffSettings.lightFalloffMode, "lightFalloffMode mismatch");
+                var status = renderSettingsConverter.Convert(qualityFolder.children[m_QualityLevel], out string msg);
+                Assert.IsTrue(status != Status.Error, msg);
             }
-            finally
-            {
-                lightFalloffSettings.lightFalloffMode = previousLightFalloffMode;
-            }
+
+            renderSettingsConverter.Scan(OnScanFinished);
+
+            Assert.AreEqual(LightFalloffMode.Quadratic, lightFalloffSettings.lightFalloffMode, "lightFalloffMode mismatch");
         }
 
         [Test]
