@@ -140,13 +140,11 @@ float3 UnitySkinSprite(in float3 inputData, in uint4 blendIndices, in float4 ble
     #define unity_SpriteColor  UNITY_ACCESS_INSTANCED_PROP(PerDrawSprite, unity_SpriteRendererColorArray)
     #define unity_SpriteFlip   UNITY_ACCESS_INSTANCED_PROP(PerDrawSprite, unity_SpriteFlipArray)
     #define unity_RendererUserValue asuint(UNITY_ACCESS_INSTANCED_PROP(PerDrawSprite, unity_RendererUserValueArray).x)
+    #if !defined(HAVE_VFX_MODIFICATION)
+        // Refer unity_SpriteProps in UnityInput.hlsl. Instanced sprites only carry the flip;
+        // bone transform (z) and unified deformation (w) offsets are disabled with -1.
+        #define unity_SpriteProps   float4(unity_SpriteFlip.x, unity_SpriteFlip.y, -1.0f, -1.0f)
+    #endif
 #endif // instancing
-
-void SetUpSpriteInstanceProperties()
-{
-#if defined(UNITY_INSTANCING_ENABLED) && !defined(HAVE_VFX_MODIFICATION)
-    unity_SpriteProps = float4(unity_SpriteFlip.x, unity_SpriteFlip.y, -1.0f, -1.0f);
-#endif
-}
 
 #endif

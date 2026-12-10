@@ -280,7 +280,6 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 hoverSphere.PollSystem(interactInput.input.RaycastCoord.position);
 
                 BasisInteractableObject hitInteractable = pickupBlocked ? null : SelectTarget(interactInput, hoverSphere);
-                if (desktopEye && !pickupBlocked) DiagnoseNamePlateMiss(interactInput, hitInteractable);
 
                 if (hitInteractable != null)
                 {

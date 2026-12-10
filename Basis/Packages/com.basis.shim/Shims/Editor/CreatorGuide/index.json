@@ -322,7 +322,7 @@
         {
           "id": "scripting/shims/spawning",
           "title": "Spawning",
-          "description": "BasisSpawnShim, Instantiate (BasisCilboxInstantiateShim) and BasisModelShim.",
+          "description": "BasisSpawnShim, BasisSceneShim, Instantiate (BasisCilboxInstantiateShim) and BasisModelShim.",
           "file": "scripting.shims.spawning.md"
         },
         {

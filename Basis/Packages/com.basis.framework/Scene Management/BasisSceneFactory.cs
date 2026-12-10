@@ -26,21 +26,144 @@ public static partial class BasisSceneFactory
     public static BasisLocalPlayer BasisLocalPlayer;
     private static bool _isLoadingLoadingScene = false;
     [NoAutoStaticsCleanup] private static AsyncOperationHandle<SceneInstance>? _loadingSceneHandle = null;
-
+    private static readonly Dictionary<BasisScene, int> readyOrder = new Dictionary<BasisScene, int>();
+    private static int readyCounter;
+    private static BasisScene heldScene;
+    private static Func<bool> heldValid;
+    public static BasisScene HeldMainScene => HeldValid() ? heldScene : null;
     public static void Initialize()
     {
-        BasisScene.Ready += Initialize;
+        BasisScene.Ready += OnSceneReady;
         BasisScene.Destroyed += BasisSceneDestroyed;
         SceneManager.sceneUnloaded -= OnSceneUnloaded;
         SceneManager.sceneUnloaded += OnSceneUnloaded;
-
+        SceneManager.activeSceneChanged -= OnActiveSceneChanged;
+        SceneManager.activeSceneChanged += OnActiveSceneChanged;
     }
     public static void DeInitialize()
     {
-        BasisScene.Ready -= Initialize;
+        BasisScene.Ready -= OnSceneReady;
         BasisScene.Destroyed -= BasisSceneDestroyed;
         SceneManager.sceneUnloaded -= OnSceneUnloaded;
+        SceneManager.activeSceneChanged -= OnActiveSceneChanged;
+        ClearHold();
+        readyOrder.Clear();
+        sceneCameras.Clear();
         ReleasePhysicsCatchUp();
+    }
+    private static int ReadyOrder(BasisScene scene)
+    {
+        if (!readyOrder.TryGetValue(scene, out int order))
+        {
+            order = ++readyCounter;
+            readyOrder[scene] = order;
+        }
+        return order;
+    }
+    private static void OnSceneReady(BasisScene scene)
+    {
+        ReadyOrder(scene);
+        if (HeldValid() && scene != heldScene)
+        {
+            AttachSecondaryScene(scene);
+            return;
+        }
+        Initialize(scene);
+    }
+    private static void AttachSecondaryScene(BasisScene scene)
+    {
+        BasisDebug.Log("Scene " + scene.gameObject.scene.name + " loaded while " + heldScene.gameObject.scene.name + " keeps the main scene, leaving spawn, camera and lighting alone.", BasisDebug.LogTag.Scene);
+        if (scene.MainCamera != null)
+        {
+            sceneCameras[scene] = CaptureCamera(scene.MainCamera);
+            GameObject.DestroyImmediate(scene.MainCamera.gameObject);
+        }
+        DestroyForeignMainCameras();
+        AttachMixerToAllSceneAudioSources();
+    }
+    private static bool HeldValid()
+    {
+        if (heldScene == null)
+        {
+            return false;
+        }
+        if (heldScene != BasisScene || !heldScene.gameObject.scene.isLoaded || (heldValid != null && !heldValid()))
+        {
+            ClearHold();
+            return false;
+        }
+        return true;
+    }
+    private static void ClearHold()
+    {
+        heldScene = null;
+        heldValid = null;
+    }
+    private static bool InLoadingScene(BasisScene scene)
+    {
+        return scene != null && _loadingSceneHandle != null && _loadingSceneHandle.Value.IsValid() && scene.gameObject.scene == _loadingSceneHandle.Value.Result.Scene;
+    }
+    public static bool CanHoldMainScene(BasisScene scene)
+    {
+        if (scene == null || !scene.IsReady || !scene.gameObject.scene.isLoaded || InLoadingScene(scene))
+        {
+            return false;
+        }
+        if (BasisScene == null || BasisScene == scene || InLoadingScene(BasisScene))
+        {
+            return true;
+        }
+        return ReadyOrder(scene) < ReadyOrder(BasisScene);
+    }
+    public static bool HoldMainScene(BasisScene scene, Func<bool> stillValid, bool respawn)
+    {
+        if (!CanHoldMainScene(scene))
+        {
+            return false;
+        }
+        bool changed = BasisScene != scene;
+        if (changed)
+        {
+            Initialize(scene);
+        }
+        heldScene = scene;
+        heldValid = stillValid;
+        MakeActive(scene);
+        if (changed && respawn && BasisLocalPlayer.Instance != null)
+        {
+            RespawnPlayer(BasisLocalPlayer.Instance);
+        }
+        return true;
+    }
+    public static void ReleaseMainScene(BasisScene scene)
+    {
+        if (scene != null && heldScene == scene)
+        {
+            ClearHold();
+        }
+    }
+    public static bool IsHeldElsewhere(Scene scene)
+    {
+        return HeldValid() && heldScene.gameObject.scene != scene;
+    }
+    private static void MakeActive(BasisScene scene)
+    {
+        if (scene == null)
+        {
+            return;
+        }
+        Scene unityScene = scene.gameObject.scene;
+        if (unityScene.IsValid() && unityScene.isLoaded && SceneManager.GetActiveScene() != unityScene)
+        {
+            SceneManager.SetActiveScene(unityScene);
+        }
+    }
+    private static void OnActiveSceneChanged(Scene previous, Scene next)
+    {
+        if (HeldValid() && next != heldScene.gameObject.scene)
+        {
+            MakeActive(heldScene);
+        }
     }
     private static void OnSceneUnloaded(Scene unloadedScene)
     {
@@ -53,25 +176,45 @@ public static partial class BasisSceneFactory
             // DontDestroyOnLoad, so they stay referenced through the pass.
             BasisMemoryReclaim.Request("world unload");
             LoadLoadingScene();
+            return;
+        }
+        if (BasisScene != null)
+        {
+            MakeActive(BasisScene);
         }
     }
     public static void BasisSceneDestroyed(BasisScene UnloadingScene)
     {
+        readyOrder.Remove(UnloadingScene);
+        sceneCameras.Remove(UnloadingScene);
+        if (heldScene == UnloadingScene)
+        {
+            ClearHold();
+        }
         if(UnloadingScene != BasisScene)
         {
             return;
         }
-
+        BasisScene latest = null;
+        int latestOrder = int.MinValue;
         BasisScene[] scenes = Object.FindObjectsByType<BasisScene>(FindObjectsInactive.Exclude);
         foreach(BasisScene potentialMainScene in scenes)
         {
-            if (potentialMainScene == UnloadingScene)
+            if (potentialMainScene == UnloadingScene || !potentialMainScene.gameObject.scene.isLoaded)
             {
                 continue;
             }
-
-            Initialize(potentialMainScene);
-            return;
+            int order = ReadyOrder(potentialMainScene);
+            if (order > latestOrder)
+            {
+                latest = potentialMainScene;
+                latestOrder = order;
+            }
+        }
+        if (latest != null)
+        {
+            Initialize(latest);
+            MakeActive(latest);
         }
     }
     private static async void LoadLoadingScene()
@@ -141,14 +284,34 @@ public static partial class BasisSceneFactory
         RespawnHeight = BasisScene.RespawnHeight;
         if (scene.MainCamera != null)
         {
-            LoadCameraProperties(scene.MainCamera);
+            BNL.Log("Loading Camera Properties From Camera " + scene.MainCamera.gameObject.name);
+            SceneCameraSettings settings = CaptureCamera(scene.MainCamera);
+            sceneCameras[scene] = settings;
+            ApplyCameraSettings(settings);
             GameObject.DestroyImmediate(scene.MainCamera.gameObject);
             BasisDebug.Log("Destroying Main Camera Attached To Scene");
+        }
+        else if (sceneCameras.TryGetValue(scene, out SceneCameraSettings remembered))
+        {
+            ApplyCameraSettings(remembered);
         }
         else
         {
             BasisDebug.Log("No attached camera to scene script Found");
         }
+        DestroyForeignMainCameras();
+        if (BasisLocalPlayer.Instance != null)
+        {
+            BasisLocalPlayer = BasisLocalPlayer.Instance;
+        }
+        else
+        {
+            BasisLocalPlayer = GameObject.FindAnyObjectByType<BasisLocalPlayer>(FindObjectsInactive.Exclude);
+        }
+        ForceLoadProbeVolumeData(scene.gameObject.scene);
+    }
+    private static void DestroyForeignMainCameras()
+    {
         List<GameObject> MainCameras = new List<GameObject>();
         GameObject.FindGameObjectsWithTag("MainCamera", MainCameras);
         int Count = MainCameras.Count;
@@ -168,15 +331,6 @@ public static partial class BasisSceneFactory
                 }
             }
         }
-        if (BasisLocalPlayer.Instance != null)
-        {
-            BasisLocalPlayer = BasisLocalPlayer.Instance;
-        }
-        else
-        {
-            BasisLocalPlayer = GameObject.FindAnyObjectByType<BasisLocalPlayer>(FindObjectsInactive.Exclude);
-        }
-        ForceLoadProbeVolumeData(scene.gameObject.scene);
     }
     private const int PhysicsHoldFrames = 8;
     private static bool s_physicsHeld;
@@ -291,28 +445,61 @@ public static partial class BasisSceneFactory
         VolumetricFogAPVBaker.RequestRebake();
 #endif
     }
+    private struct SceneCameraSettings
+    {
+        public bool occlusion, physical, hasData, dithering;
+        public Color background;
+        public CameraClearFlags clearFlags;
+        public float barrel, far, near;
+        public Transform volumeTrigger;
+    }
+    private static readonly Dictionary<BasisScene, SceneCameraSettings> sceneCameras = new Dictionary<BasisScene, SceneCameraSettings>();
+    private static SceneCameraSettings CaptureCamera(Camera Camera)
+    {
+        SceneCameraSettings settings = new SceneCameraSettings();
+#pragma warning disable 618
+        settings.occlusion = Camera.useOcclusionCulling;
+#pragma warning restore 618
+        settings.background = Camera.backgroundColor;
+        settings.clearFlags = Camera.clearFlags;
+        settings.barrel = Camera.barrelClipping;
+        settings.physical = Camera.usePhysicalProperties;
+        settings.far = Camera.farClipPlane;
+        settings.near = Camera.nearClipPlane;
+        if (Camera.TryGetComponent(out UniversalAdditionalCameraData AdditionalCameraData))
+        {
+            settings.hasData = true;
+            settings.dithering = AdditionalCameraData.dithering;
+            settings.volumeTrigger = AdditionalCameraData.volumeTrigger;
+        }
+        return settings;
+    }
     public static void LoadCameraProperties(Camera Camera)
     {
         BNL.Log("Loading Camera Properties From Camera "+ Camera.gameObject.name);
+        ApplyCameraSettings(CaptureCamera(Camera));
+    }
+    private static void ApplyCameraSettings(SceneCameraSettings settings)
+    {
         // Configure the local player's camera mostly based on the scene's placeholder camera.
         Camera RealCamera = BasisLocalCameraDriver.Instance.Camera;
 #pragma warning disable 618
-        RealCamera.useOcclusionCulling = Camera.useOcclusionCulling;
+        RealCamera.useOcclusionCulling = settings.occlusion;
 #pragma warning restore 618
-        RealCamera.backgroundColor = Camera.backgroundColor;
-        RealCamera.clearFlags = Camera.clearFlags;
-        RealCamera.barrelClipping = Camera.barrelClipping;
-        RealCamera.usePhysicalProperties = Camera.usePhysicalProperties;
+        RealCamera.backgroundColor = settings.background;
+        RealCamera.clearFlags = settings.clearFlags;
+        RealCamera.barrelClipping = settings.barrel;
+        RealCamera.usePhysicalProperties = settings.physical;
         // Note that these are limited by the player's size in BasisLocalCameraDriver.UpdateCameraScale().
-        BasisLocalCameraDriver.Instance.SetDesiredClipPlanes(Camera.farClipPlane, Camera.nearClipPlane);
+        BasisLocalCameraDriver.Instance.SetDesiredClipPlanes(settings.far, settings.near);
         // Set more camera data from the UniversalAdditionalCameraData component if it exists.
-        if (Camera.TryGetComponent(out UniversalAdditionalCameraData AdditionalCameraData))
+        if (settings.hasData)
         {
             UniversalAdditionalCameraData Data = BasisLocalCameraDriver.Instance.CameraData;
 
-            Data.dithering = AdditionalCameraData.dithering;
+            Data.dithering = settings.dithering;
 
-            Data.volumeTrigger = AdditionalCameraData.volumeTrigger;
+            Data.volumeTrigger = settings.volumeTrigger;
         }
 
         BasisLocalCameraDriver.RaiseRenderSettingsApplied();

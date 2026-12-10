@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using UnityEditor.Categorization;
 using UnityEditor.Rendering.Converter;
 using UnityEngine;
+using UnityEngine.Categorization;
 
 namespace UnityEditor.Rendering.Universal
 {
@@ -19,6 +21,13 @@ namespace UnityEditor.Rendering.Universal
             this.converterType = converterType;
             this.containerName = containerName;
         }
+    }
+
+    struct BatchConverterType : ICategorizable
+    {
+        public Type type { get; }
+
+        public BatchConverterType(Type type) => this.type = type;
     }
 
     /// <summary>
@@ -173,30 +182,42 @@ namespace UnityEditor.Rendering.Universal
         }
 
         // Return all converters we will be running
-        internal static List<Type> FilterConverters(string containerName, List<string> convertedTypesFilter, bool isInclusive = false)
+        internal static IReadOnlyList<Type> FilterConverters(string containerName, List<string> convertedTypesFilter, bool isInclusive = false)
         {
-            var allConverters = TypeCache.GetTypesWithAttribute<BatchModeConverterClassInfo>();
-            var filteredList = new List<Type>(allConverters.Count);
             convertedTypesFilter ??= new List<string>();
+
+            var filteredConverters = new List<Type>();
 
             // early return
             if (isInclusive && convertedTypesFilter.Count == 0)
-                return filteredList; // nothing included in the list
+                return filteredConverters;
 
-            foreach (var converterType in allConverters)
+            using (UnityEngine.Pool.ListPool<BatchConverterType>.Get(out var filteredList))
             {
-                var converterInfo = converterType.GetCustomAttribute<BatchModeConverterClassInfo>();
-                if (containerName != converterInfo.containerName)
-                    continue;
+                var allConverters = TypeCache.GetTypesWithAttribute<BatchModeConverterClassInfo>();
+                foreach (var converterType in allConverters)
+                {
+                    var converterInfo = converterType.GetCustomAttribute<BatchModeConverterClassInfo>();
+                    if (containerName != converterInfo.containerName)
+                        continue;
 
-                var isTypeInFilteredList = convertedTypesFilter.Contains(converterInfo.converterType);
+                    var isTypeInFilteredList = convertedTypesFilter.Contains(converterInfo.converterType);
 
-                // add if inclusive and in the included list, add if exclusive and not in the excluded list
-                if (isInclusive == isTypeInFilteredList)
-                    filteredList.Add(converterType);
+                    // add if inclusive and in the included list, add if exclusive and not in the excluded list
+                    if (isInclusive == isTypeInFilteredList)
+                        filteredList.Add(new BatchConverterType(converterType));
+                }
+
+                // Sort using SortByCategory to match the Converter window behavior exactly
+                var sorted = filteredList.SortByCategory();
+
+                foreach (var category in sorted)
+                {
+                    foreach (var node in category.children)
+                        filteredConverters.Add(node.data.type);
+                }
+                return filteredConverters;
             }
-
-            return filteredList;
         }
 
         internal static Dictionary<string, List<string>> ParseArgs(string[] rawArgs)
@@ -394,7 +415,7 @@ namespace UnityEditor.Rendering.Universal
         /// </summary>
         /// <param name="converterTypes">The list of converters to run</param>
         /// <returns>False if there were errors.</returns>
-        internal static bool RunInBatchMode(List<Type> converterTypes, Action<string> onCompleted = null)
+        internal static bool RunInBatchMode(IReadOnlyList<Type> converterTypes, Action<string> onCompleted = null)
         {
             var convertersToExecute = CreateConverters(converterTypes, out var errors);
 
@@ -404,7 +425,7 @@ namespace UnityEditor.Rendering.Universal
         }
 
         // Instantiate the given converter types, reporting the ones we could not create
-        static List<IRenderPipelineConverter> CreateConverters(List<Type> converterTypes, out bool errors)
+        static List<IRenderPipelineConverter> CreateConverters(IReadOnlyList<Type> converterTypes, out bool errors)
         {
             List<IRenderPipelineConverter> converters = new();
 
@@ -443,7 +464,7 @@ namespace UnityEditor.Rendering.Universal
         // invoked with "Completed", "Failed" if nothing could be scanned or the results could not be written, or
         // "Cancelled" if CancelScan was called before the converters finished.
         // With synchronous set, the caller blocks the Editor, so converters must finish scanning before this returns.
-        internal static string ScanToFile(List<Type> converterTypes, string fileName, Action<string> onScanFinished = null, bool synchronous = false)
+        internal static string ScanToFile(IReadOnlyList<Type> converterTypes, string fileName, Action<string> onScanFinished = null, bool synchronous = false)
         {
             var previousSynchronous = SearchServiceUtils.synchronous;
             SearchServiceUtils.synchronous = synchronous;
@@ -457,7 +478,7 @@ namespace UnityEditor.Rendering.Universal
             }
         }
 
-        static string ScanToFileImpl(List<Type> converterTypes, string fileName, Action<string> onScanFinished)
+        static string ScanToFileImpl(IReadOnlyList<Type> converterTypes, string fileName, Action<string> onScanFinished)
         {
             if (s_CurrentScan != null)
                 throw new InvalidOperationException("A converter scan is already in progress.");

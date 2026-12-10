@@ -1,6 +1,7 @@
 using Unity.Scripting.LifecycleManagement;
 using Basis.Network.Core;
 using Basis.Scripts.Device_Management;
+using Basis.Scripts.UI.UI_Panels;
 using System;
 using System.Collections.Concurrent;
 using System.Threading;
@@ -54,11 +55,32 @@ namespace Basis.Scripts.Networking
             {
                 return own;
             }
+            string stored = await StoredPasswordAsync(url);
+            if (stored != null)
+            {
+                return stored;
+            }
             Task<byte[]> pending = Current.ResolveAsync(origin, contentId);
             if (cancellationToken.CanBeCanceled && await Task.WhenAny(pending, Task.Delay(Timeout.Infinite, cancellationToken)) != pending) return null;
             byte[] grant = await pending;
             if (grant == null) BasisDebug.LogWarning($"Nobody in this session could share the keys for {url}.", BasisDebug.LogTag.Networking);
             return BasisContentKeyProtocol.Token(grant);
+        }
+        private static async Task<string> StoredPasswordAsync(string url)
+        {
+            if (string.IsNullOrEmpty(url))
+            {
+                return null;
+            }
+            await BasisDataStoreItemKeys.EnsureLoaded();
+            foreach (BasisDataStoreItemKeys.ItemKey key in BasisDataStoreItemKeys.DisplayKeys())
+            {
+                if (key != null && string.Equals(key.Url, url, StringComparison.Ordinal) && !string.IsNullOrEmpty(key.Pass) && !BasisEncryptionWrapper.IsKeyRequest(key.Pass))
+                {
+                    return key.Pass;
+                }
+            }
+            return null;
         }
         private static BasisContentKeyPeer Current
         {

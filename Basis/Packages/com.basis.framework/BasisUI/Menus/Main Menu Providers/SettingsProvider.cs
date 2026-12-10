@@ -4190,7 +4190,7 @@ namespace Basis.BasisUI
             List<string> keys = new List<string> { BasisLightingSolutions.SolutionLabelKeys[0] };
             if (unityAvailable)
             {
-                entries.Add(BasisLightingSolutions.SolutionUnity);
+                entries.Add(BasisLightingSolutions.SolutionBuiltin);
                 keys.Add(BasisLightingSolutions.SolutionLabelKeys[1]);
             }
             dropdown.AssignLocalizedEntries(entries, keys);

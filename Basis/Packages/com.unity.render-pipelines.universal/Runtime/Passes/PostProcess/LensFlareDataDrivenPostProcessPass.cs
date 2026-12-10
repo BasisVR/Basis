@@ -58,7 +58,7 @@ namespace UnityEngine.Rendering.Universal
 
             var paniniProjection = volumeStack.GetComponent<PaniniProjection>();
 
-            if (LensFlareCommonSRP.IsOcclusionRTCompatible())
+            if (LensFlareCommonSRP.IsOcclusionRTCompatible() && resourceData.cameraDepthTexture.IsValid())
                 LensFlareDataDrivenComputeOcclusion(renderGraph, resourceData, cameraData, in desc, paniniProjection);
 
             RenderLensFlareDataDriven(renderGraph, resourceData, cameraData, destinationTexture, in desc, paniniProjection);
@@ -192,7 +192,7 @@ namespace UnityEngine.Rendering.Universal
                     TextureHandle occlusionHandle = renderGraph.ImportTexture(LensFlareCommonSRP.occlusionRT);
                     builder.UseTexture(occlusionHandle, AccessFlags.Read);
                 }
-                else
+                else if (resourceData.cameraDepthTexture.IsValid())
                 {
                     builder.UseTexture(resourceData.cameraDepthTexture, AccessFlags.Read);
                 }

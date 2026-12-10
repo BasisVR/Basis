@@ -23,6 +23,23 @@ void OnRespawnRequested()
 
 The location sticks until `BasisSpawnShim.ClearSpawnLocation(this)`. The scene's Spawn Point is used until a script answers, and Basis moves the player once a script that loaded late does. Only scripts in the main world scene count. `BasisSpawnShim.IsScriptedSpawn()` says whether the current world uses this mode.
 
+## BasisSceneShim
+
+World only. A world that loads other scenes while players are in it (sub-scenes it places and talks to over the script bus) can stay the main scene. The main scene decides where players spawn and respawn, the camera settings, the skybox and lighting, and the adaptive probe volume. Normally the scene that loaded last takes over all of that, and spawning a scene moves every player to its spawn point.
+
+```csharp
+using Basis.Shims;
+
+void Start()
+{
+    BasisSceneShim.KeepMainScene(this, true);
+}
+```
+
+While a world keeps the main scene, scenes that load after it leave spawn, camera, lighting and the active scene alone, and players are not moved when they load. When one of them unloads, the world stays in charge. Passing `true` respawns the local player if this call took the main scene back from another scene. `false` leaves players where they are.
+
+Only a scene that was already loaded before the current main scene can take it back, so a scene someone spawns later cannot take over from the world. The hold ends when the script that asked is turned off or destroyed, when its scene unloads, or when it calls `BasisSceneShim.ReleaseMainScene(this)`. `BasisSceneShim.IsMainScene(this)` says whether the calling script's scene is the main scene and `BasisSceneShim.IsMainSceneKept()` whether any world is holding it.
+
 ## Instantiate
 
 Write `Instantiate` as usual in worlds, props and avatars. The sandbox swaps in `BasisCilboxInstantiateShim`, which builds the clone while it is inactive, removes components your content type is not allowed, switches off persistent UnityEvent listeners and Animator events, and only then turns it on.

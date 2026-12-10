@@ -231,9 +231,7 @@ PackedVaryings vert(Attributes input)
 #else
     // Sprite flip and instancing exactly as the built-in caster does, before the graph's vertex stage
     // sees the position. UNITY_SKINNED_VERTEX_COMPUTE is inside BuildVaryings' own attribute handling
-    // for the skinned variant; SetUpSpriteInstanceProperties has to run first so unity_SpriteProps is
-    // valid for the flip.
-    SetUpSpriteInstanceProperties();
+    // for the skinned variant.
     input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
     output = BuildVaryings(input);
     #if defined(SHADOW_SPRITE_CASTER)

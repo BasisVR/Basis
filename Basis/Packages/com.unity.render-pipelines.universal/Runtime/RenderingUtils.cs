@@ -91,7 +91,10 @@ namespace UnityEngine.Rendering.Universal
             {
                 // - On WebGL and GL older than 4.3, SSBOs are not supported
                 // - On GLES3 and Switch, SSBOs can be slower than UBOs/ConstantBuffers even when the data access is non-uniform across the warps
+                // - The Null device of players (-nographics, dedicated servers) has no compute support, so it can't create structured buffers
                 var type = SystemInfo.graphicsDeviceType;
+                if (type == GraphicsDeviceType.Null && !SystemInfo.supportsComputeShaders)
+                    return false;
                 return type != GraphicsDeviceType.OpenGLES3 && type != GraphicsDeviceType.OpenGLCore && type != GraphicsDeviceType.Switch;
             }
         }
@@ -237,7 +240,12 @@ namespace UnityEngine.Rendering.Universal
 #if ENABLE_MULTIPLE_DISPLAYS && !UNITY_QNX && !UNITY_EMBEDDED_LINUX
             int targetDisplay = camera.targetDisplay;
             var displays = Display.displays;
-            if (targetDisplay > 0 && targetDisplay < displays.Length)
+            int displayQueryStartIndex = 1;
+#if UNITY_ANDROID_RENDERSERVICE && !UNITY_EDITOR
+            // Screen API behaves differently with URS, so use the value from target display for all indices
+            displayQueryStartIndex = 0;
+#endif
+            if (targetDisplay >= displayQueryStartIndex && targetDisplay < displays.Length)
                 return new Vector2Int(displays[targetDisplay].renderingWidth, displays[targetDisplay].renderingHeight);
 #endif
             return new Vector2Int(Screen.width, Screen.height);

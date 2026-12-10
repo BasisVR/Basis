@@ -18,9 +18,9 @@ namespace Basis.Tests.Graphics
         private const string RendererRoot = "Assets/Basis/Settings/Unity Rendering Defaults/";
         private const string EnglishTable = "Packages/com.basis.framework/BasisUI/Localization/Languages/en.json";
 
-        [TestCase("Unity", true)]
-        [TestCase("unity", true)]
-        [TestCase(" UNITY ", true)]
+        [TestCase("Builtin", true)]
+        [TestCase("builtin", true)]
+        [TestCase(" BUILTIN ", true)]
         [TestCase("Basis", false)]
         [TestCase("", false)]
         [TestCase(null, false)]
@@ -41,7 +41,7 @@ namespace Basis.Tests.Graphics
         [Test]
         public void EveryOptionHasALabel()
         {
-            Assert.AreEqual(new[] { "Basis", "Unity" }, BasisLightingSolutions.SolutionOptions);
+            Assert.AreEqual(new[] { "Basis", "Builtin" }, BasisLightingSolutions.SolutionOptions);
             Assert.AreEqual(BasisLightingSolutions.SolutionOptions.Length, BasisLightingSolutions.SolutionLabelKeys.Length);
         }
 
@@ -108,7 +108,7 @@ namespace Basis.Tests.Graphics
             try
             {
                 BasisSettingsDefaults.UseRayTracedAmbientOcclusion.SetValueWithoutNotify(true);
-                BasisSettingsDefaults.AmbientOcclusionSolution.SetValueWithoutNotify(BasisLightingSolutions.SolutionUnity);
+                BasisSettingsDefaults.AmbientOcclusionSolution.SetValueWithoutNotify(BasisLightingSolutions.SolutionBuiltin);
                 BasisLightingSolutions.Apply();
                 Assert.IsTrue(ambientOcclusion.TrueForAll(feature => feature.isActive));
                 foreach (string field in new[] { "authored", "authoredAfterOpaque" })

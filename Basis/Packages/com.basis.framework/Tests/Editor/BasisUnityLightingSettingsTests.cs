@@ -60,14 +60,14 @@ namespace Basis.Tests.Graphics
         }
 
         [Test]
-        public void EveryKeyIsUniqueLowercaseAndMarkedUnity()
+        public void EveryKeyIsUniqueLowercaseAndNamedAfterItsEffect()
         {
             HashSet<string> keys = new HashSet<string>();
             foreach (FieldInfo field in typeof(UnityLighting).GetFields(BindingFlags.Public | BindingFlags.Static))
             {
                 if (!(field.GetValue(null) is IBasisSettingsBinding setting)) { continue; }
                 Assert.AreEqual(setting.BindingKey.ToLowerInvariant(), setting.BindingKey, field.Name);
-                StringAssert.StartsWith("unity", setting.BindingKey, field.Name);
+                StringAssert.IsMatch("^(ssao|ssr|surfacecache)", setting.BindingKey, field.Name);
                 Assert.IsTrue(keys.Add(setting.BindingKey), "duplicate key " + setting.BindingKey);
             }
             Assert.Greater(keys.Count, 60);
@@ -270,12 +270,12 @@ namespace Basis.Tests.Graphics
             Assert.Greater(labels.Count, 30);
             foreach (Match row in rows)
             {
-                StringAssert.Contains("\"key\": \"settings.graphics.unity." + row.Groups[1].Value + "\"", table);
-                StringAssert.Contains("\"key\": \"settings.graphics.unity." + row.Groups[1].Value + ".tooltip\"", table);
+                StringAssert.Contains("\"key\": \"settings.graphics.builtin." + row.Groups[1].Value + "\"", table);
+                StringAssert.Contains("\"key\": \"settings.graphics.builtin." + row.Groups[1].Value + ".tooltip\"", table);
             }
             foreach (Match label in labels)
             {
-                StringAssert.Contains("\"key\": \"settings.graphics.unity." + label.Groups[1].Value + "\"", table);
+                StringAssert.Contains("\"key\": \"settings.graphics.builtin." + label.Groups[1].Value + "\"", table);
             }
         }
 

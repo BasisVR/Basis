@@ -9539,7 +9539,7 @@
       "value": "Basis"
     },
     {
-      "key": "settings.graphics.solution.unity",
+      "key": "settings.graphics.solution.builtin",
       "value": "Unity"
     },
     {
@@ -9623,667 +9623,667 @@
       "value": "Traces the real scene. Needs DirectX 12 and a graphics card with hardware ray tracing, such as NVIDIA RTX; anywhere else it runs as Screen Space."
     },
     {
-      "key": "settings.graphics.unity.option.low",
+      "key": "settings.graphics.builtin.option.low",
       "value": "Low"
     },
     {
-      "key": "settings.graphics.unity.option.medium",
+      "key": "settings.graphics.builtin.option.medium",
       "value": "Medium"
     },
     {
-      "key": "settings.graphics.unity.option.high",
+      "key": "settings.graphics.builtin.option.high",
       "value": "High"
     },
     {
-      "key": "settings.graphics.unity.option.ultra",
+      "key": "settings.graphics.builtin.option.ultra",
       "value": "Ultra"
     },
     {
-      "key": "settings.graphics.unity.option.custom",
+      "key": "settings.graphics.builtin.option.custom",
       "value": "Custom"
     },
     {
-      "key": "settings.graphics.unity.option.full",
+      "key": "settings.graphics.builtin.option.full",
       "value": "Full"
     },
     {
-      "key": "settings.graphics.unity.option.half",
+      "key": "settings.graphics.builtin.option.half",
       "value": "Half"
     },
     {
-      "key": "settings.graphics.unity.option.quarter",
+      "key": "settings.graphics.builtin.option.quarter",
       "value": "Quarter"
     },
     {
-      "key": "settings.graphics.unity.option.off",
+      "key": "settings.graphics.builtin.option.off",
       "value": "Off"
     },
     {
-      "key": "settings.graphics.unity.option.auto",
+      "key": "settings.graphics.builtin.option.auto",
       "value": "Auto"
     },
     {
-      "key": "settings.graphics.unity.option.on",
+      "key": "settings.graphics.builtin.option.on",
       "value": "On"
     },
     {
-      "key": "settings.graphics.unity.ssao.mode.ssao",
+      "key": "settings.graphics.builtin.ssao.mode.ssao",
       "value": "SSAO"
     },
     {
-      "key": "settings.graphics.unity.ssao.mode.gtao",
+      "key": "settings.graphics.builtin.ssao.mode.gtao",
       "value": "GTAO"
     },
     {
-      "key": "settings.graphics.unity.ssao.noise.blueNoise",
+      "key": "settings.graphics.builtin.ssao.noise.blueNoise",
       "value": "Blue Noise"
     },
     {
-      "key": "settings.graphics.unity.ssao.noise.interleavedGradient",
+      "key": "settings.graphics.builtin.ssao.noise.interleavedGradient",
       "value": "Interleaved Gradient"
     },
     {
-      "key": "settings.graphics.unity.ssao.spatialFilter.bilateral",
+      "key": "settings.graphics.builtin.ssao.spatialFilter.bilateral",
       "value": "Bilateral"
     },
     {
-      "key": "settings.graphics.unity.ssao.spatialFilter.box",
+      "key": "settings.graphics.builtin.ssao.spatialFilter.box",
       "value": "Box"
     },
     {
-      "key": "settings.graphics.unity.ssao.depthSource.depth",
+      "key": "settings.graphics.builtin.ssao.depthSource.depth",
       "value": "Depth"
     },
     {
-      "key": "settings.graphics.unity.ssao.depthSource.depthNormals",
+      "key": "settings.graphics.builtin.ssao.depthSource.depthNormals",
       "value": "Depth Normals"
     },
     {
-      "key": "settings.graphics.unity.ssao.blurQuality.low",
+      "key": "settings.graphics.builtin.ssao.blurQuality.low",
       "value": "Low (Kawase)"
     },
     {
-      "key": "settings.graphics.unity.ssao.blurQuality.medium",
+      "key": "settings.graphics.builtin.ssao.blurQuality.medium",
       "value": "Medium (Gaussian)"
     },
     {
-      "key": "settings.graphics.unity.ssao.blurQuality.high",
+      "key": "settings.graphics.builtin.ssao.blurQuality.high",
       "value": "High (Bilateral)"
     },
     {
-      "key": "settings.graphics.unity.ssr.preset.fast",
+      "key": "settings.graphics.builtin.ssr.preset.fast",
       "value": "Fast"
     },
     {
-      "key": "settings.graphics.unity.ssr.preset.balanced",
+      "key": "settings.graphics.builtin.ssr.preset.balanced",
       "value": "Balanced"
     },
     {
-      "key": "settings.graphics.unity.ssr.preset.highQuality",
+      "key": "settings.graphics.builtin.ssr.preset.highQuality",
       "value": "High Quality"
     },
     {
-      "key": "settings.graphics.unity.ssr.preset.bestQuality",
+      "key": "settings.graphics.builtin.ssr.preset.bestQuality",
       "value": "Best Quality"
     },
     {
-      "key": "settings.graphics.unity.ssr.upscaling.bilinear",
+      "key": "settings.graphics.builtin.ssr.upscaling.bilinear",
       "value": "Bilinear"
     },
     {
-      "key": "settings.graphics.unity.ssr.upscaling.bilateral",
+      "key": "settings.graphics.builtin.ssr.upscaling.bilateral",
       "value": "Bilateral"
     },
     {
-      "key": "settings.graphics.unity.ssr.marching.linear",
+      "key": "settings.graphics.builtin.ssr.marching.linear",
       "value": "Linear"
     },
     {
-      "key": "settings.graphics.unity.ssr.marching.hierarchical",
+      "key": "settings.graphics.builtin.ssr.marching.hierarchical",
       "value": "Hierarchical"
     },
     {
-      "key": "settings.graphics.unity.ssr.roughnessFilter.boxBlur",
+      "key": "settings.graphics.builtin.ssr.roughnessFilter.boxBlur",
       "value": "Box Blur"
     },
     {
-      "key": "settings.graphics.unity.ssr.roughnessFilter.gaussianBlur",
+      "key": "settings.graphics.builtin.ssr.roughnessFilter.gaussianBlur",
       "value": "Gaussian Blur"
     },
     {
-      "key": "settings.graphics.unity.ssao.mode",
+      "key": "settings.graphics.builtin.ssao.mode",
       "value": "Method"
     },
     {
-      "key": "settings.graphics.unity.ssao.mode.tooltip",
+      "key": "settings.graphics.builtin.ssao.mode.tooltip",
       "value": "GTAO is Unity's newer horizon based ambient occlusion and looks more accurate. SSAO is the older, cheaper method."
     },
     {
-      "key": "settings.graphics.unity.ssao.noise",
+      "key": "settings.graphics.builtin.ssao.noise",
       "value": "Sampling Noise"
     },
     {
-      "key": "settings.graphics.unity.ssao.noise.tooltip",
+      "key": "settings.graphics.builtin.ssao.noise.tooltip",
       "value": "Interleaved Gradient gives a steady, still pattern. Blue Noise changes every frame, which looks softer in motion and costs slightly more."
     },
     {
-      "key": "settings.graphics.unity.ssao.intensity",
+      "key": "settings.graphics.builtin.ssao.intensity",
       "value": "Intensity"
     },
     {
-      "key": "settings.graphics.unity.ssao.intensity.tooltip",
+      "key": "settings.graphics.builtin.ssao.intensity.tooltip",
       "value": "How dark the occlusion gets."
     },
     {
-      "key": "settings.graphics.unity.ssao.radius",
+      "key": "settings.graphics.builtin.ssao.radius",
       "value": "Radius"
     },
     {
-      "key": "settings.graphics.unity.ssao.radius.tooltip",
+      "key": "settings.graphics.builtin.ssao.radius.tooltip",
       "value": "How far, in metres, each surface looks for nearby geometry that blocks light. Larger reaches further and costs more."
     },
     {
-      "key": "settings.graphics.unity.ssao.falloffDistance",
+      "key": "settings.graphics.builtin.ssao.falloffDistance",
       "value": "Falloff Distance"
     },
     {
-      "key": "settings.graphics.unity.ssao.falloffDistance.tooltip",
+      "key": "settings.graphics.builtin.ssao.falloffDistance.tooltip",
       "value": "How far from the camera, in metres, occlusion is drawn before it fades out."
     },
     {
-      "key": "settings.graphics.unity.ssao.afterOpaque",
+      "key": "settings.graphics.builtin.ssao.afterOpaque",
       "value": "Apply After Opaque"
     },
     {
-      "key": "settings.graphics.unity.ssao.afterOpaque.tooltip",
+      "key": "settings.graphics.builtin.ssao.afterOpaque.tooltip",
       "value": "Multiplies occlusion onto the finished opaque image instead of feeding it into the lighting, so it also reaches shaders that ignore Unity's occlusion."
     },
     {
-      "key": "settings.graphics.unity.ssao.directLightingStrength",
+      "key": "settings.graphics.builtin.ssao.directLightingStrength",
       "value": "Direct Lighting Strength"
     },
     {
-      "key": "settings.graphics.unity.ssao.directLightingStrength.tooltip",
+      "key": "settings.graphics.builtin.ssao.directLightingStrength.tooltip",
       "value": "How much occlusion also darkens light coming straight from light sources."
     },
     {
-      "key": "settings.graphics.unity.ssao.minimumRadius",
+      "key": "settings.graphics.builtin.ssao.minimumRadius",
       "value": "Minimum Radius (Pixels)"
     },
     {
-      "key": "settings.graphics.unity.ssao.minimumRadius.tooltip",
+      "key": "settings.graphics.builtin.ssao.minimumRadius.tooltip",
       "value": "Keeps GTAO visible far away by never letting its radius shrink below this many pixels on screen."
     },
     {
-      "key": "settings.graphics.unity.ssao.computeShader",
+      "key": "settings.graphics.builtin.ssao.computeShader",
       "value": "Compute Shader"
     },
     {
-      "key": "settings.graphics.unity.ssao.computeShader.tooltip",
+      "key": "settings.graphics.builtin.ssao.computeShader.tooltip",
       "value": "Auto runs GTAO as a compute shader wherever it can, which adds the spatial and temporal filters and the direction and step counts, and as a fragment shader in VR, where Unity's compute version cannot draw both eyes. On and Off force the choice."
     },
     {
-      "key": "settings.graphics.unity.ssao.spatialFilter",
+      "key": "settings.graphics.builtin.ssao.spatialFilter",
       "value": "Spatial Filter"
     },
     {
-      "key": "settings.graphics.unity.ssao.spatialFilter.tooltip",
+      "key": "settings.graphics.builtin.ssao.spatialFilter.tooltip",
       "value": "How compute GTAO is smoothed. Bilateral keeps edges sharp; Box is cheaper."
     },
     {
-      "key": "settings.graphics.unity.ssao.quality",
+      "key": "settings.graphics.builtin.ssao.quality",
       "value": "Quality"
     },
     {
-      "key": "settings.graphics.unity.ssao.quality.tooltip",
+      "key": "settings.graphics.builtin.ssao.quality.tooltip",
       "value": "Low, Medium and High use Unity's own sample, blur and resolution settings. Custom unlocks them below."
     },
     {
-      "key": "settings.graphics.unity.ssao.depthSource",
+      "key": "settings.graphics.builtin.ssao.depthSource",
       "value": "Depth Source"
     },
     {
-      "key": "settings.graphics.unity.ssao.depthSource.tooltip",
+      "key": "settings.graphics.builtin.ssao.depthSource.tooltip",
       "value": "Depth Normals reads real surface normals from an extra prepass. Depth rebuilds them from the depth buffer, which is cheaper but less exact."
     },
     {
-      "key": "settings.graphics.unity.ssao.normalQuality",
+      "key": "settings.graphics.builtin.ssao.normalQuality",
       "value": "Normal Quality"
     },
     {
-      "key": "settings.graphics.unity.ssao.normalQuality.tooltip",
+      "key": "settings.graphics.builtin.ssao.normalQuality.tooltip",
       "value": "How many depth samples rebuild each normal when Depth Source is Depth."
     },
     {
-      "key": "settings.graphics.unity.ssao.downsample",
+      "key": "settings.graphics.builtin.ssao.downsample",
       "value": "Downsample"
     },
     {
-      "key": "settings.graphics.unity.ssao.downsample.tooltip",
+      "key": "settings.graphics.builtin.ssao.downsample.tooltip",
       "value": "Computes occlusion at half resolution. Faster and softer."
     },
     {
-      "key": "settings.graphics.unity.ssao.blurQuality",
+      "key": "settings.graphics.builtin.ssao.blurQuality",
       "value": "Blur Quality"
     },
     {
-      "key": "settings.graphics.unity.ssao.blurQuality.tooltip",
+      "key": "settings.graphics.builtin.ssao.blurQuality.tooltip",
       "value": "How the noise is smoothed. High keeps edges sharp and costs the most."
     },
     {
-      "key": "settings.graphics.unity.ssao.sampleCount",
+      "key": "settings.graphics.builtin.ssao.sampleCount",
       "value": "Sample Count"
     },
     {
-      "key": "settings.graphics.unity.ssao.sampleCount.tooltip",
+      "key": "settings.graphics.builtin.ssao.sampleCount.tooltip",
       "value": "How many samples each pixel takes. More is smoother and slower."
     },
     {
-      "key": "settings.graphics.unity.ssao.directionCount",
+      "key": "settings.graphics.builtin.ssao.directionCount",
       "value": "Direction Count"
     },
     {
-      "key": "settings.graphics.unity.ssao.directionCount.tooltip",
+      "key": "settings.graphics.builtin.ssao.directionCount.tooltip",
       "value": "How many directions compute GTAO searches around each pixel."
     },
     {
-      "key": "settings.graphics.unity.ssao.stepCount",
+      "key": "settings.graphics.builtin.ssao.stepCount",
       "value": "Step Count"
     },
     {
-      "key": "settings.graphics.unity.ssao.stepCount.tooltip",
+      "key": "settings.graphics.builtin.ssao.stepCount.tooltip",
       "value": "How many steps compute GTAO takes along each direction."
     },
     {
-      "key": "settings.graphics.unity.ssao.temporalFilter",
+      "key": "settings.graphics.builtin.ssao.temporalFilter",
       "value": "Temporal Filter"
     },
     {
-      "key": "settings.graphics.unity.ssao.temporalFilter.tooltip",
+      "key": "settings.graphics.builtin.ssao.temporalFilter.tooltip",
       "value": "Blends occlusion across frames to remove noise. Can leave trails behind fast movement."
     },
     {
-      "key": "settings.graphics.unity.ssao.ghostingMitigation",
+      "key": "settings.graphics.builtin.ssao.ghostingMitigation",
       "value": "Ghosting Mitigation"
     },
     {
-      "key": "settings.graphics.unity.ssao.ghostingMitigation.tooltip",
+      "key": "settings.graphics.builtin.ssao.ghostingMitigation.tooltip",
       "value": "How readily old frames are discarded when things move. Higher leaves fewer trails but more noise."
     },
     {
-      "key": "settings.graphics.unity.ssao.historyLength",
+      "key": "settings.graphics.builtin.ssao.historyLength",
       "value": "History Length"
     },
     {
-      "key": "settings.graphics.unity.ssao.historyLength.tooltip",
+      "key": "settings.graphics.builtin.ssao.historyLength.tooltip",
       "value": "How much past frames contribute. Higher is smoother and trails more."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.quality",
+      "key": "settings.graphics.builtin.surfaceCache.quality",
       "value": "Quality"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.quality.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.quality.tooltip",
       "value": "Low to Ultra use Unity's own sampling, filtering and resolution settings. Custom unlocks them below."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.intensity",
+      "key": "settings.graphics.builtin.surfaceCache.intensity",
       "value": "Intensity"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.intensity.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.intensity.tooltip",
       "value": "Scales the bounced light Unity's global illumination adds."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.volumeSize",
+      "key": "settings.graphics.builtin.surfaceCache.volumeSize",
       "value": "Volume Size"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.volumeSize.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.volumeSize.tooltip",
       "value": "How far, in metres, the lighting cache reaches around you."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.volumeResolution",
+      "key": "settings.graphics.builtin.surfaceCache.volumeResolution",
       "value": "Volume Resolution"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.volumeResolution.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.volumeResolution.tooltip",
       "value": "Detail of the lighting cache. Higher holds finer lighting and uses more memory; changing it rebuilds the cache."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.cascadeCount",
+      "key": "settings.graphics.builtin.surfaceCache.cascadeCount",
       "value": "Cascade Count"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.cascadeCount.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.cascadeCount.tooltip",
       "value": "How many nested cache volumes extend its reach. Changing it rebuilds the cache."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.distanceFallback",
+      "key": "settings.graphics.builtin.surfaceCache.distanceFallback",
       "value": "Distance Fallback"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.distanceFallback.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.distanceFallback.tooltip",
       "value": "Lights the far distance with a probe built from the sky and environment."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.patchWarping",
+      "key": "settings.graphics.builtin.surfaceCache.patchWarping",
       "value": "Patch Warping"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.patchWarping.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.patchWarping.tooltip",
       "value": "Reduces flickering on flat surfaces that line up with the cache grid, such as floors."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.sampleCount",
+      "key": "settings.graphics.builtin.surfaceCache.sampleCount",
       "value": "Sample Count"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.sampleCount.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.sampleCount.tooltip",
       "value": "Rays traced for each cache patch per frame. More is cleaner and slower."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.warmUpMultiplier",
+      "key": "settings.graphics.builtin.surfaceCache.warmUpMultiplier",
       "value": "Warm-Up Multiplier"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.warmUpMultiplier.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.warmUpMultiplier.tooltip",
       "value": "Extra samples for newly seen surfaces, so lighting settles faster as you move."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.multiBounce",
+      "key": "settings.graphics.builtin.surfaceCache.multiBounce",
       "value": "Multi-Bounce"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.multiBounce.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.multiBounce.tooltip",
       "value": "Lets light bounce more than once."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.bouncePatchAllocation",
+      "key": "settings.graphics.builtin.surfaceCache.bouncePatchAllocation",
       "value": "Bounce Patch Allocation"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.bouncePatchAllocation.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.bouncePatchAllocation.tooltip",
       "value": "Creates cache patches where bounced rays land when none exist yet, at extra cost."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.defragCount",
+      "key": "settings.graphics.builtin.surfaceCache.defragCount",
       "value": "Defrag Count"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.defragCount.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.defragCount.tooltip",
       "value": "Cache patches tidied up each frame."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.temporalSmoothing",
+      "key": "settings.graphics.builtin.surfaceCache.temporalSmoothing",
       "value": "Temporal Smoothing"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.temporalSmoothing.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.temporalSmoothing.tooltip",
       "value": "How much each patch keeps its earlier lighting. Higher is steadier but reacts more slowly."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.spatialFilter",
+      "key": "settings.graphics.builtin.surfaceCache.spatialFilter",
       "value": "Spatial Filter"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.spatialFilter.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.spatialFilter.tooltip",
       "value": "Blends each patch with its neighbours to reduce noise."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.spatialSampleCount",
+      "key": "settings.graphics.builtin.surfaceCache.spatialSampleCount",
       "value": "Spatial Samples"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.spatialSampleCount.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.spatialSampleCount.tooltip",
       "value": "Neighbouring patches blended for each patch."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.spatialRadius",
+      "key": "settings.graphics.builtin.surfaceCache.spatialRadius",
       "value": "Spatial Radius"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.spatialRadius.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.spatialRadius.tooltip",
       "value": "How far, in metres, the spatial filter reaches."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.postTemporal",
+      "key": "settings.graphics.builtin.surfaceCache.postTemporal",
       "value": "Post Temporal Filter"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.postTemporal.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.postTemporal.tooltip",
       "value": "An extra smoothing pass over time for steadier lighting."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.lookupSampleCount",
+      "key": "settings.graphics.builtin.surfaceCache.lookupSampleCount",
       "value": "Lookup Samples"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.lookupSampleCount.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.lookupSampleCount.tooltip",
       "value": "Samples used to read the cache for each pixel on screen."
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.denoisingPasses",
+      "key": "settings.graphics.builtin.surfaceCache.denoisingPasses",
       "value": "Denoising Passes"
     },
     {
-      "key": "settings.graphics.unity.surfaceCache.denoisingPasses.tooltip",
+      "key": "settings.graphics.builtin.surfaceCache.denoisingPasses.tooltip",
       "value": "Smoothing passes on screen. More removes noise at extra cost."
     },
     {
-      "key": "settings.graphics.unity.ssr.preset",
+      "key": "settings.graphics.builtin.ssr.preset",
       "value": "Performance Preset"
     },
     {
-      "key": "settings.graphics.unity.ssr.preset.tooltip",
+      "key": "settings.graphics.builtin.ssr.preset.tooltip",
       "value": "Fast to Best Quality use Unity's own resolution, marching and ray settings. Custom unlocks them below."
     },
     {
-      "key": "settings.graphics.unity.ssr.resolution",
+      "key": "settings.graphics.builtin.ssr.resolution",
       "value": "Resolution"
     },
     {
-      "key": "settings.graphics.unity.ssr.resolution.tooltip",
+      "key": "settings.graphics.builtin.ssr.resolution.tooltip",
       "value": "Resolution reflections are traced at. Lower is faster and blurrier."
     },
     {
-      "key": "settings.graphics.unity.ssr.upscaling",
+      "key": "settings.graphics.builtin.ssr.upscaling",
       "value": "Upscaling"
     },
     {
-      "key": "settings.graphics.unity.ssr.upscaling.tooltip",
+      "key": "settings.graphics.builtin.ssr.upscaling.tooltip",
       "value": "How lower resolution reflections are scaled up. Bilateral is sharper and costs more."
     },
     {
-      "key": "settings.graphics.unity.ssr.maxRaySteps",
+      "key": "settings.graphics.builtin.ssr.maxRaySteps",
       "value": "Max Ray Steps"
     },
     {
-      "key": "settings.graphics.unity.ssr.maxRaySteps.tooltip",
+      "key": "settings.graphics.builtin.ssr.maxRaySteps.tooltip",
       "value": "Steps each reflection ray may take. More finds more hits and costs more."
     },
     {
-      "key": "settings.graphics.unity.ssr.objectThickness",
+      "key": "settings.graphics.builtin.ssr.objectThickness",
       "value": "Object Thickness"
     },
     {
-      "key": "settings.graphics.unity.ssr.objectThickness.tooltip",
+      "key": "settings.graphics.builtin.ssr.objectThickness.tooltip",
       "value": "How close a ray must pass to the depth buffer to count as a hit. Higher hides shimmer but is less accurate."
     },
     {
-      "key": "settings.graphics.unity.ssr.marching",
+      "key": "settings.graphics.builtin.ssr.marching",
       "value": "Marching Method"
     },
     {
-      "key": "settings.graphics.unity.ssr.marching.tooltip",
+      "key": "settings.graphics.builtin.ssr.marching.tooltip",
       "value": "Hierarchical skips through a depth pyramid and stays accurate at high step counts. Linear is cheaper and suits low step counts."
     },
     {
-      "key": "settings.graphics.unity.ssr.maxRayLength",
+      "key": "settings.graphics.builtin.ssr.maxRayLength",
       "value": "Max Ray Length"
     },
     {
-      "key": "settings.graphics.unity.ssr.maxRayLength.tooltip",
+      "key": "settings.graphics.builtin.ssr.maxRayLength.tooltip",
       "value": "How far, in metres, a ray travels with Linear marching."
     },
     {
-      "key": "settings.graphics.unity.ssr.hitRefinementSteps",
+      "key": "settings.graphics.builtin.ssr.hitRefinementSteps",
       "value": "Hit Refinement Steps"
     },
     {
-      "key": "settings.graphics.unity.ssr.hitRefinementSteps.tooltip",
+      "key": "settings.graphics.builtin.ssr.hitRefinementSteps.tooltip",
       "value": "Extra search steps at the end of each ray that close gaps and stair-stepping."
     },
     {
-      "key": "settings.graphics.unity.ssr.finalThicknessMultiplier",
+      "key": "settings.graphics.builtin.ssr.finalThicknessMultiplier",
       "value": "Final Thickness Multiplier"
     },
     {
-      "key": "settings.graphics.unity.ssr.finalThicknessMultiplier.tooltip",
+      "key": "settings.graphics.builtin.ssr.finalThicknessMultiplier.tooltip",
       "value": "Tightens the hit test during refinement for more precise contact."
     },
     {
-      "key": "settings.graphics.unity.ssr.transparents",
+      "key": "settings.graphics.builtin.ssr.transparents",
       "value": "Reflect Transparent Objects"
     },
     {
-      "key": "settings.graphics.unity.ssr.transparents.tooltip",
+      "key": "settings.graphics.builtin.ssr.transparents.tooltip",
       "value": "Includes transparent objects in reflections, at the cost of an extra pass."
     },
     {
-      "key": "settings.graphics.unity.ssr.strength",
+      "key": "settings.graphics.builtin.ssr.strength",
       "value": "Strength"
     },
     {
-      "key": "settings.graphics.unity.ssr.strength.tooltip",
+      "key": "settings.graphics.builtin.ssr.strength.tooltip",
       "value": "Overall strength of the reflections."
     },
     {
-      "key": "settings.graphics.unity.ssr.clampColor",
+      "key": "settings.graphics.builtin.ssr.clampColor",
       "value": "Clamp Bright Reflections"
     },
     {
-      "key": "settings.graphics.unity.ssr.clampColor.tooltip",
+      "key": "settings.graphics.builtin.ssr.clampColor.tooltip",
       "value": "Limits how bright a reflected pixel can get, which stops bright speckles."
     },
     {
-      "key": "settings.graphics.unity.ssr.maxColor",
+      "key": "settings.graphics.builtin.ssr.maxColor",
       "value": "Max Brightness"
     },
     {
-      "key": "settings.graphics.unity.ssr.maxColor.tooltip",
+      "key": "settings.graphics.builtin.ssr.maxColor.tooltip",
       "value": "The brightest a reflected pixel may be while clamping is on."
     },
     {
-      "key": "settings.graphics.unity.ssr.roughnessFilter",
+      "key": "settings.graphics.builtin.ssr.roughnessFilter",
       "value": "Rough Reflections"
     },
     {
-      "key": "settings.graphics.unity.ssr.roughnessFilter.tooltip",
+      "key": "settings.graphics.builtin.ssr.roughnessFilter.tooltip",
       "value": "How rough surfaces blur what they reflect. Off makes every reflection a sharp mirror and is cheapest."
     },
     {
-      "key": "settings.graphics.unity.ssr.roughnessScale",
+      "key": "settings.graphics.builtin.ssr.roughnessScale",
       "value": "Roughness Scale"
     },
     {
-      "key": "settings.graphics.unity.ssr.roughnessScale.tooltip",
+      "key": "settings.graphics.builtin.ssr.roughnessScale.tooltip",
       "value": "Makes rough reflections sharper below zero and blurrier above it."
     },
     {
-      "key": "settings.graphics.unity.ssr.contactHardening",
+      "key": "settings.graphics.builtin.ssr.contactHardening",
       "value": "Contact Hardening"
     },
     {
-      "key": "settings.graphics.unity.ssr.contactHardening.tooltip",
+      "key": "settings.graphics.builtin.ssr.contactHardening.tooltip",
       "value": "Keeps reflections sharp where a reflected object meets the surface. Costs extra."
     },
     {
-      "key": "settings.graphics.unity.ssr.contactHardeningScale",
+      "key": "settings.graphics.builtin.ssr.contactHardeningScale",
       "value": "Contact Hardening Scale"
     },
     {
-      "key": "settings.graphics.unity.ssr.contactHardeningScale.tooltip",
+      "key": "settings.graphics.builtin.ssr.contactHardeningScale.tooltip",
       "value": "How much sharpness is kept near contact."
     },
     {
-      "key": "settings.graphics.unity.ssr.contactDistanceBias",
+      "key": "settings.graphics.builtin.ssr.contactDistanceBias",
       "value": "Contact Distance Bias"
     },
     {
-      "key": "settings.graphics.unity.ssr.contactDistanceBias.tooltip",
+      "key": "settings.graphics.builtin.ssr.contactDistanceBias.tooltip",
       "value": "Weights short distances over long ones when hardening. Raise it if contacts still look blurry."
     },
     {
-      "key": "settings.graphics.unity.ssr.minimumSmoothness",
+      "key": "settings.graphics.builtin.ssr.minimumSmoothness",
       "value": "Minimum Smoothness"
     },
     {
-      "key": "settings.graphics.unity.ssr.minimumSmoothness.tooltip",
+      "key": "settings.graphics.builtin.ssr.minimumSmoothness.tooltip",
       "value": "Surfaces rougher than this get no screen space reflection."
     },
     {
-      "key": "settings.graphics.unity.ssr.smoothnessFadeStart",
+      "key": "settings.graphics.builtin.ssr.smoothnessFadeStart",
       "value": "Smoothness Fade Start"
     },
     {
-      "key": "settings.graphics.unity.ssr.smoothnessFadeStart.tooltip",
+      "key": "settings.graphics.builtin.ssr.smoothnessFadeStart.tooltip",
       "value": "Smoothness at which reflections start fading out toward the minimum."
     },
     {
-      "key": "settings.graphics.unity.ssr.screenEdgeFade",
+      "key": "settings.graphics.builtin.ssr.screenEdgeFade",
       "value": "Screen Edge Fade"
     },
     {
-      "key": "settings.graphics.unity.ssr.screenEdgeFade.tooltip",
+      "key": "settings.graphics.builtin.ssr.screenEdgeFade.tooltip",
       "value": "How far from the screen edge reflections fade out, hiding where the screen runs out of picture."
     },
     {
-      "key": "settings.graphics.unity.ssr.normalFade",
+      "key": "settings.graphics.builtin.ssr.normalFade",
       "value": "Normal Fade"
     },
     {
-      "key": "settings.graphics.unity.ssr.normalFade.tooltip",
+      "key": "settings.graphics.builtin.ssr.normalFade.tooltip",
       "value": "Fades reflections depending on which way the surface faces."
     },
     {
-      "key": "settings.graphics.unity.ssr.rayLengthFade",
+      "key": "settings.graphics.builtin.ssr.rayLengthFade",
       "value": "Ray Length Fade"
     },
     {
-      "key": "settings.graphics.unity.ssr.rayLengthFade.tooltip",
+      "key": "settings.graphics.builtin.ssr.rayLengthFade.tooltip",
       "value": "Distance before the end of a Linear ray over which its reflection fades out."
     },
     {
-      "key": "settings.graphics.unity.ssr.reflectSky",
+      "key": "settings.graphics.builtin.ssr.reflectSky",
       "value": "Reflect Sky"
     },
     {
-      "key": "settings.graphics.unity.ssr.reflectSky.tooltip",
+      "key": "settings.graphics.builtin.ssr.reflectSky.tooltip",
       "value": "Traces the sky too, instead of leaving it to the reflection probe or skybox."
     },
     {
-      "key": "settings.graphics.unity.ssr.temporalFiltering",
+      "key": "settings.graphics.builtin.ssr.temporalFiltering",
       "value": "Temporal Filtering"
     },
     {
-      "key": "settings.graphics.unity.ssr.temporalFiltering.tooltip",
+      "key": "settings.graphics.builtin.ssr.temporalFiltering.tooltip",
       "value": "Blends reflections across frames to reduce flicker. Can leave trails."
     },
     {
-      "key": "settings.graphics.unity.ssr.historyBlend",
+      "key": "settings.graphics.builtin.ssr.historyBlend",
       "value": "History Blend"
     },
     {
-      "key": "settings.graphics.unity.ssr.historyBlend.tooltip",
+      "key": "settings.graphics.builtin.ssr.historyBlend.tooltip",
       "value": "How much of earlier frames is kept. Higher is steadier and trails more."
     },
     {
-      "key": "settings.graphics.unity.ssr.afterOpaque",
+      "key": "settings.graphics.builtin.ssr.afterOpaque",
       "value": "Apply After Opaque"
     },
     {
-      "key": "settings.graphics.unity.ssr.afterOpaque.tooltip",
+      "key": "settings.graphics.builtin.ssr.afterOpaque.tooltip",
       "value": "Composites reflections onto the finished opaque image. Cheaper on some hardware, less physically correct."
     },
     {

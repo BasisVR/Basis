@@ -1,8 +1,8 @@
 # Upgrading Basis to a new Unity version
 
-Basis tracks the newest Unity 6.7 beta, and every bump touches four things: the editor version, the package manifest, the embedded URP fork, and whatever Basis code leans on APIs that moved. Most of the work is in the URP fork. The rest is bookkeeping, but the bookkeeping is where upgrades usually break.
+Basis tracks the newest Unity 6.7 release (the 6000.7 LTS since 6000.7.0f1), and every bump touches four things: the editor version, the package manifest, the embedded URP fork, and whatever Basis code leans on APIs that moved. Most of the work is in the URP fork. The rest is bookkeeping, but the bookkeeping is where upgrades usually break.
 
-The steps below are the ones used for every 6000.7.0 beta from b3 to b11. Paths are relative to the repository root unless they start with `<editor>`, which means an installed editor folder such as `C:/Program Files/Unity/Hub/Editor/6000.7.0b11/Editor`.
+The steps below are the ones used for every 6000.7.0 beta from b3 to b11 and for the move to 6000.7.0f1. Paths are relative to the repository root unless they start with `<editor>`, which means an installed editor folder such as `C:/Program Files/Unity/Hub/Editor/6000.7.0f1/Editor`.
 
 ## Before you start
 
@@ -10,11 +10,11 @@ Keep the editor you are upgrading from installed. Its copy of URP is the merge b
 
 Commit or branch any work in progress first. An upgrade rewrites a few thousand files under `Basis/Packages/com.unity.render-pipelines.universal`, and untangling that from unrelated edits afterwards is painful.
 
-Install the new editor with the modules the builds need: Windows (Mono and IL2CPP), Linux IL2CPP for the server, Android, and WebGL for the web client. Hub doesn't always offer the same modules for every beta, so check WebGL is really there.
+Install the new editor with the modules the builds need: Windows (Mono and IL2CPP), Linux IL2CPP for the server, Android, and WebGL for the web client. Hub doesn't always offer the same modules for every release, so check WebGL is really there.
 
 ## 1. See what Unity actually changed
 
-Beta releases rarely change version numbers. URP, Core and Shader Graph have reported `17.7.0` since b2, while their contents changed in nearly every beta. Compare the checksums instead:
+Releases on the same line rarely change version numbers. URP, Core and Shader Graph have reported `17.7.0` from b2 through f1, while their contents changed in nearly every release. Compare the checksums instead:
 
 ```sh
 OLD="<old editor>/Data/Resources/PackageManager/BuiltInPackages"
@@ -97,7 +97,9 @@ def read(root, rel):
     return open(full, 'rb').read() if os.path.exists(full) else None
 
 def lf(data):
-    return None if data is None else data.replace(b'\r\n', b'\n')
+    if data is None or b'\0' in data:
+        return data
+    return data.replace(b'\r\n', b'\n')
 
 counts, conflicts = {}, []
 for rel in sorted(files(base) | files(ours) | files(theirs)):
@@ -113,7 +115,7 @@ for rel in sorted(files(base) | files(ours) | files(theirs)):
     if not apply or action in ('same', 'keep'):
         continue
     target = os.path.join(ours, rel)
-    crlf = o is not None and b'\r\n' in o
+    crlf = o is not None and b'\r\n' in o and b'\0' not in o
     if action == 'take':
         if t is None:
             os.remove(target)
@@ -170,12 +172,12 @@ Any hit means two assets share a GUID, and Unity will pick one at random.
 Set both lines of `Basis/ProjectSettings/ProjectVersion.txt`. The changeset is in the editor's file version, which you can read from PowerShell:
 
 ```powershell
-(Get-Item '<new editor>\Unity.exe').VersionInfo.ProductVersion   # 6000.7.0b11_9a8d8be46479
+(Get-Item '<new editor>\Unity.exe').VersionInfo.ProductVersion   # 6000.7.0f1_ea2b73bb28cf
 ```
 
 ```
-m_EditorVersion: 6000.7.0b11
-m_EditorVersionWithRevision: 6000.7.0b11 (9a8d8be46479)
+m_EditorVersion: 6000.7.0f1
+m_EditorVersionWithRevision: 6000.7.0f1 (ea2b73bb28cf)
 ```
 
 CI reads the version and changeset from this file (`.github/actions/unity-editor-image`) and builds its editor image from them, so nothing else in the repository needs the version.
@@ -185,8 +187,8 @@ CI reads the version and changeset from this file (`.github/actions/unity-editor
 Open the project once in batch mode to compile and import:
 
 ```sh
-"<new editor>/Unity.exe" -batchmode -quit -projectPath Basis -logFile b11_open.log
-grep -E "error CS|Scripts have compiler errors" b11_open.log
+"<new editor>/Unity.exe" -batchmode -quit -projectPath Basis -logFile first_open.log
+grep -E "error CS|Scripts have compiler errors" first_open.log
 ```
 
 Batch runs can damage settings assets. On this project they have emptied `m_RuntimeSettings.m_List` in `Assets/Basis/Settings/Unity Rendering Defaults/UniversalRenderPipelineGlobalSettings.asset`, nulled `customRenderPipeline` in `GraphicsSettings.asset` and `QualitySettings.asset`, and reset anti-aliasing. Run `git status` afterwards and `git checkout --` any of those that changed. Other diffs from the first open, such as new OpenXR feature entries or Addressables schema fields, are usually Unity migrating data for a new package version and should be kept. Check that enabled flags didn't change.
@@ -204,11 +206,15 @@ At the very least:
 
 ## Where Basis differs from stock URP
 
-These are the Basis changes to the fork as of 6000.7.0b11. Everything else in the folder should be byte-identical to the editor's copy, line endings aside.
+These are the Basis changes to the fork as of 6000.7.0f1. Everything else in the folder should be byte-identical to the editor's copy, line endings aside.
 
 ### Variable rate shading
 
 `Runtime/UniversalShadingRateData.cs` (new) is a `ContextItem` that carries a shading rate image from `BasisVariableRateShadingPass` (`com.basis.framework/Rendering/VariableRateShading`) into the forward passes. `DepthOnlyPass`, `DepthNormalOnlyPass`, `DrawObjectsPass` (opaque and rendering-layers paths) and `DrawSkyboxPass` each bind it with `SetShadingRateImageAttachment`. Every block is wrapped in `#if !UNITY_ANDROID` and skipped when XR hardware foveation is active, so native foveated rendering is never overridden.
+
+The same binding goes through `UniversalShadingRateData.TryBind` in the decal passes (`DBufferRenderPass`, `DecalForwardEmissivePass`, `DecalGBufferRenderPass`, `DecalScreenSpaceRenderPass`), `GBufferPass`, `DeferredPass`, `StencilCrossFadeRenderPass` (whose `Render` gained a `frameData` parameter for it), `XROcclusionMeshPass` and `RenderObjectsPass` (skipped after post-processing when upscaling, because those passes draw at display resolution). On D3D11 with NVAPI the image is applied through `BeginNative` and `EndNative`, which must stay paired inside one render function.
+
+`ShaderLibrary/BasisGazeFoveation.hlsl` (new) holds the eye-tracked gaze uniforms that the VRS pass sets for the local player's camera, and `BasisGazeEffectScale`, which screen-wide effects use to thin their per-pixel loops away from the gaze. Consumers: `com.basis.globalillumination` and `com.cqf.urpvolumetricfog`.
 
 ### Mirrors
 
@@ -245,6 +251,10 @@ The `ENABLE_UPSCALER_FRAMEWORK` scripting define is still set for Standalone in 
 
 ### Smaller changes
 
+- `Runtime/BasisRendererChanges.cs` (new) wraps Core's internal `ObjectDispatcher` (Core grants `InternalsVisibleTo` to `Unity.RenderPipelines.Universal.Runtime` only) to report changed renderers, materials and lights. The external ray tracer in `com.basis.globalillumination` uses it to update its scene. If Core renames or moves `ObjectDispatcher`, this file stops compiling.
+- `ShaderLibrary/BRDF.hlsl` adds `SpecularAntialiasedSmoothness`, which widens roughness by the screen-space normal derivatives, and `Lighting.hlsl` applies it in `UniversalFragmentPBR` for fragment shaders. It is always on.
+- `UniversalRenderPipelineAsset.opaqueDownsampling` has a setter, used by the Graphics settings dropdown (`SMModuleQualityAndQualitySetURP`).
+- `ReflectionProbeManager` skips culled probes whose `reflectionProbe` was destroyed, instead of throwing.
 - `Shaders/DepthNormalsPass.hlsl` includes `Shaders/Utils/NormalMap.hlsl`. Upstream calls `UseNormalMap()` there without including it, which breaks any custom shader using the classic `SurfaceInput.hlsl` + `DepthNormalsPass.hlsl` pattern (the pool table shaders, for one). Drop the line if upstream ever adds the include.
 - `DrawObjectsPass` always uses the default depth state (LEqual with ZWrite) instead of switching to Equal with ZWrite off under depth priming.
 - `UniversalRendererRenderGraph` has one comment explaining why depth priming needs single-sample targets. No behaviour change.
@@ -265,5 +275,8 @@ The `ENABLE_UPSCALER_FRAMEWORK` scripting define is still set for Standalone in 
 - Since b7, `XRLayout.AddCamera` rewrites `camera.stereoTargetEye` from the XR toggle every frame, so a Basis camera can't hold a mask that disagrees with `allowXRRendering`.
 - Valve OpenXR Utils 1.1.0 moved `ValveOpenXRRefreshRateFeature` into `Valve.OpenXR.Utils`, so `BasisOpenXRRefreshRate.cs` needed a `using`. Read changelogs for git packages before bumping the hash.
 - b11 moved the light falloff mode from the URP asset to `URPLightFalloffSettings` in the graphics settings. `UniversalRenderPipelineAsset.lightFalloffMode` is now an obsolete read-only forwarder, and the serialised value migrates on first open. Basis assets all use the default (Inverse Squared).
+- f1 added `where TUpscaler : IUpscaler, new()` to Core's `UpscalerRegistry.Register<TUpscaler, TOptions>`. A custom upscaler registered through it needs a public parameterless constructor.
+- f1 removed `SetUpSpriteInstanceProperties()` from `Shaders/2D/Include/Core2D.hlsl`; instanced sprites now get `unity_SpriteProps` from a macro. Shaders that called it (`BasisMicrophoneLevelRing`) fail with an undeclared identifier, and the call can simply be deleted.
+- Both `Editor/SceneTemplates/*/ReflectionProbe-0.exr` files were committed with CRLF conversion before `.gitattributes` marked `*.exr` binary, so Unity logged "File could not be read" for them. They were restored from the editor copy in the f1 upgrade. The rebase script now compares binary files byte for byte, so damage like this appears as a Basis change when you regenerate the delta after rebasing.
 - XR Hands and OpenXR tagged `7.0.0-pre.1` as latest, which needs Unity 7000.0. Basis stays on the 1.x line.
 - Addressables 4.1.2 gates code on `Unity >= 6000.7.0b8`. An offline compile that treats the editor as plain `6000.7.0` reports false errors.
