@@ -19,6 +19,7 @@ namespace Basis.IK
                     desiredFwd -= up * Vector3.Dot(desiredFwd, up);
                     if (bodyFwd.sqrMagnitude < sqrEpsilon || desiredFwd.sqrMagnitude < sqrEpsilon)
                     {
+                        BasisEerieMarkers.SpineHipsPlacement.End();
                         return;
                     }
 
@@ -34,6 +35,7 @@ namespace Basis.IK
             {
                 if (!plan.hasSpineChain)
                 {
+                    BasisEerieMarkers.SpineHipsPlacement.End();
                     return;
                 }
                 for (int Index = chainHeadToSpine.Length - 1; Index >= 0; Index--)
