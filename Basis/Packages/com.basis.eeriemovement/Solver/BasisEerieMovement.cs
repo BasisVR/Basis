@@ -70,11 +70,9 @@ namespace Basis.IK
         public const float SpineHeadFollow = 0.3f; // How much spine bends with head, no hip tracker,
         public bool shoulderSolveEnabled;
         public float shoulderElevationFactor, shoulderProtractionFactor, shoulderTrackerBlendTime;
-        public bool protectElbow, collideTrackedElbow, elbowHintRotationOnly, lockHips;
+        public bool elbowHintRotationOnly, lockHips;
         public float armSwivelSmoothTime, armSwivelMaxRateDeg;
         public float elbowReachSoftness, kneeReachSoftness;
-        public bool collisionsEnabled;
-        public float chestRadius, collisionSkin, handRadius, handSkin;
         public NativeArray<BasisArmState> armState;
         public NativeArray<BasisLegSlotState> legState;
         public NativeArray<BasisLegDiagnostics> legDiagnostics;

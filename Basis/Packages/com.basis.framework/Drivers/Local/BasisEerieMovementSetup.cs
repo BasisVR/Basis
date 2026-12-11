@@ -36,13 +36,6 @@ namespace Basis.Scripts.Drivers
 
             job.leftDrivenTargetRot = job.rightDrivenTargetRot = Quaternion.identity;
 
-            job.chestRadius = Basis.BasisUI.BasisSettingsDefaults.FBIKChestRadius.RawValue;
-            job.collisionSkin = Basis.BasisUI.BasisSettingsDefaults.FBIKCollisionSkin.RawValue;
-            job.collisionsEnabled = Basis.BasisUI.BasisSettingsDefaults.FBIKCollisionsEnabled.RawValue;
-            job.handRadius = Basis.BasisUI.BasisSettingsDefaults.FBIKHandRadius.RawValue;
-            job.handSkin = Basis.BasisUI.BasisSettingsDefaults.FBIKHandSkin.RawValue;
-            job.protectElbow = Basis.BasisUI.BasisSettingsDefaults.FBIKProtectElbow.RawValue;
-            job.collideTrackedElbow = Basis.BasisUI.BasisSettingsDefaults.FBIKCollideTrackedElbow.RawValue;
             job.elbowHintRotationOnly = Basis.BasisUI.BasisSettingsDefaults.FBIKElbowHintRotationOnly.RawValue;
             job.lockHips = Basis.BasisUI.BasisSettingsDefaults.FBIKLockHips.RawValue;
 

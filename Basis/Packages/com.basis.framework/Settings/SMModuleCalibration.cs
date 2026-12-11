@@ -141,16 +141,9 @@ public partial class SMModuleCalibration : BasisSettingsBase
     private static string K_RS_EURO_POS => BasisSettingsDefaults.FBIKRightShoulderEuroPos.BindingKey;
     private static string K_RS_EURO_ROT => BasisSettingsDefaults.FBIKRightShoulderEuroRot.BindingKey;
 
-    // IK Collider & Tuning keys
-    private static string K_FBIK_COLLISIONS_ENABLED => BasisSettingsDefaults.FBIKCollisionsEnabled.BindingKey;
-    private static string K_FBIK_PROTECT_ELBOW => BasisSettingsDefaults.FBIKProtectElbow.BindingKey;
-    private static string K_FBIK_COLLIDE_TRACKED_ELBOW => BasisSettingsDefaults.FBIKCollideTrackedElbow.BindingKey;
+    // IK Tuning keys
     private static string K_FBIK_ELBOW_HINT_ROTATION_ONLY => BasisSettingsDefaults.FBIKElbowHintRotationOnly.BindingKey;
     private static string K_FBIK_LOCK_HIPS => BasisSettingsDefaults.FBIKLockHips.BindingKey;
-    private static string K_FBIK_CHEST_RADIUS => BasisSettingsDefaults.FBIKChestRadius.BindingKey;
-    private static string K_FBIK_COLLISION_SKIN => BasisSettingsDefaults.FBIKCollisionSkin.BindingKey;
-    private static string K_FBIK_HAND_RADIUS => BasisSettingsDefaults.FBIKHandRadius.BindingKey;
-    private static string K_FBIK_HAND_SKIN => BasisSettingsDefaults.FBIKHandSkin.BindingKey;
     private static string K_FBIK_SHOULDER_SOLVE => BasisSettingsDefaults.FBIKShoulderSolveEnabled.BindingKey;
     private static string K_FBIK_SHOULDER_ELEVATION => BasisSettingsDefaults.FBIKShoulderElevation.BindingKey;
     private static string K_FBIK_SHOULDER_PROTRACTION => BasisSettingsDefaults.FBIKShoulderProtraction.BindingKey;
@@ -580,41 +573,13 @@ public partial class SMModuleCalibration : BasisSettingsBase
                 if (bool.TryParse(optionValue, out var brs3)) BasisLocalRigDriver.EuroRot[BasisLocalRigDriver.sRightShoulder] = brs3;
                 break;
 
-            // ---------- IK COLLIDER & TUNING ----------
-            case var s when s == K_FBIK_COLLISIONS_ENABLED:
-                if (bool.TryParse(optionValue, out var colEn)) ApplyIKDataBool((ref BasisEerieMovement d) => d.collisionsEnabled = colEn);
-                break;
-
-            case var s when s == K_FBIK_PROTECT_ELBOW:
-                if (bool.TryParse(optionValue, out var peVal)) ApplyIKDataBool((ref BasisEerieMovement d) => d.protectElbow = peVal);
-                break;
-
-            case var s when s == K_FBIK_COLLIDE_TRACKED_ELBOW:
-                if (bool.TryParse(optionValue, out var cteVal)) ApplyIKDataBool((ref BasisEerieMovement d) => d.collideTrackedElbow = cteVal);
-                break;
-
+            // ---------- IK TUNING ----------
             case var s when s == K_FBIK_ELBOW_HINT_ROTATION_ONLY:
                 if (bool.TryParse(optionValue, out var ehroVal)) ApplyIKDataBool((ref BasisEerieMovement d) => d.elbowHintRotationOnly = ehroVal);
                 break;
 
             case var s when s == K_FBIK_LOCK_HIPS:
                 if (bool.TryParse(optionValue, out var lhVal)) ApplyIKDataBool((ref BasisEerieMovement d) => d.lockHips = lhVal);
-                break;
-
-            case var s when s == K_FBIK_CHEST_RADIUS:
-                if (SliderReadOption(optionValue, out var crVal)) ApplyIKDataFloat((ref BasisEerieMovement d) => d.chestRadius = crVal);
-                break;
-
-            case var s when s == K_FBIK_COLLISION_SKIN:
-                if (SliderReadOption(optionValue, out var csVal)) ApplyIKDataFloat((ref BasisEerieMovement d) => d.collisionSkin = csVal);
-                break;
-
-            case var s when s == K_FBIK_HAND_RADIUS:
-                if (SliderReadOption(optionValue, out var hrVal)) ApplyIKDataFloat((ref BasisEerieMovement d) => d.handRadius = hrVal);
-                break;
-
-            case var s when s == K_FBIK_HAND_SKIN:
-                if (SliderReadOption(optionValue, out var hsVal)) ApplyIKDataFloat((ref BasisEerieMovement d) => d.handSkin = hsVal);
                 break;
 
             case var s when s == K_FBIK_SHOULDER_SOLVE:

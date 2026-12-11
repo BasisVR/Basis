@@ -117,7 +117,6 @@ namespace Basis.IK
             arm.hintRoll = elbowTracked && roll;
             arm.upperTwist = arm.hasUpperTwist;
             arm.lowerTwist = arm.hasLowerTwist;
-            arm.elbowProtect = job.collisionsEnabled && job.protectElbow && job.plan.hasChest && job.plan.hasNeck && (!elbowTracked || job.collideTrackedElbow);
         }
         static void Leg(ref BasisEerieLegPlan leg, ref BasisEerieMovement job, in BasisEerieFrameFacts facts, bool isLeft)
         {

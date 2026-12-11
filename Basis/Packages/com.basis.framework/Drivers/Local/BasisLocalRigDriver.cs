@@ -641,15 +641,10 @@ namespace Basis.Scripts.Drivers
         private void OnPlayersHeightChangedNextFrame(HeightModeChange HeightModeChange)
         {
             ref BasisEerieMovement Data = ref IKJob;
-            SetHandCollisionScale(ref Data, BasisHeightDriver.AvatarToDefaultRatioScaledWithAvatarScale);
+            RefreshBodyScale(ref Data);
         }
-        public static void SetHandCollisionScale(ref BasisEerieMovement BodyData, float Scale)
+        public static void RefreshBodyScale(ref BasisEerieMovement BodyData)
         {
-
-            BodyData.handSkin = Basis.BasisUI.BasisSettingsDefaults.FBIKHandSkin.RawValue * Scale;
-            BodyData.handRadius = Basis.BasisUI.BasisSettingsDefaults.FBIKHandRadius.RawValue * Scale;
-            BodyData.chestRadius = Basis.BasisUI.BasisSettingsDefaults.FBIKChestRadius.RawValue * Scale;
-            BodyData.collisionSkin = Basis.BasisUI.BasisSettingsDefaults.FBIKCollisionSkin.RawValue * Scale;
             BasisCalibratedCoords hips = BasisLocalBoneDriver.HipsControl.TposeLocalScaled, spine = BasisLocalBoneDriver.SpineControl.TposeLocalScaled, chest = BasisLocalBoneDriver.ChestControl.TposeLocalScaled, neck = BasisLocalBoneDriver.NeckControl.TposeLocalScaled, head = BasisLocalBoneDriver.HeadControl.TposeLocalScaled;
             float minHeadSpineHeight = 0f;
             minHeadSpineHeight += Vector3.Distance(hips.position, spine.position);
@@ -709,12 +704,6 @@ namespace Basis.Scripts.Drivers
             data.playerUp = rootUp.sqrMagnitude > 1e-8f ? rootUp.normalized : Vector3.up;
             data.moveBodyBackWhenCrouching = Basis.BasisUI.BasisSettingsDefaults.FBIKMoveBodyBackWhenCrouching.RawValue;
 
-            float collisionScale = BasisHeightDriver.AvatarToDefaultRatioScaledWithAvatarScale;
-
-            data.collisionsEnabled = Basis.BasisUI.BasisSettingsDefaults.FBIKCollisionsEnabled.RawValue;
-            data.protectElbow = Basis.BasisUI.BasisSettingsDefaults.FBIKProtectElbow.RawValue;
-
-            data.collideTrackedElbow = Basis.BasisUI.BasisSettingsDefaults.FBIKCollideTrackedElbow.RawValue;
             data.elbowHintRotationOnly = Basis.BasisUI.BasisSettingsDefaults.FBIKElbowHintRotationOnly.RawValue;
             data.lockHips = Basis.BasisUI.BasisSettingsDefaults.FBIKLockHips.RawValue;
 
@@ -728,10 +717,6 @@ namespace Basis.Scripts.Drivers
             data.elbowReachSoftness = Basis.BasisUI.BasisSettingsDefaults.FBIKElbowReachSoftness.RawValue;
             data.kneeReachSoftness = Basis.BasisUI.BasisSettingsDefaults.FBIKKneeReachSoftness.RawValue;
 
-            data.handRadius = Basis.BasisUI.BasisSettingsDefaults.FBIKHandRadius.RawValue * collisionScale;
-            data.handSkin = Basis.BasisUI.BasisSettingsDefaults.FBIKHandSkin.RawValue * collisionScale;
-            data.chestRadius = Basis.BasisUI.BasisSettingsDefaults.FBIKChestRadius.RawValue * collisionScale;
-            data.collisionSkin = Basis.BasisUI.BasisSettingsDefaults.FBIKCollisionSkin.RawValue * collisionScale;
             if (HasRecalibratedRotationOffsets)
             {
                 data.offsetRotationHead = RecalibratedHead;

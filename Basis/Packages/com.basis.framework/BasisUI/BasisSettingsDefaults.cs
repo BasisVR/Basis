@@ -726,7 +726,6 @@ namespace Basis.BasisUI
         // IK self-collision capsule visualization (chest + hand capsules used to
         // keep the hands from intersecting the torso). Off by default — only
         // useful when tuning ChestRadius / HandRadius / CollisionSkin.
-        public static BasisSettingsBinding<bool> GizmoIKColliders = new("gizmoikcolliders", new BasisPlatformDefault<bool>(false));
 
         // Pointer/physics raycast ray + placement box (was BasisPointRaycaster.OnDrawGizmosSelected).
         public static BasisSettingsBinding<bool> GizmoPointerRay = new("gizmopointerray", new BasisPlatformDefault<bool>(false));
@@ -1897,28 +1896,10 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<float> CalibSphereScaleLeftShoulder = new("calibspherescaleleftshoulder", new BasisPlatformDefault<float>(1f));
         public static BasisSettingsBinding<float> CalibSphereScaleRightShoulder = new("calibspherescalerightshoulder", new BasisPlatformDefault<float>(1f));
 
-        // ---------------- IK COLLIDER & TUNING ----------------
+        // ---------------- IK TUNING ----------------
         public static BasisSettingsBinding<bool> FBIKAdvancedVisible = new("fbikadvancedvisible", new BasisPlatformDefault<bool>(false));
-        public static BasisSettingsBinding<bool> FBIKCollisionsEnabled = new("fbikcollisionsenabled", new BasisPlatformDefault<bool>(true));
-        public static BasisSettingsBinding<bool> FBIKProtectElbow = new("fbikprotectelbow", new BasisPlatformDefault<bool>(true));
-        public static BasisSettingsBinding<bool> FBIKCollideTrackedElbow = new("fbikcollidetrackedelbow", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> FBIKElbowHintRotationOnly = new("fbikelbowhintrotationonly", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> FBIKLockHips = new("fbiklockhips", new BasisPlatformDefault<bool>(true));
-        // Collision capsule dimensions in meters at default (1.6m) avatar height; runtime
-        // multiplies by AvatarToDefaultRatioScaledWithAvatarScale. Keys bumped to _v2 so existing
-        // installs pick up the corrected defaults — the previous slider values disagreed with the
-        // hardcoded constants in SetHandCollisionScale and were never actually consumed.
-        //
-        // _v3: the torso was too fat. Chest radius 0.07 -> 0.055 and skin 0.05 -> 0.025 takes the chest's
-        // effective lateral half-width (radius + skin + the upper arm's own 0.048) from 0.168 m to 0.128 m
-        // — a 33 cm wide no-arm zone down to 25 cm — and the hips from 0.196 to 0.150. The skin took the
-        // larger cut because at 0.05 it was 42% of the chest radius, i.e. most of the bulk was padding.
-        // Bumped rather than edited in place: a default only reaches an existing install through a new
-        // key, so editing the value alone would have changed nothing for anyone who had already run it.
-        public static BasisSettingsBinding<float> FBIKChestRadius = new("fbikchestradius_v3", new BasisPlatformDefault<float>(0.055f));
-        public static BasisSettingsBinding<float> FBIKCollisionSkin = new("fbikcollisionskin_v3", new BasisPlatformDefault<float>(0.025f));
-        public static BasisSettingsBinding<float> FBIKHandRadius = new("fbikhandradius_v2", new BasisPlatformDefault<float>(0.01f));
-        public static BasisSettingsBinding<float> FBIKHandSkin = new("fbikhandskin_v2", new BasisPlatformDefault<float>(0.03f));
         public static BasisSettingsBinding<bool> FBIKShoulderSolveEnabled = new("fbikshouldersolveenabled", new BasisPlatformDefault<bool>(true));
         public static BasisSettingsBinding<float> FBIKShoulderElevation = new("fbikshoulderelevation_v2", new BasisPlatformDefault<float>(1f));
         public static BasisSettingsBinding<float> FBIKShoulderProtraction = new("fbikshoulderprotraction_v2", new BasisPlatformDefault<float>(1f));
@@ -2550,7 +2531,6 @@ namespace Basis.BasisUI
             TrackerGizmos.LoadBindingValue();
             LinkedTrackerLines.LoadBindingValue();
             GizmoEyeGaze.LoadBindingValue();
-            GizmoIKColliders.LoadBindingValue();
             Basis.Scripts.Debugging.BasisIKSolveGizmoStages.LoadAll();
             GizmoPointerRay.LoadBindingValue();
             GizmoHintOffsets.LoadBindingValue();
@@ -2986,15 +2966,8 @@ namespace Basis.BasisUI
 
             // IK Collider & Tuning
             FBIKAdvancedVisible.LoadBindingValue();
-            FBIKCollisionsEnabled.LoadBindingValue();
-            FBIKProtectElbow.LoadBindingValue();
-            FBIKCollideTrackedElbow.LoadBindingValue();
             FBIKElbowHintRotationOnly.LoadBindingValue();
             FBIKLockHips.LoadBindingValue();
-            FBIKChestRadius.LoadBindingValue();
-            FBIKCollisionSkin.LoadBindingValue();
-            FBIKHandRadius.LoadBindingValue();
-            FBIKHandSkin.LoadBindingValue();
             FBIKShoulderSolveEnabled.LoadBindingValue();
             FBIKShoulderElevation.LoadBindingValue();
             FBIKShoulderProtraction.LoadBindingValue();

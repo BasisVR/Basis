@@ -637,7 +637,6 @@ public static partial class SettingsProviderIK
                 RebuildLayoutChain(gizmoParent, tabDesc);
             };
 
-            SettingsProvider.AddDeveloperGizmoToggle(gizmoParent, "settings.developer.ikColliders", BasisSettingsDefaults.GizmoIKColliders);
             SettingsProvider.AddDeveloperGizmoToggle(gizmoParent, "settings.developer.hintOffsets", BasisSettingsDefaults.GizmoHintOffsets);
             SettingsProvider.AddDeveloperGizmoToggle(gizmoParent, "settings.developer.seatTargets", BasisSettingsDefaults.GizmoSeatTargets);
         });
@@ -1041,21 +1040,13 @@ public static partial class SettingsProviderIK
         BasisSettingsDefaults.GizmoEyeGaze.ResetToDefault();
         BasisSettingsDefaults.GizmoMouthEye.ResetToDefault();
         BasisSettingsDefaults.GizmoFootPlacement.ResetToDefault();
-        BasisSettingsDefaults.GizmoIKColliders.ResetToDefault();
         BasisSettingsDefaults.GizmoHintOffsets.ResetToDefault();
         BasisSettingsDefaults.GizmoSeatTargets.ResetToDefault();
-        BasisSettingsDefaults.FBIKCollisionsEnabled.ResetToDefault();
         BasisSettingsDefaults.FootIKEnabled.ResetToDefault();
         BasisSettingsDefaults.DisableAnimationsInFBT.ResetToDefault();
         BasisSettingsDefaults.FBIKJobLocomotion.ResetToDefault();
-        BasisSettingsDefaults.FBIKProtectElbow.ResetToDefault();
-        BasisSettingsDefaults.FBIKCollideTrackedElbow.ResetToDefault();
         BasisSettingsDefaults.FBIKElbowHintRotationOnly.ResetToDefault();
         BasisSettingsDefaults.FBIKLockHips.ResetToDefault();
-        BasisSettingsDefaults.FBIKChestRadius.ResetToDefault();
-        BasisSettingsDefaults.FBIKCollisionSkin.ResetToDefault();
-        BasisSettingsDefaults.FBIKHandRadius.ResetToDefault();
-        BasisSettingsDefaults.FBIKHandSkin.ResetToDefault();
         BasisSettingsDefaults.FBIKShoulderSolveEnabled.ResetToDefault();
         BasisSettingsDefaults.FBIKShoulderElevation.ResetToDefault();
         BasisSettingsDefaults.FBIKShoulderProtraction.ResetToDefault();

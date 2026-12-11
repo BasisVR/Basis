@@ -10,7 +10,7 @@ namespace Basis.IK
     }
     public struct BasisEerieArmPlan
     {
-        public bool has, hasUpperTwist, hasLowerTwist, solve, trackerHint, hintRoll, upperTwist, lowerTwist, elbowProtect;
+        public bool has, hasUpperTwist, hasLowerTwist, solve, trackerHint, hintRoll, upperTwist, lowerTwist;
         public float weight;
     }
     public struct BasisEerieAnchoredEffector
