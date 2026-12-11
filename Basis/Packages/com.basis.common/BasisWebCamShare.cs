@@ -57,6 +57,7 @@ namespace Basis.Scripts.Common
                     {
                         texture.Stop();
                     }
+                    BasisProtectedTextures.Release(texture);
                     Object.Destroy(texture);
                     entries.Remove(pair.Key);
                 }
@@ -92,6 +93,7 @@ namespace Basis.Scripts.Common
             if (entry.texture == null)
             {
                 entry.texture = new WebCamTexture(device, width, height, fps) { name = "Basis WebCam " + device, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                BasisProtectedTextures.Protect(entry.texture);
             }
             else if (width != entry.width || height != entry.height || fps != entry.fps)
             {

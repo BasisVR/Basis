@@ -111,9 +111,9 @@ namespace Basis.Tests.Sync
                     "Method:Basis.Shims.VideoPlayerShim.ApplyPendingUrl",
                     "Method:Basis.BasisStringDownloader.BeginRequest",
                     "Method:Basis.BasisStringDownloader.BeginRequestAsync",
-                    "Type:UnityEngine.Networking.UnityWebRequest",
+                    "Type:UnityEngine.Microphone",
                 }).ToArray());
-                Assert.IsTrue(box.CheckTypeAllowed("UnityEngine.Networking.UnityWebRequest"), boxType.Name + ": the grant itself did not take, so the refusals below would prove nothing.");
+                Assert.IsTrue(box.CheckTypeAllowed("UnityEngine.Microphone"), boxType.Name + ": the grant itself did not take, so the refusals below would prove nothing.");
                 Assert.IsFalse(AllowedWith(box, typeof(VideoPlayerShim), "ApplyPendingUrl", typeof(string)), boxType.Name);
                 Assert.IsFalse(AllowedWith(box, typeof(BasisStringDownloader), "BeginRequest", typeof(string), typeof(Action<IBasisStringDownload>)), boxType.Name);
                 Assert.IsFalse(AllowedWith(box, typeof(BasisStringDownloader), "BeginRequestAsync", typeof(string), typeof(Action<IBasisStringDownload>)), boxType.Name);

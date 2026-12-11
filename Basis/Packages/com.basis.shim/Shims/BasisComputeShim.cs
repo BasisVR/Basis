@@ -147,6 +147,10 @@ namespace Cilbox
 		internal static void Dispatch(ComputeShader shader, int kernelIndex, int threadGroupsX, int threadGroupsY, int threadGroupsZ)
 		{
 			if (ReferenceEquals(shader, null)) throw new NullReferenceException();
+			if (!CilboxProtectedTextures.MayDispatch(shader))
+			{
+				return;
+			}
 			CheckGroups(threadGroupsX, nameof(threadGroupsX));
 			CheckGroups(threadGroupsY, nameof(threadGroupsY));
 			CheckGroups(threadGroupsZ, nameof(threadGroupsZ));

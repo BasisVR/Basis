@@ -904,7 +904,206 @@ namespace Cilbox
 			"Basis.Scripts.Networking.BasisServerStorageClient",
 			"Basis.BasisUI.BasisCilboxPermissions",
 			"Basis.Scripts.Settings.BasisSettingsSystem",
+			"System.Activator",
+			"System.AppDomain",
+			"System.AppContext",
+			"System.TypedReference",
+			"System.ArgIterator",
+			"System.RuntimeArgumentHandle",
+			"System.ModuleHandle",
+			"System.ComponentModel.TypeDescriptor",
+			"System.ComponentModel.TypeDescriptionProvider",
+			"System.ComponentModel.PropertyDescriptor",
+			"System.ComponentModel.MemberDescriptor",
+			"System.ComponentModel.EventDescriptor",
+			"System.Security.Cryptography.ProtectedData",
+			"System.Security.Cryptography.ProtectedMemory",
+			"System.Security.Cryptography.CspParameters",
+			"UnityEngine.PlayerPrefs",
+			"UnityEngine.AssetBundle",
+			"UnityEngine.AssetBundleCreateRequest",
+			"UnityEngine.AssetBundleRecompressOperation",
+			"UnityEngine.Caching",
+			"UnityEngine.Cache",
+			"UnityEngine.CachedAssetBundle",
+			"UnityEngine.WWW",
+			"BasisIOManagement",
+			"BasisStorageManagement",
+			"BasisBundleManagement",
+			"BasisBeeManagement",
+			"BasisLoadHandler",
+			"BasisEncryptionToData",
+			"BasisEncryptionWrapper",
+			"BasisBeeKeyGrant",
+			"BasisServerHostedBee",
+			"BasisUserDataBackup",
+			"BasisWavFile",
+			"BasisFiles",
+			"BasisPreloadContentStore",
+			"BasisLogBundleReceiver",
+			"Basis.Scripts.Common.BasisDataStore",
+			"Basis.Scripts.Common.BasisAppConfig",
+			"Basis.BasisUI.BasisFileBrowserUtility",
+			"Basis.BasisUI.BasisBeeFileDrop",
+			"Basis.BasisUI.BasisVrmFileDrop",
+			"Basis.Scripts.Networking.VoiceRecording.BasisVoiceWavWriter",
+			"Basis.Scripts.Networking.VoiceRecording.BasisRecording",
+			"Basis.Scripts.Device_Management.BasisSafeBoot",
+			"BasisNetworkClient.BasisDIDAuthIdentityClient",
+			"Basis.Scripts.Common.BasisLocks",
+			"Basis.Scripts.Common.BasisLocks+LockContext",
 		};
+
+		// Never granted, Allow Untrusted Permissions included: the viewer's disk, other programs,
+		// the OS, code loading and reflection.
+		private static readonly string[] floorNamespaces =
+		{
+			"System.IO.",
+			"System.Reflection.",
+			"System.Runtime.InteropServices.",
+			"System.Runtime.Loader.",
+			"System.Runtime.Serialization.",
+			"System.Runtime.Remoting.",
+			"System.Diagnostics.",
+			"System.Net.",
+			"System.Linq.Expressions.",
+			"System.Dynamic.",
+			"System.Resources.",
+			"System.Xml.",
+			"System.Data.",
+			"System.Configuration.",
+			"System.CodeDom.",
+			"System.Drawing.",
+			"System.Windows.",
+			"System.Media.",
+			"System.Management.",
+			"System.DirectoryServices.",
+			"System.ServiceProcess.",
+			"System.Web.",
+			"System.Security.AccessControl.",
+			"System.Security.Principal.",
+			"System.Security.Permissions.",
+			"System.Security.Policy.",
+			"System.Security.Cryptography.X509Certificates.",
+			"Microsoft.",
+			"Mono.",
+			"Newtonsoft.Json.",
+			"Unity.Collections.LowLevel.Unsafe.",
+			"Unity.Jobs.LowLevel.Unsafe.",
+			"Unity.IO.",
+			"Unity.Burst.",
+			"UnityEngine.Networking.",
+			"UnityEngine.Windows.",
+			"UnityEngine.WSA.",
+			"UnityEngine.CrashReportHandler.",
+		};
+
+		// In-memory streams and text helpers that open no file.
+		private static readonly HashSet<string> floorExempt = new HashSet<string>(StringComparer.Ordinal)
+		{
+			"System.IO.Stream",
+			"System.IO.MemoryStream",
+			"System.IO.BinaryReader",
+			"System.IO.BinaryWriter",
+			"System.IO.SeekOrigin",
+			"System.IO.StringReader",
+			"System.IO.StringWriter",
+			"System.IO.TextReader",
+			"System.IO.TextWriter",
+			"System.IO.EndOfStreamException",
+			"System.IO.IOException",
+			"System.IO.InvalidDataException",
+			"System.IO.Compression.CompressionMode",
+			"System.IO.Compression.CompressionLevel",
+			"System.IO.Compression.GZipStream",
+			"System.IO.Compression.DeflateStream",
+			"System.IO.Compression.BrotliStream",
+			"System.Diagnostics.Stopwatch",
+		};
+
+		private static readonly HashSet<string> safeTypeMembers = new HashSet<string>(StringComparer.Ordinal)
+		{
+			"get_Name", "get_FullName", "get_Namespace", "ToString", "Equals", "GetHashCode",
+			"op_Equality", "op_Inequality", "GetTypeFromHandle", "IsAssignableFrom", "IsInstanceOfType", "IsSubclassOf",
+			"get_IsValueType", "get_IsEnum", "get_IsArray", "get_IsClass", "get_IsInterface", "get_IsPrimitive",
+			"get_IsAbstract", "get_IsSealed", "get_IsGenericType", "get_IsGenericTypeDefinition", "get_BaseType",
+			"GetElementType", "GetGenericArguments", "GetGenericTypeDefinition", "GetEnumUnderlyingType",
+		};
+
+		private static readonly HashSet<string> safeEnvironmentMembers = new HashSet<string>(StringComparer.Ordinal)
+		{
+			"get_TickCount", "get_TickCount64", "get_NewLine", "get_ProcessorCount",
+		};
+
+		private static readonly HashSet<string> safeRuntimeHelpersMembers = new HashSet<string>(StringComparer.Ordinal)
+		{
+			"InitializeArray", "IsReferenceOrContainsReferences", "EnsureSufficientExecutionStack",
+		};
+
+		internal static bool Floored(string sType)
+		{
+			if (sType == null || hardDeniedTypes.Contains(sType))
+			{
+				return true;
+			}
+			if (floorExempt.Contains(sType))
+			{
+				return false;
+			}
+			for (int i = 0; i < floorNamespaces.Length; i++)
+			{
+				if (sType.StartsWith(floorNamespaces[i], StringComparison.Ordinal))
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
+		internal static bool FlooredMember(Type declaringType, string name)
+		{
+			if (declaringType == null || name == null)
+			{
+				return false;
+			}
+			if (typeof(Type).IsAssignableFrom(declaringType))
+			{
+				return !safeTypeMembers.Contains(name);
+			}
+			if (typeof(Delegate).IsAssignableFrom(declaringType))
+			{
+				return name == "DynamicInvoke" || name == "DynamicInvokeImpl" || name == "CreateDelegate" || name == "get_Method" || name == "GetMethodImpl";
+			}
+			if (declaringType == typeof(Environment))
+			{
+				return !safeEnvironmentMembers.Contains(name);
+			}
+			if (declaringType == typeof(System.Runtime.CompilerServices.RuntimeHelpers))
+			{
+				return !safeRuntimeHelpersMembers.Contains(name);
+			}
+			if (declaringType == typeof(System.Text.RegularExpressions.Regex))
+			{
+				return name == "CompileToAssembly";
+			}
+			if (declaringType == typeof(UnityEngine.Application))
+			{
+				return name == "get_dataPath" || name == "get_persistentDataPath" || name == "get_temporaryCachePath" || name == "get_streamingAssetsPath" || name == "get_consoleLogPath";
+			}
+			if (declaringType == typeof(UnityEngine.ScreenCapture))
+			{
+				return name == "CaptureScreenshot";
+			}
+			if (declaringType == typeof(UnityEngine.Profiling.Profiler))
+			{
+				return name == "get_logFile" || name == "set_logFile" || name == "set_enableBinaryLog";
+			}
+			if (declaringType.FullName == "BasisMediaPlayer")
+			{
+				return name == "LoadLocalPath" || name == "LoadSource" || name == "CaptureScreenshot";
+			}
+			return false;
+		}
 
 		public override bool CheckTypeAllowed(Type t)
 		{
@@ -933,7 +1132,14 @@ namespace Cilbox
 		public bool CheckTypeAllowed(string sType)
 		{
 			if (sType == null) return false;
-			if (hardDeniedTypes.Contains(sType)) return Beyond(CilboxItems.TypePrefix + sType, true);
+			if (Floored(sType))
+			{
+				return Beyond(CilboxItems.TypePrefix + sType, true);
+			}
+			if (CilboxProtectedTextures.DeniedType(sType))
+			{
+				return Beyond(CilboxItems.TypePrefix + sType, true);
+			}
 			if (commonWhiteListType.Contains(sType)) return true;
 			if (ExtraWhiteListType.Contains(sType)) return true;
 			foreach (var allowedType in commonWhiteListType)
@@ -995,6 +1201,11 @@ namespace Cilbox
 					}
 					declaringType = target.DeclaringType;
 				}
+			}
+
+			if (FlooredMember(declaringType, name))
+			{
+				return Beyond(MethodItem(declaringType, name), true);
 			}
 
 			if (CilboxPackageAccess.Blocks(declaringType, name, CilboxPackageAccess.KindOf(this))) return Beyond(MethodItem(declaringType, name), true);
@@ -1088,6 +1299,24 @@ namespace Cilbox
 
 			if (declaringType == typeof(Basis.Shims.BasisConnectionShim) && (this is CilboxAvatarBasis || !CilboxConnection.IsEntryPoint(name))) return Beyond(MethodItem(declaringType, name), true);
 
+			if (CilboxProtectedTextures.Blocks(declaringType, name) || (parametersIn != null && FindsTextures(declaringType, name, genericArgumentsIn)))
+			{
+				return Beyond(MethodItem(declaringType, name), true);
+			}
+			if (CilboxProtectedTextures.IsRedirect(declaringType, name))
+			{
+				if (!CuratedMethodAllowed(declaringType, name) && !Beyond(MethodItem(declaringType, name), false))
+				{
+					return false;
+				}
+				if (parametersIn == null)
+				{
+					return true;
+				}
+				mi = CilboxProtectedTextures.Resolve(usage, declaringType, name, parametersIn);
+				return mi != null || Beyond(MethodItem(declaringType, name), true);
+			}
+
 			if (CilboxCameras.IsRedirect(this, declaringType, name))
 			{
 				if (parametersIn == null) return true;
@@ -1108,6 +1337,32 @@ namespace Cilbox
 		}
 
 		private static bool CompilerHelper(Type type) => type.Name == "<PrivateImplementationDetails>";
+
+		private bool FindsTextures(Type declaringType, string name, SerializedTypeDescriptor[] genericArgumentsIn)
+		{
+			if (declaringType != typeof(UnityEngine.Object) || !name.StartsWith("Find", StringComparison.Ordinal))
+			{
+				return false;
+			}
+			Type[] generics = null;
+			if (genericArgumentsIn != null && genericArgumentsIn.Length > 0)
+			{
+				resolvingTarget = true;
+				try
+				{
+					generics = usage != null ? usage.DescriptorsToArrayOfNativeTypes(genericArgumentsIn) : new Type[] { null };
+				}
+				catch (Exception)
+				{
+					generics = new Type[] { null };
+				}
+				finally
+				{
+					resolvingTarget = false;
+				}
+			}
+			return CilboxProtectedTextures.FindsTextures(declaringType, name, generics);
+		}
 
 		private MethodBase PublicTarget(Type declaringType, string name, SerializedTypeDescriptor[] parametersIn, SerializedTypeDescriptor[] genericArgumentsIn, string fullSignature, out bool hidden)
 		{

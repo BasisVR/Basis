@@ -272,9 +272,9 @@ namespace Basis.Tests.Sync
                     "Method:Basis.Scripts.Networking.BasisNetworkConnection.Connect",
                 };
                 items.AddRange(ConnectionControl.Select(t => "Type:" + t.FullName));
-                items.Add("Type:UnityEngine.Networking.UnityWebRequest");
+                items.Add("Type:UnityEngine.Microphone");
                 Grant(box, items.ToArray());
-                Assert.IsTrue(box.CheckTypeAllowed("UnityEngine.Networking.UnityWebRequest"), boxType.Name + ": the grant itself did not take, so the refusals below would prove nothing.");
+                Assert.IsTrue(box.CheckTypeAllowed("UnityEngine.Microphone"), boxType.Name + ": the grant itself did not take, so the refusals below would prove nothing.");
                 Assert.IsFalse(Method(box, typeof(BasisNetworkConnection), "OnDestroy"), boxType.Name);
                 Assert.IsFalse(Method(box, typeof(BasisNetworkConnection), "set_LocalPlayerIsConnected"), boxType.Name);
                 Assert.IsFalse(box.CheckFieldAllowed(typeof(BasisNetworkConnection), nameof(BasisNetworkConnection.OnRebootComplete)), boxType.Name);

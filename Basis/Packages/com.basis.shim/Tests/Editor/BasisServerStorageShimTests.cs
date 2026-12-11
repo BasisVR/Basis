@@ -197,11 +197,11 @@ namespace Basis.Tests.Sync
                 CilboxBasisCommon box = AddBox(boxType);
                 List<string> items = client.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly).Select(m => BasisCilboxPermissionText.MethodPrefix + client.FullName + "." + m.Name).Distinct().ToList();
                 items.Add(BasisCilboxPermissionText.TypePrefix + client.FullName);
-                items.Add("Type:UnityEngine.Networking.UnityWebRequest");
+                items.Add("Type:UnityEngine.Microphone");
                 FieldInfo state = Field("consentState");
                 state.SetValue(box, Enum.Parse(state.FieldType, "Allowed"));
                 Field("consentGranted").SetValue(box, new HashSet<string>(items, StringComparer.Ordinal));
-                Assert.IsTrue(box.CheckTypeAllowed("UnityEngine.Networking.UnityWebRequest"), boxType.Name + ": the grant itself did not take, so the refusals below would prove nothing.");
+                Assert.IsTrue(box.CheckTypeAllowed("UnityEngine.Microphone"), boxType.Name + ": the grant itself did not take, so the refusals below would prove nothing.");
                 Assert.IsFalse(box.CheckTypeAllowed(client), boxType.Name + ": direct client calls would skip the shim's checks and owner binding");
                 Assert.IsFalse(box.CheckTypeAllowed(client.FullName), boxType.Name);
 

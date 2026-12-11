@@ -204,11 +204,6 @@ namespace Cilbox
 		{
 			box.consentState = State.NotNeeded;
 			if (!Application.isPlaying || string.IsNullOrEmpty(box.assemblyData) || box.metadatas != null) return;
-			if (!BasisCilboxPermissions.UntrustedAllowed)
-			{
-				box.consentState = State.Denied;
-				return;
-			}
 			string hash = KeyOf(box, proxies);
 			box.consentHash = hash;
 			box.codeHash = KeyOf(box, null);
@@ -222,6 +217,11 @@ namespace Cilbox
 				}
 			}
 			if (result.Failed || result.Items.Length == 0) return;
+			if (!BasisCilboxPermissions.CanAsk(result.Items))
+			{
+				box.consentState = State.Denied;
+				return;
+			}
 			if (BasisCilboxPermissions.Covers(hash, result.Items))
 			{
 				Allow(box, result.Items);
@@ -454,13 +454,13 @@ namespace Cilbox
 		internal static bool Permits(CilboxBasisCommon box, string item)
 		{
 			if (box.consentState == State.Unchecked) LateCheck(box);
-			return box.consentState == State.Allowed && box.consentGranted != null && box.consentGranted.Contains(item) && BasisCilboxPermissions.UntrustedAllowed;
+			return box.consentState == State.Allowed && box.consentGranted != null && box.consentGranted.Contains(item) && BasisCilboxPermissions.Permitted(item);
 		}
 
 		private static void LateCheck(CilboxBasisCommon box)
 		{
 			box.consentState = State.Denied;
-			if (!Application.isPlaying || string.IsNullOrEmpty(box.assemblyData) || !BasisCilboxPermissions.UntrustedAllowed) return;
+			if (!Application.isPlaying || string.IsNullOrEmpty(box.assemblyData)) return;
 			box.consentHash = KeyOf(box, ProxiesOf(box));
 			box.codeHash = KeyOf(box, null);
 			BasisCilboxPermissions.Approval approval = BasisCilboxPermissions.Find(box.consentHash);
@@ -594,7 +594,7 @@ namespace Cilbox
 			if (requests.TryGetValue(hash, out Request request))
 			{
 				requests.Remove(hash);
-				bool allowed = answer != BasisCilboxConsentPrompt.Answer.Deny && BasisCilboxPermissions.UntrustedAllowed;
+				bool allowed = answer != BasisCilboxConsentPrompt.Answer.Deny && BasisCilboxPermissions.CanAsk(request.Items);
 				if (answer == BasisCilboxConsentPrompt.Answer.Deny) BasisCilboxPermissions.Decline(hash);
 				else if (allowed) BasisCilboxPermissions.Allow(new BasisCilboxPermissions.Approval
 				{
@@ -632,18 +632,26 @@ namespace Cilbox
 
 		private static void Disallow()
 		{
-			List<Request> pending = new List<Request>(requests.Values);
-			requests.Clear();
-			queue.Clear();
-			showing = null;
-			waiting = false;
-			BasisDeviceManagement.OnDeviceManagementLoop -= Retry;
+			List<Request> pending = new List<Request>();
+			foreach (Request request in requests.Values)
+			{
+				if (!BasisCilboxPermissions.CanAsk(request.Items))
+				{
+					pending.Add(request);
+				}
+			}
 			foreach (Request request in pending)
 			{
+				requests.Remove(request.Hash);
+				if (showing == request.Hash)
+				{
+					showing = null;
+				}
 				Release(request, false);
 				BasisNotificationCenter.Dismiss(request.Notice);
 			}
 			Stop(null, "Untrusted script permissions were turned off in Settings.");
+			ShowNext();
 		}
 
 		private static void Revoke(string hash) => Stop(hash, "Its script permissions were removed in Settings.");
@@ -653,6 +661,10 @@ namespace Cilbox
 			foreach (CilboxBasisCommon box in UnityEngine.Object.FindObjectsByType<CilboxBasisCommon>(FindObjectsInactive.Include))
 			{
 				if (box.consentState != State.Allowed || (hash != null && !string.Equals(box.consentHash, hash, StringComparison.Ordinal))) continue;
+				if (hash == null && box.consentGranted != null && BasisCilboxPermissions.CanAsk(new List<string>(box.consentGranted)))
+				{
+					continue;
+				}
 				box.consentState = State.Denied;
 				box.consentGranted = null;
 				box.disabledReason = reason;

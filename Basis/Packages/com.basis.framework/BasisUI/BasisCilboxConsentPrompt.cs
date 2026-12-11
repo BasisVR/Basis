@@ -18,7 +18,7 @@ namespace Basis.BasisUI
 
         public static void Show(string contentName, string contentKind, string owner, bool yours, IReadOnlyList<string> items, IReadOnlyList<string> blocked, IReadOnlyList<BasisCilboxPermissionText.Use> uses, Action<Answer> onAnswer, Action<BasisNotification> onDeferred)
         {
-            if (!BasisCilboxPermissions.UntrustedAllowed)
+            if (!BasisCilboxPermissions.CanAsk(items))
             {
                 onAnswer?.Invoke(Answer.Deny);
                 return;
@@ -191,7 +191,7 @@ namespace Basis.BasisUI
 
         private static void Defer(string title, string description, string contentName, string contentKind, string owner, bool yours, IReadOnlyList<string> items, IReadOnlyList<string> blocked, IReadOnlyList<BasisCilboxPermissionText.Use> uses, Action<Answer> onAnswer, Action<BasisNotification> onDeferred)
         {
-            if (!BasisCilboxPermissions.UntrustedAllowed)
+            if (!BasisCilboxPermissions.CanAsk(items))
             {
                 onAnswer?.Invoke(Answer.Deny);
                 return;

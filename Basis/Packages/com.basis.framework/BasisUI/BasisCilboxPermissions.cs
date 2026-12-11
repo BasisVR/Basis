@@ -75,6 +75,36 @@ namespace Basis.BasisUI
 
         public static bool UntrustedAllowed => BasisSettingsDefaults.AllowUntrustedScriptPermissions.RawValue;
 
+        private const string SaveItemPrefix = "Method:Basis.Shims.BasisSaveShim.";
+
+        // Asked for even with untrusted permissions off: saves stay inside the content's own sandboxed store.
+        public static bool AlwaysAskable(string item)
+        {
+            return item != null && item.StartsWith(SaveItemPrefix, StringComparison.Ordinal);
+        }
+
+        public static bool Permitted(string item) => UntrustedAllowed || AlwaysAskable(item);
+
+        public static bool CanAsk(IReadOnlyList<string> items)
+        {
+            if (UntrustedAllowed)
+            {
+                return true;
+            }
+            if (items == null || items.Count == 0)
+            {
+                return false;
+            }
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (!AlwaysAskable(items[i]))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         public static void UntrustedChanged(bool allowed)
         {
             if (!allowed) OnUntrustedDisabled?.Invoke();

@@ -12,6 +12,7 @@ namespace Basis.Tests.Sync
     public sealed class BasisCilboxConsentTests
     {
         const string WebRequest = "UnityEngine.Networking.UnityWebRequest";
+        const string Grantable = "UnityEngine.Microphone";
         const BindingFlags Internal = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
         readonly List<GameObject> hosts = new List<GameObject>();
         bool untrustedBefore;
@@ -98,7 +99,9 @@ namespace Basis.Tests.Sync
             object scan = BeginScan(scene);
             try
             {
+                Assert.IsTrue(scene.CheckTypeAllowed(Grantable));
                 Assert.IsTrue(scene.CheckTypeAllowed(WebRequest));
+                Assert.IsTrue(scene.CheckTypeAllowed("System.IO.File"));
                 Assert.IsTrue(Allowed(scene, typeof(GameObject), nameof(GameObject.AddComponent)));
                 Assert.IsTrue(scene.CheckTypeAllowed("System.IntPtr"));
                 Assert.IsTrue(scene.CheckTypeAllowed(typeof(byte).MakePointerType()));
@@ -110,24 +113,24 @@ namespace Basis.Tests.Sync
                 Field("consentScan").SetValue(scene, null);
             }
 
-            CollectionAssert.AreEquivalent(new[] { "Type:" + WebRequest, "Method:UnityEngine.GameObject.AddComponent" }, Set(scan, "Items"));
-            CollectionAssert.AreEquivalent(new[] { "Type:System.IntPtr", "Type:System.Byte*", "Method:UnityEngine.GameObject.SetActive" }, Set(scan, "Blocked"));
+            CollectionAssert.AreEquivalent(new[] { "Type:" + Grantable, "Method:UnityEngine.GameObject.AddComponent" }, Set(scan, "Items"));
+            CollectionAssert.AreEquivalent(new[] { "Type:System.IntPtr", "Type:System.Byte*", "Method:UnityEngine.GameObject.SetActive", "Type:" + WebRequest, "Type:System.IO.File" }, Set(scan, "Blocked"));
         }
 
         [Test]
         public void Consent_OpensExactlyWhatWasApproved()
         {
             CilboxPropBasis prop = AddBox<CilboxPropBasis>();
-            Grant(prop, "Type:" + WebRequest, "Method:UnityEngine.GameObject.AddComponent");
+            Grant(prop, "Type:" + Grantable, "Method:UnityEngine.GameObject.AddComponent");
 
-            Assert.IsTrue(prop.CheckTypeAllowed(WebRequest));
+            Assert.IsTrue(prop.CheckTypeAllowed(Grantable));
             Assert.IsTrue(Allowed(prop, typeof(GameObject), nameof(GameObject.AddComponent)));
             Assert.IsFalse(prop.CheckTypeAllowed("System.IO.File"));
             Assert.IsFalse(Allowed(prop, typeof(GameObject), nameof(GameObject.SendMessage)));
-            Assert.IsFalse(prop.CheckFieldAllowed(WebRequest, "timeout"));
+            Assert.IsFalse(prop.CheckFieldAllowed(Grantable, "devices"));
 
             CilboxPropBasis other = AddBox<CilboxPropBasis>();
-            Assert.IsFalse(other.CheckTypeAllowed(WebRequest));
+            Assert.IsFalse(other.CheckTypeAllowed(Grantable));
         }
 
         [Test]
@@ -146,15 +149,51 @@ namespace Basis.Tests.Sync
         public void WhileUntrustedPermissionsAreOff_AGrantOpensNothing()
         {
             CilboxPropBasis prop = AddBox<CilboxPropBasis>();
-            Grant(prop, "Type:" + WebRequest, "Method:UnityEngine.GameObject.AddComponent");
+            Grant(prop, "Type:" + Grantable, "Method:UnityEngine.GameObject.AddComponent");
 
             BasisSettingsDefaults.AllowUntrustedScriptPermissions.RawValue = false;
-            Assert.IsFalse(prop.CheckTypeAllowed(WebRequest));
+            Assert.IsFalse(prop.CheckTypeAllowed(Grantable));
             Assert.IsFalse(Allowed(prop, typeof(GameObject), nameof(GameObject.AddComponent)));
             Assert.IsTrue(prop.CheckTypeAllowed("UnityEngine.Transform"));
 
             BasisSettingsDefaults.AllowUntrustedScriptPermissions.RawValue = true;
-            Assert.IsTrue(prop.CheckTypeAllowed(WebRequest));
+            Assert.IsTrue(prop.CheckTypeAllowed(Grantable));
+        }
+
+        [Test]
+        public void Saves_AreAskedFor_AndWork_WithUntrustedPermissionsOff()
+        {
+            const string save = "Method:Basis.Shims.BasisSaveShim.Save";
+            BasisSettingsDefaults.AllowUntrustedScriptPermissions.RawValue = false;
+            Assert.IsTrue(BasisCilboxPermissions.CanAsk(new[] { save, "Method:Basis.Shims.BasisSaveShim.LoadReadOnly" }));
+            Assert.IsFalse(BasisCilboxPermissions.CanAsk(new[] { save, "Type:" + Grantable }), "anything else in the request still needs untrusted permissions");
+            Assert.IsFalse(BasisCilboxPermissions.CanAsk(Array.Empty<string>()));
+
+            CilboxPropBasis prop = AddBox<CilboxPropBasis>();
+            Grant(prop, save, "Type:" + Grantable);
+            MethodInfo permits = typeof(CilboxBasisCommon).Assembly.GetType("Cilbox.CilboxBasisConsent", true).GetMethod("Permits", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.IsTrue((bool)permits.Invoke(null, new object[] { prop, save }));
+            Assert.IsFalse((bool)permits.Invoke(null, new object[] { prop, "Type:" + Grantable }));
+            Assert.IsFalse(prop.CheckTypeAllowed(Grantable));
+
+            BasisSettingsDefaults.AllowUntrustedScriptPermissions.RawValue = true;
+            Assert.IsTrue(BasisCilboxPermissions.CanAsk(new[] { "Type:" + Grantable }));
+        }
+
+        [Test]
+        public void TurningUntrustedPermissionsOff_KeepsScriptsGrantedOnlySaves()
+        {
+            CilboxPropBasis saves = AddBox<CilboxPropBasis>();
+            Grant(saves, "Method:Basis.Shims.BasisSaveShim.Save", "Method:Basis.Shims.BasisSaveShim.Load");
+            CilboxPropBasis mixed = AddBox<CilboxPropBasis>();
+            Grant(mixed, "Method:Basis.Shims.BasisSaveShim.Save", "Type:" + Grantable);
+            BasisSettingsDefaults.AllowUntrustedScriptPermissions.RawValue = false;
+            MethodInfo disallow = typeof(CilboxBasisCommon).Assembly.GetType("Cilbox.CilboxBasisConsent", true).GetMethod("Disallow", BindingFlags.Static | BindingFlags.NonPublic);
+            disallow.Invoke(null, null);
+
+            Assert.IsFalse(saves.disabled);
+            Assert.AreEqual("Allowed", Field("consentState").GetValue(saves).ToString());
+            Assert.IsTrue(mixed.disabled);
         }
 
         [Test]
@@ -176,7 +215,7 @@ namespace Basis.Tests.Sync
             }
 
             CilboxPropBasis granted = AddBox<CilboxPropBasis>();
-            Grant(granted, "Type:" + WebRequest);
+            Grant(granted, "Type:" + Grantable);
             CilboxPropBasis plain = AddBox<CilboxPropBasis>();
             BasisSettingsDefaults.AllowUntrustedScriptPermissions.RawValue = false;
             MethodInfo disallow = typeof(CilboxBasisCommon).Assembly.GetType("Cilbox.CilboxBasisConsent", true).GetMethod("Disallow", BindingFlags.Static | BindingFlags.NonPublic);
@@ -189,7 +228,7 @@ namespace Basis.Tests.Sync
             Assert.IsFalse(plain.disabled);
 
             BasisSettingsDefaults.AllowUntrustedScriptPermissions.RawValue = true;
-            Assert.IsFalse(granted.CheckTypeAllowed(WebRequest));
+            Assert.IsFalse(granted.CheckTypeAllowed(Grantable));
         }
 
         [Test]
@@ -211,6 +250,82 @@ namespace Basis.Tests.Sync
             Assert.IsFalse(Allowed(scene, typeof(GameObject), nameof(GameObject.SetActive), "Void SetActive(Byte*)"));
             Assert.IsFalse(Allowed(scene, typeof(Unity.Collections.NativeArray<byte>), "get_Item"));
             Assert.IsTrue(Allowed(scene, typeof(Unity.Collections.NativeArray<byte>), "get_Length"));
+        }
+
+        [Test]
+        public void DiskReflectionAndCodeLoading_StayClosed_EvenWhenApproved()
+        {
+            string[] types =
+            {
+                "System.IO.File", "System.IO.Directory", "System.IO.DriveInfo", "System.IO.Path", "System.IO.FileStream", "System.IO.StreamReader",
+                "System.Reflection.Assembly", "System.Reflection.MethodInfo", "System.Reflection.Emit.DynamicMethod",
+                "System.Diagnostics.Process", "System.Net.Sockets.Socket", "System.Net.WebClient", "UnityEngine.Networking.UnityWebRequest",
+                "System.Activator", "System.AppDomain", "Microsoft.Win32.Registry", "System.Runtime.InteropServices.SafeHandle",
+                "UnityEngine.PlayerPrefs", "UnityEngine.AssetBundle", "UnityEngine.Windows.File", "Unity.IO.LowLevel.Unsafe.AsyncReadManager",
+                "Unity.Collections.LowLevel.Unsafe.UnsafeUtility", "Newtonsoft.Json.JsonConvert", "System.Xml.XmlDocument",
+                "BasisIOManagement", "Basis.Scripts.Common.BasisDataStore", "BasisNetworkClient.BasisDIDAuthIdentityClient", "Basis.Scripts.Common.BasisLocks",
+            };
+            foreach (Type boxType in new[] { typeof(CilboxPropBasis), typeof(CilboxSceneBasis), typeof(CilboxAvatarBasis) })
+            {
+                GameObject host = new GameObject(boxType.Name + " floor test");
+                hosts.Add(host);
+                CilboxBasisCommon box = (CilboxBasisCommon)host.AddComponent(boxType);
+                box.classes = new Dictionary<string, int>();
+                List<string> grants = new List<string>();
+                foreach (string type in types)
+                {
+                    grants.Add("Type:" + type);
+                }
+                grants.Add("Type:System.Type");
+                grants.Add("Type:System.Environment");
+                grants.Add("Method:System.Type.GetMethod");
+                grants.Add("Method:System.Type.InvokeMember");
+                grants.Add("Method:System.Type.GetType");
+                grants.Add("Method:System.Delegate.DynamicInvoke");
+                grants.Add("Method:System.Environment.GetEnvironmentVariable");
+                grants.Add("Method:UnityEngine.Application.get_persistentDataPath");
+                grants.Add("Method:UnityEngine.ScreenCapture.CaptureScreenshot");
+                grants.Add("Method:System.Environment.get_TickCount");
+                Grant(box, grants.ToArray());
+
+                foreach (string type in types)
+                {
+                    Assert.IsFalse(box.CheckTypeAllowed(type), boxType.Name + " " + type);
+                }
+                Assert.IsTrue(box.CheckTypeAllowed("System.Type"), boxType.Name + ": the grant itself did not take, so the refusals prove nothing.");
+                Assert.IsFalse(AllowedWith(box, typeof(Type), nameof(Type.GetMethod), typeof(string)), boxType.Name);
+                Assert.IsFalse(AllowedWith(box, typeof(Type), nameof(Type.GetType), typeof(string)), boxType.Name);
+                Assert.IsFalse(Allowed(box, typeof(Type), nameof(Type.InvokeMember)), boxType.Name);
+                Assert.IsFalse(Allowed(box, typeof(Delegate), nameof(Delegate.DynamicInvoke)), boxType.Name);
+                Assert.IsFalse(AllowedWith(box, typeof(Environment), nameof(Environment.GetEnvironmentVariable), typeof(string)), boxType.Name);
+                Assert.IsFalse(Allowed(box, typeof(Application), "get_persistentDataPath"), boxType.Name);
+                Assert.IsFalse(AllowedWith(box, typeof(ScreenCapture), nameof(ScreenCapture.CaptureScreenshot), typeof(string)), boxType.Name);
+                Assert.IsTrue(Allowed(box, typeof(Environment), "get_TickCount"), boxType.Name);
+            }
+        }
+
+        [Test]
+        public void InMemoryStreams_AreNotPartOfTheFloor()
+        {
+            CilboxPropBasis prop = AddBox<CilboxPropBasis>();
+            Assert.IsTrue(prop.CheckTypeAllowed("System.IO.MemoryStream"));
+            Assert.IsTrue(prop.CheckTypeAllowed("System.IO.BinaryReader"));
+            Assert.IsTrue(prop.CheckTypeAllowed("System.Diagnostics.Stopwatch"));
+            MethodInfo floored = typeof(CilboxBasisCommon).GetMethod("Floored", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.IsNotNull(floored, "CilboxBasisCommon.Floored moved.");
+            Assert.IsFalse((bool)floored.Invoke(null, new object[] { "System.IO.MemoryStream" }));
+            Assert.IsTrue((bool)floored.Invoke(null, new object[] { "System.IO.FileStream" }));
+        }
+
+        [Test]
+        public void APropCannotOpenLocalMedia_EvenWithConsent()
+        {
+            Type player = Type.GetType("BasisMediaPlayer, BasisMediaPlayer", true);
+            CilboxPropBasis prop = AddBox<CilboxPropBasis>();
+            Grant(prop, "Method:BasisMediaPlayer.LoadLocalPath", "Method:BasisMediaPlayer.LoadSource", "Method:BasisMediaPlayer.CaptureScreenshot");
+            Assert.IsFalse(prop.CheckMethodAllowed(out _, player, "LoadLocalPath", null, null, "LoadLocalPath"));
+            Assert.IsFalse(prop.CheckMethodAllowed(out _, player, "LoadSource", null, null, "LoadSource"));
+            Assert.IsFalse(prop.CheckMethodAllowed(out _, player, "CaptureScreenshot", null, null, "CaptureScreenshot"));
         }
 
         [Test]

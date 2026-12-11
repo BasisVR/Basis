@@ -220,8 +220,8 @@ namespace Basis.Tests.Sync
 
             CilboxProxy approved = Script(typeof(CilboxSceneBasis));
             BasisSettingsDefaults.AllowUntrustedScriptPermissions.RawValue = false;
-            Assert.IsFalse(BasisSaveShim.Save(approved, store, "slot", new byte[] { 1 }), "turning untrusted script permissions off must stop saving too");
-            Assert.IsFalse(Directory.Exists(SharedOf(store)));
+            Assert.IsTrue(BasisSaveShim.Save(approved, store, "slot", new byte[] { 1 }), "saving is asked for and works with untrusted script permissions off");
+            CollectionAssert.AreEqual(new byte[] { 1 }, BasisSaveShim.Load(approved, store, "slot"));
         }
 
         [Test]
