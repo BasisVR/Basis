@@ -28,10 +28,6 @@ namespace Basis.Scripts.Drivers
             job.playerUp = Vector3.up;
 
             job.minHeadSpineHeight = 0f;
-            job.minFactor = 0.95f;
-            job.maxFactor = 1.05f;
-            job.spineMaxIterations = 20;
-            job.spineTolerance = 0.001f;
             job.chainChestIdx = -1;
 
             job.targetPositionHips = Vector3.zero;
@@ -115,11 +111,6 @@ namespace Basis.Scripts.Drivers
             job.handleLeftShoulder = skeleton.Bind(Mapping.leftShoulder);
             job.handleRightShoulder = skeleton.Bind(Mapping.RightShoulder);
 
-            job.tposeLeftShoulderRot = Mapping.leftShoulder != null ? Mapping.leftShoulder.rotation : Quaternion.identity;
-            job.tposeRightShoulderRot = Mapping.RightShoulder != null ? Mapping.RightShoulder.rotation : Quaternion.identity;
-            job.tposeChestRot = Mapping.Upperchest != null ? Mapping.Upperchest.rotation : Mapping.chest != null ? Mapping.chest.rotation : Quaternion.identity;
-            job.tposeLeftShoulderLocalDir = (Mapping.leftShoulder != null && Mapping.leftUpperArm != null) ? (Mapping.leftUpperArm.position - Mapping.leftShoulder.position).normalized : Vector3.left;
-            job.tposeRightShoulderLocalDir = (Mapping.RightShoulder != null && Mapping.RightUpperArm != null) ? (Mapping.RightUpperArm.position - Mapping.RightShoulder.position).normalized : Vector3.right;
 
             float fallbackArmLength = 0.6f * BasisHeightDriver.AvatarToDefaultRatioScaledWithAvatarScale;
             job.tposeShoulderToHandLeft = (Mapping.leftShoulder != null && Mapping.leftHand != null) ? Vector3.Distance(Mapping.leftShoulder.position, Mapping.leftHand.position) : fallbackArmLength;
@@ -146,9 +137,6 @@ namespace Basis.Scripts.Drivers
 
             GenerateHeadToSpine(ref job, skeleton, Mapping);
             job.tposeArmFitScale = job.tposeTorsoFitScale = 1f;
-            job.spineMaxIterations = 20;
-            job.spineTolerance = 0.001f;
-            job.chestSpring = new NativeArray<BasisChestSpringState>(1, Allocator.Persistent);
             job.armState = new NativeArray<BasisArmState>(BasisEerieMovement.armCount, Allocator.Persistent);
             job.legState = new NativeArray<BasisLegSlotState>(2, Allocator.Persistent);
             job.legDiagnostics = new NativeArray<BasisLegDiagnostics>(2, Allocator.Persistent);
@@ -253,25 +241,6 @@ namespace Basis.Scripts.Drivers
             {
                 job.chainHeadToSpine[i] = skeleton.Bind(HeadToSpine[i]);
             }
-            Vector3 headToHips = Mapping.Hips != null && Mapping.head != null ? Mapping.head.position - Mapping.Hips.position : Vector3.zero;
-            if (Mapping.head != null && Mapping.neck != null)
-            {
-                job.tposeHeadToNeckLocal = Quaternion.Inverse(Mapping.head.rotation) * (Mapping.neck.position - Mapping.head.position);
-            }
-            else
-            {
-                job.tposeHeadToNeckLocal = Vector3.zero;
-            }
-
-            if (Mapping.Hips != null && Mapping.neck != null)
-            {
-                job.tposeLengthNeckToHips = (Mapping.neck.position - Mapping.Hips.position);
-            }
-            else
-            {
-                job.tposeLengthNeckToHips = headToHips;
-            }
-
             job.tposeBakeScale = AppliedAvatarScale();
         }
     }

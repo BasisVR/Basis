@@ -303,17 +303,6 @@ namespace Basis.IK
             poseStream.ResetToRest(mid);
             poseStream.ResetToRest(tip);
         }
-        public static Quaternion ClampRotation(Quaternion current, Quaternion reference, float maxAngleDeg)
-        {
-            float angle = Quaternion.Angle(reference, current);
-            if (angle <= maxAngleDeg)
-            {
-                return current;
-            }
-
-            float t = maxAngleDeg / Mathf.Max(angle, epsilon);
-            return Quaternion.Slerp(reference, current, t);
-        }
         public static Vector3 ClosestPointOnSegment(Vector3 p, Vector3 a, Vector3 b)
         {
             Vector3 ab = b - a;

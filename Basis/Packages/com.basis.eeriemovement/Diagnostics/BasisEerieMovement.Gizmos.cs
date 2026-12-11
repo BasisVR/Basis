@@ -293,7 +293,6 @@ namespace Basis.IK
                 {
                     if (armSlot.PriorDir.sqrMagnitude > sqrEpsilon) gizmos.Direction(stage, shoulderPos, armSlot.PriorDir.normalized, hintLength, BasisIKGizmoPalette.Magenta);
                     if (armSlot.ElbowDir.sqrMagnitude > sqrEpsilon) gizmos.Direction(stage, shoulderPos, armSlot.ElbowDir.normalized, hintLength, BasisIKGizmoPalette.Yellow);
-                    if (armSlot.Switched) gizmos.Circle(stage, elbowPos, handPos - shoulderPos, gizmos.PointSize * 3f, BasisIKGizmoPalette.Red);
                     FixedString64Bytes text = "swivel ";
                     text.Append(armSlot.SwivelDeg);
                     gizmos.Label(stage, elbowPos + playerUp * gizmos.PointSize * 4f, text, BasisIKGizmoPalette.Yellow);

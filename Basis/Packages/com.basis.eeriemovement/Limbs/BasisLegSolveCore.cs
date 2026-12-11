@@ -281,11 +281,9 @@ namespace Basis.IK
 
             r.UpperLength = abLen;
             r.LowerLength = bcLen;
-            r.TargetDistance = atCorrectedLen;
             r.ReachRatio = (maxReach > epsilon) ? atCorrectedLen / maxReach : 0f;
             r.KneeAngleDeg = BasisIKMath.AngleDeg(aPosition - bPosition, cPosition - bPosition);
             r.AxisSource = axisSource;
-            r.FootError = (cPosition - tPosition).magnitude;
         }
         // Knee direction (perpendicular to the hip/foot axis) implied by the knee tracker's rotation, else by the hips.
         // HintRotation is the tracker mapped onto the lower leg bone, so carrying the rest-pose hinge (BendNormal, hips-right) through it gives the live hinge.

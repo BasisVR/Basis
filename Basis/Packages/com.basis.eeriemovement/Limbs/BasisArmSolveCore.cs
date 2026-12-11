@@ -9,7 +9,7 @@ namespace Basis.IK
         public const float HeadFadeStartSin = 0.15f, HeadFadeFullSin = 0.45f, RestOutward = 0.35f, RestBack = 0.25f;
         public const float MinReachFraction = 0.05f, MinReachDirectionFraction = 0.15f,ModelWeight = 0.85f, TeleportFraction = 0.6f;
         public const float ForearmHandTwistShare = 0.70f, UpperArmHandTwistShare = 0.25f;
-        public const float HandRollBiasDeg = 40f, HandTwistBiasDeg = 0f, HandTwistLimitDeg = 180f;
+        public const float HandRollBiasDeg = 40f, HandTwistLimitDeg = 180f;
         public const float UpperArmPoleTwistShare = 0.5f, UpperArmPoleUnwrapMaxDeg = 270f;
         public const float UpperArmPoleRaisedShare = 1f, UpperArmPoleRaiseStart = 0.1f, UpperArmPoleRaiseEnd = 0.8f;
         public const float OverheadPushStart = 0.15f, OverheadPushEnd = 0.6f, OverheadPushOutShift = 0.35f;
@@ -187,11 +187,8 @@ namespace Basis.IK
             state.Seeded = true;
             state.LastTarget = i.TargetPosition;
             state.LastAxis = axis;
-            state.Switched = false;
             state.HintPosition = i.HintPosition;
             state.ConstrainedHintPosition = worldHint;
-            state.PriorDeg = targetDeg;
-            state.RawDeg = targetDeg;
             state.PriorDir = DegToDir(targetDeg, ex, ey);
             state.ElbowDir = finalDir;
             state.ReachRatio = r.ReachRatio;
@@ -359,11 +356,9 @@ namespace Basis.IK
             float span = rollDeg < 0f ? 180f - HandRollBiasDeg : 180f + HandRollBiasDeg;
             return span > epsilon ? Mathf.Sin(Mathf.PI * rollDeg / span) : 0f;
         }
-        public static float HandTwistBias(in BasisArmSolveInput i) => HandTwistBiasDeg * (i.IsLeft ? 1f : -1f);
         public static float HandTwistDeg(in BasisArmSolveInput i, Vector3 forearm, Quaternion lowerRot, Quaternion restLowerRot)
         {
-            float bias = HandTwistBias(i);
-            return Wrap(RawHandTwistDeg(i.TargetRotation, i.RestHandRotation, forearm, lowerRot, restLowerRot) - bias) + bias;
+            return Wrap(RawHandTwistDeg(i.TargetRotation, i.RestHandRotation, forearm, lowerRot, restLowerRot));
         }
         public static float ContinueTwist(in BasisArmSolveInput i, float twistDeg, ref BasisArmState state)
         {
@@ -371,8 +366,7 @@ namespace Basis.IK
             {
                 twistDeg = state.HandTwistDeg + Wrap(twistDeg - state.HandTwistDeg);
             }
-            float bias = HandTwistBias(i);
-            twistDeg = Mathf.Clamp(twistDeg, bias - HandTwistLimitDeg, bias + HandTwistLimitDeg);
+            twistDeg = Mathf.Clamp(twistDeg, -HandTwistLimitDeg, HandTwistLimitDeg);
             state.HandTwistDeg = twistDeg;
             state.TwistSeeded = true;
             return twistDeg;
@@ -427,7 +421,7 @@ namespace Basis.IK
     {
         public const float ElevationStartDeg = 80f, ElevationEndDeg = 180f, ElevationMaxDeg = 70f;
         public const float RetractionStartDeg = 70f, RetractionSlope = -0.22f, RetractionIntercept = 15.4f;
-        public const float RetractionShare = 0.5f, ForwardReachStart = 0.35f, ForwardReachFullDeg = 30f, CrossBodyDeg = 20f, BehindStart = 0.05f, BehindEnd = 0.8f, BehindFullDeg = 35f, BehindTwistDeg = 20f;
+        public const float RetractionShare = 0.5f, ForwardReachStart = 0.35f, ForwardReachFullDeg = 30f, CrossBodyDeg = 20f, BehindStart = 0.05f, BehindEnd = 0.8f, BehindFullDeg = 17.5f, BehindTwistDeg = 20f;
         public const float MaxElbowDeg = 90f;
         public const float ShrugSqueezeStart = 0.02f, ShrugSqueezeFull = 0.3f, ShrugMaxDeg = 30f;
         public const float UpsideDownFull = 0.9f, UpsideDownEarlyDeg = 40f, UpsideDownNearReach = 0.3f, UpsideDownFarReach = 0.7f;

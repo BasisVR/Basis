@@ -57,9 +57,9 @@ namespace Basis.IK
     }
     public struct BasisArmSolveResult
     {
-        public bool Valid, Switched;
-        public Vector3 Elbow, Hand, Axis, Hinge, ElbowDir;
-        public float SwivelDeg, PriorDeg, RawDeg, ReachRatio, ElbowDeg, HumeralDeg, PronationDeg, WristFlexDeg, WristDevDeg, TargetDistance, EffectiveDistance, UpperLength, LowerLength, Cost;
+        public bool Valid;
+        public Vector3 Elbow, Hand, Hinge;
+        public float ReachRatio, ElbowDeg, HumeralDeg, PronationDeg, WristFlexDeg, WristDevDeg;
     }
     public struct BasisShoulderSolveInput
     {
@@ -105,9 +105,8 @@ namespace Basis.IK
         public Vector3 KneeSolved, FootSolved;
         public Quaternion RootRotationSolved, MidRotationSolved;
         public Quaternion ThighUntwist;
-        public float UpperLength, LowerLength, TargetDistance, ReachRatio, KneeAngleDeg;
+        public float UpperLength, LowerLength, ReachRatio, KneeAngleDeg;
         public byte AxisSource;
-        public float FootError;
     }
     public struct BasisLegDiagnostics
     {

@@ -697,8 +697,6 @@ namespace Basis.Scripts.Drivers
                 data.SetOffsetRotation(slot, Quaternion.Inverse(localPlayer.AvatarTransform.rotation) * t.rotation);
                 data.SetTargetRotation(slot, t.rotation);
             }
-            data.minFactor = 0.95f;
-            data.maxFactor = 1.05f;
             ApplyTuningSettings(ref data);
         }
         public static bool HasRecalibratedRotationOffsets;

@@ -130,17 +130,5 @@ namespace Basis.IK
             if (segLen2 < sqrEpsilon) return 0f;
             return Mathf.Clamp01(Vector3.Dot(twistPos - parentPos, seg) / segLen2);
         }
-        public static Quaternion ShapeReachStep(Quaternion delta, Vector3 axis, float twistKeep, float swingScale)
-        {
-            if (axis.sqrMagnitude < sqrEpsilon)
-            {
-                return Quaternion.Slerp(Quaternion.identity, delta, Mathf.Clamp01(swingScale));
-            }
-            axis = axis.normalized;
-            Quaternion twist = ExtractTwist(delta, axis), swing = delta * Quaternion.Inverse(twist);
-            Quaternion scaledSwing = Quaternion.Slerp(Quaternion.identity, swing, Mathf.Clamp01(swingScale));
-            Quaternion scaledTwist = Quaternion.Slerp(Quaternion.identity, twist, Mathf.Clamp01(twistKeep));
-            return scaledSwing * scaledTwist;
-        }
     }
 }
