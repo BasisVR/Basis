@@ -5400,7 +5400,7 @@
     { "key": "settings.graphics.rtao.solution", "value": "方案" },
     { "key": "settings.graphics.rtao.solution.tooltip", "value": "「Basis」使用下方设置运行 Basis 的环境光遮蔽。「Unity」运行 Unity 的屏幕空间环境光遮蔽（Screen Space Ambient Occlusion），其设置取自世界的体积（Volume）。" },
     { "key": "settings.graphics.solution.basis", "value": "Basis" },
-    { "key": "settings.graphics.solution.builtin", "value": "Unity" },
+    { "key": "settings.graphics.solution.builtin", "value": "Builtin" },
     { "key": "settings.graphics.builtin.option.auto", "value": "自动" },
     { "key": "settings.graphics.builtin.option.custom", "value": "自定义" },
     { "key": "settings.graphics.builtin.option.full", "value": "完整" },

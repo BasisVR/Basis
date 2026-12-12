@@ -5400,7 +5400,7 @@
     { "key": "settings.graphics.rtao.solution", "value": "実装" },
     { "key": "settings.graphics.rtao.solution.tooltip", "value": "「Basis」は下の設定で Basis のアンビエントオクルージョンを使用します。「Unity」は Unity の Screen Space Ambient Occlusion を使用し、設定はワールドのボリュームから取得します。" },
     { "key": "settings.graphics.solution.basis", "value": "Basis" },
-    { "key": "settings.graphics.solution.builtin", "value": "Unity" },
+    { "key": "settings.graphics.solution.builtin", "value": "Builtin" },
     { "key": "settings.graphics.builtin.option.auto", "value": "自動" },
     { "key": "settings.graphics.builtin.option.custom", "value": "カスタム" },
     { "key": "settings.graphics.builtin.option.full", "value": "フル" },

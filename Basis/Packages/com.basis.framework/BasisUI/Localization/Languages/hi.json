@@ -5400,7 +5400,7 @@
     { "key": "settings.graphics.rtao.solution", "value": "सॉल्यूशन" },
     { "key": "settings.graphics.rtao.solution.tooltip", "value": "Basis चुनने पर Basis का एम्बिएंट ऑक्लूज़न नीचे दी गई सेटिंग्स के साथ चलता है। Unity चुनने पर Unity का स्क्रीन स्पेस एम्बिएंट ऑक्लूज़न चलता है, जो अपनी सेटिंग्स वर्ल्ड के Volume से लेता है।" },
     { "key": "settings.graphics.solution.basis", "value": "Basis" },
-    { "key": "settings.graphics.solution.builtin", "value": "Unity" },
+    { "key": "settings.graphics.solution.builtin", "value": "Builtin" },
     { "key": "settings.graphics.builtin.option.auto", "value": "ऑटो" },
     { "key": "settings.graphics.builtin.option.custom", "value": "कस्टम" },
     { "key": "settings.graphics.builtin.option.full", "value": "पूर्ण" },

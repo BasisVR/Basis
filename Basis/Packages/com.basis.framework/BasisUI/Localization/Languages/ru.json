@@ -5400,7 +5400,7 @@
     { "key": "settings.graphics.rtao.solution", "value": "Реализация" },
     { "key": "settings.graphics.rtao.solution.tooltip", "value": "«Basis» использует окружающее затенение Basis с настройками ниже. «Unity» использует Screen Space Ambient Occlusion от Unity, которое берёт настройки из объёмов (Volume) мира." },
     { "key": "settings.graphics.solution.basis", "value": "Basis" },
-    { "key": "settings.graphics.solution.builtin", "value": "Unity" },
+    { "key": "settings.graphics.solution.builtin", "value": "Builtin" },
     { "key": "settings.graphics.builtin.option.auto", "value": "Авто" },
     { "key": "settings.graphics.builtin.option.custom", "value": "Пользовательское" },
     { "key": "settings.graphics.builtin.option.full", "value": "Полное" },

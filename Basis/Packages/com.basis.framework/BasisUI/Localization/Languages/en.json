@@ -9504,7 +9504,7 @@
     },
     {
       "key": "settings.graphics.solution.builtin",
-      "value": "Unity"
+      "value": "Builtin"
     },
     {
       "key": "settings.graphics.gi.solution",

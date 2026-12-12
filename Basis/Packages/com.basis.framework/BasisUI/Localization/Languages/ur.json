@@ -5400,7 +5400,7 @@
     { "key": "settings.graphics.rtao.solution", "value": "سلوشن" },
     { "key": "settings.graphics.rtao.solution.tooltip", "value": "Basis منتخب ہونے پر Basis کا ایمبیئنٹ اوکلوژن نیچے دی گئی ترتیبات کے ساتھ چلتا ہے۔ Unity منتخب ہونے پر Unity کا اسکرین اسپیس ایمبیئنٹ اوکلوژن چلتا ہے، جو اپنی ترتیبات دنیا کے Volumes سے لیتا ہے۔" },
     { "key": "settings.graphics.solution.basis", "value": "Basis" },
-    { "key": "settings.graphics.solution.builtin", "value": "Unity" },
+    { "key": "settings.graphics.solution.builtin", "value": "Builtin" },
     { "key": "settings.graphics.builtin.option.auto", "value": "خودکار" },
     { "key": "settings.graphics.builtin.option.custom", "value": "حسب ضرورت" },
     { "key": "settings.graphics.builtin.option.full", "value": "مکمل" },

@@ -5289,7 +5289,7 @@
     { "key": "settings.graphics.rtao.solution", "value": "Solución" },
     { "key": "settings.graphics.rtao.solution.tooltip", "value": "Basis ejecuta la oclusión ambiental de Basis con los ajustes de abajo. Unity ejecuta la oclusión ambiental en espacio de pantalla de Unity, que toma sus ajustes de los volúmenes del mundo." },
     { "key": "settings.graphics.solution.basis", "value": "Basis" },
-    { "key": "settings.graphics.solution.builtin", "value": "Unity" },
+    { "key": "settings.graphics.solution.builtin", "value": "Builtin" },
     { "key": "settings.graphics.builtin.option.auto", "value": "Auto" },
     { "key": "settings.graphics.builtin.option.custom", "value": "Personalizado" },
     { "key": "settings.graphics.builtin.option.full", "value": "Completa" },

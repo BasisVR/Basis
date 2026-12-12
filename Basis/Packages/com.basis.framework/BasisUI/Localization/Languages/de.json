@@ -5400,7 +5400,7 @@
     { "key": "settings.graphics.rtao.solution", "value": "Implementierung" },
     { "key": "settings.graphics.rtao.solution.tooltip", "value": "Basis nutzt die Ambient Occlusion von Basis mit den Einstellungen unten. Unity nutzt Unitys Screen Space Ambient Occlusion, die ihre Einstellungen aus den Volumes der Welt übernimmt." },
     { "key": "settings.graphics.solution.basis", "value": "Basis" },
-    { "key": "settings.graphics.solution.builtin", "value": "Unity" },
+    { "key": "settings.graphics.solution.builtin", "value": "Builtin" },
     { "key": "settings.graphics.builtin.option.auto", "value": "Automatisch" },
     { "key": "settings.graphics.builtin.option.custom", "value": "Benutzerdefiniert" },
     { "key": "settings.graphics.builtin.option.full", "value": "Voll" },
