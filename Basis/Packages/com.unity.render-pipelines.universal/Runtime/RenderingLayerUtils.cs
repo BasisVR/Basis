@@ -59,7 +59,7 @@ namespace UnityEngine.Rendering.Universal
             bool result = false;
             foreach (var rendererFeature in rendererFeatures)
             {
-                if (rendererFeature.isActive)
+                if (rendererFeature != null && rendererFeature.isActive)
                 {
                     bool required = rendererFeature.RequireRenderingLayers(isDeferred, accurateGbufferNormals, out Event rendererEvent, out MaskSize rendererMaskSize);
                     result |= required;

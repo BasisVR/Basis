@@ -14,7 +14,8 @@
         "BasisSDK",
         "BasisShims",
         "Cilbox",
-        "BasisSDKEditor"
+        "BasisSDKEditor",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [
         "Editor"

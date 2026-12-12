@@ -1333,7 +1333,15 @@ namespace Cilbox
 
 			if (declaringType == typeof(Basis.Shims.BasisComputeShim) && !CilboxCompute.IsEntryPoint(name)) return Beyond(MethodItem(declaringType, name), true);
 
-			return CuratedMethodAllowed(declaringType, name) || Beyond(MethodItem(declaringType, name), false);
+			if (!CuratedMethodAllowed(declaringType, name) && !Beyond(MethodItem(declaringType, name), false))
+			{
+				return false;
+			}
+			if (parametersIn == null || !CilboxProtectedObjects.GuardsReceiver(declaringType, name))
+			{
+				return true;
+			}
+			return CilboxProtectedObjects.Guard(usage, declaringType, name, parametersIn, genericArgumentsIn, fullSignature, out mi);
 		}
 
 		private static bool CompilerHelper(Type type) => type.Name == "<PrivateImplementationDetails>";
