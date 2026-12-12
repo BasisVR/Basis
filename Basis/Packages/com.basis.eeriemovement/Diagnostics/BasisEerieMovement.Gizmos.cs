@@ -414,30 +414,6 @@ namespace Basis.IK
                 }
             }
 
-            RecordSpineRestFrames(stage, len * 0.6f);
-        }
-        void RecordSpineRestFrames(BasisIKGizmoStage stage, float len)
-        {
-            if (!plan.hasSpineRestFrames)
-            {
-                return;
-            }
-
-            int length = chainHeadToSpine.Length;
-            for (int i = 1; i <= length - 2; i++)
-            {
-                BasisSpineRestFrame frame = chainSpineRestFrames[i];
-                if (!frame.Valid)
-                {
-                    continue;
-                }
-
-                Quaternion parentRot = poseStream.GetRotation(chainHeadToSpine[i + 1]);
-                Vector3 pos = poseStream.GetPosition(chainHeadToSpine[i]);
-                gizmos.Line(stage, pos, pos + parentRot * frame.Right * len, BasisIKGizmoPalette.Red);
-                gizmos.Line(stage, pos, pos + parentRot * frame.Up * len, BasisIKGizmoPalette.Green);
-                gizmos.Line(stage, pos, pos + parentRot * frame.Forward * len, BasisIKGizmoPalette.Blue);
-            }
         }
         void RecordLimitGizmos()
         {
@@ -446,8 +422,6 @@ namespace Basis.IK
             {
                 return;
             }
-
-            RecordSpineRomCones(stage);
 
             float radius = gizmos.AxisLength;
             if (plan.leftArm.has) RecordJointAngle(stage, handleLeftUpperArm, handleLeftLowerArm, handleLeftHand, radius, "L elbow");
@@ -465,45 +439,6 @@ namespace Basis.IK
             }
             gizmos.Angle(stage, midPos, toRoot, toTip, radius, BasisIKGizmoPalette.Yellow);
             gizmos.Label(stage, midPos, label, BasisIKGizmoPalette.Yellow);
-        }
-        void RecordSpineRomCones(BasisIKGizmoStage stage)
-        {
-            if (!plan.hasSpineRestFrames)
-            {
-                return;
-            }
-
-            int length = chainHeadToSpine.Length;
-            for (int i = 1; i <= length - 2; i++)
-            {
-                BasisSpineRestFrame frame = chainSpineRestFrames[i];
-                if (!frame.Valid)
-                {
-                    continue;
-                }
-
-                Quaternion parentRot = poseStream.GetRotation(chainHeadToSpine[i + 1]);
-                Quaternion boneRot = poseStream.GetRotation(chainHeadToSpine[i]);
-                Quaternion local = BasisSpineAnatomyCore.Conj(parentRot) * boneRot;
-                BasisSpineRom rom = BasisSpineAnatomy.Rom(frame.Segment);
-                BasisSpineAnatomyCore.Clamp(local, frame, rom, out BasisSpineClampInfo info);
-
-                Vector3 pos = poseStream.GetPosition(chainHeadToSpine[i]), up = parentRot * frame.Up;
-                Vector3 right = parentRot * frame.Right, forward = parentRot * frame.Forward;
-                float coneLength = (poseStream.GetPosition(chainHeadToSpine[i - 1]) - pos).magnitude;
-                if (coneLength <= minMag)
-                {
-                    continue;
-                }
-
-                uint color = info.SwingClamped ? BasisIKGizmoPalette.Red : gizmos.StageColor(stage);
-                gizmos.SwingCone(stage, pos, up, right, forward, rom.LatDeg, rom.FlexDeg, rom.ExtDeg, coneLength, color);
-
-                if (info.TwistClamped)
-                {
-                    gizmos.Normal(stage, pos, up, coneLength * 0.35f, BasisIKGizmoPalette.Orange);
-                }
-            }
         }
         void RecordReachGizmos()
         {

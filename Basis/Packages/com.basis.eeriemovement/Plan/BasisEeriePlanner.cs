@@ -24,7 +24,6 @@ namespace Basis.IK
                 }
             }
             p.chestIdx = p.hasSpineChain ? job.chainChestIdx : -1;
-            p.hasSpineRestFrames = p.hasSpineChain && job.chainSpineRestFrames.IsCreated && job.chainSpineRestFrames.Length >= chainLen;
             p.hasBodyRight = job.handleLeftUpperArm.IsBound && job.handleRightUpperArm.IsBound;
             p.torsoFrom = p.hasChest ? job.handleChest : p.hasSpine ? job.handleSpine : job.handleHips;
             p.torsoTo = p.hasNeck ? job.handleNeck : job.handleHead;

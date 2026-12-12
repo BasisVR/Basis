@@ -110,10 +110,7 @@ namespace Basis.IK
     }
     public struct BasisLegDiagnostics
     {
-        public float ReachRatio, KneeAngleDeg, AxisSource, HintApplied;
-        public float RawSwivelDeg, SmoothSwivelDeg, Conditioning, HoldGate, AnteriorGuardApplied, Seeded, ShinRollDeg;
+        public float ReachRatio, KneeAngleDeg;
         public float HipFlexionDeg, HipAbductionDeg, FemurTwistDeg;
-        public static string Header => "leg,reach,kneeDeg,axisSrc,hintApplied,rawSwivel,smoothSwivel,cond,holdGate,antGuard,seeded,shinRoll,hipFlex,hipAbd,femurTwist";
-        public string ToRow(string leg) => $"{leg},{ReachRatio:F4},{KneeAngleDeg:F2},{AxisSource:F0},{HintApplied:F0}," + $"{RawSwivelDeg:F2},{SmoothSwivelDeg:F2}," + $"{Conditioning:F4},{HoldGate:F3},{AnteriorGuardApplied:F0},{Seeded:F0},{ShinRollDeg:F2}," + $"{HipFlexionDeg:F2},{HipAbductionDeg:F2},{FemurTwistDeg:F2}";
     }
 }

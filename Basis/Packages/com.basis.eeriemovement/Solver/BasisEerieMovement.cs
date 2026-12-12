@@ -34,7 +34,6 @@ namespace Basis.IK
         public BasisBoneHandle handleRightLowerArmTwist, handleLeftUpperLeg, handleLeftLowerLeg, handleLeftFoot;
         public BasisBoneHandle handleLeftToe, handleRightUpperLeg, handleRightLowerLeg, handleRightFoot, handleRightToe;
         public NativeArray<BasisBoneHandle> chainHeadToSpine;
-        public NativeArray<BasisSpineRestFrame> chainSpineRestFrames;
         public RalivIKSpine.SpineData SpineData;
         public int chainChestIdx, chainTorsoTopIdx;
         public Vector3 targetPositionHead, targetPositionHips;
@@ -247,7 +246,6 @@ namespace Basis.IK
         public void Destroy()
         {
             if (chainHeadToSpine.IsCreated) chainHeadToSpine.Dispose();
-            if (chainSpineRestFrames.IsCreated) chainSpineRestFrames.Dispose();
             if (armState.IsCreated) armState.Dispose();
             if (legState.IsCreated) legState.Dispose();
             if (legDiagnostics.IsCreated) legDiagnostics.Dispose();

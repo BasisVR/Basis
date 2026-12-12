@@ -146,53 +146,6 @@ namespace Basis.Scripts.Drivers
             job.InitalizeRalivSpineIK();
             BasisEeriePlanner.Bind(ref job);
         }
-        static void BuildSpineAnatomy(ref BasisEerieMovement job, Transform[] chain, BasisTransformMapping Mapping)
-        {
-            int n = chain.Length;
-            job.chainSpineRestFrames = new NativeArray<BasisSpineRestFrame>(n, Allocator.Persistent);
-            if (Mapping.leftUpperArm == null || Mapping.RightUpperArm == null)
-            {
-                return;
-            }
-            Vector3 hipsRight = Mapping.RightUpperArm.position - Mapping.leftUpperArm.position;
-
-            for (int i = 1; i <= n - 2; i++)
-            {
-                Transform bone = chain[i];
-                Transform child = chain[i - 1];
-                Transform parent = chain[i + 1];
-                if (bone == null || child == null || parent == null)
-                {
-                    continue;
-                }
-
-                BasisSpineSegment segment;
-                if (bone == Mapping.spine)
-                {
-                    segment = BasisSpineSegment.Lumbar;
-                }
-                else if (bone == Mapping.chest)
-                {
-                    segment = BasisSpineSegment.LowerThoracic;
-                }
-                else if (bone == Mapping.Upperchest)
-                {
-                    segment = BasisSpineSegment.UpperThoracic;
-                }
-                else if (bone == Mapping.neck)
-                {
-                    segment = BasisSpineSegment.Cervical;
-                }
-                else
-                {
-                    continue;
-                }
-
-                BasisSpineRestFrame frame = BasisSpineAnatomy.BuildRestFrame( bone.position, child.position, bone.rotation, parent.rotation, hipsRight);
-                frame.Segment = segment;
-                job.chainSpineRestFrames[i] = frame;
-            }
-        }
         public static void GenerateHeadToSpine(ref BasisEerieMovement job, BasisPoseSkeleton skeleton, BasisTransformMapping Mapping)
         {
 
@@ -228,7 +181,6 @@ namespace Basis.Scripts.Drivers
             int torsoTopHeadFirst = System.Array.IndexOf(HeadToSpine, BasisBodyFitApply.TorsoTop(Mapping));
             job.chainTorsoTopIdx = torsoTopHeadFirst >= 0 ? SpineToHeadLength - 1 - torsoTopHeadFirst : 0;
             job.chainHeadToSpine = new NativeArray<BasisBoneHandle>(SpineToHeadLength, Allocator.Persistent);
-            BuildSpineAnatomy(ref job, HeadToSpine, Mapping);
 
             for (int i = 0; i < SpineToHeadLength; i++)
             {

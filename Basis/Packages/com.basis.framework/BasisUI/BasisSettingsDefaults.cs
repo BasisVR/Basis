@@ -1923,11 +1923,6 @@ namespace Basis.BasisUI
         // Spine relax: crouch counterweight (hips shift back as the head drops)
         public static BasisSettingsBinding<float> FBIKMoveBodyBackWhenCrouching = new("fbikmovebodybackwhencrouching", new BasisPlatformDefault<float>(1f));
 
-        // The anatomical range-of-motion envelope on every solved vertebra (BasisSpineAnatomy). ON by
-        // default: the lumbar spine, the upper chest and the neck previously had NO per-joint limit at all
-        // once the spine CCD ran, and nothing anywhere limited axial rotation. That is not a safe fallback
-        // to keep, it is a measured defect.
-
         public static BasisSettingsBinding<bool> FBIKBodyFit = new("fbikbodyfit", new BasisPlatformDefault<bool>(true));
 
         // Job-driven locomotion: step the stock locomotion controller as data and blend its baked clips

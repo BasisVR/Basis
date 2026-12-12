@@ -114,9 +114,6 @@ namespace Basis.IK
                 ref BasisLegDiagnostics d = ref Ref(legDiagnostics, legSlot);
                 d.ReachRatio = result.ReachRatio;
                 d.KneeAngleDeg = result.KneeAngleDeg;
-                d.AxisSource = result.AxisSource;
-                d.HintApplied = result.HintApplied ? 1f : 0f;
-                d.ShinRollDeg = result.ShinRollDeg;
             }
 
             poseStream.SetRotation(mid, result.MidDelta * poseStream.GetRotation(mid));

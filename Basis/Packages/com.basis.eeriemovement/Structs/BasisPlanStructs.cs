@@ -29,7 +29,7 @@ namespace Basis.IK
     }
     public struct BasisEeriePlan
     {
-        public bool hasHips, hasSpine, hasChest, hasUpperChest, hasNeck, hasHead, hasSpineChain, hasSpineRestFrames;
+        public bool hasHips, hasSpine, hasChest, hasUpperChest, hasNeck, hasHead, hasSpineChain;
         public bool hasBodyRight, hasLegFrame, hasLeftShoulder, hasRightShoulder, hasLeftToe, hasRightToe;
         public bool hasArmState, hasLegState, hasLegDiagnostics;
         public int chestIdx;

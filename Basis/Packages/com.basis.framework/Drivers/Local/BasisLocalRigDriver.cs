@@ -731,16 +731,6 @@ namespace Basis.Scripts.Drivers
             }
         }
         public void DisableAllTrackers() => trackersDisabled = true;
-        public bool TryGetLegDiagnostics(int slot, out Basis.IK.BasisLegDiagnostics diagnostics)
-        {
-            if (IKJobCreated && IKJob.legDiagnostics.IsCreated && (uint)slot < (uint)IKJob.legDiagnostics.Length)
-            {
-                diagnostics = IKJob.legDiagnostics[slot];
-                return true;
-            }
-            diagnostics = default;
-            return false;
-        }
         public void RestoreAllTrackers() => trackersDisabled = false;
         public static bool TryFootTargetRotation(Quaternion footRot, Quaternion offset, out Quaternion target)
         {
@@ -1499,17 +1489,6 @@ namespace Basis.Scripts.Drivers
             }
             ikScatterPending = false;
 
-            if (BasisLegSwivelDebug.Enabled)
-            {
-                if (TryGetLegDiagnostics(0, out Basis.IK.BasisLegDiagnostics dl))
-                {
-                    BasisLegSwivelDebug.Record("L", Time.time, dl, BendVsAnteriorDeg(IKJob.kneeBendPrefLeft));
-                }
-                if (TryGetLegDiagnostics(1, out Basis.IK.BasisLegDiagnostics dr))
-                {
-                    BasisLegSwivelDebug.Record("R", Time.time, dr, BendVsAnteriorDeg(IKJob.kneeBendPrefRight));
-                }
-            }
             WatchdogCheckPoseStream("IKDest/PostSolve (stream, pre-scatter)");
             if (!scatterDone)
             {
@@ -1552,15 +1531,6 @@ namespace Basis.Scripts.Drivers
                 ikSolveHandle.Complete();
                 ikSolveScheduled = false;
             }
-        }
-        float BendVsAnteriorDeg(Vector3 bendNormal)
-        {
-            Vector3 anterior = IKJob.kneeAnteriorRef;
-            if (bendNormal.sqrMagnitude < 1e-8f || anterior.sqrMagnitude < 1e-8f)
-            {
-                return 0f;
-            }
-            return Vector3.Angle(bendNormal, anterior);
         }
     }
 }

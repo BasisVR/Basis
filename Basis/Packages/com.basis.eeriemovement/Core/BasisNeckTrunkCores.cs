@@ -53,7 +53,7 @@ namespace Basis.IK
             }
             axis.Normalize();
 
-            Quaternion undo = BasisSpineAnatomyCore.AxisAngle(damp * pitchDeg, axis);
+            Quaternion undo = Quaternion.AngleAxis(damp * pitchDeg, axis);
             return headTargetPos + undo * lever;
         }
     }
