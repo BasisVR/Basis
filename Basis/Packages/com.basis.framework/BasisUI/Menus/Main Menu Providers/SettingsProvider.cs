@@ -1937,6 +1937,16 @@ namespace Basis.BasisUI
                 toggleTalkToNoOne.Descriptor.SetTitle(BasisLocalization.Get("settings.microphone.talkToNoOne"));
                 toggleTalkToNoOne.Descriptor.SetTooltip(BasisLocalization.Get("settings.microphone.talkToNoOne.tooltip"));
                 toggleTalkToNoOne.AssignBinding(BasisSettingsDefaults.TalkToNoOne);
+
+                PanelToggle toggleMuteSound = PanelToggle.CreateNewEntry(container);
+                toggleMuteSound.Descriptor.SetTitle(BasisLocalization.Get("settings.audio.sounds.microphone"));
+                toggleMuteSound.Descriptor.SetTooltip(BasisLocalization.Get("settings.audio.sounds.microphone.tooltip"));
+                toggleMuteSound.AssignBinding(BasisSettingsDefaults.SoundMicrophone);
+
+                PanelToggle toggleMuteSoundPushToTalk = PanelToggle.CreateNewEntry(container);
+                toggleMuteSoundPushToTalk.Descriptor.SetTitle(BasisLocalization.Get("settings.audio.sounds.microphone.pushToTalk"));
+                toggleMuteSoundPushToTalk.Descriptor.SetTooltip(BasisLocalization.Get("settings.audio.sounds.microphone.pushToTalk.tooltip"));
+                toggleMuteSoundPushToTalk.AssignBinding(BasisSettingsDefaults.SoundMicrophonePushToTalk);
             }, false, _ => PanelSectionToggleHelpers.RebuildSectionLayout(muteSection, container));
 
             // Mic Icon Position
@@ -1974,6 +1984,8 @@ namespace Basis.BasisUI
             BasisSettingsDefaults.MicrophoneMode.ResetToDefault();
             BasisSettingsDefaults.MicMuteBehavior.ResetToDefault();
             BasisSettingsDefaults.TalkToNoOne.ResetToDefault();
+            BasisSettingsDefaults.SoundMicrophone.ResetToDefault();
+            BasisSettingsDefaults.SoundMicrophonePushToTalk.ResetToDefault();
             BasisSettingsDefaults.ShoutMode.ResetToDefault();
             BasisSettingsDefaults.MicrophoneIcon.ResetToDefault();
             BasisSettingsDefaults.MicrophoneIconLevelRing.ResetToDefault();
