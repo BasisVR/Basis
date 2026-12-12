@@ -19,6 +19,7 @@ namespace Basis.IK
                     desiredFwd -= up * Vector3.Dot(desiredFwd, up);
                     if (bodyFwd.sqrMagnitude < sqrEpsilon || desiredFwd.sqrMagnitude < sqrEpsilon)
                     {
+                        BasisEerieMarkers.SpineHipsPlacement.End();
                         return;
                     }
 
@@ -34,6 +35,7 @@ namespace Basis.IK
             {
                 if (!plan.hasSpineChain)
                 {
+                    BasisEerieMarkers.SpineHipsPlacement.End();
                     return;
                 }
                 for (int Index = chainHeadToSpine.Length - 1; Index >= 0; Index--)
@@ -44,10 +46,9 @@ namespace Basis.IK
                 Quaternion hipsTargetRot = targetRotationHips;
                 Quaternion offsetHips = offsetRotationHips, hipDesired = hipsTargetRot * offsetHips;
                 Vector3 up = playerUp;
-                float crouchFade = 1f;
                 if (plan.crouchOffset)
                 {
-                    ApplyCrouchBodyOffset(headTargetPos, ref hipsTargetPos, ref hipDesired, up, crouchFade);
+                    ApplyCrouchBodyOffset(headTargetPos, ref hipsTargetPos, ref hipDesired, up);
                 }
                 targetPositionHips = hipsTargetPos;
                 if (plan.hasHips)
@@ -239,7 +240,7 @@ namespace Basis.IK
             }
             return count >= 2 && !float.IsNaN(length) && !float.IsInfinity(length) ? length : 0f;
         }
-        void ApplyCrouchBodyOffset(Vector3 headTargetPos, ref Vector3 hipsPos, ref Quaternion hipsRot, Vector3 playerUpDir, float fade)
+        void ApplyCrouchBodyOffset(Vector3 headTargetPos, ref Vector3 hipsPos, ref Quaternion hipsRot, Vector3 playerUpDir)
         {
             BasisCrouchOffsetInput input;
             input.HeadTargetPos = headTargetPos;
@@ -251,7 +252,6 @@ namespace Basis.IK
             input.RestDist = minHeadSpineHeight;
             input.CrouchDepth = crouchDepth;
             input.StandingHeadHeight = standingHeadHeight;
-            input.Fade = fade;
             BasisCrouchOffsetCore.Solve(input, out BasisCrouchOffsetResult result);
             hipsPos = result.HipsPos;
             hipsRot = result.HipsRot;

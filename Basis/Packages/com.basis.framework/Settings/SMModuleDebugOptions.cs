@@ -22,7 +22,6 @@ public partial class SMModuleDebugOptions : BasisSettingsBase
     public static bool UseLinkedTrackerLines = false;
     public static bool UseEyeGazeGizmo = false;
     public static bool UseAvatarProxyGizmo = false;
-    public static bool UseIKColliders = false;
     public static bool UseHintOffsets = false;
     public static bool UseFootPlacement = false;
     public static bool UseInteractionHover = false;
@@ -50,7 +49,6 @@ public partial class SMModuleDebugOptions : BasisSettingsBase
     private static string K_LINKED_TRACKER_LINES => BasisSettingsDefaults.LinkedTrackerLines.BindingKey;      // "linkedtrackerlines"
     private static string K_GIZMO_EYE_GAZE => BasisSettingsDefaults.GizmoEyeGaze.BindingKey;                  // "gizmoeyegaze"
     private static string K_GIZMO_AVATAR_PROXY => BasisSettingsDefaults.GizmoAvatarProxy.BindingKey;          // "gizmoavatarproxy"
-    private static string K_GIZMO_IK_COLLIDERS => BasisSettingsDefaults.GizmoIKColliders.BindingKey;          // "gizmoikcolliders"
     private static string K_GIZMO_AUDIO_RANGES => BasisSettingsDefaults.GizmoAudioRanges.BindingKey;          // "gizmoaudioranges"
     private static string K_GIZMO_AUDIO_CONE => BasisSettingsDefaults.GizmoAudioListenerCone.BindingKey;      // "gizmoaudiolistenercone"
     private static string K_GIZMO_AUDIO_LEVELS => BasisSettingsDefaults.GizmoAudioLevels.BindingKey;          // "gizmoaudiolevels"
@@ -287,16 +285,6 @@ public partial class SMModuleDebugOptions : BasisSettingsBase
             return;
         }
 
-        if (matchedSettingName == K_GIZMO_IK_COLLIDERS)
-        {
-            if (bool.TryParse(optionValue, out UseIKColliders) && !UseIKColliders)
-            {
-                BasisIKColliderGizmo.Shutdown();
-            }
-            RecomputeUseGizmos();
-            return;
-        }
-
         if (matchedSettingName == K_GIZMO_POINTER_RAY)
         {
             if (bool.TryParse(optionValue, out BasisPointerRayGizmos.Show) && !BasisPointerRayGizmos.Show)
@@ -483,7 +471,6 @@ public partial class SMModuleDebugOptions : BasisSettingsBase
             UseLinkedTrackerLines ||
             UseEyeGazeGizmo ||
             UseAvatarProxyGizmo ||
-            UseIKColliders ||
             BasisIKSolveGizmoStages.Active ||
             BasisPointerRayGizmos.Show ||
             UseHintOffsets ||
@@ -637,20 +624,6 @@ public partial class SMModuleDebugOptions : BasisSettingsBase
         if (UseLinkedTrackerLines)
         {
             UpdateLinkLines(devices, scale);
-        }
-
-        if (UseIKColliders)
-        {
-            BasisLocalPlayer player = BasisLocalPlayer.Instance;
-            bool ikReady = player != null && player.LocalRigDriver != null && player.LocalRigDriver.IKDataReady;
-            if (ikReady)
-            {
-                BasisIKColliderGizmo.Tick(true, player.LocalRigDriver.basisTransformMapping, in player.LocalRigDriver.IKJob, UseGizmoLabels, _camPos);
-            }
-            else
-            {
-                BasisIKColliderGizmo.Hide();
-            }
         }
 
         BasisHintOffsetGizmos.Tick(UseHintOffsets, UseGizmoLabels, _camPos);

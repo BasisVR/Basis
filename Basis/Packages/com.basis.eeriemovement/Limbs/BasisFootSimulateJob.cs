@@ -148,9 +148,9 @@ public struct BasisFootSimulateJob : IJob
 
             float distance = math.distance(f.plantedPos, desired);
             float yaw = math.abs(YawBetween(f.plantedBodyFwd, facing, up));
-            float distanceError = distance / p.stepDistance;
-            float yawError = yaw / p.stepAngle;
-            if (settling) distanceError = math.max(distanceError, math.max(distance / p.settleDistance, yaw / p.settleAngle));
+            float distanceError = distance / NonZero(p.stepDistance);
+            float yawError = yaw / NonZero(p.stepAngle);
+            if (settling) distanceError = math.max(distanceError, math.max(distance / NonZero(p.settleDistance), yaw / NonZero(p.settleAngle)));
 
             float maxReach = math.max(legLen * p.overstretch, math.distance(hipJoint, desired) + p.stepDistance);
             float reachError = math.distance(hipJoint, f.plantedPos) / maxReach;
@@ -175,7 +175,7 @@ public struct BasisFootSimulateJob : IJob
     {
         f.stepDur = duration;
         f.stepTimer += dt;
-        f.stepProgress = math.min(1f, f.stepProgress + dt / duration);
+        f.stepProgress = math.min(1f, f.stepProgress + dt / NonZero(duration));
         f.stepTargetPos = end;
         if (f.stepProgress >= 1f)
         {
@@ -189,7 +189,7 @@ public struct BasisFootSimulateJob : IJob
         }
 
         float t = math.smoothstep(0f, 1f, f.stepProgress);
-        float lift = p.stepHeight * math.saturate(math.distance(f.stepStartPos, end) / p.stepDistance);
+        float lift = p.stepHeight * math.saturate(math.distance(f.stepStartPos, end) / NonZero(p.stepDistance));
         f.currentPos = math.lerp(f.stepStartPos, end, t) + up * (math.sin(math.PI * f.stepProgress) * lift);
         f.currentRot = math.slerp(f.stepStartRot, endRot, t);
     }
@@ -204,9 +204,9 @@ public struct BasisFootSimulateJob : IJob
     {
         if (speed < 0.02f * p.fastSpeedRef) return 0f;
 
-        float amplitude = p.hipToFoot * p.hipBobFraction * math.saturate(speed / p.fastSpeedRef);
+        float amplitude = p.hipToFoot * p.hipBobFraction * math.saturate(speed / NonZero(p.fastSpeedRef));
         float rise = math.max(SwingArc(in left), SwingArc(in right)) * amplitude;
-        float dip = math.max(LoadingResponse(in left), LoadingResponse(in right)) * p.legLength * loadingDipFraction * math.saturate(speed / p.fastSpeedRef);
+        float dip = math.max(LoadingResponse(in left), LoadingResponse(in right)) * p.legLength * loadingDipFraction * math.saturate(speed / NonZero(p.fastSpeedRef));
         return rise - dip;
     }
     private static float SwingArc(in BasisFootNativeState f)
@@ -224,7 +224,7 @@ public struct BasisFootSimulateJob : IJob
     private float ComputeHipSway(in BasisFootNativeState left, in BasisFootNativeState right, float speed)
     {
         if (speed < 0.02f * p.fastSpeedRef) return 0f;
-        return (SwingArc(in left) - SwingArc(in right)) * p.legLength * hipSwayFraction * math.saturate(speed / p.fastSpeedRef);
+        return (SwingArc(in left) - SwingArc(in right)) * p.legLength * hipSwayFraction * math.saturate(speed / NonZero(p.fastSpeedRef));
     }
     private quaternion ComputePelvisDelta(in BasisFootNativeState left, in BasisFootNativeState right, float speed, float3 up, float3 facing)
     {
@@ -233,7 +233,7 @@ public struct BasisFootSimulateJob : IJob
         float swingSide = SwingArc(in left) - SwingArc(in right);
         if (math.abs(swingSide) < 1e-4f) return quaternion.identity;
 
-        float scale = math.saturate(speed / p.fastSpeedRef);
+        float scale = math.saturate(speed / NonZero(p.fastSpeedRef));
         quaternion axial = quaternion.AxisAngle(up, math.radians(swingSide * pelvisAxialDeg * scale));
         quaternion list = quaternion.AxisAngle(facing, math.radians(swingSide * pelvisListDeg * scale));
         return math.mul(axial, list);
@@ -272,6 +272,7 @@ public struct BasisFootSimulateJob : IJob
         yawDir = math.normalize(blended);
         return true;
     }
+    private static float NonZero(float v) => math.max(v, 1e-4f);
     private static float3 Flatten(float3 v, float3 up)
     {
         return v - up * math.dot(v, up);

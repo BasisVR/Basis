@@ -2703,10 +2703,6 @@
       "value": "Show a marker indicating where your eyes are looking."
     },
     {
-      "key": "settings.developer.ikColliders.tooltip",
-      "value": "Show the collision shapes used by inverse kinematics."
-    },
-    {
       "key": "settings.developer.pointerRay.tooltip",
       "value": "Show each pointer's raycast line and the placement box when positioning objects."
     },
@@ -2977,38 +2973,6 @@
     {
       "key": "settings.bodyTracking.disableAnimFbt.tooltip",
       "value": "Turn off built-in animations while full-body tracking is active."
-    },
-    {
-      "key": "settings.bodyTracking.collisionsEnabled.tooltip",
-      "value": "Let your avatar's body push against and collide with the world."
-    },
-    {
-      "key": "settings.bodyTracking.protectElbow.title.tooltip",
-      "value": "Keep elbows from bending the wrong way during arm collisions."
-    },
-    {
-      "key": "settings.bodyTracking.collideTrackedElbow.title.tooltip",
-      "value": "Let body collision push the elbow even when an elbow tracker is driving it."
-    },
-    {
-      "key": "settings.bodyTracking.handCapsule.title.tooltip",
-      "value": "Use a capsule shape instead of a point for hand collisions."
-    },
-    {
-      "key": "settings.bodyTracking.chestRadius.title.tooltip",
-      "value": "Size of the chest collision shape used against the world."
-    },
-    {
-      "key": "settings.bodyTracking.collisionSkin.title.tooltip",
-      "value": "Extra padding kept around body colliders to prevent clipping."
-    },
-    {
-      "key": "settings.bodyTracking.handRadius.title.tooltip",
-      "value": "Size of the collision shape around each hand."
-    },
-    {
-      "key": "settings.bodyTracking.handSkin.title.tooltip",
-      "value": "Extra padding kept around the hand colliders to prevent clipping."
     },
     {
       "key": "settings.bodyTracking.shoulderSolve.title.tooltip",
@@ -11231,10 +11195,6 @@
       "value": "Controls for IK collision detection and spine/shoulder tuning parameters"
     },
     {
-      "key": "settings.bodyTracking.collisionsEnabled",
-      "value": "Collisions Enabled"
-    },
-    {
       "key": "settings.bodyTracking.footIk",
       "value": "Foot IK"
     },
@@ -11689,66 +11649,6 @@
     {
       "key": "settings.bodyTracking.disableAnimFbt.description",
       "value": "Suppresses jump and landing animations and the landing hip dip while full-body trackers are calibrated."
-    },
-    {
-      "key": "settings.bodyTracking.collisionsEnabled.description",
-      "value": "Enables virtual capsule collision between elbows and chest to prevent arm clipping through the body."
-    },
-    {
-      "key": "settings.bodyTracking.protectElbow.title",
-      "value": "Protect Elbow"
-    },
-    {
-      "key": "settings.bodyTracking.protectElbow.description",
-      "value": "Pushes elbows outward when they penetrate the chest capsule."
-    },
-    {
-      "key": "settings.bodyTracking.collideTrackedElbow.title",
-      "value": "Collide Tracked Elbow"
-    },
-    {
-      "key": "settings.bodyTracking.collideTrackedElbow.description",
-      "value": "Allow body collision to push the elbow even when an elbow tracker is driving it. Off lets the tracker fully control a tracked elbow."
-    },
-    {
-      "key": "settings.bodyTracking.handCapsule.title",
-      "value": "Use Hand Capsule"
-    },
-    {
-      "key": "settings.bodyTracking.handCapsule.description",
-      "value": "Enables the hand collision capsule for IK solving."
-    },
-    {
-      "key": "settings.bodyTracking.chestRadius.title",
-      "value": "Chest Radius"
-    },
-    {
-      "key": "settings.bodyTracking.chestRadius.description",
-      "value": "Radius of the virtual chest capsule used for elbow collision. Default: 0.18"
-    },
-    {
-      "key": "settings.bodyTracking.collisionSkin.title",
-      "value": "Collision Skin"
-    },
-    {
-      "key": "settings.bodyTracking.collisionSkin.description",
-      "value": "Extra buffer padding around the chest capsule. Default: 0.02"
-    },
-    {
-      "key": "settings.bodyTracking.handRadius.title",
-      "value": "Hand Radius"
-    },
-    {
-      "key": "settings.bodyTracking.handRadius.description",
-      "value": "Radius of the virtual hand target capsule. Default: 0.05"
-    },
-    {
-      "key": "settings.bodyTracking.handSkin.title",
-      "value": "Hand Skin"
-    },
-    {
-      "key": "settings.bodyTracking.handSkin.description",
-      "value": "Extra buffer around hand capsule. Default: 0.01"
     },
     {
       "key": "settings.bodyTracking.shoulderSolve.title",
@@ -12989,14 +12889,6 @@
     {
       "key": "settings.developer.eyeGazeGizmo.description",
       "value": "Cyan ray and endpoint sphere showing the tracked eye-gaze direction."
-    },
-    {
-      "key": "settings.developer.ikColliders",
-      "value": "IK Colliders"
-    },
-    {
-      "key": "settings.developer.ikColliders.description",
-      "value": "Draws the chest and hand collision capsules used by the IK solver to prevent the hands and arms from intersecting the torso. Useful when tuning ChestRadius, HandRadius, and CollisionSkin on the FullBodyIK constraint."
     },
     {
       "key": "settings.developer.pointerRay",

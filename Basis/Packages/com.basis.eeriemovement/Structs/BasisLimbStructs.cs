@@ -48,18 +48,18 @@ namespace Basis.IK
 {
     public struct BasisArmSolveInput
     {
-        public Vector3 Chest, Shoulder, RestElbow, RestHand, TargetPosition, HeadPosition, HintPosition, TorsoUp, TorsoForward, TorsoOut, TorsoA, TorsoB;
+        public Vector3 Chest, Shoulder, RestElbow, RestHand, TargetPosition, HeadPosition, HintPosition, TorsoUp, TorsoForward, TorsoOut;
         public Quaternion TargetRotation, RestHandRotation, RestMidRotation, HintRotation;
-        public bool HasHead, HasTrackerHint, HasHintRotation, HintRotationOnly, IsLeft, TorsoCapsule;
-        public float TorsoRadius, Dt, SmoothTime, MaxRateDeg;
+        public bool HasHead, HasTrackerHint, HasHintRotation, HintRotationOnly, IsLeft;
+        public float Dt, SmoothTime, MaxRateDeg;
         public float ReachSoftness;
         public static BasisArmSolveInput Defaults(bool isLeft) => new BasisArmSolveInput { TorsoUp = Vector3.up, TorsoForward = Vector3.forward, TorsoOut = isLeft ? Vector3.left : Vector3.right, IsLeft = isLeft, Dt = 1f / 90f, SmoothTime = 0.08f, MaxRateDeg = 720f, TargetRotation = Quaternion.identity, RestHandRotation = Quaternion.identity, RestMidRotation = Quaternion.identity, HintRotation = Quaternion.identity };
     }
     public struct BasisArmSolveResult
     {
-        public bool Valid, Switched;
-        public Vector3 Elbow, Hand, Axis, Hinge, ElbowDir;
-        public float SwivelDeg, PriorDeg, RawDeg, ReachRatio, ElbowDeg, HumeralDeg, PronationDeg, WristFlexDeg, WristDevDeg, TargetDistance, EffectiveDistance, UpperLength, LowerLength, Cost;
+        public bool Valid;
+        public Vector3 Elbow, Hand, Hinge;
+        public float ReachRatio, ElbowDeg, HumeralDeg, PronationDeg, WristFlexDeg, WristDevDeg;
     }
     public struct BasisShoulderSolveInput
     {
@@ -105,16 +105,12 @@ namespace Basis.IK
         public Vector3 KneeSolved, FootSolved;
         public Quaternion RootRotationSolved, MidRotationSolved;
         public Quaternion ThighUntwist;
-        public float UpperLength, LowerLength, TargetDistance, ReachRatio, KneeAngleDeg;
+        public float UpperLength, LowerLength, ReachRatio, KneeAngleDeg;
         public byte AxisSource;
-        public float FootError;
     }
     public struct BasisLegDiagnostics
     {
-        public float ReachRatio, KneeAngleDeg, AxisSource, HintApplied;
-        public float RawSwivelDeg, SmoothSwivelDeg, Conditioning, HoldGate, AnteriorGuardApplied, Seeded, ShinRollDeg;
+        public float ReachRatio, KneeAngleDeg;
         public float HipFlexionDeg, HipAbductionDeg, FemurTwistDeg;
-        public static string Header => "leg,reach,kneeDeg,axisSrc,hintApplied,rawSwivel,smoothSwivel,cond,holdGate,antGuard,seeded,shinRoll,hipFlex,hipAbd,femurTwist";
-        public string ToRow(string leg) => $"{leg},{ReachRatio:F4},{KneeAngleDeg:F2},{AxisSource:F0},{HintApplied:F0}," + $"{RawSwivelDeg:F2},{SmoothSwivelDeg:F2}," + $"{Conditioning:F4},{HoldGate:F3},{AnteriorGuardApplied:F0},{Seeded:F0},{ShinRollDeg:F2}," + $"{HipFlexionDeg:F2},{HipAbductionDeg:F2},{FemurTwistDeg:F2}";
     }
 }

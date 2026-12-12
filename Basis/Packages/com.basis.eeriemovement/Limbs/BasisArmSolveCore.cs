@@ -8,8 +8,8 @@ namespace Basis.IK
         public const float MinElbowInteriorDeg = 20f;
         public const float HeadFadeStartSin = 0.15f, HeadFadeFullSin = 0.45f, RestOutward = 0.35f, RestBack = 0.25f;
         public const float MinReachFraction = 0.05f, MinReachDirectionFraction = 0.15f,ModelWeight = 0.85f, TeleportFraction = 0.6f;
-        public const float ForearmHandTwistShare = 0.75f;
-        public const float ForearmRollMaxDeg = 120f, WrapFadeStartDeg = 155f, WrapFadeEndDeg = 178f;
+        public const float ForearmHandTwistShare = 0.70f, UpperArmHandTwistShare = 0.25f;
+        public const float HandRollBiasDeg = 40f, HandTwistLimitDeg = 180f;
         public const float UpperArmPoleTwistShare = 0.5f, UpperArmPoleUnwrapMaxDeg = 270f;
         public const float UpperArmPoleRaisedShare = 1f, UpperArmPoleRaiseStart = 0.1f, UpperArmPoleRaiseEnd = 0.8f;
         public const float OverheadPushStart = 0.15f, OverheadPushEnd = 0.6f, OverheadPushOutShift = 0.35f;
@@ -136,9 +136,8 @@ namespace Basis.IK
                 worldHint -= i.TorsoOut * (behind * BehindHintInward * chain);
 
                 // Nudge the elbow hint up/down with hand roll. A flat palm is neutral, thumb tilted down raises the elbow, thumb tilted up lowers it.
-                Vector3 palmSide = Vector3.Cross(handFwd, palm) * (i.IsLeft ? 1f : -1f);
-                float handRoll = Vector3.Dot(palmSide, i.TorsoUp); // -1 thumb straight down, 0 palm flat, 1 thumb straight up
-                worldHint -= i.TorsoUp * (handRoll * HandTiltHintPush * chain);
+                state.HandRollDeg = HandRollDeg(i, palm, handFwd, out float rollWeight);
+                worldHint -= i.TorsoUp * (HandRollPush(state.HandRollDeg) * rollWeight * HandTiltHintPush * chain);
             }
 
             // Project the hint onto the elbow circle to get the swivel angle.
@@ -163,6 +162,7 @@ namespace Basis.IK
             bool teleport = state.Seeded && (i.TargetPosition - state.LastTarget).sqrMagnitude > TeleportFraction * TeleportFraction * chain * chain;
             if (!state.Seeded || teleport || i.Dt <= 0f)
             {
+                state.TwistSeeded = false;
                 swivelDeg = targetDeg;
             }
             else
@@ -187,11 +187,8 @@ namespace Basis.IK
             state.Seeded = true;
             state.LastTarget = i.TargetPosition;
             state.LastAxis = axis;
-            state.Switched = false;
             state.HintPosition = i.HintPosition;
             state.ConstrainedHintPosition = worldHint;
-            state.PriorDeg = targetDeg;
-            state.RawDeg = targetDeg;
             state.PriorDir = DegToDir(targetDeg, ex, ey);
             state.ElbowDir = finalDir;
             state.ReachRatio = r.ReachRatio;
@@ -315,7 +312,13 @@ namespace Basis.IK
                 upperRot = Quaternion.AngleAxis(UnwrapPole(poleDeg, ref state) * UpperArmPoleShare(u, i.TorsoUp), u) * upperRot;
             }
             lowerRot = Align(restLowerRot, w0, w, h0, r.Hinge, 1f);
-            forearmRollDeg = ForearmRoll(i, r, lowerRot, restLowerRot);
+            float twist = ContinueTwist(i, HandTwistDeg(i, r.Hand - r.Elbow, lowerRot, restLowerRot), ref state);
+            forearmRollDeg = twist * ForearmHandTwistShare;
+            float upperRollDeg = twist * UpperArmHandTwistShare;
+            if (upperRollDeg > 0.001f || upperRollDeg < -0.001f)
+            {
+                upperRot = Quaternion.AngleAxis(upperRollDeg, u) * upperRot;
+            }
         }
         public static float UpperArmPoleShare(Vector3 upperDir, Vector3 torsoUp)
         {
@@ -333,20 +336,62 @@ namespace Basis.IK
             state.PoleSeeded = true;
             return poleDeg;
         }
-        public static float ForearmRoll(in BasisArmSolveInput i, in BasisArmSolveResult r, Quaternion lowerRot, Quaternion restLowerRot)
+        public static float HandRollDeg(in BasisArmSolveInput i, Vector3 palm, Vector3 handFwd, out float weight)
         {
-            Vector3 forearm = r.Hand - r.Elbow;
+            float sideSign = i.IsLeft ? 1f : -1f;
+            Vector3 rollUp = i.TorsoUp - handFwd * Vector3.Dot(i.TorsoUp, handFwd);
+            weight = rollUp.magnitude;
+            if (weight < epsilon)
+            {
+                weight = 0f;
+                return 0f;
+            }
+            rollUp /= weight;
+            Vector3 palmSide = Vector3.Cross(handFwd, palm) * sideSign, rollFlat = Vector3.Cross(rollUp, handFwd) * sideSign;
+            float deg = Mathf.Atan2(Vector3.Dot(palmSide, rollUp), Vector3.Dot(palmSide, rollFlat)) * Mathf.Rad2Deg;
+            return Wrap(deg - HandRollBiasDeg) + HandRollBiasDeg;
+        }
+        public static float HandRollPush(float rollDeg)
+        {
+            float span = rollDeg < 0f ? 180f - HandRollBiasDeg : 180f + HandRollBiasDeg;
+            return span > epsilon ? Mathf.Sin(Mathf.PI * rollDeg / span) : 0f;
+        }
+        public static float HandTwistDeg(in BasisArmSolveInput i, Vector3 forearm, Quaternion lowerRot, Quaternion restLowerRot)
+        {
+            return Wrap(RawHandTwistDeg(i.TargetRotation, i.RestHandRotation, forearm, lowerRot, restLowerRot));
+        }
+        public static float ContinueTwist(in BasisArmSolveInput i, float twistDeg, ref BasisArmState state)
+        {
+            if (state.TwistSeeded)
+            {
+                twistDeg = state.HandTwistDeg + Wrap(twistDeg - state.HandTwistDeg);
+            }
+            twistDeg = Mathf.Clamp(twistDeg, -HandTwistLimitDeg, HandTwistLimitDeg);
+            state.HandTwistDeg = twistDeg;
+            state.TwistSeeded = true;
+            return twistDeg;
+        }
+        public static float RawHandTwistDeg(Quaternion handRot, Quaternion restHandRot, Vector3 forearm, Quaternion lowerRot, Quaternion restLowerRot)
+        {
             float forearmSqr = forearm.sqrMagnitude;
             if (forearmSqr < sqrEpsilon)
             {
                 return 0f;
             }
             Quaternion lowerInv = Quaternion.Inverse(lowerRot);
-            Quaternion delta = lowerInv * i.TargetRotation * Quaternion.Inverse(Quaternion.Inverse(restLowerRot) * i.RestHandRotation);
-            float demand = BasisTwistSolveCore.SignedTwistAngleDeg(delta, lowerInv * (forearm / Mathf.Sqrt(forearmSqr))), magnitude = Mathf.Abs(demand);
-            float roll = magnitude * ForearmHandTwistShare * (1f - Smoothstep(WrapFadeStartDeg, WrapFadeEndDeg, magnitude));
-            if (roll > ForearmRollMaxDeg) roll = ForearmRollMaxDeg;
-            return demand < 0f ? -roll : roll;
+            Quaternion delta = lowerInv * handRot * Quaternion.Inverse(Quaternion.Inverse(restLowerRot) * restHandRot);
+            return BasisTwistSolveCore.SignedTwistAngleDeg(delta, lowerInv * (forearm / Mathf.Sqrt(forearmSqr)));
+        }
+        public static bool TwistFromPose(Quaternion handRot, Quaternion restHandRot, Vector3 forearm, Quaternion lowerRot, Quaternion restLowerRot, out float twistDeg)
+        {
+            float leftover = 1f - ForearmHandTwistShare;
+            if (leftover <= epsilon || forearm.sqrMagnitude < sqrEpsilon)
+            {
+                twistDeg = 0f;
+                return false;
+            }
+            twistDeg = RawHandTwistDeg(handRot, restHandRot, forearm, lowerRot, restLowerRot) / leftover;
+            return true;
         }
         // Swing rest so from points along to, then roll about to by twistShare of the angle that lines the rest hinge up with hinge.
         static Quaternion Align(Quaternion rest, Vector3 from, Vector3 to, Vector3 hingeRest, Vector3 hinge, float twistShare)
@@ -376,7 +421,7 @@ namespace Basis.IK
     {
         public const float ElevationStartDeg = 80f, ElevationEndDeg = 180f, ElevationMaxDeg = 70f;
         public const float RetractionStartDeg = 70f, RetractionSlope = -0.22f, RetractionIntercept = 15.4f;
-        public const float RetractionShare = 0.5f, ForwardReachStart = 0.35f, ForwardReachFullDeg = 30f, CrossBodyDeg = 20f, BehindStart = 0.05f, BehindEnd = 0.8f, BehindFullDeg = 35f, BehindTwistDeg = 20f;
+        public const float RetractionShare = 0.5f, ForwardReachStart = 0.35f, ForwardReachFullDeg = 30f, CrossBodyDeg = 20f, BehindStart = 0.05f, BehindEnd = 0.8f, BehindFullDeg = 17.5f, BehindTwistDeg = 20f;
         public const float MaxElbowDeg = 90f;
         public const float ShrugSqueezeStart = 0.02f, ShrugSqueezeFull = 0.3f, ShrugMaxDeg = 30f;
         public const float UpsideDownFull = 0.9f, UpsideDownEarlyDeg = 40f, UpsideDownNearReach = 0.3f, UpsideDownFarReach = 0.7f;

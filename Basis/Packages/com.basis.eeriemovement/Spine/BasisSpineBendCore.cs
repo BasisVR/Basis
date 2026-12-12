@@ -1,115 +1,6 @@
 using UnityEngine;
 namespace Basis.IK
 {
-    public static class BasisSpineBendCore
-    {
-        const float sqrEpsilon = 1e-8f, epsilon = 1e-5f, bendDeadbandDeg = 3f, bendDeadbandWidthDeg = 7f;
-        const float twistFadeFullHoriz = 0.342f, twistFadeZeroHoriz = 0.174f;
-        public static void Solve(in BasisSpineBendInput i, out BasisSpineBendResult r)
-        {
-            r = default;
-
-            Quaternion invHips = Quaternion.Inverse(i.HipsRot), hipsSpace = i.HipsBind * invHips;
-            Vector3 localChestDir = hipsSpace * (i.ChestPos - i.HipsPos);
-            Vector3 localTargetDir = hipsSpace * (i.SmoothedHead - i.HipsPos);
-            if (localChestDir.sqrMagnitude < sqrEpsilon || localTargetDir.sqrMagnitude < sqrEpsilon)
-            {
-                r.EarlyOut = true;
-                return;
-            }
-
-            Vector3 chestDirN = localChestDir.normalized, targetDirN = localTargetDir.normalized;
-            Vector3 bendCross = Vector3.Cross(chestDirN, targetDirN);
-            float bendDot = Mathf.Clamp(Vector3.Dot(chestDirN, targetDirN), -1f, 1f);
-            float bendAngleDeg = Mathf.Atan2(bendCross.magnitude, bendDot) * Mathf.Rad2Deg;
-            Vector3 bendAxisScaled = bendCross.sqrMagnitude > sqrEpsilon ? bendCross.normalized * bendAngleDeg : Vector3.zero;
-            float bendPitchDeg = bendAxisScaled.x, bendRollDeg = bendAxisScaled.z;
-            Vector3 bendEuler = new Vector3(bendPitchDeg, 0f, bendRollDeg);
-            Quaternion headRotLocal = hipsSpace * i.HeadTargetRot;
-            Vector3 headFwdLocal = headRotLocal * Vector3.forward;
-            float horizMagSq = headFwdLocal.x * headFwdLocal.x + headFwdLocal.z * headFwdLocal.z;
-            float twistY = (horizMagSq < sqrEpsilon) ? 0f : Mathf.Atan2(headFwdLocal.x, headFwdLocal.z) * Mathf.Rad2Deg;
-            float twistFadeT = Mathf.Clamp01((Mathf.Sqrt(horizMagSq) - twistFadeZeroHoriz) / (twistFadeFullHoriz - twistFadeZeroHoriz));
-            twistY *= Mathf.SmoothStep(0f, 1f, twistFadeT);
-
-            float maxFwd = Mathf.Max(0f, i.SpineMaxForwardDeg), maxBack = Mathf.Max(0f, i.SpineMaxBackwardDeg);
-            float maxLat = Mathf.Max(0f, i.SpineMaxLateralDeg);
-            float squishMult = ComputeSquishMultiplier(i.SmoothedHead - i.HipsPos, i.RestLen, i.SquishBoost);
-            float bendMag = Mathf.Sqrt(bendEuler.x * bendEuler.x + bendEuler.z * bendEuler.z);
-            float bendT = Mathf.Clamp01((bendMag - bendDeadbandDeg) / bendDeadbandWidthDeg);
-            float bendGate = Mathf.SmoothStep(0f, 1f, bendT), spinePitchEff = Mathf.Clamp01(i.SpineBendPitch);
-            float spineYawEff = Mathf.Clamp01(i.SpineBendYaw), spineRollEff = Mathf.Clamp01(i.SpineBendRoll);
-            float upperPitchEff = Mathf.Clamp01(i.UpperBendPitch), upperYawEff = Mathf.Clamp01(i.UpperBendYaw);
-            float upperRollEff = Mathf.Clamp01(i.UpperBendRoll);
-            if (i.AnatDifferentialStiffness)
-            {
-                spineYawEff *= 0.4f;
-                upperYawEff = Mathf.Clamp01(upperYawEff * 1.5f);
-            }
-            if (i.AnatPelvicTwistRouting)
-            {
-                float total = spineYawEff + upperYawEff;
-                spineYawEff = total * 0.25f;
-                upperYawEff = total * 0.75f;
-            }
-
-            if (i.HasSpine)
-            {
-                Vector3 e = new Vector3( bendEuler.x * spinePitchEff * squishMult * bendGate, twistY * spineYawEff * squishMult, bendEuler.z * spineRollEff * squishMult * bendGate );
-                e.y += i.BendTwistCoupling * e.z;
-                r.SpineEuler = ClampAsymmetric(e, maxFwd, maxBack, maxLat);
-                r.WriteSpine = true;
-            }
-            if (i.HasUpper)
-            {
-                Vector3 e = new Vector3( bendEuler.x * upperPitchEff * squishMult * bendGate, twistY * upperYawEff * squishMult, bendEuler.z * upperRollEff * squishMult * bendGate );
-                e.y += i.BendTwistCoupling * e.z;
-                r.UpperEuler = ClampAsymmetric(e, maxFwd, maxBack, maxLat);
-                r.WriteUpper = true;
-            }
-
-            r.BendPitchDeg = bendPitchDeg;
-            r.TwistY = twistY;
-            r.SquishMult = squishMult;
-            r.BendGate = bendGate;
-            r.SpineYawEff = spineYawEff;
-            r.UpperYawEff = upperYawEff;
-        }
-        public static Quaternion Compose(Vector3 e)
-        {
-            Quaternion yaw = BasisSpineAnatomyCore.AxisAngle(e.y, Vector3.up);
-            float swingDeg = Mathf.Sqrt(e.x * e.x + e.z * e.z);
-            if (swingDeg <= epsilon)
-            {
-                return yaw;
-            }
-            Quaternion swing = BasisSpineAnatomyCore.AxisAngle(swingDeg, new Vector3(e.x / swingDeg, 0f, e.z / swingDeg));
-            return yaw * swing;
-        }
-        public static float ComputeSquishMultiplier(Vector3 hipsToHead, float restLen, float squishBoost)
-        {
-            float boost = Mathf.Clamp(squishBoost, 0f, 2f);
-            if (boost <= 0f)
-            {
-                return 1f;
-            }
-            if (restLen < epsilon)
-            {
-                return 1f;
-            }
-            float currentMag = hipsToHead.magnitude, squish = currentMag / restLen;
-            float t = Mathf.Clamp01((squish - 0.7f) / 0.6f);
-            return Mathf.Lerp(1f + boost, Mathf.Max(0f, 1f - boost), t);
-        }
-        static Vector3 ClampAsymmetric(Vector3 e, float maxFwd, float maxBack, float maxLat)
-        {
-            if (e.x > 0f) e.x = Mathf.Min(e.x, maxFwd);
-            else e.x = Mathf.Max(e.x, -maxBack);
-            e.y = Mathf.Clamp(e.y, -maxLat, maxLat);
-            e.z = Mathf.Clamp(e.z, -maxLat, maxLat);
-            return e;
-        }
-    }
     public static class BasisCrouchOffsetCore
     {
         const float sqrEpsilon = 1e-8f, epsilon = 1e-5f;
@@ -132,7 +23,7 @@ namespace Basis.IK
             }
 
             // 0 above StartDepth, eases in to 1 at FullDepth.
-            float t = BasisArmSolveCore.Smoothstep(StartDepth, FullDepth, i.CrouchDepth / i.StandingHeadHeight) * Mathf.Clamp01(i.Fade);
+            float t = BasisArmSolveCore.Smoothstep(StartDepth, FullDepth, i.CrouchDepth / i.StandingHeadHeight);
             if (t <= 0f)
             {
                 return;

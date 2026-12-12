@@ -119,7 +119,7 @@ namespace Basis.IK
             }
             int index = handle.Index;
             LocalRotation[index] = RestLocalRotation[index];
-            if (RestLocalPosition.IsCreated && TranslationFree[index] == 0)
+            if (RestLocalPosition.IsCreated && (!TranslationFree.IsCreated || TranslationFree[index] == 0))
             {
                 LocalPosition[index] = RestLocalPosition[index];
             }

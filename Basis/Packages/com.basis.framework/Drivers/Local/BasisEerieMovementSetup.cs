@@ -28,10 +28,6 @@ namespace Basis.Scripts.Drivers
             job.playerUp = Vector3.up;
 
             job.minHeadSpineHeight = 0f;
-            job.minFactor = 0.95f;
-            job.maxFactor = 1.05f;
-            job.spineMaxIterations = 20;
-            job.spineTolerance = 0.001f;
             job.chainChestIdx = -1;
 
             job.targetPositionHips = Vector3.zero;
@@ -40,13 +36,6 @@ namespace Basis.Scripts.Drivers
 
             job.leftDrivenTargetRot = job.rightDrivenTargetRot = Quaternion.identity;
 
-            job.chestRadius = Basis.BasisUI.BasisSettingsDefaults.FBIKChestRadius.RawValue;
-            job.collisionSkin = Basis.BasisUI.BasisSettingsDefaults.FBIKCollisionSkin.RawValue;
-            job.collisionsEnabled = Basis.BasisUI.BasisSettingsDefaults.FBIKCollisionsEnabled.RawValue;
-            job.handRadius = Basis.BasisUI.BasisSettingsDefaults.FBIKHandRadius.RawValue;
-            job.handSkin = Basis.BasisUI.BasisSettingsDefaults.FBIKHandSkin.RawValue;
-            job.protectElbow = Basis.BasisUI.BasisSettingsDefaults.FBIKProtectElbow.RawValue;
-            job.collideTrackedElbow = Basis.BasisUI.BasisSettingsDefaults.FBIKCollideTrackedElbow.RawValue;
             job.elbowHintRotationOnly = Basis.BasisUI.BasisSettingsDefaults.FBIKElbowHintRotationOnly.RawValue;
             job.lockHips = Basis.BasisUI.BasisSettingsDefaults.FBIKLockHips.RawValue;
 
@@ -115,11 +104,6 @@ namespace Basis.Scripts.Drivers
             job.handleLeftShoulder = skeleton.Bind(Mapping.leftShoulder);
             job.handleRightShoulder = skeleton.Bind(Mapping.RightShoulder);
 
-            job.tposeLeftShoulderRot = Mapping.leftShoulder != null ? Mapping.leftShoulder.rotation : Quaternion.identity;
-            job.tposeRightShoulderRot = Mapping.RightShoulder != null ? Mapping.RightShoulder.rotation : Quaternion.identity;
-            job.tposeChestRot = Mapping.Upperchest != null ? Mapping.Upperchest.rotation : Mapping.chest != null ? Mapping.chest.rotation : Quaternion.identity;
-            job.tposeLeftShoulderLocalDir = (Mapping.leftShoulder != null && Mapping.leftUpperArm != null) ? (Mapping.leftUpperArm.position - Mapping.leftShoulder.position).normalized : Vector3.left;
-            job.tposeRightShoulderLocalDir = (Mapping.RightShoulder != null && Mapping.RightUpperArm != null) ? (Mapping.RightUpperArm.position - Mapping.RightShoulder.position).normalized : Vector3.right;
 
             float fallbackArmLength = 0.6f * BasisHeightDriver.AvatarToDefaultRatioScaledWithAvatarScale;
             job.tposeShoulderToHandLeft = (Mapping.leftShoulder != null && Mapping.leftHand != null) ? Vector3.Distance(Mapping.leftShoulder.position, Mapping.leftHand.position) : fallbackArmLength;
@@ -146,9 +130,6 @@ namespace Basis.Scripts.Drivers
 
             GenerateHeadToSpine(ref job, skeleton, Mapping);
             job.tposeArmFitScale = job.tposeTorsoFitScale = 1f;
-            job.spineMaxIterations = 20;
-            job.spineTolerance = 0.001f;
-            job.chestSpring = new NativeArray<BasisChestSpringState>(1, Allocator.Persistent);
             job.armState = new NativeArray<BasisArmState>(BasisEerieMovement.armCount, Allocator.Persistent);
             job.legState = new NativeArray<BasisLegSlotState>(2, Allocator.Persistent);
             job.legDiagnostics = new NativeArray<BasisLegDiagnostics>(2, Allocator.Persistent);
@@ -164,53 +145,6 @@ namespace Basis.Scripts.Drivers
             job.poseStream = skeleton.Stream;
             job.InitalizeRalivSpineIK();
             BasisEeriePlanner.Bind(ref job);
-        }
-        static void BuildSpineAnatomy(ref BasisEerieMovement job, Transform[] chain, BasisTransformMapping Mapping)
-        {
-            int n = chain.Length;
-            job.chainSpineRestFrames = new NativeArray<BasisSpineRestFrame>(n, Allocator.Persistent);
-            if (Mapping.leftUpperArm == null || Mapping.RightUpperArm == null)
-            {
-                return;
-            }
-            Vector3 hipsRight = Mapping.RightUpperArm.position - Mapping.leftUpperArm.position;
-
-            for (int i = 1; i <= n - 2; i++)
-            {
-                Transform bone = chain[i];
-                Transform child = chain[i - 1];
-                Transform parent = chain[i + 1];
-                if (bone == null || child == null || parent == null)
-                {
-                    continue;
-                }
-
-                BasisSpineSegment segment;
-                if (bone == Mapping.spine)
-                {
-                    segment = BasisSpineSegment.Lumbar;
-                }
-                else if (bone == Mapping.chest)
-                {
-                    segment = BasisSpineSegment.LowerThoracic;
-                }
-                else if (bone == Mapping.Upperchest)
-                {
-                    segment = BasisSpineSegment.UpperThoracic;
-                }
-                else if (bone == Mapping.neck)
-                {
-                    segment = BasisSpineSegment.Cervical;
-                }
-                else
-                {
-                    continue;
-                }
-
-                BasisSpineRestFrame frame = BasisSpineAnatomy.BuildRestFrame( bone.position, child.position, bone.rotation, parent.rotation, hipsRight);
-                frame.Segment = segment;
-                job.chainSpineRestFrames[i] = frame;
-            }
         }
         public static void GenerateHeadToSpine(ref BasisEerieMovement job, BasisPoseSkeleton skeleton, BasisTransformMapping Mapping)
         {
@@ -247,31 +181,11 @@ namespace Basis.Scripts.Drivers
             int torsoTopHeadFirst = System.Array.IndexOf(HeadToSpine, BasisBodyFitApply.TorsoTop(Mapping));
             job.chainTorsoTopIdx = torsoTopHeadFirst >= 0 ? SpineToHeadLength - 1 - torsoTopHeadFirst : 0;
             job.chainHeadToSpine = new NativeArray<BasisBoneHandle>(SpineToHeadLength, Allocator.Persistent);
-            BuildSpineAnatomy(ref job, HeadToSpine, Mapping);
 
             for (int i = 0; i < SpineToHeadLength; i++)
             {
                 job.chainHeadToSpine[i] = skeleton.Bind(HeadToSpine[i]);
             }
-            Vector3 headToHips = Mapping.Hips != null && Mapping.head != null ? Mapping.head.position - Mapping.Hips.position : Vector3.zero;
-            if (Mapping.head != null && Mapping.neck != null)
-            {
-                job.tposeHeadToNeckLocal = Quaternion.Inverse(Mapping.head.rotation) * (Mapping.neck.position - Mapping.head.position);
-            }
-            else
-            {
-                job.tposeHeadToNeckLocal = Vector3.zero;
-            }
-
-            if (Mapping.Hips != null && Mapping.neck != null)
-            {
-                job.tposeLengthNeckToHips = (Mapping.neck.position - Mapping.Hips.position);
-            }
-            else
-            {
-                job.tposeLengthNeckToHips = headToHips;
-            }
-
             job.tposeBakeScale = AppliedAvatarScale();
         }
     }

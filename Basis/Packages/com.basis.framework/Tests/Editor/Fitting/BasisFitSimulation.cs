@@ -363,7 +363,6 @@ namespace Basis.Tests.Fitting
             job.crouchDepth = Mathf.Max(0f, Mathf.Min(standingHead - headTarget.y, standingHead - headFromEye.y - hmd.y));
             for (int i = 0; i < job.armState.Length; i++) job.armState[i] = default;
             for (int i = 0; i < job.legState.Length; i++) job.legState[i] = default;
-            for (int i = 0; i < job.chestSpring.Length; i++) job.chestSpring[i] = default;
             for (int frame = 0; frame < SolveFrames; frame++)
             {
                 a.ResetToRestPose();

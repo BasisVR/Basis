@@ -32,7 +32,8 @@ public static class BasisRemoteLimbIK
         input.TorsoOut = isLeft ? -frame.Right : frame.Right;
         input.IsLeft = isLeft;
         input.RestMidRotation = restLower;
-        Quaternion upperFrame = UpperFrame(limb, input, restUpper, restElbow, out Vector3 h0, out float poleDeg, out bool hasPole);
+        bool hasTwist = BasisArmSolveCore.TwistFromPose(limb.TipWorld, restHand, limb.Tip - limb.Joint, limb.JointWorld, restLower, out float twistDeg);
+        Quaternion upperFrame = UpperFrame(limb, input, restUpper, restElbow, twistDeg * BasisArmSolveCore.UpperArmHandTwistShare, out Vector3 h0, out float poleDeg, out bool hasPole);
         input.HasTrackerHint = true;
         input.HasHintRotation = true;
         input.HintRotation = upperFrame * restLower;
@@ -45,6 +46,8 @@ public static class BasisRemoteLimbIK
         }
         state.UpperPoleDeg = poleDeg;
         state.PoleSeeded = hasPole;
+        state.HandTwistDeg = twistDeg;
+        state.TwistSeeded = hasTwist;
         BasisArmSolveCore.Pose(input, result, restUpper, restLower, ref state, out Quaternion upper, out Quaternion lower, out float forearmRollDeg);
         Vector3 forearm = result.Hand - result.Elbow;
         if (forearm.sqrMagnitude > sqrEpsilon && (forearmRollDeg > 0.001f || forearmRollDeg < -0.001f))
@@ -105,7 +108,7 @@ public static class BasisRemoteLimbIK
         float held = reach + Mathf.Clamp(fkReach - reach, -slack, slack) * Smoothstep(ArmReachHoldStart, ArmReachHoldFull, fkReach / chain);
         return limb.Root + aim * (held / reach);
     }
-    static Quaternion UpperFrame(in BasisRemoteLimbPose limb, in BasisArmSolveInput input, Quaternion restUpper, Vector3 restElbow, out Vector3 h0, out float poleDeg, out bool hasPole)
+    static Quaternion UpperFrame(in BasisRemoteLimbPose limb, in BasisArmSolveInput input, Quaternion restUpper, Vector3 restElbow, float upperRollDeg, out Vector3 h0, out float poleDeg, out bool hasPole)
     {
         poleDeg = 0f;
         hasPole = false;
@@ -121,7 +124,7 @@ public static class BasisRemoteLimbIK
         h0 -= u0 * Vector3.Dot(h0, u0);
         h0 = h0.sqrMagnitude < sqrEpsilon ? input.TorsoUp : h0.normalized;
         Quaternion swing = BasisQuaternionExt.FromToRotation(u0, u);
-        Vector3 hNow = swing * h0, hUpper = limb.RootWorld * (Quaternion.Inverse(restUpper) * h0);
+        Vector3 hNow = swing * h0, hUpper = Quaternion.AngleAxis(-upperRollDeg, u) * (limb.RootWorld * (Quaternion.Inverse(restUpper) * h0));
         hNow -= u * Vector3.Dot(hNow, u);
         hUpper -= u * Vector3.Dot(hUpper, u);
         if (hNow.sqrMagnitude < sqrEpsilon || hUpper.sqrMagnitude < sqrEpsilon)

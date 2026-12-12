@@ -24,22 +24,15 @@ namespace Basis.IK
                 }
             }
             p.chestIdx = p.hasSpineChain ? job.chainChestIdx : -1;
-            p.hasChestJoint = p.hasSpineChain && chainLen > 3 && p.chestIdx >= 1 && p.chestIdx < chainLen - 2;
-            p.hasSpineRestFrames = p.hasSpineChain && job.chainSpineRestFrames.IsCreated && job.chainSpineRestFrames.Length >= chainLen;
-            p.hasSpineBend = p.hasHips && p.hasChest && (p.hasSpine || p.hasUpperChest);
             p.hasBodyRight = job.handleLeftUpperArm.IsBound && job.handleRightUpperArm.IsBound;
             p.torsoFrom = p.hasChest ? job.handleChest : p.hasSpine ? job.handleSpine : job.handleHips;
             p.torsoTo = p.hasNeck ? job.handleNeck : job.handleHead;
-            p.hasTorso = p.torsoFrom.IsBound && p.torsoTo.IsBound;
             p.legFrameTo = p.hasChest ? job.handleChest : p.hasSpine ? job.handleSpine : p.hasNeck ? job.handleNeck : job.handleHead;
             p.hasLegFrame = job.handleLeftUpperLeg.IsBound && job.handleRightUpperLeg.IsBound && p.hasHips && p.legFrameTo.IsBound;
-            p.chestRef = p.hasUpperChest ? job.handleUpperChest : job.handleChest;
-            p.hasChestRef = p.chestRef.IsBound;
             p.hasLeftShoulder = job.handleLeftShoulder.IsBound;
             p.hasRightShoulder = job.handleRightShoulder.IsBound;
             p.hasLeftToe = job.handleLeftToe.IsBound;
             p.hasRightToe = job.handleRightToe.IsBound;
-            p.hasChestSpring = job.chestSpring.IsCreated && job.chestSpring.Length >= 1;
             p.hasArmState = job.armState.IsCreated && job.armState.Length >= BasisEerieMovement.armCount;
             p.hasLegState = job.legState.IsCreated && job.legState.Length >= 2;
             p.hasLegDiagnostics = job.legDiagnostics.IsCreated && job.legDiagnostics.Length >= 2;
@@ -87,8 +80,6 @@ namespace Basis.IK
             p.crouchOffset = !chestPinsBody && !facts.hipsTracked && !facts.seated && !facts.prone;
             p.gaitPelvis = !facts.hipsTracked && facts.footSimReady && Mathf.Min(facts.leftFootSim, facts.rightFootSim) > 0.001f;
             p.headPinnedHips = !facts.hipsTracked && !chestPinsBody && !facts.seated && !facts.prone;
-            p.leftShoulderTracked = facts.leftShoulderTracked;
-            p.rightShoulderTracked = facts.rightShoulderTracked;
             p.leftShoulderWeight = facts.leftShoulderTracked ? Mathf.Clamp01(facts.leftShoulderWeight) : 0f;
             p.rightShoulderWeight = facts.rightShoulderTracked ? Mathf.Clamp01(facts.rightShoulderWeight) : 0f;
             p.leftShoulder = Shoulder(p.hasLeftShoulder, job.shoulderSolveEnabled, p.leftShoulderWeight > 0f);
@@ -125,7 +116,6 @@ namespace Basis.IK
             arm.hintRoll = elbowTracked && roll;
             arm.upperTwist = arm.hasUpperTwist;
             arm.lowerTwist = arm.hasLowerTwist;
-            arm.elbowProtect = job.collisionsEnabled && job.protectElbow && job.plan.hasChest && job.plan.hasNeck && (!elbowTracked || job.collideTrackedElbow);
         }
         static void Leg(ref BasisEerieLegPlan leg, ref BasisEerieMovement job, in BasisEerieFrameFacts facts, bool isLeft)
         {

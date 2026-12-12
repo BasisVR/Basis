@@ -138,13 +138,6 @@ namespace Basis.IK
             input.HasHintRotation = arm.hintRoll;
             input.HintRotationOnly = elbowHintRotationOnly;
             input.HintRotation = isLeft ? hintRotationLeftHand : hintRotationRightHand;
-            input.TorsoCapsule = arm.elbowProtect;
-            if (arm.elbowProtect)
-            {
-                input.TorsoA = poseStream.GetPosition(plan.hasHips ? handleHips : handleChest);
-                input.TorsoB = poseStream.GetPosition(handleNeck);
-                input.TorsoRadius = chestRadius + collisionSkin;
-            }
             input.Dt = poseStream.deltaTime;
             input.SmoothTime = armSwivelSmoothTime;
             input.MaxRateDeg = armSwivelMaxRateDeg;
