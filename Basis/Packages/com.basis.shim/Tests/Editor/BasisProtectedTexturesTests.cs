@@ -138,6 +138,24 @@ namespace Basis.Tests.Sync
             Shader.SetGlobalTexture("_BasisProtectedTextureTest", Texture2D.blackTexture);
         }
         [Test]
+        public void SharedLightingGlobals_ReachScriptsUnlessProtected()
+        {
+            RenderTexture texture = Target();
+            MethodInfo global = Redirect(Box(typeof(CilboxSceneBasis)), typeof(Shader), "GetGlobalTexture", typeof(string));
+            MethodInfo globalId = Redirect(Box(typeof(CilboxSceneBasis)), typeof(Shader), "GetGlobalTexture", typeof(int));
+            foreach (string name in new[] { "_APVResL0_L1Rx", "_Udon_LTCGI_Texture_LOD0" })
+            {
+                Shader.SetGlobalTexture(name, texture);
+                Assert.AreSame(texture, global.Invoke(null, new object[] { name }), name);
+                Assert.AreSame(texture, globalId.Invoke(null, new object[] { Shader.PropertyToID(name) }), name);
+                BasisProtectedTextures.Protect(texture);
+                Assert.IsNull(global.Invoke(null, new object[] { name }), name);
+                Assert.IsNull(globalId.Invoke(null, new object[] { Shader.PropertyToID(name) }), name);
+                BasisProtectedTextures.Release(texture);
+                Shader.SetGlobalTexture(name, Texture2D.blackTexture);
+            }
+        }
+        [Test]
         public void ActiveRenderTexture_IsHiddenWhileProtected()
         {
             RenderTexture texture = Target();

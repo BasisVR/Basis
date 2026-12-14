@@ -219,9 +219,24 @@ namespace Cilbox
 		static Texture Material_GetTexture(Material material, int nameID) => Pass(material.GetTexture(nameID));
 		static Texture MaterialPropertyBlock_GetTexture(MaterialPropertyBlock block, string name) => Pass(block.GetTexture(name));
 		static Texture MaterialPropertyBlock_GetTexture(MaterialPropertyBlock block, int nameID) => Pass(block.GetTexture(nameID));
-		static Texture Global(Texture texture) => texture is RenderTexture ? null : Pass(texture);
-		static Texture Shader_GetGlobalTexture(string name) => Global(Shader.GetGlobalTexture(name));
-		static Texture Shader_GetGlobalTexture(int nameID) => Global(Shader.GetGlobalTexture(nameID));
+		[NoAutoStaticsCleanup] static readonly HashSet<string> sharedGlobals = new HashSet<string>{ "_APVResL0_L1Rx", "_APVResL1G_L1Ry", "_APVResL1B_L1Rz", "_APVResL2_0", "_APVResL2_1", "_APVResL2_2", "_APVResL2_3", "_Udon_LTCGI_Texture_LOD0", "_Udon_LTCGI_Texture_LOD0_arr" };
+		static HashSet<int> sharedGlobalIds;
+		static bool SharedGlobal(string name) => name != null && sharedGlobals.Contains(name);
+		static bool SharedGlobal(int nameID)
+		{
+			if (sharedGlobalIds == null)
+			{
+				sharedGlobalIds = new HashSet<int>();
+				foreach (string name in sharedGlobals)
+				{
+					sharedGlobalIds.Add(Shader.PropertyToID(name));
+				}
+			}
+			return sharedGlobalIds.Contains(nameID);
+		}
+		static Texture Global(Texture texture, bool shared) => texture is RenderTexture && !shared ? null : Pass(texture);
+		static Texture Shader_GetGlobalTexture(string name) => Global(Shader.GetGlobalTexture(name), SharedGlobal(name));
+		static Texture Shader_GetGlobalTexture(int nameID) => Global(Shader.GetGlobalTexture(nameID), SharedGlobal(nameID));
 		static RenderTexture RenderTexture_get_active() => Pass(RenderTexture.active);
 		static void Texture2D_ReadPixels(Texture2D texture, Rect source, int destX, int destY) => Texture2D_ReadPixels(texture, source, destX, destY, true);
 		static void Texture2D_ReadPixels(Texture2D texture, Rect source, int destX, int destY, bool recalculateMipMaps)
