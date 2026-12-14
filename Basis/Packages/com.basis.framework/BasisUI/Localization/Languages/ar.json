@@ -1446,8 +1446,6 @@
     { "key": "calibration.refit.title", "value": "تم تحديث الملاءمة" },
     { "key": "calibration.refit.reach", "value": "قِيس مدى ذراعيك عند {0:F2} م وأُعيد تحجيم الأفاتار ليطابقه." },
     { "key": "calibration.refit.height", "value": "قِيس طولك وأُعيد تحجيم الأفاتار ليطابقه ({0:F2} م حتى مستوى عينيك)." },
-    { "key": "settings.calibration.continuousBodyMeasurement", "value": "استمر في قياسي" },
-    { "key": "settings.calibration.continuousBodyMeasurement.tooltip", "value": "يواصل مراقبة طولك الحقيقي وباع ذراعيك أثناء اللعب، ويعيد تحجيم الأفاتار عند ظهور قياس أفضل. ومدى ذراعيك تحديدًا لا يمكن قياسه إلا عندما تمدّهما فعلًا، وهو ما نادرًا ما تفعله لحظة تحميل الأفاتار. أوقف هذا لاستخدام ما قِيس في معايرتك الأخيرة فقط." },
     { "key": "calibration.decreaseHeight", "value": "تقليل الارتفاع" },
     { "key": "calibration.increaseHeight", "value": "زيادة الارتفاع" },
     { "key": "calibration.nudgeStandingHeight", "value": "تعديل ارتفاع الوقوف" },

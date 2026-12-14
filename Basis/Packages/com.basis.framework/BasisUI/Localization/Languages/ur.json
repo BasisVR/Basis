@@ -1446,8 +1446,6 @@
     { "key": "calibration.refit.title", "value": "فٹ اپ ڈیٹ ہو گیا" },
     { "key": "calibration.refit.reach", "value": "آپ کی رسائی {0:F2} m ناپی گئی اور اوتار کا سائز اسی کے مطابق تبدیل کیا گیا۔" },
     { "key": "calibration.refit.height", "value": "آپ کا قد ناپا گیا اور اوتار کا سائز اسی کے مطابق تبدیل کیا گیا (آنکھوں تک {0:F2} m)۔" },
-    { "key": "settings.calibration.continuousBodyMeasurement", "value": "مجھے ناپتے رہیں" },
-    { "key": "settings.calibration.continuousBodyMeasurement.tooltip", "value": "کھیلتے وقت آپ کے حقیقی قد اور بازوؤں کے پھیلاؤ کو دیکھتا رہتا ہے، اور بہتر پیمائش ملنے پر اوتار کا سائز بدل دیتا ہے۔ خاص طور پر آپ کی رسائی تبھی ناپی جا سکتی ہے جب آپ واقعی بازو پھیلائیں، جو اوتار لوڈ ہونے کے لمحے آپ نے شاذ و نادر ہی کیا ہو گا۔ صرف گزشتہ کیلیبریشن کی پیمائشیں استعمال کرنے کے لیے اسے بند کریں۔" },
     { "key": "calibration.decreaseHeight", "value": "قد کم کریں" },
     { "key": "calibration.increaseHeight", "value": "قد بڑھائیں" },
     { "key": "calibration.nudgeStandingHeight", "value": "کھڑے ہونے کی اونچائی سرکائیں" },

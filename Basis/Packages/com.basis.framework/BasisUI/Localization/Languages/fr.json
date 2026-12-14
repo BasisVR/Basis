@@ -1446,8 +1446,6 @@
     { "key": "calibration.refit.title", "value": "Ajustement mis à jour" },
     { "key": "calibration.refit.reach", "value": "Votre allonge a été mesurée à {0:F2} m et l'avatar a été redimensionné en conséquence." },
     { "key": "calibration.refit.height", "value": "Votre taille a été mesurée et l'avatar redimensionné en conséquence ({0:F2} m jusqu'à vos yeux)." },
-    { "key": "settings.calibration.continuousBodyMeasurement", "value": "Continuer à me mesurer" },
-    { "key": "settings.calibration.continuousBodyMeasurement.tooltip", "value": "Continue de surveiller votre taille réelle et votre envergure pendant que vous jouez, et redimensionne l'avatar dès qu'une meilleure mesure apparaît. Votre allonge en particulier ne peut être mesurée que lorsque vous étendez réellement les bras, ce que vous avez rarement fait au moment où un avatar se charge. Désactivez ceci pour n'utiliser que ce qui a été mesuré lors du dernier étalonnage." },
     { "key": "calibration.decreaseHeight", "value": "Diminuer la hauteur" },
     { "key": "calibration.increaseHeight", "value": "Augmenter la hauteur" },
     { "key": "calibration.nudgeStandingHeight", "value": "Ajuster la hauteur debout" },

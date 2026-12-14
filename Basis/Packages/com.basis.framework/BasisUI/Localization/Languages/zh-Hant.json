@@ -1446,8 +1446,6 @@
     { "key": "calibration.refit.title", "value": "貼合已更新" },
     { "key": "calibration.refit.reach", "value": "已測得你的臂展為 {0:F2} m，並據此調整了化身尺寸。" },
     { "key": "calibration.refit.height", "value": "已測得你的身高，並據此調整了化身尺寸（到眼部 {0:F2} m）。" },
-    { "key": "settings.calibration.continuousBodyMeasurement", "value": "持續測量我" },
-    { "key": "settings.calibration.continuousBodyMeasurement.tooltip", "value": "在你遊玩期間持續觀察你的真實身高和臂展，並在取得更佳測量值時重新調整化身尺寸。尤其是臂展，只有當你真正伸展手臂時才能測得，而在化身載入的那一刻你很少這樣做。關閉後將僅使用上次校準時測得的資料。" },
     { "key": "calibration.decreaseHeight", "value": "降低身高" },
     { "key": "calibration.increaseHeight", "value": "增加身高" },
     { "key": "calibration.nudgeStandingHeight", "value": "微調站立高度" },

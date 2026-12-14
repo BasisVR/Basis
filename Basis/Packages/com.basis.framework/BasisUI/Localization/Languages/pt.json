@@ -1429,8 +1429,6 @@
     { "key": "calibration.refit.title", "value": "Ajuste atualizado" },
     { "key": "calibration.refit.reach", "value": "O seu alcance foi medido em {0:F2} m e o avatar foi redimensionado em conformidade." },
     { "key": "calibration.refit.height", "value": "A sua altura foi medida e o avatar redimensionado em conformidade ({0:F2} m até aos seus olhos)." },
-    { "key": "settings.calibration.continuousBodyMeasurement", "value": "Continuar a medir-me" },
-    { "key": "settings.calibration.continuousBodyMeasurement.tooltip", "value": "Continua a observar a sua altura real e a sua envergadura enquanto joga, e redimensiona o avatar quando surge uma medição melhor. O seu alcance, em particular, só pode ser medido quando estica mesmo os braços, o que raramente terá feito no momento em que um avatar é carregado. Desative isto para usar apenas o que foi medido na última calibração." },
     { "key": "calibration.decreaseHeight", "value": "Diminuir Altura" },
     { "key": "calibration.increaseHeight", "value": "Aumentar Altura" },
     { "key": "calibration.nudgeStandingHeight", "value": "Ajuste Fino da Altura em Pé" },

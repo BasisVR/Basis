@@ -979,8 +979,6 @@ public static partial class SettingsProviderIK
         BasisSettingsDefaults.SitStand.ResetToDefault();
         BasisSettingsDefaults.TrackerVisuals.ResetToDefault();
         BasisSettingsDefaults.IKMode.ResetToDefault();
-        BasisSettingsDefaults.ContinuousBodyMeasurement.ResetToDefault();
-        BasisSettingsDefaults.RemeasureHeightOnCalibration.ResetToDefault();
         BasisSettingsDefaults.CalibrationMirror.ResetToDefault();
         BasisSettingsDefaults.CustomScale.ResetToDefault();
         BasisSettingsDefaults.SelectedScale.ResetToDefault();

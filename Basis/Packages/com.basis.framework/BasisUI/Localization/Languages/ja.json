@@ -1446,8 +1446,6 @@
     { "key": "calibration.refit.title", "value": "フィットを更新しました" },
     { "key": "calibration.refit.reach", "value": "リーチを {0:F2} m と計測し、アバターのサイズを合わせました。" },
     { "key": "calibration.refit.height", "value": "身長を計測し、アバターのサイズを合わせました（目までの高さ {0:F2} m）。" },
-    { "key": "settings.calibration.continuousBodyMeasurement", "value": "計測を続ける" },
-    { "key": "settings.calibration.continuousBodyMeasurement.tooltip", "value": "プレイ中もあなたの実際の身長と腕の長さを見続け、より良い計測値が得られたらアバターのサイズを合わせ直します。特にリーチは実際に腕を伸ばさないと測れませんが、アバターの読み込み時点でそれを行っていることはまれです。オフにすると、前回キャリブレーション時の計測値だけを使います。" },
     { "key": "calibration.decreaseHeight", "value": "身長を下げる" },
     { "key": "calibration.increaseHeight", "value": "身長を上げる" },
     { "key": "calibration.nudgeStandingHeight", "value": "立ち身長の微調整" },
