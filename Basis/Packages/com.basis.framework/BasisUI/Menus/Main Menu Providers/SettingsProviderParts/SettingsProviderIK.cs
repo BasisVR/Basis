@@ -1045,6 +1045,7 @@ public static partial class SettingsProviderIK
         BasisSettingsDefaults.FBIKJobLocomotion.ResetToDefault();
         BasisSettingsDefaults.FBIKElbowHintRotationOnly.ResetToDefault();
         BasisSettingsDefaults.FBIKLockHips.ResetToDefault();
+        BasisSettingsDefaults.FBIKLockBoth.ResetToDefault();
         BasisSettingsDefaults.FBIKShoulderSolveEnabled.ResetToDefault();
         BasisSettingsDefaults.FBIKShoulderElevation.ResetToDefault();
         BasisSettingsDefaults.FBIKShoulderProtraction.ResetToDefault();

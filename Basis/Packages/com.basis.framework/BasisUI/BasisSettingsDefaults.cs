@@ -1888,6 +1888,7 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<bool> FBIKAdvancedVisible = new("fbikadvancedvisible", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> FBIKElbowHintRotationOnly = new("fbikelbowhintrotationonly", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> FBIKLockHips = new("fbiklockhips", new BasisPlatformDefault<bool>(true));
+        public static BasisSettingsBinding<bool> FBIKLockBoth = new("fbiklockboth", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> FBIKShoulderSolveEnabled = new("fbikshouldersolveenabled", new BasisPlatformDefault<bool>(true));
         public static BasisSettingsBinding<float> FBIKShoulderElevation = new("fbikshoulderelevation_v2", new BasisPlatformDefault<float>(1f));
         public static BasisSettingsBinding<float> FBIKShoulderProtraction = new("fbikshoulderprotraction_v2", new BasisPlatformDefault<float>(1f));
@@ -2949,6 +2950,7 @@ namespace Basis.BasisUI
             FBIKAdvancedVisible.LoadBindingValue();
             FBIKElbowHintRotationOnly.LoadBindingValue();
             FBIKLockHips.LoadBindingValue();
+            FBIKLockBoth.LoadBindingValue();
             FBIKShoulderSolveEnabled.LoadBindingValue();
             FBIKShoulderElevation.LoadBindingValue();
             FBIKShoulderProtraction.LoadBindingValue();

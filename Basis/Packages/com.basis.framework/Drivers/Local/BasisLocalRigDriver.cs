@@ -706,6 +706,7 @@ namespace Basis.Scripts.Drivers
 
             data.elbowHintRotationOnly = Basis.BasisUI.BasisSettingsDefaults.FBIKElbowHintRotationOnly.RawValue;
             data.lockHips = Basis.BasisUI.BasisSettingsDefaults.FBIKLockHips.RawValue;
+            data.lockBoth = Basis.BasisUI.BasisSettingsDefaults.FBIKLockBoth.RawValue;
 
             data.shoulderSolveEnabled = Basis.BasisUI.BasisSettingsDefaults.FBIKShoulderSolveEnabled.RawValue;
 

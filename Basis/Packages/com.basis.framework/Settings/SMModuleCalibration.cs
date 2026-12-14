@@ -144,6 +144,7 @@ public partial class SMModuleCalibration : BasisSettingsBase
     // IK Tuning keys
     private static string K_FBIK_ELBOW_HINT_ROTATION_ONLY => BasisSettingsDefaults.FBIKElbowHintRotationOnly.BindingKey;
     private static string K_FBIK_LOCK_HIPS => BasisSettingsDefaults.FBIKLockHips.BindingKey;
+    private static string K_FBIK_LOCK_BOTH => BasisSettingsDefaults.FBIKLockBoth.BindingKey;
     private static string K_FBIK_SHOULDER_SOLVE => BasisSettingsDefaults.FBIKShoulderSolveEnabled.BindingKey;
     private static string K_FBIK_SHOULDER_ELEVATION => BasisSettingsDefaults.FBIKShoulderElevation.BindingKey;
     private static string K_FBIK_SHOULDER_PROTRACTION => BasisSettingsDefaults.FBIKShoulderProtraction.BindingKey;
@@ -580,6 +581,10 @@ public partial class SMModuleCalibration : BasisSettingsBase
 
             case var s when s == K_FBIK_LOCK_HIPS:
                 if (bool.TryParse(optionValue, out var lhVal)) ApplyIKDataBool((ref BasisEerieMovement d) => d.lockHips = lhVal);
+                break;
+
+            case var s when s == K_FBIK_LOCK_BOTH:
+                if (bool.TryParse(optionValue, out var lbVal)) ApplyIKDataBool((ref BasisEerieMovement d) => d.lockBoth = lbVal);
                 break;
 
             case var s when s == K_FBIK_SHOULDER_SOLVE:

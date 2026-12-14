@@ -129,11 +129,15 @@ namespace Basis.BasisUI
             spineLockDropdown.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.spineLockMode"));
             spineLockDropdown.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.spineLockMode.tooltip"));
             spineLockDropdown.AssignLocalizedEntries(
-                new List<string> { SpineLock_Hips, SpineLock_Head },
-                new List<string> { "settings.bodyTracking.spineLock.hips", "settings.bodyTracking.spineLock.head" },
-                new List<string> { "settings.bodyTracking.spineLock.hips.tooltip", "settings.bodyTracking.spineLock.head.tooltip" });
-            spineLockDropdown.SetValueWithoutNotify(BasisSettingsDefaults.FBIKLockHips.RawValue ? SpineLock_Hips : SpineLock_Head);
-            spineLockDropdown.OnValueChanged += value => BasisSettingsDefaults.FBIKLockHips.SetValue(value == SpineLock_Hips);
+                new List<string> { SpineLock_Hips, SpineLock_Head, SpineLock_Both },
+                new List<string> { "settings.bodyTracking.spineLock.hips", "settings.bodyTracking.spineLock.head", "settings.bodyTracking.spineLock.both" },
+                new List<string> { "settings.bodyTracking.spineLock.hips.tooltip", "settings.bodyTracking.spineLock.head.tooltip", "settings.bodyTracking.spineLock.both.tooltip" });
+            spineLockDropdown.SetValueWithoutNotify(BasisSettingsDefaults.FBIKLockBoth.RawValue ? SpineLock_Both : BasisSettingsDefaults.FBIKLockHips.RawValue ? SpineLock_Hips : SpineLock_Head);
+            spineLockDropdown.OnValueChanged += value =>
+            {
+                BasisSettingsDefaults.FBIKLockBoth.SetValue(value == SpineLock_Both);
+                BasisSettingsDefaults.FBIKLockHips.SetValue(value != SpineLock_Head);
+            };
             NarrowDropdownForPanel(spineLockDropdown);
 
             // How the avatar is sized against the player, by eye height or by arms, with
@@ -209,6 +213,7 @@ namespace Basis.BasisUI
 
         private const string SpineLock_Hips = "hips";
         private const string SpineLock_Head = "head";
+        private const string SpineLock_Both = "both";
 
         private void BuildAdvancedSection(RectTransform container)
         {
