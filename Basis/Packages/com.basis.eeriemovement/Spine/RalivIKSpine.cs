@@ -64,6 +64,7 @@ public class RalivIKSpine
     public const float curveNeckTwist = 0.5f;
     public const float curveMaxStep = 90f;
     public const float curveTolerance = 0.01f;
+    public const float curveLowerBias = 0.4f;
     public const float chestMaxOffset = 0.2f;
     public const float chestHorizontalWeight = 0.8f;
     public const float chestBendFadeStart = 20f;
@@ -270,7 +271,7 @@ public class RalivIKSpine
                 spineData.rotations[index] = hipRotationOffset;
                 float length = index > 0 ? Vector3.Magnitude(spineData.restPositions[index + 1] - spineData.restPositions[index]) : 0f;
                 reach += length;
-                weightedReach += length * index;
+                weightedReach += length * BendWeight(index, segments);
             }
 
             if (weightedReach > BasisEerieMovement.epsilon)
@@ -324,9 +325,19 @@ public class RalivIKSpine
                 float step = Mathf.Min(angle * share, curveMaxStep / (last - 1));
                 for (int index = 1; index < last; index++)
                 {
-                    spineData.rotations[index] = Quaternion.AngleAxis(step * index, axis) * spineData.rotations[index];
+                    spineData.rotations[index] = Quaternion.AngleAxis(step * BendWeight(index, last - 1), axis) * spineData.rotations[index];
                 }
             }
+        }
+
+        static float BendWeight(int index, int joints)
+        {
+            if (joints <= 1)
+            {
+                return index;
+            }
+            float k = index;
+            return k + curveLowerBias * (k - k * (k - 1f) / (joints - 1f));
         }
 
         static Vector3 CurveSegment(ref SpineData spineData, int index)
