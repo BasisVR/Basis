@@ -394,7 +394,9 @@ public class RalivIKSpine
             }
 
             Quaternion chestRotationOffset = spineData.chestTargetRotation * Quaternion.Inverse(spineData.restRotations[chest]);
-            float hipToChestAngle = Quaternion.Angle(hipRotationOffset, chestRotationOffset);
+            Quaternion hipToChest = chestRotationOffset * Quaternion.Inverse(hipRotationOffset);
+            Quaternion hipToChestBend = hipToChest * Quaternion.Inverse(Quaternion.AngleAxis(BasisIKMath.TwistAngleRad(hipToChest, chestUp) * Mathf.Rad2Deg, chestUp));
+            float hipToChestAngle = Quaternion.Angle(Quaternion.identity, hipToChestBend);
             offset *= 1f - Mathf.InverseLerp(chestBendFadeStart, chestBendFadeEnd, hipToChestAngle);
 
             spineData.chestTargetPosition = curveChest + offset;
