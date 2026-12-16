@@ -2923,10 +2923,6 @@
       "value": "Open the body tracking settings to adjust full-body tracking options."
     },
     {
-      "key": "calibration.customScale.tooltip",
-      "value": "Turn on to set your avatar's size by hand with the slider, instead of auto-sizing it from calibration."
-    },
-    {
       "key": "settings.bodyTracking.seatedMode.tooltip",
       "value": "Choose whether your avatar is scaled for a standing or seated play space."
     },
@@ -2937,14 +2933,6 @@
     {
       "key": "settings.bodyTracking.spineLockMode.tooltip",
       "value": "Sets which point, head or hips, anchors your spine while the rest follows."
-    },
-    {
-      "key": "settings.bodyTracking.customScale.tooltip",
-      "value": "Override automatic sizing and set your avatar's height by hand."
-    },
-    {
-      "key": "settings.bodyTracking.avatarHeightScale.tooltip",
-      "value": "Manually set your avatar's height when custom scale is turned on."
     },
     {
       "key": "settings.bodyTracking.advanced.tooltip",
@@ -4945,14 +4933,6 @@
     {
       "key": "calibration.summary.floorLow",
       "value": "Your VR floor looks about {0} too low. Basis corrected your size for it, but setting the floor in your VR software gives the best fit."
-    },
-    {
-      "key": "calibration.avatarNudge",
-      "value": "This Avatar's Size"
-    },
-    {
-      "key": "calibration.avatarNudge.tooltip",
-      "value": "Make just this avatar bigger or smaller. Remembered per avatar, so it never affects your measured size or any other avatar you wear. Use it when an avatar's proportions are too unusual for the automatic fit."
     },
     {
       "key": "calibration.refit.title",
@@ -11175,10 +11155,6 @@
       "value": "Custom Scale"
     },
     {
-      "key": "settings.bodyTracking.customScale.description",
-      "value": "Enables manual override of automatic body scaling."
-    },
-    {
       "key": "settings.bodyTracking.advanced",
       "value": "Advanced IK Settings"
     },
@@ -12073,6 +12049,10 @@
     {
       "key": "settings.myAvatar.idleExpressions",
       "value": "Idle Expressions"
+    },
+    {
+      "key": "settings.myAvatar.feminine",
+      "value": "Feminine"
     },
     {
       "key": "settings.myAvatar.idleExpressions.description",

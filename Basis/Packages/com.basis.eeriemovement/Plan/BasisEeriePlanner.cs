@@ -3,7 +3,7 @@ namespace Basis.IK
 {
     public static class BasisEeriePlanner
     {
-        public const float stationaryDelaySeconds = 0.15f, footIKBlendInSpeed = 20f, footIKBlendOutSpeed = 15f;
+        public const float stationaryDelaySeconds = 0f, footIKBlendInSpeed = 20f, footIKBlendOutSpeed = 15f;
         public const bool locomotionFootIK = false, footRotationFromSim = true;
         public static void Bind(ref BasisEerieMovement job)
         {
@@ -56,7 +56,7 @@ namespace Basis.IK
         public static void FootIK(ref BasisEerieFrameFacts facts, ref float stationaryTimer, ref float leftBlend, ref float rightBlend, out bool simulate, out bool reengage)
         {
             stationaryTimer = facts.moving ? 0f : stationaryTimer + facts.deltaTime;
-            bool ready = facts.footSimReady && (locomotionFootIK || stationaryTimer >= stationaryDelaySeconds) && facts.footIKSetting && !facts.prone && facts.upright;
+            bool ready = facts.footSimReady && (locomotionFootIK || (!facts.moving && stationaryTimer >= stationaryDelaySeconds)) && facts.footIKSetting && !facts.prone && facts.upright;
             bool leftWant = ready && !facts.leftLegTracked, rightWant = ready && !facts.rightLegTracked;
             if (facts.leftLegTracked) leftBlend = 0f;
             if (facts.rightLegTracked) rightBlend = 0f;

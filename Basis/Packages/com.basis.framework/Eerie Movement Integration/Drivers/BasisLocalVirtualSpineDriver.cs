@@ -12,6 +12,10 @@ namespace Basis.IK
     [System.Serializable]
     public class BasisLocalVirtualSpineDriver
     {
+        // With no hips/chest tracker the hips hang below the head at the T-pose offset. This is how much of the head's
+        // pitch/roll tips that offset, pushing the hips out the other way. 0 = hips stay straight below, 1 = rigid with the head.
+        private const float VRHipsTiltWeight = 0.2f;
+        private const float DesktopCrouchTiltDeg = 12f;
         private bool initialized;
         private float lenNeckToChest, lenChestToSpine, lenSpineToHips, lenSpineTotal, chestTransform, spineTransform, restHipsLocalY;
         private float restHeadLocalY, hipsRestDropY;
@@ -229,6 +233,8 @@ namespace Basis.IK
                 SpineRestAlong = spineRestAlong,
                 SpineRestPerp = spineRestPerp,
                 HeadPinnedHips = (byte)(headPinnedHips ? 1 : 0),
+                HipsTiltWeight = isVR ? VRHipsTiltWeight : 0f,
+                CrouchTiltDeg = isVR ? 0f : DesktopCrouchTiltDeg,
                 HipsFromHeadRest = hipsFromHeadTpose,
             };
 

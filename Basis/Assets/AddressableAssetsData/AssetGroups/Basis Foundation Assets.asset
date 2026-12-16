@@ -81,6 +81,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: c0ed3296dc31576d460ca8744c686d43
+    m_Address: Locomotion.Feminine
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 1df964329d6bea4438119ba0d96fc48f
     m_Address: Packages/com.basis.sdk/Fonts/Inter_24pt-ThinItalic.ttf
     m_ReadOnly: 0

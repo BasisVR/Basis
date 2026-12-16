@@ -66,7 +66,8 @@ namespace Basis.Scripts.Drivers
             }
 
             clips = new AnimationClip[BasisLocomotionGraph.ClipCount];
-            AnimationClip[] available = stockController.animationClips;
+            AnimatorOverrideController styleOverride = stockController as AnimatorOverrideController;
+            AnimationClip[] available = styleOverride != null && styleOverride.runtimeAnimatorController != null ? styleOverride.runtimeAnimatorController.animationClips : stockController.animationClips;
             for (int i = 0; i < BasisLocomotionGraph.ClipCount; i++)
             {
                 string wanted = BasisLocomotionGraph.ClipNames[i];
@@ -74,7 +75,7 @@ namespace Basis.Scripts.Drivers
                 {
                     if (available[j] != null && available[j].name == wanted)
                     {
-                        clips[i] = available[j];
+                        clips[i] = styleOverride != null ? styleOverride[available[j]] : available[j];
                         break;
                     }
                 }

@@ -7,13 +7,6 @@ using UnityEngine;
 public sealed class BasisAvatarScaleModifierTests
 {
     [Test]
-    public void PerAvatarScaleKey_IsStableAndContentBased()
-    {
-        Assert.That(BasisPerAvatarScale.KeyFor("avatar-123"), Is.EqualTo("avatarscale::DB81E245"));
-        Assert.That(BasisPerAvatarScale.KeyFor("avatar-124"), Is.Not.EqualTo(BasisPerAvatarScale.KeyFor("avatar-123")));
-    }
-
-    [Test]
     public void Override_WritesBackToTheExplicitAvatarRootThatWasMeasured()
     {
         GameObject wrapper = new GameObject("AvatarWrapper");

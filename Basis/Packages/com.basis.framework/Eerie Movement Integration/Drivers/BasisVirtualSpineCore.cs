@@ -17,9 +17,6 @@ namespace Basis.IK
         private const float CounterbalanceLateralFollowFrac = 0.8f;
         private const float FootPendulumLeanFrac = 0.20f;
         private const float ReachUseCeiling = 0.97f;
-        // With no hips/chest tracker the hips hang below the head at the T-pose offset. This is how much of the head's
-        // pitch/roll tips that offset, pushing the hips out the other way. 0 = hips stay straight below, 1 = rigid with the head.
-        private const float HipsTiltWeight = 0.2f;
         // How much faster the torso eases at the hard edge of the yaw band than at the soft edge.
         private const float SoftBandEdgeSpeedMul = 4f;
         public struct SpineSolveParams
@@ -53,6 +50,7 @@ namespace Basis.IK
             public float ChestRestAlong, SpineRestAlong;
             // Head-pinned hips (no hips/chest tracker): hips sit at the T-pose head-to-hips offset below the head bone
             public byte HeadPinnedHips;
+            public float HipsTiltWeight, CrouchTiltDeg;
             public float3 HipsFromHeadRest;
         }
         public struct SpineSolveState
@@ -116,7 +114,17 @@ namespace Basis.IK
                     // and torso yaw swings the hips around the head rather than spinning them in place. Rotation is
                     // the deadzoned yaw plus the same share of head tilt that moved them, unsmoothed, so it stays in
                     // step with the position.
-                    ComputeHeadPinnedHips(in headPos, in eyeRot, in headYawFromEye, in torsoYawTarget, in P.HipsFromHeadRest, HipsTiltWeight, out hipsPos, out hipsRot);
+                    quaternion tiltSource = eyeRot;
+                    float tiltWeight = P.HipsTiltWeight;
+                    if (P.CrouchTiltDeg > 0f)
+                    {
+                        float crouchFrac = math.max(0f, P.StandingHeadLocalY + P.TrackingLiftY - headPos.y) / math.max(P.StandingHeadLocalY, 1e-3f);
+                        float crouchT = math.smoothstep(0.1f, 0.5f, crouchFrac);
+                        float3 torsoSide = math.mul(torsoYawTarget, new float3(1f, 0f, 0f));
+                        tiltSource = math.mul(quaternion.AxisAngle(torsoSide, math.radians(P.CrouchTiltDeg * crouchT)), headYawFromEye);
+                        tiltWeight = 1f;
+                    }
+                    ComputeHeadPinnedHips(in headPos, in tiltSource, in headYawFromEye, in torsoYawTarget, in P.HipsFromHeadRest, tiltWeight, out hipsPos, out hipsRot);
                 }
                 else
                 {

@@ -160,28 +160,6 @@ namespace Basis.BasisUI
             scalingModeDropdown.OnValueChanged += _ => UpdateScalingControlsAndLayout();
             UpdateScalingControls();
 
-            // Avatar scale
-            var customScaleToggle = PanelToggle.CreateNewEntry(container);
-            customScaleToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.customScale"));
-            customScaleToggle.Descriptor.SetTooltip(BasisLocalization.Get("calibration.customScale.tooltip"));
-            customScaleToggle.AssignBinding(BasisSettingsDefaults.CustomScale);
-
-            var avatarScaleSlider = PanelSlider.CreateAndBind(
-                container,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.avatarHeightScale"), 0.1f, 5f, false, 2, ValueDisplayMode.Meters),
-                BasisSettingsDefaults.SelectedScale);
-            if (avatarScaleSlider != null)
-            {
-                avatarScaleSlider.Descriptor.SetTooltip(FormatScaleMeters(avatarScaleSlider.Value));
-                avatarScaleSlider.OnValueChanged += value => avatarScaleSlider.Descriptor.SetTooltip(FormatScaleMeters(value));
-                avatarScaleSlider.gameObject.SetActive(BasisSettingsDefaults.CustomScale.RawValue);
-                customScaleToggle.OnValueChanged += visible =>
-                {
-                    avatarScaleSlider.gameObject.SetActive(visible);
-                    layout.ForceRebuild();
-                };
-            }
-
             // Everything a player only touches when the automatic fit is not doing what they want.
             // Collapsed by default so the panel is a Calibrate button, a Measure Me button and a mode.
             // The report lives in there, so drop the previous panel's reference whether or not the
@@ -238,8 +216,6 @@ namespace Basis.BasisUI
                 lockInGuidesToggle.OnValueChanged += value => BasisCalibrationLockInVisualizer.Enabled = value;
             }
         }
-
-        private static string FormatScaleMeters(float meters) => meters.ToString("0.##") + " m";
 
         // The dropdown control prefab is sized for the wide settings page; in the slim calibration panel its
         // label gets squished. Inset the control's left edge (the RectTransform "Left" field) so the title has room.

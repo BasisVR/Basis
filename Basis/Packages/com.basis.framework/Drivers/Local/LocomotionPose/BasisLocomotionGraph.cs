@@ -80,9 +80,9 @@ namespace Basis.Scripts.Drivers
             "ProneLeft",
             "ProneStrafeLeft",
             "ProneIdle",
-            "JumpStart",
-            "HumanoidFall",
-            "JumpLand",
+            "Jump",
+            "FallingIdle",
+            "Landing",
         };
         public static readonly float2[] WalkingChildPositions =
         {
