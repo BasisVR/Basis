@@ -707,6 +707,7 @@ public static partial class SettingsProviderIK
         if (slider != null)
         {
             slider.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.armRatio.tooltip"));
+            slider.EnableTypedEntry();
         }
         return slider;
     }
