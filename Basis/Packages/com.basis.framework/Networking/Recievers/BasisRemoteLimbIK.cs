@@ -131,7 +131,8 @@ public static class BasisRemoteLimbIK
         {
             return swing;
         }
-        poleDeg = Vector3.SignedAngle(hNow, hUpper, u) / BasisArmSolveCore.UpperArmPoleShare(u, input.TorsoUp);
+        float observedDeg = Vector3.SignedAngle(hNow, hUpper, u);
+        poleDeg = BasisArmSolveCore.ExpandPoleRoll(observedDeg) / BasisArmSolveCore.UpperArmPoleShare(u, input.TorsoUp);
         hasPole = true;
         return Quaternion.AngleAxis(poleDeg, u) * swing;
     }

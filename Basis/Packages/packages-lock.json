@@ -429,7 +429,7 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.services.core": {
-      "version": "1.19.0",
+      "version": "1.19.1",
       "depth": 1,
       "source": "registry",
       "dependencies": {

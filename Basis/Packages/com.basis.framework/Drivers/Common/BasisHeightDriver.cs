@@ -166,20 +166,7 @@ public static partial class BasisHeightDriver
     public static void OnAvatarFBCalibration()
     {
         HasUserCalibratedHeight = true;
-        // Re-measuring here reads the headset at whatever pose the player binds in, and any change to the
-        // eye height moves the camera by that delta x DeviceScale (the grounding offset re-centres on the
-        // new eye). With the option off, keep the current size; CapturePlayerHeight(false) still measures
-        // anything that has no genuine value yet, so a first calibration is never left on the fallback.
-        bool remeasure = BasisSettingsDefaults.RemeasureHeightOnCalibration.RawValue;
-        if (remeasure)
-        {
-            // An explicit recalibration is the player saying the current fit is wrong, so the observations
-            // that produced it have to go with it — otherwise the high-water estimate would simply be
-            // re-adopted a moment later and recalibrating could never change anything. This is the escape
-            // hatch for a session poisoned by a bad tracking episode or a different person in the headset.
-            BasisBodyEvidenceSampler.ResetEvidence();
-        }
-        CapturePlayerHeight(recaptureEyeHeight: remeasure);
+        CapturePlayerHeight(recaptureEyeHeight: false);
         PersistCalibratedBodySize();
         ApplyScaleAndHeight();
         ScheduleHeightChangeCallback(HeightModeChange.OnAvatarFBCalibration);
@@ -189,7 +176,7 @@ public static partial class BasisHeightDriver
     public const float MinPlausibleBodyMeasure = 0.8f;
     public const float MaxPlausibleBodyMeasure = 2.8f;
 
-    private static void PersistCalibratedBodySize()
+    public static void PersistCalibratedBodySize()
     {
         if (SMModuleSitStand.IsSteatedMode || HasGenuinePlayerEyeHeight == false)
         {
@@ -534,7 +521,7 @@ public static partial class BasisHeightDriver
     public const float MeasureWindowSeconds = 60f;
     private static float s_measureWindowRemaining;
     public static bool MeasureWindowOpen => s_measureWindowRemaining > 0f;
-    public static bool ObservingBodyEvidence => BasisSettingsDefaults.ContinuousBodyMeasurement.RawValue || MeasureWindowOpen;
+    public static bool ObservingBodyEvidence => MeasureWindowOpen;
 
     public static void BeginMeasureWindow()
     {
@@ -584,6 +571,7 @@ public static partial class BasisHeightDriver
         if (!Mathf.Approximately(PlayerEyeHeight, s_targetEye)) EyeHeightSource = BasisBodyMeasurementSource.Measured;
         PlayerEyeHeight = s_targetEye;
         HasGenuinePlayerEyeHeight |= s_targetEyeGenuine;
+        PersistCalibratedBodySize();
         ApplyScaleAndHeight();
         AnnounceRefit();
     }

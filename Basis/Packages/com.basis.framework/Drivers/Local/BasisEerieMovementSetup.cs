@@ -38,6 +38,7 @@ namespace Basis.Scripts.Drivers
 
             job.elbowHintRotationOnly = Basis.BasisUI.BasisSettingsDefaults.FBIKElbowHintRotationOnly.RawValue;
             job.lockHips = Basis.BasisUI.BasisSettingsDefaults.FBIKLockHips.RawValue;
+            job.lockBoth = Basis.BasisUI.BasisSettingsDefaults.FBIKLockBoth.RawValue;
 
             job.shoulderSolveEnabled = Basis.BasisUI.BasisSettingsDefaults.FBIKShoulderSolveEnabled.RawValue;
             job.shoulderElevationFactor = Basis.BasisUI.BasisSettingsDefaults.FBIKShoulderElevation.RawValue;

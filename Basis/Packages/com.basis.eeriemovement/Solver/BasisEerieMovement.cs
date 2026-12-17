@@ -66,10 +66,11 @@ namespace Basis.IK
         public Quaternion tposeRightUpperArmTwistBind, tposeRightUpperArmChildBind;
         public float minHeadSpineHeight;
         public float moveBodyBackWhenCrouching, crouchDepth, standingHeadHeight;
+        public const float SharedLockHipFollow = 0.5f;
         public const float SpineHeadFollow = 0.3f; // How much spine bends with head, no hip tracker,
         public bool shoulderSolveEnabled;
         public float shoulderElevationFactor, shoulderProtractionFactor, shoulderTrackerBlendTime;
-        public bool elbowHintRotationOnly, lockHips;
+        public bool elbowHintRotationOnly, lockHips, lockBoth;
         public float armSwivelSmoothTime, armSwivelMaxRateDeg;
         public float elbowReachSoftness, kneeReachSoftness;
         public NativeArray<BasisArmState> armState;

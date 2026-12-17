@@ -938,7 +938,7 @@ namespace Basis.BasisUI
 
         public static BasisSettingsBinding<string> IKMode = new("ikmode", new BasisPlatformDefault<string>("auto"));
 
-        public static BasisSettingsBinding<bool> CalibrationMirror = new("calibrationmirror", new BasisPlatformDefault<bool>(false));
+        public static BasisSettingsBinding<bool> CalibrationMirror = new("calibrationmirror", new BasisPlatformDefault<bool>(true));
 
         // The player's body size measured at their last explicit calibration (metres). Seeded back into
         // BasisHeightDriver at boot so the very first avatar fits at the right scale instead of the
@@ -949,24 +949,12 @@ namespace Basis.BasisUI
 
         // Estimate a ballpark scale from the live HMD/controllers while the player hasn't calibrated yet, so an
         // uncalibrated VR session isn't wildly mis-sized. A real calibration overrides it. See BasisAutoScaleEstimator.
-        // Superseded by ContinuousBodyMeasurement below, which does the same job for calibrated sessions too.
         public static BasisSettingsBinding<bool> AutoScaleEstimateEnabled = new("autoscaleestimateenabled_v2", new BasisPlatformDefault<bool>(false));
 
         // The player's own stated body height in metres (0 = they have not told us). The most reliable
         // measurement available -- and the only one a permanently-seated player has. Used to fill in
         // before anything is observed, and to reject readings anatomy cannot produce. See BasisStatedHeight.
         public static BasisSettingsBinding<float> StatedBodyHeight = new("statedbodyheight", new BasisPlatformDefault<float>(0f));
-
-        // Keep watching the player's real eye height and arm span while they use the world, and refit the
-        // avatar when a better measurement turns up, instead of trusting whatever pose they happened to be
-        // in on the one frame an avatar loaded. Both measurements only ever read SHORT, so this only ever
-        // corrects upward and settles. See BasisBodyEvidenceSampler.
-        public static BasisSettingsBinding<bool> ContinuousBodyMeasurement = new("continuousbodymeasurement_v2", new BasisPlatformDefault<bool>(false));
-
-        // Re-measure the player's eye height and arm span every time they calibrate full body. Off keeps the
-        // size they already have, so binding trackers doesn't rescale the world and shift the view. A player
-        // with no measurement yet is still measured. See BasisHeightDriver.OnAvatarFBCalibration.
-        public static BasisSettingsBinding<bool> RemeasureHeightOnCalibration = new("remeasureheightoncalibration", new BasisPlatformDefault<bool>(true));
 
         public static BasisSettingsBinding<string> SelectedBone = new("selectedbone", new BasisPlatformDefault<string>("selectedbone"));
 
@@ -1900,6 +1888,7 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<bool> FBIKAdvancedVisible = new("fbikadvancedvisible", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> FBIKElbowHintRotationOnly = new("fbikelbowhintrotationonly", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> FBIKLockHips = new("fbiklockhips", new BasisPlatformDefault<bool>(true));
+        public static BasisSettingsBinding<bool> FBIKLockBoth = new("fbiklockboth", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> FBIKShoulderSolveEnabled = new("fbikshouldersolveenabled", new BasisPlatformDefault<bool>(true));
         public static BasisSettingsBinding<float> FBIKShoulderElevation = new("fbikshoulderelevation_v2", new BasisPlatformDefault<float>(1f));
         public static BasisSettingsBinding<float> FBIKShoulderProtraction = new("fbikshoulderprotraction_v2", new BasisPlatformDefault<float>(1f));
@@ -2366,8 +2355,6 @@ namespace Basis.BasisUI
             CalibrationMirror.LoadBindingValue();
             SavedPlayerEyeHeight.LoadBindingValue();
             AutoScaleEstimateEnabled.LoadBindingValue();
-            ContinuousBodyMeasurement.LoadBindingValue();
-            RemeasureHeightOnCalibration.LoadBindingValue();
             StatedBodyHeight.LoadBindingValue();
             SitStand.LoadBindingValue();
             EnableFBT.LoadBindingValue();
@@ -2964,6 +2951,7 @@ namespace Basis.BasisUI
             FBIKAdvancedVisible.LoadBindingValue();
             FBIKElbowHintRotationOnly.LoadBindingValue();
             FBIKLockHips.LoadBindingValue();
+            FBIKLockBoth.LoadBindingValue();
             FBIKShoulderSolveEnabled.LoadBindingValue();
             FBIKShoulderElevation.LoadBindingValue();
             FBIKShoulderProtraction.LoadBindingValue();

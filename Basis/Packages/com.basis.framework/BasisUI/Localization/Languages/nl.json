@@ -1441,8 +1441,6 @@
     { "key": "calibration.refit.title", "value": "Pasvorm bijgewerkt" },
     { "key": "calibration.refit.reach", "value": "Je reikwijdte gemeten op {0:F2} m en de avatar daarop aangepast." },
     { "key": "calibration.refit.height", "value": "Je lengte gemeten en de avatar daarop aangepast ({0:F2} m tot je ogen)." },
-    { "key": "settings.calibration.continuousBodyMeasurement", "value": "Blijf mij meten" },
-    { "key": "settings.calibration.continuousBodyMeasurement.tooltip", "value": "Blijft je echte lengte en spanwijdte volgen terwijl je speelt en past de avatar aan zodra er een betere meting binnenkomt. Vooral je reikwijdte kan pas gemeten worden als je je armen echt uitstrekt, wat je zelden hebt gedaan op het moment dat een avatar laadt. Zet dit uit om alleen te gebruiken wat bij je laatste kalibratie gemeten is." },
     { "key": "calibration.decreaseHeight", "value": "Lengte Verlagen" },
     { "key": "calibration.increaseHeight", "value": "Lengte Verhogen" },
     { "key": "calibration.nudgeStandingHeight", "value": "Staande Hoogte Bijstellen" },

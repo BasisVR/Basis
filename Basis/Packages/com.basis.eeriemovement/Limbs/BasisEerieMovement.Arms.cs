@@ -49,6 +49,7 @@ namespace Basis.IK
             BasisBoneHandle shoulder = isLeft ? handleLeftShoulder : handleRightShoulder, upperArm = isLeft ? handleLeftUpperArm : handleRightUpperArm;
             BasisArmState scratch = default;
             ref BasisArmState state = ref (plan.hasArmState ? ref Ref(armState, slot) : ref scratch);
+            state.ShoulderPosed = false;
             bool tracked = mode == BasisEerieShoulderMode.Tracker, rhythm = shoulderSolveEnabled && frame.Valid && arm.solve;
             float weight = tracked ? (isLeft ? plan.leftShoulderWeight : plan.rightShoulderWeight) : 0f;
             float blend = plan.hasArmState ? BasisShoulderBlendCore.Step(state.ShoulderBlend, weight, poseStream.deltaTime, shoulderTrackerBlendTime) : weight;
@@ -74,6 +75,7 @@ namespace Basis.IK
                 state.ShoulderHeld = true;
             }
             poseStream.SetRotation(shoulder, state.ShoulderHeld ? BasisShoulderBlendCore.Blend(fallback, parentRot * state.ShoulderHold, blend) : fallback);
+            state.ShoulderPosed = true;
         }
         bool SolveShoulderRhythm(bool isLeft, BasisBoneHandle shoulder, BasisBoneHandle upperArm, in BasisSwivelFrame frame, out Quaternion solved)
         {
@@ -150,6 +152,11 @@ namespace Basis.IK
                 return;
             }
             BasisArmSolveCore.Pose(input, result, restRootRot, restMidRot, ref state, out Quaternion upperRot, out Quaternion lowerRot, out float forearmRollDeg);
+            if (state.ShoulderPosed)
+            {
+                state.ShoulderPosed = false;
+                ShareUpperRollWithShoulder(isLeft ? handleLeftShoulder : handleRightShoulder, shoulder, result.Elbow, state.UpperRollDeg * (1f - state.ShoulderBlend));
+            }
             // A tracked hand is a hard endpoint. The tracking weight gates whether
             // this pass runs; once active, blending these rotations would pull a
             // reachable hand away from its controller before the final override.
@@ -169,6 +176,23 @@ namespace Basis.IK
             {
                 poseStream.SetRotation(twist, twistWorld);
             }
+        }
+        void ShareUpperRollWithShoulder(BasisBoneHandle clavicle, Vector3 upperArmPos, Vector3 elbowPos, float upperRollDeg)
+        {
+            poseStream.GetPositionAndRotation(clavicle, out Vector3 clavPos, out Quaternion clavRot);
+            Vector3 axis = upperArmPos - clavPos, upperDir = elbowPos - upperArmPos;
+            if (axis.sqrMagnitude < sqrEpsilon || upperDir.sqrMagnitude < sqrEpsilon)
+            {
+                return;
+            }
+            axis.Normalize();
+            float alignment = Mathf.Max(0f, Vector3.Dot(axis, upperDir.normalized));
+            float rollDeg = Mathf.Clamp(upperRollDeg * BasisArmSolveCore.ShoulderUpperRollShare * alignment, -BasisArmSolveCore.ShoulderUpperRollMaxDeg, BasisArmSolveCore.ShoulderUpperRollMaxDeg);
+            if (rollDeg < 0.001f && rollDeg > -0.001f)
+            {
+                return;
+            }
+            poseStream.SetRotation(clavicle, Quaternion.AngleAxis(rollDeg, axis) * clavRot);
         }
         void ApplyForearmRoll(BasisBoneHandle mid, BasisBoneHandle tip, float rollDeg)
         {

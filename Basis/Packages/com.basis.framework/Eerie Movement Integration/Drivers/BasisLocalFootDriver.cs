@@ -246,21 +246,9 @@ public partial class BasisLocalFootDriver
         CaptureFootAlignment(lf, rf);
 
         var cc = BasisLocalPlayer.Instance.LocalCharacterDriver.characterController;
-        int ccLayer = cc.gameObject.layer;
         selfCollider = cc;
         selfRoot = BasisLocalPlayer.Instance.transform;
-
-        int mask = 0;
-        for (int Index = 0; Index < 32; Index++)
-        {
-            if (Physics.GetIgnoreLayerCollision(ccLayer, Index))
-            {
-                continue;
-            }
-            mask |= (1 << Index);
-        }
-
-        groundLayers = mask;
+        RefreshGroundLayers();
 
         MeasureFromCalibration(mapping);
         StoreBaseMeasurements();
@@ -725,9 +713,34 @@ public partial class BasisLocalFootDriver
         if (ReferenceEquals(c, selfCollider)) return true;
         return c.transform.IsChildOf(selfRoot);
     }
+    private void RefreshGroundLayers()
+    {
+        if (selfCollider == null) return;
+        int ccLayer = selfCollider.gameObject.layer;
+        int mask = 0;
+        for (int Index = 0; Index < 32; Index++)
+        {
+            if (!Physics.GetIgnoreLayerCollision(ccLayer, Index))
+            {
+                mask |= 1 << Index;
+            }
+        }
+        groundLayers = mask & ~selfCollider.excludeLayers.value;
+    }
+    private bool PlayerPassesThrough(Collider c)
+    {
+        if (IsSelfCollider(c)) return true;
+        if (selfCollider == null) return false;
+        int playerLayerBit = 1 << selfCollider.gameObject.layer;
+        if ((c.excludeLayers.value & playerLayerBit) != 0) return true;
+        Rigidbody body = c.attachedRigidbody;
+        if (body != null && (body.excludeLayers.value & playerLayerBit) != 0) return true;
+        return Physics.GetIgnoreCollision(c, selfCollider);
+    }
     private bool GroundCast(Vector3 origin, Vector3 dir, float maxDist, float maxUpComponent, out RaycastHit best)
     {
         best = default;
+        RefreshGroundLayers();
         int count = Physics.RaycastNonAlloc(origin, dir, groundHits, maxDist, groundLayers, QueryTriggerInteraction.Ignore);
 
         bool found = false;
@@ -739,7 +752,7 @@ public partial class BasisLocalFootDriver
             if (h.distance <= 0f) continue;
             if (h.distance >= bestDist) continue;
             if (Vector3.Dot(h.point, cachedPlayerUp) > maxUpComponent) continue;
-            if (IsSelfCollider(h.collider)) continue;
+            if (PlayerPassesThrough(h.collider)) continue;
             bestDist = h.distance;
             best = h;
             found = true;
@@ -791,6 +804,7 @@ public partial class BasisLocalFootDriver
         Vector3 c = (Vector3)f.currentPos;
         Vector3 lift = cachedPlayerUp * (rayLength * 0.5f);
         Vector3 down = -cachedPlayerUp;
+        RefreshGroundLayers();
         QueryParameters query = new QueryParameters(groundLayers, hitMultipleFaces: false, hitTriggers: QueryTriggerInteraction.Ignore, hitBackfaces: false);
 
         probeCommands[0] = new RaycastCommand(c - fwd * probePlan.heelD + lift, down, query, rayLength);
@@ -898,7 +912,7 @@ public partial class BasisLocalFootDriver
             if (h.distance >= bestDist) continue;
             float up = Vector3.Dot(h.point, probePlan.up);
             if (up > probePlan.hipsUpComp) continue;
-            if (IsSelfCollider(h.collider)) continue;
+            if (PlayerPassesThrough(h.collider)) continue;
             bestDist = h.distance;
             height = up;
             found = true;

@@ -86,7 +86,7 @@ namespace Basis.IK
             SpineData.headTargetRotation = headTargetRotation;
             // A tracked hip is the tracker's pose, not something to pull toward the head.
             SpineData.clampHipDistance = !plan.headPinnedHips && !plan.hipsTracked;
-            SpineData.hipPositionFollow = plan.hipsTracked && lockHips ? 0f : 1f;
+            SpineData.hipPositionFollow = !plan.hipsTracked ? 1f : lockBoth ? SharedLockHipFollow : lockHips ? 0f : 1f;
             SpineData.hipRotationFollow = plan.hipsTracked ? 0f : 1f;
             SpineData.headFollow = plan.headPinnedHips ? SpineHeadFollow : 1f;
             SpineData.evenCurve = plan.hipsTracked;

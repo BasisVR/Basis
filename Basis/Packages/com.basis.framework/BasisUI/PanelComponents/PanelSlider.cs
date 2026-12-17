@@ -423,6 +423,94 @@ namespace Basis.BasisUI
             }
         }
 
+        private TMP_InputField _typedInput;
+
+        public bool HasTypedEntry => _typedInput != null;
+
+        public void EnableTypedEntry()
+        {
+            if (_typedInput != null || CurrentValueLabel == null || SliderComponent == null) return;
+
+            GameObject labelObject = CurrentValueLabel.gameObject;
+            bool wasActive = labelObject.activeSelf;
+            labelObject.SetActive(false);
+
+            _typedInput = labelObject.AddComponent<TMP_InputField>();
+            _typedInput.textViewport = CurrentValueLabel.rectTransform;
+            _typedInput.textComponent = CurrentValueLabel;
+            _typedInput.targetGraphic = CurrentValueLabel;
+            _typedInput.transition = Selectable.Transition.None;
+            _typedInput.richText = false;
+            _typedInput.lineType = TMP_InputField.LineType.SingleLine;
+            _typedInput.contentType = TMP_InputField.ContentType.Standard;
+            _typedInput.restoreOriginalTextOnEscape = false;
+            _typedInput.resetOnDeActivation = true;
+            _typedInput.SetTextWithoutNotify(FormatDisplayValue(Value) ?? string.Empty);
+
+            _typedInput.onSelect.AddListener(_ => BeginTypedEdit());
+            _typedInput.onEndEdit.AddListener(SubmitTypedValue);
+
+            labelObject.SetActive(wasActive);
+        }
+
+        private float ToTypedNumber(float value)
+        {
+            switch (Settings.DisplayMode)
+            {
+                case ValueDisplayMode.Percentage:
+                    float range = Settings.SliderMax - Settings.SliderMin;
+                    return range > 0f ? (value - Settings.SliderMin) / range * 100f : 0f;
+                case ValueDisplayMode.percentageFromZero:
+                case ValueDisplayMode.PercentageFromZeroTwoDecimals:
+                    return value * 100f;
+                default:
+                    return value;
+            }
+        }
+
+        private float FromTypedNumber(float typed)
+        {
+            switch (Settings.DisplayMode)
+            {
+                case ValueDisplayMode.Percentage:
+                    return Settings.SliderMin + typed / 100f * (Settings.SliderMax - Settings.SliderMin);
+                case ValueDisplayMode.percentageFromZero:
+                case ValueDisplayMode.PercentageFromZeroTwoDecimals:
+                    return typed / 100f;
+                default:
+                    return typed;
+            }
+        }
+
+        private void BeginTypedEdit()
+        {
+            if (_typedInput == null) return;
+            _typedInput.contentType = TMP_InputField.ContentType.DecimalNumber;
+            _typedInput.SetTextWithoutNotify(ToTypedNumber(Value).ToString("0.####", CultureInfo.InvariantCulture));
+        }
+
+        private void SubmitTypedValue(string text)
+        {
+            if (_typedInput == null) return;
+            _typedInput.contentType = TMP_InputField.ContentType.Standard;
+
+            string cleaned = (text ?? string.Empty).Replace("%", string.Empty).Replace(',', '.').Trim();
+            if (IsInteractable
+                && float.TryParse(cleaned, NumberStyles.Float, CultureInfo.InvariantCulture, out float typed)
+                && !float.IsNaN(typed) && !float.IsInfinity(typed))
+            {
+                float target = FromTypedNumber(typed);
+                if (TryConformShareValue(ref target) && target != Value)
+                {
+                    ApplyDrivenValue(target);
+                }
+            }
+
+            _lastCurrentValueText = null;
+            _hasLastFormattedValue = false;
+            _typedInput.SetTextWithoutNotify(FormatDisplayValue(Value) ?? string.Empty);
+        }
+
         public void SetSliderSettings(SliderSettings settings)
         {
             Settings = settings;
@@ -615,6 +703,11 @@ namespace Basis.BasisUI
             // rounded/formatted text is often identical between frames.
             if (_lastCurrentValueText == next) return;
             _lastCurrentValueText = next;
+            if (_typedInput != null)
+            {
+                if (!_typedInput.isFocused) _typedInput.SetTextWithoutNotify(next);
+                return;
+            }
             CurrentValueLabel.SetText(next);
         }
 

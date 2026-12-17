@@ -1441,8 +1441,6 @@
     { "key": "calibration.refit.title", "value": "Passform aktualisiert" },
     { "key": "calibration.refit.reach", "value": "Deine Reichweite mit {0:F2} m gemessen und den Avatar entsprechend angepasst." },
     { "key": "calibration.refit.height", "value": "Deine Größe gemessen und den Avatar entsprechend angepasst ({0:F2} m bis zu deinen Augen)." },
-    { "key": "settings.calibration.continuousBodyMeasurement", "value": "Weiter vermessen" },
-    { "key": "settings.calibration.continuousBodyMeasurement.tooltip", "value": "Beobachtet deine echte Größe und Armspannweite während des Spielens weiter und passt den Avatar an, sobald ein besserer Messwert vorliegt. Besonders deine Reichweite lässt sich erst messen, wenn du dich wirklich ausstreckst — was du im Moment des Avatar-Ladens selten getan hast. Schalte das aus, um nur die Werte der letzten Kalibrierung zu verwenden." },
     { "key": "calibration.decreaseHeight", "value": "Größe verringern" },
     { "key": "calibration.increaseHeight", "value": "Größe erhöhen" },
     { "key": "calibration.nudgeStandingHeight", "value": "Standhöhe anpassen" },

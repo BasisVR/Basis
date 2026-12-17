@@ -1441,8 +1441,6 @@
     { "key": "calibration.refit.title", "value": "ফিট হালনাগাদ হয়েছে" },
     { "key": "calibration.refit.reach", "value": "আপনার নাগাল {0:F2} m মাপা হয়েছে এবং সেই অনুযায়ী অ্যাভাটারের আকার বদলানো হয়েছে।" },
     { "key": "calibration.refit.height", "value": "আপনার উচ্চতা মাপা হয়েছে এবং সেই অনুযায়ী অ্যাভাটারের আকার বদলানো হয়েছে (চোখ পর্যন্ত {0:F2} m)।" },
-    { "key": "settings.calibration.continuousBodyMeasurement", "value": "আমাকে মাপতে থাকুন" },
-    { "key": "settings.calibration.continuousBodyMeasurement.tooltip", "value": "খেলার সময় আপনার প্রকৃত উচ্চতা ও হাতের বিস্তার পর্যবেক্ষণ করতে থাকে, এবং আরও ভালো মাপ পেলে অ্যাভাটারের আকার বদলে দেয়। বিশেষ করে আপনার নাগাল তখনই মাপা যায় যখন আপনি সত্যিই হাত বাড়ান, যা অ্যাভাটার লোড হওয়ার মুহূর্তে আপনি কদাচিৎ করেছেন। শুধু শেষ ক্যালিব্রেশনের মাপ ব্যবহার করতে এটি বন্ধ করুন।" },
     { "key": "calibration.decreaseHeight", "value": "উচ্চতা কমান" },
     { "key": "calibration.increaseHeight", "value": "উচ্চতা বাড়ান" },
     { "key": "calibration.nudgeStandingHeight", "value": "দাঁড়ানো উচ্চতা নাজ করুন" },

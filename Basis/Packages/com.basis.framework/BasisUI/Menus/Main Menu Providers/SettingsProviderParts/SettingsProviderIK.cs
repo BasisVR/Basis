@@ -654,6 +654,7 @@ public static partial class SettingsProviderIK
         if (slider != null)
         {
             slider.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.armRatio.tooltip"));
+            slider.EnableTypedEntry();
         }
         return slider;
     }
@@ -916,8 +917,6 @@ public static partial class SettingsProviderIK
         BasisSettingsDefaults.SitStand.ResetToDefault();
         BasisSettingsDefaults.TrackerVisuals.ResetToDefault();
         BasisSettingsDefaults.IKMode.ResetToDefault();
-        BasisSettingsDefaults.ContinuousBodyMeasurement.ResetToDefault();
-        BasisSettingsDefaults.RemeasureHeightOnCalibration.ResetToDefault();
         BasisSettingsDefaults.CalibrationMirror.ResetToDefault();
 
         // Playspace Mover
@@ -974,6 +973,7 @@ public static partial class SettingsProviderIK
         BasisSettingsDefaults.FBIKJobLocomotion.ResetToDefault();
         BasisSettingsDefaults.FBIKElbowHintRotationOnly.ResetToDefault();
         BasisSettingsDefaults.FBIKLockHips.ResetToDefault();
+        BasisSettingsDefaults.FBIKLockBoth.ResetToDefault();
         BasisSettingsDefaults.FBIKShoulderSolveEnabled.ResetToDefault();
         BasisSettingsDefaults.FBIKShoulderElevation.ResetToDefault();
         BasisSettingsDefaults.FBIKShoulderProtraction.ResetToDefault();
