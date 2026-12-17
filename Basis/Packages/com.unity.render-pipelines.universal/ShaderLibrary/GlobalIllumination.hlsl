@@ -690,6 +690,9 @@ half GetSpecularOcclusion(half NoV, half ao, half roughness)
 // GBuffer here to have read one from - so the lit shader, which does know its own, is what decides.
 half3 BasisSampleTracedReflection(half3 probeIrradiance, half perceptualRoughness, float3 positionWS, float2 normalizedScreenSpaceUV)
 {
+#if !BASIS_GI_REFLECTIONS_SUPPORTED
+    return probeIrradiance;
+#else
     // The reflection buffer contains opaque depth only, including when the material keyword is dynamic.
 #if defined(_SURFACE_TYPE_TRANSPARENT_KEYWORD_DECLARED)
     if (_SURFACE_TYPE_TRANSPARENT) return probeIrradiance;
@@ -716,6 +719,7 @@ half3 BasisSampleTracedReflection(half3 probeIrradiance, half perceptualRoughnes
     // pixel the trace could not answer keeps the probe regardless of how smooth the surface is.
     half weight = saturate(1.0h - perceptualRoughness * _BasisGISpecularParams.y) * traced.a;
     return lerp(probeIrradiance, traced.rgb, weight);
+#endif
 }
 
 URP_LIGHT_ACCUM3 GlobalIllumination(BRDFData brdfData, BRDFData brdfDataClearCoat, float clearCoatMask,

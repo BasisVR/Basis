@@ -1,6 +1,12 @@
 #ifndef BASIS_WORLD_REFLECTION_INCLUDED
 #define BASIS_WORLD_REFLECTION_INCLUDED
 
+#if defined(SHADER_API_MOBILE) && !defined(SHADER_API_GLES3) && !defined(SHADER_API_WEBGPU)
+#define BASIS_GI_REFLECTIONS_SUPPORTED 0
+#else
+#define BASIS_GI_REFLECTIONS_SUPPORTED 1
+#endif
+
 #ifndef BASISGI_WORLD_GLOBALS_DECLARED
 #define BASISGI_WORLD_GLOBALS_DECLARED
 float4 _BasisGIWorldLevel[4];
@@ -20,7 +26,7 @@ float4 _BasisGIWorldSpecularParams;
 #endif
 static half3 basisWorldReflectionNormal = half3(0.0, 0.0, 0.0);
 
-#if !defined(SHADER_API_GLES3)
+#if !defined(SHADER_API_GLES3) && BASIS_GI_REFLECTIONS_SUPPORTED
 float4 BasisWorldReflectionLevel(float3 positionWS, float3 normal, half3 reflectVector, half perceptualRoughness, int level)
 {
     int levels = (int)_BasisGIWorldParams.x;
@@ -93,7 +99,7 @@ float4 BasisWorldReflectionLevel(float3 positionWS, float3 normal, half3 reflect
 
 half4 BasisWorldReflection(float3 positionWS, half3 normalWS, half3 reflectVector, half perceptualRoughness)
 {
-#if defined(SHADER_API_GLES3)
+#if defined(SHADER_API_GLES3) || !BASIS_GI_REFLECTIONS_SUPPORTED
     return half4(0.0, 0.0, 0.0, 0.0);
 #else
     UNITY_BRANCH
