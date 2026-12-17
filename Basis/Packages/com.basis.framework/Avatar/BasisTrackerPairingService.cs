@@ -2,6 +2,7 @@ using Unity.Scripting.LifecycleManagement;
 using Basis.Scripts.Device_Management;
 using Basis.Scripts.Device_Management.Devices;
 using Basis.Scripts.Device_Management.Devices.Pairing;
+using Basis.Scripts.TransformBinders.BoneControl;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,8 +12,8 @@ namespace Basis.Scripts.Avatar
     /// Bridges <see cref="BasisTrackerPairing"/> (string-keyed pairing graph) to
     /// the runtime device list. Listens for pairing changes and device list
     /// changes, and reconciles the set of <see cref="BasisVirtualMidpointInput"/>
-    /// instances so that exactly one virtual exists per pair whose both partners
-    /// are currently connected.
+    /// instances so that one virtual exists per pair once both partners are
+    /// connected, and stays while either partner is still connected.
     /// </summary>
     [AutoStaticsCleanup]
     public static partial class BasisTrackerPairingService
@@ -63,28 +64,30 @@ namespace Basis.Scripts.Avatar
             {
                 BasisObservableList<BasisInput> devices = instance.AllInputDevices;
 
-                // Snapshot the set of pair keys whose both partners are currently
-                // connected. Pairings against a missing partner go dormant — when
-                // the partner reconnects, the next reconcile creates the virtual.
-                HashSet<string> validKeys = new HashSet<string>();
+                // Snapshot every linked pair with whichever partners are connected.
                 Dictionary<string, (BasisInput a, BasisInput b)> pairLookup = new Dictionary<string, (BasisInput, BasisInput)>();
                 foreach (KeyValuePair<string, string> pair in BasisTrackerPairing.EnumerateCanonicalPairs())
                 {
                     BasisInput a = FindInput(devices, pair.Key);
                     BasisInput b = FindInput(devices, pair.Value);
-                    if (a == null || b == null) continue;
-                    string key = KeyFor(pair.Key, pair.Value);
-                    validKeys.Add(key);
-                    pairLookup[key] = (a, b);
+                    pairLookup[KeyFor(pair.Key, pair.Value)] = (a, b);
                 }
 
                 // Tear down virtuals whose pair is no longer valid (unpaired,
-                // partner disconnected, or pair replaced by Link()).
+                // both partners disconnected, or pair replaced by Link()).
                 List<string> stale = null;
                 foreach (KeyValuePair<string, BasisVirtualMidpointInput> kvp in _virtuals)
                 {
-                    if (!validKeys.Contains(kvp.Key))
+                    if (!pairLookup.TryGetValue(kvp.Key, out var linked))
                     {
+                        (stale ??= new List<string>()).Add(kvp.Key);
+                    }
+                    else if (linked.a == null && linked.b == null)
+                    {
+                        if (kvp.Value != null && kvp.Value.TryGetRole(out BasisBoneTrackedRole role) && BasisBoneTrackedRoleCommonCheck.CheckItsFBTracker(role))
+                        {
+                            instance.CacheDevice(kvp.Value);
+                        }
                         (stale ??= new List<string>()).Add(kvp.Key);
                     }
                 }
@@ -96,12 +99,21 @@ namespace Basis.Scripts.Avatar
                     }
                 }
 
-                // Create virtuals for new pairs.
-                foreach (string key in validKeys)
+                foreach (KeyValuePair<string, (BasisInput a, BasisInput b)> kvp in pairLookup)
                 {
-                    if (_virtuals.ContainsKey(key)) continue;
-                    (BasisInput a, BasisInput b) = pairLookup[key];
-                    CreateVirtual(key, a, b, instance);
+                    (BasisInput a, BasisInput b) = kvp.Value;
+                    if (_virtuals.TryGetValue(kvp.Key, out BasisVirtualMidpointInput existing))
+                    {
+                        if (existing != null)
+                        {
+                            existing.Rebind(a, b);
+                        }
+                        continue;
+                    }
+                    if (a != null && b != null)
+                    {
+                        CreateVirtual(kvp.Key, a, b, instance);
+                    }
                 }
             }
             finally

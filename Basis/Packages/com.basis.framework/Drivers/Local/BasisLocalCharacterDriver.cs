@@ -31,6 +31,11 @@ namespace Basis.Scripts.BasisCharacterController
         [SerializeField] public float MinimumColliderSize = 0.01f;
         public SimulationHandler JustJumped;
         public SimulationHandler JustLanded;
+        public SimulationHandler LandingAnticipated;
+        [System.NonSerialized] public bool IsLandingAnticipated;
+        [SerializeField] public float landingLeadTime = 0.3f;
+        [SerializeField] public float landingPredictMaxDistance = 10f;
+        [SerializeField] public float landingAnticipateMinAirTime = 0.4f;
         public bool LastWasGrounded = true;
         public bool IsFalling;
         public bool IsJumpHeld = false;
@@ -402,6 +407,33 @@ namespace Basis.Scripts.BasisCharacterController
             return Mathf.Clamp(moveLocal + ascend + descend, -1.0f, 1.0f);
         }
 
+        public bool PredictTimeToGround(out float timeToGround)
+        {
+            timeToGround = 0f;
+            Bounds bounds = characterController.bounds;
+            float radius = Mathf.Min(bounds.extents.x, bounds.extents.z);
+            Vector3 origin = bounds.center + Vector3.down * Mathf.Max(0f, bounds.extents.y - radius);
+            float fallSpeed = -currentVerticalSpeed;
+            float g = Mathf.Max(-gravityValue, 0f);
+            float reach = Mathf.Min(fallSpeed * landingLeadTime * 2f + g * landingLeadTime * landingLeadTime * 2f, landingPredictMaxDistance);
+            int layer = characterController.gameObject.layer;
+            int mask = 0;
+            for (int Index = 0; Index < 32; Index++)
+            {
+                if (!Physics.GetIgnoreLayerCollision(layer, Index))
+                {
+                    mask |= 1 << Index;
+                }
+            }
+            if (!Physics.SphereCast(origin, radius * 0.9f, Vector3.down, out RaycastHit hit, reach, mask, QueryTriggerInteraction.Ignore))
+            {
+                return false;
+            }
+            float distance = Mathf.Max(0f, hit.distance - characterController.skinWidth);
+            timeToGround = g > 1e-4f ? (-fallSpeed + Mathf.Sqrt(fallSpeed * fallSpeed + 2f * g * distance)) / g : distance / Mathf.Max(fallSpeed, 1e-4f);
+            return true;
+        }
+
         public void HandleJumpRequest()
         {
             if (CanJump && !HasJumpAction)
@@ -433,6 +465,7 @@ namespace Basis.Scripts.BasisCharacterController
                     JustLanded?.Invoke();
                     currentVerticalSpeed = Mathf.Max(currentVerticalSpeed, 0f);
                 }
+                IsLandingAnticipated = false;
             }
             else
             {
@@ -451,6 +484,17 @@ namespace Basis.Scripts.BasisCharacterController
                 else if (coyoteTimeCounter > 0f)
                 {
                     coyoteTimeCounter -= deltaTime;
+                }
+
+                bool imminent = IsFalling && airborneTimer >= landingAnticipateMinAirTime && currentVerticalSpeed < 0f && PredictTimeToGround(out float timeToGround) && timeToGround <= landingLeadTime;
+                if (imminent && !IsLandingAnticipated)
+                {
+                    IsLandingAnticipated = true;
+                    LandingAnticipated?.Invoke();
+                }
+                else if (!imminent && IsLandingAnticipated)
+                {
+                    IsLandingAnticipated = false;
                 }
             }
 

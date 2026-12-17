@@ -429,9 +429,12 @@ public static partial class BasisSceneFactory
             // Re-trigger registration so this scene's cells are queued for loading.
             // Handles same-baking-set (where SetActiveBakingSet is a no-op)
             // and timing issues (where OnEnable ran before the baking set was correct).
-            perSceneData.enabled = false;
-            perSceneData.enabled = true;
-            ProbeReferenceVolume.instance.PerformPendingOperations();
+            if (!HasOtherRegisteredPerSceneData(perSceneData))
+            {
+                perSceneData.enabled = false;
+                perSceneData.enabled = true;
+                ProbeReferenceVolume.instance.PerformPendingOperations();
+            }
         }
         catch (Exception e)
         {
@@ -444,6 +447,18 @@ public static partial class BasisSceneFactory
         // static world-space in-scatter volume from it. No-op unless a fog volume is set to baked APV mode.
         VolumetricFogAPVBaker.RequestRebake();
 #endif
+    }
+    private static bool HasOtherRegisteredPerSceneData(ProbeVolumePerSceneData perSceneData)
+    {
+        ProbeVolumePerSceneData[] registered = Object.FindObjectsByType<ProbeVolumePerSceneData>(FindObjectsInactive.Exclude);
+        for (int i = 0; i < registered.Length; i++)
+        {
+            if (registered[i] != perSceneData && registered[i].isActiveAndEnabled)
+            {
+                return true;
+            }
+        }
+        return false;
     }
     private struct SceneCameraSettings
     {

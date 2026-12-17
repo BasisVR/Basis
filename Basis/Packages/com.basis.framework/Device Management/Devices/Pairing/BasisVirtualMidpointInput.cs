@@ -47,16 +47,14 @@ namespace Basis.Scripts.Device_Management.Devices.Pairing
         {
             PartnerA = a;
             PartnerB = b;
-            if (a != null) a.IsLinked = true;
-            if (b != null) b.IsLinked = true;
 
             // The bases keep any device-matcher-pinned role (head, named hands)
             // because UnAssignFullBodyTrackers only touches free FB roles. If
             // they had a previous FB role from an earlier calibration pass,
             // it's cleared now so the user gets clean rig behavior between
             // pairing and the next calibrate.
-            a?.UnAssignFullBodyTrackers();
-            b?.UnAssignFullBodyTrackers();
+            LinkPartner(a);
+            LinkPartner(b);
 
             // Adopt PartnerA's parent so ApplyFinalMovement's SetLocalPositionAndRotation
             // lands the virtual in the same coordinate frame the partners use. The
@@ -84,6 +82,38 @@ namespace Basis.Scripts.Device_Management.Devices.Pairing
             transform.SetLocalPositionAndRotation(ScaledDeviceCoord.position, ScaledDeviceCoord.rotation);
         }
 
+        public void Rebind(BasisInput a, BasisInput b)
+        {
+            if (!ReferenceEquals(PartnerA, a))
+            {
+                if (PartnerA != null)
+                {
+                    PartnerA.IsLinked = false;
+                }
+                PartnerA = a;
+                LinkPartner(a);
+            }
+            if (!ReferenceEquals(PartnerB, b))
+            {
+                if (PartnerB != null)
+                {
+                    PartnerB.IsLinked = false;
+                }
+                PartnerB = b;
+                LinkPartner(b);
+            }
+        }
+
+        private static void LinkPartner(BasisInput input)
+        {
+            if (input == null)
+            {
+                return;
+            }
+            input.IsLinked = true;
+            input.UnAssignFullBodyTrackers();
+        }
+
         /// <summary>
         /// Reverse of <see cref="Initialize"/>: clear the linked flag on the
         /// partners and stop driving any role. The pairing service destroys the
@@ -106,17 +136,19 @@ namespace Basis.Scripts.Device_Management.Devices.Pairing
 
         public override void LateDoPollData()
         {
-            if (PartnerA == null || PartnerB == null)
+            bool hasA = PartnerA != null;
+            bool hasB = PartnerB != null;
+            if ((!hasA && !hasB) || ((!hasA || !hasB) && !_fusion.HasLastPositions))
             {
                 return;
             }
 
-            Vector3 a = PartnerA.UnscaledDeviceCoord.position;
-            Vector3 b = PartnerB.UnscaledDeviceCoord.position;
-            Quaternion aRot = PartnerA.UnscaledDeviceCoord.rotation;
-            Quaternion bRot = PartnerB.UnscaledDeviceCoord.rotation;
+            Vector3 a = hasA ? PartnerA.UnscaledDeviceCoord.position : _fusion.LastA;
+            Vector3 b = hasB ? PartnerB.UnscaledDeviceCoord.position : _fusion.LastB;
+            Quaternion aRot = hasA ? PartnerA.UnscaledDeviceCoord.rotation : default;
+            Quaternion bRot = hasB ? PartnerB.UnscaledDeviceCoord.rotation : default;
 
-            BasisMidpointFusionCore.Step(ref _fusion, a, b, aRot, bRot, PartnerA.PoseLost, PartnerB.PoseLost,
+            BasisMidpointFusionCore.Step(ref _fusion, a, b, aRot, bRot, !hasA || PartnerA.PoseLost, !hasB || PartnerB.PoseLost,
                 BasisMidpointFusionTunables.FromSettings(), Time.deltaTime,
                 out Vector3 mid, out Quaternion midRot, out float wA, out float wB, out float blendT);
 

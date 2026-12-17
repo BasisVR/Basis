@@ -75,6 +75,12 @@ namespace Basis.Scripts.Device_Management.Devices.Desktop
         private const float deltaCoefficient = 0.1f;
 
         private static bool canZoomCamera = false;
+        private static bool micPressAccepted = false;
+
+        private static bool IsTyping()
+        {
+            return BasisInputModuleHandler.Instance != null && BasisInputModuleHandler.Instance.IsTyping();
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void ApplyInputSystemOptimizations()
@@ -384,6 +390,10 @@ namespace Basis.Scripts.Device_Management.Devices.Desktop
 
         public static void OnJumpActionPerformed(InputAction.CallbackContext ctx)
         {
+            if (IsTyping())
+            {
+                return;
+            }
             IsJumpHeld = true;
             LocalCharacterDriver.IsJumpHeld = true;
             LocalCharacterDriver.HandleJumpRequest();
@@ -505,6 +515,7 @@ namespace Basis.Scripts.Device_Management.Devices.Desktop
             if (IsShortcutModifierHeld())
                 return;
 
+            micPressAccepted = true;
             switch (SMDMicrophone.Current.TalkMode)
             {
                 case SMDMicrophone.BasisMicrophoneMode.OnActivation:
@@ -522,8 +533,11 @@ namespace Basis.Scripts.Device_Management.Devices.Desktop
         public static void OnToggleMicMuteCancelled(InputAction.CallbackContext ctx)
         {
 #if !BASIS_DISABLE_MICROPHONE
-            if (BasisInputModuleHandler.Instance != null && BasisInputModuleHandler.Instance.IsTyping())
+            if (micPressAccepted == false)
+            {
                 return;
+            }
+            micPressAccepted = false;
 
             if (SMDMicrophone.Current.TalkMode == SMDMicrophone.BasisMicrophoneMode.PushToTalk
                 && BasisLocalMicrophoneDriver.isPaused == false)
@@ -602,7 +616,15 @@ namespace Basis.Scripts.Device_Management.Devices.Desktop
             BasisCursorManagement.LockCursor(FreeCursorMode);
         }
 
-        public static void OnPrimaryGet(InputAction.CallbackContext ctx) => InputState.PrimaryButtonGetState = true;
+        public static void OnPrimaryGet(InputAction.CallbackContext ctx)
+        {
+            if (IsTyping())
+            {
+                return;
+            }
+            InputState.PrimaryButtonGetState = true;
+        }
+
         public static void OnCancelPrimaryGet(InputAction.CallbackContext ctx) => InputState.PrimaryButtonGetState = false;
 
         public static async void OnSwitchDesktop(InputAction.CallbackContext ctx)

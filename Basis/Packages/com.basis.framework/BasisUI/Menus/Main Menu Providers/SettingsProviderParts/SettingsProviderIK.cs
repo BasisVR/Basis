@@ -94,8 +94,6 @@ public static partial class SettingsProviderIK
     private static PanelToggle _uiEuroPos;
     private static PanelToggle _uiEuroRot;
     private static PanelSlider _uiCalibSphereScale;
-    private static PanelSlider _avatarScaleSlider;
-    private static PanelSlider _perAvatarSizeSlider;
     private static PanelElementDescriptor _boneEuroEditorGroup;
 
     private struct BoneBindings
@@ -121,57 +119,6 @@ public static partial class SettingsProviderIK
         var tabDesc = tabPage.Descriptor;
         tabDesc.SetTitle(BasisLocalization.Get("settings.tab.bodytracking"));
         tabDesc.SetIcon(AddressableAssets.Sprites.Settings);
-
-        // ------------------
-        // Custom Scale
-        // ------------------
-        CreateCollapsibleSection(tabDesc, tabDesc,
-            BasisLocalization.Get("settings.bodyTracking.customScale"),
-            BasisLocalization.Get("settings.bodyTracking.customScale.description"), false, scaleParent =>
-        {
-            var customScaleToggle = PanelToggle.CreateNewEntry(scaleParent);
-            customScaleToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.customScale"));
-            customScaleToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.customScale.tooltip"));
-            customScaleToggle.AssignBinding(BasisSettingsDefaults.CustomScale);
-
-            var avatarScaleSlider = PanelSlider.CreateAndBind(
-                scaleParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.avatarHeightScale"), 0.1f, 5f, false, 2, ValueDisplayMode.Meters),
-                BasisSettingsDefaults.SelectedScale);
-            _avatarScaleSlider = avatarScaleSlider;
-
-            if (avatarScaleSlider != null)
-            {
-                avatarScaleSlider.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.avatarHeightScale.tooltip"));
-
-                avatarScaleSlider.gameObject.SetActive(BasisSettingsDefaults.CustomScale.RawValue);
-                customScaleToggle.OnValueChanged += visible =>
-                {
-                    avatarScaleSlider.gameObject.SetActive(visible);
-                    RebuildLayoutChain(scaleParent, tabDesc);
-                };
-            }
-
-            // Escape hatch for an avatar whose proportions no automatic fit can rescue. Per-avatar, so
-            // correcting a chibi never distorts the body size you carry onto everything else.
-            BasisPerAvatarScale.RefreshForCurrentAvatar();
-            var perAvatarSizeSlider = PanelSlider.CreateNew(scaleParent);
-            _perAvatarSizeSlider = perAvatarSizeSlider;
-            if (perAvatarSizeSlider != null)
-            {
-                perAvatarSizeSlider.SetSliderSettings(PanelSlider.SliderSettings.Advanced(
-                    BasisLocalization.Get("calibration.avatarNudge"),
-                    BasisPerAvatarScale.Min, BasisPerAvatarScale.Max,
-                    false, 2, ValueDisplayMode.percentageFromZero));
-                perAvatarSizeSlider.Descriptor.SetTooltip(BasisLocalization.Get("calibration.avatarNudge.tooltip"));
-                perAvatarSizeSlider.SetValueWithoutNotify(BasisPerAvatarScale.Current);
-                perAvatarSizeSlider.OnValueChanged += value => BasisPerAvatarScale.SetForCurrentAvatar(value);
-                // Not settings-binding-backed (per-avatar hashed key), so the reset gesture needs an
-                // explicit default — BasisPerAvatarScale.None is the same "no nudge" baseline
-                // RefreshForCurrentAvatar/ClearForCurrentAvatar already treat as this control's zero state.
-                perAvatarSizeSlider.SetResetDefault(BasisPerAvatarScale.None);
-            }
-        });
 
         // ------------------
         // Per-Bone Settings
@@ -712,16 +659,6 @@ public static partial class SettingsProviderIK
         return slider;
     }
 
-    public static void SetAvatarScaleSliderValueWithoutNotify(float value)
-    {
-        if (_avatarScaleSlider == null)
-        {
-            return;
-        }
-
-        _avatarScaleSlider.SetValueWithoutNotify(value);
-    }
-
     // ------------------
     // Debug Info
     // ------------------
@@ -981,16 +918,6 @@ public static partial class SettingsProviderIK
         BasisSettingsDefaults.TrackerVisuals.ResetToDefault();
         BasisSettingsDefaults.IKMode.ResetToDefault();
         BasisSettingsDefaults.CalibrationMirror.ResetToDefault();
-        BasisSettingsDefaults.CustomScale.ResetToDefault();
-        BasisSettingsDefaults.SelectedScale.ResetToDefault();
-
-        // Per-avatar size nudge lives on this page but is stored under a hashed avatar key rather than
-        // a binding, so it has to be cleared (and its slider re-read) by hand.
-        BasisPerAvatarScale.ClearForCurrentAvatar();
-        if (_perAvatarSizeSlider != null)
-        {
-            _perAvatarSizeSlider.SetValueWithoutNotify(BasisPerAvatarScale.Current);
-        }
 
         // Playspace Mover
         BasisSettingsDefaults.EnablePlayspaceMover.ResetToDefault();

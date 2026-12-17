@@ -742,6 +742,7 @@ namespace Basis.Scripts.Avatar
             if (Player.IsLocal && !avatar.IsFarLodAvatar)
             {
                 BasisPerAvatarEyeOffset.ApplyOnLoad(avatar, isFallback);
+                BasisPerAvatarCustomScale.ApplyOnLoad(avatar, isFallback);
             }
             if (OnAvatarPreCalibration != null && !avatar.IsFarLodAvatar)
             {

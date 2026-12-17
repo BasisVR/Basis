@@ -264,15 +264,10 @@ public static partial class BasisHeightDriver
     {
         SelectedScale = SanitizePositive(SelectedScale, FallbackHeightInMeters);
 
-        // A per-avatar nudge rides on top of the resolved target, so an avatar whose proportions the fit
-        // cannot fully rescue can be corrected without distorting the player's measured body size —
-        // which would otherwise follow them onto every other avatar they wear.
-        BasisPerAvatarScale.RefreshForCurrentAvatar();
-
         // Resolve target + denominator in eye-height metres (the space admin limits use) so the clamp
         // is correct in every height mode. Scaling off keeps the factor at 1x unless a limit pulls in.
         float avatarEye = SanitizePositive(AvatarEyeHeight, FallbackHeightInMeters);
-        float targetEyeMeters = ClampToAdminEyeHeight((ScaleAvatar ? SelectedScale : avatarEye) * BasisPerAvatarScale.Current);
+        float targetEyeMeters = ClampToAdminEyeHeight(ScaleAvatar ? SelectedScale : avatarEye);
         ScaledToMatchValue = targetEyeMeters / avatarEye;
 
         BasisDebug.Log($"Applying Scale to Avatar {ScaledToMatchValue}", BasisDebug.LogTag.Avatar);
@@ -315,11 +310,8 @@ public static partial class BasisHeightDriver
 
         HasRuntimeOscEyeHeightOverride = true;
         RuntimeOscEyeHeightMeters = eyeHeightMeters;
-        BasisPerAvatarScale.RefreshForCurrentAvatar();
-        float selectedEyeHeight = eyeHeightMeters / Mathf.Max(BasisPerAvatarScale.Current, 1e-3f);
-        SMModuleCalibration.SelectedScale = selectedEyeHeight;
-        BasisSettingsDefaults.SelectedScale.SetValueWithoutNotify(selectedEyeHeight);
-        SettingsProviderIK.SetAvatarScaleSliderValueWithoutNotify(selectedEyeHeight);
+        SMModuleCalibration.SelectedScale = eyeHeightMeters;
+        BasisSettingsDefaults.SelectedScale.SetValueWithoutNotify(eyeHeightMeters);
         ScaledToMatchValue = scaleFactor;
 
         ApplyAvatarScale(scaleFactor);

@@ -3,7 +3,9 @@ using UnityEngine;
 using System.Collections.Generic;
 using System;
 using System.Reflection;
+using System.Threading;
 using Basis.Scripts.BasisSdk.Constraints;
+using Basis.Scripts.Drivers;
 using CilboxItems = Basis.BasisUI.BasisCilboxPermissionText;
 
 namespace Cilbox
@@ -1177,6 +1179,7 @@ namespace Cilbox
 		public override bool CheckMethodAllowed(out MethodInfo mi, Type declaringType, string name, SerializedTypeDescriptor[] parametersIn, SerializedTypeDescriptor[] genericArgumentsIn, string fullSignature)
 		{
 			mi = null;
+			WatchBudget();
 			CilboxProfiler.Resolving(this);
 
 			if (fullSignature != null && fullSignature.IndexOf('*') >= 0) return Beyond(MethodItem(declaringType, name), true);
@@ -1588,6 +1591,7 @@ namespace Cilbox
 
 		public override bool GetTypeOverride(string sType, out Type t)
 		{
+			WatchBudget();
 			if (ExtraGetTypeOverride(sType, out t)) return true;
 			switch (sType)
 			{
@@ -1633,6 +1637,47 @@ namespace Cilbox
 				default:
 					t = null;
 					return false;
+			}
+		}
+
+		static readonly List<CilboxBasisCommon> budgetWatch = new List<CilboxBasisCommon>();
+		bool budgetWatched;
+
+		void WatchBudget()
+		{
+			if (budgetWatched || !Application.isPlaying)
+			{
+				return;
+			}
+			budgetWatched = true;
+			if (budgetWatch.Count == 0)
+			{
+				BasisFrameClock.OnTick -= ResetIdleBudgets;
+				BasisFrameClock.OnTick += ResetIdleBudgets;
+				BasisFrameClock.AddRequest();
+			}
+			budgetWatch.Add(this);
+		}
+
+		static void ResetIdleBudgets()
+		{
+			for (int i = budgetWatch.Count - 1; i >= 0; i--)
+			{
+				CilboxBasisCommon box = budgetWatch[i];
+				if (box == null)
+				{
+					budgetWatch.RemoveAt(i);
+					continue;
+				}
+				if (!box.isActiveAndEnabled && box.interpreterAccountingDepth == 0)
+				{
+					box.usSpentLastFrame = Interlocked.Exchange(ref box.interpreterAccountingCumulitiveTicks, 0) / box.interpreterTicksInUs;
+				}
+			}
+			if (budgetWatch.Count == 0)
+			{
+				BasisFrameClock.OnTick -= ResetIdleBudgets;
+				BasisFrameClock.RemoveRequest();
 			}
 		}
 

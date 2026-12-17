@@ -81,7 +81,9 @@ namespace Basis.Scripts.Animator_Driver
             {
                 LocalCharacterDriver.JustJumped += JustJumped;
                 LocalCharacterDriver.JustLanded += JustLanded;
+                LocalCharacterDriver.LandingAnticipated += TriggerLanding;
                 BasisDeviceManagement.Instance.AllInputDevices.OnListChanged += AssignHipsFBTracker;
+                Basis.BasisUI.BasisSettingsDefaults.FeminineLocomotion.OnChanged += OnFeminineLocomotionChanged;
                 HasEvents = true;
             }
             AssignHipsFBTracker();
@@ -188,7 +190,7 @@ namespace Basis.Scripts.Animator_Driver
                 }
             }
 
-            basisAnimatorVariableApply.BasisAnimatorVariables.IsFalling = LocalCharacterDriver.IsFalling;
+            basisAnimatorVariableApply.BasisAnimatorVariables.IsFalling = LocalCharacterDriver.IsFalling && !LocalCharacterDriver.IsLandingAnticipated;
             basisAnimatorVariableApply.BasisAnimatorVariables.CrouchBlend = LocalCharacterDriver.CrouchBlend;
             basisAnimatorVariableApply.BasisAnimatorVariables.IsCrouching = LocalCharacterDriver.CrouchBlend < CrouchThreshold;
             basisAnimatorVariableApply.BasisAnimatorVariables.IsProne = LocalCharacterDriver.IsProne;
@@ -228,6 +230,15 @@ namespace Basis.Scripts.Animator_Driver
 
         private void JustLanded()
         {
+            if (LocalCharacterDriver.IsLandingAnticipated)
+            {
+                return;
+            }
+            TriggerLanding();
+        }
+
+        private void TriggerLanding()
+        {
             // As JustJumped: the landing animation poses the LEGS, so only a leg tracker gets to veto it.
             if (BasisAvatarIKStageCalibration.HasLegFBIKTrackers && Basis.BasisUI.BasisSettingsDefaults.DisableAnimationsInFBT.RawValue)
             {
@@ -257,8 +268,23 @@ namespace Basis.Scripts.Animator_Driver
             {
                 LocalCharacterDriver.JustJumped -= JustJumped;
                 LocalCharacterDriver.JustLanded -= JustLanded;
+                LocalCharacterDriver.LandingAnticipated -= TriggerLanding;
                 BasisDeviceManagement.Instance.AllInputDevices.OnListChanged -= AssignHipsFBTracker;
+                Basis.BasisUI.BasisSettingsDefaults.FeminineLocomotion.OnChanged -= OnFeminineLocomotionChanged;
             }
+        }
+        private void OnFeminineLocomotionChanged(bool feminine)
+        {
+            BasisLocomotionStyles.ApplyToLocalPlayer();
+        }
+        public void ResyncAfterControllerChange()
+        {
+            if (Animator == null)
+            {
+                return;
+            }
+            basisAnimatorVariableApply.StopAll();
+            basisAnimatorVariableApply.BasisAnimatorVariables.cachedIsJumping = false;
         }
     }
 }

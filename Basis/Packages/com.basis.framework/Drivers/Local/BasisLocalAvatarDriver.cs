@@ -107,8 +107,7 @@ namespace Basis.Scripts.Drivers
 
             if (player.BasisAvatar.Animator.runtimeAnimatorController == null)
             {
-                UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle<RuntimeAnimatorController> op = Addressables.LoadAssetAsync<RuntimeAnimatorController>(Locomotion);
-                RuntimeAnimatorController RAC = op.WaitForCompletion();
+                RuntimeAnimatorController RAC = BasisLocomotionStyles.Load(Basis.BasisUI.BasisSettingsDefaults.FeminineLocomotion.RawValue);
                 player.BasisAvatar.Animator.runtimeAnimatorController = RAC;
                 BasisLocomotionPoseSystem.NotifyStockControllerAssigned(RAC);
             }
