@@ -5980,6 +5980,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "Tout contrôler depuis la manette droite."
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "Préparation"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "En attente du paquet"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "Ouverture du paquet"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "Téléchargement"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "Enregistrement dans le cache"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "Lecture du fichier"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "Déchiffrement"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "Décompression du paquet"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "Chargement des ressources"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "Chargement de la scène"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "Vérification du modèle"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "Importation du modèle"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "Construction du modèle"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "Ajout des composants"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "Compilation des shaders"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "Activation"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "Prêt"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} s"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "encore ~{0}"
     }
   ]
 }

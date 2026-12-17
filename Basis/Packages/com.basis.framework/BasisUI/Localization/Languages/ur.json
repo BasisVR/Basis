@@ -5980,6 +5980,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "سب کچھ دائیں کنٹرولر سے چلائیں۔"
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "تیاری ہو رہی ہے"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "بنڈل کا انتظار ہے"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "بنڈل کھل رہا ہے"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "ڈاؤن لوڈ ہو رہا ہے"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "کیش میں محفوظ ہو رہا ہے"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "فائل پڑھی جا رہی ہے"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "ڈکرپٹ ہو رہا ہے"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "بنڈل ان پیک ہو رہا ہے"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "اثاثے لوڈ ہو رہے ہیں"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "منظر لوڈ ہو رہا ہے"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "ماڈل کی جانچ ہو رہی ہے"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "ماڈل امپورٹ ہو رہا ہے"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "ماڈل بن رہا ہے"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "اجزاء شامل ہو رہے ہیں"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "شیڈر کمپائل ہو رہے ہیں"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "فعال ہو رہا ہے"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "تیار"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} سیکنڈ"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "~{0} باقی"
     }
   ]
 }

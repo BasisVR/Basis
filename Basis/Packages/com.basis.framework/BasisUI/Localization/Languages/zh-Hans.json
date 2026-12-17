@@ -5980,6 +5980,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "全部由右控制器操作。"
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "正在准备"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "正在等待资源包"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "正在打开资源包"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "正在下载"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "正在保存到缓存"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "正在读取文件"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "正在解密"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "正在解压资源包"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "正在加载资源"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "正在加载场景"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "正在检查模型"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "正在导入模型"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "正在构建模型"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "正在添加组件"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "正在编译着色器"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "正在激活"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "就绪"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} 秒"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "还剩约 {0}"
     }
   ]
 }

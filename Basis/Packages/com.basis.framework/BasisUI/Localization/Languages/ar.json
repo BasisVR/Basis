@@ -5980,6 +5980,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "التحكم بكل شيء من وحدة التحكم اليمنى."
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "جارٍ التحضير"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "في انتظار الحزمة"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "فتح الحزمة"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "جارٍ التنزيل"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "الحفظ في التخزين المؤقت"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "قراءة الملف"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "فك التشفير"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "فك ضغط الحزمة"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "تحميل الأصول"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "تحميل المشهد"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "فحص النموذج"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "استيراد النموذج"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "بناء النموذج"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "إضافة المكونات"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "تجميع المظللات"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "التفعيل"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "جاهز"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} ث"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "متبقٍ ~{0}"
     }
   ]
 }

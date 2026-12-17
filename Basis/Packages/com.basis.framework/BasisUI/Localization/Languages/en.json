@@ -23167,6 +23167,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "Run everything from the right controller."
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "Preparing"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "Waiting for bundle"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "Opening bundle"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "Downloading"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "Saving to cache"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "Reading file"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "Decrypting"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "Unpacking bundle"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "Loading assets"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "Loading scene"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "Checking model"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "Importing model"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "Building model"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "Adding components"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "Compiling shaders"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "Activating"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "Ready"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} s"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "~{0} left"
     }
   ]
 }

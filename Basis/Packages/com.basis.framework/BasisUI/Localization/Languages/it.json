@@ -5980,6 +5980,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "Controlla tutto dal controller destro."
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "Preparazione"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "In attesa del pacchetto"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "Apertura del pacchetto"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "Download in corso"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "Salvataggio nella cache"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "Lettura del file"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "Decifratura"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "Estrazione del pacchetto"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "Caricamento delle risorse"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "Caricamento della scena"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "Verifica del modello"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "Importazione del modello"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "Creazione del modello"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "Aggiunta dei componenti"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "Compilazione degli shader"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "Attivazione"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "Pronto"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} s"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "mancano ~{0}"
     }
   ]
 }

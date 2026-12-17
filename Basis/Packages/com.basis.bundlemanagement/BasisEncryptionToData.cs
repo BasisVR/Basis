@@ -118,7 +118,7 @@ public static class BasisEncryptionToData
         }
         string UniqueID = BasisGenerateUniqueID.GenerateUniqueID();
         // Decrypt the file asynchronously
-        var decrypted = await DecryptSection(UniqueID, BasisPassword, Section, progressCallback.Stage(UniqueID, 0, 20));
+        var decrypted = await DecryptSection(UniqueID, BasisPassword, Section, progressCallback.Stage(UniqueID, 0, 30));
 
         if (!decrypted.Success || decrypted.Data == null || decrypted.Data.Length == 0)
         {
@@ -142,13 +142,13 @@ public static class BasisEncryptionToData
             BasisDebug.LogError($"LoadFromMemoryAsync threw: {ex}");
             return null;
         }
+        using BasisLoadStep unpack = BasisLoadPace.Begin(progressCallback.Stage(UniqueID, 30, 100), BasisLoadStage.Unpacking, "bundle.unpack", decrypted.Data.LongLength, 5e-9d, decrypted.Data.LongLength);
         while (!assetBundleCreateRequest.isDone)
         {
-            progressCallback.ReportProgress(UniqueID, 20 + Mathf.Min(assetBundleCreateRequest.progress, 0.99f) * 80, "Loading bundle");
+            unpack.Observe(assetBundleCreateRequest.progress);
             await BasisTasks.Delay(50);
         }
 
-        progressCallback.ReportProgress(UniqueID, 100, "Loading bundle");
         await assetBundleCreateRequest;
 
         // req.assetBundle can still be null if CRC fails or bytes aren’t a bundle.
@@ -157,6 +157,7 @@ public static class BasisEncryptionToData
             BasisDebug.LogError("AssetBundle load finished but assetBundle is null (CRC mismatch or invalid bundle bytes).");
             return null;
         }
+        unpack.Complete();
 
         return assetBundleCreateRequest;
     }
@@ -234,7 +235,9 @@ public static class BasisEncryptionToData
         var basisPassword = new BasisEncryptionWrapper.BasisPassword { VP = password };
         string uniqueID = BasisGenerateUniqueID.GenerateUniqueID();
 
-        var decryptedMeta = await BasisEncryptionWrapper.DecryptFromBytesAsync(uniqueID, basisPassword, encryptedBytes, progressCallback).ConfigureAwait(false);
+        progressCallback?.ReportProgress(uniqueID, 0, BasisLoadStage.Opening);
+        var decryptedMeta = await BasisEncryptionWrapper.DecryptFromBytesAsync(uniqueID, basisPassword, encryptedBytes, null).ConfigureAwait(false);
+        progressCallback?.ReportProgress(uniqueID, 100, BasisLoadStage.Opening);
 
 
         if (decryptedMeta.Success)

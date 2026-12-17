@@ -8,7 +8,11 @@ using UnityEngine.SceneManagement;
 using static BundledContentHolder;
 public static class BasisBundleLoadAsset
 {
-    public static async Task<GameObject> LoadFromWrapper(GameObject DisabledGameobject, BasisTrackedBundleWrapper BasisLoadableBundle, bool UseContentRemoval, Vector3 Position, Quaternion Rotation, bool ModifyScale, Vector3 Scale, Selector Selector, Transform Parent = null, bool DestroyColliders = false, bool ChangeColidersToCorrectLayer = false, List<BasisHeadChop.HeadChopTarget> HarvestedHeadChop = null, int RendererLayer = -1)
+    public static Task<GameObject> LoadFromWrapper(GameObject DisabledGameobject, BasisTrackedBundleWrapper BasisLoadableBundle, bool UseContentRemoval, Vector3 Position, Quaternion Rotation, bool ModifyScale, Vector3 Scale, Selector Selector, Transform Parent = null, bool DestroyColliders = false, bool ChangeColidersToCorrectLayer = false, List<BasisHeadChop.HeadChopTarget> HarvestedHeadChop = null, int RendererLayer = -1)
+    {
+        return LoadFromWrapper(DisabledGameobject, BasisLoadableBundle, UseContentRemoval, Position, Rotation, ModifyScale, Scale, Selector, Parent, DestroyColliders, ChangeColidersToCorrectLayer, HarvestedHeadChop, RendererLayer, null);
+    }
+    public static async Task<GameObject> LoadFromWrapper(GameObject DisabledGameobject, BasisTrackedBundleWrapper BasisLoadableBundle, bool UseContentRemoval, Vector3 Position, Quaternion Rotation, bool ModifyScale, Vector3 Scale, Selector Selector, Transform Parent, bool DestroyColliders, bool ChangeColidersToCorrectLayer, List<BasisHeadChop.HeadChopTarget> HarvestedHeadChop, int RendererLayer, BasisProgressReport progress)
     {
         if (BasisLoadableBundle.AssetBundle != null || BasisLoadableBundle.HasGltfTemplate)
         {
@@ -22,6 +26,17 @@ public static class BasisBundleLoadAsset
                             string ReplacedName = Generated.AssetToLoadName.Replace(".bundle", ".prefab");
 
                             AssetBundleRequest Request = BasisLoadableBundle.AssetBundle.LoadAssetAsync<GameObject>(ReplacedName);
+                            if (progress != null)
+                            {
+                                long sectionBytes = Math.Max(1L, Generated.EndByte);
+                                using BasisLoadStep assets = BasisLoadPace.Begin(progress.Next(60, 40), BasisLoadStage.Assets, "bundle.assets", sectionBytes, 5e-9d);
+                                while (!Request.isDone)
+                                {
+                                    assets.Observe(Request.progress);
+                                    await Task.Yield();
+                                }
+                                assets.Complete();
+                            }
                             await Request;
                             GameObject loadedObject = Request.asset as GameObject;
                             if (loadedObject == null)
@@ -37,8 +52,8 @@ public static class BasisBundleLoadAsset
                             }
                             // GraphicsStateCollection resolves Shader references at load time, so
                             // parse the sidecar only after this prefab and its shaders are resident.
-                            await BasisLoadableBundle.EnsureEmbeddedGraphicsStatesLoaded();
-                            return await InstantiateContentControlled(DisabledGameobject, BasisLoadableBundle, loadedObject, UseContentRemoval, Position, Rotation, ModifyScale, Scale, Selector, Parent, DestroyColliders, ChangeColidersToCorrectLayer, HarvestedHeadChop, RendererLayer);
+                            await BasisLoadableBundle.EnsureEmbeddedGraphicsStatesLoaded(progress?.Next(20, 80));
+                            return await InstantiateContentControlled(DisabledGameobject, BasisLoadableBundle, loadedObject, UseContentRemoval, Position, Rotation, ModifyScale, Scale, Selector, Parent, DestroyColliders, ChangeColidersToCorrectLayer, HarvestedHeadChop, RendererLayer, progress);
                         }
                     case BasisBundleConnector.GltfAssetMode:
                         {
@@ -51,7 +66,7 @@ public static class BasisBundleLoadAsset
                                 BasisLoadableBundle.DidErrorOccur = true;
                                 return null;
                             }
-                            return await InstantiateContentControlled(DisabledGameobject, BasisLoadableBundle, template, UseContentRemoval, Position, Rotation, ModifyScale, Scale, Selector, Parent, DestroyColliders, ChangeColidersToCorrectLayer, HarvestedHeadChop, RendererLayer);
+                            return await InstantiateContentControlled(DisabledGameobject, BasisLoadableBundle, template, UseContentRemoval, Position, Rotation, ModifyScale, Scale, Selector, Parent, DestroyColliders, ChangeColidersToCorrectLayer, HarvestedHeadChop, RendererLayer, progress);
                         }
                     default:
                         BasisDebug.LogError("Requested type " + Generated.AssetMode + " has no handler");
@@ -71,7 +86,7 @@ public static class BasisBundleLoadAsset
         return null;
     }
 
-    private static async Task<GameObject> InstantiateContentControlled(GameObject DisabledGameobject, BasisTrackedBundleWrapper BasisLoadableBundle, GameObject loadedObject, bool UseContentRemoval, Vector3 Position, Quaternion Rotation, bool ModifyScale, Vector3 Scale, Selector Selector, Transform Parent, bool DestroyColliders, bool ChangeColidersToCorrectLayer, List<BasisHeadChop.HeadChopTarget> HarvestedHeadChop, int RendererLayer)
+    private static async Task<GameObject> InstantiateContentControlled(GameObject DisabledGameobject, BasisTrackedBundleWrapper BasisLoadableBundle, GameObject loadedObject, bool UseContentRemoval, Vector3 Position, Quaternion Rotation, bool ModifyScale, Vector3 Scale, Selector Selector, Transform Parent, bool DestroyColliders, bool ChangeColidersToCorrectLayer, List<BasisHeadChop.HeadChopTarget> HarvestedHeadChop, int RendererLayer, BasisProgressReport progress)
     {
         ChecksRequired ChecksRequired = new ChecksRequired();
         if (loadedObject.TryGetComponent<BasisAvatar>(out BasisAvatar BasisAvatar))
@@ -91,11 +106,9 @@ public static class BasisBundleLoadAsset
                 : null;
         ContentPoliceControl.ContentControlState scrubState = ContentPoliceControl.BeginContentControl(DisabledGameobject, loadedObject, ChecksRequired, Position, Rotation, ModifyScale, Scale, Selector, Parent, LayerMask.NameToLayer("IgnoredByInteractable"), HarvestedHeadChop, harvest, BasisLoadableBundle.EmbeddedGraphicsStates, emissionPostprocessor, RendererLayer);
         GameObject CreatedCopy = ContentPoliceControl.PrepareContentControl(scrubState, out BasisGraphicsStatePrewarm.WarmupRequest warmup);
-        while (!warmup.IsCompleted)
-        {
-            await Task.Yield();
-        }
+        await WaitForWarmup(warmup, progress?.Next(90, 10));
         warmup.CompleteAndDispose();
+        progress?.ReportProgress(string.Empty, progress.Furthest, BasisLoadStage.Activating);
         ContentPoliceControl.ActivateContentControl(scrubState, CreatedCopy);
         if (CreatedCopy == null)
         {
@@ -113,9 +126,23 @@ public static class BasisBundleLoadAsset
         CreatedCopy.name = InstanceID;
         return CreatedCopy;
     }
+    private static async Task WaitForWarmup(BasisGraphicsStatePrewarm.WarmupRequest warmup, BasisProgressReport progress)
+    {
+        if (warmup.IsCompleted)
+        {
+            return;
+        }
+        using BasisLoadStep shaders = progress != null ? BasisLoadPace.Begin(progress, BasisLoadStage.Shaders, "shaders.warmup", 1d, 1d) : null;
+        while (!warmup.IsCompleted)
+        {
+            await Task.Yield();
+        }
+        shaders?.Complete();
+    }
     public static async Task<Scene> LoadSceneFromBundleAsync(BasisTrackedBundleWrapper bundle, bool MakeActiveScene, BasisProgressReport progressCallback, CancellationToken cancellationToken = default)
     {
         string UniqueID = BasisGenerateUniqueID.GenerateUniqueID();
+        progressCallback = (progressCallback ?? new BasisProgressReport()).BeginLoad(UniqueID);
         bool AssignedIncrement = false;
         bool requiresLegacyEmissionUpgrade =
             BasisLegacyMaterialCompatibility.RequiresLegacyEmissionUpgrade(bundle.BuiltWithUnityVersion);
@@ -164,11 +191,14 @@ public static class BasisBundleLoadAsset
                     BasisDebug.LogError("Failed to start loading scene " + scenePath);
                     return new Scene();
                 }
+                long sceneBytes = bundle.LoadableBundle?.BasisBundleConnector != null && bundle.LoadableBundle.BasisBundleConnector.GetPlatform(out BasisBundleGenerated generated) ? Math.Max(1L, generated.EndByte) : 50_000_000L;
+                using BasisLoadStep sceneLoad = BasisLoadPace.Begin(progressCallback.Next(85, 15), BasisLoadStage.Scene, "bundle.scene", sceneBytes, 2e-8d);
                 while (!asyncLoad.isDone)
                 {
-                    progressCallback.ReportProgress(UniqueID, Mathf.Min(asyncLoad.progress, 0.99f) * 100, $"Activating scene {sceneName}");
+                    sceneLoad.Observe(asyncLoad.progress);
                     await Task.Yield();
                 }
+                sceneLoad.Complete();
             }
             finally
             {
@@ -194,13 +224,11 @@ public static class BasisBundleLoadAsset
                 // collection here lets Unity resolve them before we select and warm its PSOs.
                 try
                 {
-                    await bundle.EnsureEmbeddedGraphicsStatesLoaded(progressCallback);
+                    await bundle.EnsureEmbeddedGraphicsStatesLoaded(progressCallback.Next(30, 70));
                     BasisGraphicsStatePrewarm.WarmupRequest warmup = ContentPoliceControl.ScheduleScenePrewarm(ticket.Renderers, loadedScene, bundle.EmbeddedGraphicsStates);
-                    while (!warmup.IsCompleted)
-                    {
-                        await Task.Yield();
-                    }
+                    await WaitForWarmup(warmup, progressCallback.Next(90, 10));
                     warmup.CompleteAndDispose();
+                    progressCallback.ReportProgress(UniqueID, progressCallback.Furthest, BasisLoadStage.Activating);
 
                 }
                 finally
@@ -234,7 +262,7 @@ public static class BasisBundleLoadAsset
 #if UNITY_BUNDLEUNLOAD
                     bundle.ReleaseBundleBackingStore();
 #endif
-                progressCallback.ReportProgress(UniqueID, 100, $"Loaded scene {sceneName}");
+                progressCallback.ReportProgress(UniqueID, 100, BasisLoadStage.Activating);
                 return loadedScene;
             }
             else

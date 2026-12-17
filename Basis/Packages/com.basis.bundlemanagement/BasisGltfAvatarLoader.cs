@@ -41,7 +41,7 @@ public static class BasisGltfAvatarLoader
 
         var basisPassword = new BasisEncryptionWrapper.BasisPassword { VP = wrapper.LoadableBundle.UnlockPassword };
         string uniqueID = BasisGenerateUniqueID.GenerateUniqueID();
-        var decrypted = await BasisEncryptionToData.DecryptSection(uniqueID, basisPassword, encryptedSection, report);
+        var decrypted = await BasisEncryptionToData.DecryptSection(uniqueID, basisPassword, encryptedSection, report?.Stage(uniqueID, 0, 20));
         if (!decrypted.Success || decrypted.Data == null || decrypted.Data.Length == 0)
         {
             BasisDebug.LogError($"Generic (glTF) load: decrypt failed. {decrypted.Error} | {decrypted.Message}");
@@ -77,11 +77,15 @@ public static class BasisGltfAvatarLoader
                 AnimationMethod = AnimationMethod.None,
                 GenerateMipMaps = true,
             };
-            bool loaded = await gltf.Load(glbBytes, null, importSettings);
-            if (!loaded)
+            using (BasisLoadStep import = BasisLoadPace.Begin(report?.Stage(uniqueID, 20, 75), BasisLoadStage.Importing, "gltf.import", glbBytes.LongLength, 1e-7d))
             {
-                BasisDebug.LogError("Generic (glTF) load: glb parse/load failed for " + generated.AssetToLoadName);
-                return false;
+                bool loaded = await gltf.Load(glbBytes, null, importSettings);
+                if (!loaded)
+                {
+                    BasisDebug.LogError("Generic (glTF) load: glb parse/load failed for " + generated.AssetToLoadName);
+                    return false;
+                }
+                import.Complete();
             }
 
             // The template lives outside every scene and never renders; clones come from
@@ -90,11 +94,15 @@ public static class BasisGltfAvatarLoader
             UnityEngine.Object.DontDestroyOnLoad(holder);
             holder.SetActive(false);
 
-            bool instantiated = await gltf.InstantiateMainSceneAsync(holder.transform);
-            if (!instantiated)
+            using (BasisLoadStep build = BasisLoadPace.Begin(report?.Stage(uniqueID, 75, 90), BasisLoadStage.Generating, "gltf.build", glbBytes.LongLength, 2e-8d))
             {
-                BasisDebug.LogError("Generic (glTF) load: scene instantiation failed for " + generated.AssetToLoadName);
-                return false;
+                bool instantiated = await gltf.InstantiateMainSceneAsync(holder.transform);
+                if (!instantiated)
+                {
+                    BasisDebug.LogError("Generic (glTF) load: scene instantiation failed for " + generated.AssetToLoadName);
+                    return false;
+                }
+                build.Complete();
             }
 
             GameObject avatarRoot = LocateAvatarRoot(holder.transform, avatarData.RootNodeName);
@@ -129,10 +137,14 @@ public static class BasisGltfAvatarLoader
             {
                 BasisGltfAvatarLoadContext context = new BasisGltfAvatarLoadContext { Wrapper = wrapper, Section = generated, Gltf = gltf, Glb = glbBytes, AvatarRoot = avatarRoot.transform };
                 ownedObjects = context.Owned;
-                foreach (Func<BasisGltfAvatarLoadContext, Task> extension in Extensions.ToArray())
+                Func<BasisGltfAvatarLoadContext, Task>[] extensions = Extensions.ToArray();
+                BasisProgressReport components = report?.Stage(uniqueID, 90, 98);
+                for (int Index = 0; Index < extensions.Length; Index++)
                 {
-                    await extension(context);
+                    components?.ReportCount(uniqueID, Index, extensions.Length, BasisLoadStage.Components);
+                    await extensions[Index](context);
                 }
+                components?.ReportCount(uniqueID, extensions.Length, extensions.Length, BasisLoadStage.Components);
             }
 
             BasisAvatar basisAvatar = avatarRoot.AddComponent<BasisAvatar>();
@@ -164,6 +176,7 @@ public static class BasisGltfAvatarLoader
             wrapper.GltfTemplateHolder = holder;
             wrapper.GltfBuiltAvatar = humanoidAvatar;
             wrapper.GltfTemplateAvatarRoot = avatarRoot;
+            report?.ReportProgress(uniqueID, 100, BasisLoadStage.Generating);
             BasisDebug.Log($"Generic (glTF) avatar template ready: {generated.AssetToLoadName}", BasisDebug.LogTag.Event);
             return true;
         }

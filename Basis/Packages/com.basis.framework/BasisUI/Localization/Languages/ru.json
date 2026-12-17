@@ -5980,6 +5980,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "Управлять всем с правого контроллера."
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "Подготовка"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "Ожидание пакета"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "Открытие пакета"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "Загрузка из сети"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "Сохранение в кэш"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "Чтение файла"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "Расшифровка"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "Распаковка пакета"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "Загрузка ресурсов"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "Загрузка сцены"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "Проверка модели"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "Импорт модели"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "Построение модели"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "Добавление компонентов"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "Компиляция шейдеров"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "Активация"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "Готово"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} с"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "осталось ~{0}"
     }
   ]
 }

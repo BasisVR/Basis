@@ -5980,6 +5980,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "すべてを右コントローラーで操作します。"
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "準備中"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "バンドルを待機中"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "バンドルを開いています"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "ダウンロード中"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "キャッシュに保存中"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "ファイルを読み込み中"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "復号中"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "バンドルを展開中"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "アセットを読み込み中"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "シーンを読み込み中"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "モデルを確認中"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "モデルをインポート中"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "モデルを構築中"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "コンポーネントを追加中"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "シェーダーをコンパイル中"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "有効化中"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "準備完了"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0}秒"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "残り約{0}"
     }
   ]
 }

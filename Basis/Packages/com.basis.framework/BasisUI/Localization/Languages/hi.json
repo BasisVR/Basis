@@ -5980,6 +5980,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "सब कुछ दाएँ कंट्रोलर से चलाएँ।"
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "तैयारी हो रही है"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "बंडल की प्रतीक्षा है"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "बंडल खुल रहा है"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "डाउनलोड हो रहा है"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "कैश में सहेजा जा रहा है"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "फ़ाइल पढ़ी जा रही है"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "डिक्रिप्ट हो रहा है"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "बंडल अनपैक हो रहा है"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "एसेट लोड हो रहे हैं"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "दृश्य लोड हो रहा है"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "मॉडल की जाँच हो रही है"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "मॉडल इम्पोर्ट हो रहा है"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "मॉडल बन रहा है"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "कंपोनेंट जोड़े जा रहे हैं"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "शेडर कंपाइल हो रहे हैं"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "सक्रिय हो रहा है"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "तैयार"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} से"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "~{0} बाकी"
     }
   ]
 }

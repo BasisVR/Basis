@@ -5980,6 +5980,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "Alles über den rechten Controller steuern."
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "Wird vorbereitet"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "Warten auf Paket"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "Paket wird geöffnet"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "Wird heruntergeladen"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "Wird im Cache gespeichert"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "Datei wird gelesen"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "Wird entschlüsselt"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "Paket wird entpackt"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "Assets werden geladen"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "Szene wird geladen"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "Modell wird geprüft"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "Modell wird importiert"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "Modell wird aufgebaut"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "Komponenten werden hinzugefügt"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "Shader werden kompiliert"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "Wird aktiviert"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "Bereit"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} s"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "noch ~{0}"
     }
   ]
 }

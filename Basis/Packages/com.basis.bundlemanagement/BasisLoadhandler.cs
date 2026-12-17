@@ -221,14 +221,20 @@ public static partial class BasisLoadHandler
                 // Ticket the reservation with the wrapper it was taken on, so the release finds
                 // this exact wrapper rather than re-deriving a key that may have drifted.
                 loadableBundle.ReservedWrapperKey = wrapper.RegisteredKey ?? Key;
+                string waitKey = BasisGenerateUniqueID.GenerateUniqueID();
+                BasisProgressReport waitLoad = wrapper.AssetBundle != null || wrapper.HasGltfTemplate ? null : report?.BeginLoad(waitKey);
                 try
                 {
-                    await wrapper.WaitForBundleLoadAsync();
+                    using (BasisLoadStep wait = waitLoad != null ? BasisLoadPace.Begin(waitLoad.Next(70, 30), BasisLoadStage.Waiting, null, 1d, 5d) : null)
+                    {
+                        await wrapper.WaitForBundleLoadAsync();
+                        wait?.Complete();
+                    }
 
                     // ensure the bundle connector is updated from the wrapper
                     loadableBundle.BasisBundleConnector = wrapper.LoadableBundle.BasisBundleConnector;
 
-                    GameObject result = await BasisBundleLoadAsset.LoadFromWrapper(DisabledGameobject,wrapper, useContentRemoval, Position, Rotation, ModifyScale, Scale, Selector, Parent, DestroyColliders, ChangeColidersToCorrectLayer, HarvestedHeadChop, RendererLayer);
+                    GameObject result = await BasisBundleLoadAsset.LoadFromWrapper(DisabledGameobject,wrapper, useContentRemoval, Position, Rotation, ModifyScale, Scale, Selector, Parent, DestroyColliders, ChangeColidersToCorrectLayer, HarvestedHeadChop, RendererLayer, waitLoad);
                     if (result == null)
                     {
                         wrapper.DeIncrement();
@@ -244,6 +250,10 @@ public static partial class BasisLoadHandler
                     LoadedBundles.Remove(Key, out var data);
                     return null;
                 }
+                finally
+                {
+                    waitLoad?.ReportProgress(waitKey, 100, BasisLoadStage.Ready);
+                }
             }
         }
 
@@ -256,18 +266,17 @@ public static partial class BasisLoadHandler
             report = new BasisProgressReport();
         }
         string progressKey = BasisGenerateUniqueID.GenerateUniqueID();
-        BasisProgressReport fetch = report.Stage(progressKey, 0, 75);
-        BasisProgressReport activate = report.Stage(progressKey, 75, 100);
-        report.ReportProgress(progressKey, 0, "Preparing scene");
+        BasisProgressReport load = report.BeginLoad(progressKey);
+        load.ReportProgress(progressKey, 0, BasisLoadStage.Preparing);
         try
         {
-            Scene scene = await LoadSceneBundleStaged(makeActiveScene, loadableBundle, fetch, activate, cancellationToken, MaxDownloadSizeInMB);
+            Scene scene = await LoadSceneBundleStaged(makeActiveScene, loadableBundle, load, cancellationToken, MaxDownloadSizeInMB);
             await ThrowIfSceneLoadCancelled(scene, cancellationToken);
             return scene;
         }
         finally
         {
-            report.ReportProgress(progressKey, 100, "Scene ready");
+            load.ReportProgress(progressKey, 100, BasisLoadStage.Ready);
         }
     }
     public static async Task ThrowIfSceneLoadCancelled(Scene scene, CancellationToken cancellationToken)
@@ -286,7 +295,7 @@ public static partial class BasisLoadHandler
         }
         throw new OperationCanceledException(cancellationToken);
     }
-    private static async Task<Scene> LoadSceneBundleStaged(bool makeActiveScene, BasisLoadableBundle loadableBundle, BasisProgressReport fetch, BasisProgressReport activate, CancellationToken cancellationToken, long MaxDownloadSizeInMB)
+    private static async Task<Scene> LoadSceneBundleStaged(bool makeActiveScene, BasisLoadableBundle loadableBundle, BasisProgressReport load, CancellationToken cancellationToken, long MaxDownloadSizeInMB)
     {
         await EnsureInitializationComplete();
         await BasisBeeKeyGrant.EnsureResolvedAsync(loadableBundle, cancellationToken);
@@ -322,7 +331,7 @@ public static partial class BasisLoadHandler
             {
                 if (wrapper.AssetBundle == null)
                 {
-                    await BasisBeeManagement.HandleBundleAndMetaLoading(wrapper, fetch, cancellationToken, MaxDownloadSizeInMB);
+                    await BasisBeeManagement.HandleBundleAndMetaLoading(wrapper, await BundleShare(loadableBundle, load, 50, 75), cancellationToken, MaxDownloadSizeInMB);
                 }
                 else
                 {
@@ -336,7 +345,7 @@ public static partial class BasisLoadHandler
                 }
                 cancellationToken.ThrowIfCancellationRequested();
                 BasisDebug.Log($"Bundle Loaded, Loading Scene", BasisDebug.LogTag.Networking);
-                return await BasisBundleLoadAsset.LoadSceneFromBundleAsync(wrapper, makeActiveScene, activate, cancellationToken);
+                return await BasisBundleLoadAsset.LoadSceneFromBundleAsync(wrapper, makeActiveScene, load.Next(100, 0), cancellationToken);
             }
             finally
             {
@@ -346,10 +355,27 @@ public static partial class BasisLoadHandler
             }
         }
 
-        return await HandleFirstSceneLoad(loadableBundle, makeActiveScene, fetch, activate, cancellationToken, MaxDownloadSizeInMB);
+        return await HandleFirstSceneLoad(loadableBundle, makeActiveScene, load, cancellationToken, MaxDownloadSizeInMB);
     }
 
-    private static async Task<Scene> HandleFirstSceneLoad(BasisLoadableBundle loadableBundle, bool makeActiveScene, BasisProgressReport fetch, BasisProgressReport activate, CancellationToken cancellationToken, long MaxDownloadSizeInMB)
+    private static async Task<BasisProgressReport> BundleShare(BasisLoadableBundle loadableBundle, BasisProgressReport load, float shareOnDisc, float shareDownloading)
+    {
+        string location = loadableBundle?.BasisRemoteBundleEncrypted?.RemoteBeeFileLocation;
+        bool onDisc = false;
+        if (!string.IsNullOrEmpty(location))
+        {
+            onDisc = !loadableBundle.BasisRemoteBundleEncrypted.IsNetworkSourced && BasisIOManagement.TryResolveLocalBeePath(location, out _);
+            if (!onDisc)
+            {
+                (bool found, BasisBEEExtensionMeta info) = await IsMetaDataOnDiscAsync(location);
+                onDisc = found && !string.IsNullOrEmpty(info?.StoredLocal?.DownloadedBeeFileLocation);
+            }
+        }
+        float share = onDisc ? shareOnDisc : shareDownloading;
+        return load.Next(share, 100f - share);
+    }
+
+    private static async Task<Scene> HandleFirstSceneLoad(BasisLoadableBundle loadableBundle, bool makeActiveScene, BasisProgressReport load, CancellationToken cancellationToken, long MaxDownloadSizeInMB)
     {
         string Key = GetBundleKey(loadableBundle);
         BasisTrackedBundleWrapper wrapper = new BasisTrackedBundleWrapper { AssetBundle = null, LoadableBundle = loadableBundle, RegisteredKey = Key };
@@ -368,9 +394,9 @@ public static partial class BasisLoadHandler
 
         try
         {
-            await BasisBeeManagement.HandleBundleAndMetaLoading(wrapper, fetch, cancellationToken, MaxDownloadSizeInMB);
+            await BasisBeeManagement.HandleBundleAndMetaLoading(wrapper, await BundleShare(loadableBundle, load, 50, 75), cancellationToken, MaxDownloadSizeInMB);
             cancellationToken.ThrowIfCancellationRequested();
-            return await BasisBundleLoadAsset.LoadSceneFromBundleAsync(wrapper, makeActiveScene, activate, cancellationToken);
+            return await BasisBundleLoadAsset.LoadSceneFromBundleAsync(wrapper, makeActiveScene, load.Next(100, 0), cancellationToken);
         }
         catch
         {
@@ -414,10 +440,13 @@ public static partial class BasisLoadHandler
         // Ticket the reservation with the wrapper it was taken on, so the release finds this
         // exact wrapper rather than re-deriving a key that may have drifted.
         loadableBundle.ReservedWrapperKey = wrapper.RegisteredKey ?? Key;
+        string progressKey = BasisGenerateUniqueID.GenerateUniqueID();
+        BasisProgressReport load = (report ?? new BasisProgressReport()).BeginLoad(progressKey);
         try
         {
-            await BasisBeeManagement.HandleBundleAndMetaLoading(wrapper, report, cancellationToken, MaxDownloadSizeInMB);
-            GameObject result = await BasisBundleLoadAsset.LoadFromWrapper(DisabledGameobject, wrapper, useContentRemoval, Position, Rotation, ModifyScale, Scale, Selector, Parent, DestroyColliders, ChangeColidersToCorrectLayer, HarvestedHeadChop, RendererLayer);
+            load.ReportProgress(progressKey, 0, BasisLoadStage.Preparing);
+            await BasisBeeManagement.HandleBundleAndMetaLoading(wrapper, await BundleShare(loadableBundle, load, 65, 85), cancellationToken, MaxDownloadSizeInMB);
+            GameObject result = await BasisBundleLoadAsset.LoadFromWrapper(DisabledGameobject, wrapper, useContentRemoval, Position, Rotation, ModifyScale, Scale, Selector, Parent, DestroyColliders, ChangeColidersToCorrectLayer, HarvestedHeadChop, RendererLayer, load);
             if (result == null)
             {
                 wrapper.DeIncrement();
@@ -440,6 +469,10 @@ public static partial class BasisLoadHandler
             LoadedBundles.Remove(Key, out var data);
             CleanupFiles(loadableBundle.BasisLocalEncryptedBundle);
             return null;
+        }
+        finally
+        {
+            load.ReportProgress(progressKey, 100, BasisLoadStage.Ready);
         }
     }
 

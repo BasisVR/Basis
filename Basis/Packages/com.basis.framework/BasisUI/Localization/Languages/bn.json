@@ -5980,6 +5980,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "সবকিছু ডান কন্ট্রোলার থেকে চালান।"
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "প্রস্তুতি চলছে"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "বান্ডেলের অপেক্ষায়"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "বান্ডেল খোলা হচ্ছে"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "ডাউনলোড হচ্ছে"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "ক্যাশে সংরক্ষণ হচ্ছে"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "ফাইল পড়া হচ্ছে"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "ডিক্রিপ্ট হচ্ছে"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "বান্ডেল আনপ্যাক হচ্ছে"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "অ্যাসেট লোড হচ্ছে"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "দৃশ্য লোড হচ্ছে"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "মডেল যাচাই হচ্ছে"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "মডেল ইমপোর্ট হচ্ছে"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "মডেল তৈরি হচ্ছে"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "কম্পোনেন্ট যোগ হচ্ছে"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "শেডার কম্পাইল হচ্ছে"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "সক্রিয় হচ্ছে"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "প্রস্তুত"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} সে"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "~{0} বাকি"
     }
   ]
 }

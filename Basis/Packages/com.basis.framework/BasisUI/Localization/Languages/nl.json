@@ -5980,6 +5980,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "Alles bedienen met de rechtercontroller."
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "Voorbereiden"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "Wachten op bundel"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "Bundel openen"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "Downloaden"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "Opslaan in cache"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "Bestand lezen"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "Ontsleutelen"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "Bundel uitpakken"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "Assets laden"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "Scène laden"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "Model controleren"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "Model importeren"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "Model opbouwen"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "Componenten toevoegen"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "Shaders compileren"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "Activeren"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "Gereed"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} s"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "nog ~{0}"
     }
   ]
 }
