@@ -7,6 +7,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace Basis.Network.Core
 {
@@ -455,8 +456,10 @@ namespace Basis.Network.Core
             {
                 using (TcpClient tcp = new TcpClient(AddressFamily.InterNetwork))
                 {
-                    if (!tcp.ConnectAsync(uri.Host, uri.Port).Wait(timeoutMs))
+                    Task connect = tcp.ConnectAsync(uri.Host, uri.Port);
+                    if (!connect.Wait(timeoutMs))
                     {
+                        connect.ContinueWith(static t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
                         return null;
                     }
                     tcp.ReceiveTimeout = tcp.SendTimeout = timeoutMs;
