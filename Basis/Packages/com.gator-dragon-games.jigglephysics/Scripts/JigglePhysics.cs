@@ -291,7 +291,11 @@ public static class JigglePhysics {
         JiggleSimulateBegin?.Invoke();
     }
 
+    private static int jobsGeneration;
+    public static int JobsGeneration => jobsGeneration;
+
     private static JiggleJobs CreateJiggleJobs(double fixedTime, float fixedDeltaTime) {
+        jobsGeneration++;
         var created = new JiggleJobs(fixedTime, fixedDeltaTime);
         created.OnBeforeSimulate += OnSimulateBegin;
         return created;

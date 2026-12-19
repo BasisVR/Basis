@@ -3,6 +3,8 @@ using Basis.Scripts.BasisSdk.Players;
 using Basis.Scripts.Networking;
 using GatorDragonGames.JigglePhysics;
 using System.Collections.Generic;
+using Unity.Collections;
+using Unity.Jobs;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
@@ -29,7 +31,7 @@ namespace Basis.Scripts.Weather
             public double Time;
         }
         public const float HoldSeconds = 1.5f, MaxWindSpeed = 40f, ProbeInterval = 0.4f, ProbeDistance = 80f, RefreshInterval = 0.5f, ShelteredWind = 0.15f, ResendSpeedSquared = 0.0025f, ResendGust = 0.02f;
-        public const int ProbesPerFrame = 6;
+        public const int MaxRaysPerFrame = 128, RayMaxHits = 4;
         public static bool WindMovesJiggle = true;
         public static Vector3 WindDirection = Vector3.forward;
         public static float WindSpeed, Gust, Rain;
@@ -40,7 +42,13 @@ namespace Basis.Scripts.Weather
         static readonly List<IBasisPlayer> expiredPlayers = new();
         static readonly List<int> rootScratch = new();
         static readonly List<JiggleRig> rigScratch = new();
-        [NoAutoStaticsCleanup] static readonly RaycastHit[] hits = new RaycastHit[8];
+        static readonly Dictionary<IBasisPlayer, Subject> subjectsByPlayer = new();
+        static readonly List<Subject> raySubjects = new();
+        [NoAutoStaticsCleanup] static NativeArray<RaycastCommand> rayCommands;
+        [NoAutoStaticsCleanup] static NativeArray<RaycastHit> rayHits;
+        [NoAutoStaticsCleanup] static JobHandle rayHandle;
+        [NoAutoStaticsCleanup] static bool rayPending, quitHooked;
+        static int sentGeneration = -1;
         static double nextRefresh;
         static int probeCursor;
         static bool windSent;
@@ -97,15 +105,7 @@ namespace Basis.Scripts.Weather
             {
                 return conditions;
             }
-            float exposure = 1f;
-            for (int i = 0; i < Subjects.Count; i++)
-            {
-                if (ReferenceEquals(Subjects[i].Player, player))
-                {
-                    exposure = Subjects[i].Exposure;
-                    break;
-                }
-            }
+            float exposure = player != null && subjectsByPlayer.TryGetValue(player, out Subject subject) ? subject.Exposure : 1f;
             bool active = IsActive;
             return new Conditions
             {
@@ -151,10 +151,12 @@ namespace Basis.Scripts.Weather
             if (!active)
             {
                 SendWind(false);
+                DisposeRays();
                 if (Subjects.Count > 0)
                 {
                     Subjects.Clear();
                     subjectsByKey.Clear();
+                    subjectsByPlayer.Clear();
                 }
                 return;
             }
@@ -165,7 +167,7 @@ namespace Basis.Scripts.Weather
                 RefreshSubjects();
                 ExpirePlayerOverrides();
             }
-            Probe(now);
+            Probe(now, Time.unscaledDeltaTime);
             SendWind(active);
         }
         static void SendWind(bool active)
@@ -183,6 +185,15 @@ namespace Basis.Scripts.Weather
                     }
                 }
                 return;
+            }
+            int generation = JigglePhysics.JobsGeneration;
+            if (generation != sentGeneration)
+            {
+                sentGeneration = generation;
+                for (int i = 0; i < Subjects.Count; i++)
+                {
+                    Subjects[i].SentWind.x = float.NaN;
+                }
             }
             bool global = IsActive;
             Vector3 globalWind = global ? WindDirection * WindSpeed : Vector3.zero;
@@ -232,15 +243,28 @@ namespace Basis.Scripts.Weather
         {
             return subject.Probe != null ? subject.Probe.position : subject.Root.position + Vector3.up * subject.ProbeHeight;
         }
-        static void Probe(double now)
+        static void Probe(double now, float deltaTime)
         {
+            CompleteRays();
             int count = Subjects.Count;
             if (count == 0)
             {
                 return;
             }
-            int budget = Mathf.Min(ProbesPerFrame, count);
-            for (int step = 0; step < count && budget > 0; step++)
+            int want = Mathf.Clamp(Mathf.CeilToInt(count * Mathf.Max(deltaTime, 0.001f) / ProbeInterval), 1, MaxRaysPerFrame);
+            if (!rayCommands.IsCreated)
+            {
+                rayCommands = new NativeArray<RaycastCommand>(MaxRaysPerFrame, Allocator.Persistent);
+                rayHits = new NativeArray<RaycastHit>(MaxRaysPerFrame * RayMaxHits, Allocator.Persistent);
+                if (!quitHooked)
+                {
+                    quitHooked = true;
+                    Application.quitting += DisposeRays;
+                }
+            }
+            QueryParameters query = new QueryParameters(Physics.DefaultRaycastLayers, false, QueryTriggerInteraction.Ignore, false);
+            raySubjects.Clear();
+            for (int step = 0; step < count && raySubjects.Count < want; step++)
             {
                 probeCursor = (probeCursor + 1) % count;
                 Subject subject = Subjects[probeCursor];
@@ -248,32 +272,75 @@ namespace Basis.Scripts.Weather
                 {
                     continue;
                 }
-                budget--;
                 subject.NextProbe = now + ProbeInterval;
-                float target = IsOpenToSky(subject) ? 1f : 0f;
-                subject.Exposure = Mathf.MoveTowards(subject.Exposure, target, ProbeInterval * 2f);
+                rayCommands[raySubjects.Count] = new RaycastCommand(ProbeOrigin(subject) + Vector3.up * 0.05f, Vector3.up, query, ProbeDistance);
+                raySubjects.Add(subject);
             }
-        }
-        static bool IsOpenToSky(Subject subject)
-        {
-            Vector3 origin = ProbeOrigin(subject) + Vector3.up * 0.05f;
-            int hitCount = Physics.RaycastNonAlloc(origin, Vector3.up, hits, ProbeDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < hitCount; i++)
+            int rays = raySubjects.Count;
+            if (rays == 0)
             {
-                Collider collider = hits[i].collider;
-                if (collider != null && !collider.transform.IsChildOf(subject.Root))
-                {
-                    return false;
-                }
+                return;
             }
-            return true;
+            rayHandle = RaycastCommand.ScheduleBatch(rayCommands.GetSubArray(0, rays), rayHits.GetSubArray(0, rays * RayMaxHits), 16, RayMaxHits);
+            rayPending = true;
+            JobHandle.ScheduleBatchedJobs();
+        }
+        static void CompleteRays()
+        {
+            if (!rayPending)
+            {
+                return;
+            }
+            rayPending = false;
+            rayHandle.Complete();
+            for (int i = 0; i < raySubjects.Count; i++)
+            {
+                Subject subject = raySubjects[i];
+                if (subject.Root == null)
+                {
+                    continue;
+                }
+                bool open = true;
+                for (int k = 0; k < RayMaxHits; k++)
+                {
+                    RaycastHit hit = rayHits[i * RayMaxHits + k];
+                    if (!hit.colliderEntityId.IsValid())
+                    {
+                        break;
+                    }
+                    Collider collider = hit.collider;
+                    if (collider != null && !collider.transform.IsChildOf(subject.Root))
+                    {
+                        open = false;
+                        break;
+                    }
+                }
+                subject.Exposure = Mathf.MoveTowards(subject.Exposure, open ? 1f : 0f, ProbeInterval * 2f);
+            }
+            raySubjects.Clear();
+        }
+        static void DisposeRays()
+        {
+            if (rayPending)
+            {
+                rayHandle.Complete();
+                rayPending = false;
+            }
+            raySubjects.Clear();
+            if (rayCommands.IsCreated)
+            {
+                rayCommands.Dispose();
+            }
+            if (rayHits.IsCreated)
+            {
+                rayHits.Dispose();
+            }
         }
         static void RefreshSubjects()
         {
             for (int i = 0; i < Subjects.Count; i++)
             {
                 Subjects[i].Seen = false;
-                Subjects[i].SentWind.x = float.NaN;
             }
             BasisLocalPlayer local = BasisLocalPlayer.Instance;
             if (local != null)
@@ -308,6 +375,10 @@ namespace Basis.Scripts.Weather
                     if (windSent)
                     {
                         ClearSubjectWind(subject);
+                    }
+                    if (subject.Player != null && subjectsByPlayer.TryGetValue(subject.Player, out Subject owned) && ReferenceEquals(owned, subject))
+                    {
+                        subjectsByPlayer.Remove(subject.Player);
                     }
                     if (subject.Key != null)
                     {
@@ -356,13 +427,16 @@ namespace Basis.Scripts.Weather
                 subject = Add(avatar, avatar.transform, head, 1.5f);
             }
             subject.Player = player;
+            if (player != null)
+            {
+                subjectsByPlayer[player] = subject;
+            }
             subject.Seen = true;
         }
         static Subject Add(Object key, Transform root, Transform probe, float probeHeight)
         {
             Subject subject = new Subject { Key = key, Root = root, Probe = probe, ProbeHeight = probeHeight, NextProbe = 0d };
             CaptureJiggle(subject);
-            subject.Exposure = IsOpenToSky(subject) ? 1f : 0f;
             Subjects.Add(subject);
             subjectsByKey[key] = subject;
             return subject;
