@@ -3792,6 +3792,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "Rótulos de gizmos" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "Desenhar Gizmos Por Cima" },
     { "key": "settings.developer.gizmoAllCameras", "value": "Gizmos em Todas as Câmeras" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "Desligar todos os gizmos" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "Desliga cada configuração de gizmo que estiver ativada. Rótulos, desenhar por cima e todas as câmeras mantêm seus valores." },
     { "key": "settings.developer.eyeTracking.title", "value": "Rastreamento Ocular" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "Preferir Olhar do Rastreamento Facial" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "Quando tanto o olhar ocular de um headset quanto o rastreamento facial OSC estão ativos, usa o rastreador facial OSC para o olhar. Desative para preferir o olhar ocular integrado do headset. A pálpebra/piscada sempre vem do rastreamento facial." },

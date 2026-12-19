@@ -3876,6 +3876,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "Etiquetas de gizmos" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "Dibujar gizmos encima" },
     { "key": "settings.developer.gizmoAllCameras", "value": "Gizmos en todas las cámaras" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "Apagar todos los gizmos" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "Apaga cada ajuste de gizmo que esté activado. Etiquetas, dibujar encima y todas las cámaras conservan sus valores." },
     { "key": "settings.developer.eyeTracking.title", "value": "Rastreo ocular" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "Preferir mirada de seguimiento facial" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "Cuando están activos tanto la mirada ocular de un visor como el seguimiento facial OSC, usa el seguimiento facial OSC para la mirada. Desactívalo para preferir la mirada ocular integrada del visor. El párpado/parpadeo siempre proviene del seguimiento facial." },

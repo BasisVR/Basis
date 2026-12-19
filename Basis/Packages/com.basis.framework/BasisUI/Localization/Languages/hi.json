@@ -3876,6 +3876,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "गिज़्मो लेबल" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "गिज़्मो ऊपर खींचें" },
     { "key": "settings.developer.gizmoAllCameras", "value": "सभी कैमरों में गिज़्मो" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "सभी गिज़्मो बंद करें" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "चालू हर गिज़्मो सेटिंग को बंद करता है। लेबल, ऊपर ड्रॉ करना और सभी कैमरे अपने मान बनाए रखते हैं।" },
     { "key": "settings.developer.eyeTracking.title", "value": "आई ट्रैकिंग" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "फेस ट्रैकिंग नज़र को प्राथमिकता दें" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "जब किसी हेडसेट की आई गेज़ और OSC फेस ट्रैकिंग दोनों सक्रिय हों, तो नज़र के लिए OSC फेस ट्रैकर का उपयोग करें। हेडसेट की अंतर्निर्मित आई गेज़ को प्राथमिकता देने के लिए बंद करें। पलक/झपकी हमेशा फेस ट्रैकिंग से आती है।" },

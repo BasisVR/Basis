@@ -3876,6 +3876,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "Gizmo 标签" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "辅助图标置顶显示" },
     { "key": "settings.developer.gizmoAllCameras", "value": "在所有摄像机中显示 Gizmo" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "关闭所有辅助图形" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "关闭所有已开启的辅助图形设置。标签、置顶绘制和所有相机保持原值。" },
     { "key": "settings.developer.eyeTracking.title", "value": "眼部追踪" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "优先使用面部追踪注视" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "当头显的眼睛注视和 OSC 面部追踪同时启用时，使用 OSC 面部追踪器提供注视。关闭则优先使用头显内置的眼睛注视。眼睑 / 眨眼始终来自面部追踪。" },

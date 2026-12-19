@@ -3876,6 +3876,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "ギズモラベル" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "ギズモを最前面に描画" },
     { "key": "settings.developer.gizmoAllCameras", "value": "すべてのカメラにギズモを表示" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "すべてのギズモをオフ" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "オンになっているギズモ設定をすべてオフにします。ラベル、最前面に描画、すべてのカメラの設定は変わりません。" },
     { "key": "settings.developer.eyeTracking.title", "value": "視線トラッキング" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "フェイストラッキングの視線を優先" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "ヘッドセットのアイゲイズとOSCフェイストラッキングの両方がアクティブな場合、視線にOSCフェイストラッカーを使用します。オフにするとヘッドセット内蔵のアイゲイズを優先します。まぶた／まばたきは常にフェイストラッキングから取得されます。" },

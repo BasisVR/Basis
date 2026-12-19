@@ -717,6 +717,11 @@ namespace Basis.BasisUI
 
                 if (BasisSettingsDefaults.ShowDeveloperTab.RawValue)
                 {
+                    PanelButton turnOffAllGizmos = PanelButton.CreateNew(container);
+                    turnOffAllGizmos.Descriptor.SetTitle(BasisLocalization.Get("settings.developer.turnOffAllGizmos"));
+                    turnOffAllGizmos.Descriptor.SetDescription(BasisLocalization.Get("settings.developer.turnOffAllGizmos.description"));
+                    turnOffAllGizmos.OnClicked += SMModuleDebugOptions.TurnOffAllGizmos;
+
                     BuildLoggingSection(container);
 
                     PanelSectionToggle consoleSection = null;

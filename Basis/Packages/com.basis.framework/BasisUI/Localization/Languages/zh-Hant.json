@@ -3876,6 +3876,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "Gizmo 標籤" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "Gizmo 繪製於最上層" },
     { "key": "settings.developer.gizmoAllCameras", "value": "在所有攝影機中顯示 Gizmo" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "關閉所有輔助圖形" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "關閉所有已開啟的輔助圖形設定。標籤、置頂繪製與所有相機保持原值。" },
     { "key": "settings.developer.eyeTracking.title", "value": "眼部追蹤" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "偏好臉部追蹤視線" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "當頭戴裝置的眼睛視線與 OSC 臉部追蹤同時啟用時，使用 OSC 臉部追蹤器來取得視線。關閉則優先使用頭戴裝置內建的眼睛視線。眼瞼／眨眼一律來自臉部追蹤。" },

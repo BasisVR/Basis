@@ -3876,6 +3876,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "گزمو لیبلز" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "گِزمو اوپر کھینچیں" },
     { "key": "settings.developer.gizmoAllCameras", "value": "تمام کیمروں میں گزمو" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "تمام گزموز بند کریں" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "ہر آن گزمو سیٹنگ کو بند کرتا ہے۔ لیبل، اوپر ڈرا کرنا اور تمام کیمرے اپنی قدریں برقرار رکھتے ہیں۔" },
     { "key": "settings.developer.eyeTracking.title", "value": "آنکھ کی ٹریکنگ" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "فیس ٹریکنگ نظر کو ترجیح دیں" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "جب ہیڈسیٹ کی آنکھ کی نظر اور OSC فیس ٹریکنگ دونوں فعال ہوں، تو نظر کے لیے OSC فیس ٹریکر استعمال کریں۔ ہیڈسیٹ کی بلٹ-اِن آنکھ کی نظر کو ترجیح دینے کے لیے بند کریں۔ پلک/جھپک ہمیشہ فیس ٹریکنگ سے آتی ہے۔" },

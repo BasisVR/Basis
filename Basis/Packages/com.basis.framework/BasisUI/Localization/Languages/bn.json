@@ -3876,6 +3876,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "গিজমো লেবেল" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "গিজমো উপরে আঁকুন" },
     { "key": "settings.developer.gizmoAllCameras", "value": "সব ক্যামেরায় গিজমো" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "সব গিজমো বন্ধ করুন" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "চালু থাকা প্রতিটি গিজমো সেটিং বন্ধ করে। লেবেল, উপরে আঁকা এবং সব ক্যামেরা তাদের মান রাখে।" },
     { "key": "settings.developer.eyeTracking.title", "value": "চোখ ট্র্যাকিং" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "ফেস ট্র্যাকিং দৃষ্টি পছন্দ করুন" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "যখন একটি হেডসেটের চোখের দৃষ্টি এবং OSC ফেস ট্র্যাকিং উভয়ই সক্রিয় থাকে, দৃষ্টির জন্য OSC ফেস ট্র্যাকার ব্যবহার করুন। হেডসেটের বিল্ট-ইন চোখের দৃষ্টি পছন্দ করতে বন্ধ করুন। চোখের পাতা/পলক সর্বদা ফেস ট্র্যাকিং থেকে আসে।" },

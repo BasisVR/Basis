@@ -3876,6 +3876,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "Étiquettes de gizmos" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "Dessiner les gizmos au premier plan" },
     { "key": "settings.developer.gizmoAllCameras", "value": "Gizmos dans toutes les caméras" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "Désactiver tous les gizmos" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "Désactive chaque réglage de gizmo activé. Les étiquettes, le dessin au premier plan et toutes les caméras gardent leurs valeurs." },
     { "key": "settings.developer.eyeTracking.title", "value": "Suivi des yeux" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "Préférer le regard du suivi du visage" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "Lorsque le regard oculaire d'un casque et le suivi du visage OSC sont tous deux actifs, utiliser le suivi du visage OSC pour le regard. Désactivez pour préférer le regard oculaire intégré du casque. La paupière/le clignement provient toujours du suivi du visage." },

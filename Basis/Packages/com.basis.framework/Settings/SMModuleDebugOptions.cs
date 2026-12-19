@@ -458,6 +458,50 @@ public partial class SMModuleDebugOptions : BasisSettingsBase
         }
     }
 
+    // Every setting that draws a gizmo. Labels, draw-on-top and all-cameras only change how
+    // other gizmos look, so they keep their values.
+    private static BasisSettingsBinding<bool>[] AllGizmoBindings() => new[]
+    {
+        BasisSettingsDefaults.GizmoCalibrationSpheres,
+        BasisSettingsDefaults.GizmoJiggleVisuals,
+        BasisSettingsDefaults.GizmoAvatarProxy,
+        BasisSettingsDefaults.TrackerGizmos,
+        BasisSettingsDefaults.LinkedTrackerLines,
+        BasisSettingsDefaults.GizmoPointerRay,
+        BasisSettingsDefaults.GizmoHintOffsets,
+        BasisSettingsDefaults.GizmoFootPlacement,
+        BasisSettingsDefaults.GizmoInteractionHover,
+        BasisSettingsDefaults.GizmoFingerTouch,
+        BasisSettingsDefaults.GizmoSeatTargets,
+        BasisSettingsDefaults.GizmoJiggleGrab,
+        BasisSettingsDefaults.GizmoHandGrip,
+        BasisSettingsDefaults.GizmoMouthEye,
+        BasisSettingsDefaults.GizmoEyeGaze,
+        BasisSettingsDefaults.GizmoAudioRanges,
+        BasisSettingsDefaults.GizmoAudioListenerCone,
+        BasisSettingsDefaults.GizmoAudioLevels,
+        BasisSettingsDefaults.GizmoNetworkSync,
+        BasisSettingsDefaults.GizmoNetworkSyncBandwidth,
+        BasisSettingsDefaults.GizmoNetworkPlayers,
+        BasisSettingsDefaults.GizmoNetworkPlayersBandwidth,
+        BasisSettingsDefaults.GizmoNetworkAdditionalInfo,
+        BasisSettingsDefaults.PlayspaceGizmos,
+        BasisSettingsDefaults.ShowVoiceRange,
+        BasisIKSolveGizmoStages.Enabled,
+    };
+
+    public static void TurnOffAllGizmos()
+    {
+        BasisSettingsBinding<bool>[] bindings = AllGizmoBindings();
+        for (int i = 0; i < bindings.Length; i++)
+        {
+            if (bindings[i].RawValue)
+            {
+                bindings[i].SetValue(false);
+            }
+        }
+    }
+
     // Derived gizmo render gate: on whenever any individual gizmo toggle is enabled.
     // Replaces the old master ShowGizmos switch. Gizmo labels are intentionally
     // excluded — they only adorn other gizmos and can't render anything on their own.

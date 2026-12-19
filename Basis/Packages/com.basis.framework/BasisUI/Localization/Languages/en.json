@@ -12939,6 +12939,14 @@
       "value": "Gizmos In All Cameras"
     },
     {
+      "key": "settings.developer.turnOffAllGizmos",
+      "value": "Turn Off All Gizmos"
+    },
+    {
+      "key": "settings.developer.turnOffAllGizmos.description",
+      "value": "Switches off every gizmo setting that is on. Labels, draw on top and all cameras keep their values."
+    },
+    {
       "key": "settings.developer.eyeTracking.title",
       "value": "Eye Tracking"
     },

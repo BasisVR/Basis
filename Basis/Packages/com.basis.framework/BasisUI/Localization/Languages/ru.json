@@ -3876,6 +3876,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "Подписи гизмо" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "Рисовать гизмо поверх всего" },
     { "key": "settings.developer.gizmoAllCameras", "value": "Гизмо во всех камерах" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "Выключить все гизмо" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "Выключает все включённые настройки гизмо. Подписи, отрисовка поверх и все камеры сохраняют свои значения." },
     { "key": "settings.developer.eyeTracking.title", "value": "Отслеживание глаз" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "Предпочитать взгляд от отслеживания лица" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "Когда активны и взгляд глаз гарнитуры, и отслеживание лица по OSC, использовать для взгляда OSC-трекер лица. Отключите, чтобы предпочитать встроенный взгляд глаз гарнитуры. Веки/моргание всегда берутся из отслеживания лица." },

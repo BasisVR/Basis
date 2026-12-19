@@ -3876,6 +3876,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "تسميات الأدوات" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "رسم الأدوات التوضيحية فوق كل شيء" },
     { "key": "settings.developer.gizmoAllCameras", "value": "الأدوات التوضيحية في كل الكاميرات" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "إيقاف كل الأدوات المرئية" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "يوقف كل إعداد أداة مرئية مفعّل. تحتفظ التسميات والرسم في المقدمة وجميع الكاميرات بقيمها." },
     { "key": "settings.developer.eyeTracking.title", "value": "تتبع العين" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "تفضيل نظرة تتبع الوجه" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "عندما تكون نظرة عين سماعة الرأس وتتبع الوجه عبر OSC نشطين معًا، استخدم متتبع الوجه OSC للنظرة. أوقفه لتفضيل نظرة العين المدمجة في سماعة الرأس. يأتي الجفن/الرمش دائمًا من تتبع الوجه." },
