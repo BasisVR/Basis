@@ -1273,7 +1273,6 @@ namespace Cilbox
 			if (declaringType == typeof(Basis.Shims.BasisSaveShim))
 			{
 				if (name != nameof(Basis.Shims.BasisSaveShim.Save) && name != nameof(Basis.Shims.BasisSaveShim.Load) && name != nameof(Basis.Shims.BasisSaveShim.Delete) && name != nameof(Basis.Shims.BasisSaveShim.LoadReadOnly)) return Beyond(MethodItem(declaringType, name), true);
-				Beyond(MethodItem(declaringType, name), false);
 			}
 
 			if (declaringType == typeof(Basis.Shims.BasisServerStorageShim))
