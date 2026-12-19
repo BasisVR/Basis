@@ -469,48 +469,27 @@ sync.Enabled = true;",
                 GroupKey = GroupNetworking,
                 TitleKey = "sdk.cilbox.api.makeNetworkable.title",
                 SummaryKey = "sdk.cilbox.api.makeNetworkable.summary",
-                Requires = new[] { new CilboxApiRequirement("Basis.SafeUtil") },
+                Requires = new[] { new CilboxApiRequirement("Basis.BasisNetworkBehaviour") },
                 Example =
 @"using Basis;
 using Basis.Network.Core;
-using UnityEngine;
 using Cilbox;
 
 [Cilboxable]
-public class Door : MonoBehaviour
+public class Door : BasisNetworkBehaviour
 {
-    BasisNetworkShim net;
+    public bool open;
 
-    void Start()
-    {
-        // A cilboxed script CANNOT derive from BasisNetworkBehaviour — the proxy
-        // that replaces it is not one, so the overrides would never fire. Get the
-        // shim instead; cilbox adds the component on GetComponent.
-        net = gameObject.GetComponent<BasisNetworkShim>();
+    public override void OnNetworkReady() { }
 
-        // SafeUtil.MakeNetworkable(this) does the same thing and returns the shim.
-
-        net.NetworkReady += OnReady;
-        net.NetworkMessageReceived += OnMessage;
-    }
-
-    void OnDestroy()
-    {
-        if (net == null) return;
-        net.NetworkReady -= OnReady;
-        net.NetworkMessageReceived -= OnMessage;
-    }
-
-    void OnReady() { }
-
-    void OnMessage(ushort sender, byte[] buffer, DeliveryMethod method)
+    public override void OnNetworkMessage(ushort sender, byte[] buffer, DeliveryMethod method)
     {
         if (buffer != null && buffer.Length > 0) open = buffer[0] != 0;
     }
 
     void Broadcast(bool value)
     {
-        net.SendCustomNetworkEvent(new byte[] { value ? (byte)1 : (byte)0 },
+        SendCustomNetworkEvent(new byte[] { value ? (byte)1 : (byte)0 },
             DeliveryMethod.ReliableSequenced);
     }
 }",
@@ -525,7 +504,7 @@ public class Door : MonoBehaviour
 @"// Frequent, short-lived updates such as a held object's aim or a scoreboard tick.
 // Players with a direct connection get it peer to peer, everyone else through the
 // server. It arrives in the same NetworkMessageReceived handler as other messages.
-net.SendCustomNetworkEventDirect(state, DeliveryMethod.Sequenced);
+SendCustomNetworkEventDirect(state, DeliveryMethod.Sequenced);
 
 // Keep messages that late joiners or ownership depend on on SendCustomNetworkEvent.",
             },
@@ -536,13 +515,17 @@ net.SendCustomNetworkEventDirect(state, DeliveryMethod.Sequenced);
                 SummaryKey = "sdk.cilbox.api.ownership.summary",
                 Requires = new[] { new CilboxApiRequirement("Basis.BasisNetworkBehaviour") },
                 Example =
-@"if (net.HasNetworkID && net.IsOwnedLocallyOnServer)
+@"if (IsLocalOwner())
 {
     // Only the owner should be writing authoritative state.
 }
 
-net.RequestOwnershipIfNone();
-net.OwnershipTransfer += newOwner => Debug.Log($""owner {newOwner.playerId}"");",
+TakeOwnership();
+
+public override void OnOwnershipTransfer(BasisNetworkPlayer newOwner)
+{
+    // React to the new owner here.
+}",
             },
             new CilboxApiEntry
             {
@@ -552,8 +535,8 @@ net.OwnershipTransfer += newOwner => Debug.Log($""owner {newOwner.playerId}"");"
                 Requires = new[] { new CilboxApiRequirement("Basis.BasisNetworkBehaviour") },
                 Example =
 @"// Cilboxed scripts have no coroutines. Delayed callbacks replace them.
-net.SendCustomEventDelayedSeconds(Close, 3f);
-net.SendCustomEventDelayedFrames(Rebuild, 2);",
+SendCustomEventDelayedSeconds(Close, 3f);
+SendCustomEventDelayedFrames(Rebuild, 2);",
             },
             new CilboxApiEntry
             {
@@ -579,9 +562,9 @@ sync.Enabled = true;",
 @"using Basis.Shims;
 
 // LZ4 on the host. Data that does not shrink is sent as is, plus one byte.
-net.SendCustomNetworkEvent(BasisCompressionShim.Compress(state), DeliveryMethod.ReliableOrdered);
+SendCustomNetworkEvent(BasisCompressionShim.Compress(state), DeliveryMethod.ReliableOrdered);
 
-void OnMessage(ushort sender, byte[] buffer, DeliveryMethod method)
+public override void OnNetworkMessage(ushort sender, byte[] buffer, DeliveryMethod method)
 {
     // Anything malformed, or bigger than MaxLength (1 MB) once unpacked, is null.
     byte[] state = BasisCompressionShim.Decompress(buffer);
@@ -1702,8 +1685,8 @@ void OnDestroy() { manager.Unregister(this); }",
             },
             new CilboxApiNote
             {
-                TitleKey = "sdk.cilbox.note.noNetworkBehaviour.title",
-                BodyKey = "sdk.cilbox.note.noNetworkBehaviour.body",
+                TitleKey = "sdk.cilbox.note.networkBehaviour.title",
+                BodyKey = "sdk.cilbox.note.networkBehaviour.body",
             },
             new CilboxApiNote
             {

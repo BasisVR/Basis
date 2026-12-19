@@ -11,7 +11,9 @@
         "Unity.Mathematics",
         "Unity.Burst",
         "UnityEngine.TestRunner",
-        "BasisSDK"
+        "BasisSDK",
+        "BasisShims",
+        "Cilbox"
     ],
     "includePlatforms": [
         "Editor"
