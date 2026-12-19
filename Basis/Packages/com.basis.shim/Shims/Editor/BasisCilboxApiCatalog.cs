@@ -938,6 +938,18 @@ float speed = BasisWeatherShim.WindSpeed;
 Vector3 heading = BasisWeatherShim.WindDirection;
 float rain = BasisWeatherShim.Rain;
 
+// Per player: give each player their own weather. It replaces the world weather
+// and the automatic roof check for that player. Keep calling it every frame too;
+// it lapses 1.5 s after the last call.
+foreach (IBasisPlayer player in BasisPlayersShim.All)
+{
+    bool indoors = myIndoorZone.bounds.Contains(player.GetPosition());
+    BasisWeatherShim.SetPlayerWeather(player, direction, indoors ? 0.5f : 10f, indoors ? 0f : 0.5f, indoors ? 0f : 1f);
+}
+
+// What one player is getting right now, from your override or the world weather.
+float localWind = BasisWeatherShim.GetPlayerWindSpeed(BasisPlayersShim.Local);
+
 // Rain does not change how anything looks yet; it is there for scripts to read.
 // Players under a roof only get a light breeze, and players can turn wind on
 // jiggle off in their settings.",

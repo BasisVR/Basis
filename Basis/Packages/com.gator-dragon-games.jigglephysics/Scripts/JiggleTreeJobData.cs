@@ -24,7 +24,8 @@ public unsafe struct JiggleTreeJobData : IEquatable<JiggleTreeJobData> {
     public JiggleSimulatedPoint* points;
     public JigglePointParameters* parameters;
     public Bounds bounds;
-    public float windScale;
+    public float4 wind;
+    public int hasWind;
 
     /// <summary>
     /// Every point's children packed end to end: point i's children are
@@ -58,7 +59,8 @@ public unsafe struct JiggleTreeJobData : IEquatable<JiggleTreeJobData> {
         childrenIndices = null;
         childrenOffsets = null;
         bounds = default;
-        windScale = 1f;
+        wind = float4.zero;
+        hasWind = 0;
         Allocate(inputPoints.Count, CountChildren(inputPoints));
         Write(inputPoints, inputParameters, inputChildren);
     }

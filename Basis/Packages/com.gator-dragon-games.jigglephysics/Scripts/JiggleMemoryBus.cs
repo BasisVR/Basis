@@ -153,8 +153,8 @@ public class JiggleMemoryBus {
     private List<JiggleTree> pendingRemoveTrees;
     private List<JiggleTree> pendingAddTrees;
     private Dictionary<int, JiggleRigidTeleport> pendingTeleports;
-    private readonly Dictionary<int, float> windScales = new();
-    private readonly HashSet<int> pendingWindScales = new();
+    private readonly Dictionary<int, float4> treeWinds = new();
+    private readonly HashSet<int> pendingTreeWinds = new();
     // rootID -> index into jiggleTreeStructs[0..treeCount]. Makes tree lookups
     // (PreRemoveTree/RemoveTree/ApplyTeleport) O(1) instead of a linear scan, and lets
     // RemoveTree swap-with-last instead of Array.Copy-compacting. Safe because tree array
@@ -745,7 +745,8 @@ public void GetResults(out JiggleTransform[] poses, out JiggleTreeJobData[] tree
             throw new System.Exception($"JigglePhysics: Invalid index when adding tree to memory bus! {jiggleTree.rootID}:{index}");
         }
         
-        jiggleTreeJobData.windScale = windScales.TryGetValue(jiggleTreeJobData.rootID, out var windScale) ? windScale : 1f;
+        jiggleTreeJobData.hasWind = treeWinds.TryGetValue(jiggleTreeJobData.rootID, out var treeWind) ? 1 : 0;
+        jiggleTreeJobData.wind = treeWind;
         jiggleTreeStructs[treeCount] = jiggleTreeJobData;
         treeGrabs[treeCount] = default;
         if (rootIDToTreeIndex.ContainsKey(jiggleTreeJobData.rootID)) {
@@ -1440,40 +1441,41 @@ public void GetResults(out JiggleTransform[] poses, out JiggleTreeJobData[] tree
         pendingTeleports.Clear();
     }
 
-    public void SetWindScale(int rootID, float scale) {
-        if (scale >= 1f) {
-            if (!windScales.Remove(rootID)) {
-                return;
-            }
-        } else {
-            if (windScales.TryGetValue(rootID, out var current) && current == scale) {
-                return;
-            }
-            windScales[rootID] = scale;
-        }
-        pendingWindScales.Add(rootID);
-    }
-
-    public void ClearWindScales() {
-        foreach (var pair in windScales) {
-            pendingWindScales.Add(pair.Key);
-        }
-        windScales.Clear();
-    }
-
-    public void ApplyPendingWindScales() {
-        if (pendingWindScales.Count == 0) {
+    public void SetTreeWind(int rootID, float4 wind) {
+        if (treeWinds.TryGetValue(rootID, out var current) && math.all(current == wind)) {
             return;
         }
-        foreach (var rootID in pendingWindScales) {
+        treeWinds[rootID] = wind;
+        pendingTreeWinds.Add(rootID);
+    }
+
+    public void ClearTreeWind(int rootID) {
+        if (treeWinds.Remove(rootID)) {
+            pendingTreeWinds.Add(rootID);
+        }
+    }
+
+    public void ClearTreeWinds() {
+        foreach (var pair in treeWinds) {
+            pendingTreeWinds.Add(pair.Key);
+        }
+        treeWinds.Clear();
+    }
+
+    public void ApplyPendingTreeWinds() {
+        if (pendingTreeWinds.Count == 0) {
+            return;
+        }
+        foreach (var rootID in pendingTreeWinds) {
             if (!rootIDToTreeIndex.TryGetValue(rootID, out var treeIndex)) {
                 continue;
             }
             var tree = jiggleTreeStructs[treeIndex];
-            tree.windScale = windScales.TryGetValue(rootID, out var scale) ? scale : 1f;
+            tree.hasWind = treeWinds.TryGetValue(rootID, out var wind) ? 1 : 0;
+            tree.wind = wind;
             jiggleTreeStructs[treeIndex] = tree;
         }
-        pendingWindScales.Clear();
+        pendingTreeWinds.Clear();
     }
 
     public void SetGrabConstraints(JiggleGrabConstraint[] constraints, int count) {

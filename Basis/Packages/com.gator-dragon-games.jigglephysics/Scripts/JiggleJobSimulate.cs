@@ -38,7 +38,7 @@ public struct JiggleJobSimulate : IJobFor {
     public float3 windVelocity;
     public float windGust;
 
-    public const float WindDragPerSpeed = 0.05f;
+    public const float WindDragPerSpeed = 0.06f;
     public const float WindWaveNumber = 3f;
 
     public JiggleJobSimulate(JiggleMemoryBus bus, float fixedDeltaTime) {
@@ -138,28 +138,52 @@ public struct JiggleJobSimulate : IJobFor {
         maxBound = max;
     }
 
-    private unsafe float3 TreeWind(JiggleTreeJobData tree, out float phase, out float3 airStep) {
-        phase = 0f;
-        airStep = float3.zero;
-        var speedSquared = math.lengthsq(windVelocity);
-        var scale = tree.windScale;
-        if (speedSquared < 1e-4f || scale <= 0f) {
-            return float3.zero;
-        }
-        var root = tree.points[0].position;
-        phase = math.dot(root, new float3(0.37f, 0.11f, 0.53f));
-        var t = (float)(timeStamp % 3600.0);
-        var swell = 0.5f + 0.5f * math.sin(t * 0.9f + phase) * math.sin(t * 0.37f + phase * 1.7f);
-        var strength = scale * math.max(0f, 1f + windGust * (swell * 1.6f - 0.5f));
-        airStep = windVelocity * (strength * math.sqrt(deltaTimeSquared));
-        return windVelocity * math.sqrt(speedSquared) * (WindDragPerSpeed * strength);
+    private static float WindRate(float speed) {
+        return 0.6f + speed * 0.08f;
     }
 
-    private unsafe void VerletIntegrate(JiggleTreeJobData tree, float3 wind, float windPhase, float3 airStep) {
+    private static float3 WindSide(float3 direction) {
+        var side = math.cross(new float3(0f, 1f, 0f), direction);
+        var lengthSquared = math.lengthsq(side);
+        return lengthSquared > 1e-6f ? side * math.rsqrt(lengthSquared) : new float3(1f, 0f, 0f);
+    }
+
+    private unsafe float3 TreeWind(JiggleTreeJobData tree, out float phase, out float3 airStep, out float3 treeVelocity, out float treeGust) {
+        phase = 0f;
+        airStep = float3.zero;
+        treeVelocity = tree.hasWind != 0 ? tree.wind.xyz : windVelocity;
+        treeGust = tree.hasWind != 0 ? tree.wind.w : windGust;
+        var speedSquared = math.lengthsq(treeVelocity);
+        if (speedSquared < 1e-4f) {
+            return float3.zero;
+        }
+        var speed = math.sqrt(speedSquared);
+        var direction = treeVelocity / speed;
+        var side = WindSide(direction);
+        var root = tree.points[0].position;
+        phase = math.dot(root, new float3(0.37f, 0.11f, 0.53f));
+        var t = (float)(timeStamp % 3600.0) * WindRate(speed);
+        var layered = 0.5f * math.sin(t * 0.73f + phase) + 0.3f * math.sin(t * 1.91f + phase * 1.3f) + 0.2f * math.sin(t * 4.37f + phase * 2.1f);
+        var burstBase = math.max(0f, math.sin(t * 0.21f + phase * 0.7f));
+        burstBase *= burstBase;
+        var burst = burstBase * burstBase;
+        var strength = math.max(0.05f, 1f + treeGust * (0.6f * layered + 1.2f * burst - 0.2f));
+        var sway = treeGust * (0.35f * math.sin(t * 1.27f + phase * 0.9f) + 0.15f * math.sin(t * 3.1f + phase));
+        var lift = treeGust * 0.12f * math.sin(t * 2.3f + phase * 1.4f);
+        var blow = math.normalize(direction + side * sway + new float3(0f, lift, 0f));
+        airStep = blow * (speed * strength * math.sqrt(deltaTimeSquared));
+        return blow * (speedSquared * WindDragPerSpeed * strength);
+    }
+
+    private unsafe void VerletIntegrate(JiggleTreeJobData tree, float3 wind, float windPhase, float3 airStep, float3 treeVelocity, float treeGust) {
 
         var hasWind = math.lengthsq(wind) > 0f;
-        var flutterTime = (float)(timeStamp % 3600.0) * 5.1f + windPhase;
-        var waveDirection = hasWind ? math.normalize(windVelocity) * WindWaveNumber : float3.zero;
+        var windSpeed = math.length(treeVelocity);
+        var windDirection = hasWind ? treeVelocity / windSpeed : float3.zero;
+        var flutterTime = (float)(timeStamp % 3600.0) * 5.1f * WindRate(windSpeed) + windPhase;
+        var waveDirection = windDirection * WindWaveNumber;
+        var crossWind = hasWind ? WindSide(windDirection) * (math.length(wind) * treeGust * 0.3f) : float3.zero;
+        var alongAmount = treeGust * 0.45f;
         var rootPosition = tree.points[0].workingPosition;
         var rootLastPosition = tree.points[0].position;
         var rootDelta = rootPosition - rootLastPosition;
@@ -191,8 +215,9 @@ public struct JiggleJobSimulate : IJobFor {
                                      +localSpaceVelocity * (1f - parameters->drag)
                                      + gravity * parameters->gravityMultiplier * deltaTimeSquared;
             if (hasWind) {
-                var flutter = 1f + windGust * 0.35f * math.sin(flutterTime - math.dot(point->position, waveDirection));
-                point->workingPosition += wind * (flutter * deltaTimeSquared);
+                var wave = flutterTime - math.dot(point->position, waveDirection);
+                math.sincos(wave, out var waveSin, out var waveCos);
+                point->workingPosition += (wind * (1f + alongAmount * waveSin) + crossWind * waveCos) * deltaTimeSquared;
             }
         }
     }
@@ -869,9 +894,9 @@ public struct JiggleJobSimulate : IJobFor {
         var gatheredColliders = stackalloc int[MaxGatheredColliders];
         var gatheredColliderCount = GatherColliders(minExtentPosition, maxExtentPosition, gatheredColliders);
         var stepCount = math.max(substeps, 1);
-        var wind = TreeWind(tree, out var windPhase, out var airStep);
+        var wind = TreeWind(tree, out var windPhase, out var airStep, out var treeVelocity, out var treeGust);
         for (int step = 0; step < stepCount; step++) {
-            VerletIntegrate(tree, wind, windPhase, airStep);
+            VerletIntegrate(tree, wind, windPhase, airStep, treeVelocity, treeGust);
             // Constrain rolls the step forward itself; there is no separate FinishStep pass.
             Constrain(tree, minExtentPosition, maxExtentPosition, treeGrabs, treeGrabCount, gatheredColliders, gatheredColliderCount);
         }

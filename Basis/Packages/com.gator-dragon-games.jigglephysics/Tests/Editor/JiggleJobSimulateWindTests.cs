@@ -16,9 +16,10 @@ internal unsafe class JiggleJobSimulateWindTests {
         harness = null;
     }
 
-    private void SetWindScale(float scale) {
+    private void SetTreeWind(float3 velocity, float gust) {
         var tree = harness.trees[0];
-        tree.windScale = scale;
+        tree.wind = new float4(velocity, gust);
+        tree.hasWind = 1;
         harness.trees[0] = tree;
     }
 
@@ -61,9 +62,9 @@ internal unsafe class JiggleJobSimulateWindTests {
     }
 
     [Test]
-    public void Wind_ZeroTreeScaleStopsIt() {
+    public void Wind_CalmTreeWindOverridesGlobal() {
         BuildChain(JiggleTestFactory.Params(airDrag: 1f));
-        SetWindScale(0f);
+        SetTreeWind(float3.zero, 0f);
 
         harness.Step();
 
@@ -71,13 +72,13 @@ internal unsafe class JiggleJobSimulateWindTests {
     }
 
     [Test]
-    public void Wind_TreeScaleScalesBothTerms() {
+    public void Wind_TreeWindReplacesGlobal() {
         BuildChain(JiggleTestFactory.Params(airDrag: 1f));
-        SetWindScale(0.25f);
+        SetTreeWind(Wind * 0.5f, 0f);
 
         harness.Step();
 
-        JiggleAssert.AreEqual(new float3(1f, 0f, (ForceStep + Wind.z * Dt) * 0.25f), harness.Point(2).position, JiggleTestFactory.Tolerance);
+        JiggleAssert.AreEqual(new float3(1f, 0f, ForceStep * 0.25f + Wind.z * Dt * 0.5f), harness.Point(2).position, JiggleTestFactory.Tolerance);
     }
 }
 

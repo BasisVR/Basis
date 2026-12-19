@@ -320,12 +320,19 @@ public static class JigglePhysics {
         windGust = gust;
     }
 
-    public static void SetWindScale(int rootID, float scale) {
-        jobs?.SetWindScale(rootID, float.IsFinite(scale) ? Mathf.Clamp01(scale) : 1f);
+    public static void SetTreeWind(int rootID, Vector3 velocity, float gust) {
+        if (!float.IsFinite(velocity.x) || !float.IsFinite(velocity.y) || !float.IsFinite(velocity.z) || !float.IsFinite(gust)) {
+            return;
+        }
+        jobs?.SetTreeWind(rootID, new float4(velocity.x, velocity.y, velocity.z, Mathf.Clamp01(gust)));
     }
 
-    public static void ClearWindScales() {
-        jobs?.ClearWindScales();
+    public static void ClearTreeWind(int rootID) {
+        jobs?.ClearTreeWind(rootID);
+    }
+
+    public static void ClearTreeWinds() {
+        jobs?.ClearTreeWinds();
     }
 
     public static void SetCullingCameras(List<Camera> cameras) {

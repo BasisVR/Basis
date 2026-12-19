@@ -181,12 +181,16 @@ public class JiggleJobs {
         pendingWindGust = gust;
     }
 
-    public void SetWindScale(int rootID, float scale) {
-        _memoryBus.SetWindScale(rootID, scale);
+    public void SetTreeWind(int rootID, float4 wind) {
+        _memoryBus.SetTreeWind(rootID, wind);
     }
 
-    public void ClearWindScales() {
-        _memoryBus.ClearWindScales();
+    public void ClearTreeWind(int rootID) {
+        _memoryBus.ClearTreeWind(rootID);
+    }
+
+    public void ClearTreeWinds() {
+        _memoryBus.ClearTreeWinds();
     }
 
     private void ApplyWind() {
@@ -411,7 +415,7 @@ public class JiggleJobs {
 
         Profiler.BeginSample("JiggleJobs.Simulate.Teleports");
         _memoryBus.ApplyPendingTeleports();
-        _memoryBus.ApplyPendingWindScales();
+        _memoryBus.ApplyPendingTreeWinds();
         Profiler.EndSample();
 
         _memoryBus.ApplyPendingGrabConstraints();
