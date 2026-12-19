@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "Ignora la sujeción automática en VR en los objetos agarrables, de modo que debes mantener pulsado el botón de agarre para llevarlos." },
     { "key": "settings.general.jiggleGrabInteractions", "value": "Interacciones de agarre de jiggle" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "Permite agarrar y tirar de la física de jiggle (cabello, colas y similares) entre tú y otros jugadores. Desactivar esto significa que nunca agarras a nadie y los agarres de nadie te afectan a ti. El permiso por jugador se encuentra en el panel de cada jugador." },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "El viento mueve el jiggle" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "Permite que el viento de un mundo mueva el cabello, las colas y otras físicas jiggle de todos los avatares. En lugares resguardados solo llega una brisa ligera." },
     { "key": "settings.general.contactsFromOthers", "value": "Contactos de otros jugadores" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "Permite que las manos, cabezas y cuerpos de otros jugadores activen los receptores de contacto de tu avatar, como toquecitos en la nariz o palmaditas en la cabeza que cambian tus interruptores de Vixxy. Los jugadores bloqueados o con las interacciones desactivadas nunca los activan." },
     { "key": "settings.general.bodyHaptics", "value": "Háptica corporal" },

@@ -28,6 +28,7 @@ namespace Basis.EventDriver
             GazeFoveationAuto = new BasisMarker(Group, "Eye.GazeFoveationAuto"),
             BodyEvidenceSample = new BasisMarker(Group, "Calibration.BodyEvidenceSample"),
             HighPlayerCap = new BasisMarker(Group, "PerfLimits.HighPlayerCap"),
+            WeatherSimulate = new BasisMarker(Group, "Weather.Simulate"),
             DesktopFileDrop = new BasisMarker(Group, "Platform.DesktopFileDrop"),
             DesktopClipboard = new BasisMarker(Group, "Platform.DesktopClipboard"),
             OnUpdateCallbacks = new BasisMarker(Group, "OnUpdateCallbacks"),

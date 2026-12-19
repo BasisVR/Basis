@@ -820,6 +820,11 @@ namespace Basis.BasisUI
                 toggleJiggleGrabInteractions.Descriptor.SetTitle(BasisLocalization.Get("settings.general.jiggleGrabInteractions"));
                 toggleJiggleGrabInteractions.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.jiggleGrabInteractions.tooltip"));
 
+                PanelToggle toggleWeatherWindMovesJiggle = PanelToggle.CreateNewEntry(container);
+                toggleWeatherWindMovesJiggle.AssignBinding(BasisSettingsDefaults.WeatherWindMovesJiggle);
+                toggleWeatherWindMovesJiggle.Descriptor.SetTitle(BasisLocalization.Get("settings.general.weatherWindMovesJiggle"));
+                toggleWeatherWindMovesJiggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.weatherWindMovesJiggle.tooltip"));
+
                 PanelToggle toggleContactsFromOthers = PanelToggle.CreateNewEntry(container);
                 toggleContactsFromOthers.AssignBinding(BasisSettingsDefaults.ContactsFromOthers);
                 toggleContactsFromOthers.Descriptor.SetTitle(BasisLocalization.Get("settings.general.contactsFromOthers"));
@@ -4750,6 +4755,7 @@ namespace Basis.BasisUI
             BasisSettingsDefaults.DisablePropPickup.ResetToDefault();
             BasisSettingsDefaults.DisableVRAutoHold.ResetToDefault();
             BasisSettingsDefaults.JiggleGrabInteractions.ResetToDefault();
+            BasisSettingsDefaults.WeatherWindMovesJiggle.ResetToDefault();
             BasisSettingsDefaults.ContactsFromOthers.ResetToDefault();
             BasisSettingsDefaults.BodyHaptics.ResetToDefault();
             BasisSettingsDefaults.BodyHapticsFromOthers.ResetToDefault();

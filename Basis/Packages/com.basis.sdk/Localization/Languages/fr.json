@@ -754,6 +754,8 @@
     { "key": "sdk.cilbox.api.localPlayer.summary", "value": "Téléportation, réapparition, immobilisation et les valeurs de déplacement du joueur sur ce client." },
     { "key": "sdk.cilbox.api.velocity.title", "value": "Vitesse du joueur" },
     { "key": "sdk.cilbox.api.velocity.summary", "value": "Propulser, pousser ou ralentir le joueur local avec une vitesse, et lire à quelle vitesse il se déplace." },
+    { "key": "sdk.cilbox.api.weather.title", "value": "Météo" },
+    { "key": "sdk.cilbox.api.weather.summary", "value": "Définir le vent et la pluie pour tout le monde dans ton monde. Le vent fait bouger les os jiggle des avatars, et les scripts peuvent lire la météo." },
     { "key": "sdk.cilbox.api.poseOverride.title", "value": "Remplacement de pose" },
     { "key": "sdk.cilbox.api.poseOverride.summary", "value": "Pose les mains, les bras, la tête ou le corps du joueur local par-dessus son suivi, avec un fondu pour entrer et sortir en douceur, et lit la pose que son suivi aurait donnée. Mondes, avatar porté et props qu'il a fait apparaître uniquement." },
     { "key": "sdk.cilbox.api.remotePose.title", "value": "Passe de pose distante" },

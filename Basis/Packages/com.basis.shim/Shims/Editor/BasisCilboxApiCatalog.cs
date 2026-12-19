@@ -913,6 +913,37 @@ main.startColor = Color.green;",
             // ---------------------------------------------------------- audio
             new CilboxApiEntry
             {
+                GroupKey = GroupPhysics,
+                TitleKey = "sdk.cilbox.api.weather.title",
+                SummaryKey = "sdk.cilbox.api.weather.summary",
+                Requires = new[] { new CilboxApiRequirement("Basis.Shims.BasisWeatherShim", "SetWeather") },
+                Example =
+@"using Basis.Shims;
+
+// Worlds only, and only while you keep calling it: call it every frame from
+// Update. Stop calling (or leave the world) and the weather clears after 1.5 s.
+// Direction is world space, speed is metres per second (capped at 40),
+// gust and rain are 0..1.
+void Update()
+{
+    Vector3 direction = Quaternion.Euler(0f, 45f, 0f) * Vector3.forward;
+    BasisWeatherShim.SetWeather(direction, 10f, 0.5f, 1f);
+}
+
+// Clear it straight away, for example when a storm trigger turns off.
+BasisWeatherShim.ClearWeather();
+
+// Props can read it, to point a weather vane or spin a windmill.
+float speed = BasisWeatherShim.WindSpeed;
+Vector3 heading = BasisWeatherShim.WindDirection;
+float rain = BasisWeatherShim.Rain;
+
+// Rain does not change how anything looks yet; it is there for scripts to read.
+// Players under a roof only get a light breeze, and players can turn wind on
+// jiggle off in their settings.",
+            },
+            new CilboxApiEntry
+            {
                 GroupKey = GroupAudio,
                 TitleKey = "sdk.cilbox.api.audioSource.title",
                 SummaryKey = "sdk.cilbox.api.audioSource.summary",

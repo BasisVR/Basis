@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "تجاهل الإمساك التلقائي في VR على الأغراض، بحيث يجب أن تستمر في الضغط على زر المسك لحملها." },
     { "key": "settings.general.jiggleGrabInteractions", "value": "تفاعلات إمساك jiggle" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "اسمح بإمساك وسحب فيزياء jiggle (الشعر، الذيول، وما شابه) بينك وبين اللاعبين الآخرين. إيقاف هذا يعني أنك لا تمسك بأحد أبدًا ولا تؤثر إمساكات أحد فيك. الإذن لكل لاعب موجود في لوحة كل لاعب." },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "الرياح تحرك فيزياء الاهتزاز" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "تتيح لرياح العالم تحريك الشعر والذيول وفيزياء الاهتزاز الأخرى لكل الأفاتارات. في الأماكن المحمية لا يصل إلا نسيم خفيف." },
     { "key": "settings.general.contactsFromOthers", "value": "التلامس من اللاعبين الآخرين" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "يسمح لأيدي اللاعبين الآخرين ورؤوسهم وأجسامهم بتفعيل مستقبلات التلامس على أفاتارك، مثل النقر على الأنف والتربيت على الرأس التي تغيّر مفاتيح Vixxy الخاصة بك. اللاعبون المحظورون واللاعبون الذين عطّلوا التفاعلات لا يفعّلونها أبدًا." },
     { "key": "settings.general.bodyHaptics", "value": "اللمس الجسدي" },

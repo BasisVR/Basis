@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "Ignore le maintien automatique VR des objets ramassés, vous devez donc continuer à maintenir le bouton de saisie pour les porter." },
     { "key": "settings.general.jiggleGrabInteractions", "value": "Interactions de prise du jiggle" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "Autorise à saisir et tirer la physique jiggle (cheveux, queues et similaires) entre vous et les autres joueurs. Désactiver ceci signifie que vous ne saisissez jamais personne et que personne ne peut vous saisir. La permission par joueur se trouve dans le panneau de chaque joueur." },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "Le vent anime le jiggle" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "Laisse le vent d'un monde agiter les cheveux, les queues et les autres physiques jiggle de tous les avatars. Les endroits abrités ne reçoivent qu'une légère brise." },
     { "key": "settings.general.contactsFromOthers", "value": "Contacts des autres joueurs" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "Permet aux mains, têtes et corps des autres joueurs de déclencher les récepteurs de contact de ton avatar, comme les boops et les caresses sur la tête qui changent tes interrupteurs Vixxy. Les joueurs bloqués ou dont les interactions sont désactivées ne les déclenchent jamais." },
     { "key": "settings.general.bodyHaptics", "value": "Haptique corporelle" },

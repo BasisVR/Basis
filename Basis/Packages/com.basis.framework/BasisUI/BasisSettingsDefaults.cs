@@ -1305,6 +1305,7 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<bool> DisableVRAutoHold = new("disablevrautohold", new BasisPlatformDefault<bool>(false));
         // Master switch for jiggle grab-and-pull: off = never initiate, never be grabbed, never apply observed grabs.
         public static BasisSettingsBinding<bool> JiggleGrabInteractions = new("jigglegrabinteractions", new BasisPlatformDefault<bool>(true));
+        public static BasisSettingsBinding<bool> WeatherWindMovesJiggle = new("weatherwindmovesjiggle", new BasisPlatformDefault<bool>(true));
         public static BasisSettingsBinding<bool> ContactsFromOthers = new("contactsfromothers", new BasisPlatformDefault<bool>(true));
         public static BasisSettingsBinding<bool> BodyHaptics = new("bodyhaptics", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> BodyHapticsFromOthers = new("bodyhapticsfromothers", new BasisPlatformDefault<bool>(true));
@@ -2760,6 +2761,9 @@ namespace Basis.BasisUI
             AllowUntrustedScriptPermissions.OnChanged -= BasisCilboxPermissions.UntrustedChanged;
             AllowUntrustedScriptPermissions.OnChanged += BasisCilboxPermissions.UntrustedChanged;
             DisableVRAutoHold.LoadBindingValue();
+            WeatherWindMovesJiggle.LoadBindingValue();
+            Basis.Scripts.Weather.BasisWeather.WindMovesJiggle = WeatherWindMovesJiggle.RawValue;
+            WeatherWindMovesJiggle.OnChanged += on => Basis.Scripts.Weather.BasisWeather.WindMovesJiggle = on;
             JiggleGrabInteractions.LoadBindingValue();
             Basis.Scripts.BasisSdk.Interactions.BasisJiggleGrabPermissions.MasterEnabled = JiggleGrabInteractions.RawValue;
             JiggleGrabInteractions.OnChanged += on =>

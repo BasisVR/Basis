@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "Ignoriert das VR-Auto-Halten bei aufgenommenen Objekten, sodass du die Greif-Taste gedrückt halten musst, um sie zu tragen." },
     { "key": "settings.general.jiggleGrabInteractions", "value": "Jiggle-Greif-Interaktionen" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "Erlaubt das Greifen und Ziehen von Jiggle-Physik (Haare, Schwänze und Ähnliches) zwischen dir und anderen Spielern. Ausschalten bedeutet, dass du niemanden greifst und niemandes Griffe dich betreffen. Die Berechtigung pro Spieler befindet sich im jeweiligen Spielerpanel." },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "Wind bewegt Jiggle" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "Lässt den Wind einer Welt Haare, Schwänze und andere Jiggle-Physik an allen Avataren bewegen. An geschützten Stellen weht nur eine leichte Brise." },
     { "key": "settings.general.contactsFromOthers", "value": "Kontakte von anderen Spielern" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "Erlaubt Händen, Köpfen und Körpern anderer Spieler, Kontaktempfänger auf deinem Avatar auszulösen, etwa Stupser und Kopftätscheln, die deine Vixxy-Schalter ändern. Blockierte Spieler und Spieler mit deaktivierten Interaktionen lösen sie nie aus." },
     { "key": "settings.general.bodyHaptics", "value": "Körper-Haptik" },

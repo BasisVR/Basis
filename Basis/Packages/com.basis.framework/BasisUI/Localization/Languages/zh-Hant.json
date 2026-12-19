@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "忽略拾取物的 VR 自動握持，因此您必須持續按住抓取按鈕才能攜帶它們。" },
     { "key": "settings.general.jiggleGrabInteractions", "value": "搖晃部位抓取互動" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "允許你與其他玩家之間互相抓取並拉動搖晃物理效果（頭髮、尾巴等類似部位）。關閉此選項後，你不會抓取任何人，別人的抓取也不會影響到你。每位玩家各自的權限設定在其個人面板中。" },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "風吹動抖動物理" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "讓世界中的風吹動所有虛擬形象的頭髮、尾巴和其他抖動物理。在遮蔽處只有輕微的微風。" },
     { "key": "settings.general.contactsFromOthers", "value": "來自其他玩家的接觸" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "允許其他玩家的手、頭和身體觸發你虛擬形象上的接觸接收器，例如戳鼻子和摸頭，從而切換你的 Vixxy 開關。被封鎖的玩家和關閉了互動的玩家永遠無法觸發。" },
     { "key": "settings.general.bodyHaptics", "value": "身體觸覺" },

@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "Negeer VR auto-hold op pickups, zodat je de grijpknop ingedrukt moet houden om ze te dragen." },
     { "key": "settings.general.jiggleGrabInteractions", "value": "Jiggle-grijpinteracties" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "Sta toe dat jiggle-physics (haar, staarten en dergelijke) tussen jou en andere spelers gegrepen en getrokken wordt. Dit uitzetten betekent dat je nooit iemand grijpt en niemands grepen jou beïnvloeden. Toestemming per speler is te vinden in het paneel van elke speler." },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "Wind beweegt jiggle" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "Laat de wind van een wereld haar, staarten en andere jiggle-fysica op alle avatars bewegen. Op beschutte plekken waait alleen een zacht briesje." },
     { "key": "settings.general.contactsFromOthers", "value": "Contacten van andere spelers" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "Laat handen, hoofden en lichamen van andere spelers contactontvangers op je avatar activeren, zoals boops en aaitjes over je hoofd die je Vixxy-schakelaars veranderen. Geblokkeerde spelers en spelers met uitgeschakelde interacties activeren ze nooit." },
     { "key": "settings.general.bodyHaptics", "value": "Lichaamshaptiek" },

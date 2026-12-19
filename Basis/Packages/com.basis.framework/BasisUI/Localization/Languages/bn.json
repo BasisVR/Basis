@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "পিকআপে VR অটো-হোল্ড উপেক্ষা করুন, যাতে সেগুলো বহন করতে আপনাকে গ্র্যাব বোতাম চেপে ধরে রাখতে হয়।" },
     { "key": "settings.general.jiggleGrabInteractions", "value": "জিগল গ্র্যাব ইন্টার‍্যাকশন" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "আপনার ও অন্য খেলোয়াড়দের মধ্যে জিগল ফিজিক্স (চুল, লেজ এবং অনুরূপ) ধরা ও টানার অনুমতি দিন। এটি বন্ধ করার অর্থ আপনি কাউকে কখনো ধরবেন না এবং কারো গ্র্যাব আপনাকে প্রভাবিত করবে না। প্রতি-খেলোয়াড় অনুমতি প্রতিটি খেলোয়াড়ের প্যানেলে থাকে।" },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "বাতাসে জিগল নড়ে" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "ওয়ার্ল্ডের বাতাসকে সব অ্যাভাটারের চুল, লেজ ও অন্যান্য জিগল ফিজিক্স নাড়াতে দেয়। আড়ালের জায়গায় শুধু হালকা হাওয়া লাগে।" },
     { "key": "settings.general.contactsFromOthers", "value": "অন্য খেলোয়াড়দের স্পর্শ" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "অন্য খেলোয়াড়দের হাত, মাথা ও শরীরকে আপনার অবতারের কন্টাক্ট রিসিভার চালু করতে দিন, যেমন নাকে টোকা বা মাথায় হাত বুলানো যা আপনার Vixxy টগল বদলায়। ব্লক করা খেলোয়াড় এবং যাদের ইন্টারঅ্যাকশন বন্ধ, তারা কখনো এগুলো চালু করে না।" },
     { "key": "settings.general.bodyHaptics", "value": "বডি হ্যাপটিক্স" },

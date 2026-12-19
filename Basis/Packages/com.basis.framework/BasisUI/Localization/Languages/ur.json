@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "پک اپس پر VR آٹو-ہولڈ کو نظر انداز کریں، تاکہ انہیں لے جانے کے لیے آپ کو گرَیب بٹن دبائے رکھنا پڑے۔" },
     { "key": "settings.general.jiggleGrabInteractions", "value": "جِگل گرَیب تعاملات" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "آپ اور دوسرے کھلاڑیوں کے درمیان جِگل فزکس (بال، دم، اور اسی طرح کی چیزیں) پکڑنے اور کھینچنے کی اجازت دیں۔ اسے بند کرنے کا مطلب ہے آپ کبھی کسی کو نہیں پکڑتے اور کسی کی گرَیب آپ پر اثر نہیں ڈالتی۔ فی کھلاڑی اجازت ہر کھلاڑی کے پینل میں موجود ہے۔" },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "ہوا سے جِگل ہلتا ہے" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "ورلڈ کی ہوا کو تمام اوتاروں کے بال، دُمیں اور دیگر جِگل فزکس ہلانے دیتا ہے۔ اوٹ والی جگہوں پر صرف ہلکی ہوا لگتی ہے۔" },
     { "key": "settings.general.contactsFromOthers", "value": "دوسرے کھلاڑیوں کا لمس" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "دوسرے کھلاڑیوں کے ہاتھوں، سروں اور جسموں کو آپ کے اوتار کے کانٹیکٹ ریسیورز چلانے دیں، جیسے ناک پر ٹھونگا یا سر سہلانا جو آپ کے Vixxy ٹوگل بدلتے ہیں۔ بلاک کیے گئے کھلاڑی اور جن کی انٹرایکشنز بند ہیں، کبھی انہیں نہیں چلاتے۔" },
     { "key": "settings.general.bodyHaptics", "value": "جسمانی ہیپٹکس" },

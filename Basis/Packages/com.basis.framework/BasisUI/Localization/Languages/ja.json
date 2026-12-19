@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "ピックアップのVR自動ホールドを無視し、運ぶにはグラブボタンを押し続ける必要があります。" },
     { "key": "settings.general.jiggleGrabInteractions", "value": "ジグルの掴み操作" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "あなたと他のプレイヤーとの間で、ジグル物理演算（髪、尻尾など）を掴んで引っ張ることを許可します。オフにすると、あなたは誰も掴めなくなり、誰の掴みもあなたに影響しなくなります。プレイヤーごとの許可設定は各プレイヤーのパネルにあります。" },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "風でジグルが揺れる" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "ワールドの風で、すべてのアバターの髪や尻尾などのジグル物理が揺れます。風を遮る場所ではそよ風程度になります。" },
     { "key": "settings.general.contactsFromOthers", "value": "他のプレイヤーからのコンタクト" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "他のプレイヤーの手、頭、体があなたのアバターのコンタクトレシーバーを反応させられるようにします。鼻をつつく、頭をなでるなどで Vixxy のトグルが切り替わります。ブロックしたプレイヤーやインタラクションを無効にしたプレイヤーは反応させられません。" },
     { "key": "settings.general.bodyHaptics", "value": "ボディハプティクス" },

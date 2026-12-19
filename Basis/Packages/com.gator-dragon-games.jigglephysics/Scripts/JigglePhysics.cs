@@ -96,6 +96,7 @@ public static class JigglePhysics {
 
         jobs = GetJiggleJobs(lastFixedCurrentTime, fixedDeltaTime);
         jobs.SetCollisionCulling(collisionFrustumCull, collisionDistanceCull, collisionCullDistance, cullingCameraBuffer, cullingCameraCount);
+        jobs.SetWind(windVelocity, windGust);
 
         pendingRealTime = realTime;
         preparedThisFrame = true;
@@ -146,6 +147,7 @@ public static class JigglePhysics {
 
         jobs = GetJiggleJobs(lastFixedCurrentTime, fixedDeltaTime);
         jobs.SetCollisionCulling(collisionFrustumCull, collisionDistanceCull, collisionCullDistance, cullingCameraBuffer, cullingCameraCount);
+        jobs.SetWind(windVelocity, windGust);
         jobs.Simulate(lastFixedCurrentTime, realTime, skips);
         skips = 0;
         hasRunThisFrame = true;
@@ -159,6 +161,7 @@ public static class JigglePhysics {
 
     public static void CompletePose() {
         jobs?.CompletePoses();
+        JigglePoseCompleted?.Invoke();
     }
 
     public static void CompleteSimulate() {
@@ -186,12 +189,15 @@ public static class JigglePhysics {
         initializedRendering = false;
         _globalDirty = true;
         jobs?.Dispose();
-        jobs = new JiggleJobs(Time.fixedTimeAsDouble, Time.fixedDeltaTime);
+        jobs = CreateJiggleJobs(Time.fixedTimeAsDouble, Time.fixedDeltaTime);
     }
 
     public static void Dispose() {
-        jobs?.Dispose();
         JiggleRenderer.Dispose();
+        jobs?.Dispose();
+        hasRunThisFrame = false;
+        lastFixedCurrentTime = 0;
+        skips = 0;
         rootJiggleTreeSegments = new List<JiggleTreeSegment>();
         jiggleRootLookup = new Dictionary<Transform, JiggleTreeSegment>();
         animatedRootSegments.Clear();
@@ -276,6 +282,50 @@ public static class JigglePhysics {
         collisionFrustumCull = frustumCull;
         collisionDistanceCull = distanceCull;
         collisionCullDistance = maxDistance;
+    }
+
+    public static event Action JigglePoseCompleted;
+    public static event Action JiggleSimulateBegin;
+
+    private static void OnSimulateBegin() {
+        JiggleSimulateBegin?.Invoke();
+    }
+
+    private static JiggleJobs CreateJiggleJobs(double fixedTime, float fixedDeltaTime) {
+        var created = new JiggleJobs(fixedTime, fixedDeltaTime);
+        created.OnBeforeSimulate += OnSimulateBegin;
+        return created;
+    }
+
+    public static int GetOverlappingJigglePointsNoAlloc(Bounds bounds, JiggleTreeJobData[] pointCollections) {
+        if (jobs == null || pointCollections == null) {
+            return 0;
+        }
+        if (jobs.IsSimulating) {
+            Debug.LogError("GetOverlappingJigglePointsNoAlloc read jiggle memory while the simulation is running. Call it from JigglePoseCompleted or JiggleSimulateBegin.");
+            return 0;
+        }
+        return jobs.GetOverlappingJigglePointsNoAlloc(bounds, pointCollections);
+    }
+
+    public static void ScheduleCustomJob<T>(T job) where T : struct, IJiggleCustomJob {
+        jobs?.ScheduleCustomJob(job);
+    }
+
+    private static float3 windVelocity;
+    private static float windGust;
+
+    public static void SetWind(Vector3 velocity, float gust) {
+        windVelocity = velocity;
+        windGust = gust;
+    }
+
+    public static void SetWindScale(int rootID, float scale) {
+        jobs?.SetWindScale(rootID, float.IsFinite(scale) ? Mathf.Clamp01(scale) : 1f);
+    }
+
+    public static void ClearWindScales() {
+        jobs?.ClearWindScales();
     }
 
     public static void SetCullingCameras(List<Camera> cameras) {
@@ -433,7 +483,7 @@ public static class JigglePhysics {
             jobs?.SetTreeBacklog(false);
             return jobs;
         }
-        jobs ??= new JiggleJobs(fixedTime, fixedDeltaTime);
+        jobs ??= CreateJiggleJobs(fixedTime, fixedDeltaTime);
         jobs.SetFixedDeltaTime(fixedDeltaTime);
         bool backlogRemains = GetJiggleTrees();
         _globalDirty = backlogRemains;

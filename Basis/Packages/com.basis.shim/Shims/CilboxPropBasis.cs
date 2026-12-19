@@ -191,6 +191,7 @@ namespace Cilbox
 			// Props may ask whether the local player sits; the seat itself is a world object.
 			{ typeof(Basis.Shims.BasisSeatShim), new HashSet<string>{ $"get_{nameof(Basis.Shims.BasisSeatShim.IsSeated)}" } },
 			{ typeof(Basis.Shims.BasisVelocityShim), new HashSet<string>{ $"get_{nameof(Basis.Shims.BasisVelocityShim.Velocity)}" } },
+			{ typeof(Basis.Shims.BasisWeatherShim), new HashSet<string>{ $"get_{nameof(Basis.Shims.BasisWeatherShim.WindSpeed)}", $"get_{nameof(Basis.Shims.BasisWeatherShim.WindDirection)}", $"get_{nameof(Basis.Shims.BasisWeatherShim.Rain)}" } },
 			// Jiggle grab/touch events, so a prop with jiggle can answer being handled the same way
 			// an avatar or a world object can.
 			{ typeof(Basis.Shims.BasisJiggleEventShim), new HashSet<string>{

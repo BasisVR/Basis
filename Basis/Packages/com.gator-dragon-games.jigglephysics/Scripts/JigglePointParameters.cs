@@ -99,10 +99,8 @@ public struct JiggleTreeInputParameters {
     public JiggleTreeCurvedFloat airDrag;         // 0..1
     public JiggleTreeCurvedFloat gravity;         // arbitrary
     public JiggleTreeCurvedFloat collisionRadius; // >= 0
-    // Never reached the runtime: ToJigglePointParameters has always emitted a hard 1, and every
-    // shipped preset serialized this as 0. Honouring it now would slerp each bone's correction
-    // back to its animated pose and switch jiggle off wholesale, so it stays retired.
-    //public float blend;                         // 0..1
+    public float blend;                           // 0..1
+    public bool useBlend;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public JigglePointParameters ToJigglePointParameters(float normalizedDistanceFromRoot) {
@@ -136,7 +134,7 @@ public struct JiggleTreeInputParameters {
             angleLimited = angleLimitToggle,
             angleLimit = angleLimitVal,
             angleLimitSoften = angleLimitSoften,
-            blend = 1f,
+            blend = useBlend ? Mathf.Clamp01(blend) : 1f,
             drag = dragVal,
             airDrag = airVal,
             collisionRadius = collisionVal
@@ -156,6 +154,8 @@ public struct JiggleTreeInputParameters {
             collisionRadius = new JiggleTreeCurvedFloat(0.1f),
             soften = 0f,
             angleLimitSoften = 0f,
+            blend = 1f,
+            useBlend = false,
         };
     }
 
@@ -173,6 +173,7 @@ public struct JiggleTreeInputParameters {
         ignoreRootMotion = Mathf.Clamp01(ignoreRootMotion);
         soften = Mathf.Clamp01(soften);
         angleLimitSoften = Mathf.Clamp01(angleLimitSoften);
+        blend = Mathf.Clamp01(blend);
     }
 }
 

@@ -87,6 +87,12 @@ public unsafe class JiggleTree {
         hasJiggleTreeStruct = false;
     }
 
+    internal void DisposeImmediate() {
+        if (!hasJiggleTreeStruct) return;
+        jiggleTreeJobData.DisposeImmediate();
+        hasJiggleTreeStruct = false;
+    }
+
     /// <summary>
     /// Immediately resamples the rest pose of the bones in the tree. This can be useful if you have modified the bones' transforms on initialization and want to control when the rest pose is sampled.
     /// Not used normally because 0 scale bones get merged, and aren't part of the tree. So we typically want to regenerate the entire tree in that case.
@@ -125,6 +131,14 @@ public unsafe class JiggleTree {
         jiggleTreeJobData.transformIndexOffset = (uint)offset;
     }
 
+    public static int GetRootID(Transform root) {
+#if UNITY_6000_4_OR_NEWER
+        return root.GetEntityId().GetHashCode();
+#else
+        return root.GetInstanceID();
+#endif
+    }
+
     public JiggleTree(List<Transform> bones, List<JiggleSimulatedPoint> points, List<JigglePointParameters> parameters, List<Transform> personalColliderTransforms, List<JiggleCollider> personalColliders, List<Vector3> restPositions, List<Quaternion> restRotations, List<int> childrenIndices) {
         dirty = false;
         this.bones = bones.ToArray();
@@ -132,11 +146,7 @@ public unsafe class JiggleTree {
         this.restRotations = restRotations.ToArray();
         this.personalColliders = personalColliders.ToArray();
         this.personalColliderTransforms = personalColliderTransforms.ToArray();
-#if UNITY_6000_4_OR_NEWER
-        rootID = bones[0].GetEntityId().GetHashCode();
-#else
-        rootID = bones[0].GetInstanceID();
-#endif
+        rootID = GetRootID(bones[0]);
         jiggleTreeJobData = new JiggleTreeJobData(rootID, -1, 0, personalColliders.Count, points, parameters, childrenIndices);
         hasJiggleTreeStruct = true;
     }

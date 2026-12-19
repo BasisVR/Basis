@@ -7459,6 +7459,14 @@
       "value": "Allow grabbing and pulling jiggle physics (hair, tails, and similar) between you and other players. Turning this off means you never grab anyone and nobody's grabs affect you. Per-player permission lives in each player's panel."
     },
     {
+      "key": "settings.general.weatherWindMovesJiggle",
+      "value": "Wind Moves Jiggle"
+    },
+    {
+      "key": "settings.general.weatherWindMovesJiggle.tooltip",
+      "value": "Lets a world's wind blow hair, tails and other jiggle physics on every avatar. Sheltered spots only get a light breeze."
+    },
+    {
       "key": "settings.general.contactsFromOthers",
       "value": "Contacts From Other Players"
     },

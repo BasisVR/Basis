@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "Игнорировать VR-автоудержание для предметов, чтобы для их переноски нужно было удерживать кнопку захвата." },
     { "key": "settings.general.jiggleGrabInteractions", "value": "Взаимодействие с захватом jiggle-физики" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "Разрешить захват и натяжение jiggle-физики (волосы, хвосты и подобное) между вами и другими игроками. При выключении вы никогда никого не захватываете, и чужие захваты на вас не действуют. Разрешение для отдельных игроков настраивается в панели каждого игрока." },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "Ветер двигает физику джиггл" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "Позволяет ветру мира развевать волосы, хвосты и другую физику джиггл у всех аватаров. В укрытии дует только лёгкий ветерок." },
     { "key": "settings.general.contactsFromOthers", "value": "Касания других игроков" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "Разрешает рукам, головам и телам других игроков срабатывать на приёмниках касаний вашего аватара, например на тычках в нос и поглаживаниях по голове, которые меняют ваши переключатели Vixxy. Заблокированные игроки и игроки с отключёнными взаимодействиями их никогда не активируют." },
     { "key": "settings.general.bodyHaptics", "value": "Тактильная отдача тела" },
