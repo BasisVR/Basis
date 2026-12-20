@@ -1,5 +1,9 @@
 using System.Collections.Generic;
 using Basis.Scripts.Avatar;
+using Basis.Scripts.Device_Management;
+using Basis.Scripts.Device_Management.Devices;
+using Basis.Scripts.Device_Management.Devices.Simulation;
+using Basis.Scripts.Drivers;
 using Basis.Scripts.TransformBinders.BoneControl;
 using NUnit.Framework;
 using UnityEngine;
@@ -261,6 +265,48 @@ namespace Basis.Tests.Calibration
                         $"tracked-floor frame at shift {shift:+0.00;-0.00} classified tracker {i} as "
                         + $"{(result.TryGetRole(i, out var r) ? r.ToString() : "unassigned")} instead of {expected[i]}");
                 }
+            }
+        }
+
+        [Test]
+        public void CalibrationPose_ValidatesTheOriginAtPollTime()
+        {
+            var previousManager = BasisDeviceManagement.Instance;
+            float previousOffset = BasisLocalPlayspaceMover.VerticalOffset;
+            var go = new GameObject("calibration pose");
+            go.SetActive(false);
+            try
+            {
+                BasisDeviceManagement.Instance = go.AddComponent<BasisDeviceManagement>();
+                BasisDeviceManagement.Instance.CurrentMode = BasisConstants.OpenXRLoader;
+                var input = go.AddComponent<BasisInputXRSimulate>();
+                BasisLocalPlayspaceMover.VerticalOffset = 0f;
+                BasisLocalPlayspaceMover.VerticalOffset = -TrueEyeHeight - BasisInput.UnscaledVerticalLift();
+                Assert.IsFalse(input.HasUsableCalibrationPose, "an unpolled device must stay invalid under a lift");
+
+                input.ComputeUnscaledDeviceCoord(ref input.UnscaledDeviceCoord, Vector3.up * TrueEyeHeight);
+                Assert.AreEqual(0f, input.UnscaledDeviceCoord.position.y, 1e-5f);
+                BasisLocalPlayspaceMover.VerticalOffset = 0f;
+                Assert.IsTrue(input.HasUsableCalibrationPose, "a valid head shifted onto zero stays usable after a drag");
+
+                input.IgnoredParts = BasisDeviceIgnore.Pose;
+                Assert.IsFalse(input.HasUsableCalibrationPose);
+                input.IgnoredParts = BasisDeviceIgnore.None;
+                input.UnscaledDeviceCoord.rotation = default;
+                Assert.IsFalse(input.HasUsableCalibrationPose);
+                input.UnscaledDeviceCoord.rotation = new Quaternion(float.NaN, 0f, 0f, 1f);
+                Assert.IsFalse(input.HasUsableCalibrationPose);
+
+                input.UnscaledDeviceCoord.rotation = Quaternion.identity;
+                BasisLocalPlayspaceMover.VerticalOffset = 1f - BasisInput.UnscaledVerticalLift();
+                input.ComputeUnscaledDeviceCoord(ref input.UnscaledDeviceCoord, Vector3.zero);
+                Assert.IsFalse(input.HasUsableCalibrationPose, "a lift cannot rescue a missing poll");
+            }
+            finally
+            {
+                BasisLocalPlayspaceMover.VerticalOffset = previousOffset;
+                BasisDeviceManagement.Instance = previousManager;
+                Object.DestroyImmediate(go);
             }
         }
 

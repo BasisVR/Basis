@@ -97,6 +97,20 @@ public static class BasisCalibrationMath
     {
         return recapture || !hasGenuine;
     }
+    // A missing poll is near the raw tracking origin, which moves with the applied lift.
+    public static bool IsUsableTrackerPosition(Vector3 position, float verticalLift = 0f)
+    {
+        position.y -= verticalLift;
+        float distanceSq = position.sqrMagnitude;
+        return distanceSq >= 1e-4f && float.IsFinite(distanceSq);
+    }
+
+    public static bool IsUsableRotation(Quaternion rotation)
+    {
+        float lengthSq = Quaternion.Dot(rotation, rotation);
+        return lengthSq > 0.5f && lengthSq < 2f;
+    }
+
     public const float FootMountAllowanceMeters = 0.07f;
     public const float FootBandMeters = 0.22f;
     public const int MinFootBandTrackers = 2;
