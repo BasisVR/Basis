@@ -7,6 +7,7 @@ using Basis.Scripts.Drivers;
 using Basis.Scripts.TransformBinders.BoneControl;
 using NUnit.Framework;
 using UnityEngine;
+using FloorTracker = BasisCalibrationMath.FloorTracker;
 
 namespace Basis.Tests.Calibration
 {
@@ -203,7 +204,7 @@ namespace Basis.Tests.Calibration
         }
 
         /// <summary>
-        /// "Calibrate anywhere": with body trackers present, the floor comes from the trackers
+        /// With an identified foot pair, the floor comes from the trackers
         /// themselves (BasisCalibrationMath.TryEstimateFloorFromTrackers), so the eye height — and with
         /// it the whole classification frame — cancels ANY vertical shift, including ones Basis has no
         /// bookkeeping for (an OVRAS/SteamVR space drag, a stale grounding lift). This sweeps shifts
@@ -216,10 +217,15 @@ namespace Basis.Tests.Calibration
 
             float EyeFromTrackedFloor(float shift)
             {
-                var heights = new List<float>();
-                foreach (Vector3 t in body.Trackers) heights.Add(t.y + shift);
-                Assert.IsTrue(BasisCalibrationMath.TryEstimateFloorFromTrackers(heights, body.Hmd.y + shift, out float floorY),
-                    $"the 6-point constellation must always yield a tracked floor (shift {shift:+0.00;-0.00;0.00})");
+                Vector3 lift = Vector3.up * shift;
+                var trackers = new[]
+                {
+                    new FloorTracker(BasisBoneTrackedRole.LeftFoot, body.Trackers[4] + lift, true),
+                    new FloorTracker(BasisBoneTrackedRole.RightFoot, body.Trackers[5] + lift, true),
+                    new FloorTracker(BasisBoneTrackedRole.LeftToes, new Vector3(-0.15f, 0.02f, 0.2f) + lift, true),
+                };
+                Assert.IsTrue(BasisCalibrationMath.TryEstimateFloorFromTrackers(trackers, body.Hmd + lift, out float floorY),
+                    $"the foot pair must yield a tracked floor (shift {shift:+0.00;-0.00;0.00})");
                 return (body.Hmd.y + shift) - floorY;
             }
 
@@ -310,26 +316,49 @@ namespace Basis.Tests.Calibration
             }
         }
 
-        /// <summary>
-        /// The tracked floor must refuse to guess from torso trackers: a lone hip puck (or hip+chest)
-        /// sits half a body above the floor, and treating it as feet would halve the measured eye
-        /// height. Feet come in pairs — fewer than two trackers in the foot band means no estimate.
-        /// </summary>
         [Test]
-        public void TrackedFloor_RefusesToGuessFromTorsoTrackers()
+        public void TrackedFloor_AcceptsAValidFootShiftedOntoZero()
         {
-            Assert.IsFalse(BasisCalibrationMath.TryEstimateFloorFromTrackers(
-                new List<float> { 0.95f }, TrueEyeHeight, out _),
-                "a lone hip tracker must not define the floor");
-            Assert.IsFalse(BasisCalibrationMath.TryEstimateFloorFromTrackers(
-                new List<float> { 0.95f, 1.32f }, TrueEyeHeight, out _),
-                "hip+chest sit far apart vertically — neither is floor evidence");
-            Assert.IsFalse(BasisCalibrationMath.TryEstimateFloorFromTrackers(
-                new List<float>(), TrueEyeHeight, out _),
-                "no trackers, no estimate");
-            Assert.IsFalse(BasisCalibrationMath.TryEstimateFloorFromTrackers(
-                new List<float> { -1.5f, -1.45f }, TrueEyeHeight, out _),
-                "a floor implying a 3+ metre body is a bad read (chargers on the floor of a lower room), not a measurement");
+            const float lift = -BasisCalibrationMath.FootMountAllowanceMeters;
+            var feet = new[]
+            {
+                new FloorTracker(BasisBoneTrackedRole.LeftFoot, Vector3.zero, true, lift),
+                new FloorTracker(BasisBoneTrackedRole.RightFoot, Vector3.right * 0.3f, true, lift),
+            };
+            var head = new Vector3(0.15f, TrueEyeHeight + lift, 0f);
+            Assert.IsTrue(BasisCalibrationMath.TryEstimateFloorFromTrackers(feet, head, out float floor));
+            Assert.AreEqual(lift, floor, 1e-5f);
+        }
+
+        [Test]
+        public void TrackedFloor_OnlyUsesTheValidFootPair()
+        {
+            var head = Vector3.up * TrueEyeHeight;
+            var left = new FloorTracker(BasisBoneTrackedRole.LeftFoot, new Vector3(-0.15f, 0.09f, 0f), true);
+            var right = new FloorTracker(BasisBoneTrackedRole.RightFoot, new Vector3(0.15f, 0.10f, 0f), true);
+            var spare = new FloorTracker(BasisBoneTrackedRole.CenterEye, new Vector3(0.23f, 0.01f, 0f), true);
+            var lost = new FloorTracker(BasisBoneTrackedRole.RightFoot, new Vector3(0.17f, 0.02f, 0f), false);
+
+            bool Estimate(params FloorTracker[] set) => BasisCalibrationMath.TryEstimateFloorFromTrackers(set, head, out _);
+            Assert.IsTrue(BasisCalibrationMath.TryEstimateFloorFromTrackers(new[] { spare, left, lost, right }, head, out float floor));
+            Assert.AreEqual(left.Position.y - BasisCalibrationMath.FootMountAllowanceMeters, floor, 1e-5f);
+            Assert.IsFalse(BasisCalibrationMath.TryEstimateFloorFromTrackers(null, head, out _));
+            Assert.IsFalse(BasisCalibrationMath.TryEstimateFloorFromTrackers(new[] { left, right }, new Vector3(float.NaN, TrueEyeHeight, 0f), out _));
+            Assert.IsFalse(Estimate());
+            Assert.IsFalse(Estimate(left));
+            Assert.IsFalse(Estimate(left, spare, lost), "a stale right foot and a lower spare cannot substitute for a live right foot");
+            Assert.IsFalse(Estimate(left, left, right), "duplicate roles are ambiguous");
+            Assert.IsFalse(Estimate(left, new FloorTracker(right.Role, Vector3.right * 0.001f, true)), "origin poll");
+            Assert.IsFalse(Estimate(left, new FloorTracker(right.Role, new Vector3(float.NaN, 0.1f, 0f), true)));
+            Assert.IsFalse(Estimate(new FloorTracker(BasisBoneTrackedRole.Hips, left.Position, true),
+                new FloorTracker(BasisBoneTrackedRole.Chest, right.Position, true)), "similar heights do not identify feet");
+            Assert.IsFalse(Estimate(left, new FloorTracker(BasisBoneTrackedRole.RightFoot, new Vector3(0.15f, 0.5f, 0f), true)));
+            Assert.IsFalse(Estimate(left, new FloorTracker(BasisBoneTrackedRole.RightFoot, new Vector3(0.15f, 0.1f, 2f), true)));
+            Assert.IsFalse(Estimate(left, new FloorTracker(right.Role, left.Position + Vector3.right * 0.03f, true)), "feet too close");
+            Assert.IsFalse(Estimate(new FloorTracker(left.Role, new Vector3(-0.5f, 0.1f, 0f), true),
+                new FloorTracker(right.Role, new Vector3(0.5f, 0.1f, 0f), true)), "feet too far apart despite each being in reach");
+            Assert.IsFalse(Estimate(new FloorTracker(left.Role, left.Position - Vector3.up * 2f, true),
+                new FloorTracker(right.Role, right.Position - Vector3.up * 2f, true)), "implausible eye height");
         }
 
         /// <summary>

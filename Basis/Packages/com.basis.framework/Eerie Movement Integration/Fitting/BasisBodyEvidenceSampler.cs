@@ -3,7 +3,6 @@ using Basis.IK;
 using Basis.Scripts.Device_Management;
 using Basis.Scripts.Device_Management.Devices;
 using Basis.Scripts.Drivers;
-using Basis.Scripts.TransformBinders.BoneControl;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Jobs;
@@ -18,7 +17,6 @@ public static partial class BasisBodyEvidenceSampler
     static bool allocated;
     static int frameCounter;
     static float secondsSinceLastSample;
-    static readonly System.Collections.Generic.List<float> strackerHeights = new(16);
     public static bool IsRunning => allocated;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Initialize()
@@ -87,7 +85,7 @@ public static partial class BasisBodyEvidenceSampler
 
         CompleteIfPending();
 
-        if (!TryGather(out BasisBodyEvidenceSample sample, out FixedList128Bytes<float> trackerHeights))
+        if (!TryGather(out BasisBodyEvidenceSample sample, out bool hasFloor, out float floorY))
         {
             return;
         }
@@ -98,10 +96,8 @@ public static partial class BasisBodyEvidenceSampler
         {
             State = sstate,
             Sample = sample,
-            TrackerHeights = trackerHeights,
-            FootMountAllowance = BasisCalibrationMath.FootMountAllowanceMeters,
-            FootBand = BasisCalibrationMath.FootBandMeters,
-            MinFootBandTrackers = BasisCalibrationMath.MinFootBandTrackers,
+            HasFloor = hasFloor,
+            FloorY = floorY,
             MinPlausible = BasisHeightDriver.MinPlausibleBodyMeasure,
             MaxPlausible = BasisHeightDriver.MaxPlausibleBodyMeasure,
         };
@@ -114,58 +110,22 @@ public static partial class BasisBodyEvidenceSampler
         // this is covered incidentally rather than guaranteed by this function on its own.
         JobHandle.ScheduleBatchedJobs();
     }
-    static bool TryGather(out BasisBodyEvidenceSample sample, out FixedList128Bytes<float> trackerHeights)
+    static bool TryGather(out BasisBodyEvidenceSample sample, out bool hasFloor, out float floorY)
     {
         sample = default;
-        trackerHeights = default;
-
-        BasisDeviceManagement manager = BasisDeviceManagement.Instance;
-        if (manager == null)
+        hasFloor = false;
+        floorY = 0f;
+        BasisInput head = BasisLocalCameraDriver.Instance?.BasisLockToInput?.BasisInput;
+        if (head == null || !head.HasUsableCalibrationPose || SMModuleSitStand.IsSteatedMode || BasisDeviceManagement.Instance == null)
         {
             return false;
         }
 
         sample.DeltaSeconds = secondsSinceLastSample;
-
-        BasisInput head = BasisLocalCameraDriver.Instance?.BasisLockToInput?.BasisInput;
-        if (head != null && !SMModuleSitStand.IsSteatedMode)
-        {
-            Vector3 headPos = head.UnscaledDeviceCoord.position;
-            if (headPos.sqrMagnitude > 1e-4f)
-            {
-                sample.HeadY = headPos.y;
-                sample.HeadValid = true;
-                sample.InjectedVerticalOffset = BasisLocalPlayspaceMover.VerticalOffset + BasisHeightDriver.HeightModeGroundingOffset;
-            }
-        }
-
-        // Only the eye height is observed: arm span is estimated from height, never measured.
-        if (!sample.HeadValid)
-        {
-            return false;
-        }
-
-        strackerHeights.Clear();
-        BasisObservableList<BasisInput> devices = manager.AllInputDevices;
-        int count = devices.Count;
-        for (int Index = 0; Index < count; Index++)
-        {
-            BasisInput input = devices[Index];
-            if (input == null) continue;
-            if (input is BasisTouchInputDevice) continue;
-            if (input.IsLinked) continue;
-            if (input.DeviceMatchSettings != null && input.DeviceMatchSettings.HasTrackedRole) continue;
-
-            Vector3 unscaled = input.UnscaledDeviceCoord.position;
-            if (unscaled.sqrMagnitude < 1e-4f) continue;
-            strackerHeights.Add(unscaled.y);
-            if (strackerHeights.Count >= trackerHeights.Capacity) break;
-        }
-
-        for (int Index = 0; Index < strackerHeights.Count; Index++)
-        {
-            trackerHeights.Add(strackerHeights[Index]);
-        }
+        sample.HeadY = head.UnscaledDeviceCoord.position.y;
+        sample.HeadValid = true;
+        sample.InjectedVerticalOffset = BasisLocalPlayspaceMover.VerticalOffset + BasisHeightDriver.HeightModeGroundingOffset;
+        hasFloor = BasisLocalHeightCalculator.TryGetTrackedFloor(head.UnscaledDeviceCoord.position, out floorY);
         return true;
     }
     public static bool TryGetEyeHeight(out float eyeHeight, out float confidence)
@@ -206,15 +166,13 @@ public static partial class BasisBodyEvidenceSampler
     {
         public NativeReference<BasisBodyEvidenceState> State;
         public BasisBodyEvidenceSample Sample;
-        public FixedList128Bytes<float> TrackerHeights;
-        public float FootMountAllowance, FootBand;
-        public int MinFootBandTrackers;
+        public bool HasFloor;
+        public float FloorY;
         public float MinPlausible, MaxPlausible;
         public void Execute()
         {
             BasisBodyEvidenceState state = State.Value;
-            bool hasFloor = BasisBodyEvidenceCore.TryEstimateFloor( TrackerHeights, Sample.HeadY, FootMountAllowance, FootBand, MinFootBandTrackers, MinPlausible, MaxPlausible, out float floorY);
-            BasisBodyEvidenceCore.Fold(ref state, Sample, hasFloor, floorY, MinPlausible, MaxPlausible);
+            BasisBodyEvidenceCore.Fold(ref state, Sample, HasFloor, FloorY, MinPlausible, MaxPlausible);
             State.Value = state;
         }
     }
