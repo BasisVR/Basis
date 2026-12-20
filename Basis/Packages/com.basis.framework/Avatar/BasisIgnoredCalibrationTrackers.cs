@@ -47,23 +47,23 @@ namespace Basis.Scripts.Avatar
         /// <summary>The name test on its own, with no regard for the setting.</summary>
         public static bool MatchesIgnoredName(string deviceSerial, string commonDeviceIdentifier, string uniqueDeviceIdentifier)
         {
-            return Matches(deviceSerial) || Matches(commonDeviceIdentifier) || Matches(StripDeviceIndex(uniqueDeviceIdentifier));
+            if (Matches(deviceSerial.AsSpan()) || Matches(commonDeviceIdentifier.AsSpan())) return true;
+
+            // OpenVR prefixes the render model with a session-volatile device index.
+            // Slice after the last separator without allocating a name on every poll.
+            var unique = uniqueDeviceIdentifier.AsSpan();
+            return Matches(unique.Slice(unique.LastIndexOf('|') + 1));
         }
 
-        private static bool Matches(string identifier)
+        private static bool Matches(ReadOnlySpan<char> identifier)
         {
-            return !string.IsNullOrEmpty(identifier) && IgnoredIdentifiers.Contains(identifier.Trim());
-        }
-
-        /// <summary>
-        /// OpenVR's unique identifier is "{deviceIndex}|{renderModelName}" — the index is session
-        /// volatile, only the name half is worth matching. Other backends pass the name through as is.
-        /// </summary>
-        private static string StripDeviceIndex(string uniqueDeviceIdentifier)
-        {
-            if (string.IsNullOrEmpty(uniqueDeviceIdentifier)) return uniqueDeviceIdentifier;
-            int split = uniqueDeviceIdentifier.LastIndexOf('|');
-            return split >= 0 ? uniqueDeviceIdentifier.Substring(split + 1) : uniqueDeviceIdentifier;
+            if (identifier.IsEmpty) return false;
+            var name = identifier.Trim();
+            foreach (string ignored in IgnoredIdentifiers)
+            {
+                if (ignored != null && name.Equals(ignored.AsSpan(), StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
         }
     }
 }
