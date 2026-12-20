@@ -351,11 +351,18 @@ jobs:
       - name: "Create version string"
         id: version
         run: echo "gitversion=$(git describe --tags --always)" >> "$GITHUB_OUTPUT"
-      - name: "Add WebSocket transport package"
+      - name: "Add WebSocket transport and WebXR packages"
         shell: bash
         run: |
           manifest="${projectPath}/Packages/manifest.json"
-          jq --arg url "$websocketTransportPackage" '.dependencies["com.basis.transport.websocket"] = $url' "$manifest" > "$manifest.tmp"
+          webxrPackage=$(jq -er '
+            first(.packages[] | select(.id == "com.basis.webxr") | .version)
+            // error("Missing com.basis.webxr in Basis Labs preset")
+          ' "${projectPath}/bpm-presets/basis-labs.json")
+          jq --arg websocket "$websocketTransportPackage" --arg webxr "$webxrPackage" '
+            .dependencies["com.basis.transport.websocket"] = $websocket |
+            .dependencies["com.basis.webxr"] = $webxr
+          ' "$manifest" > "$manifest.tmp"
           mv "$manifest.tmp" "$manifest"
       - name: "Build Unity editor image"
         id: unity-image
