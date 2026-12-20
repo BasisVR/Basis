@@ -67,6 +67,7 @@ namespace Basis.Scripts.Avatar
                 public BasisBoneTrackedRole BestAnyRole;   // top-scoring role even if rejected
                 public float BestAnyScore;
                 public bool NearOrigin;          // raw unscaled was ≈ (0,0,0); strong indicator of a stale/missing device poll
+                public bool Stale;               // rejected before classification (lost, missing or invalid pose)
             }
 
             public class DebugPrior
@@ -105,13 +106,34 @@ namespace Basis.Scripts.Avatar
                 Priors.Clear();
             }
         }
-        private struct TrackerSample
+        internal sealed class TrackerPrediction
         {
-            public BasisInput Input;
-            public float HeightRatio;   // y / eyeHeight: 0 ≈ floor, 1 ≈ HMD
-            public float LateralRatio;  // signed x / eyeHeight: +x = body's right
-            public Vector3 BodyLocal;   // raw body-relative position (unscaled); z = depth, kept for debug visualization only
-            public bool NearOrigin;     // tracker's UnscaledDeviceCoord came back ≈ Vector3.zero — almost always a stale/missing poll
+            public float EyeHeight;
+            public Vector3 BodyOrigin;
+            public Quaternion BodyRotation;
+            public readonly List<BasisInput> Inputs = new(16);
+            public BasisConstellationSample[] Samples = new BasisConstellationSample[16];
+            public List<BasisInput> Rejected;
+            public readonly BasisConstellationResult Result = new();
+            public readonly System.Func<BasisBoneTrackedRole, bool> IsRoleEnabled = RoleEnabled;
+
+            // Reserve for connected devices. Pose loss and recovery change the active count only.
+            public void EnsureCapacity(int deviceCount)
+            {
+                if (deviceCount > Samples.Length)
+                {
+                    int capacity = Mathf.Max(deviceCount, Samples.Length * 2);
+                    Samples = new BasisConstellationSample[capacity];
+                    Inputs.Capacity = capacity;
+                }
+                Result.EnsureCapacity(Samples.Length);
+            }
+
+            public void Clear()
+            {
+                Inputs.Clear();
+                Rejected?.Clear();
+            }
         }
 
         public class BasisCalibrationData
@@ -532,8 +554,8 @@ namespace Basis.Scripts.Avatar
 
         // Arm-tracker calibration diagnostic: dumps every constellation sample (including the
         // UNASSIGNED ones the OffsetCapture rows can't show) plus the per-role priors, so a tracker
-        // that "refused to calibrate" reveals its reason — NearOrigin (stale/zero poll), its best-fit
-        // role + score (below the ~-9 accept threshold = didn't fit any role), or which role it lost to.
+        // that "refused to calibrate" reveals its best fit and which role it lost to.
+        // The device rows below include poses excluded before scoring.
         private static void LogConstellation()
         {
             if (!BasisCalibrationDebugRecorder.Enabled) return;
@@ -543,7 +565,9 @@ namespace Basis.Scripts.Avatar
             for (int i = 0; i < samples.Count; i++)
             {
                 ConstellationDebug.DebugSample s = samples[i];
-                string note = $"dev={s.DeviceId} nearOrigin={s.NearOrigin} assigned={s.Assigned} role={s.AssignedRole} bestAny={s.BestAnyRole} bestScore={s.BestAnyScore.ToString("F2", ci)}";
+                string note = $"dev={s.DeviceId} stale={s.Stale} nearOrigin={s.NearOrigin} assigned={s.Assigned}";
+                if (s.Assigned) note += $" role={s.AssignedRole}";
+                if (!s.Stale) note += $" bestAny={s.BestAnyRole} bestScore={s.BestAnyScore.ToString("F2", ci)}";
                 BasisCalibrationDebugRecorder.Pose("Constellation", "sample" + i.ToString(ci), "sample",
                     new Vector3(s.HeightRatio, s.LateralRatio, s.BestAnyScore), Quaternion.identity, Vector3.one, note);
             }
@@ -572,8 +596,8 @@ namespace Basis.Scripts.Avatar
                     bool pinned = input.DeviceMatchSettings != null && input.DeviceMatchSettings.HasTrackedRole;
                     bool fbCapable = BasisBoneTrackedRoleCommonCheck.CheckItsFBTracker(r);
                     Vector3 uns = input.UnscaledDeviceCoord.position;
-                    bool nearOrigin = uns.sqrMagnitude < ConstellationNearOriginEpsilonSqr;
-                    string note = $"common={input.CommonDeviceIdentifier} role={(hasRole ? r.ToString() : "(none)")} fbRole={(hasRole && fbCapable)} linked={input.IsLinked} pinned={pinned} nearOrigin={nearOrigin} dev={input.UniqueDeviceIdentifier}";
+                    bool nearOrigin = IsNearTrackingOrigin(input);
+                    string note = $"common={input.CommonDeviceIdentifier} role={(hasRole ? r.ToString() : "(none)")} fbRole={(hasRole && fbCapable)} linked={input.IsLinked} pinned={pinned} nearOrigin={nearOrigin} poseLost={input.PoseLost} usable={input.HasUsableCalibrationPose} dev={input.UniqueDeviceIdentifier}";
                     BasisCalibrationDebugRecorder.Pose("Devices", "device" + i.ToString(ci), "device",
                         uns, input.UnscaledDeviceCoord.rotation, Vector3.one, note);
                 }
@@ -587,143 +611,66 @@ namespace Basis.Scripts.Avatar
             ConstellationDebug.Reset("calibration in progress");
             ConstellationDebug.Timestamp = System.DateTime.UtcNow.ToOADate();
 
-            if (!TryGetHmdPose(out Vector3 hmdUnscaledPos, out Quaternion hmdUnscaledRot, out BasisInput hmdDevice))
+            // FullBodyCalibration cleared the previous bindings. Keep the defensive
+            // late-arrival reset here, outside the read-only guide's collection path,
+            // and before checking pose validity so a lost device cannot keep its role.
+            var devices = BasisDeviceManagement.Instance.AllInputDevices;
+            for (int i = 0; i < devices.Count; i++)
+            {
+                BasisInput input = devices[i];
+                if (input != null && IsFreeFbTrackerCandidate(input)) input.UnAssignFullBodyTrackers();
+            }
+
+            var prediction = new TrackerPrediction();
+            if (!TryPredictTrackers(devices, BasisHeightDriver.PlayerEyeHeight, prediction, poll: true))
             {
                 ConstellationDebug.Status = "HMD pose unavailable — no trackers assigned";
                 BasisDebug.LogError("FBIK constellation calibration: HMD pose unavailable, no trackers assigned", BasisDebug.LogTag.Input);
                 return;
             }
-
-            // All positions in this classifier are read from UnscaledDeviceCoord (raw playspace,
-            // pre-scale). PlayerEyeHeight lives in the same frame, so HeightRatios reduce to
-            // tracker height above the playspace floor as a fraction of the player's eye height
-            // — independent of the avatar's DeviceScale. Reading transform.position here would
-            // mix world (post-scale) with PlayerEyeHeight (pre-scale) and cause Hips↔Chest to
-            // flip whenever the avatar isn't the same size as the player.
-            float eyeHeight = Mathf.Max(BasisHeightDriver.PlayerEyeHeight, 0.5f);
-            float floorY = hmdUnscaledPos.y - eyeHeight;
-
-            // Body forward = HMD facing projected onto the horizontal plane. In T-pose the
-            // player should be looking straight ahead, so the projection is well defined.
-            Vector3 hmdFwdHoriz = hmdUnscaledRot * Vector3.forward;
-            hmdFwdHoriz.y = 0f;
-            if (hmdFwdHoriz.sqrMagnitude < 1e-4f)
+            ConstellationDebug.EyeHeight = prediction.EyeHeight;
+            ConstellationDebug.BodyOrigin = prediction.BodyOrigin;
+            ConstellationDebug.BodyRotation = prediction.BodyRotation;
+            CaptureSampleSnapshots(prediction, ConstellationDebug.Samples);
+            var classified = prediction.Result;
+            ConstellationDebug.ArmReach = classified.ArmReach;
+            // Keep the expected roles visible even when every observed tracker was rejected.
+            bool anyRoleEnabled = ConstellationDebug.Samples.Count > 0 && CapturePriorSnapshots(classified.Priors);
+            if (prediction.Inputs.Count == 0)
             {
-                // Near-vertical gaze (looking down at the trackers is the common calibration pose):
-                // recover the facing from the head's up axis, which tips toward the body's forward as
-                // the head pitches down (and away from it pitching up). Must stay in the unscaled
-                // playspace frame — the player transform's forward is world-space and disagrees after
-                // any snap-turn/teleport, flipping LateralRatio signs (left/right role swaps).
-                Vector3 headUpHoriz = hmdUnscaledRot * Vector3.up;
-                headUpHoriz.y = 0f;
-                hmdFwdHoriz = (hmdUnscaledRot * Vector3.forward).y < 0f ? headUpHoriz : -headUpHoriz;
-                if (hmdFwdHoriz.sqrMagnitude < 1e-4f) hmdFwdHoriz = Vector3.forward;
-            }
-            hmdFwdHoriz.Normalize();
-
-            Quaternion bodyRot = Quaternion.LookRotation(hmdFwdHoriz, Vector3.up);
-            Quaternion bodyRotInv = Quaternion.Inverse(bodyRot);
-            Vector3 bodyOrigin = new Vector3(hmdUnscaledPos.x, floorY, hmdUnscaledPos.z);
-
-            ConstellationDebug.EyeHeight = eyeHeight;
-            ConstellationDebug.BodyOrigin = bodyOrigin;
-            ConstellationDebug.BodyRotation = bodyRot;
-
-            List<TrackerSample> samples = CollectFreeFbTrackerSamples(bodyOrigin, bodyRotInv, eyeHeight, hmdDevice);
-            CaptureSampleSnapshots(samples);
-
-            if (samples.Count == 0)
-            {
-                ConstellationDebug.Status = "no free FB-trackable devices found";
+                ConstellationDebug.Status = "no usable FB-trackable devices found";
                 ConstellationDebug.HasSnapshot = true;
                 return;
             }
 
-            float calibrationTolerance = GetCalibrationTolerance();
-
-            // Map the live samples to the pure classifier's scalar inputs, resolving any user
-            // role override per tracker. BasisConstellationClassifier owns the priors, scoring,
-            // and greedy assignment (shared with the editor Tracker Placement Sweep); this method
-            // just feeds it live device data and applies the roles it returns.
-            int sampleCount = samples.Count;
-            BasisConstellationSample[] classifierSamples = new BasisConstellationSample[sampleCount];
-            for (int i = 0; i < sampleCount; i++)
-            {
-                TrackerSample ts = samples[i];
-                int forcedRole = -1;
-                if (ts.Input != null && !ts.NearOrigin && TryResolveOverride(ts.Input, out BasisBoneTrackedRole overrideRole))
-                {
-                    forcedRole = (int)overrideRole;
-                }
-                classifierSamples[i] = new BasisConstellationSample
-                {
-                    HeightRatio = ts.HeightRatio,
-                    LateralRatio = ts.LateralRatio,
-                    DepthLocal = ts.BodyLocal.z,
-                    DepthRatio = ts.BodyLocal.z / eyeHeight,
-                    NearOrigin = ts.NearOrigin,
-                    ForcedRole = forcedRole,
-                };
-                if (!ts.NearOrigin && forcedRole < 0 && BasisConstellationClassifier.IsOutOfReach(classifierSamples[i]))
-                {
-                    string id = ts.Input == null || string.IsNullOrEmpty(ts.Input.UniqueDeviceIdentifier) ? "(unknown)" : ts.Input.UniqueDeviceIdentifier;
-                    BasisDebug.Log($"FBIK constellation: tracker '{id}' is {new Vector2(ts.BodyLocal.x, ts.BodyLocal.z).magnitude:F2}m from the body, too far to be worn. Ignoring it.", BasisDebug.LogTag.Input);
-                }
-            }
-
-            BasisConstellationHand leftHand = ReadHandForClassifier(BasisBoneTrackedRole.LeftHand, bodyOrigin, bodyRotInv, eyeHeight);
-            BasisConstellationHand rightHand = ReadHandForClassifier(BasisBoneTrackedRole.RightHand, bodyOrigin, bodyRotInv, eyeHeight);
-
-            BasisConstellationResult classified = BasisConstellationClassifier.Classify(
-                classifierSamples, sampleCount, leftHand, rightHand, calibrationTolerance,
-                Basis.BasisUI.BasisSettingsDefaults.IsRoleEnabledForCalibration);
-
-            ConstellationDebug.ArmReach = classified.ArmReach;
-
-            // Snapshot the full recentered prior set (pre enabled-filter) for the visualizer and
-            // in-VR spheres, exactly as the old inline path did before the toggle filter.
-            CapturePriorSnapshots(classified.Priors);
-
-            bool anyRoleEnabled = false;
-            for (int i = 0; i < classified.Priors.Length; i++)
-            {
-                if (Basis.BasisUI.BasisSettingsDefaults.IsRoleEnabledForCalibration(classified.Priors[i].Role))
-                {
-                    anyRoleEnabled = true;
-                    break;
-                }
-            }
             if (!anyRoleEnabled)
             {
                 ConstellationDebug.Status = "all FB roles disabled in calibration toggles";
-                ComputeBestAnyFits(samples);
                 ConstellationDebug.HasSnapshot = true;
                 return;
             }
 
-            // Apply the classifier's decisions. Devices were already unassigned in
-            // CollectFreeFbTrackerSamples, so one ApplyTrackerCalibration per device lands the
-            // final (post toe-swap) role; the bone controls are simulated by the caller next.
-            for (int i = 0; i < sampleCount; i++)
+            // Apply only the final, post toe-swap roles.
+            for (int i = 0; i < prediction.Inputs.Count; i++)
             {
                 if (!classified.TryGetRole(i, out BasisBoneTrackedRole role))
                 {
                     continue;
                 }
-                BasisInput input = samples[i].Input;
+                BasisInput input = prediction.Inputs[i];
                 if (input == null)
                 {
                     continue;
                 }
                 float score = classified.AssignedScore[i];
-                BasisDebug.Log($"FBIK constellation: '{input.UniqueDeviceIdentifier}' -> {role} (h={samples[i].HeightRatio:F2}, lat={samples[i].LateralRatio:F2}, score={score:F2}, {classified.AssignedKind[i]})", BasisDebug.LogTag.Input);
+                var sample = prediction.Samples[i];
+                BasisDebug.Log($"FBIK constellation: '{input.UniqueDeviceIdentifier}' -> {role} (h={sample.HeightRatio:F2}, lat={sample.LateralRatio:F2}, score={score:F2}, {classified.AssignedKind[i]})", BasisDebug.LogTag.Input);
                 input.ApplyTrackerCalibration(role);
                 HasFBIKTrackers = true;
                 RecordAssignment(i, role, score);
             }
 
-            ComputeBestAnyFits(samples);
-            ConstellationDebug.Status = $"{classified.AssignedCount} of {samples.Count} tracker(s) assigned";
+            ConstellationDebug.Status = $"{classified.AssignedCount} of {prediction.Inputs.Count} usable tracker(s) assigned";
             ConstellationDebug.HasSnapshot = true;
         }
 
@@ -750,31 +697,69 @@ namespace Basis.Scripts.Avatar
             return false;
         }
 
-        private static void CaptureSampleSnapshots(List<TrackerSample> samples)
+        private static bool IsNearTrackingOrigin(BasisInput input)
         {
-            for (int i = 0; i < samples.Count; i++)
+            Vector3 position = input.UnscaledDeviceCoord.position;
+            return float.IsFinite(position.sqrMagnitude)
+                && !BasisCalibrationMath.IsUsableTrackerPosition(position, input.PoseVerticalLift);
+        }
+
+        internal static void CaptureSampleSnapshots(TrackerPrediction prediction, List<ConstellationDebug.DebugSample> snapshots)
+        {
+            static string DeviceId(BasisInput input) =>
+                string.IsNullOrEmpty(input.UniqueDeviceIdentifier) ? "(unknown)" : input.UniqueDeviceIdentifier;
+
+            for (int i = 0; i < prediction.Inputs.Count; i++)
             {
-                TrackerSample s = samples[i];
-                string id = s.Input != null ? s.Input.UniqueDeviceIdentifier : null;
-                Vector3 raw = s.Input != null ? s.Input.UnscaledDeviceCoord.position : Vector3.zero;
-                ConstellationDebug.Samples.Add(new ConstellationDebug.DebugSample
+                BasisInput input = prediction.Inputs[i];
+                var sample = prediction.Samples[i];
+                var snapshot = new ConstellationDebug.DebugSample
                 {
-                    DeviceId = string.IsNullOrEmpty(id) ? "(unknown)" : id,
-                    BodyLocal = s.BodyLocal,
+                    DeviceId = DeviceId(input),
+                    BodyLocal = new Vector3(sample.LateralRatio * prediction.EyeHeight, sample.HeightRatio * prediction.EyeHeight, sample.DepthLocal),
+                    RawUnscaled = input.UnscaledDeviceCoord.position,
+                    HeightRatio = sample.HeightRatio,
+                    LateralRatio = sample.LateralRatio,
+                    BestAnyScore = float.NegativeInfinity,
+                };
+                // Show the best fit even if that role was disabled or another tracker won it.
+                foreach (var prior in prediction.Result.Priors)
+                {
+                    float score = BasisConstellationClassifier.Score(sample, prior);
+                    if (score <= snapshot.BestAnyScore) continue;
+                    snapshot.BestAnyScore = score;
+                    snapshot.BestAnyRole = prior.Role;
+                }
+                snapshots.Add(snapshot);
+            }
+
+            // Append rejected poses after the scored samples to preserve assignment indices.
+            if (prediction.Rejected == null) return;
+            Quaternion inverse = Quaternion.Inverse(prediction.BodyRotation);
+            foreach (var input in prediction.Rejected)
+            {
+                Vector3 raw = input.UnscaledDeviceCoord.position;
+                Vector3 local = float.IsFinite(raw.sqrMagnitude) ? inverse * (raw - prediction.BodyOrigin) : Vector3.zero;
+                snapshots.Add(new ConstellationDebug.DebugSample
+                {
+                    DeviceId = DeviceId(input),
                     RawUnscaled = raw,
-                    HeightRatio = s.HeightRatio,
-                    LateralRatio = s.LateralRatio,
-                    Assigned = false,
-                    NearOrigin = s.NearOrigin,
+                    BodyLocal = local,
+                    HeightRatio = local.y / prediction.EyeHeight,
+                    LateralRatio = local.x / prediction.EyeHeight,
+                    NearOrigin = IsNearTrackingOrigin(input),
+                    Stale = true,
                 });
             }
         }
 
-        private static void CapturePriorSnapshots(BasisConstellationPrior[] priors)
+        private static bool CapturePriorSnapshots(BasisConstellationPrior[] priors)
         {
-            for (int i = 0; i < priors.Length; i++)
+            bool anyEnabled = false;
+            foreach (var p in priors)
             {
-                BasisConstellationPrior p = priors[i];
+                bool enabled = RoleEnabled(p.Role);
+                anyEnabled |= enabled;
                 ConstellationDebug.Priors.Add(new ConstellationDebug.DebugPrior
                 {
                     Role = p.Role,
@@ -782,10 +767,11 @@ namespace Basis.Scripts.Avatar
                     ExpectedLateral = p.ExpectedLateralRatio,
                     HeightSigma = p.HeightSigma,
                     LateralSigma = p.LateralSigma,
-                    Enabled = Basis.BasisUI.BasisSettingsDefaults.IsRoleEnabledForCalibration(p.Role),
+                    Enabled = enabled,
                     AssignedSampleIndex = -1,
                 });
             }
+            return anyEnabled;
         }
 
         private static void RecordAssignment(int sampleIdx, BasisBoneTrackedRole role, float score)
@@ -810,62 +796,132 @@ namespace Basis.Scripts.Avatar
             }
         }
 
-        private static void ComputeBestAnyFits(List<TrackerSample> samples)
+        // Both callers classify the same unscaled frame. Only calibration refreshes
+        // device polls. The render guide must not advance input state, clear bindings,
+        // capture diagnostics or change the calibration snapshot.
+        internal static bool TryPredictTrackers(IList<BasisInput> devices, float playerEyeHeight, TrackerPrediction prediction, bool poll)
         {
-            // Best-scoring prior for each sample regardless of acceptance — lets the
-            // visualizer answer "where would this tracker have gone if nothing else
-            // were competing for that role?"
-            for (int s = 0; s < samples.Count; s++)
-            {
-                if (s >= ConstellationDebug.Samples.Count) break;
-                TrackerSample sample = samples[s];
-                float best = float.NegativeInfinity;
-                BasisBoneTrackedRole bestRole = BasisBoneTrackedRole.Hips;
-                for (int p = 0; p < ConstellationDebug.Priors.Count; p++)
-                {
-                    ConstellationDebug.DebugPrior dp = ConstellationDebug.Priors[p];
-                    float dh = (sample.HeightRatio - dp.ExpectedHeight) / dp.HeightSigma;
-                    float dl = (sample.LateralRatio - dp.ExpectedLateral) / dp.LateralSigma;
-                    float score = -(dh * dh + dl * dl);
-                    if (score > best) { best = score; bestRole = dp.Role; }
-                }
-                ConstellationDebug.Samples[s].BestAnyRole = bestRole;
-                ConstellationDebug.Samples[s].BestAnyScore = best;
-            }
-        }
+            prediction.Clear();
+            if (!TryGetHmdPose(devices, poll, out Vector3 hmdUnscaledPos, out Quaternion hmdUnscaledRot)) return false;
 
-        private static bool TryGetHmdPose(out Vector3 unscaledPos, out Quaternion unscaledRot, out BasisInput hmdDevice)
-        {
-            BasisObservableList<BasisInput> devices = BasisDeviceManagement.Instance.AllInputDevices;
-            int count = devices.Count;
-            for (int i = 0; i < count; i++)
+            // All positions in this classifier are read from UnscaledDeviceCoord (raw playspace,
+            // pre-scale). PlayerEyeHeight lives in the same frame, so HeightRatios reduce to
+            // tracker height above the playspace floor as a fraction of the player's eye height
+            // — independent of the avatar's DeviceScale. Reading transform.position here would
+            // mix world (post-scale) with PlayerEyeHeight (pre-scale) and cause Hips↔Chest to
+            // flip whenever the avatar isn't the same size as the player.
+            float eyeHeight = Mathf.Max(playerEyeHeight, 0.5f);
+            float floorY = hmdUnscaledPos.y - eyeHeight;
+
+            // Body forward = HMD facing projected onto the horizontal plane. In T-pose the
+            // player should be looking straight ahead, so the projection is well defined.
+            Vector3 hmdFwdHoriz = hmdUnscaledRot * Vector3.forward;
+            bool lookingDown = hmdFwdHoriz.y < 0f;
+            hmdFwdHoriz.y = 0f;
+            if (hmdFwdHoriz.sqrMagnitude < 1e-4f)
+            {
+                // Near-vertical gaze (looking down at the trackers is the common calibration pose):
+                // recover the facing from the head's up axis, which tips toward the body's forward as
+                // the head pitches down (and away from it pitching up). Must stay in the unscaled
+                // playspace frame — the player transform's forward is world-space and disagrees after
+                // any snap-turn/teleport, flipping LateralRatio signs (left/right role swaps).
+                Vector3 headUpHoriz = hmdUnscaledRot * Vector3.up;
+                headUpHoriz.y = 0f;
+                hmdFwdHoriz = lookingDown ? headUpHoriz : -headUpHoriz;
+                if (hmdFwdHoriz.sqrMagnitude < 1e-4f) hmdFwdHoriz = Vector3.forward;
+            }
+            hmdFwdHoriz.Normalize();
+
+            Quaternion bodyRot = Quaternion.LookRotation(hmdFwdHoriz, Vector3.up);
+            Vector3 bodyOrigin = new Vector3(hmdUnscaledPos.x, floorY, hmdUnscaledPos.z);
+
+            prediction.EyeHeight = eyeHeight;
+            prediction.BodyOrigin = bodyOrigin;
+            prediction.BodyRotation = bodyRot;
+            int deviceCount = devices.Count;
+            prediction.EnsureCapacity(deviceCount);
+            Quaternion bodyRotInv = Quaternion.Inverse(bodyRot);
+            var leftHand = BasisConstellationHand.None;
+            var rightHand = BasisConstellationHand.None;
+            for (int i = 0; i < deviceCount; i++)
             {
                 BasisInput input = devices[i];
                 if (input == null) continue;
-                if (!input.TryGetRole(out BasisBoneTrackedRole role)) continue;
-                if (role == BasisBoneTrackedRole.CenterEye || role == BasisBoneTrackedRole.Head)
+                bool hand = input.TryGetRole(out var role) && (role == BasisBoneTrackedRole.LeftHand || role == BasisBoneTrackedRole.RightHand);
+                bool candidate = TryGetCalibrationCandidate(input, out int forcedRole);
+                if (!hand && !candidate) continue;
+                if (poll) input.PollCalibrationPose();
+                if (!input.HasUsableCalibrationPose)
                 {
-                    // UnscaledDeviceCoord only refreshes when LateDoPollData runs. If FullBodyCalibration
-                    // is invoked outside the normal frame loop (UI button during Update, etc.) the cached
-                    // value can be stale or zero — force a fresh poll before reading.
-                    input.LatePollData();
+                    if (poll && candidate) (prediction.Rejected ??= new()).Add(input);
+                    continue;
+                }
+
+                Vector3 local = bodyRotInv * (input.UnscaledDeviceCoord.position - bodyOrigin);
+                float height = local.y / eyeHeight;
+                float lateral = local.x / eyeHeight;
+                if (hand && !BasisConstellationClassifier.IsOutOfReach(lateral, local.z / eyeHeight))
+                {
+                    var pose = new BasisConstellationHand { Present = true, HeightRatio = height, LateralRatio = lateral };
+                    if (role == BasisBoneTrackedRole.LeftHand && !leftHand.Present) leftHand = pose;
+                    if (role == BasisBoneTrackedRole.RightHand && !rightHand.Present) rightHand = pose;
+                }
+                if (!candidate) continue;
+                var sample = new BasisConstellationSample
+                {
+                    HeightRatio = height, LateralRatio = lateral, DepthLocal = local.z,
+                    DepthRatio = local.z / eyeHeight, ForcedRole = forcedRole,
+                };
+                if (poll && forcedRole < 0 && BasisConstellationClassifier.IsOutOfReach(sample))
+                {
+                    BasisDebug.Log($"FBIK constellation: tracker '{input.UniqueDeviceIdentifier}' is outside horizontal reach. Ignoring it.", BasisDebug.LogTag.Input);
+                }
+                prediction.Samples[prediction.Inputs.Count] = sample;
+                prediction.Inputs.Add(input);
+            }
+
+            BasisConstellationClassifier.ClassifyInto(prediction.Samples, prediction.Inputs.Count,
+                leftHand, rightHand, GetCalibrationTolerance(), prediction.IsRoleEnabled, prediction.Result);
+            return true;
+        }
+
+        private static bool RoleEnabled(BasisBoneTrackedRole role) =>
+            Basis.BasisUI.BasisSettingsDefaults.EnableFBT.RawValue && Basis.BasisUI.BasisSettingsDefaults.IsRoleEnabledForCalibration(role);
+
+        private static bool TryGetHmdPose(IList<BasisInput> devices, bool poll, out Vector3 unscaledPos, out Quaternion unscaledRot)
+        {
+            if (devices != null)
+            {
+                int deviceCount = devices.Count;
+                for (int i = 0; i < deviceCount; i++)
+                {
+                    BasisInput input = devices[i];
+                    if (input == null || !input.TryGetRole(out var role)) continue;
+                    if (role != BasisBoneTrackedRole.CenterEye && role != BasisBoneTrackedRole.Head) continue;
+                    if (poll) input.PollCalibrationPose();
+                    if (!input.HasUsableCalibrationPose) continue;
                     unscaledPos = input.UnscaledDeviceCoord.position;
                     unscaledRot = input.UnscaledDeviceCoord.rotation;
-                    hmdDevice = input;
                     return true;
                 }
             }
             unscaledPos = Vector3.zero;
             unscaledRot = Quaternion.identity;
-            hmdDevice = null;
             return false;
         }
 
-        /// <summary>
-        /// Whether a device may compete for a full-body role in calibration. Shared by the classifier's
-        /// sample collection and <see cref="HasFbTrackerCandidates"/> so the two never disagree.
-        /// </summary>
-        private static bool IsFreeFbTrackerCandidate(BasisInput input, BasisInput hmdDevice)
+        // A disabled pin cannot bind or compete for an unrelated role. Check this
+        // after the unassignment pass so disabling a pin still clears its old binding.
+        private static bool TryGetCalibrationCandidate(BasisInput input, out int forcedRole)
+        {
+            forcedRole = -1;
+            if (!Basis.BasisUI.BasisSettingsDefaults.EnableFBT.RawValue || !IsFreeFbTrackerCandidate(input)) return false;
+            if (!TryResolveOverride(input, out var pin)) return true;
+            forcedRole = (int)pin;
+            return RoleEnabled(pin);
+        }
+
+        private static bool IsFreeFbTrackerCandidate(BasisInput input)
         {
             // Screen-touch finger inputs aren't spatial trackers — they never populate
             // UnscaledDeviceCoord, so they'd only trip the near-origin diagnostic.
@@ -873,11 +929,6 @@ namespace Basis.Scripts.Avatar
             // Hand-tracking software publishes its solved hands as roleless SteamVR trackers;
             // they sit at hand height and would be scored into LowerArm/Shoulder.
             if (BasisIgnoredCalibrationTrackers.ShouldIgnore(input)) return false;
-            // Never reassign the HMD itself — even if it has no role assigned, its
-            // position would otherwise score against Chest and we'd happily glue the
-            // headset to the player's torso.
-            if (input == hmdDevice) return false;
-
             // Linked half of a tracker pair — the merged virtual midpoint device
             // emits the sample for the pair, so the physical bases bail out here
             // and never compete for a role on their own.
@@ -889,13 +940,12 @@ namespace Basis.Scripts.Avatar
             // their role no matter what.
             if (input.DeviceMatchSettings != null && input.DeviceMatchSettings.HasTrackedRole) return false;
 
-            // Devices currently bound to a role that the user has not enabled for
-            // calibration (e.g. controllers acting as hands, or shoulders by default)
-            // are off-limits — only roles ticked in the bone editor participate.
+            // Predict the state AFTER UnassignFBTrackers, even for a previous FB role
+            // that has since been disabled. Non-FB roles keep their existing opt-in rules.
             if (input.TryGetRole(out BasisBoneTrackedRole existing))
             {
                 if (existing == BasisBoneTrackedRole.CenterEye || existing == BasisBoneTrackedRole.Head) return false;
-                if (!Basis.BasisUI.BasisSettingsDefaults.IsRoleEnabledForCalibration(existing)) return false;
+                if (!BasisBoneTrackedRoleCommonCheck.CheckItsFBTracker(existing) && !RoleEnabled(existing)) return false;
             }
             return true;
         }
@@ -907,64 +957,20 @@ namespace Basis.Scripts.Avatar
         public static bool HasFbTrackerCandidates()
         {
             BasisDeviceManagement manager = BasisDeviceManagement.Instance;
-            if (manager == null)
-            {
+            if (manager == null || !Basis.BasisUI.BasisSettingsDefaults.EnableFBT.RawValue) return false;
+            if (!System.Array.Exists(desiredOrder, role => BasisBoneTrackedRoleCommonCheck.CheckItsFBTracker(role) && RoleEnabled(role)))
                 return false;
-            }
             BasisObservableList<BasisInput> devices = manager.AllInputDevices;
             int count = devices.Count;
             for (int Index = 0; Index < count; Index++)
             {
                 BasisInput input = devices[Index];
-                if (input != null && IsFreeFbTrackerCandidate(input, null))
+                if (input != null && TryGetCalibrationCandidate(input, out _) && input.HasUsableCalibrationPose)
                 {
                     return true;
                 }
             }
             return false;
-        }
-
-        private static List<TrackerSample> CollectFreeFbTrackerSamples(Vector3 bodyOrigin, Quaternion bodyRotInv, float eyeHeight, BasisInput hmdDevice)
-        {
-            List<TrackerSample> samples = new List<TrackerSample>(16);
-            BasisObservableList<BasisInput> devices = BasisDeviceManagement.Instance.AllInputDevices;
-            int count = devices.Count;
-            for (int Index = 0; Index < count; Index++)
-            {
-                BasisInput input = devices[Index];
-                if (input == null)
-                {
-                    BasisDebug.LogError("Missing Input this should never occur!", BasisDebug.LogTag.IK);
-                    continue;
-                }
-                if (!IsFreeFbTrackerCandidate(input, hmdDevice)) continue;
-
-                // UnassignFBTrackers() at the top of FullBodyCalibration already cleared any
-                // prior FB role; this is defensive in case a tracker came online late.
-                input.UnAssignFullBodyTrackers();
-
-                // Force a fresh poll so UnscaledDeviceCoord reflects the current device pose. A stale
-                // (zero) read here would classify the tracker at HeightRatio ≈ 0 and pin it to a foot
-                // role, dragging the avatar into the floor.
-                input.LatePollData();
-                Vector3 unscaledPos = input.UnscaledDeviceCoord.position;
-                bool nearOrigin = unscaledPos.sqrMagnitude < ConstellationNearOriginEpsilonSqr;
-                if (nearOrigin)
-                {
-                    string id = string.IsNullOrEmpty(input.UniqueDeviceIdentifier) ? "(unknown)" : input.UniqueDeviceIdentifier;
-                    BasisDebug.LogError($"FBIK constellation: tracker '{id}' polled at world origin ({unscaledPos.x:F3},{unscaledPos.y:F3},{unscaledPos.z:F3}). UnscaledDeviceCoord likely never populated — check the device's LateDoPollData. This tracker will not classify into any role.", BasisDebug.LogTag.Input);
-                }
-                Vector3 local = bodyRotInv * (unscaledPos - bodyOrigin);
-                samples.Add(new TrackerSample
-                {
-                    Input = input,
-                    HeightRatio = local.y / eyeHeight,
-                    LateralRatio = local.x / eyeHeight,
-                    BodyLocal = local,
-                    NearOrigin = nearOrigin,
-                });
-            }
-            return samples;
         }
 
         private static float GetCalibrationTolerance()
@@ -975,48 +981,6 @@ namespace Basis.Scripts.Avatar
             return t;
         }
 
-        private static bool TryGetHandBodyLocalRatios(BasisBoneTrackedRole handRole, Vector3 bodyOrigin, Quaternion bodyRotInv, float eyeHeight, out float heightRatio, out float lateralRatio)
-        {
-            heightRatio = 0f;
-            lateralRatio = 0f;
-
-            BasisObservableList<BasisInput> devices = BasisDeviceManagement.Instance.AllInputDevices;
-            int count = devices.Count;
-            for (int i = 0; i < count; i++)
-            {
-                BasisInput input = devices[i];
-                if (input == null) continue;
-                if (!input.TryGetRole(out BasisBoneTrackedRole role) || role != handRole) continue;
-
-                // Same fresh-poll discipline as the HMD and free-tracker reads in this pass.
-                input.LatePollData();
-                Vector3 unscaledPos = input.UnscaledDeviceCoord.position;
-                if (unscaledPos.sqrMagnitude < ConstellationNearOriginEpsilonSqr)
-                {
-                    return false; // hand never wrote a real pose — don't anchor the elbow to it
-                }
-
-                Vector3 local = bodyRotInv * (unscaledPos - bodyOrigin);
-                heightRatio = local.y / eyeHeight;
-                lateralRatio = local.x / eyeHeight;
-                return true;
-            }
-            return false;
-        }
-
-        private static BasisConstellationHand ReadHandForClassifier(BasisBoneTrackedRole handRole, Vector3 bodyOrigin, Quaternion bodyRotInv, float eyeHeight)
-        {
-            if (TryGetHandBodyLocalRatios(handRole, bodyOrigin, bodyRotInv, eyeHeight, out float h, out float lat))
-            {
-                return new BasisConstellationHand { Present = true, HeightRatio = h, LateralRatio = lat };
-            }
-            return BasisConstellationHand.None;
-        }
-
-        // Anything closer than 1 cm from world (0,0,0) is treated as "the device never wrote
-        // a real pose into UnscaledDeviceCoord". A real tracker basically never sits exactly
-        // on the playspace origin, so this is a safe smoke-test threshold.
-        private const float ConstellationNearOriginEpsilonSqr = 1e-4f;
         // Bounds for the user-facing calibration tolerance (a sigma multiplier).
         private const float ConstellationMinCalibrationTolerance = 1.0f;
         private const float ConstellationMaxCalibrationTolerance = 3.0f;
@@ -1164,7 +1128,8 @@ namespace Basis.Scripts.Avatar
             // (and anything else reading device state in the same frame).
             // The cached value reflects the most recent normal frame poll, which
             // is plenty fresh for visualization.
-            if (TryReadHmdPosePassive(out Vector3 hmdPosPlayspace, out Quaternion hmdRotPlayspace))
+            var manager = BasisDeviceManagement.Instance;
+            if (manager != null && TryGetHmdPose(manager.AllInputDevices, false, out Vector3 hmdPosPlayspace, out Quaternion hmdRotPlayspace))
             {
                 Vector3 fwd = hmdRotPlayspace * Vector3.forward;
                 fwd.y = 0f;
@@ -1209,36 +1174,6 @@ namespace Basis.Scripts.Avatar
             return false;
         }
 
-        private static bool TryReadHmdPosePassive(out Vector3 unscaledPos, out Quaternion unscaledRot)
-        {
-            BasisDeviceManagement manager = BasisDeviceManagement.Instance;
-            if (manager == null)
-            {
-                unscaledPos = Vector3.zero;
-                unscaledRot = Quaternion.identity;
-                return false;
-            }
-
-            BasisObservableList<BasisInput> devices = manager.AllInputDevices;
-            int count = devices.Count;
-            for (int i = 0; i < count; i++)
-            {
-                BasisInput input = devices[i];
-                if (input == null) continue;
-                if (!input.TryGetRole(out BasisBoneTrackedRole role)) continue;
-                if (role == BasisBoneTrackedRole.CenterEye || role == BasisBoneTrackedRole.Head)
-                {
-                    unscaledPos = input.UnscaledDeviceCoord.position;
-                    unscaledRot = input.UnscaledDeviceCoord.rotation;
-                    return true;
-                }
-            }
-
-            unscaledPos = Vector3.zero;
-            unscaledRot = Quaternion.identity;
-            return false;
-        }
-
         private static IReadOnlyList<ConstellationDebug.DebugPrior> BuildDefaultPriorsList(float eyeHeight)
         {
             float armReach = BasisConstellationClassifier.DefaultArmReachRatio * eyeHeight;
@@ -1258,7 +1193,7 @@ namespace Basis.Scripts.Avatar
                         ExpectedLateral = p.ExpectedLateralRatio,
                         HeightSigma = p.HeightSigma,
                         LateralSigma = p.LateralSigma,
-                        Enabled = Basis.BasisUI.BasisSettingsDefaults.IsRoleEnabledForCalibration(p.Role),
+                        Enabled = RoleEnabled(p.Role),
                         AssignedSampleIndex = -1,
                     });
                 }
