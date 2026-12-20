@@ -56,10 +56,18 @@ namespace Basis.Scripts.Avatar
         public int[] AssignedRole;                       // per sample: -1 or (int)BasisBoneTrackedRole
         public float[] AssignedScore;                    // per sample: assigned score (+inf for forced), NaN if unassigned
         public BasisConstellationAssignKind[] AssignedKind;
-        public BasisConstellationPrior[] Priors;         // full recentered prior set (pre enabled-filter), for visualization / score tables
+        public BasisConstellationPrior[] Priors = new BasisConstellationPrior[BasisConstellationClassifier.PriorCount];
         public float ArmReach;
         public float StanceReach;
         public int AssignedCount;
+
+        internal void EnsureCapacity(int capacity)
+        {
+            if (AssignedRole != null && AssignedRole.Length >= capacity) return;
+            AssignedRole = new int[capacity];
+            AssignedScore = new float[capacity];
+            AssignedKind = new BasisConstellationAssignKind[capacity];
+        }
 
         public bool TryGetRole(int sampleIndex, out BasisBoneTrackedRole role)
         {
@@ -72,6 +80,7 @@ namespace Basis.Scripts.Avatar
 
     public static class BasisConstellationClassifier
     {
+        internal const int PriorCount = 12;
         // -9 ≈ a combined 3-sigma fit. A tracker that can't beat this against any role is
         // left unassigned rather than forced into a bad slot.
         public const float AcceptThreshold = -9f;
@@ -117,9 +126,9 @@ namespace Basis.Scripts.Avatar
 
         /// <summary>
         /// Classifies the given samples into roles. <paramref name="roleEnabled"/> is consulted
-        /// once to drop disabled roles from the candidate set (a forced override may still bind a
-        /// disabled / off-list role). Returns one role (or -1) per input sample, plus the full
-        /// recentered prior set for diagnostics.
+        /// for toe capacity and scored roles. A valid explicit pin bypasses side, reach, leg
+        /// and score gates. Live callers filter disabled pins before classification. Pins never
+        /// make an otherwise ignored sample eligible to measure priors.
         /// </summary>
         public static BasisConstellationResult Classify(
             BasisConstellationSample[] samples, int count,
@@ -127,86 +136,71 @@ namespace Basis.Scripts.Avatar
             float tolerance,
             System.Func<BasisBoneTrackedRole, bool> roleEnabled)
         {
-            var result = new BasisConstellationResult
-            {
-                AssignedRole = new int[count],
-                AssignedScore = new float[count],
-                AssignedKind = new BasisConstellationAssignKind[count],
-            };
-            for (int i = 0; i < count; i++)
+            var result = new BasisConstellationResult();
+            ClassifyInto(samples, count, leftHand, rightHand, tolerance, roleEnabled, result);
+            return result;
+        }
+
+        // The guide can reuse its output between predictions. Public Classify callers
+        // still own independent results, including when they retain them for a sweep.
+        internal static void ClassifyInto(
+            BasisConstellationSample[] samples, int count,
+            BasisConstellationHand leftHand, BasisConstellationHand rightHand,
+            float tolerance, System.Func<BasisBoneTrackedRole, bool> roleEnabled,
+            BasisConstellationResult result)
+        {
+            result.EnsureCapacity(count);
+            result.AssignedCount = 0;
+            // Clear the spare slots too so a dropped tracker's old assignment cannot leak out.
+            int slots = result.AssignedRole.Length;
+            for (int i = 0; i < slots; i++)
             {
                 result.AssignedRole[i] = -1;
                 result.AssignedScore[i] = float.NaN;
+                result.AssignedKind[i] = BasisConstellationAssignKind.None;
             }
 
             float armReach = EstimateArmReach(samples, count, leftHand, rightHand);
-            float stanceReach = EstimateStanceWidth(samples, count);
+            // Enabled toes raise the capacity one at a time. Availability alone is no
+            // evidence that the wearer actually has toe trackers.
+            int capacity = 2;
+            if (roleEnabled == null || roleEnabled(BasisBoneTrackedRole.LeftToes)) capacity++;
+            if (roleEnabled == null || roleEnabled(BasisBoneTrackedRole.RightToes)) capacity++;
+            float stanceReach = EstimateStanceWidth(samples, count, capacity, out float? footHeight);
             result.ArmReach = armReach;
             result.StanceReach = stanceReach;
 
             // Full recentered prior set (matches the snapshot the live visualizer captures
             // before the enabled-toggle filter).
-            BasisConstellationPrior[] priorsFull = BuildPriors(armReach, stanceReach, tolerance);
-            ApplyMeasuredFootHeightPriors(priorsFull, samples, count);
-            ApplyElbowMidpointPriors(priorsFull, samples, count, leftHand, rightHand);
-            result.Priors = priorsFull;
+            var priors = BuildPriors(armReach, stanceReach, tolerance, result.Priors);
+            if (footHeight.HasValue) ApplyMeasuredFootHeightPriors(priors, footHeight.Value);
+            ApplyElbowMidpointPriors(priors, samples, count, leftHand, rightHand);
+            result.Priors = priors;
 
-            // Honor per-role calibration toggles: a disabled role is removed from the candidate
-            // set entirely (so a dependent role's precondition treats it as "nothing to wait on").
-            BasisConstellationPrior[] priors = FilterEnabled(priorsFull, roleEnabled, out int keptCount);
-            if (keptCount == 0)
+            // A disabled role cannot be scored and its dependants needn't wait for it.
+            // Marking it used handles both without copying or resizing the prior array.
+            int priorCount = priors.Length;
+            System.Span<bool> roleUsed = stackalloc bool[priorCount];
+            bool anyEnabled = false;
+            for (int i = 0; i < priorCount; i++)
             {
-                result.AssignedCount = 0;
-                return result;
+                roleUsed[i] = roleEnabled != null && !roleEnabled(priors[i].Role);
+                anyEnabled |= !roleUsed[i];
             }
+            if (!anyEnabled || count == 0) return;
 
-            bool[] sampleUsed = new bool[count];
-            bool[] roleUsed = new bool[priors.Length];
             int assignedCount = 0;
 
-            assignedCount += ApplyForcedRoleOverrides(samples, count, priors, sampleUsed, roleUsed, result);
-            assignedCount += AssignHipsFirst(samples, count, priors, sampleUsed, roleUsed, result);
+            assignedCount += ApplyForcedRoleOverrides(samples, count, priors, roleUsed, result);
+            assignedCount += AssignHipsFirst(samples, count, priors, roleUsed, result);
 
-            // Greedy global-best: each iteration takes the (sample, role) pair with the highest
-            // score still above threshold. One tracker per role, one role per tracker.
-            while (true)
-            {
-                float bestScore = AcceptThreshold;
-                int bestSampleIdx = -1;
-                int bestRoleIdx = -1;
-                for (int s = 0; s < count; s++)
-                {
-                    if (sampleUsed[s]) continue;
-                    if (Ignored(samples[s])) continue;
-                    for (int r = 0; r < priors.Length; r++)
-                    {
-                        if (roleUsed[r]) continue;
-                        if (!IsAssignmentAllowed(priors[r].Role, priors, roleUsed, leftoverPass: false)) continue;
-                        if (!SideAllowed(samples[s], priors[r].Role)) continue;
-                        float score = Score(samples[s], priors[r]);
-                        if (score > bestScore)
-                        {
-                            bestScore = score;
-                            bestSampleIdx = s;
-                            bestRoleIdx = r;
-                        }
-                    }
-                }
-                if (bestSampleIdx < 0) break;
-
-                Assign(result, bestSampleIdx, priors[bestRoleIdx].Role, bestScore, BasisConstellationAssignKind.Greedy);
-                sampleUsed[bestSampleIdx] = true;
-                roleUsed[bestRoleIdx] = true;
-                assignedCount++;
-            }
-
-            assignedCount += AssignLeftoverTrackers(samples, count, priors, sampleUsed, roleUsed, result);
+            assignedCount += AssignScored(samples, count, priors, roleUsed, result, leftoverPass: false);
+            assignedCount += AssignScored(samples, count, priors, roleUsed, result, leftoverPass: true);
 
             ApplyToeForwardConstraint(samples, count, BasisBoneTrackedRole.LeftFoot, BasisBoneTrackedRole.LeftToes, result);
             ApplyToeForwardConstraint(samples, count, BasisBoneTrackedRole.RightFoot, BasisBoneTrackedRole.RightToes, result);
 
             result.AssignedCount = assignedCount;
-            return result;
         }
 
         public static float Score(in BasisConstellationSample sample, in BasisConstellationPrior prior)
@@ -228,6 +222,23 @@ namespace Basis.Scripts.Avatar
             return true;
         }
 
+        private static bool IsPlausibleForRole(in BasisConstellationSample sample, BasisBoneTrackedRole role)
+        {
+            if (!SideAllowed(sample, role)) return false;
+            switch (role)
+            {
+                case BasisBoneTrackedRole.LeftFoot:
+                case BasisBoneTrackedRole.RightFoot:
+                case BasisBoneTrackedRole.LeftToes:
+                case BasisBoneTrackedRole.RightToes:
+                case BasisBoneTrackedRole.LeftLowerLeg:
+                case BasisBoneTrackedRole.RightLowerLeg:
+                    return Mathf.Abs(sample.LateralRatio) <= MaxLegLateralRatio;
+                default:
+                    return true;
+            }
+        }
+
         /// <summary>
         /// Heights are fractions of player eye height. Lateral is signed — negative is the body's
         /// left. Every sigma is multiplied by toleranceScale (the user-facing "calibration
@@ -235,31 +246,34 @@ namespace Basis.Scripts.Avatar
         /// measured reach, so the same priors work for kids and tall adults.
         /// </summary>
         public static BasisConstellationPrior[] BuildPriors(float armReach, float stanceReach, float toleranceScale)
+            => BuildPriors(armReach, stanceReach, toleranceScale, null);
+
+        private static BasisConstellationPrior[] BuildPriors(float armReach, float stanceReach, float toleranceScale, BasisConstellationPrior[] priors)
         {
-            float legLat = stanceReach;
-            float legLatSigma = Mathf.Max(stanceReach * 0.7f, 0.07f);
-            return new BasisConstellationPrior[]
+            if (priors == null || priors.Length != PriorCount) priors = new BasisConstellationPrior[PriorCount];
+            int index = 0;
+            void Add(BasisBoneTrackedRole role, float height, float lateral, float heightSigma, float lateralSigma)
             {
-                // Centered torso bones — height is the discriminator.
-                new BasisConstellationPrior(BasisBoneTrackedRole.Hips,          h: 0.55f, lat: 0f,                hSigma: 0.10f * toleranceScale, latSigma: 0.10f * toleranceScale),
-                new BasisConstellationPrior(BasisBoneTrackedRole.Chest,         h: 0.78f, lat: 0f,                hSigma: 0.08f * toleranceScale, latSigma: 0.10f * toleranceScale),
+                priors[index++] = new BasisConstellationPrior(role, height, lateral, heightSigma * toleranceScale, lateralSigma * toleranceScale);
+            }
+            void AddPair(BasisBoneTrackedRole left, BasisBoneTrackedRole right, float height, float lateral, float heightSigma, float lateralSigma)
+            {
+                Add(left, height, -lateral, heightSigma, lateralSigma);
+                Add(right, height, lateral, heightSigma, lateralSigma);
+            }
 
-                // Legs — toes near floor, feet just above, knees mid-shin. Lateral scales with stance.
-                new BasisConstellationPrior(BasisBoneTrackedRole.LeftToes,      h: 0.02f, lat: -legLat,           hSigma: 0.04f * toleranceScale, latSigma: legLatSigma * toleranceScale),
-                new BasisConstellationPrior(BasisBoneTrackedRole.RightToes,     h: 0.02f, lat: +legLat,           hSigma: 0.04f * toleranceScale, latSigma: legLatSigma * toleranceScale),
-                new BasisConstellationPrior(BasisBoneTrackedRole.LeftFoot,      h: 0.05f, lat: -legLat,           hSigma: 0.08f * toleranceScale, latSigma: legLatSigma * toleranceScale),
-                new BasisConstellationPrior(BasisBoneTrackedRole.RightFoot,     h: 0.05f, lat: +legLat,           hSigma: 0.08f * toleranceScale, latSigma: legLatSigma * toleranceScale),
-                new BasisConstellationPrior(BasisBoneTrackedRole.LeftLowerLeg,  h: 0.27f, lat: -legLat,           hSigma: 0.10f * toleranceScale, latSigma: legLatSigma * toleranceScale),
-                new BasisConstellationPrior(BasisBoneTrackedRole.RightLowerLeg, h: 0.27f, lat: +legLat,           hSigma: 0.10f * toleranceScale, latSigma: legLatSigma * toleranceScale),
+            // Preserve prior order for tie-breaking. Each pair mirrors across the midline.
+            Add(BasisBoneTrackedRole.Hips, 0.55f, 0f, 0.10f, 0.10f);
+            Add(BasisBoneTrackedRole.Chest, 0.78f, 0f, 0.08f, 0.10f);
 
-                // Arms in T-pose share approximate height; lateral position discriminates
-                // shoulder vs elbow. Lateral priors scale with measured reach so this works for
-                // any arm length; lateral sigma (×0.08 of reach) keeps the 3σ band off the midline.
-                new BasisConstellationPrior(BasisBoneTrackedRole.LeftShoulder,  h: 0.88f, lat: -armReach * 0.30f, hSigma: 0.08f * toleranceScale, latSigma: armReach * 0.08f * toleranceScale),
-                new BasisConstellationPrior(BasisBoneTrackedRole.RightShoulder, h: 0.88f, lat: +armReach * 0.30f, hSigma: 0.08f * toleranceScale, latSigma: armReach * 0.08f * toleranceScale),
-                new BasisConstellationPrior(BasisBoneTrackedRole.LeftLowerArm,  h: 0.88f, lat: -armReach * 0.65f, hSigma: 0.10f * toleranceScale, latSigma: armReach * 0.12f * toleranceScale),
-                new BasisConstellationPrior(BasisBoneTrackedRole.RightLowerArm, h: 0.88f, lat: +armReach * 0.65f, hSigma: 0.10f * toleranceScale, latSigma: armReach * 0.12f * toleranceScale),
-            };
+            float legSigma = Mathf.Max(stanceReach * 0.7f, 0.07f);
+            AddPair(BasisBoneTrackedRole.LeftToes, BasisBoneTrackedRole.RightToes, 0.02f, stanceReach, 0.04f, legSigma);
+            AddPair(BasisBoneTrackedRole.LeftFoot, BasisBoneTrackedRole.RightFoot, 0.05f, stanceReach, 0.08f, legSigma);
+            AddPair(BasisBoneTrackedRole.LeftLowerLeg, BasisBoneTrackedRole.RightLowerLeg, 0.27f, stanceReach, 0.10f, legSigma);
+
+            AddPair(BasisBoneTrackedRole.LeftShoulder, BasisBoneTrackedRole.RightShoulder, 0.88f, armReach * 0.30f, 0.08f, armReach * 0.08f);
+            AddPair(BasisBoneTrackedRole.LeftLowerArm, BasisBoneTrackedRole.RightLowerArm, 0.88f, armReach * 0.65f, 0.10f, armReach * 0.12f);
+            return priors;
         }
 
         /// <summary>
@@ -286,56 +300,56 @@ namespace Basis.Scripts.Avatar
             return maxAbs > ArmLateralFloor ? maxAbs : DefaultArmReachRatio;
         }
 
-        /// <summary>
-        /// Largest absolute lateral ratio among foot-height trackers (the stance-defining
-        /// trackers), or the typical-adult fallback. Lets leg priors track the player's stance.
-        /// </summary>
+        // With no rig information, assume feet only.
         public static float EstimateStanceWidth(BasisConstellationSample[] samples, int count)
-        {
-            float maxAbs = 0f;
-            for (int i = 0; i < count; i++)
-            {
-                BasisConstellationSample s = samples[i];
-                if (Ignored(s)) continue;
-                if (s.HeightRatio > FootHeightCeiling) continue;
-                float lAbs = Mathf.Abs(s.LateralRatio);
-                if (lAbs < StanceLateralFloor) continue;
-                if (lAbs > maxAbs) maxAbs = lAbs;
-            }
-            return maxAbs > StanceLateralFloor ? maxAbs : DefaultStanceRatio;
-        }
+            => EstimateStanceWidth(samples, count, 2, out _);
 
-        /// <summary>
-        /// Re-centers the Foot/Toes height priors on the player's measured foot-tracker height
-        /// (ankle-strap / boot mount variance), keeping the toe band a fixed step below the foot
-        /// band. No-op when no foot-height tracker is present.
-        /// </summary>
-        private static void ApplyMeasuredFootHeightPriors(BasisConstellationPrior[] priors, BasisConstellationSample[] samples, int count)
+        // Use the closest mirrored pair for both stance and mount height. This
+        // limits the influence of extra inboard or outboard pucks within capacity.
+        private static float EstimateStanceWidth(BasisConstellationSample[] samples, int count, int capacity, out float? footHeight)
         {
-            // Foot-band samples (>= FootBandFloor) anchor the foot height so a toe in the set
-            // doesn't drag the foot prior down toward the toes and collapse the foot/toe height
-            // discrimination. Fall back to all low samples when no foot-band one is present.
-            float sum = 0f;
-            int n = 0;
-            float sumAll = 0f;
-            int nAll = 0;
+            footHeight = null;
+            int lowCount = 0;
+            System.Span<int> low = stackalloc int[4]; // two feet and at most two toes
+            int limit = Mathf.Min(capacity, low.Length);
             for (int i = 0; i < count; i++)
             {
-                BasisConstellationSample s = samples[i];
-                if (Ignored(s)) continue;
-                if (s.HeightRatio > FootHeightCeiling) continue;
-                if (s.HeightRatio < -FootHeightCeiling) continue; // discard far-sub-floor (bad) reads
-                sumAll += s.HeightRatio;
-                nAll++;
-                if (s.HeightRatio >= FootBandFloor)
+                var s = samples[i];
+                if (Ignored(s) || Mathf.Abs(s.HeightRatio) > FootHeightCeiling) continue;
+                // Count before lateral filtering. Even a low sample inside the cap
+                // makes an over-capacity set ambiguous.
+                if (lowCount >= limit) return DefaultStanceRatio;
+                low[lowCount++] = i;
+            }
+
+            float stance = DefaultStanceRatio;
+            float bestMismatch = float.PositiveInfinity;
+            int bestFootCount = -1;
+            for (int i = 0; i < lowCount; i++)
+            {
+                var left = samples[low[i]];
+                if (left.LateralRatio > -StanceLateralFloor || left.LateralRatio < -MaxStanceRatio) continue;
+                for (int j = 0; j < lowCount; j++)
                 {
-                    sum += s.HeightRatio;
-                    n++;
+                    var right = samples[low[j]];
+                    if (right.LateralRatio < StanceLateralFloor || right.LateralRatio > MaxStanceRatio) continue;
+                    // Prefer foot-band mounts over low toes, then the closest mirror
+                    // across the body's midline in the classifier's ratio frame.
+                    int feet = (left.HeightRatio >= FootBandFloor ? 1 : 0) + (right.HeightRatio >= FootBandFloor ? 1 : 0);
+                    float mismatch = Mathf.Abs(left.LateralRatio + right.LateralRatio) + Mathf.Abs(left.HeightRatio - right.HeightRatio);
+                    if (feet < bestFootCount || (feet == bestFootCount && mismatch >= bestMismatch)) continue;
+                    bestFootCount = feet;
+                    bestMismatch = mismatch;
+                    stance = (right.LateralRatio - left.LateralRatio) * 0.5f;
+                    float height = feet == 1 ? Mathf.Max(left.HeightRatio, right.HeightRatio) : (left.HeightRatio + right.HeightRatio) * 0.5f;
+                    footHeight = Mathf.Clamp(height, FootHeightMin, FootHeightMax);
                 }
             }
-            if (nAll == 0) return;
+            return stance;
+        }
 
-            float footH = Mathf.Clamp(n > 0 ? sum / n : sumAll / nAll, FootHeightMin, FootHeightMax);
+        private static void ApplyMeasuredFootHeightPriors(BasisConstellationPrior[] priors, float footH)
+        {
             float toeH = Mathf.Max(footH - ToeBelowFoot, 0f);
 
             SetPriorHeight(priors, BasisBoneTrackedRole.LeftFoot, footH);
@@ -447,41 +461,22 @@ namespace Basis.Scripts.Avatar
 
         public static int FindPriorIndex(BasisConstellationPrior[] priors, BasisBoneTrackedRole role)
         {
-            for (int i = 0; i < priors.Length; i++)
+            int count = priors.Length;
+            for (int i = 0; i < count; i++)
             {
                 if (priors[i].Role == role) return i;
             }
             return -1;
         }
 
-        private static BasisConstellationPrior[] FilterEnabled(BasisConstellationPrior[] priorsFull, System.Func<BasisBoneTrackedRole, bool> roleEnabled, out int keptCount)
+        // Disabled prerequisites are marked used before scoring starts.
+        private static bool IsRolePreconditionMet(BasisConstellationPrior[] priors, System.ReadOnlySpan<bool> roleUsed, BasisBoneTrackedRole dependsOn)
         {
-            if (roleEnabled == null)
-            {
-                keptCount = priorsFull.Length;
-                return priorsFull;
-            }
-            var kept = new BasisConstellationPrior[priorsFull.Length];
-            keptCount = 0;
-            for (int i = 0; i < priorsFull.Length; i++)
-            {
-                if (roleEnabled(priorsFull[i].Role)) kept[keptCount++] = priorsFull[i];
-            }
-            if (keptCount != kept.Length) System.Array.Resize(ref kept, keptCount);
-            return kept;
+            int index = FindPriorIndex(priors, dependsOn);
+            return index < 0 || roleUsed[index];
         }
 
-        // Returns true when dependsOn is already taken, or isn't in the (enabled) prior list at all.
-        private static bool IsRolePreconditionMet(BasisConstellationPrior[] priors, bool[] roleUsed, BasisBoneTrackedRole dependsOn)
-        {
-            for (int i = 0; i < priors.Length; i++)
-            {
-                if (priors[i].Role == dependsOn) return roleUsed[i];
-            }
-            return true;
-        }
-
-        private static bool IsAssignmentAllowed(BasisBoneTrackedRole role, BasisConstellationPrior[] priors, bool[] roleUsed, bool leftoverPass)
+        private static bool IsAssignmentAllowed(BasisBoneTrackedRole role, BasisConstellationPrior[] priors, System.ReadOnlySpan<bool> roleUsed, bool leftoverPass)
         {
             if (role == BasisBoneTrackedRole.LeftToes && !IsRolePreconditionMet(priors, roleUsed, BasisBoneTrackedRole.LeftFoot)) return false;
             if (role == BasisBoneTrackedRole.RightToes && !IsRolePreconditionMet(priors, roleUsed, BasisBoneTrackedRole.RightFoot)) return false;
@@ -496,12 +491,11 @@ namespace Basis.Scripts.Avatar
             return true;
         }
 
-        private static int ApplyForcedRoleOverrides(BasisConstellationSample[] samples, int count, BasisConstellationPrior[] priors, bool[] sampleUsed, bool[] roleUsed, BasisConstellationResult result)
+        private static int ApplyForcedRoleOverrides(BasisConstellationSample[] samples, int count, BasisConstellationPrior[] priors, System.Span<bool> roleUsed, BasisConstellationResult result)
         {
             int forced = 0;
             for (int s = 0; s < count; s++)
             {
-                if (sampleUsed[s]) continue;
                 if (samples[s].NearOrigin) continue;
                 if (samples[s].ForcedRole < 0) continue;
 
@@ -509,31 +503,28 @@ namespace Basis.Scripts.Avatar
                 int roleIdx = FindPriorIndex(priors, forcedRole);
 
                 // Role already taken by an earlier override (checked against the result itself so
-                // off-list roles are covered too — roleUsed only tracks the filtered prior list).
-                // The losing pin is consumed rather than released: falling through to the scored
-                // passes would bind an explicitly-pinned tracker to an arbitrary other role.
+                // off-list roles are covered too — roleUsed only tracks the prior list).
                 bool roleTaken = false;
-                for (int p = 0; p < count; p++)
+                for (int p = 0; p < s; p++)
                 {
                     if (result.AssignedRole[p] == (int)forcedRole) { roleTaken = true; break; }
                 }
-                if (roleTaken)
-                {
-                    sampleUsed[s] = true;
-                    continue;
-                }
+                if (roleTaken) continue;
 
-                // roleIdx < 0 means the role is toggled off / off-list; honor the override anyway
+                // roleIdx < 0 means the role is off-list; honor the override anyway
                 // and just skip the roleUsed bookkeeping (the classifier wasn't going to pick it).
                 Assign(result, s, forcedRole, float.PositiveInfinity, BasisConstellationAssignKind.Forced);
-                sampleUsed[s] = true;
                 if (roleIdx >= 0) roleUsed[roleIdx] = true;
                 forced++;
             }
             return forced;
         }
 
-        private static int AssignHipsFirst(BasisConstellationSample[] samples, int count, BasisConstellationPrior[] priors, bool[] sampleUsed, bool[] roleUsed, BasisConstellationResult result)
+        // A duplicate pin remains reserved even if the first tracker already claimed its role.
+        private static bool CanScore(in BasisConstellationSample sample, int assignedRole) =>
+            assignedRole < 0 && sample.ForcedRole < 0 && !Ignored(sample);
+
+        private static int AssignHipsFirst(BasisConstellationSample[] samples, int count, BasisConstellationPrior[] priors, System.Span<bool> roleUsed, BasisConstellationResult result)
         {
             int hipsIdx = FindPriorIndex(priors, BasisBoneTrackedRole.Hips);
             if (hipsIdx < 0 || roleUsed[hipsIdx]) return 0;
@@ -542,8 +533,7 @@ namespace Basis.Scripts.Avatar
             int bestSampleIdx = -1;
             for (int s = 0; s < count; s++)
             {
-                if (sampleUsed[s]) continue;
-                if (Ignored(samples[s])) continue;
+                if (!CanScore(samples[s], result.AssignedRole[s])) continue;
                 float score = Score(samples[s], priors[hipsIdx]);
                 if (score > bestScore)
                 {
@@ -554,29 +544,31 @@ namespace Basis.Scripts.Avatar
             if (bestSampleIdx < 0) return 0;
 
             Assign(result, bestSampleIdx, BasisBoneTrackedRole.Hips, bestScore, BasisConstellationAssignKind.HipsFirst);
-            sampleUsed[bestSampleIdx] = true;
             roleUsed[hipsIdx] = true;
             return 1;
         }
 
-        private static int AssignLeftoverTrackers(BasisConstellationSample[] samples, int count, BasisConstellationPrior[] priors, bool[] sampleUsed, bool[] roleUsed, BasisConstellationResult result)
+        // Each pass takes the best remaining sample/role pair until none clear its threshold.
+        private static int AssignScored(BasisConstellationSample[] samples, int count, BasisConstellationPrior[] priors,
+            System.Span<bool> roleUsed, BasisConstellationResult result, bool leftoverPass)
         {
-            float leftoverThreshold = AcceptThreshold * LeftoverThresholdScale;
+            float threshold = leftoverPass ? AcceptThreshold * LeftoverThresholdScale : AcceptThreshold;
+            var kind = leftoverPass ? BasisConstellationAssignKind.Leftover : BasisConstellationAssignKind.Greedy;
+            int priorCount = priors.Length;
             int assigned = 0;
             while (true)
             {
-                float bestScore = leftoverThreshold;
+                float bestScore = threshold;
                 int bestSampleIdx = -1;
                 int bestRoleIdx = -1;
                 for (int s = 0; s < count; s++)
                 {
-                    if (sampleUsed[s]) continue;
-                    if (Ignored(samples[s])) continue;
-                    for (int r = 0; r < priors.Length; r++)
+                    if (!CanScore(samples[s], result.AssignedRole[s])) continue;
+                    for (int r = 0; r < priorCount; r++)
                     {
                         if (roleUsed[r]) continue;
-                        if (!IsAssignmentAllowed(priors[r].Role, priors, roleUsed, leftoverPass: true)) continue;
-                        if (!SideAllowed(samples[s], priors[r].Role)) continue;
+                        if (!IsAssignmentAllowed(priors[r].Role, priors, roleUsed, leftoverPass)) continue;
+                        if (!IsPlausibleForRole(samples[s], priors[r].Role)) continue;
                         float score = Score(samples[s], priors[r]);
                         if (score > bestScore)
                         {
@@ -588,8 +580,7 @@ namespace Basis.Scripts.Avatar
                 }
                 if (bestSampleIdx < 0) break;
 
-                Assign(result, bestSampleIdx, priors[bestRoleIdx].Role, bestScore, BasisConstellationAssignKind.Leftover);
-                sampleUsed[bestSampleIdx] = true;
+                Assign(result, bestSampleIdx, priors[bestRoleIdx].Role, bestScore, kind);
                 roleUsed[bestRoleIdx] = true;
                 assigned++;
             }
