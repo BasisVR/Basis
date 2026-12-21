@@ -149,7 +149,7 @@ namespace Basis.Scripts.Avatar
             public List<OverrideEntry> entries = new List<OverrideEntry>();
         }
 
-        private static void EnsureLoaded()
+        internal static void EnsureLoaded()
         {
             if (_loaded) return;
             _loaded = true;
