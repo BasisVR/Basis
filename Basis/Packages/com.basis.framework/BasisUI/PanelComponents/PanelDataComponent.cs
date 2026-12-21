@@ -218,12 +218,16 @@ namespace Basis.BasisUI
 
         public bool ExcludeFromShare { get; set; }
 
-        public override bool CanShareSetting => !ExcludeFromShare && SupportsResetGesture && (SettingsBinding != null || !string.IsNullOrEmpty(ShareTitleKey) || (Descriptor != null && !string.IsNullOrEmpty(Descriptor.Title)));
+        public override bool CanShareSetting => !ExcludeFromShare && SupportsResetGesture && (HasShareKey || SettingsBinding != null || !string.IsNullOrEmpty(ShareTitleKey) || (Descriptor != null && !string.IsNullOrEmpty(Descriptor.Title)));
 
         private T SharedValue => SettingsBinding != null ? SettingsBinding.RawValue : Value;
 
         public override bool TryGetShareValue(out string type, out string value, out string display)
         {
+            if (SharesLocationOnly || HasHookedShareValue)
+            {
+                return base.TryGetShareValue(out type, out value, out display);
+            }
             display = null;
             if (!CanShareSetting || !TryWriteShareValue(SharedValue, out type, out value))
             {
@@ -240,6 +244,10 @@ namespace Basis.BasisUI
             shared = null;
             current = null;
             unchanged = false;
+            if (SharesLocationOnly || HasHookedShareValue)
+            {
+                return base.TryReadShareValue(type, value, out shared, out current, out unchanged);
+            }
             if (!CanShareSetting || !TryParseShareValue(type, value, out T parsed)) return false;
             T now = SharedValue;
             shared = FormatSettingValue(parsed);
@@ -250,6 +258,10 @@ namespace Basis.BasisUI
 
         public override bool TryApplyShareValue(string type, string value)
         {
+            if (SharesLocationOnly || HasHookedShareValue)
+            {
+                return base.TryApplyShareValue(type, value);
+            }
             if (!CanShareSetting || !IsInteractable || !TryParseShareValue(type, value, out T parsed)) return false;
             ApplyDrivenValue(parsed);
             return true;

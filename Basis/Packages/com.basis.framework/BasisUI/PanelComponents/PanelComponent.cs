@@ -3,9 +3,31 @@ using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using static SerializableBasis;
 
 namespace Basis.BasisUI
 {
+    public delegate bool PanelShareValueReader(string type, string value, out string shared, out string current, out bool unchanged);
+
+    public sealed class PanelShareHooks
+    {
+        public Func<string> Key;
+        public Func<string, bool> Match;
+        public Func<string> Title;
+        public bool LocationOnly;
+        public Func<(string Type, string Value, string Display)?> GetValue;
+        public PanelShareValueReader ReadValue;
+        public Func<string, string, bool> ApplyValue;
+
+        public string CurrentKey()
+        {
+            string key = Key?.Invoke();
+            return string.IsNullOrEmpty(key) ? null : key;
+        }
+
+        public bool Matches(string key) => Match != null ? Match(key) : key != null && key == CurrentKey();
+    }
+
     [RequireComponent(typeof(PanelElementDescriptor))]
     public abstract class PanelComponent : AddressableUIInstanceBase, IPointerEnterHandler, IPointerExitHandler
     {
@@ -57,17 +79,37 @@ namespace Basis.BasisUI
 
         public string ShareTitleKey { get; set; }
 
+        public PanelShareHooks ShareHooks { get; set; }
+
         /// <summary>Key of a toggle registered with <see cref="BasisSettingFavourites.RegisterLive"/>, so a control with no settings binding can still be favourited.</summary>
         public string LiveFavouriteKey { get; set; }
 
         public virtual bool CanShareSetting => false;
+
+        protected bool HasShareKey => ShareHooks != null && ShareHooks.CurrentKey() != null;
+
+        protected bool SharesLocationOnly => ShareHooks != null && ShareHooks.LocationOnly;
+
+        protected bool HasHookedShareValue => ShareHooks != null && !ShareHooks.LocationOnly && ShareHooks.GetValue != null;
 
         public virtual bool TryGetShareValue(out string type, out string value, out string display)
         {
             type = null;
             value = null;
             display = null;
-            return false;
+            if (!CanShareSetting || !HasHookedShareValue)
+            {
+                return false;
+            }
+            (string Type, string Value, string Display)? got = ShareHooks.GetValue();
+            if (got == null || !ContentShareSetting.IsValidValue(got.Value.Type, got.Value.Value))
+            {
+                return false;
+            }
+            type = got.Value.Type;
+            value = got.Value.Value;
+            display = got.Value.Display;
+            return true;
         }
 
         public virtual bool TryReadShareValue(string type, string value, out string shared, out string current, out bool unchanged)
@@ -75,10 +117,10 @@ namespace Basis.BasisUI
             shared = null;
             current = null;
             unchanged = false;
-            return false;
+            return CanShareSetting && HasHookedShareValue && ShareHooks.ReadValue != null && ContentShareSetting.IsValidValue(type, value) && ShareHooks.ReadValue(type, value, out shared, out current, out unchanged);
         }
 
-        public virtual bool TryApplyShareValue(string type, string value) => false;
+        public virtual bool TryApplyShareValue(string type, string value) => CanShareSetting && IsInteractable && HasHookedShareValue && ShareHooks.ApplyValue != null && ContentShareSetting.IsValidValue(type, value) && ShareHooks.ApplyValue(type, value);
 
         /// <summary>Asks to reset this control to its default. No-op unless the control supports it.</summary>
         public virtual void RequestReset()

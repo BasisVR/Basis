@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using static SerializableBasis;
 
 public static partial class SettingsProviderKeyboardBindings
 {
@@ -430,6 +431,35 @@ public static partial class SettingsProviderKeyboardBindings
         session.ShowRow(row, null);
 
         button.OnClicked += () => StartRebind(row, session);
+        button.ShareHooks = new PanelShareHooks
+        {
+            Key = () => $"{BindingSharePrefix}>{action.bindings[bindingIndex].id}",
+            Title = () => row.Label,
+            GetValue = () =>
+            {
+                string path = action.bindings[bindingIndex].effectivePath;
+                if (string.IsNullOrEmpty(path))
+                {
+                    return null;
+                }
+                return (ContentShareSetting.TextType, path, ReadableKey(path));
+            },
+            ReadValue = (string type, string value, out string shared, out string current, out bool unchanged) =>
+            {
+                shared = null;
+                current = null;
+                unchanged = false;
+                if (type != ContentShareSetting.TextType || row.IsGone || !IsShareablePath(row, value))
+                {
+                    return false;
+                }
+                shared = ReadableKey(value);
+                current = row.CurrentKey;
+                unchanged = string.Equals(action.bindings[bindingIndex].effectivePath, value, StringComparison.OrdinalIgnoreCase);
+                return true;
+            },
+            ApplyValue = (type, value) => type == ContentShareSetting.TextType && ApplySharedPath(row, session, value),
+        };
         button.OnApplyResetToDefault = () =>
         {
             if (!row.IsOverridden)
@@ -484,6 +514,51 @@ public static partial class SettingsProviderKeyboardBindings
         };
     }
 
+    private const string BindingSharePrefix = "keyboard.binding";
+
+    private static bool IsShareablePath(BindingRow row, string path)
+    {
+        if (string.IsNullOrEmpty(path))
+        {
+            return false;
+        }
+        if (string.Equals(path, row.Action.bindings[row.Index].path, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+        if (!path.StartsWith("<Keyboard>/", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(path, "<Keyboard>/anyKey", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(path, "<Keyboard>/escape", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+        return Keyboard.current != null && InputControlPath.TryFindControl(Keyboard.current, path) != null;
+    }
+
+    private static bool ApplySharedPath(BindingRow row, RebindSession session, string path)
+    {
+        session.Cancel?.Invoke();
+        if (row.IsGone || !IsShareablePath(row, path))
+        {
+            return false;
+        }
+        if (TryFindConflict(session.Asset, row.Action, row.Index, path, out InputAction owner, out int ownerIndex))
+        {
+            session.ShowRow(row, session.ConflictNote(path, owner, ownerIndex));
+            return true;
+        }
+        if (string.Equals(path, row.Action.bindings[row.Index].path, StringComparison.OrdinalIgnoreCase))
+        {
+            row.Action.RemoveBindingOverride(row.Index);
+        }
+        else
+        {
+            row.Action.ApplyBindingOverride(row.Index, path);
+        }
+        SaveBindingOverrides(session.Asset);
+        return true;
+    }
+
     private static void RequestRowReset(RebindSession session, BindingRow row)
     {
         session.Cancel?.Invoke();
@@ -492,7 +567,7 @@ public static partial class SettingsProviderKeyboardBindings
             return;
         }
 
-        Confirm(BasisLocalization.Get("ui.panelOptions.title"),
+        bool opened = Confirm(BasisLocalization.Get("ui.panelOptions.title"),
             BasisLocalization.Get("settings.controls.keyboard.resetKey.body", row.Label, row.DefaultKey),
             null,
             () =>
@@ -510,20 +585,24 @@ public static partial class SettingsProviderKeyboardBindings
                 row.Action.RemoveBindingOverride(row.Index);
                 SaveBindingOverrides(session.Asset);
             });
+        if (opened)
+        {
+            BasisContentShareSetting.AddShareOption(row.Button, BasisMenuBase<BasisMainMenu>.Instance.Dialogue);
+        }
     }
 
-    private static void Confirm(string title, string body, List<BasisMenuDialoguePanel.DetailRow> details, Action apply)
+    private static bool Confirm(string title, string body, List<BasisMenuDialoguePanel.DetailRow> details, Action apply)
     {
         BasisMenuBase<BasisMainMenu> menu = BasisMenuBase<BasisMainMenu>.Instance;
         if (menu == null)
         {
             apply();
-            return;
+            return false;
         }
 
         if (menu.Dialogue != null)
         {
-            return;
+            return false;
         }
 
         menu.OpenDialogue(title, body, BasisLocalization.Get("ui.reset"), BasisLocalization.Get("ui.cancel"), confirmed =>
@@ -538,6 +617,7 @@ public static partial class SettingsProviderKeyboardBindings
         {
             menu.Dialogue.ShowDetails(details);
         }
+        return menu.Dialogue != null;
     }
 
     private static void StartRebind(BindingRow row, RebindSession session)

@@ -765,7 +765,37 @@ public static class SettingsProviderControllerConfig
 
             PanelToggle t = PanelToggle.CreateNewEntry(rolesGroup.ContentParent);
             t.Descriptor.SetTitle(roleNames[i]);
-            t.ExcludeFromShare = true;
+            string roleName = roleNames[i];
+            t.ShareHooks = new PanelShareHooks
+            {
+                Key = () => wantedMode != null && currentAction != ActionId.Count ? BindingShareKey(wantedMode, currentAction, role) : null,
+                Title = () =>
+                {
+                    int index = Array.IndexOf(actions, currentAction);
+                    return index >= 0 ? $"{BasisLocalization.Get(actionKeys[index])} \u203a {roleName}" : roleName;
+                },
+                Match = key =>
+                {
+                    if (!TryReadBindingShareKey(key, out string mode, out ActionId action, out BasisBoneTrackedRole sharedRole) || sharedRole != role || !modes.Contains(mode))
+                    {
+                        return false;
+                    }
+                    int index = Array.IndexOf(actions, action);
+                    if (index < 0)
+                    {
+                        return false;
+                    }
+                    if (modeDropdown.Value != mode)
+                    {
+                        modeDropdown.ApplyDrivenValue(mode);
+                    }
+                    if (currentAction != action)
+                    {
+                        actionDropdown.ApplyDrivenValue(actionNames[index]);
+                    }
+                    return true;
+                },
+            };
 
             t.OnValueChanged += async isOn =>
             {
@@ -852,6 +882,25 @@ public static class SettingsProviderControllerConfig
 
         ShowMode(currentMode);
     }
+    private const string BindingSharePrefix = "controls.binding";
+
+    private static string BindingShareKey(string mode, ActionId action, BasisBoneTrackedRole role) => $"{BindingSharePrefix}>{mode}>{action}>{role}";
+
+    private static bool TryReadBindingShareKey(string key, out string mode, out ActionId action, out BasisBoneTrackedRole role)
+    {
+        mode = null;
+        action = ActionId.Count;
+        role = default;
+        string[] parts = key != null ? key.Split('>') : null;
+        if (parts == null || parts.Length != 4 || parts[0] != BindingSharePrefix || string.IsNullOrEmpty(parts[1]))
+        {
+            return false;
+        }
+        mode = parts[1];
+        return Enum.TryParse(parts[2], false, out action) && action != ActionId.Count && Enum.IsDefined(typeof(ActionId), action)
+            && Enum.TryParse(parts[3], false, out role) && Enum.IsDefined(typeof(BasisBoneTrackedRole), role);
+    }
+
     private static List<string> ActionTooltips(List<string> actionKeys)
     {
         var tooltips = new List<string>(actionKeys.Count);

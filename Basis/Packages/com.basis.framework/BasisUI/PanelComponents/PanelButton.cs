@@ -81,7 +81,19 @@ namespace Basis.BasisUI
 
         public override bool HasResetDefault => OnResetRequested != null;
 
-        public override void RequestReset() => OnResetRequested?.Invoke();
+        public override bool HasPanelOptions => HasResetDefault || BasisContentShareSetting.CanOffer(this);
+
+        public override bool CanShareSetting => HasShareKey;
+
+        public override void RequestReset()
+        {
+            if (OnResetRequested != null)
+            {
+                OnResetRequested();
+                return;
+            }
+            BasisContentShareSetting.OfferShare(this);
+        }
 
         /// <summary>
         /// Writes the default straight in for a section or page reset that has already asked.

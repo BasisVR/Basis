@@ -474,7 +474,7 @@ namespace Basis.BasisUI
             }
 
             PanelDropdown roleDropdown = PanelDropdown.CreateNewEntry(group.ContentParent);
-            roleDropdown.ExcludeFromShare = true;
+            roleDropdown.ShareHooks = new PanelShareHooks { LocationOnly = true };
             roleDropdown.Descriptor.SetTitle(BasisLocalization.Get("trackerLinking.roleOverrideLabel"));
             roleDropdown.Descriptor.SetTooltip(BasisLocalization.Get(row.IsPair
                 ? "trackerLinking.roleOverridePair.tooltip"
@@ -537,7 +537,7 @@ namespace Basis.BasisUI
         private static PanelDropdown BuildLinkDropdown(PanelElementDescriptor group, TrackerRow row, List<TrackerRow> rows, bool[] suppressFlag)
         {
             PanelDropdown linkDropdown = PanelDropdown.CreateNewEntry(group.ContentParent);
-            linkDropdown.ExcludeFromShare = true;
+            linkDropdown.ShareHooks = new PanelShareHooks { LocationOnly = true };
             linkDropdown.Descriptor.SetTitle(BasisLocalization.Get("trackerLinking.linkLabel"));
             linkDropdown.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.linkLabel.tooltip"));
 

@@ -25,6 +25,7 @@ namespace Basis.BasisUI
         private const char PlaceMark = '@';
         private const char TitleKeyMark = '#';
         private const char TitleTextMark = '=';
+        private const char HookKeyMark = '!';
         private const float RevealViewFraction = 0.25f;
         private const float BuildPatienceSeconds = 6f;
         private const float RetrySeconds = 0.2f;
@@ -100,6 +101,8 @@ namespace Basis.BasisUI
         public static string ControlKey(PanelComponent control)
         {
             if (control == null) return null;
+            string hooked = control.ShareHooks?.CurrentKey();
+            if (hooked != null) return HookKeyMark + hooked;
             string bound = control.BoundSettingKey;
             if (!string.IsNullOrEmpty(bound)) return bound;
             string title = TitleOf(control);
@@ -125,6 +128,11 @@ namespace Basis.BasisUI
         public static Predicate<PanelComponent> Matcher(string key)
         {
             if (string.IsNullOrEmpty(key)) return null;
+            if (key[0] == HookKeyMark)
+            {
+                string hooked = key.Substring(1);
+                return control => control != null && control.ShareHooks != null && control.ShareHooks.Matches(hooked);
+            }
             if (key[0] == TitleTextMark)
             {
                 string text = key.Substring(1);
@@ -310,6 +318,8 @@ namespace Basis.BasisUI
         internal static string TitleOf(PanelComponent component)
         {
             if (component == null) return null;
+            string hooked = component.ShareHooks?.Title?.Invoke();
+            if (!string.IsNullOrEmpty(hooked)) return hooked;
             string title = component.Descriptor != null ? component.Descriptor.Title : null;
             return string.IsNullOrEmpty(title) && !string.IsNullOrEmpty(component.ShareTitleKey) ? BasisLocalization.Get(component.ShareTitleKey) : title;
         }
