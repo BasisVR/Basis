@@ -1164,6 +1164,20 @@ namespace Basis.Network.Core
         public const byte JiggleGrabOp_Start = 0;
         public const byte JiggleGrabOp_Stop = 1;
         public const byte JiggleGrabOp_Deny = 2;
+        /// <summary>
+        /// Camera follow-puck sharing. Shared is the owner's opt-in (stored and replayed to late joiners);
+        /// Move and Release are sent by a grabber and forwarded to the owner only, and only while shared.
+        /// </summary>
+        // Wire Shared (client->server): [eventType:1][op:1][shared:1]
+        // Wire Shared (server->clients): [eventType:1][op:1][ownerId:2][shared:1]
+        // Wire Move (client->server): [eventType:1][op:1][ownerId:2][pos:3xfloat][rot:4xfloat]
+        // Wire Move (server->owner): [eventType:1][op:1][grabberId:2][pos:3xfloat][rot:4xfloat]
+        // Wire Release (client->server): [eventType:1][op:1][ownerId:2]
+        // Wire Release (server->owner): [eventType:1][op:1][grabberId:2]
+        public const byte EventType_CameraPuckShare = 11;
+        public const byte CameraPuckShareOp_Shared = 0;
+        public const byte CameraPuckShareOp_Move = 1;
+        public const byte CameraPuckShareOp_Release = 2;
 
         // ── Per-quality avatar channels (ushort playerID, for IDs >255) ──
         // Same layout as byte-ID channels: base + quality * 2 + hasAdditional

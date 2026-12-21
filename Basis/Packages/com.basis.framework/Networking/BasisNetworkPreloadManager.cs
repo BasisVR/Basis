@@ -406,7 +406,10 @@ public static partial class BasisNetworkPreloadManager
         List<string> local = new List<string>();
         foreach (BasisRuntimeSpawnRegistry.SpawnInstance instance in BasisRuntimeSpawnRegistry.GetAll())
         {
-            if (instance != null && instance.SpawnMethod != BasisRuntimeSpawnRegistry.SpawnMethod.Network && (instance.SpawnMode == BasisRuntimeSpawnRegistry.SpawnMode.Scene || instance.SpawnMode == BasisRuntimeSpawnRegistry.SpawnMode.GameObject)) local.Add(instance.LoadedNetID);
+            if (instance != null && instance.SpawnMethod != BasisRuntimeSpawnRegistry.SpawnMethod.Network && (instance.SpawnMode == BasisRuntimeSpawnRegistry.SpawnMode.Scene || instance.SpawnMode == BasisRuntimeSpawnRegistry.SpawnMode.GameObject) && !BasisRuntimeSpawnRegistry.KeepsAcrossWorldSwap(instance))
+            {
+                local.Add(instance.LoadedNetID);
+            }
         }
         for (int index = 0; index < local.Count; index++) await BasisRuntimeSpawnRegistry.RemoveByLoadedNetId(local[index]);
     }

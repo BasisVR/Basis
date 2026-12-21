@@ -14,6 +14,11 @@ using UnityEngine.SceneManagement;
 
 namespace Basis
 {
+    /// <summary>Marks the root component of a local spawn that a world swap must not unload; only an explicit removal destroys it.</summary>
+    public interface IBasisKeepAcrossWorldSwap
+    {
+    }
+
     [AutoStaticsCleanup]
     public static partial class BasisRuntimeSpawnRegistry
     {
@@ -485,10 +490,18 @@ namespace Basis
             foreach (var kvp in _byNetId)
             {
                 var inst = kvp.Value;
-                if (inst != null && (inst.SpawnMode == SpawnMode.Scene || inst.SpawnMode == SpawnMode.GameObject))
+                if (inst != null && (inst.SpawnMode == SpawnMode.Scene || inst.SpawnMode == SpawnMode.GameObject) && !KeepsAcrossWorldSwap(inst))
+                {
                     count++;
+                }
             }
             return count;
+        }
+
+        public static bool KeepsAcrossWorldSwap(SpawnInstance instance)
+        {
+            return instance != null && instance.SpawnMethod != SpawnMethod.Network && instance.SpawnMode == SpawnMode.GameObject && !string.IsNullOrEmpty(instance.LoadedNetID)
+                && SpawnedGameobjects.TryGetValue(instance.LoadedNetID, out GameObject go) && go != null && go.TryGetComponent(out IBasisKeepAcrossWorldSwap _);
         }
 
         /// <summary>
@@ -504,8 +517,10 @@ namespace Basis
             foreach (var kvp in _byNetId)
             {
                 var inst = kvp.Value;
-                if (inst != null && (inst.SpawnMode == SpawnMode.Scene || inst.SpawnMode == SpawnMode.GameObject))
+                if (inst != null && (inst.SpawnMode == SpawnMode.Scene || inst.SpawnMode == SpawnMode.GameObject) && !KeepsAcrossWorldSwap(inst))
+                {
                     toRemove.Add(inst);
+                }
             }
 
             int nuked = 0;

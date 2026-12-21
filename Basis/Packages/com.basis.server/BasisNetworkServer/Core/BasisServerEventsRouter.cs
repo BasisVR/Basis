@@ -59,6 +59,10 @@ namespace BasisNetworkServer
                     BasisNetworkHandleJiggleGrab.HandleEvent(reader, peer, eventType);
                     break;
 
+                case BasisNetworkCommons.EventType_CameraPuckShare:
+                    BasisNetworkHandleCameraPuckShare.HandleEvent(reader, peer, eventType);
+                    break;
+
                 default:
                     BNLThrottle.LogError("events.57", $"Unknown EventsChannel event type: {eventType}");
                     reader.Recycle();

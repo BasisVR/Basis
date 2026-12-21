@@ -757,6 +757,27 @@ public static partial class BasisNetworkEvents
                                 jiggleGrabRigIndex, jiggleGrabPointIndex, jiggleGrabHand, jiggleGrabBoneHash, jiggleGrabOffset);
                         });
                         break;
+                    case BasisNetworkCommons.EventType_CameraPuckShare:
+                        byte puckOp = Reader.GetByte();
+                        ushort puckSenderId = Reader.GetUShort();
+                        bool puckShared = false;
+                        UnityEngine.Vector3 puckPosition = default;
+                        UnityEngine.Quaternion puckRotation = UnityEngine.Quaternion.identity;
+                        if (puckOp == BasisNetworkCommons.CameraPuckShareOp_Shared)
+                        {
+                            puckShared = Reader.GetByte() != 0;
+                        }
+                        else if (puckOp == BasisNetworkCommons.CameraPuckShareOp_Move)
+                        {
+                            puckPosition = new UnityEngine.Vector3(Reader.GetFloat(), Reader.GetFloat(), Reader.GetFloat());
+                            puckRotation = new UnityEngine.Quaternion(Reader.GetFloat(), Reader.GetFloat(), Reader.GetFloat(), Reader.GetFloat());
+                        }
+                        Reader.Recycle();
+                        BasisDeviceManagement.EnqueueOnMainThread(() =>
+                        {
+                            BasisNetworkPIPCameraDriver.OnRemotePuckShare(puckOp, puckSenderId, puckPosition, puckRotation, puckShared);
+                        });
+                        break;
                     default:
                         BNL.LogError($"Unknown EventsChannel event type: {eventType}");
                         Reader.Recycle();

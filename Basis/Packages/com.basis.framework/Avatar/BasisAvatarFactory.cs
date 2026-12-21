@@ -278,6 +278,7 @@ namespace Basis.Scripts.Avatar
             catch (Exception e)
             {
                 BasisDebug.LogError($"Loading avatar failed: {e}");
+                DestroyFailedOutput(Output, Mode, BasisLoadableBundle);
                 // Only fallback if this request is still the current one.
                 if (!playerToken.IsCancellationRequested)
                     LoadAvatarAfterError(Player, Position, Rotation); // UNGATED
@@ -434,6 +435,7 @@ namespace Basis.Scripts.Avatar
             {
                 Player.AvatarLoadErrorMessage = $"Loading avatar failed: {e.Message}";
                 BasisDebug.LogError($"Loading avatar failed: {e}");
+                DestroyFailedOutput(Output, Mode, BasisLoadableBundle);
                 if (!playerToken.IsCancellationRequested)
                 {
                     FallBackAfterFailedRemoteLoad(Player, BasisLoadableBundle, Position, Rotation);
@@ -444,6 +446,19 @@ namespace Basis.Scripts.Avatar
             {
                 BasisDownloadCenter.End(download);
                 ClearPlayerLoadToken(Player, playerToken);
+            }
+        }
+
+        private static void DestroyFailedOutput(GameObject Output, byte Mode, BasisLoadableBundle BasisLoadableBundle)
+        {
+            if (Output == null || Mode == 2)
+            {
+                return;
+            }
+            GameObject.Destroy(Output);
+            if (Mode == 0)
+            {
+                _ = BasisLoadHandler.RequestDeIncrementOfBundle(BasisLoadableBundle);
             }
         }
 
@@ -558,31 +573,32 @@ namespace Basis.Scripts.Avatar
             {
                 throw new InvalidOperationException("Avatar content load returned no GameObject.");
             }
-            if (Output.TryGetComponent(out BasisAvatar avatar))
+            if (!Output.TryGetComponent(out BasisAvatar avatar))
             {
-                if (!Player.IsLocal)
-                {
-                    var remote = (BasisRemotePlayer)Player;
-                    // Per-player session bypass short-circuits the trim entirely,
-                    // mirroring the Evaluate skip in BasisRemotePlayer.CreateAvatar.
-                    // Leaving LastPerformanceInfo at its freshly-reset default lets
-                    // the UI show a clean "no filter applied" state for this player.
-                    BasisAvatarPerformanceLimits.PerformanceInfo trimInfo;
-                    using (BasisAvatarMarkers.InstallPerfTrim.Auto())
-                    {
-                        trimInfo = remote.BypassPerformanceLimits
-                            ? default
-                            : BasisAvatarPerformanceLimits.TrimExcessComponents(Output, avatar.EnsureHarvest().Components);
-                    }
-
-                    // Only the success path (non-blocked, non-fallback) reaches here,
-                    // so CreateAvatar's freshly-reset LastPerformanceInfo has Blocked
-                    // = false and all counts = 0. Overwrite with the trim result; the
-                    // jiggle rig count is written later by RemoteCalibration.
-                    remote.LastPerformanceInfo = trimInfo;
-                }
-                SetupPlayerAvatar(Player, avatar, isFallback: false, headChop: headChop);
+                throw new InvalidOperationException("Avatar has no BasisAvatar component on its root; it was likely built with an SDK whose avatar script is missing from this client.");
             }
+            if (!Player.IsLocal)
+            {
+                var remote = (BasisRemotePlayer)Player;
+                // Per-player session bypass short-circuits the trim entirely,
+                // mirroring the Evaluate skip in BasisRemotePlayer.CreateAvatar.
+                // Leaving LastPerformanceInfo at its freshly-reset default lets
+                // the UI show a clean "no filter applied" state for this player.
+                BasisAvatarPerformanceLimits.PerformanceInfo trimInfo;
+                using (BasisAvatarMarkers.InstallPerfTrim.Auto())
+                {
+                    trimInfo = remote.BypassPerformanceLimits
+                        ? default
+                        : BasisAvatarPerformanceLimits.TrimExcessComponents(Output, avatar.EnsureHarvest().Components);
+                }
+
+                // Only the success path (non-blocked, non-fallback) reaches here,
+                // so CreateAvatar's freshly-reset LastPerformanceInfo has Blocked
+                // = false and all counts = 0. Overwrite with the trim result; the
+                // jiggle rig count is written later by RemoteCalibration.
+                remote.LastPerformanceInfo = trimInfo;
+            }
+            SetupPlayerAvatar(Player, avatar, isFallback: false, headChop: headChop);
         }
 
         /// <summary>Scratch for the harvest → JiggleRig filter; an avatar swap allocates no scan array.</summary>

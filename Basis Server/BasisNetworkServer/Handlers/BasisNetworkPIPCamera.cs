@@ -20,6 +20,8 @@ namespace BasisNetworkServer
         public float RotationY;
         public float RotationZ;
         public float RotationW;
+        // Owner allows other players to grab and move its follow puck.
+        public bool PuckShared;
         // Stopwatch timestamp of the newest position data, 0 while none. Recipients whose
         // LastSentTimes entry is >= this already hold the latest position, so a camera that
         // stopped moving stops costing sends; a late joiner has no entry (reads as 0) and
@@ -69,6 +71,7 @@ namespace BasisNetworkServer
                 if (PIPStates.TryGetValue(peer.Id, out var state))
                 {
                     state.IsActive = false;
+                    state.PuckShared = false;
                     state.DataTicks = 0;
                     state.LastSentTimes.Clear();
                 }
@@ -246,6 +249,13 @@ namespace BasisNetworkServer
                 };
                 msg.Serialize(writer);
                 NetworkServer.TrySend(newPeer, writer, BasisNetworkCommons.CameraPIPStateChannel, DeliveryMethod.ReliableOrdered);
+
+                if (state.PuckShared)
+                {
+                    writer.Reset();
+                    BasisNetworkHandleCameraPuckShare.WriteShared(writer, (ushort)kvp.Key, true);
+                    NetworkServer.TrySend(newPeer, writer, BasisNetworkCommons.EventsChannel, DeliveryMethod.ReliableOrdered);
+                }
             }
 
             NetworkServer.ReturnWriter(writer);

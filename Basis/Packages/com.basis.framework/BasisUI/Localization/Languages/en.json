@@ -2047,6 +2047,22 @@
       "value": "What marks the camera when it leaves your hand — a solid puck, a lightweight wireframe, or nothing. Either one can be taken hold of to fly the camera."
     },
     {
+      "key": "camera.puckSharing",
+      "value": "Puck Sharing"
+    },
+    {
+      "key": "camera.puckSharing.description",
+      "value": "Local keeps the puck to yourself. Shared lets other players grab your puck and move it, and your camera goes where they take it."
+    },
+    {
+      "key": "camera.puckSharing.local",
+      "value": "Local"
+    },
+    {
+      "key": "camera.puckSharing.shared",
+      "value": "Shared"
+    },
+    {
       "key": "camera.detachedMarker.size",
       "value": "Marker Size"
     },

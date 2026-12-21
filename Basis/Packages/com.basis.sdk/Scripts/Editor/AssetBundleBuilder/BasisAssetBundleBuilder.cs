@@ -91,6 +91,10 @@ public static class AssetBundleBuilder
         private void OnLog(string condition, string stackTrace, LogType type)
         {
             if (type != LogType.Exception) return;
+            if (stackTrace != null && (stackTrace.Contains("RecordAndExecuteRenderGraph") || stackTrace.Contains("RenderPipelineManager.DoRenderLoop")))
+            {
+                return;
+            }
             lock (gate)
             {
                 if (message != null) return;

@@ -62,6 +62,7 @@ public static partial class BasisNetworkPIPCameraDriver
     [NoAutoStaticsCleanup] private static NativeList<quaternion> currentRotations;
     [NoAutoStaticsCleanup] private static NativeList<quaternion> targetRotations;
     [NoAutoStaticsCleanup] private static NativeList<float> nameplateHeights;
+    [NoAutoStaticsCleanup] private static NativeList<bool> heldFlags;
     [NoAutoStaticsCleanup] private static TransformAccessArray cameraTransforms;
     [NoAutoStaticsCleanup] private static TransformAccessArray namePlateTransforms;
     private static readonly List<ushort> denseToPlayerId = new();
@@ -127,6 +128,7 @@ public static partial class BasisNetworkPIPCameraDriver
         currentRotations = new NativeList<quaternion>(InitialCapacity, Allocator.Persistent);
         targetRotations = new NativeList<quaternion>(InitialCapacity, Allocator.Persistent);
         nameplateHeights = new NativeList<float>(InitialCapacity, Allocator.Persistent);
+        heldFlags = new NativeList<bool>(InitialCapacity, Allocator.Persistent);
         cameraTransforms = new TransformAccessArray(InitialCapacity);
         namePlateTransforms = new TransformAccessArray(InitialCapacity);
 
@@ -155,6 +157,7 @@ public static partial class BasisNetworkPIPCameraDriver
         pipHandle.Complete();
 
         ClearRemotePIPsInternal();
+        ResetPuckShare();
 
         // Release the loaded prefab
         if (prefabHandle.IsValid())
@@ -179,6 +182,7 @@ public static partial class BasisNetworkPIPCameraDriver
         if (currentRotations.IsCreated) currentRotations.Dispose();
         if (targetRotations.IsCreated) targetRotations.Dispose();
         if (nameplateHeights.IsCreated) nameplateHeights.Dispose();
+        if (heldFlags.IsCreated) heldFlags.Dispose();
         if (cameraTransforms.isCreated) cameraTransforms.Dispose();
         if (namePlateTransforms.isCreated) namePlateTransforms.Dispose();
     }
@@ -189,6 +193,7 @@ public static partial class BasisNetworkPIPCameraDriver
 
         pipHandle.Complete();
         ClearRemotePIPsInternal();
+        ResetPuckShare();
     }
 
     /// <summary>
@@ -258,6 +263,7 @@ public static partial class BasisNetworkPIPCameraDriver
         if (count == 0) return;
 
         ProcessPendingNameBakes();
+        TickHeldPucks();
         RefreshResolvedDisplayNames();
         RefreshPipNamePlateVisibilityOnMenuTransition();
 
@@ -269,6 +275,7 @@ public static partial class BasisNetworkPIPCameraDriver
         NativeArray<quaternion> curRot = currentRotations.AsArray();
         NativeArray<quaternion> tgtRot = targetRotations.AsArray();
         NativeArray<float> heights = nameplateHeights.AsArray();
+        NativeArray<bool> held = heldFlags.AsArray();
 
         JobHandle smoothHandle = new PIPSmoothJob
         {
@@ -286,6 +293,7 @@ public static partial class BasisNetworkPIPCameraDriver
         {
             Positions = curPos,
             Rotations = curRot,
+            Held = held,
         }.Schedule(cameraTransforms, smoothHandle);
 
         JobHandle namePlateHandle = new PIPNamePlateApplyJob
@@ -324,6 +332,7 @@ public static partial class BasisNetworkPIPCameraDriver
         else
         {
             RemoveRemotePIP(msg.PlayerID);
+            ForgetSharedPuck(msg.PlayerID, true);
 
             OnRemotePIPDestroyed?.Invoke(msg.PlayerID);
         }
@@ -553,6 +562,8 @@ public static partial class BasisNetworkPIPCameraDriver
     {
         if (!initialized) return;
 
+        ForgetSharedPuck(playerId, true);
+
         if (pipInstances.ContainsKey(playerId))
         {
             pipHandle.Complete();
@@ -620,6 +631,7 @@ public static partial class BasisNetworkPIPCameraDriver
         currentRotations.Add(rotation);
         targetRotations.Add(rotation);
         nameplateHeights.Add(height);
+        heldFlags.Add(false);
         cameraTransforms.Add(instance.transform);
         namePlateTransforms.Add(plateGo.transform);
         denseToPlayerId.Add(playerId);
@@ -637,6 +649,7 @@ public static partial class BasisNetworkPIPCameraDriver
 
         EnqueueNameBake(playerId);
         RefreshPipNamePlateVisibility(playerId, plate);
+        RefreshSharedPuck(playerId);
     }
 
     /// <summary>
@@ -646,6 +659,7 @@ public static partial class BasisNetworkPIPCameraDriver
     private static void RemoveRemotePIP(ushort playerId)
     {
         StopRemoteCountdown(playerId);
+        ForgetSharedPuck(playerId, false);
         if (playerIdToIndex.TryGetValue(playerId, out int idx))
         {
             int last = currentPositions.Length - 1;
@@ -655,6 +669,7 @@ public static partial class BasisNetworkPIPCameraDriver
             currentRotations.RemoveAtSwapBack(idx);
             targetRotations.RemoveAtSwapBack(idx);
             nameplateHeights.RemoveAtSwapBack(idx);
+            heldFlags.RemoveAtSwapBack(idx);
             cameraTransforms.RemoveAtSwapBack(idx);
             namePlateTransforms.RemoveAtSwapBack(idx);
 
@@ -798,6 +813,9 @@ public static partial class BasisNetworkPIPCameraDriver
         currentRotations.Clear();
         targetRotations.Clear();
         nameplateHeights.Clear();
+        heldFlags.Clear();
+        sharedPuckPickups.Clear();
+        lastPuckMoveSendTime.Clear();
 
         for (int i = cameraTransforms.length - 1; i >= 0; i--)
         {
@@ -995,9 +1013,14 @@ public static partial class BasisNetworkPIPCameraDriver
     {
         [ReadOnly] public NativeArray<float3> Positions;
         [ReadOnly] public NativeArray<quaternion> Rotations;
+        [ReadOnly] public NativeArray<bool> Held;
 
         public void Execute(int index, TransformAccess transform)
         {
+            if (Held[index])
+            {
+                return;
+            }
             transform.SetPositionAndRotation(Positions[index], Rotations[index]);
         }
     }
