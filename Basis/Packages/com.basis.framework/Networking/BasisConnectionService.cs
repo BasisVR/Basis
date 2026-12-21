@@ -161,6 +161,7 @@ namespace Basis.Scripts.Networking
                 string portString = entry.Target?.Get(ConnectionTarget.Keys.Port) ?? string.Empty;
                 ushort port;
                 if (!ushort.TryParse(portString, out port)) port = HostPortConnectionTargetParser.DefaultPort;
+                BasisServerProtocolMemory.BeginJoin(isHostMode ? null : address, port, ref legacyLogin, ref protocolVersion);
                 string stackId = entry.Target?.StackId ?? BasisNetworkStackRegistry.DefaultId;
 
                 BasisNetworkManagement.Port = port;

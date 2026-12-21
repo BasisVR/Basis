@@ -1822,6 +1822,7 @@ public static partial class BasisNetworkModeration
         }
         if (reader.AvailableBytes >= 1)
         {
+            BasisServerProtocolMemory.NoteServerSentShareRequestLock(BasisNetworkConnection.NetworkClient != null ? BasisNetworkConnection.NetworkClient.ProtocolVersion : (ushort)0);
             bool nextAvatarShareRequestsLocked = reader.GetBool();
             if (nextAvatarShareRequestsLocked != GlobalAvatarShareRequestsLocked)
             {

@@ -224,6 +224,7 @@ namespace Basis.Scripts.Networking
                     return;
                 }
                 BasisDebug.Log("SetupLocalPlayer On MainThread");
+                BasisServerProtocolMemory.NoteJoined(NetworkClient.LegacyLogin, NetworkClient.ProtocolVersion);
                 try
                 {
 #if UNITY_SERVER
@@ -301,11 +302,32 @@ namespace Basis.Scripts.Networking
         }
         public static bool TryRetryWithLegacyLogin(ushort serverVersion)
         {
-            if (!BasisNetworkVersion.TryGetFallback(serverVersion, out bool legacyLogin, out ushort protocolVersion) || NetworkClient == null || NetworkClient.ProtocolVersion != BasisNetworkVersion.ServerVersion || !BasisConnectionService.HasReconnectTarget)
+            BasisServerProtocolMemory.NoteServerVersion(serverVersion);
+            if (NetworkClient == null || !BasisConnectionService.HasReconnectTarget)
             {
                 return false;
             }
-            BasisDebug.LogWarning(legacyLogin ? $"Server is out of date (network protocol v{serverVersion}); reconnecting with its older login." : $"Server is on network protocol v{serverVersion}; reconnecting as v{serverVersion}, which shares unlock passwords the old way.", BasisDebug.LogTag.Networking);
+            bool legacyLogin;
+            ushort protocolVersion;
+            if (NetworkClient.ProtocolVersion == BasisNetworkVersion.ServerVersion && !NetworkClient.LegacyLogin)
+            {
+                if (!BasisNetworkVersion.TryGetFallback(serverVersion, out legacyLogin, out protocolVersion))
+                {
+                    return false;
+                }
+            }
+            else if (!BasisServerProtocolMemory.TryGetCorrection(serverVersion, NetworkClient.LegacyLogin, NetworkClient.LegacyLogin ? (ushort)0 : NetworkClient.ProtocolVersion, out legacyLogin, out protocolVersion))
+            {
+                return false;
+            }
+            if (!legacyLogin && protocolVersion == 0)
+            {
+                BasisDebug.Log($"Server is on network protocol v{serverVersion} now; reconnecting as v{serverVersion}.", BasisDebug.LogTag.Networking);
+            }
+            else
+            {
+                BasisDebug.LogWarning(legacyLogin ? $"Server is out of date (network protocol v{serverVersion}); reconnecting with its older login." : $"Server is on network protocol v{serverVersion}; reconnecting as v{serverVersion}, which shares unlock passwords the old way.", BasisDebug.LogTag.Networking);
+            }
             _ = ReconnectWithLegacyLoginAsync(serverVersion, legacyLogin, protocolVersion);
             return true;
         }
