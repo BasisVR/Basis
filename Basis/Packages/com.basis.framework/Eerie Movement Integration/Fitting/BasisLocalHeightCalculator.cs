@@ -1,12 +1,11 @@
-using Unity.Scripting.LifecycleManagement;
+using Basis.Scripts.Avatar;
 using Basis.Scripts.BasisSdk.Players;
 using Basis.Scripts.Device_Management;
 using Basis.Scripts.Device_Management.Devices;
 using Basis.Scripts.Drivers;
 using Basis.Scripts.TransformBinders.BoneControl;
 using UnityEngine;
-[AutoStaticsCleanup]
-public static partial class BasisLocalHeightCalculator
+public static class BasisLocalHeightCalculator
 {
     public static void CalculatePlayerHipHeight()
     {
@@ -29,8 +28,9 @@ public static partial class BasisLocalHeightCalculator
             return;
         }
 
-        headInput.LatePollData();
-        hips.LatePollData();
+        headInput.PollCalibrationPose();
+        hips.PollCalibrationPose();
+        if (!headInput.HasUsableCalibrationPose || !hips.HasUsableCalibrationPose) return;
 
         float drop = headInput.UnscaledDeviceCoord.position.y - hips.UnscaledDeviceCoord.position.y;
         if (drop <= 0f || float.IsNaN(drop) || float.IsInfinity(drop))
@@ -111,36 +111,17 @@ public static partial class BasisLocalHeightCalculator
             genuine = false;
             BasisDebug.Log($"Seated mode; using {(BasisStatedHeight.IsSet ? "your stated" : "standard")} eye height {BasisHeightDriver.PlayerEyeHeight}", BasisDebug.LogTag.Avatar);
         }
+        else if (TryReadEyeHeight(headInput, out float eyeHeight))
+        {
+            BasisHeightDriver.PlayerEyeHeight = eyeHeight;
+        }
         else
         {
-            var lockToInput = BasisLocalCameraDriver.Instance?.BasisLockToInput;
-            if (lockToInput != null && lockToInput.BasisInput != null)
-            {
-                lockToInput.BasisInput.LatePollData();
-                float rawEyeY = lockToInput.BasisInput.UnscaledDeviceCoord.position.y;
-
-                if (TryGetTrackedFloor(rawEyeY, out float trackedFloorY))
-                {
-                    BasisHeightDriver.PlayerEyeHeight = rawEyeY - trackedFloorY;
-                    BasisDebug.Log($"Player eye height from tracked floor: {BasisHeightDriver.PlayerEyeHeight} (floor {trackedFloorY:F3})", BasisDebug.LogTag.Avatar);
-                }
-                else
-                {
-                    BasisHeightDriver.PlayerEyeHeight = rawEyeY - BasisLocalPlayspaceMover.VerticalOffset - BasisHeightDriver.HeightModeGroundingOffset;
-                    BasisDebug.Log($"Player raw eye height from device: {BasisHeightDriver.PlayerEyeHeight}", BasisDebug.LogTag.Avatar);
-                }
-            }
-            else
-            {
-                float fallback = BasisHeightDriver.AvatarEyeHeight > 0f ? BasisHeightDriver.AvatarEyeHeight : BasisHeightDriver.FallbackHeightInMeters;
-
-                BasisHeightDriver.PlayerEyeHeight = fallback;
-                genuine = false;
-
-                BasisDebug.LogWarning("No attached input found for BasisLockToInput. Using fallback player eye height.", BasisDebug.LogTag.Avatar);
-            }
+            BasisHeightDriver.PlayerEyeHeight = BasisHeightDriver.AvatarEyeHeight > 0f ? BasisHeightDriver.AvatarEyeHeight : BasisHeightDriver.FallbackHeightInMeters;
+            genuine = false;
+            BasisDebug.LogWarning("No usable head pose for BasisLockToInput. Using fallback player eye height.", BasisDebug.LogTag.Avatar);
         }
-        if (BasisHeightDriver.PlayerEyeHeight <= 0f)
+        if (BasisHeightDriver.PlayerEyeHeight <= 0f || !float.IsFinite(BasisHeightDriver.PlayerEyeHeight))
         {
             BasisHeightDriver.PlayerEyeHeight = BasisHeightDriver.FallbackHeightInMeters;
             genuine = false;
@@ -151,44 +132,52 @@ public static partial class BasisLocalHeightCalculator
     }
     public static bool TryMeasureLiveEyeHeight(out float eyeHeight)
     {
-        eyeHeight = 0f;
-        var lockToInput = BasisLocalCameraDriver.Instance?.BasisLockToInput;
-        if (lockToInput == null || lockToInput.BasisInput == null)
-        {
-            return false;
-        }
-        lockToInput.BasisInput.LatePollData();
-        float rawEyeY = lockToInput.BasisInput.UnscaledDeviceCoord.position.y;
-        eyeHeight = TryGetTrackedFloor(rawEyeY, out float trackedFloorY) ? rawEyeY - trackedFloorY : rawEyeY - BasisLocalPlayspaceMover.VerticalOffset - BasisHeightDriver.HeightModeGroundingOffset;
-        return eyeHeight > 0f && !float.IsNaN(eyeHeight) && !float.IsInfinity(eyeHeight);
+        var headInput = BasisLocalCameraDriver.Instance?.BasisLockToInput?.BasisInput;
+        return TryReadEyeHeight(headInput, out eyeHeight) && eyeHeight > 0f && float.IsFinite(eyeHeight);
     }
-    private static readonly System.Collections.Generic.List<float> strackerHeights = new(16);
-    private static bool TryGetTrackedFloor(float hmdY, out float floorY)
+
+    private static bool TryReadEyeHeight(BasisInput headInput, out float eyeHeight)
+    {
+        eyeHeight = 0f;
+        if (headInput == null) return false;
+        headInput.PollCalibrationPose();
+        if (!headInput.HasUsableCalibrationPose) return false;
+
+        Vector3 head = headInput.UnscaledDeviceCoord.position;
+        if (TryGetTrackedFloor(head, out float floorY, poll: true))
+        {
+            eyeHeight = head.y - floorY;
+            BasisDebug.Log($"Player eye height from tracked floor: {eyeHeight} (floor {floorY:F3})", BasisDebug.LogTag.Avatar);
+        }
+        else
+        {
+            eyeHeight = head.y - BasisLocalPlayspaceMover.VerticalOffset - BasisHeightDriver.HeightModeGroundingOffset;
+            BasisDebug.Log($"Player raw eye height from device: {eyeHeight}", BasisDebug.LogTag.Avatar);
+        }
+        return true;
+    }
+
+    // Keep the feet in the same tracking space as the head. Body evidence uses the
+    // last frame poll for both, while an explicit measurement refreshes both.
+    internal static bool TryGetTrackedFloor(Vector3 head, out float floorY, bool poll = false)
     {
         floorY = 0f;
-        BasisDeviceManagement manager = BasisDeviceManagement.Instance;
-        if (manager == null)
-        {
-            return false;
-        }
+        var manager = BasisDeviceManagement.Instance;
+        if (manager == null) return false;
 
-        strackerHeights.Clear();
-        BasisObservableList<BasisInput> devices = manager.AllInputDevices;
+        BasisCalibrationMath.FloorPair pair = default;
+        var devices = manager.AllInputDevices;
         int count = devices.Count;
-        for (int Index = 0; Index < count; Index++)
+        for (int i = 0; i < count; i++)
         {
-            BasisInput input = devices[Index];
-            if (input == null) continue;
-            if (input is BasisTouchInputDevice) continue;
-            if (input.IsLinked) continue;
-            if (input.DeviceMatchSettings != null && input.DeviceMatchSettings.HasTrackedRole) continue;
-
-            Vector3 unscaled = input.UnscaledDeviceCoord.position;
-            if (unscaled.sqrMagnitude < 1e-4f) continue;
-            strackerHeights.Add(unscaled.y);
+            BasisInput input = devices[i];
+            if (input == null || input.IsLinked || input is BasisTouchInputDevice || !input.TryGetRole(out var role)) continue;
+            if (role != BasisBoneTrackedRole.LeftFoot && role != BasisBoneTrackedRole.RightFoot) continue;
+            if (BasisIgnoredCalibrationTrackers.ShouldIgnore(input)) continue;
+            if (poll) input.PollCalibrationPose();
+            if (input.HasUsableCalibrationPose) pair.AddValidPose(role, input.UnscaledDeviceCoord.position);
         }
-
-        return BasisCalibrationMath.TryEstimateFloorFromTrackers(strackerHeights, hmdY, out floorY);
+        return pair.TryEstimateFloor(head, out floorY);
     }
     public static void CalculateAvatarEyeHeight()
     {

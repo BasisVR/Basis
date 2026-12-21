@@ -4,6 +4,7 @@
     "references": [
         "Basis Framework",
         "BasisSDK",
+        "BasisCommon",
         "UnityEngine.TestRunner"
     ],
     "includePlatforms": [

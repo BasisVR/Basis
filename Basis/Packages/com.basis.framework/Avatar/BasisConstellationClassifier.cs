@@ -88,7 +88,11 @@ namespace Basis.Scripts.Avatar
         public const float ElbowMidlineSigmaGuard = 3.0f;
         // Leg lateral priors scale with measured stance the way arm priors scale with reach.
         public const float DefaultStanceRatio = 0.10f;
-        // Trackers at/under this height ratio are treated as feet/toes when measuring stance.
+        // T-pose heuristics in eye-height units, independent of the tolerance slider. Allow
+        // twice the neutral half-stance for measurement and some extra room for leg mounts.
+        public const float MaxStanceRatio = 2f * DefaultStanceRatio;
+        public const float MaxLegLateralRatio = MaxStanceRatio + 0.05f;
+        // Consider trackers within this distance of the floor for stance measurement.
         public const float FootHeightCeiling = 0.18f;
         public const float StanceLateralFloor = 0.03f;
         public const float FootHeightMin = 0.0f;
@@ -104,7 +108,10 @@ namespace Basis.Scripts.Avatar
         public const float FootBandFloor = 0.035f;
         public const float MaxHorizontalReachRatio = 0.8f;
 
-        public static bool IsOutOfReach(in BasisConstellationSample s) => s.LateralRatio * s.LateralRatio + s.DepthRatio * s.DepthRatio > MaxHorizontalReachRatio * MaxHorizontalReachRatio;
+        public static bool IsOutOfReach(in BasisConstellationSample s) => IsOutOfReach(s.LateralRatio, s.DepthRatio);
+
+        public static bool IsOutOfReach(float lateral, float depth) =>
+            lateral * lateral + depth * depth > MaxHorizontalReachRatio * MaxHorizontalReachRatio;
 
         static bool Ignored(in BasisConstellationSample s) => s.NearOrigin || IsOutOfReach(s);
 
