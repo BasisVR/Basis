@@ -55,10 +55,6 @@ namespace Basis.Scripts.Device_Management.Devices.Pairing
 
         // A zero (or non-finite) quaternion is the "no pose this frame" sentinel the XR
         // input layer produces on tracking loss; every other unit quaternion is usable.
-        public static bool IsUsable(Quaternion q)
-        {
-            float sq = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
-            return sq > 1e-8f && !float.IsNaN(sq);
-        }
+        public static bool IsUsable(Quaternion q) => BasisCalibrationMath.IsUsableRotation(q);
     }
 }

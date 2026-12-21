@@ -47,6 +47,9 @@ namespace Basis.Scripts.Device_Management.Devices.Simulation
         /// </summary>
         public override void LateDoPollData()
         {
+            PoseLost = FollowMovement == null;
+            if (PoseLost) return;
+            FollowMovement.GetLocalPositionAndRotation(out Vector3 localPos, out Quaternion localRot);
             if (AddSomeRandomizedInput)
             {
                 Vector3 randomOffset = new Vector3(
@@ -55,13 +58,11 @@ namespace Basis.Scripts.Device_Management.Devices.Simulation
                     UnityEngine.Random.Range(-MinMaxOffset, MinMaxOffset));
 
                 float lerpAmt = LerpAmount * Time.deltaTime;
-                Quaternion lerpRot = Quaternion.Lerp(FollowMovement.localRotation, UnityEngine.Random.rotation, lerpAmt);
-                Vector3 newPos = Vector3.Lerp(FollowMovement.localPosition, FollowMovement.localPosition + randomOffset, lerpAmt);
+                localRot = Quaternion.Lerp(localRot, UnityEngine.Random.rotation, lerpAmt);
+                localPos = Vector3.Lerp(localPos, localPos + randomOffset, lerpAmt);
 
-                FollowMovement.SetLocalPositionAndRotation(newPos, lerpRot);
+                FollowMovement.SetLocalPositionAndRotation(localPos, localRot);
             }
-
-            FollowMovement.GetLocalPositionAndRotation(out Vector3 localPos, out Quaternion localRot);
 
             // FollowMovement.localPos is placed in avatar-world coordinates (relative
             // to playerRoot, which carries no scale itself — the avatar transform

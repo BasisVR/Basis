@@ -1,10 +1,107 @@
 using Basis.BasisUI;
+using Basis.Scripts.Device_Management.Devices;
 using Basis.Scripts.Device_Management.Devices.Pairing;
 using NUnit.Framework;
 using UnityEngine;
 
 namespace Basis.Tests.Devices
 {
+    public class BasisVirtualMidpointInputTests
+    {
+        private class Partner : BasisInput
+        {
+            public Vector3 Position;
+            public float Lift;
+            public int Polls;
+
+            public override void LateDoPollData()
+            {
+                Polls++;
+                PoseVerticalLift = Lift;
+                UnscaledDeviceCoord.position = Position + Vector3.up * Lift;
+                UnscaledDeviceCoord.rotation = Quaternion.identity;
+            }
+
+            public override void ShowTrackedVisual() { }
+            public override void PlayHaptic(float duration, float amplitude, float frequency) { }
+            public override void PlaySoundEffect(string soundEffectName, float volume) { }
+        }
+
+        private Partner _a, _b;
+        private BasisVirtualMidpointInput _pair;
+
+        [SetUp]
+        public void SetUp()
+        {
+            var go = new GameObject("midpoint test");
+            go.SetActive(false);
+            _pair = go.AddComponent<BasisVirtualMidpointInput>();
+            _pair.PartnerA = _a = go.AddComponent<Partner>();
+            _pair.PartnerB = _b = go.AddComponent<Partner>();
+            _a.Position = new Vector3(-0.1f, 1f, 0f);
+            _b.Position = new Vector3(0.1f, 1f, 0f);
+        }
+
+        [TearDown]
+        public void TearDown() => Object.DestroyImmediate(_pair.gameObject);
+
+        [Test]
+        public void CalibrationPollRefreshesLinkedPartnersAndAppliesLiftToAStationaryPair()
+        {
+            _pair.PollCalibrationPose();
+            Assert.That(_a.Polls, Is.EqualTo(1));
+            Assert.That(_b.Polls, Is.EqualTo(1));
+            Assert.That(_pair.UnscaledDeviceCoord.position, Is.EqualTo(Vector3.up));
+
+            for (int frame = 1; frame <= 90; frame++) _pair.PollMidpoint(frame, 1f / 90f);
+            Assert.That(_pair.HasUsableCalibrationPose, Is.True);
+            Assert.That(_a.Polls, Is.EqualTo(1));
+            Assert.That(_b.Polls, Is.EqualTo(1));
+
+            _a.Lift = _b.Lift = -1f;
+            _pair.PollCalibrationPose();
+            Assert.That(_pair.UnscaledDeviceCoord.position, Is.EqualTo(Vector3.zero));
+            Assert.That(_pair.HasUsableCalibrationPose, Is.True);
+        }
+
+        [Test]
+        public void PairRequiresBothPartnersToPrimeAndOnlyOneToStayTracked()
+        {
+            _b.PoseLost = true;
+            _pair.PollCalibrationPose();
+            Assert.That(_pair.HasUsableCalibrationPose, Is.False);
+            _b.PoseLost = false;
+            _pair.PollCalibrationPose();
+            Assert.That(_pair.HasUsableCalibrationPose, Is.True);
+            _pair.PartnerA = null;
+            _pair.PollCalibrationPose();
+            Assert.That(_pair.HasUsableCalibrationPose, Is.True);
+            _b.PoseLost = true;
+            _pair.PollCalibrationPose();
+            Assert.That(_pair.HasUsableCalibrationPose, Is.False);
+            _b.PoseLost = false;
+            _pair.PollCalibrationPose();
+            Assert.That(_pair.HasUsableCalibrationPose, Is.True);
+        }
+
+        [Test]
+        public void RepeatedPollsInOneFrameDoNotAdvanceFusionFilters()
+        {
+            _pair.PollCalibrationPose();
+            _a.PoseLost = _b.PoseLost = true;
+            _pair.PollMidpoint(0, 1f / 90f);
+            _a.PoseLost = _b.PoseLost = false;
+            _a.UnscaledDeviceCoord.position += Vector3.forward * 0.2f;
+            _b.UnscaledDeviceCoord.position += Vector3.forward * 0.2f;
+            _pair.PollMidpoint(1, 1f / 90f);
+            Vector3 first = _pair.UnscaledDeviceCoord.position;
+            for (int i = 0; i < 30; i++) _pair.PollMidpoint(1, 1f / 90f);
+            Assert.That(_pair.UnscaledDeviceCoord.position, Is.EqualTo(first));
+            _pair.PollMidpoint(2, 1f / 90f);
+            Assert.That(_pair.UnscaledDeviceCoord.position.z, Is.GreaterThan(first.z));
+        }
+    }
+
     public class BasisMidpointFusionTests
     {
         private static readonly BasisMidpointFusionTunables Defaults = BasisMidpointFusionTunables.Default();
@@ -190,6 +287,7 @@ namespace Basis.Tests.Devices
         {
             Assert.That(BasisMidpointRotationFusion.IsUsable(Zero), Is.False);
             Assert.That(BasisMidpointRotationFusion.IsUsable(new Quaternion(float.NaN, 0f, 0f, 1f)), Is.False);
+            Assert.That(BasisMidpointRotationFusion.IsUsable(new Quaternion(float.PositiveInfinity, 0f, 0f, 1f)), Is.False);
             Assert.That(BasisMidpointRotationFusion.IsUsable(Yaw(10f)), Is.True);
             Assert.That(BasisMidpointRotationFusion.ComputeHalfRestOffset(Zero, Yaw(10f)), Is.EqualTo(Quaternion.identity));
             Assert.That(BasisMidpointRotationFusion.ProjectAndSlerp(Zero, Zero, 0.5f, Yaw(10f)), Is.EqualTo(Quaternion.identity));
