@@ -209,35 +209,6 @@ namespace Basis.IK
             confidence = Mathf.Clamp01(Mathf.Min(bySamples, byDepth));
             return estimate > 0f;
         }
-        public static bool TryEstimateFloor( in FixedList128Bytes<float> trackerHeights, float headY, float footMountAllowance, float footBand, int minFootBandTrackers, float minPlausible, float maxPlausible, out float floorY)
-        {
-            floorY = 0f;
-            int count = trackerHeights.Length;
-            if (count < minFootBandTrackers)
-            {
-                return false;
-            }
-
-            float lowest = float.MaxValue;
-            for (int i = 0; i < count; i++)
-            {
-                if (trackerHeights[i] < lowest) lowest = trackerHeights[i];
-            }
-
-            int inFootBand = 0;
-            for (int i = 0; i < count; i++)
-            {
-                if (trackerHeights[i] <= lowest + footBand) inFootBand++;
-            }
-            if (inFootBand < minFootBandTrackers)
-            {
-                return false;
-            }
-
-            floorY = lowest - footMountAllowance;
-            float impliedEye = headY - floorY;
-            return impliedEye >= minPlausible && impliedEye <= maxPlausible;
-        }
     }
     public static class BasisScaleFitCore
     {

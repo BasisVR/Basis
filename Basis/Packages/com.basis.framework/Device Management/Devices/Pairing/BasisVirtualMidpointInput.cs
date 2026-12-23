@@ -1,4 +1,3 @@
-using Basis.BasisUI;
 using Basis.Scripts.TransformBinders.BoneControl;
 using UnityEngine;
 
@@ -36,6 +35,8 @@ namespace Basis.Scripts.Device_Management.Devices.Pairing
         // rotation low-pass). The step itself lives in BasisMidpointFusionCore so the offline temporal sweep
         // runs the identical stateful math frame-by-frame with no scene.
         private BasisMidpointFusionState _fusion = BasisMidpointFusionState.Fresh();
+        private BasisMidpointFusionState _frameStart;
+        private int _fusionFrame = -1;
 
         /// <summary>
         /// Set up this virtual as the merged proxy for the two partner trackers.
@@ -134,24 +135,57 @@ namespace Basis.Scripts.Device_Management.Devices.Pairing
             StopTracking();
         }
 
-        public override void LateDoPollData()
+        public override void PollCalibrationPose()
         {
-            bool hasA = PartnerA != null;
-            bool hasB = PartnerB != null;
-            if ((!hasA && !hasB) || ((!hasA || !hasB) && !_fusion.HasLastPositions))
+            // Linked devices are skipped by calibration's regular candidate loop.
+            if (PartnerA != null) PartnerA.PollCalibrationPose();
+            if (PartnerB != null) PartnerB.PollCalibrationPose();
+            base.PollCalibrationPose();
+        }
+
+        public override void LateDoPollData() => PollMidpoint(Time.frameCount, Time.deltaTime);
+
+        internal void PollMidpoint(int frame, float dt)
+        {
+            bool lostA = PartnerA == null || !PartnerA.HasUsableCalibrationPose;
+            bool lostB = PartnerB == null || !PartnerB.HasUsableCalibrationPose;
+            if (!_fusion.HasLastPositions && (lostA || lostB))
             {
+                PoseLost = true;
                 return;
             }
 
-            Vector3 a = hasA ? PartnerA.UnscaledDeviceCoord.position : _fusion.LastA;
-            Vector3 b = hasB ? PartnerB.UnscaledDeviceCoord.position : _fusion.LastB;
-            Quaternion aRot = hasA ? PartnerA.UnscaledDeviceCoord.rotation : default;
-            Quaternion bRot = hasB ? PartnerB.UnscaledDeviceCoord.rotation : default;
+            // Recompute from the same baseline if calibration refreshes the partners
+            // again this frame. Advancing twice would age the freeze timers and filters.
+            if (_fusionFrame != frame || !_frameStart.HasLastPositions)
+            {
+                _frameStart = _fusion;
+                _fusionFrame = frame;
+            }
+            else
+            {
+                _fusion = _frameStart;
+            }
 
-            BasisMidpointFusionCore.Step(ref _fusion, a, b, aRot, bRot, !hasA || PartnerA.PoseLost, !hasB || PartnerB.PoseLost,
-                BasisMidpointFusionTunables.FromSettings(), Time.deltaTime,
+            // Keep playspace motion out of the filters so a lift reaches the head
+            // and a paired foot on the same poll, even when fusion holds still.
+            Vector3 a = lostA ? _fusion.LastA : PartnerA.UnscaledDeviceCoord.position;
+            Vector3 b = lostB ? _fusion.LastB : PartnerB.UnscaledDeviceCoord.position;
+            if (!lostA) a.y -= PartnerA.PoseVerticalLift;
+            if (!lostB) b.y -= PartnerB.PoseVerticalLift;
+            Quaternion aRot = lostA ? default : PartnerA.UnscaledDeviceCoord.rotation;
+            Quaternion bRot = lostB ? default : PartnerB.UnscaledDeviceCoord.rotation;
+
+            BasisMidpointFusionCore.Step(ref _fusion, a, b, aRot, bRot, lostA, lostB,
+                BasisMidpointFusionTunables.FromSettings(), dt,
                 out Vector3 mid, out Quaternion midRot, out float wA, out float wB, out float blendT);
 
+            // Fusion can hold a stationary pair after the freeze timeout. Only
+            // actual tracking loss on both partners invalidates a primed pair.
+            PoseLost = !_fusion.HasLastPositions || (lostA && lostB);
+            if (!lostA) PoseVerticalLift = PartnerA.PoseVerticalLift;
+            else if (!lostB) PoseVerticalLift = PartnerB.PoseVerticalLift;
+            mid.y += PoseVerticalLift;
             UnscaledDeviceCoord.position = mid;
             UnscaledDeviceCoord.rotation = midRot;
             ConvertToScaledDeviceCoord();

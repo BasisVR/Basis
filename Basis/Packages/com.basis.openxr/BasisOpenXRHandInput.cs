@@ -66,6 +66,7 @@ public class BasisOpenXRHandInput : BasisInputController
 
     private UnityEngine.InputSystem.InputDevice _poseDevice;
     private Vector3Control _devicePositionControl, _pointerPositionControl;
+    private IntegerControl _trackingStateControl;
     private QuaternionControl _deviceRotationControl, _pointerRotationControl;
 
     /// <summary>
@@ -184,6 +185,7 @@ public class BasisOpenXRHandInput : BasisInputController
         if (device == null && _devicePositionAction != null && _devicePositionAction.controls.Count != 0) device = _devicePositionAction.controls[0].device;
         if (ReferenceEquals(device, _poseDevice)) return;
         _poseDevice = device;
+        _trackingStateControl = device?.TryGetChildControl<IntegerControl>("trackingState");
         _devicePositionControl = device?.TryGetChildControl<Vector3Control>("devicePosition");
         _deviceRotationControl = device?.TryGetChildControl<QuaternionControl>("deviceRotation");
         _pointerPositionControl = device?.TryGetChildControl<Vector3Control>("pointerPosition");
@@ -284,7 +286,8 @@ public class BasisOpenXRHandInput : BasisInputController
         PollPose();
         if (_pointerPositionControl != null)
         {
-            ComputeUnscaledDeviceCoord(ref PointerPositionYScaled, _pointerPositionControl.ReadValue());
+            PointerPositionYScaled.position = _pointerPositionControl.ReadValue();
+            PointerPositionYScaled.position.y += UnscaledVerticalLift();
         }
 
         UpdateRaycastOffset();
@@ -316,9 +319,15 @@ public class BasisOpenXRHandInput : BasisInputController
     private void PollPose()
     {
         ResolvePoseControls();
+        const int poseMask = 1 | 2; // XR position and rotation
+        PoseLost = _poseDevice == null || !_poseDevice.added || !_poseDevice.enabled
+            || _devicePositionControl == null || _deviceRotationControl == null
+            || (_trackingStateControl != null && (_trackingStateControl.ReadValue() & poseMask) != poseMask);
         if (_devicePositionControl != null)
         {
-            ComputeUnscaledDeviceCoord(ref PhysicalDeviceCoord, _devicePositionControl.ReadValue());
+            Vector3 position = _devicePositionControl.ReadValue();
+            PoseLost |= !BasisCalibrationMath.IsUsableTrackerPosition(position);
+            ComputeUnscaledDeviceCoord(ref PhysicalDeviceCoord, position);
         }
         if (_deviceRotationControl != null)
         {
@@ -340,8 +349,7 @@ public class BasisOpenXRHandInput : BasisInputController
     }
     private static bool ValidPose(Vector3 position, Quaternion rotation)
     {
-        float lengthSq = rotation.x * rotation.x + rotation.y * rotation.y + rotation.z * rotation.z + rotation.w * rotation.w;
-        return lengthSq > 0.5f && lengthSq < 2f && float.IsFinite(position.x + position.y + position.z);
+        return BasisCalibrationMath.IsUsableRotation(rotation) && float.IsFinite(position.x + position.y + position.z);
     }
     public BasisCalibratedCoords PointerPositionYScaled;
     /// <summary>

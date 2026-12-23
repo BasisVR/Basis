@@ -57,9 +57,16 @@ public class BasisOpenXRTracker : BasisInput
     }
     private void PollPose()
     {
+        // Some tracker layouts expose no trackingState control. In that case require
+        // both bound pose controls and validate the values, without inventing state bits.
+        PoseLost = InputDevice == null || !InputDevice.added || !InputDevice.enabled
+            || _positionAction == null || !_positionAction.enabled || _positionAction.controls.Count == 0
+            || _rotationAction == null || !_rotationAction.enabled || _rotationAction.controls.Count == 0;
         if (_positionAction != null)
         {
-            ComputeUnscaledDeviceCoord(ref UnscaledDeviceCoord, _positionAction.ReadValue<Vector3>());
+            Vector3 position = _positionAction.ReadValue<Vector3>();
+            PoseLost |= !BasisCalibrationMath.IsUsableTrackerPosition(position);
+            ComputeUnscaledDeviceCoord(ref UnscaledDeviceCoord, position);
         }
 
         if (_rotationAction != null)
@@ -67,7 +74,7 @@ public class BasisOpenXRTracker : BasisInput
             UnscaledDeviceCoord.rotation = _rotationAction.ReadValue<Quaternion>();
         }
 
-        PoseLost = _trackingStateAction != null && _trackingStateAction.controls.Count > 0
+        PoseLost |= _trackingStateAction != null && _trackingStateAction.controls.Count > 0
             && (_trackingStateAction.ReadValue<int>() & TrackingStatePoseMask) != TrackingStatePoseMask;
 
         ConvertToScaledDeviceCoord();

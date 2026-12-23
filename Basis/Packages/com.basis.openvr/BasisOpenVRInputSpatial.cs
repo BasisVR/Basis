@@ -84,9 +84,9 @@ namespace Basis.Scripts.Device_Management.Devices.Unity_Spatial_Tracking
 
         private bool PollPose()
         {
+            PoseLost = true;
             if (!SteamVR.active || SteamVR.instance == null || SteamVR.instance.compositor == null)
             {
-                BasisDebug.LogError("Can't Poll SteamVR was not active");
                 return false;
             }
             // Pull latest pose directly from compositor (SteamVR way)
@@ -109,6 +109,7 @@ namespace Basis.Scripts.Device_Management.Devices.Unity_Spatial_Tracking
             // Unscaled device coord in *real* tracking space
             Vector3 devicePosition = devicePose.mDeviceToAbsoluteTracking.GetPosition();
             Quaternion deviceRotation = devicePose.mDeviceToAbsoluteTracking.GetRotation();
+            PoseLost = devicePose.eTrackingResult != ETrackingResult.Running_OK || !BasisCalibrationMath.IsUsableTrackerPosition(devicePosition);
 
             // The HMD's tracked origin isn't the eyes. Cache the full head-local origin->center-eye offset
             // (averaged eye-to-head; head-local so head pitch can't leak the forward term into the height).
