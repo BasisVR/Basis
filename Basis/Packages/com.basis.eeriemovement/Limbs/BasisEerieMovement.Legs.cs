@@ -101,6 +101,8 @@ namespace Basis.IK
             input.HintRotation = hintRot;
             input.HasHintRotation = leg.hintRoll;
             input.HintIsTracker = hintIsTracker;
+            input.KneePin = leg.kneePin;
+            input.KneePinPosition = isLeft ? kneePinPositionLeft : kneePinPositionRight;
             input.HasBodyFrame = bodyFrame.Valid;
             input.HipsForward = bodyFrame.Forward;
             input.HipsRight = bodyFrame.Right;

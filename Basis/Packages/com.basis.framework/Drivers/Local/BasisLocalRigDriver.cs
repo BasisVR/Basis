@@ -952,6 +952,7 @@ namespace Basis.Scripts.Drivers
             }
             leg.weight = tracked + (1f - tracked) * e.blend;
             leg.solve = leg.weight > 0f;
+            leg.kneePin *= 1f - Mathf.Clamp01(e.blend);
             leg.preserveTip = false;
             return true;
         }
@@ -1302,6 +1303,8 @@ namespace Basis.Scripts.Drivers
             {
                 float3* pOut = (float3*)posOutputs.GetUnsafeReadOnlyPtr();
                 quaternion* rOut = (quaternion*)rotOutputs.GetUnsafeReadOnlyPtr();
+                data.kneePinPositionLeft = pOut[sLeftLowerLeg];
+                data.kneePinPositionRight = pOut[sRightLowerLeg];
                 // Only knee trackers feed a hint. Without one the leg solve builds its own.
                 if (data.plan.leftLeg.kneeTracked) data.hintPositionLeftLowerLeg = ApplyHintBias(BasisBoneTrackedRole.LeftLowerLeg, pOut[sLeftLowerLeg], rOut[sLeftLowerLeg]);
                 if (data.plan.rightLeg.kneeTracked) data.hintPositionRightLowerLeg = ApplyHintBias(BasisBoneTrackedRole.RightLowerLeg, pOut[sRightLowerLeg], rOut[sRightLowerLeg]);

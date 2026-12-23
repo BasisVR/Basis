@@ -130,6 +130,7 @@ namespace Basis.IK
             leg.solve = leg.weight > 0f && leg.has;
             leg.preserveTip = leg.target == BasisEerieSource.Sim && !simRotation;
             leg.hintRoll = kneeTracked && roll;
+            leg.kneePin = kneeTracked && (isLeft ? facts.leftFootTracked : facts.rightFootTracked) ? 1f : 0f;
         }
         static Quaternion Unit(Quaternion q) => q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w > BasisEerieMovement.sqrEpsilon ? q : Quaternion.identity;
         static Vector3 Up(Vector3 up)

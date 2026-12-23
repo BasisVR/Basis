@@ -43,7 +43,7 @@ namespace Basis.IK
         public Quaternion targetRotationLeftHand, hintRotationLeftHand, targetRotationRightHand, hintRotationRightHand;
         public Quaternion targetRotationLeftShoulder, targetRotationRightShoulder;
         public Vector3 targetPositionLeftLowerLeg, hintPositionLeftLowerLeg, targetPositionRightLowerLeg;
-        public Vector3 hintPositionRightLowerLeg;
+        public Vector3 hintPositionRightLowerLeg, kneePinPositionLeft, kneePinPositionRight;
         public Quaternion targetRotationLeftLowerLeg, hintRotationLeftLowerLeg, targetRotationRightLowerLeg;
         public Quaternion hintRotationRightLowerLeg;
         public Vector3 kneeBendPrefLeft, kneeBendPrefRight, kneeAnteriorRef;

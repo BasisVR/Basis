@@ -84,8 +84,8 @@ namespace Basis.IK
         public Quaternion RootRotation, MidRotation;
         public Vector3 TargetPosition;
         public Quaternion TargetRotation;
-        public Vector3 HintPosition;
-        public float HintWeight;
+        public Vector3 HintPosition, KneePinPosition;
+        public float HintWeight, KneePin;
         public float ReachSoftness;
         public Quaternion TargetOffset;
         public Vector3 BendNormal, AnteriorNormal;

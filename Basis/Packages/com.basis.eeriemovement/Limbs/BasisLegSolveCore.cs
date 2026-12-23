@@ -12,6 +12,8 @@ namespace Basis.IK
         public const float KneeHintHingeFadeStart = 0.4f, KneeHintHingeFadeFull = 0.6f;
         public const float KneeTrackerHintBias = 0.06f;
         public const float ThighTwistShare = 0.25f;
+        public const float KneePinFootShiftMax = 0.12f, KneePinFootShiftSoftness = 0.06f;
+        public const float KneePinHintBlendStart = 0.04f, KneePinHintBlendEnd = 0.1f;
         public static float ClampKneeSwivelDeg(float swivelDeg, float softDeg, float hardDeg)
         {
             float wrapped = swivelDeg - 360f * Mathf.Floor((swivelDeg + 180f) / 360f);
@@ -57,6 +59,12 @@ namespace Basis.IK
             Quaternion tRotation = i.TargetRotation * i.TargetOffset;
             Vector3 ab = bPosition - aPosition, bc = cPosition - bPosition, ac = cPosition - aPosition;
             float abLen = ab.magnitude, bcLen = bc.magnitude, acLen = ac.magnitude, maxReach = abLen + bcLen;
+
+            float kneePin = i.HintIsTracker ? BasisIKMath.Saturate(i.KneePin) : 0f;
+            if (kneePin > 0f)
+            {
+                tPosition = PinFootTarget(i.KneePinPosition, tPosition, bcLen, maxReach, kneePin);
+            }
 
             // If we don't have a knee hint (active knee tracker) then we make our own and position it accordingly.
             Vector3 hintPosition = i.HintPosition;
@@ -105,6 +113,13 @@ namespace Basis.IK
                 hintPosition += trackerBendDir * (KneeTrackerHintBias * maxReach);
             }
 
+            if (kneePin > 0f && maxReach > epsilon)
+            {
+                float offset = Vector3.ProjectOnPlane(i.KneePinPosition - aPosition, (tPosition - aPosition).normalized).magnitude / maxReach;
+                float blend = BasisIKMath.Saturate((offset - KneePinHintBlendStart) / (KneePinHintBlendEnd - KneePinHintBlendStart));
+                hintPosition = Vector3.Lerp(hintPosition, i.KneePinPosition, kneePin * blend * blend * (3f - 2f * blend));
+            }
+
             bool hasHint = hintWeight > 0f;
             float oldAbcAngle = BasisIKMath.TriangleAngle(acLen, abLen, bcLen);
             Vector3 atCorrected = tPosition - aPosition;
@@ -112,7 +127,7 @@ namespace Basis.IK
             if (atCorrectedLen < minFlexReach) atCorrectedLen = minFlexReach;
 
             float maxExtReach = MaxExtensionReach(abLen, bcLen);
-            atCorrectedLen = BasisIKMath.SoftCap(atCorrectedLen, maxExtReach, maxExtReach * BasisIKMath.MaxReachSoftFraction * BasisIKMath.Saturate(i.ReachSoftness));
+            atCorrectedLen = BasisIKMath.SoftCap(atCorrectedLen, maxExtReach, maxExtReach * BasisIKMath.MaxReachSoftFraction * BasisIKMath.Saturate(i.ReachSoftness) * (1f - kneePin));
 
             float newAbcAngle = BasisIKMath.TriangleAngle(atCorrectedLen, abLen, bcLen);
             byte axisSource = 0;
@@ -231,6 +246,22 @@ namespace Basis.IK
                 }
             }
 
+            if (kneePin > 0f)
+            {
+                Vector3 solvedFoot = cPosition, pinnedKnee = PinnedKnee(aPosition, bPosition, cPosition, i.KneePinPosition);
+                Quaternion thighAim = Quaternion.Slerp(Quaternion.identity, BasisQuaternionExt.FromToRotation(bPosition - aPosition, pinnedKnee - aPosition), kneePin);
+                hintR = thighAim * hintR;
+                rootRot = thighAim * rootRot;
+                midRot = thighAim * midRot;
+                bPosition = aPosition + thighAim * (bPosition - aPosition);
+                cPosition = aPosition + thighAim * (cPosition - aPosition);
+
+                Quaternion shinAim = BasisQuaternionExt.FromToRotation(cPosition - bPosition, solvedFoot - bPosition);
+                r.MidPostRoll = shinAim;
+                midRot = shinAim * midRot;
+                cPosition = bPosition + shinAim * (cPosition - bPosition);
+            }
+
             float hintRotSqr = hintRotation.x * hintRotation.x + hintRotation.y * hintRotation.y + hintRotation.z * hintRotation.z + hintRotation.w * hintRotation.w;
             if (i.HintIsTracker && hintRotSqr > 0.5f)
             {
@@ -244,8 +275,9 @@ namespace Basis.IK
                     if (rollAbs > 1e-6f)
                     {
                         float rollSigned = roll < 0f ? -rollAbs : rollAbs;
-                        r.MidPostRoll = BasisIKMath.AngleAxisRad(rollSigned, shinRollN);
-                        midRot = r.MidPostRoll * midRot;
+                        Quaternion shinRollRot = BasisIKMath.AngleAxisRad(rollSigned, shinRollN);
+                        r.MidPostRoll = shinRollRot * r.MidPostRoll;
+                        midRot = shinRollRot * midRot;
                         r.ShinRollDeg = rollSigned * Mathf.Rad2Deg;
                     }
                 }
@@ -284,6 +316,46 @@ namespace Basis.IK
             r.ReachRatio = (maxReach > epsilon) ? atCorrectedLen / maxReach : 0f;
             r.KneeAngleDeg = BasisIKMath.AngleDeg(aPosition - bPosition, cPosition - bPosition);
             r.AxisSource = axisSource;
+        }
+        static Vector3 PinnedKnee(Vector3 hip, Vector3 knee, Vector3 foot, Vector3 trackedKnee)
+        {
+            Vector3 axis = (foot - hip).normalized, center = hip + axis * Vector3.Dot(knee - hip, axis), bend = knee - center;
+            float radius = bend.magnitude;
+            if (!(radius > epsilon))
+            {
+                return knee;
+            }
+
+            bend /= radius;
+            Vector3 offset = trackedKnee - hip;
+            offset -= axis * Vector3.Dot(offset, axis);
+            float along = Vector3.Dot(offset, bend);
+            if (along < 0f)
+            {
+                offset -= bend * along;
+                along = 0f;
+            }
+
+            float spare = radius * radius - offset.sqrMagnitude;
+            if (spare <= 0f)
+            {
+                return center + offset.normalized * radius;
+            }
+
+            return center + offset + bend * (Mathf.Sqrt(along * along + spare) - along);
+        }
+        static Vector3 PinFootTarget(Vector3 knee, Vector3 foot, float lower, float reach, float weight)
+        {
+            Vector3 shin = foot - knee;
+            float shinLen = shin.magnitude;
+            if (!(shinLen > epsilon))
+            {
+                return foot;
+            }
+
+            float miss = lower - shinLen;
+            float shift = BasisIKMath.SoftCap(Mathf.Abs(miss), reach * KneePinFootShiftMax, reach * KneePinFootShiftSoftness) * weight;
+            return foot + shin * (Mathf.Sign(miss) * shift / shinLen);
         }
         // Knee direction (perpendicular to the hip/foot axis) implied by the knee tracker's rotation, else by the hips.
         // HintRotation is the tracker mapped onto the lower leg bone, so carrying the rest-pose hinge (BendNormal, hips-right) through it gives the live hinge.

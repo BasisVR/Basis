@@ -24,7 +24,7 @@ namespace Basis.IK
     public struct BasisEerieLegPlan
     {
         public bool has, solve, tracked, kneeTracked, preserveTip, hintRoll;
-        public float weight;
+        public float weight, kneePin;
         public BasisEerieSource target;
     }
     public struct BasisEeriePlan
