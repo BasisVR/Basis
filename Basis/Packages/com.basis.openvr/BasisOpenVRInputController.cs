@@ -86,6 +86,7 @@ namespace Basis.Scripts.Device_Management.Devices.OpenVR
         {
             if (!SteamVR.active)
             {
+                PoseLost = true;
                 return;
             }
 
@@ -97,7 +98,7 @@ namespace Basis.Scripts.Device_Management.Devices.OpenVR
         {
             if (!SteamVR.active)
             {
-                BasisDebug.LogError("Can't Poll SteamVR was not active");
+                PoseLost = true;
                 return;
             }
 
@@ -129,7 +130,8 @@ namespace Basis.Scripts.Device_Management.Devices.OpenVR
         }
         private void PollPose()
         {
-            if (!SteamVR.active)
+            PoseLost = true;
+            if (!SteamVR.active || SteamVR.instance == null || SteamVR.instance.compositor == null)
             {
                 return;
             }
@@ -219,7 +221,9 @@ namespace Basis.Scripts.Device_Management.Devices.OpenVR
             }
 
             // Raw device pose in *unscaled* world space
-            ComputeUnscaledDeviceCoord(ref PhysicalDeviceCoord, devicePose.mDeviceToAbsoluteTracking.GetPosition());
+            Vector3 position = devicePose.mDeviceToAbsoluteTracking.GetPosition();
+            PoseLost = devicePose.eTrackingResult != ETrackingResult.Running_OK || !BasisCalibrationMath.IsUsableTrackerPosition(position);
+            ComputeUnscaledDeviceCoord(ref PhysicalDeviceCoord, position);
             PhysicalDeviceCoord.rotation = devicePose.mDeviceToAbsoluteTracking.GetRotation();
             ResolveUnscaledFromPhysical(true);
 

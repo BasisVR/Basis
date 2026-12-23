@@ -35,6 +35,12 @@ public struct JiggleJobSimulate : IJobFor {
     public float inverseCellSize;
     public int maxTreeCellSpan;
 
+    public float3 windVelocity;
+    public float windGust;
+
+    public const float WindDragPerSpeed = 0.06f;
+    public const float WindWaveNumber = 3f;
+
     public JiggleJobSimulate(JiggleMemoryBus bus, float fixedDeltaTime) {
         inputPoses = bus.simulateInputPoses;
         jiggleTrees = bus.jiggleTreeStructs;
@@ -52,6 +58,8 @@ public struct JiggleJobSimulate : IJobFor {
         substeps = 1;
         inverseCellSize = JiggleSettings.InverseBroadPhaseCellSize;
         maxTreeCellSpan = JiggleSettings.MaxTreeCellSpan;
+        windVelocity = float3.zero;
+        windGust = 0f;
     }
 
     public void UpdateArrays(JiggleMemoryBus bus) {
@@ -72,7 +80,7 @@ public struct JiggleJobSimulate : IJobFor {
     }
 
 
-    private unsafe void Cache(JiggleTreeJobData tree, out int2 minExtentPosition, out int2 maxExtentPosition) {
+    private unsafe void Cache(JiggleTreeJobData tree, out int2 minExtentPosition, out int2 maxExtentPosition, out float3 minBound, out float3 maxBound) {
         float3 min = new float3(float.MaxValue);
         float3 max = new float3(float.MinValue);
         
@@ -126,10 +134,56 @@ public struct JiggleJobSimulate : IJobFor {
 
         minExtentPosition = JiggleGridCell.GetKeyForPosition(min, inverseCellSize);
         maxExtentPosition = JiggleGridCell.GetKeyForPosition(max, inverseCellSize);
+        minBound = min;
+        maxBound = max;
     }
 
-    private unsafe void VerletIntegrate(JiggleTreeJobData tree) {
+    private static float WindRate(float speed) {
+        return 0.6f + speed * 0.08f;
+    }
 
+    private static float3 WindSide(float3 direction) {
+        var side = math.cross(new float3(0f, 1f, 0f), direction);
+        var lengthSquared = math.lengthsq(side);
+        return lengthSquared > 1e-6f ? side * math.rsqrt(lengthSquared) : new float3(1f, 0f, 0f);
+    }
+
+    private unsafe float3 TreeWind(JiggleTreeJobData tree, out float phase, out float3 airStep, out float3 treeVelocity, out float treeGust) {
+        phase = 0f;
+        airStep = float3.zero;
+        treeVelocity = tree.hasWind != 0 ? tree.wind.xyz : windVelocity;
+        treeGust = tree.hasWind != 0 ? tree.wind.w : windGust;
+        var speedSquared = math.lengthsq(treeVelocity);
+        if (speedSquared < 1e-4f) {
+            return float3.zero;
+        }
+        var speed = math.sqrt(speedSquared);
+        var direction = treeVelocity / speed;
+        var side = WindSide(direction);
+        var root = tree.points[0].position;
+        phase = math.dot(root, new float3(0.37f, 0.11f, 0.53f));
+        var t = (float)(timeStamp % 3600.0) * WindRate(speed);
+        var layered = 0.5f * math.sin(t * 0.73f + phase) + 0.3f * math.sin(t * 1.91f + phase * 1.3f) + 0.2f * math.sin(t * 4.37f + phase * 2.1f);
+        var burstBase = math.max(0f, math.sin(t * 0.21f + phase * 0.7f));
+        burstBase *= burstBase;
+        var burst = burstBase * burstBase;
+        var strength = math.max(0.05f, 1f + treeGust * (0.6f * layered + 1.2f * burst - 0.2f));
+        var sway = treeGust * (0.35f * math.sin(t * 1.27f + phase * 0.9f) + 0.15f * math.sin(t * 3.1f + phase));
+        var lift = treeGust * 0.12f * math.sin(t * 2.3f + phase * 1.4f);
+        var blow = math.normalize(direction + side * sway + new float3(0f, lift, 0f));
+        airStep = blow * (speed * strength * math.sqrt(deltaTimeSquared));
+        return blow * (speedSquared * WindDragPerSpeed * strength);
+    }
+
+    private unsafe void VerletIntegrate(JiggleTreeJobData tree, float3 wind, float windPhase, float3 airStep, float3 treeVelocity, float treeGust) {
+
+        var hasWind = math.lengthsq(wind) > 0f;
+        var windSpeed = math.length(treeVelocity);
+        var windDirection = hasWind ? treeVelocity / windSpeed : float3.zero;
+        var flutterTime = (float)(timeStamp % 3600.0) * 5.1f * WindRate(windSpeed) + windPhase;
+        var waveDirection = windDirection * WindWaveNumber;
+        var crossWind = hasWind ? WindSide(windDirection) * (math.length(wind) * treeGust * 0.3f) : float3.zero;
+        var alongAmount = treeGust * 0.45f;
         var rootPosition = tree.points[0].workingPosition;
         var rootLastPosition = tree.points[0].position;
         var rootDelta = rootPosition - rootLastPosition;
@@ -157,13 +211,19 @@ public struct JiggleJobSimulate : IJobFor {
             var velocity = delta - localSpaceVelocity;
             var parameters = parent->parentIndex != -1 ? tree.parameters + point->parentIndex : ownParameters;
             point->workingPosition = point->position
-                                     + velocity * (1f - parameters->airDrag)
+                                     + velocity * (1f - parameters->airDrag) + airStep * parameters->airDrag
                                      +localSpaceVelocity * (1f - parameters->drag)
                                      + gravity * parameters->gravityMultiplier * deltaTimeSquared;
+            if (hasWind) {
+                var wave = flutterTime - math.dot(point->position, waveDirection);
+                math.sincos(wave, out var waveSin, out var waveCos);
+                point->workingPosition += (wind * (1f + alongAmount * waveSin) + crossWind * waveCos) * deltaTimeSquared;
+            }
         }
     }
 
-    quaternion FromToRotationFromNormalizedVectors(float3 from, float3 to) {
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    private static quaternion FromToRotationFromNormalizedVectors(float3 from, float3 to) {
         var c = math.cross(from, to);
         var q = new float4(c.x, c.y, c.z, 1f + math.dot(from, to));
         var lenSq = math.dot(q, q);
@@ -173,7 +233,8 @@ public struct JiggleJobSimulate : IJobFor {
         return new quaternion(q * math.rsqrt(lenSq));
     }
 
-    float float3Angle(float3 a, float3 b) {
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    private static float float3Angle(float3 a, float3 b) {
         return math.acos(math.dot(
                     math.normalizesafe(a, new float3(0,0,1)), 
                     math.normalizesafe(b, new float3(0,0,1))
@@ -181,7 +242,7 @@ public struct JiggleJobSimulate : IJobFor {
     }
     
 
-    private unsafe float3 DoDepenetration(JiggleSimulatedPoint* point, JiggleSimulatedPoint* otherPoint, JigglePointParameters* otherPointParameters, JiggleCollider collider) {
+    private static unsafe float3 DoDepenetration(JiggleSimulatedPoint* point, JiggleSimulatedPoint* otherPoint, JigglePointParameters* otherPointParameters, JiggleCollider collider) {
         if (!collider.enabled || !point->hasTransform || !otherPoint->hasTransform || point->worldRadius == 0f || otherPoint->worldRadius == 0f) {
             return new float3(0f, 0f, 0f);
         }
@@ -297,7 +358,8 @@ public struct JiggleJobSimulate : IJobFor {
         return new float3(0f, 0f, 0f);
     }
 
-    private void ClosestPointOnSegment(float3 point, float3 segA, float3 segB, out float3 closest) {
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    private static void ClosestPointOnSegment(float3 point, float3 segA, float3 segB, out float3 closest) {
         var ab = segB - segA;
         var lengthSq = math.dot(ab, ab);
         if (lengthSq == 0f) {
@@ -308,7 +370,8 @@ public struct JiggleJobSimulate : IJobFor {
         closest = segA + t * ab;
     }
 
-    private void ClosestPointsOnTwoSegments(float3 a0, float3 a1, float3 b0, float3 b1, out float3 closestA, out float3 closestB, out float tB) {
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    private static void ClosestPointsOnTwoSegments(float3 a0, float3 a1, float3 b0, float3 b1, out float3 closestA, out float3 closestB, out float tB) {
         var d1 = a1 - a0;
         var d2 = b1 - b0;
         var r = a0 - b0;
@@ -349,7 +412,8 @@ public struct JiggleJobSimulate : IJobFor {
         tB = t;
     }
     
-    private float3 GetClosestPointOnLineSegment(float3 inputPoint, float3 segmentPoint1, float3 segmentPoint2, out float tValue) {
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    private static float3 GetClosestPointOnLineSegment(float3 inputPoint, float3 segmentPoint1, float3 segmentPoint2, out float tValue) {
         tValue = 0f;
         var segment = segmentPoint2 - segmentPoint1;
         var segmentLengthSq = math.dot(segment, segment);
@@ -459,7 +523,8 @@ public struct JiggleJobSimulate : IJobFor {
         return count;
     }
 
-    private unsafe bool ContainsIndex(int* array, int arrayCount, int index) {
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    private static unsafe bool ContainsIndex(int* array, int arrayCount, int index) {
         for (int i = 0; i < arrayCount; i++) {
             if (array[i] == index) {
                 return true;
@@ -812,7 +877,7 @@ public struct JiggleJobSimulate : IJobFor {
         // Cache reads the animated pose, which has a single sample per frame, so it is hoisted out of
         // the substep loop. Each substep is then a whole fixed step: two of them advance the sim by
         // exactly as much as two frames would, which is what makes the result frame rate independent.
-        Cache(tree, out var minExtentPosition, out var maxExtentPosition);
+        Cache(tree, out var minExtentPosition, out var maxExtentPosition, out var minBound, out var maxBound);
         var treeGrabs = stackalloc JiggleGrabConstraint[JiggleGrabConstraint.MaxGrabsPerTree];
         var treeGrabCount = 0;
         if (grabConstraintCount > 0 && grabsPerTree.IsCreated && index < grabsPerTree.Length) {
@@ -829,8 +894,9 @@ public struct JiggleJobSimulate : IJobFor {
         var gatheredColliders = stackalloc int[MaxGatheredColliders];
         var gatheredColliderCount = GatherColliders(minExtentPosition, maxExtentPosition, gatheredColliders);
         var stepCount = math.max(substeps, 1);
+        var wind = TreeWind(tree, out var windPhase, out var airStep, out var treeVelocity, out var treeGust);
         for (int step = 0; step < stepCount; step++) {
-            VerletIntegrate(tree);
+            VerletIntegrate(tree, wind, windPhase, airStep, treeVelocity, treeGust);
             // Constrain rolls the step forward itself; there is no separate FinishStep pass.
             Constrain(tree, minExtentPosition, maxExtentPosition, treeGrabs, treeGrabCount, gatheredColliders, gatheredColliderCount);
         }
@@ -845,6 +911,11 @@ public struct JiggleJobSimulate : IJobFor {
         // first write — Cache above re-derives lengths from live poses, so no main-thread
         // sanitize pass at commit is needed.
         jiggleTrees[index].Sanitize();
+        if (math.all(minBound <= maxBound)) {
+            var stored = jiggleTrees[index];
+            stored.bounds = new Bounds((minBound + maxBound) * 0.5f, maxBound - minBound);
+            jiggleTrees[index] = stored;
+        }
         ApplyPose(tree);
     }
 }

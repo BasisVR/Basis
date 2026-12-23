@@ -754,6 +754,8 @@
     { "key": "sdk.cilbox.api.localPlayer.summary", "value": "このクライアントのプレイヤーのテレポート・リスポーン・移動停止と移動パラメーター。" },
     { "key": "sdk.cilbox.api.velocity.title", "value": "プレイヤーの速度" },
     { "key": "sdk.cilbox.api.velocity.summary", "value": "速度を与えてローカルプレイヤーを打ち上げ・押し出し・減速させ、現在の移動速度を読み取る。" },
+    { "key": "sdk.cilbox.api.weather.title", "value": "天候" },
+    { "key": "sdk.cilbox.api.weather.summary", "value": "ワールド内の全員に風と雨を設定する。風はアバターの揺れボーンを動かし、スクリプトは天候を読み取れる。" },
     { "key": "sdk.cilbox.api.poseOverride.title", "value": "ポーズ上書き" },
     { "key": "sdk.cilbox.api.poseOverride.summary", "value": "ローカルプレイヤーの手、腕、頭、体をトラッキングの上からポーズさせ、ブレンドで滑らかに出入りさせます。トラッキングだけなら取っていたポーズも読み取れます。ワールド、着ているアバター、本人がスポーンしたプロップのみ。" },
     { "key": "sdk.cilbox.api.remotePose.title", "value": "リモートポーズパス" },

@@ -69,13 +69,15 @@ public class BasisOpenXRHeadInput : BasisInput
     }
     private void PollPose()
     {
+        // Rendering can hold an absent component, but calibration needs both from this poll.
+        bool rotationValid = false, positionValid = false;
         int state = _trackingStateAction.ReadValue<int>();
         if ((state & TrackingStateRotation) != 0)
         {
             Quaternion rotation = _rotationAction.ReadValue<Quaternion>();
-            float lengthSq = rotation.x * rotation.x + rotation.y * rotation.y + rotation.z * rotation.z + rotation.w * rotation.w;
-            if (lengthSq > 0.5f && lengthSq < 2f)
+            if (BasisCalibrationMath.IsUsableRotation(rotation))
             {
+                rotationValid = true;
                 UnscaledDeviceCoord.rotation = rotation;
             }
         }
@@ -84,10 +86,12 @@ public class BasisOpenXRHeadInput : BasisInput
             Vector3 position = _positionAction.ReadValue<Vector3>();
             if (float.IsFinite(position.x + position.y + position.z))
             {
+                positionValid = BasisCalibrationMath.IsUsableTrackerPosition(position);
                 ComputeUnscaledDeviceCoord(ref UnscaledDeviceCoord, position);
             }
         }
 
+        PoseLost = !positionValid || !rotationValid;
         ConvertToScaledDeviceCoord();
         ControlOnlyAsDevice();
     }

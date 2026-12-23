@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "Negeer VR auto-hold op pickups, zodat je de grijpknop ingedrukt moet houden om ze te dragen." },
     { "key": "settings.general.jiggleGrabInteractions", "value": "Jiggle-grijpinteracties" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "Sta toe dat jiggle-physics (haar, staarten en dergelijke) tussen jou en andere spelers gegrepen en getrokken wordt. Dit uitzetten betekent dat je nooit iemand grijpt en niemands grepen jou beïnvloeden. Toestemming per speler is te vinden in het paneel van elke speler." },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "Wind beweegt jiggle" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "Laat de wind van een wereld haar, staarten en andere jiggle-fysica op alle avatars bewegen. Op beschutte plekken waait alleen een zacht briesje." },
     { "key": "settings.general.contactsFromOthers", "value": "Contacten van andere spelers" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "Laat handen, hoofden en lichamen van andere spelers contactontvangers op je avatar activeren, zoals boops en aaitjes over je hoofd die je Vixxy-schakelaars veranderen. Geblokkeerde spelers en spelers met uitgeschakelde interacties activeren ze nooit." },
     { "key": "settings.general.bodyHaptics", "value": "Lichaamshaptiek" },
@@ -3876,6 +3878,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "Gizmolabels" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "Gizmo's Bovenop Tekenen" },
     { "key": "settings.developer.gizmoAllCameras", "value": "Gizmo's in Alle Camera's" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "Alle gizmo's uitschakelen" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "Schakelt elke gizmo-instelling uit die aan staat. Labels, bovenop tekenen en alle camera's behouden hun waarde." },
     { "key": "settings.developer.eyeTracking.title", "value": "Eye-tracking" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "Voorkeur voor Gezichtstracking-blik" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "Wanneer zowel de oogblik van een headset als OSC-gezichtstracking actief zijn, gebruik je de OSC-gezichtstracker voor de blik. Schakel uit om de ingebouwde oogblik van de headset te verkiezen. Ooglid/knipperen komt altijd van gezichtstracking." },
@@ -5978,6 +5982,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "Alles bedienen met de rechtercontroller."
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "Voorbereiden"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "Wachten op bundel"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "Bundel openen"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "Downloaden"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "Opslaan in cache"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "Bestand lezen"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "Ontsleutelen"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "Bundel uitpakken"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "Assets laden"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "Scène laden"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "Model controleren"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "Model importeren"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "Model opbouwen"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "Componenten toevoegen"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "Shaders compileren"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "Activeren"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "Gereed"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} s"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "nog ~{0}"
     }
   ]
 }

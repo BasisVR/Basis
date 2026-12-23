@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "Ignoriert das VR-Auto-Halten bei aufgenommenen Objekten, sodass du die Greif-Taste gedrückt halten musst, um sie zu tragen." },
     { "key": "settings.general.jiggleGrabInteractions", "value": "Jiggle-Greif-Interaktionen" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "Erlaubt das Greifen und Ziehen von Jiggle-Physik (Haare, Schwänze und Ähnliches) zwischen dir und anderen Spielern. Ausschalten bedeutet, dass du niemanden greifst und niemandes Griffe dich betreffen. Die Berechtigung pro Spieler befindet sich im jeweiligen Spielerpanel." },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "Wind bewegt Jiggle" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "Lässt den Wind einer Welt Haare, Schwänze und andere Jiggle-Physik an allen Avataren bewegen. An geschützten Stellen weht nur eine leichte Brise." },
     { "key": "settings.general.contactsFromOthers", "value": "Kontakte von anderen Spielern" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "Erlaubt Händen, Köpfen und Körpern anderer Spieler, Kontaktempfänger auf deinem Avatar auszulösen, etwa Stupser und Kopftätscheln, die deine Vixxy-Schalter ändern. Blockierte Spieler und Spieler mit deaktivierten Interaktionen lösen sie nie aus." },
     { "key": "settings.general.bodyHaptics", "value": "Körper-Haptik" },
@@ -3876,6 +3878,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "Gizmo-Beschriftungen" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "Gizmos im Vordergrund zeichnen" },
     { "key": "settings.developer.gizmoAllCameras", "value": "Gizmos in allen Kameras" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "Alle Gizmos ausschalten" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "Schaltet jede aktive Gizmo-Einstellung aus. Beschriftungen, Im Vordergrund zeichnen und Alle Kameras behalten ihre Werte." },
     { "key": "settings.developer.eyeTracking.title", "value": "Eye-Tracking" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "Face-Tracking-Blick bevorzugen" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "Wenn sowohl der Augen-Blick eines Headsets als auch OSC-Face-Tracking aktiv sind, verwende den OSC-Face-Tracker für den Blick. Ausschalten, um den integrierten Augen-Blick des Headsets zu bevorzugen. Augenlid/Blinzeln kommt immer vom Face-Tracking." },
@@ -5978,6 +5982,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "Alles über den rechten Controller steuern."
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "Wird vorbereitet"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "Warten auf Paket"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "Paket wird geöffnet"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "Wird heruntergeladen"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "Wird im Cache gespeichert"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "Datei wird gelesen"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "Wird entschlüsselt"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "Paket wird entpackt"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "Assets werden geladen"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "Szene wird geladen"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "Modell wird geprüft"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "Modell wird importiert"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "Modell wird aufgebaut"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "Komponenten werden hinzugefügt"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "Shader werden kompiliert"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "Wird aktiviert"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "Bereit"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} s"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "noch ~{0}"
     }
   ]
 }

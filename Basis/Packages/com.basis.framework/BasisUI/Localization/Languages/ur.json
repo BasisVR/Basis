@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "پک اپس پر VR آٹو-ہولڈ کو نظر انداز کریں، تاکہ انہیں لے جانے کے لیے آپ کو گرَیب بٹن دبائے رکھنا پڑے۔" },
     { "key": "settings.general.jiggleGrabInteractions", "value": "جِگل گرَیب تعاملات" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "آپ اور دوسرے کھلاڑیوں کے درمیان جِگل فزکس (بال، دم، اور اسی طرح کی چیزیں) پکڑنے اور کھینچنے کی اجازت دیں۔ اسے بند کرنے کا مطلب ہے آپ کبھی کسی کو نہیں پکڑتے اور کسی کی گرَیب آپ پر اثر نہیں ڈالتی۔ فی کھلاڑی اجازت ہر کھلاڑی کے پینل میں موجود ہے۔" },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "ہوا سے جِگل ہلتا ہے" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "ورلڈ کی ہوا کو تمام اوتاروں کے بال، دُمیں اور دیگر جِگل فزکس ہلانے دیتا ہے۔ اوٹ والی جگہوں پر صرف ہلکی ہوا لگتی ہے۔" },
     { "key": "settings.general.contactsFromOthers", "value": "دوسرے کھلاڑیوں کا لمس" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "دوسرے کھلاڑیوں کے ہاتھوں، سروں اور جسموں کو آپ کے اوتار کے کانٹیکٹ ریسیورز چلانے دیں، جیسے ناک پر ٹھونگا یا سر سہلانا جو آپ کے Vixxy ٹوگل بدلتے ہیں۔ بلاک کیے گئے کھلاڑی اور جن کی انٹرایکشنز بند ہیں، کبھی انہیں نہیں چلاتے۔" },
     { "key": "settings.general.bodyHaptics", "value": "جسمانی ہیپٹکس" },
@@ -3876,6 +3878,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "گزمو لیبلز" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "گِزمو اوپر کھینچیں" },
     { "key": "settings.developer.gizmoAllCameras", "value": "تمام کیمروں میں گزمو" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "تمام گزموز بند کریں" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "ہر آن گزمو سیٹنگ کو بند کرتا ہے۔ لیبل، اوپر ڈرا کرنا اور تمام کیمرے اپنی قدریں برقرار رکھتے ہیں۔" },
     { "key": "settings.developer.eyeTracking.title", "value": "آنکھ کی ٹریکنگ" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "فیس ٹریکنگ نظر کو ترجیح دیں" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "جب ہیڈسیٹ کی آنکھ کی نظر اور OSC فیس ٹریکنگ دونوں فعال ہوں، تو نظر کے لیے OSC فیس ٹریکر استعمال کریں۔ ہیڈسیٹ کی بلٹ-اِن آنکھ کی نظر کو ترجیح دینے کے لیے بند کریں۔ پلک/جھپک ہمیشہ فیس ٹریکنگ سے آتی ہے۔" },
@@ -5978,6 +5982,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "سب کچھ دائیں کنٹرولر سے چلائیں۔"
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "تیاری ہو رہی ہے"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "بنڈل کا انتظار ہے"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "بنڈل کھل رہا ہے"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "ڈاؤن لوڈ ہو رہا ہے"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "کیش میں محفوظ ہو رہا ہے"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "فائل پڑھی جا رہی ہے"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "ڈکرپٹ ہو رہا ہے"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "بنڈل ان پیک ہو رہا ہے"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "اثاثے لوڈ ہو رہے ہیں"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "منظر لوڈ ہو رہا ہے"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "ماڈل کی جانچ ہو رہی ہے"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "ماڈل امپورٹ ہو رہا ہے"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "ماڈل بن رہا ہے"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "اجزاء شامل ہو رہے ہیں"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "شیڈر کمپائل ہو رہے ہیں"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "فعال ہو رہا ہے"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "تیار"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} سیکنڈ"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "~{0} باقی"
     }
   ]
 }

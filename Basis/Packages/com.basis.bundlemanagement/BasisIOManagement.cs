@@ -385,7 +385,7 @@ public static partial class BasisIOManagement
             if (isPlatform)
             {
                 BasisDebug.Log($"Downloading platform section range {start}-{end}");
-                var sectRes = await DownloadRangeInternal(url, start, end, toFilePath: null, progressCallback?.Stage(progressKey, 3, 100), cancellationToken, MaxDownloadSizeInMB);
+                var sectRes = await DownloadRangeInternal(url, start, end, toFilePath: null, progressCallback?.Stage(progressKey, 3, 95), cancellationToken, MaxDownloadSizeInMB);
 
                 if (!sectRes.IsSuccess || sectRes.Value?.Data == null)
                     return BeeResult<BeeDownloadResult>.Fail($"DownloadBEEEx: Failed to download platform section at index {index}. {sectRes.Error ?? "No data"}", sectRes.ResponseCode);
@@ -410,7 +410,7 @@ public static partial class BasisIOManagement
         if ((platformSectionData == null || platformSectionData.Length == 0) && genericStart >= 0)
         {
             BasisDebug.Log($"No section for {Application.platform}; falling back to Generic (glTF) section range {genericStart}-{genericStart + genericLength - 1}");
-            var genericRes = await DownloadRangeInternal(url, genericStart, genericStart + genericLength - 1, toFilePath: null, progressCallback?.Stage(progressKey, 3, 100), cancellationToken, MaxDownloadSizeInMB);
+            var genericRes = await DownloadRangeInternal(url, genericStart, genericStart + genericLength - 1, toFilePath: null, progressCallback?.Stage(progressKey, 3, 95), cancellationToken, MaxDownloadSizeInMB);
 
             if (!genericRes.IsSuccess || genericRes.Value?.Data == null)
                 return BeeResult<BeeDownloadResult>.Fail($"DownloadBEEEx: Failed to download generic section at index {genericIndex}. {genericRes.Error ?? "No data"}", genericRes.ResponseCode);
@@ -444,7 +444,7 @@ public static partial class BasisIOManagement
             return BeeResult<BeeDownloadResult>.Fail($"DownloadBEEEx: Failed to generate local file path: {ex.Message}");
         }
 
-        var writeRes = await WriteBeeFileAsync(localPath, connectorBytes, platformSectionData, false);
+        var writeRes = await WriteBeeFileAsync(localPath, connectorBytes, platformSectionData, false, progressCallback?.Stage(progressKey, 95, 100));
         if (!writeRes.IsSuccess)
             return BeeResult<BeeDownloadResult>.Fail($"DownloadBEEEx: {writeRes.Error}");
 
@@ -455,6 +455,20 @@ public static partial class BasisIOManagement
     /// </summary>
     public static async Task<BeeResult<(BasisBundleConnector, string, string)>> DownloadConnectorOnlyEx(string url, string vp, BasisProgressReport progressCallback, CancellationToken cancellationToken = default, long MaxDownloadSizeInMB = 4L * 1024 * 1024 * 1024)
     {
+        string progressKey = BasisGenerateUniqueID.GenerateUniqueID();
+        BasisProgressReport load = progressCallback?.BeginLoad(progressKey);
+        try
+        {
+            return await DownloadConnectorOnlyStaged(url, vp, load, progressKey, cancellationToken, MaxDownloadSizeInMB);
+        }
+        finally
+        {
+            load?.ReportProgress(progressKey, 100, BasisLoadStage.Opening);
+        }
+    }
+
+    private static async Task<BeeResult<(BasisBundleConnector, string, string)>> DownloadConnectorOnlyStaged(string url, string vp, BasisProgressReport progressCallback, string progressKey, CancellationToken cancellationToken, long MaxDownloadSizeInMB)
+    {
         string sourceUrl = url;
         if (!ValidateBeeSourceUrl(url, out url, out var urlErr))
             return BeeResult<(BasisBundleConnector, string, string)>.Fail($"DownloadConnectorOnlyEx: {urlErr}");
@@ -463,7 +477,7 @@ public static partial class BasisIOManagement
             return BeeResult<(BasisBundleConnector, string, string)>.Fail("DownloadConnectorOnlyEx: VP is null or empty.");
 
         // Header
-        var headerRes = await DownloadRangeInternal(url, 0, BasisBeeConstants.RemoteHeaderSize - 1, null, progressCallback, cancellationToken, MaxDownloadSizeInMB);
+        var headerRes = await DownloadRangeInternal(url, 0, BasisBeeConstants.RemoteHeaderSize - 1, null, progressCallback?.Stage(progressKey, 0, 20), cancellationToken, MaxDownloadSizeInMB);
         if (!headerRes.IsSuccess || headerRes.Value?.Data == null)
             return BeeResult<(BasisBundleConnector, string, string)>.Fail($"DownloadConnectorOnlyEx: Failed to read header. {headerRes.Error ?? "No data"}", headerRes.ResponseCode);
 
@@ -483,7 +497,7 @@ public static partial class BasisIOManagement
         long start = BasisBeeConstants.RemoteHeaderSize;
         long end = BasisBeeConstants.RemoteHeaderSize + connectorLength - 1;
 
-        var connectorRes = await DownloadRangeInternal(url, start, end, null, progressCallback, cancellationToken, MaxDownloadSizeInMB);
+        var connectorRes = await DownloadRangeInternal(url, start, end, null, progressCallback?.Stage(progressKey, 20, 90), cancellationToken, MaxDownloadSizeInMB);
 
         if (connectorRes.IsSuccess == false && connectorRes.Error != string.Empty)
         {
@@ -496,7 +510,7 @@ public static partial class BasisIOManagement
         if (connectorRes.Value.Data.LongLength != connectorLength)
             return BeeResult<(BasisBundleConnector, string, string)>.Fail($"DownloadConnectorOnlyEx: Expected {connectorLength} bytes, got {connectorRes.Value.Data.LongLength}.", connectorRes.ResponseCode);
 
-        var connector = await BasisEncryptionToData.GenerateMetaFromBytes(vp, connectorRes.Value.Data, progressCallback);
+        var connector = await BasisEncryptionToData.GenerateMetaFromBytes(vp, connectorRes.Value.Data, progressCallback?.Stage(progressKey, 90, 100));
         if (connector == null)
         {
             return BeeResult<(BasisBundleConnector, string, string)>.Fail("DownloadConnectorOnlyEx: Failed to parse connector metadata (null).");
@@ -570,7 +584,8 @@ public static partial class BasisIOManagement
             return BeeResult<BeeReadResult>.Fail($"ReadBEEFileEx: Failed to read full connector block. Expected {connectorSize}, got {connectorBytes.Length}.");
         }
 
-        BasisBundleConnector connector = await BasisEncryptionToData.GenerateMetaFromBytes(vp, connectorBytes, progressCallback).ConfigureAwait(false);
+        string progressKey = BasisGenerateUniqueID.GenerateUniqueID();
+        BasisBundleConnector connector = await BasisEncryptionToData.GenerateMetaFromBytes(vp, connectorBytes, includeSection ? progressCallback?.Stage(progressKey, 0, 10) : progressCallback).ConfigureAwait(false);
 
         if (connector == null)
             return BeeResult<BeeReadResult>.Fail("ReadBEEFileEx: Failed to regenerate connector metadata (null).");
@@ -589,7 +604,7 @@ public static partial class BasisIOManagement
             }
             else
             {
-                sectionData = await ReadExactAsync(fs, checked((int)remaining), cancellationToken).ConfigureAwait(false);
+                sectionData = await ReadExactAsync(fs, checked((int)remaining), cancellationToken, progressCallback?.Stage(progressKey, 10, 100)).ConfigureAwait(false);
                 if (sectionData == null || sectionData.LongLength != remaining)
                 {
                     return BeeResult<BeeReadResult>.Fail($"ReadBEEFileEx: Failed to read full section data. Expected {remaining}, got {sectionData?.LongLength ?? 0}.");
@@ -682,7 +697,8 @@ public static partial class BasisIOManagement
         if (connectorBytes.LongLength != connectorLength)
             return BeeResult<BeeReadResult>.Fail($"ReadRemoteBeeFromDiskEx: Failed to read full connector block. Expected {connectorLength}, got {connectorBytes.Length}.");
 
-        BasisBundleConnector connector = await BasisEncryptionToData.GenerateMetaFromBytes(vp, connectorBytes, progressCallback).ConfigureAwait(false);
+        string progressKey = BasisGenerateUniqueID.GenerateUniqueID();
+        BasisBundleConnector connector = await BasisEncryptionToData.GenerateMetaFromBytes(vp, connectorBytes, includeSection ? progressCallback?.Stage(progressKey, 0, 10) : progressCallback).ConfigureAwait(false);
         if (connector == null)
             return BeeResult<BeeReadResult>.Fail("ReadRemoteBeeFromDiskEx: Failed to parse connector metadata (null).");
 
@@ -752,7 +768,7 @@ public static partial class BasisIOManagement
             return BeeResult<BeeReadResult>.Fail($"ReadRemoteBeeFromDiskEx: No platform-matching section found. Platform Request was {Application.platform}. {BasisBundleConnector.DebugOfPlatforms(connector)}");
 
         fs.Seek(matchOffset, SeekOrigin.Begin);
-        byte[] platformSectionData = await ReadExactAsync(fs, checked((int)matchLength), cancellationToken).ConfigureAwait(false);
+        byte[] platformSectionData = await ReadExactAsync(fs, checked((int)matchLength), cancellationToken, progressCallback?.Stage(progressKey, 10, 100)).ConfigureAwait(false);
         if (platformSectionData.LongLength != matchLength)
             return BeeResult<BeeReadResult>.Fail($"ReadRemoteBeeFromDiskEx: Expected section length {matchLength}, got {platformSectionData.Length}.");
 
@@ -817,12 +833,12 @@ public static partial class BasisIOManagement
         if (fetcher == null)
             return BeeResult<DownloadPayload>.Fail("This avatar is shared through a server you are not connected to.");
         string requestId = BasisGenerateUniqueID.GenerateUniqueID();
-        (byte[] data, string error) = await fetcher(id, startByte, (int)expectedBytes, p => progress?.ReportProgress(requestId, p, "Downloading data..."), ct);
-        progress?.ReportProgress(requestId, 100, "Downloading Complete");
+        (byte[] data, string error) = await fetcher(id, startByte, (int)expectedBytes, p => progress?.ReportBytes(requestId, (long)(expectedBytes * (double)Mathf.Clamp(p, 0f, 100f) / 100d), expectedBytes, BasisLoadStage.Downloading), ct);
         if (data == null)
             return BeeResult<DownloadPayload>.Fail(error ?? "Server hosted download failed.");
         if (data.LongLength != expectedBytes)
             return BeeResult<DownloadPayload>.Fail($"Expected {expectedBytes} bytes from the server, got {data.LongLength}.");
+        progress?.ReportBytes(requestId, expectedBytes, expectedBytes, BasisLoadStage.Downloading);
         return BeeResult<DownloadPayload>.Ok(new DownloadPayload { Data = data });
     }
     private static bool ValidateBeeSourceUrl(string url, out string normalizedUrl, out string error)
@@ -835,10 +851,15 @@ public static partial class BasisIOManagement
         }
         return ValidateUrl(url, out normalizedUrl, out error);
     }
-    public static async Task<(byte[] Data, string Error)> DownloadRangeAsync(string url, long start, int length, CancellationToken ct)
+    public static Task<(byte[] Data, string Error)> DownloadRangeAsync(string url, long start, int length, CancellationToken ct)
+    {
+        return DownloadRangeAsync(url, start, length, ct, null);
+    }
+
+    public static async Task<(byte[] Data, string Error)> DownloadRangeAsync(string url, long start, int length, CancellationToken ct, BasisProgressReport progress)
     {
         if (length <= 0 || start < 0) return (null, "Invalid byte range.");
-        BeeResult<DownloadPayload> result = await DownloadRangeInternal(url, start, start + length - 1, toFilePath: null, progress: null, ct).ConfigureAwait(false);
+        BeeResult<DownloadPayload> result = await DownloadRangeInternal(url, start, start + length - 1, toFilePath: null, progress, ct).ConfigureAwait(false);
         if (!result.IsSuccess || result.Value?.Data == null) return (null, result.Error ?? "No data");
         return result.Value.Data.Length == length ? (result.Value.Data, null) : (null, $"Expected {length} bytes, got {result.Value.Data.Length}.");
     }
@@ -903,8 +924,8 @@ public static partial class BasisIOManagement
 
         var op = req.SendWebRequest();
 
-        float lastProgress = 0f;
-        const float threshold = 0.5f; // percentage points
+        ulong lastBytes = 0;
+        float lastReportAt = float.NegativeInfinity;
 
         while (!op.isDone)
         {
@@ -915,11 +936,16 @@ public static partial class BasisIOManagement
                 return BeeResult<DownloadPayload>.Fail("Cancelled");
             }
 
-            float p = req.downloadProgress * 100f;
-            if (progress != null && MathF.Abs(p - lastProgress) >= threshold)
+            if (progress != null)
             {
-                progress.ReportProgress(requestId, p, "Downloading data...");
-                lastProgress = p;
+                ulong received = req.downloadedBytes;
+                float now = Time.realtimeSinceStartup;
+                if (received != lastBytes || now - lastReportAt >= 1f)
+                {
+                    progress.ReportBytes(requestId, (long)received, expectedBytes, BasisLoadStage.Downloading);
+                    lastBytes = received;
+                    lastReportAt = now;
+                }
             }
 
             await Task.Yield();
@@ -930,12 +956,10 @@ public static partial class BasisIOManagement
         (bool redirected, string nextUrl, string redirectError) = await TryFollowRedirectAsync(req, url);
         if (redirectError != null)
         {
-            progress?.ReportProgress(requestId, 100, "Downloading Complete");
             return BeeResult<DownloadPayload>.Fail(redirectError, code);
         }
         if (redirected)
         {
-            progress?.ReportProgress(requestId, 100, "Downloading Complete");
             if (redirectsRemaining <= 0)
                 return BeeResult<DownloadPayload>.Fail($"Too many redirects (limit {MaxValidatedRedirects}).", code);
 
@@ -960,7 +984,6 @@ public static partial class BasisIOManagement
         // Normalize network errors first
         if (req.result != UnityWebRequest.Result.Success)
         {
-            progress?.ReportProgress(requestId, 100, "Downloading Complete");
             var errDetail = BuildNetworkErrorDetail(req);
             return BeeResult<DownloadPayload>.Fail($"Network error: {req.error}. {errDetail}", code);
         }
@@ -1028,6 +1051,8 @@ public static partial class BasisIOManagement
             payload.Path = toFilePath;
         }
 
+        progress?.ReportBytes(requestId, expectedBytes, expectedBytes, BasisLoadStage.Downloading);
+
         return BeeResult<DownloadPayload>.Ok(payload);
     }
 
@@ -1035,7 +1060,7 @@ public static partial class BasisIOManagement
     /// Writes local .bee with 4-byte little-endian Int32 header (connector size) + connector [+ optional section].
     /// If <paramref name="IgnoreSectionBytes"/> is true, the section is not written even if provided.
     /// </summary>
-    private static async Task<BeeResult<bool>> WriteBeeFileAsync(string path, byte[] connectorBytes, byte[] sectionBytes, bool IgnoreSectionBytes)
+    private static async Task<BeeResult<bool>> WriteBeeFileAsync(string path, byte[] connectorBytes, byte[] sectionBytes, bool IgnoreSectionBytes, BasisProgressReport progress = null)
     {
         if (string.IsNullOrWhiteSpace(path))
             return BeeResult<bool>.Fail("WriteBeeFileAsync: Output path is null or empty.");
@@ -1076,7 +1101,7 @@ public static partial class BasisIOManagement
 
                 if (writeSection)
                 {
-                    await WriteChunkAsync(fs, sectionBytes).ConfigureAwait(false);
+                    await WriteChunkAsync(fs, sectionBytes, progress).ConfigureAwait(false);
                 }
             }
 
@@ -1254,14 +1279,29 @@ public static partial class BasisIOManagement
         return false;
     }
 
-    private static Task WriteChunkAsync(FileStream fs, byte[] bytes)
+    private const int ProgressBlockBytes = 4 * 1024 * 1024;
+
+    private static async Task WriteChunkAsync(FileStream fs, byte[] bytes, BasisProgressReport progress = null)
     {
-        if (BasisTasks.ThreadsAvailable) return fs.WriteAsync(bytes, 0, bytes.Length);
-        fs.Write(bytes, 0, bytes.Length);
-        return Task.CompletedTask;
+        int block = progress != null ? ProgressBlockBytes : Math.Max(1, bytes.Length);
+        int written = 0;
+        while (written < bytes.Length)
+        {
+            int count = Math.Min(block, bytes.Length - written);
+            if (BasisTasks.ThreadsAvailable)
+            {
+                await fs.WriteAsync(bytes, written, count).ConfigureAwait(false);
+            }
+            else
+            {
+                fs.Write(bytes, written, count);
+            }
+            written += count;
+            progress?.ReportBytes(string.Empty, written, bytes.Length, BasisLoadStage.Saving);
+        }
     }
 
-    private static async Task<byte[]> ReadExactAsync(Stream s, int size, CancellationToken ct)
+    private static async Task<byte[]> ReadExactAsync(Stream s, int size, CancellationToken ct, BasisProgressReport progress = null)
     {
         if (s == null) throw new ArgumentNullException(nameof(s));
         if (size < 0) throw new ArgumentOutOfRangeException(nameof(size));
@@ -1271,9 +1311,11 @@ public static partial class BasisIOManagement
 
         while (read < size)
         {
-            int n = BasisTasks.ThreadsAvailable ? await s.ReadAsync(buf, read, size - read, ct) : s.Read(buf, read, size - read);
+            int want = progress != null ? Math.Min(ProgressBlockBytes, size - read) : size - read;
+            int n = BasisTasks.ThreadsAvailable ? await s.ReadAsync(buf, read, want, ct) : s.Read(buf, read, want);
             if (n <= 0) break;
             read += n;
+            progress?.ReportBytes(string.Empty, read, size, BasisLoadStage.Reading);
         }
 
         if (read == size)

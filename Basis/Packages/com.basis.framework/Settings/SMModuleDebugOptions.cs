@@ -2,6 +2,7 @@ using Unity.Scripting.LifecycleManagement;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Basis;
 using Basis.BasisUI;
 using Basis.Scripts.BasisSdk.Players;
 using Basis.Scripts.BasisSdk.Interactions;
@@ -454,6 +455,50 @@ public partial class SMModuleDebugOptions : BasisSettingsBase
                     ClearMap(_trackerLabels);
                     ClearLinkLabels();
                 }
+            }
+        }
+    }
+
+    // Every setting that draws a gizmo. Labels, draw-on-top and all-cameras only change how
+    // other gizmos look, so they keep their values.
+    private static BasisSettingsBinding<bool>[] AllGizmoBindings() => new[]
+    {
+        BasisSettingsDefaults.GizmoCalibrationSpheres,
+        BasisSettingsDefaults.GizmoJiggleVisuals,
+        BasisSettingsDefaults.GizmoAvatarProxy,
+        BasisSettingsDefaults.TrackerGizmos,
+        BasisSettingsDefaults.LinkedTrackerLines,
+        BasisSettingsDefaults.GizmoPointerRay,
+        BasisSettingsDefaults.GizmoHintOffsets,
+        BasisSettingsDefaults.GizmoFootPlacement,
+        BasisSettingsDefaults.GizmoInteractionHover,
+        BasisSettingsDefaults.GizmoFingerTouch,
+        BasisSettingsDefaults.GizmoSeatTargets,
+        BasisSettingsDefaults.GizmoJiggleGrab,
+        BasisSettingsDefaults.GizmoHandGrip,
+        BasisSettingsDefaults.GizmoMouthEye,
+        BasisSettingsDefaults.GizmoEyeGaze,
+        BasisSettingsDefaults.GizmoAudioRanges,
+        BasisSettingsDefaults.GizmoAudioListenerCone,
+        BasisSettingsDefaults.GizmoAudioLevels,
+        BasisSettingsDefaults.GizmoNetworkSync,
+        BasisSettingsDefaults.GizmoNetworkSyncBandwidth,
+        BasisSettingsDefaults.GizmoNetworkPlayers,
+        BasisSettingsDefaults.GizmoNetworkPlayersBandwidth,
+        BasisSettingsDefaults.GizmoNetworkAdditionalInfo,
+        BasisSettingsDefaults.PlayspaceGizmos,
+        BasisSettingsDefaults.ShowVoiceRange,
+        BasisIKSolveGizmoStages.Enabled,
+    };
+
+    public static void TurnOffAllGizmos()
+    {
+        BasisSettingsBinding<bool>[] bindings = AllGizmoBindings();
+        for (int i = 0; i < bindings.Length; i++)
+        {
+            if (bindings[i].RawValue)
+            {
+                bindings[i].SetValue(false);
             }
         }
     }

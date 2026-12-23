@@ -26,40 +26,40 @@ namespace Basis.Scripts.Drivers
             string UUID = BasisGenerateUniqueID.GenerateUniqueID();
             AsyncOperationHandle<SceneInstance> handle = Addressables.LoadSceneAsync(sceneToLoad, mode, activateOnLoad: true, priority: 100, SceneReleaseMode.ReleaseSceneWhenSceneUnloaded);
 
-            progressCallback.ReportProgress(UUID, 0f, $"Preparing scene {sceneToLoad}");
+            BasisProgressReport load = progressCallback.BeginLoad(UUID);
+            BasisProgressReport download = null;
+            BasisLoadStep activate = null;
+            load.ReportProgress(UUID, 0f, BasisLoadStage.Preparing);
             try
             {
                 while (!handle.IsDone)
                 {
                     DownloadStatus dl = handle.GetDownloadStatus();
-                    float percent = System.Math.Min(handle.PercentComplete * 100f, 99f);
-                    string stage = (dl.TotalBytes > 0 && dl.DownloadedBytes < dl.TotalBytes)
-                        ? $"Downloading {sceneToLoad}: {FormatBytes(dl.DownloadedBytes)} / {FormatBytes(dl.TotalBytes)}"
-                        : $"Activating scene {sceneToLoad}";
-                    progressCallback.ReportProgress(UUID, percent, stage);
+                    if (dl.TotalBytes > 0 && dl.DownloadedBytes < dl.TotalBytes)
+                    {
+                        activate?.Dispose();
+                        activate = null;
+                        download ??= load.Next(60f, 40f);
+                        download.ReportBytes(UUID, dl.DownloadedBytes, dl.TotalBytes, BasisLoadStage.Downloading);
+                    }
+                    else
+                    {
+                        activate ??= BasisLoadPace.Begin(load.Next(100f, 0f), BasisLoadStage.Scene, "addressable.scene", 1d, 4d);
+                        activate.Observe(handle.PercentComplete);
+                    }
                     await Task.Yield();
                 }
 
                 await handle.Task;
+                activate?.Complete();
             }
             finally
             {
-                progressCallback.ReportProgress(UUID, 100f, $"Loaded scene {sceneToLoad}");
+                activate?.Dispose();
+                load.ReportProgress(UUID, 100f, BasisLoadStage.Ready);
             }
             BasisDebug.Log($"Loaded Scene {sceneToLoad}", BasisDebug.LogTag.Event);
         }
-
-        private static string FormatBytes(long bytes)
-        {
-            const long KB = 1024;
-            const long MB = KB * 1024;
-            const long GB = MB * 1024;
-            if (bytes >= GB) return $"{bytes / (double)GB:0.00} GB";
-            if (bytes >= MB) return $"{bytes / (double)MB:0.0} MB";
-            if (bytes >= KB) return $"{bytes / (double)KB:0.0} KB";
-            return $"{bytes} B";
-        }
-
 
         /// <summary>
         /// remote but can be used local.

@@ -1,0 +1,176 @@
+name: Build standalone client
+
+on:
+  workflow_call:
+    inputs:
+      targetPlatform:
+        required: true
+        type: string
+      unityModules:
+        required: true
+        type: string
+    secrets:
+      UNITY_LICENSE:
+        required: true
+      UNITY_EMAIL:
+        required: true
+      UNITY_PASSWORD:
+        required: true
+
+env:
+  projectPath: Basis
+  buildName: BasisVR
+  targetPlatform: ${{ inputs.targetPlatform }}
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      coldRetry: 'false'
+    outputs:
+      unity-outcome: ${{ steps.unity-build.outcome }}
+    steps: &standalone-steps
+      - name: Free Disk Space (Ubuntu)
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: false
+          swap-storage: false
+      - name: "Checkout repository"
+        timeout-minutes: 10
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: "Restore Library cache"
+        id: restore-cache
+        timeout-minutes: 10
+        uses: actions/cache/restore@v3
+        with:
+          path: ${{ env.projectPath }}/Library
+          key: Library-${{ env.projectPath }}-${{ inputs.targetPlatform }}-client-${{ hashFiles(env.projectPath) }}
+          # On retry, get the cache key for saving without downloading the previous Library.
+          lookup-only: ${{ env.coldRetry == 'true' }}
+          restore-keys: Library-${{ env.projectPath }}-${{ inputs.targetPlatform }}-client-
+      - name: "Create version string"
+        id: version
+        run: echo "gitversion=$(git describe --tags --always)" >> "$GITHUB_OUTPUT"
+      - name: "Sanitize Linux client project"
+        if: inputs.targetPlatform == 'StandaloneLinux64'
+        shell: bash
+        run: |
+          python3 .github/scripts/sanitize_linux_client_ci.py "${projectPath}"
+      - name: "Build Unity editor image"
+        id: unity-image
+        timeout-minutes: 40
+        uses: ./.github/actions/unity-editor-image
+        with:
+          projectPath: ${{ env.projectPath }}
+          modules: ${{ inputs.unityModules }}
+      - name: "Build Unity project"
+        id: unity-build
+        timeout-minutes: 240
+        # Only the first attempt may defer failure to the cold retry.
+        continue-on-error: ${{ env.coldRetry != 'true' }}
+        uses: BasisVR/unity-builder@main
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          cliVersion: v0.1.72
+          customImage: ${{ steps.unity-image.outputs.image }}
+          dockerShmSize: 2g
+          buildName: ${{ env.buildName }}
+          projectPath: ${{ env.projectPath }}
+          targetPlatform: ${{ inputs.targetPlatform }}
+          customParameters: '-standaloneBuildSubtarget Player'
+          versioning: Custom
+          version: ${{ steps.version.outputs.gitversion }}
+          linux64RemoveExecutableExtension: false
+      - name: Check for an out-of-memory kill
+        if: ${{ !cancelled() && steps.unity-build.outcome == 'failure' }}
+        shell: bash
+        run: |
+          sudo dmesg -T | grep -i -E 'invoked oom-killer|oom-kill:|killed process|memory: usage|swap: usage|out of memory' || echo "No OOM kill in the kernel log"
+      - name: "Save Library Cache"
+        uses: actions/cache/save@v3
+        if: steps.unity-build.outcome == 'success' && github.ref_name == 'developer'
+        with:
+          path: ${{ env.projectPath }}/Library
+          key: ${{ steps.restore-cache.outputs.cache-primary-key }}
+      - name: "Only retain latest cache"
+        if: steps.unity-build.outcome == 'success' && github.ref_name == 'developer'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OLD_CACHE_IDS=$(gh cache list --sort created_at --key "Library-${projectPath}-${targetPlatform}-client-" --json id --jq '.[1:] | map(.id) | @sh')
+          for cache_id in $OLD_CACHE_IDS; do
+            echo "Deleting cache id: $cache_id"
+            gh cache delete $cache_id
+          done
+      - name: "Upload client artifact"
+        if: steps.unity-build.outcome == 'success'
+        timeout-minutes: 2
+        uses: actions/upload-artifact@v4
+        with:
+          name: Basis-Client-${{ inputs.targetPlatform }}
+          path: |
+            build/${{ inputs.targetPlatform }}
+            !build/${{ inputs.targetPlatform }}/${{ env.buildName }}_BackUpThisFolder_ButDontShipItWithYourGame
+      - name: "Upload client symbols artifact"
+        if: steps.unity-build.outcome == 'success'
+        timeout-minutes: 4
+        uses: actions/upload-artifact@v4
+        with:
+          name: Basis-Symbols-Client-${{ inputs.targetPlatform }}
+          path: |
+            build/${{ inputs.targetPlatform }}/${{ env.buildName }}_BackUpThisFolder_ButDontShipItWithYourGame
+      - name: Archive symbols
+        uses: thedoctor0/zip-release@0.7.6
+        if: steps.unity-build.outcome == 'success' && github.ref_type == 'tag'
+        with:
+          type: "zip"
+          directory: build/${{ inputs.targetPlatform }}
+          filename: "${{ github.workspace }}/BasisVR ${{ inputs.targetPlatform }} Symbols.zip"
+          # This uses a wildcard because this action doesn't work correctly with spaces in path.
+          path: "*_BackUpThisFolder_ButDontShipItWithYourGame"
+      # workaround for exclusions not working with spaces *or* wildcards.
+      - name: Delete symbols
+        if: steps.unity-build.outcome == 'success' && github.ref_type == 'tag'
+        shell: bash
+        run: >
+          sudo rm -rvf "build/${targetPlatform}/${buildName}_BackUpThisFolder_ButDontShipItWithYourGame"
+      - name: Archive client
+        uses: thedoctor0/zip-release@0.7.6
+        if: steps.unity-build.outcome == 'success' && github.ref_type == 'tag'
+        with:
+          type: "zip"
+          directory: build/${{ inputs.targetPlatform }}
+          filename: "${{ github.workspace }}/BasisVR ${{ inputs.targetPlatform }}.zip"
+      - name: "Release client zip"
+        if: steps.unity-build.outcome == 'success' && github.ref_type == 'tag'
+        timeout-minutes: 5
+        uses: "softprops/action-gh-release@v2"
+        with:
+          files: |
+            ${{ github.workspace }}/BasisVR ${{ inputs.targetPlatform }}.zip
+            ${{ github.workspace }}/BasisVR ${{ inputs.targetPlatform }} Symbols.zip
+
+  # A timed-out Unity container can still be writing to ShaderCache. A new job
+  # gets an empty workspace and a full build budget for just the failed platform.
+  cold-retry:
+    name: Cold retry
+    needs: build
+    if: needs.build.outputs.unity-outcome == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      coldRetry: 'true'
+    steps: *standalone-steps

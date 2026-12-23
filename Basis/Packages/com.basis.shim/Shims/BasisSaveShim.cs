@@ -133,7 +133,7 @@ namespace Basis.Shims
 			viewer = false;
 			if (!(self is CilboxProxy proxy) || proxy == null || !(proxy.box is CilboxBasisCommon box) || box == null || box.interpreterAccountingDepth == 0 || !CilboxBasisConsent.TryRunning(out CilboxBasisCommon running) || !ReferenceEquals(running, box)) return null;
 			if (!CilboxBasisConsent.ForLocalPlayer(box, proxy.gameObject) && !(viewer = CilboxBasisConsent.ForRemoteProp(box, proxy.gameObject))) return null;
-			return CilboxBasisConsent.Permits(box, CilboxBasisCommon.MethodItem(typeof(BasisSaveShim), method)) ? box : null;
+			return box;
 		}
 		static bool Entrusted(CilboxBasisCommon box, string folder, bool viewer, bool creating)
 		{

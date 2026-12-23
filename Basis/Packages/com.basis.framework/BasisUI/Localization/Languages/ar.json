@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "تجاهل الإمساك التلقائي في VR على الأغراض، بحيث يجب أن تستمر في الضغط على زر المسك لحملها." },
     { "key": "settings.general.jiggleGrabInteractions", "value": "تفاعلات إمساك jiggle" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "اسمح بإمساك وسحب فيزياء jiggle (الشعر، الذيول، وما شابه) بينك وبين اللاعبين الآخرين. إيقاف هذا يعني أنك لا تمسك بأحد أبدًا ولا تؤثر إمساكات أحد فيك. الإذن لكل لاعب موجود في لوحة كل لاعب." },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "الرياح تحرك فيزياء الاهتزاز" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "تتيح لرياح العالم تحريك الشعر والذيول وفيزياء الاهتزاز الأخرى لكل الأفاتارات. في الأماكن المحمية لا يصل إلا نسيم خفيف." },
     { "key": "settings.general.contactsFromOthers", "value": "التلامس من اللاعبين الآخرين" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "يسمح لأيدي اللاعبين الآخرين ورؤوسهم وأجسامهم بتفعيل مستقبلات التلامس على أفاتارك، مثل النقر على الأنف والتربيت على الرأس التي تغيّر مفاتيح Vixxy الخاصة بك. اللاعبون المحظورون واللاعبون الذين عطّلوا التفاعلات لا يفعّلونها أبدًا." },
     { "key": "settings.general.bodyHaptics", "value": "اللمس الجسدي" },
@@ -3876,6 +3878,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "تسميات الأدوات" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "رسم الأدوات التوضيحية فوق كل شيء" },
     { "key": "settings.developer.gizmoAllCameras", "value": "الأدوات التوضيحية في كل الكاميرات" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "إيقاف كل الأدوات المرئية" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "يوقف كل إعداد أداة مرئية مفعّل. تحتفظ التسميات والرسم في المقدمة وجميع الكاميرات بقيمها." },
     { "key": "settings.developer.eyeTracking.title", "value": "تتبع العين" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "تفضيل نظرة تتبع الوجه" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "عندما تكون نظرة عين سماعة الرأس وتتبع الوجه عبر OSC نشطين معًا، استخدم متتبع الوجه OSC للنظرة. أوقفه لتفضيل نظرة العين المدمجة في سماعة الرأس. يأتي الجفن/الرمش دائمًا من تتبع الوجه." },
@@ -5978,6 +5982,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "التحكم بكل شيء من وحدة التحكم اليمنى."
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "جارٍ التحضير"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "في انتظار الحزمة"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "فتح الحزمة"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "جارٍ التنزيل"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "الحفظ في التخزين المؤقت"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "قراءة الملف"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "فك التشفير"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "فك ضغط الحزمة"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "تحميل الأصول"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "تحميل المشهد"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "فحص النموذج"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "استيراد النموذج"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "بناء النموذج"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "إضافة المكونات"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "تجميع المظللات"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "التفعيل"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "جاهز"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} ث"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "متبقٍ ~{0}"
     }
   ]
 }

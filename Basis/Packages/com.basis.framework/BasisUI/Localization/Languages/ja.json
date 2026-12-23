@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "ピックアップのVR自動ホールドを無視し、運ぶにはグラブボタンを押し続ける必要があります。" },
     { "key": "settings.general.jiggleGrabInteractions", "value": "ジグルの掴み操作" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "あなたと他のプレイヤーとの間で、ジグル物理演算（髪、尻尾など）を掴んで引っ張ることを許可します。オフにすると、あなたは誰も掴めなくなり、誰の掴みもあなたに影響しなくなります。プレイヤーごとの許可設定は各プレイヤーのパネルにあります。" },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "風でジグルが揺れる" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "ワールドの風で、すべてのアバターの髪や尻尾などのジグル物理が揺れます。風を遮る場所ではそよ風程度になります。" },
     { "key": "settings.general.contactsFromOthers", "value": "他のプレイヤーからのコンタクト" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "他のプレイヤーの手、頭、体があなたのアバターのコンタクトレシーバーを反応させられるようにします。鼻をつつく、頭をなでるなどで Vixxy のトグルが切り替わります。ブロックしたプレイヤーやインタラクションを無効にしたプレイヤーは反応させられません。" },
     { "key": "settings.general.bodyHaptics", "value": "ボディハプティクス" },
@@ -3876,6 +3878,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "ギズモラベル" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "ギズモを最前面に描画" },
     { "key": "settings.developer.gizmoAllCameras", "value": "すべてのカメラにギズモを表示" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "すべてのギズモをオフ" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "オンになっているギズモ設定をすべてオフにします。ラベル、最前面に描画、すべてのカメラの設定は変わりません。" },
     { "key": "settings.developer.eyeTracking.title", "value": "視線トラッキング" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "フェイストラッキングの視線を優先" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "ヘッドセットのアイゲイズとOSCフェイストラッキングの両方がアクティブな場合、視線にOSCフェイストラッカーを使用します。オフにするとヘッドセット内蔵のアイゲイズを優先します。まぶた／まばたきは常にフェイストラッキングから取得されます。" },
@@ -5978,6 +5982,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "すべてを右コントローラーで操作します。"
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "準備中"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "バンドルを待機中"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "バンドルを開いています"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "ダウンロード中"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "キャッシュに保存中"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "ファイルを読み込み中"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "復号中"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "バンドルを展開中"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "アセットを読み込み中"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "シーンを読み込み中"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "モデルを確認中"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "モデルをインポート中"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "モデルを構築中"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "コンポーネントを追加中"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "シェーダーをコンパイル中"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "有効化中"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "準備完了"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0}秒"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "残り約{0}"
     }
   ]
 }

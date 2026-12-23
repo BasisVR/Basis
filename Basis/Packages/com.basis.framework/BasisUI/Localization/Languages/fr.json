@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "Ignore le maintien automatique VR des objets ramassés, vous devez donc continuer à maintenir le bouton de saisie pour les porter." },
     { "key": "settings.general.jiggleGrabInteractions", "value": "Interactions de prise du jiggle" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "Autorise à saisir et tirer la physique jiggle (cheveux, queues et similaires) entre vous et les autres joueurs. Désactiver ceci signifie que vous ne saisissez jamais personne et que personne ne peut vous saisir. La permission par joueur se trouve dans le panneau de chaque joueur." },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "Le vent anime le jiggle" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "Laisse le vent d'un monde agiter les cheveux, les queues et les autres physiques jiggle de tous les avatars. Les endroits abrités ne reçoivent qu'une légère brise." },
     { "key": "settings.general.contactsFromOthers", "value": "Contacts des autres joueurs" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "Permet aux mains, têtes et corps des autres joueurs de déclencher les récepteurs de contact de ton avatar, comme les boops et les caresses sur la tête qui changent tes interrupteurs Vixxy. Les joueurs bloqués ou dont les interactions sont désactivées ne les déclenchent jamais." },
     { "key": "settings.general.bodyHaptics", "value": "Haptique corporelle" },
@@ -3876,6 +3878,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "Étiquettes de gizmos" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "Dessiner les gizmos au premier plan" },
     { "key": "settings.developer.gizmoAllCameras", "value": "Gizmos dans toutes les caméras" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "Désactiver tous les gizmos" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "Désactive chaque réglage de gizmo activé. Les étiquettes, le dessin au premier plan et toutes les caméras gardent leurs valeurs." },
     { "key": "settings.developer.eyeTracking.title", "value": "Suivi des yeux" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "Préférer le regard du suivi du visage" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "Lorsque le regard oculaire d'un casque et le suivi du visage OSC sont tous deux actifs, utiliser le suivi du visage OSC pour le regard. Désactivez pour préférer le regard oculaire intégré du casque. La paupière/le clignement provient toujours du suivi du visage." },
@@ -5978,6 +5982,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "Tout contrôler depuis la manette droite."
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "Préparation"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "En attente du paquet"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "Ouverture du paquet"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "Téléchargement"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "Enregistrement dans le cache"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "Lecture du fichier"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "Déchiffrement"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "Décompression du paquet"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "Chargement des ressources"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "Chargement de la scène"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "Vérification du modèle"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "Importation du modèle"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "Construction du modèle"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "Ajout des composants"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "Compilation des shaders"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "Activation"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "Prêt"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} s"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "encore ~{0}"
     }
   ]
 }

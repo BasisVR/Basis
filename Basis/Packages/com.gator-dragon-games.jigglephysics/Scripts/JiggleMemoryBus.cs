@@ -71,6 +71,12 @@ public struct JiggleRigidTeleport {
 }
 
 public class JiggleMemoryBus {
+    private sealed class JiggleTreeReferenceComparer : IEqualityComparer<JiggleTree> {
+        public bool Equals(JiggleTree x, JiggleTree y) => ReferenceEquals(x, y);
+        public int GetHashCode(JiggleTree tree) => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(tree);
+    }
+    private readonly HashSet<JiggleTree> ownedTrees = new(new JiggleTreeReferenceComparer());
+    private bool disposed;
     // : IContainer<JiggleTreeStruct> {
     public int treeCapacity { get; private set; }
     public int transformCapacity { get; private set; }
@@ -147,6 +153,8 @@ public class JiggleMemoryBus {
     private List<JiggleTree> pendingRemoveTrees;
     private List<JiggleTree> pendingAddTrees;
     private Dictionary<int, JiggleRigidTeleport> pendingTeleports;
+    private readonly Dictionary<int, float4> treeWinds = new();
+    private readonly HashSet<int> pendingTreeWinds = new();
     // rootID -> index into jiggleTreeStructs[0..treeCount]. Makes tree lookups
     // (PreRemoveTree/RemoveTree/ApplyTeleport) O(1) instead of a linear scan, and lets
     // RemoveTree swap-with-last instead of Array.Copy-compacting. Safe because tree array
@@ -737,6 +745,8 @@ public void GetResults(out JiggleTransform[] poses, out JiggleTreeJobData[] tree
             throw new System.Exception($"JigglePhysics: Invalid index when adding tree to memory bus! {jiggleTree.rootID}:{index}");
         }
         
+        jiggleTreeJobData.hasWind = treeWinds.TryGetValue(jiggleTreeJobData.rootID, out var treeWind) ? 1 : 0;
+        jiggleTreeJobData.wind = treeWind;
         jiggleTreeStructs[treeCount] = jiggleTreeJobData;
         treeGrabs[treeCount] = default;
         if (rootIDToTreeIndex.ContainsKey(jiggleTreeJobData.rootID)) {
@@ -1223,13 +1233,14 @@ public void GetResults(out JiggleTransform[] poses, out JiggleTreeJobData[] tree
             RemoveTree(tree);
             bool found = false;
             for (int o = 0; o < processingPendingAddCount; o++) {
-                if (pendingProcessingAdds[o].rootID == tree.rootID) {
+                if (ReferenceEquals(pendingProcessingAdds[o], tree)) {
                     found = true;
                     break;
                 }
             }
             if (!found) {
                 tree.Dispose();
+                ownedTrees.Remove(tree);
             }
         }
 
@@ -1430,6 +1441,43 @@ public void GetResults(out JiggleTransform[] poses, out JiggleTreeJobData[] tree
         pendingTeleports.Clear();
     }
 
+    public void SetTreeWind(int rootID, float4 wind) {
+        if (treeWinds.TryGetValue(rootID, out var current) && math.all(current == wind)) {
+            return;
+        }
+        treeWinds[rootID] = wind;
+        pendingTreeWinds.Add(rootID);
+    }
+
+    public void ClearTreeWind(int rootID) {
+        if (treeWinds.Remove(rootID)) {
+            pendingTreeWinds.Add(rootID);
+        }
+    }
+
+    public void ClearTreeWinds() {
+        foreach (var pair in treeWinds) {
+            pendingTreeWinds.Add(pair.Key);
+        }
+        treeWinds.Clear();
+    }
+
+    public void ApplyPendingTreeWinds() {
+        if (pendingTreeWinds.Count == 0) {
+            return;
+        }
+        foreach (var rootID in pendingTreeWinds) {
+            if (!rootIDToTreeIndex.TryGetValue(rootID, out var treeIndex)) {
+                continue;
+            }
+            var tree = jiggleTreeStructs[treeIndex];
+            tree.hasWind = treeWinds.TryGetValue(rootID, out var wind) ? 1 : 0;
+            tree.wind = wind;
+            jiggleTreeStructs[treeIndex] = tree;
+        }
+        pendingTreeWinds.Clear();
+    }
+
     public void SetGrabConstraints(JiggleGrabConstraint[] constraints, int count) {
         count = math.min(count, JiggleGrabConstraint.MaxTotalGrabs);
         for (int i = 0; i < count; i++) {
@@ -1572,7 +1620,20 @@ public void GetResults(out JiggleTransform[] poses, out JiggleTreeJobData[] tree
         }
     }
 
+    public int GetOverlappingJigglePointsNoAlloc(Bounds bounds, JiggleTreeJobData[] pointCollections) {
+        var overlapCount = 0;
+        var maxCount = pointCollections.Length;
+        for (int i = 0; i < treeCount && overlapCount < maxCount; i++) {
+            var tree = jiggleTreeStructs[i];
+            if (bounds.Intersects(tree.bounds)) {
+                pointCollections[overlapCount++] = tree;
+            }
+        }
+        return overlapCount;
+    }
+
     public void ScheduleAdd(JiggleTree jiggleTree) {
+        ownedTrees.Add(jiggleTree);
         pendingCommands.Add(new AddRemoveCommand() {
             commandType = AddRemoveCommand.CommandType.Add,
             tree = jiggleTree,
@@ -1587,6 +1648,14 @@ public void GetResults(out JiggleTransform[] poses, out JiggleTreeJobData[] tree
     }
 
     public void Dispose() {
+        if (disposed) {
+            return;
+        }
+        disposed = true;
+        foreach (var tree in ownedTrees) {
+            tree.DisposeImmediate();
+        }
+        ownedTrees.Clear();
         DrainDeferredFlipFrees();
         if (jiggleTreeStructs.IsCreated) {
             jiggleTreeStructs.Dispose();
@@ -1608,15 +1677,19 @@ public void GetResults(out JiggleTransform[] poses, out JiggleTreeJobData[] tree
             inputPosesPrevious.Dispose();
         }
 
-        var values = broadPhaseMap.GetValueArray(Allocator.Temp);
-        var gridCells = new JiggleGridCell[values.Length];
-        values.CopyTo(gridCells);
-        values.Dispose();
-        for (int i = 0; i < gridCells.Length; i++) {
-            gridCells[i].Dispose();
+        if (broadPhaseMap.IsCreated) {
+            var values = broadPhaseMap.GetValueArray(Allocator.Temp);
+            var gridCells = new JiggleGridCell[values.Length];
+            values.CopyTo(gridCells);
+            values.Dispose();
+            for (int i = 0; i < gridCells.Length; i++) {
+                gridCells[i].Dispose();
+            }
+            broadPhaseMap.Dispose();
         }
-        broadPhaseMap.Dispose();
-        globalCell.Dispose();
+        if (globalCell.IsCreated) {
+            globalCell.Dispose();
+        }
         if (treeGrabs.IsCreated) {
             treeGrabs.Dispose();
         }

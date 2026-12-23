@@ -51,8 +51,24 @@ namespace Basis.Scripts.Device_Management.Devices
         [SerializeField]
         public bool IsLinked;
 
+        /// <summary>
+        /// The backend could not supply a usable pose on its latest poll. Coordinates may
+        /// still contain the last good pose. Sources without a tracking-state signal leave
+        /// this false, so calibration must also validate the coordinates themselves.
+        /// </summary>
         [System.NonSerialized]
         public bool PoseLost;
+
+        /// <summary>
+        /// Vertical lift applied to the last pose. Cached samples retain their original lift
+        /// across playspace changes, and sources that supply unshifted poses leave it at zero.
+        /// </summary>
+        [System.NonSerialized]
+        public float PoseVerticalLift;
+
+        public bool HasUsableCalibrationPose => !IgnoresPose && !PoseLost
+            && BasisCalibrationMath.IsUsableTrackerPosition(UnscaledDeviceCoord.position, PoseVerticalLift)
+            && BasisCalibrationMath.IsUsableRotation(UnscaledDeviceCoord.rotation);
 
         /// <summary>
         /// True when this device's pose comes from camera/optical tracking (e.g. the MediaPipe
@@ -377,13 +393,14 @@ namespace Basis.Scripts.Device_Management.Devices
                 BasisDeviceOffsetMath.ApplyScaled(ref position, ref rotation, DeviceOffsetPosition, DeviceOffsetRotation, BasisHeightDriver.DeviceScale);
             }
         }
-        public void ComputeUnscaledDeviceCoord(ref BasisCalibratedCoords coords,Vector3 position)
+        public void ComputeUnscaledDeviceCoord(ref BasisCalibratedCoords coords, Vector3 position)
         {
             // Vertical tracking-space offsets (VR only). Seated mode raises the eye to standing height;
             // the play-space mover adds its live OVRAS-style "Space Drag" vertical offset. Both shift the
             // whole tracking space here so the camera, hands, and avatar move together as one without
             // moving the character controller capsule.
-            position.y += UnscaledVerticalLift();
+            PoseVerticalLift = UnscaledVerticalLift();
+            position.y += PoseVerticalLift;
             coords.position = position;
         }
         public static float UnscaledVerticalLift()
@@ -896,6 +913,11 @@ namespace Basis.Scripts.Device_Management.Devices
         {
             return control != null && control.HasTracked == BasisHasTracked.HasTracker;
         }
+
+        /// <summary>
+        /// Refreshes the pose for calibration. Composite inputs can poll their sources first.
+        /// </summary>
+        public virtual void PollCalibrationPose() => LatePollData();
 
         /// <summary>
         /// Per-frame poll entry point: copies current state to last, then calls device-specific poll. Late Update

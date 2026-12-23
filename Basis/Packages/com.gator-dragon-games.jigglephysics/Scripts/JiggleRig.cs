@@ -178,7 +178,7 @@ public class JiggleRig : MonoBehaviour, IJiggleParameterProvider {
     }
 
     private void OnDrawGizmosSelected() {
-        if (!isActiveAndEnabled) {
+        if (!isActiveAndEnabled || Application.isPlaying) {
             return;
         }
         jiggleRigData.OnDrawGizmosSelected();

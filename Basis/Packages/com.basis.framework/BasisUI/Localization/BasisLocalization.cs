@@ -229,6 +229,7 @@ namespace Basis.BasisUI
             }
 
             _currentLanguage = languageCode;
+            BasisLoadStage.SetTranslations(key => TryGet(key, out string text) ? text : null);
             if (notify)
             {
                 try

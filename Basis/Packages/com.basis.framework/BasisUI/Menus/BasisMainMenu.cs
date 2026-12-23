@@ -46,7 +46,7 @@ namespace Basis.BasisUI
         private const float TooltipProgressHeight = 8f;
 
         private string _hoverTooltipText;
-        private string _progressDisplay = string.Empty;
+        private string _progressText = string.Empty;
         private float _progressPercentage;
         private bool _progressActive;
 
@@ -323,7 +323,7 @@ namespace Basis.BasisUI
 
         private void OnLoadingProgressChanged(string display, float percentage, bool active)
         {
-            _progressDisplay = display;
+            _progressText = BasisUILoadingBar.CurrentText;
             _progressPercentage = percentage;
             _progressActive = active;
             RefreshTooltip();
@@ -337,7 +337,7 @@ namespace Basis.BasisUI
             }
             else if (_progressActive)
             {
-                ApplyTooltip(BasisUILoadingBar.FormatDisplay(_progressPercentage, _progressDisplay), _progressPercentage);
+                ApplyTooltip(_progressText, _progressPercentage);
             }
             else
             {

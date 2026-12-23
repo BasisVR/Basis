@@ -2522,6 +2522,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "Ignora la sujeción automática en VR en los objetos agarrables, de modo que debes mantener pulsado el botón de agarre para llevarlos." },
     { "key": "settings.general.jiggleGrabInteractions", "value": "Interacciones de agarre de jiggle" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "Permite agarrar y tirar de la física de jiggle (pelo, colas y similares) entre tú y otros jugadores. Desactivarlo significa que nunca agarras a nadie y que ningún agarre te afecta. El permiso por jugador está en el panel de cada jugador." },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "El viento mueve el jiggle" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "Permite que el viento de un mundo mueva el pelo, las colas y otras físicas jiggle de todos los avatares. En lugares resguardados solo llega una brisa suave." },
     { "key": "settings.general.contactsFromOthers", "value": "Contactos de otros jugadores" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "Permite que las manos, cabezas y cuerpos de otros jugadores activen los receptores de contacto de tu avatar, como toques en la nariz o caricias en la cabeza que cambian tus interruptores de Vixxy. Los jugadores bloqueados o con las interacciones desactivadas nunca los activan." },
     { "key": "settings.general.bodyHaptics", "value": "Háptica corporal" },
@@ -3792,6 +3794,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "Etiquetas de gizmos" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "Dibujar gizmos por encima" },
     { "key": "settings.developer.gizmoAllCameras", "value": "Gizmos en todas las cámaras" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "Desactivar todos los gizmos" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "Desactiva cada ajuste de gizmo que esté activado. Etiquetas, dibujar encima y todas las cámaras conservan sus valores." },
     { "key": "settings.developer.eyeTracking.title", "value": "Seguimiento ocular" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "Preferir mirada de seguimiento facial" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "Cuando están activos tanto la mirada ocular de un visor como el seguimiento facial OSC, usa el seguimiento facial OSC para la mirada. Desactívalo para preferir la mirada ocular integrada del visor. El párpado/parpadeo siempre proviene del seguimiento facial." },
@@ -5867,6 +5871,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "Controlar todo desde el mando derecho."
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "Preparando"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "Esperando el paquete"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "Abriendo paquete"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "Descargando"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "Guardando en la caché"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "Leyendo archivo"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "Descifrando"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "Descomprimiendo paquete"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "Cargando recursos"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "Cargando escena"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "Comprobando modelo"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "Importando modelo"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "Creando modelo"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "Añadiendo componentes"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "Compilando shaders"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "Activando"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "Listo"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} s"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "quedan ~{0}"
     }
   ]
 }

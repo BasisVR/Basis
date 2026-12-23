@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "忽略拾取物的 VR 自動握持，因此您必須持續按住抓取按鈕才能攜帶它們。" },
     { "key": "settings.general.jiggleGrabInteractions", "value": "搖晃部位抓取互動" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "允許你與其他玩家之間互相抓取並拉動搖晃物理效果（頭髮、尾巴等類似部位）。關閉此選項後，你不會抓取任何人，別人的抓取也不會影響到你。每位玩家各自的權限設定在其個人面板中。" },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "風吹動抖動物理" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "讓世界中的風吹動所有虛擬形象的頭髮、尾巴和其他抖動物理。在遮蔽處只有輕微的微風。" },
     { "key": "settings.general.contactsFromOthers", "value": "來自其他玩家的接觸" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "允許其他玩家的手、頭和身體觸發你虛擬形象上的接觸接收器，例如戳鼻子和摸頭，從而切換你的 Vixxy 開關。被封鎖的玩家和關閉了互動的玩家永遠無法觸發。" },
     { "key": "settings.general.bodyHaptics", "value": "身體觸覺" },
@@ -3876,6 +3878,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "Gizmo 標籤" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "Gizmo 繪製於最上層" },
     { "key": "settings.developer.gizmoAllCameras", "value": "在所有攝影機中顯示 Gizmo" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "關閉所有輔助圖形" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "關閉所有已開啟的輔助圖形設定。標籤、置頂繪製與所有相機保持原值。" },
     { "key": "settings.developer.eyeTracking.title", "value": "眼部追蹤" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "偏好臉部追蹤視線" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "當頭戴裝置的眼睛視線與 OSC 臉部追蹤同時啟用時，使用 OSC 臉部追蹤器來取得視線。關閉則優先使用頭戴裝置內建的眼睛視線。眼瞼／眨眼一律來自臉部追蹤。" },
@@ -5978,6 +5982,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "全部由右控制器操作。"
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "正在準備"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "正在等待資源包"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "正在開啟資源包"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "正在下載"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "正在儲存到快取"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "正在讀取檔案"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "正在解密"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "正在解壓資源包"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "正在載入資源"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "正在載入場景"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "正在檢查模型"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "正在匯入模型"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "正在建立模型"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "正在新增元件"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "正在編譯著色器"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "正在啟用"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "就緒"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} 秒"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "還剩約 {0}"
     }
   ]
 }

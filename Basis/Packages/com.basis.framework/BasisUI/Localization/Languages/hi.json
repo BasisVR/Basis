@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "पिकअप पर VR ऑटो-होल्ड को अनदेखा करें, ताकि उन्हें ले जाने के लिए आपको ग्रैब बटन दबाए रखना पड़े।" },
     { "key": "settings.general.jiggleGrabInteractions", "value": "जिगल ग्रैब इंटरैक्शन" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "आपके और बाकी खिलाड़ियों के बीच जिगल फ़िज़िक्स (बाल, पूँछ, और इससे मिलती-जुलती चीज़ें) पकड़ने और खींचने की अनुमति दें। इसे बंद करने का मतलब है आप कभी किसी को नहीं पकड़ते और किसी की पकड़ आपको प्रभावित नहीं करती। प्रति-खिलाड़ी अनुमति हर खिलाड़ी के पैनल में रहती है।" },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "हवा से जिगल हिलता है" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "वर्ल्ड की हवा को सभी अवतारों के बाल, पूंछ और अन्य जिगल फ़िज़िक्स हिलाने देता है। आड़ वाली जगहों पर बस हल्की हवा लगती है।" },
     { "key": "settings.general.contactsFromOthers", "value": "दूसरे खिलाड़ियों के संपर्क" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "दूसरे खिलाड़ियों के हाथ, सिर और शरीर को आपके अवतार के कॉन्टैक्ट रिसीवर चलाने दें, जैसे नाक पर टप या सिर सहलाना जो आपके Vixxy टॉगल बदलते हैं। ब्लॉक किए गए खिलाड़ी और जिनकी इंटरैक्शन बंद है, इन्हें कभी नहीं चलाते।" },
     { "key": "settings.general.bodyHaptics", "value": "बॉडी हैप्टिक्स" },
@@ -3876,6 +3878,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "गिज़्मो लेबल" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "गिज़्मो ऊपर खींचें" },
     { "key": "settings.developer.gizmoAllCameras", "value": "सभी कैमरों में गिज़्मो" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "सभी गिज़्मो बंद करें" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "चालू हर गिज़्मो सेटिंग को बंद करता है। लेबल, ऊपर ड्रॉ करना और सभी कैमरे अपने मान बनाए रखते हैं।" },
     { "key": "settings.developer.eyeTracking.title", "value": "आई ट्रैकिंग" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "फेस ट्रैकिंग नज़र को प्राथमिकता दें" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "जब किसी हेडसेट की आई गेज़ और OSC फेस ट्रैकिंग दोनों सक्रिय हों, तो नज़र के लिए OSC फेस ट्रैकर का उपयोग करें। हेडसेट की अंतर्निर्मित आई गेज़ को प्राथमिकता देने के लिए बंद करें। पलक/झपकी हमेशा फेस ट्रैकिंग से आती है।" },
@@ -5978,6 +5982,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "सब कुछ दाएँ कंट्रोलर से चलाएँ।"
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "तैयारी हो रही है"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "बंडल की प्रतीक्षा है"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "बंडल खुल रहा है"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "डाउनलोड हो रहा है"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "कैश में सहेजा जा रहा है"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "फ़ाइल पढ़ी जा रही है"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "डिक्रिप्ट हो रहा है"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "बंडल अनपैक हो रहा है"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "एसेट लोड हो रहे हैं"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "दृश्य लोड हो रहा है"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "मॉडल की जाँच हो रही है"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "मॉडल इम्पोर्ट हो रहा है"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "मॉडल बन रहा है"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "कंपोनेंट जोड़े जा रहे हैं"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "शेडर कंपाइल हो रहे हैं"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "सक्रिय हो रहा है"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "तैयार"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} से"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "~{0} बाकी"
     }
   ]
 }

@@ -47,24 +47,23 @@ namespace Basis.Scripts.Device_Management.Devices.OpenVR
         }
         private bool PollPose()
         {
-            if (!SteamVR.active)
+            PoseLost = true;
+            if (!SteamVR.active || SteamVR.instance == null || SteamVR.instance.compositor == null)
             {
-                PoseLost = true;
                 return false;
             }
             result = SteamVR.instance.compositor.GetLastPoseForTrackedDeviceIndex(Device.deviceIndex, ref devicePose, ref deviceGamePose);
             if (result != EVRCompositorError.None)
             {
-                PoseLost = true;
-                BasisDebug.LogError("Error getting device pose: " + result);
                 return false;
             }
-            PoseLost = !devicePose.bPoseIsValid || devicePose.eTrackingResult != ETrackingResult.Running_OK;
             if (!devicePose.bPoseIsValid)
             {
                 return false;
             }
             deviceTransform = new SteamVR_Utils.RigidTransform(devicePose.mDeviceToAbsoluteTracking);
+            // Check the raw origin before a play-space lift can turn zero into a nonzero pose.
+            PoseLost = devicePose.eTrackingResult != ETrackingResult.Running_OK || !BasisCalibrationMath.IsUsableTrackerPosition(deviceTransform.pos);
             ComputeUnscaledDeviceCoord(ref UnscaledDeviceCoord, deviceTransform.pos);
             UnscaledDeviceCoord.rotation = deviceTransform.rot;
             ConvertToScaledDeviceCoord();

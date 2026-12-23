@@ -68,6 +68,25 @@ namespace Basis.Tests.Calibration
         }
 
         [Test]
+        public void UniqueIdentifierMatchesTheLastSegmentAndTracksRuntimeExtensions()
+        {
+            const string name = "TestHandBridge";
+            const string id = "4|model|  testhandbridge  ";
+            var ignored = BasisIgnoredCalibrationTrackers.IgnoredIdentifiers;
+            Assert.IsTrue(ignored.Add(name));
+            try
+            {
+                Assert.IsTrue(BasisIgnoredCalibrationTrackers.MatchesIgnoredName(null, null, id));
+                Assert.IsFalse(BasisIgnoredCalibrationTrackers.MatchesIgnoredName(id, id, null));
+            }
+            finally
+            {
+                ignored.Remove(name);
+            }
+            Assert.IsFalse(BasisIgnoredCalibrationTrackers.MatchesIgnoredName(null, null, id));
+        }
+
+        [Test]
         public void RealTrackers_DoNotMatch()
         {
             Assert.IsFalse(BasisIgnoredCalibrationTrackers.MatchesIgnoredName("LHR-1A2B3C4D", "vr_tracker_vive_3_0", "4|vr_tracker_vive_3_0"));

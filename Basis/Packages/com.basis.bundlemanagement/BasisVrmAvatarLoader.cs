@@ -16,7 +16,7 @@ public static class BasisVrmAvatarLoader
     public const long MaxMemoryBytes = 3L * 1024 * 1024 * 1024;
     public const int MaxJsonBytes = 64 * 1024 * 1024;
     public const string CachePlatform = "Generic";
-    private const int VisemeAa = 10, VisemeE = 11, VisemeIh = 12, VisemeOh = 13, VisemeOu = 14, MaxCollidersPerRig = 32;
+    private const int VisemeAa = 10, VisemeE = 11, VisemeIh = 12, VisemeOh = 13, VisemeOu = 14, MaxCollidersPerRig = 32, ProgressBlockBytes = 4 * 1024 * 1024;
     private static readonly (string Expression, string Shape)[] BakedExpressions = { ("happy", "vrm happy"), ("relaxed", "vrm relaxed smile"), ("surprised", "vrm surprised"), ("sad", "vrm sad") };
     private static readonly ConditionalWeakTable<BasisBundleConnector, BasisVrmDocument> documents = new ConditionalWeakTable<BasisBundleConnector, BasisVrmDocument>();
     private sealed class Scene
@@ -54,7 +54,7 @@ public static class BasisVrmAvatarLoader
         string location = bundle.BasisRemoteBundleEncrypted.RemoteBeeFileLocation;
         bool networkSourced = bundle.BasisRemoteBundleEncrypted.IsNetworkSourced;
         bool remote = !(!networkSourced && BasisIOManagement.TryResolveLocalBeePath(location, out _));
-        report.ReportProgress(progressKey, 5, "Reading VRM");
+        report.ReportProgress(progressKey, report.Furthest, BasisLoadStage.Opening);
         byte[] data = null;
         string version = null;
         if (remote)
@@ -64,12 +64,12 @@ public static class BasisVrmAvatarLoader
         bool fromCache = data != null;
         if (data == null)
         {
-            (byte[] fetched, string fetchError) = await Fetch(location, networkSourced, maxDownloadBytes, cancellationToken);
+            (byte[] fetched, string fetchError) = await Fetch(location, networkSourced, maxDownloadBytes, cancellationToken, report.Next(remote ? 55 : 10, remote ? 45 : 90));
             if (fetched == null) throw new Exception($"VRM avatar {location} could not be read: {fetchError}");
             data = fetched;
         }
         cancellationToken.ThrowIfCancellationRequested();
-        report.ReportProgress(progressKey, 50, "Checking VRM");
+        using BasisLoadStep checking = BasisLoadPace.Begin(report.Next(15, 85), BasisLoadStage.Checking, "vrm.check", data.LongLength, 1e-8d);
         (BasisGltfCheckResult check, BasisVrmDocument document, string parseError, string hash, long triangleCount) = await BasisTasks.Run(() =>
         {
             BasisGltfCheckResult result = BasisGltfCheck.Inspect(data, true, MaxTriangles, MaxMemoryBytes, true, out long triangles, out long bytes);
@@ -78,6 +78,7 @@ public static class BasisVrmAvatarLoader
             if (result == BasisGltfCheckResult.Ok) BasisVrmDocument.TryParse(data, out parsed, out error);
             return (result, parsed, error, Hash(data), triangles);
         });
+        checking.Complete();
         if (check != BasisGltfCheckResult.Ok) throw new Exception($"VRM avatar {location} was refused by the glTF safety check ({check}).");
         if (document == null) throw new Exception($"VRM avatar {location}: {parseError}");
         version = hash;
@@ -86,9 +87,8 @@ public static class BasisVrmAvatarLoader
         string name = !string.IsNullOrWhiteSpace(document.Title) ? document.Title.Trim() : SafeFileName(location);
         string thumbnail = document.ThumbnailOffset >= 0 && document.ThumbnailOffset + document.ThumbnailLength <= data.LongLength ? Convert.ToBase64String(data, (int)document.ThumbnailOffset, document.ThumbnailLength) : null;
         bundle.BasisBundleConnector = BuildConnector(name, document, version, data.LongLength, triangleCount, thumbnail);
-        report.ReportProgress(progressKey, 60, "Building VRM avatar");
-        if (!await BuildTemplate(wrapper, data, document, name)) throw new Exception($"VRM avatar {location} could not be built.");
-        report.ReportProgress(progressKey, 100, "VRM avatar ready");
+        if (!await BuildTemplate(wrapper, data, document, name, report.Next(100, 0))) throw new Exception($"VRM avatar {location} could not be built.");
+        report.ReportProgress(progressKey, 100, BasisLoadStage.Generating);
     }
     public static BasisBundleConnector BuildConnector(string name, BasisVrmDocument document, string version, long length, long triangles = 0, string thumbnail = null)
     {
@@ -223,7 +223,7 @@ public static class BasisVrmAvatarLoader
         bundle.BasisBundleConnector = BuildConnector(name, document, string.Empty, BitConverter.ToUInt32(header, 8), 0, thumbnail);
         return null;
     }
-    private static async Task<(byte[] Data, long Available, string Error)> ReadRange(string location, bool networkSourced, long start, int length, CancellationToken cancellationToken)
+    private static async Task<(byte[] Data, long Available, string Error)> ReadRange(string location, bool networkSourced, long start, int length, CancellationToken cancellationToken, BasisProgressReport progress = null)
     {
         if (!networkSourced && BasisIOManagement.TryResolveLocalBeePath(location, out string localPath))
         {
@@ -236,18 +236,19 @@ public static class BasisVrmAvatarLoader
                 int read = 0;
                 while (read < length)
                 {
-                    int got = stream.Read(buffer, read, length - read);
+                    int got = stream.Read(buffer, read, progress != null ? Math.Min(ProgressBlockBytes, length - read) : length - read);
                     if (got <= 0) return ((byte[])null, stream.Length, "the file ended early");
                     read += got;
+                    progress?.ReportBytes(string.Empty, read, length, BasisLoadStage.Reading);
                 }
                 return (buffer, stream.Length, (string)null);
             });
         }
         if (BasisIOManagement.IsLocalBeeUrl(location)) return (null, -1, "the file could not be found");
-        (byte[] data, string error) = await BasisIOManagement.DownloadRangeAsync(location, start, length, cancellationToken);
+        (byte[] data, string error) = await BasisIOManagement.DownloadRangeAsync(location, start, length, cancellationToken, progress);
         return (data, -1, error);
     }
-    private static async Task<(byte[] Data, string Error)> Fetch(string location, bool networkSourced, long maxBytes, CancellationToken cancellationToken)
+    private static async Task<(byte[] Data, string Error)> Fetch(string location, bool networkSourced, long maxBytes, CancellationToken cancellationToken, BasisProgressReport progress)
     {
         (byte[] header, long available, string headerError) = await ReadRange(location, networkSourced, 0, 20, cancellationToken);
         if (header == null) return (null, headerError);
@@ -255,10 +256,10 @@ public static class BasisVrmAvatarLoader
         long total = BitConverter.ToUInt32(header, 8);
         if (total > maxBytes || total > int.MaxValue) return (null, $"the file is {total} bytes, over the {maxBytes} byte limit");
         if (available >= 0 && total > available) return (null, "the file is shorter than its glTF header says");
-        (byte[] data, long ignored, string error) = await ReadRange(location, networkSourced, 0, (int)total, cancellationToken);
+        (byte[] data, long ignored, string error) = await ReadRange(location, networkSourced, 0, (int)total, cancellationToken, progress);
         return (data, error);
     }
-    private static async Task<bool> BuildTemplate(BasisTrackedBundleWrapper wrapper, byte[] data, BasisVrmDocument document, string name)
+    private static async Task<bool> BuildTemplate(BasisTrackedBundleWrapper wrapper, byte[] data, BasisVrmDocument document, string name, BasisProgressReport progress)
     {
         GltfImport gltf = Application.isPlaying ? new GltfImport(BasisGltfNoDownloadProvider.Instance) : new GltfImport(BasisGltfNoDownloadProvider.Instance, new UninterruptedDeferAgent());
         GameObject holder = null;
@@ -267,11 +268,16 @@ public static class BasisVrmAvatarLoader
         try
         {
             ImportSettings importSettings = new ImportSettings { NodeNameMethod = NameImportMethod.Original, AnimationMethod = AnimationMethod.None, GenerateMipMaps = true };
-            if (!await gltf.Load(data, null, importSettings))
+            using (BasisLoadStep import = BasisLoadPace.Begin(progress.Next(75, 25), BasisLoadStage.Importing, "gltf.import", data.LongLength, 1e-7d))
             {
-                BasisDebug.LogError("VRM load: glTF import failed for " + name);
-                return false;
+                if (!await gltf.Load(data, null, importSettings))
+                {
+                    BasisDebug.LogError("VRM load: glTF import failed for " + name);
+                    return false;
+                }
+                import.Complete();
             }
+            using BasisLoadStep build = BasisLoadPace.Begin(progress.Next(95, 5), BasisLoadStage.Generating, "vrm.build", data.LongLength, 3e-8d);
             holder = new GameObject("VrmAvatarTemplate " + name);
             if (Application.isPlaying) UnityEngine.Object.DontDestroyOnLoad(holder);
             holder.SetActive(false);
@@ -334,6 +340,7 @@ public static class BasisVrmAvatarLoader
             wrapper.GltfBuiltAvatar = humanoidAvatar;
             wrapper.GltfOwnedObjects = owned;
             wrapper.GltfTemplateAvatarRoot = root.gameObject;
+            build.Complete();
             BasisDebug.Log($"VRM {document.SpecVersion}.x avatar template ready: {name}", BasisDebug.LogTag.Event);
             return true;
         }

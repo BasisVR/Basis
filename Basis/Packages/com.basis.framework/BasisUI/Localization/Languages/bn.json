@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "পিকআপে VR অটো-হোল্ড উপেক্ষা করুন, যাতে সেগুলো বহন করতে আপনাকে গ্র্যাব বোতাম চেপে ধরে রাখতে হয়।" },
     { "key": "settings.general.jiggleGrabInteractions", "value": "জিগল গ্র্যাব ইন্টার‍্যাকশন" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "আপনার ও অন্য খেলোয়াড়দের মধ্যে জিগল ফিজিক্স (চুল, লেজ এবং অনুরূপ) ধরা ও টানার অনুমতি দিন। এটি বন্ধ করার অর্থ আপনি কাউকে কখনো ধরবেন না এবং কারো গ্র্যাব আপনাকে প্রভাবিত করবে না। প্রতি-খেলোয়াড় অনুমতি প্রতিটি খেলোয়াড়ের প্যানেলে থাকে।" },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "বাতাসে জিগল নড়ে" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "ওয়ার্ল্ডের বাতাসকে সব অ্যাভাটারের চুল, লেজ ও অন্যান্য জিগল ফিজিক্স নাড়াতে দেয়। আড়ালের জায়গায় শুধু হালকা হাওয়া লাগে।" },
     { "key": "settings.general.contactsFromOthers", "value": "অন্য খেলোয়াড়দের স্পর্শ" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "অন্য খেলোয়াড়দের হাত, মাথা ও শরীরকে আপনার অবতারের কন্টাক্ট রিসিভার চালু করতে দিন, যেমন নাকে টোকা বা মাথায় হাত বুলানো যা আপনার Vixxy টগল বদলায়। ব্লক করা খেলোয়াড় এবং যাদের ইন্টারঅ্যাকশন বন্ধ, তারা কখনো এগুলো চালু করে না।" },
     { "key": "settings.general.bodyHaptics", "value": "বডি হ্যাপটিক্স" },
@@ -3876,6 +3878,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "গিজমো লেবেল" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "গিজমো উপরে আঁকুন" },
     { "key": "settings.developer.gizmoAllCameras", "value": "সব ক্যামেরায় গিজমো" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "সব গিজমো বন্ধ করুন" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "চালু থাকা প্রতিটি গিজমো সেটিং বন্ধ করে। লেবেল, উপরে আঁকা এবং সব ক্যামেরা তাদের মান রাখে।" },
     { "key": "settings.developer.eyeTracking.title", "value": "চোখ ট্র্যাকিং" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "ফেস ট্র্যাকিং দৃষ্টি পছন্দ করুন" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "যখন একটি হেডসেটের চোখের দৃষ্টি এবং OSC ফেস ট্র্যাকিং উভয়ই সক্রিয় থাকে, দৃষ্টির জন্য OSC ফেস ট্র্যাকার ব্যবহার করুন। হেডসেটের বিল্ট-ইন চোখের দৃষ্টি পছন্দ করতে বন্ধ করুন। চোখের পাতা/পলক সর্বদা ফেস ট্র্যাকিং থেকে আসে।" },
@@ -5978,6 +5982,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "সবকিছু ডান কন্ট্রোলার থেকে চালান।"
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "প্রস্তুতি চলছে"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "বান্ডেলের অপেক্ষায়"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "বান্ডেল খোলা হচ্ছে"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "ডাউনলোড হচ্ছে"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "ক্যাশে সংরক্ষণ হচ্ছে"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "ফাইল পড়া হচ্ছে"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "ডিক্রিপ্ট হচ্ছে"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "বান্ডেল আনপ্যাক হচ্ছে"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "অ্যাসেট লোড হচ্ছে"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "দৃশ্য লোড হচ্ছে"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "মডেল যাচাই হচ্ছে"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "মডেল ইমপোর্ট হচ্ছে"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "মডেল তৈরি হচ্ছে"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "কম্পোনেন্ট যোগ হচ্ছে"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "শেডার কম্পাইল হচ্ছে"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "সক্রিয় হচ্ছে"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "প্রস্তুত"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} সে"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "~{0} বাকি"
     }
   ]
 }

@@ -85,8 +85,74 @@ public class JiggleJobs {
 
     private const int MaxCullingCameras = 16;
 
+    private float3 pendingWindVelocity;
+    private float pendingWindGust;
+
     private bool capturedStartupSettings;
     private int colliderCullMinBatch = 64;
+
+    private interface ICustomJobEntry {
+        JobHandle Schedule(NativeArray<JiggleTreeJobData> trees, int treeCount, JobHandle dependency);
+        void ReturnToPool();
+    }
+
+    private sealed class CustomJobEntry<T> : ICustomJobEntry where T : struct, IJiggleCustomJob {
+        private readonly Stack<ICustomJobEntry> pool;
+        public T job;
+
+        public CustomJobEntry(Stack<ICustomJobEntry> pool) {
+            this.pool = pool;
+        }
+
+        public JobHandle Schedule(NativeArray<JiggleTreeJobData> trees, int treeCount, JobHandle dependency) {
+            job.Setup(trees);
+            return job.Schedule(treeCount, 32, dependency);
+        }
+
+        public void ReturnToPool() {
+            job = default;
+            pool.Push(this);
+        }
+    }
+
+    private readonly List<ICustomJobEntry> customJobs = new();
+    private readonly Dictionary<Type, Stack<ICustomJobEntry>> customJobPools = new();
+
+    internal event Action OnBeforeSimulate;
+
+    public bool IsSimulating => hasHandleSimulate && !handleSimulate.IsCompleted || simulatePending;
+
+    public void ScheduleCustomJob<T>(T job) where T : struct, IJiggleCustomJob {
+        var jobType = typeof(T);
+        if (!customJobPools.TryGetValue(jobType, out var pool)) {
+            pool = new Stack<ICustomJobEntry>();
+            customJobPools.Add(jobType, pool);
+        }
+        var entry = pool.Count > 0 ? (CustomJobEntry<T>)pool.Pop() : new CustomJobEntry<T>(pool);
+        entry.job = job;
+        customJobs.Add(entry);
+    }
+
+    private JobHandle ScheduleCustomJobs(JobHandle dependency) {
+        var count = customJobs.Count;
+        if (count == 0) {
+            return dependency;
+        }
+        var trees = _memoryBus.jiggleTreeStructs;
+        var treeCount = _memoryBus.treeCount;
+        for (int i = 0; i < count; i++) {
+            dependency = customJobs[i].Schedule(trees, treeCount, dependency);
+        }
+        for (int i = 0; i < count; i++) {
+            customJobs[i].ReturnToPool();
+        }
+        customJobs.Clear();
+        return dependency;
+    }
+
+    public int GetOverlappingJigglePointsNoAlloc(Bounds bounds, JiggleTreeJobData[] pointCollections) {
+        return _memoryBus.GetOverlappingJigglePointsNoAlloc(bounds, pointCollections);
+    }
 
     public delegate void JiggleFinishSimulateAction(JiggleJobs job, double simulatedTime);
     public event JiggleFinishSimulateAction OnFinishSimulate;
@@ -108,6 +174,28 @@ public class JiggleJobs {
         jobInputInterpolation = new JiggleJobInputInterpolation(_memoryBus, fixedTime, fixedDeltaTime);
         freePointers = new List<IntPtr>();
         cullingCameras = new NativeArray<JiggleCullingCamera>(MaxCullingCameras, Allocator.Persistent);
+    }
+
+    public void SetWind(float3 velocity, float gust) {
+        pendingWindVelocity = velocity;
+        pendingWindGust = gust;
+    }
+
+    public void SetTreeWind(int rootID, float4 wind) {
+        _memoryBus.SetTreeWind(rootID, wind);
+    }
+
+    public void ClearTreeWind(int rootID) {
+        _memoryBus.ClearTreeWind(rootID);
+    }
+
+    public void ClearTreeWinds() {
+        _memoryBus.ClearTreeWinds();
+    }
+
+    private void ApplyWind() {
+        jobSimulate.windVelocity = pendingWindVelocity;
+        jobSimulate.windGust = pendingWindGust;
     }
 
     public bool TryGetRenderDependencies(out JobHandle handle) {
@@ -162,9 +250,9 @@ public class JiggleJobs {
         if (hasHandleBroadPhase) handleBroadPhase.Complete();
         if (hasHandleBroadPhaseClear) handleBroadPhaseClear.Complete();
         if (hasHandleInputInterpolate) handleInputInterpolate.Complete();
-        Free();
         if (cullingCameras.IsCreated) cullingCameras.Dispose();
         _memoryBus.Dispose();
+        Free();
     }
 
     private bool accessArraysDesynced;
@@ -322,9 +410,12 @@ public class JiggleJobs {
             Free();
             OnFinishSimulate?.Invoke(this, simulateTime);
         }
+        ApplyWind();
+        OnBeforeSimulate?.Invoke();
 
         Profiler.BeginSample("JiggleJobs.Simulate.Teleports");
         _memoryBus.ApplyPendingTeleports();
+        _memoryBus.ApplyPendingTreeWinds();
         Profiler.EndSample();
 
         _memoryBus.ApplyPendingGrabConstraints();
@@ -428,7 +519,7 @@ public class JiggleJobs {
 
         jobSimulate.gravity = gravity;
         jobSimulate.timeStamp = simulateTime;
-        simulateDependency = JobHandle.CombineDependencies(handleBroadPhase, handleInputInterpolate, handlePersonalColliderRead);
+        simulateDependency = ScheduleCustomJobs(JobHandle.CombineDependencies(handleBroadPhase, handleInputInterpolate, handlePersonalColliderRead));
         simulatePending = true;
 
         JobHandle.ScheduleBatchedJobs();

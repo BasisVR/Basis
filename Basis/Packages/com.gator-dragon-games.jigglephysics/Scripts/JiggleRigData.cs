@@ -187,11 +187,14 @@ public struct JiggleRigData {
             Array.Resize(ref jiggleColliders, 32);
         }
     }
+    private static readonly List<JiggleTransformCachedData> cacheBuildScratch = new();
+
     public void BuildNormalizedDistanceFromRootList() {
         if (!rootBone) {
             return;
         }
-        var data = new List<JiggleTransformCachedData>();
+        var data = cacheBuildScratch;
+        data.Clear();
         float maxLength = 0f;
         VisitAndSetCacheData(data, rootBone, rootBone.position, 0f, ref maxLength);
         var totalLength = Mathf.Max(maxLength, 0.001f);

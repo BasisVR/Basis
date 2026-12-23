@@ -6,6 +6,7 @@ using Basis.Scripts.Drivers;
 using System;
 using System.Collections.Generic;
 using System.Collections.Concurrent;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 
@@ -18,12 +19,39 @@ namespace Basis.Scripts.UI.UI_Panels
         public float Percentage;
         public string Display;
         public float ExpiresAt;
+        [NonSerialized] public double StartedAt;
+        private double sampledAt = double.NegativeInfinity, sampledBeforeAt = double.NegativeInfinity;
+        private double sampled = -1d, sampledBefore = -1d;
 
         public LoadingOperationData(string key, float percentage, string display)
         {
             Key = key;
             Percentage = percentage;
             Display = display;
+        }
+
+        public double Remaining(double now)
+        {
+            double elapsed = now - StartedAt;
+            if (elapsed < BasisUILoadingBar.EstimateAfter || Percentage < 5f || Percentage >= 99f)
+            {
+                return -1d;
+            }
+            double estimate = elapsed * (BasisProgressReport.MaxValue - Percentage) / Percentage;
+            if (now - sampledAt >= 1d)
+            {
+                sampledBefore = sampled;
+                sampledBeforeAt = sampledAt;
+                sampled = estimate;
+                sampledAt = now;
+            }
+            if (sampledBefore < 0d || sampled < 0d)
+            {
+                return -1d;
+            }
+            double slack = 0.25d * estimate + 2d;
+            bool settled = Math.Abs(sampled - (now - sampledAt) - estimate) <= slack && Math.Abs(sampledBefore - (now - sampledBeforeAt) - estimate) <= slack;
+            return settled ? estimate : -1d;
         }
     }
 
@@ -44,6 +72,8 @@ namespace Basis.Scripts.UI.UI_Panels
         public static string CurrentDisplay { get; private set; } = string.Empty;
         public static float CurrentPercentage { get; private set; }
         public static bool HasDisplay { get; private set; }
+        public static string CurrentText { get; private set; } = string.Empty;
+        public const double EstimateAfter = 5d;
 
         private static readonly List<LoadingOperationData> loadingOperations = new List<LoadingOperationData>();
         private static bool hudSuppressed;
@@ -52,9 +82,10 @@ namespace Basis.Scripts.UI.UI_Panels
         private static bool IsRoutedElsewhere => hudSuppressed && OnDisplayChanged != null;
 
         public const float StaleOperationTimeout = 30f;
+        private const string Separator = " \u00B7 ";
         private static Coroutine expirySweepCoroutine;
         private static MonoBehaviour expirySweepHost;
-        [NoAutoStaticsCleanup] private static readonly WaitForSeconds expirySweepInterval = new WaitForSeconds(1f);
+        [NoAutoStaticsCleanup] private static readonly WaitForSeconds expirySweepInterval = new WaitForSeconds(0.25f);
 
         public static void Initialize()
         {
@@ -164,7 +195,7 @@ namespace Basis.Scripts.UI.UI_Panels
             bool changed;
             if (operation == null)
             {
-                operation = new LoadingOperationData(key, percentage, display);
+                operation = new LoadingOperationData(key, percentage, display) { StartedAt = Time.realtimeSinceStartupAsDouble };
                 loadingOperations.Add(operation);
                 changed = true;
             }
@@ -246,13 +277,44 @@ namespace Basis.Scripts.UI.UI_Panels
             CurrentDisplay = display ?? string.Empty;
             CurrentPercentage = percentage;
             HasDisplay = active;
+            CurrentText = BuildCurrentText();
+            PublishDisplay();
+        }
 
-            if (active && Instance != null)
+        private static void PublishDisplay()
+        {
+            if (HasDisplay && Instance != null)
             {
-                Instance.UpdateDisplay(percentage, CurrentDisplay);
+                Instance.UpdateDisplay(CurrentPercentage, CurrentText);
             }
 
-            OnDisplayChanged?.Invoke(CurrentDisplay, percentage, active);
+            OnDisplayChanged?.Invoke(CurrentDisplay, CurrentPercentage, HasDisplay);
+        }
+
+        private static string BuildCurrentText()
+        {
+            LoadingOperationData operation = HasDisplay ? GetDisplayedOperation() : null;
+            if (operation == null)
+            {
+                return string.Empty;
+            }
+            double now = Time.realtimeSinceStartupAsDouble;
+            return FormatDisplay(CurrentPercentage, CurrentDisplay, now - operation.StartedAt, operation.Remaining(now));
+        }
+
+        private static void RefreshCurrentText()
+        {
+            if (!HasDisplay)
+            {
+                return;
+            }
+            string text = BuildCurrentText();
+            if (string.Equals(text, CurrentText, StringComparison.Ordinal))
+            {
+                return;
+            }
+            CurrentText = text;
+            PublishDisplay();
         }
 
         private static void DestroyHud()
@@ -264,20 +326,50 @@ namespace Basis.Scripts.UI.UI_Panels
             }
         }
 
-        private void UpdateDisplay(float percentage, string display)
+        private void UpdateDisplay(float percentage, string text)
         {
             if (TextMeshPro == null || Renderer == null)
             {
                 return;
             }
-            TextMeshPro.text = FormatDisplay(percentage, display);
+            TextMeshPro.text = text;
             float value = percentage / 4f;
             Renderer.size = new Vector2(value, 2);
         }
 
         public static string FormatDisplay(float percentage, string display)
         {
-            return $"{display}  {Mathf.RoundToInt(percentage)}%";
+            return FormatDisplay(percentage, display, -1d, -1d);
+        }
+
+        public static string FormatDisplay(float percentage, string display, double elapsedSeconds, double remainingSeconds)
+        {
+            string text = Mathf.RoundToInt(percentage).ToString(CultureInfo.InvariantCulture) + "%";
+            if (!string.IsNullOrEmpty(display))
+            {
+                text = display + Separator + text;
+            }
+            if (elapsedSeconds >= 1d)
+            {
+                text += Separator + FormatDuration(elapsedSeconds);
+            }
+            if (remainingSeconds >= 0d)
+            {
+                double step = remainingSeconds < 60d ? 5d : 10d;
+                double rounded = Math.Ceiling(Math.Max(1d, remainingSeconds) / step) * step;
+                text += Separator + BasisLoadStage.Format(BasisLoadStage.RemainingKey, BasisLoadStage.RemainingText, FormatDuration(rounded));
+            }
+            return text;
+        }
+
+        public static string FormatDuration(double seconds)
+        {
+            long whole = (long)Math.Max(0d, Math.Floor(seconds));
+            if (whole < 60L)
+            {
+                return BasisLoadStage.Format(BasisLoadStage.SecondsKey, BasisLoadStage.SecondsText, whole.ToString(CultureInfo.InvariantCulture));
+            }
+            return (whole / 60L).ToString(CultureInfo.InvariantCulture) + ":" + (whole % 60L).ToString("00", CultureInfo.InvariantCulture);
         }
 
         public override void InitializeEvent()
@@ -291,7 +383,7 @@ namespace Basis.Scripts.UI.UI_Panels
 
             if (HasDisplay)
             {
-                UpdateDisplay(CurrentPercentage, CurrentDisplay);
+                UpdateDisplay(CurrentPercentage, CurrentText);
             }
         }
 
@@ -360,6 +452,7 @@ namespace Basis.Scripts.UI.UI_Panels
                 }
                 if (!removed)
                 {
+                    RefreshCurrentText();
                     continue;
                 }
                 if (loadingOperations.Count > 0)

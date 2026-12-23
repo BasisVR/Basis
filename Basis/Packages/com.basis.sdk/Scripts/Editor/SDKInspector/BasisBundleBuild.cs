@@ -311,7 +311,7 @@ public static class BasisBundleBuild
             if (smr.sharedMesh != null)
             {
                 EnsureReadWriteEnabled(smr.sharedMesh);
-                triangleCount += smr.sharedMesh.triangles.Length / 3;
+                triangleCount += CountTriangles(smr.sharedMesh);
             }
 
             if (smr.bones != null)
@@ -373,7 +373,7 @@ public static class BasisBundleBuild
                 if (mf.sharedMesh != null)
                 {
                     EnsureReadWriteEnabled(mf.sharedMesh);
-                    triangleCount += mf.sharedMesh.triangles.Length / 3;
+                    triangleCount += CountTriangles(mf.sharedMesh);
                 }
             }
 
@@ -420,6 +420,23 @@ public static class BasisBundleBuild
         return activePipeline == null ? "Built-in" : activePipeline.GetType().Name;
     }
 
+    public static long CountTriangles(Mesh mesh)
+    {
+        long count = 0;
+        for (int s = 0; s < mesh.subMeshCount; s++)
+        {
+            MeshTopology topology = mesh.GetTopology(s);
+            if (topology == MeshTopology.Triangles)
+            {
+                count += mesh.GetIndexCount(s) / 3;
+            }
+            else if (topology == MeshTopology.Quads)
+            {
+                count += mesh.GetIndexCount(s) / 4 * 2;
+            }
+        }
+        return count;
+    }
     public static void EnsureReadWriteEnabled(Mesh mesh)
     {
         if (mesh == null)

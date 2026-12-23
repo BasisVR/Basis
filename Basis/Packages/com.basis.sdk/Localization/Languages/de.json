@@ -754,6 +754,8 @@
     { "key": "sdk.cilbox.api.localPlayer.summary", "value": "Teleportieren, Respawn, Bewegungssperre und die Fortbewegungswerte des Spielers auf diesem Client." },
     { "key": "sdk.cilbox.api.velocity.title", "value": "Spielergeschwindigkeit" },
     { "key": "sdk.cilbox.api.velocity.summary", "value": "Den lokalen Spieler mit einer Geschwindigkeit abschießen, schieben oder abbremsen und auslesen, wie schnell er sich bewegt." },
+    { "key": "sdk.cilbox.api.weather.title", "value": "Wetter" },
+    { "key": "sdk.cilbox.api.weather.summary", "value": "Wind und Regen für alle in deiner Welt festlegen. Wind bewegt die Jiggle-Knochen von Avataren, und Skripte können das Wetter auslesen." },
     { "key": "sdk.cilbox.api.poseOverride.title", "value": "Pose überschreiben" },
     { "key": "sdk.cilbox.api.poseOverride.summary", "value": "Posiert Hände, Arme, Kopf oder Körper des lokalen Spielers über seinem Tracking, mit Überblendung zum sanften Ein- und Ausblenden, und liest die Pose, die sein Tracking ergeben hätte. Nur Welten, der getragene Avatar und selbst gespawnte Props." },
     { "key": "sdk.cilbox.api.remotePose.title", "value": "Pose-Durchlauf für andere Spieler" },

@@ -347,6 +347,10 @@ namespace Basis.EventDriver
                 BasisPerformanceMode.Simulate();
                 BasisHighPlayerCapPerformanceMode.Simulate();
             }
+            using (Prof.WeatherSimulate.Auto())
+            {
+                Basis.Scripts.Weather.BasisWeather.Simulate();
+            }
             // Replays OS file drops collected on the window procedure. Kept on the main thread and
             // out of the WndProc itself: a drop lands in the middle of a native message pump, which
             // is no place to spawn a prop or force a menu open.

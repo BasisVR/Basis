@@ -2574,6 +2574,8 @@
     { "key": "settings.general.disableVRAutoHold.description", "value": "Игнорировать VR-автоудержание для предметов, чтобы для их переноски нужно было удерживать кнопку захвата." },
     { "key": "settings.general.jiggleGrabInteractions", "value": "Взаимодействие с захватом jiggle-физики" },
     { "key": "settings.general.jiggleGrabInteractions.tooltip", "value": "Разрешить захват и натяжение jiggle-физики (волосы, хвосты и подобное) между вами и другими игроками. При выключении вы никогда никого не захватываете, и чужие захваты на вас не действуют. Разрешение для отдельных игроков настраивается в панели каждого игрока." },
+    { "key": "settings.general.weatherWindMovesJiggle", "value": "Ветер двигает физику джиггл" },
+    { "key": "settings.general.weatherWindMovesJiggle.tooltip", "value": "Позволяет ветру мира развевать волосы, хвосты и другую физику джиггл у всех аватаров. В укрытии дует только лёгкий ветерок." },
     { "key": "settings.general.contactsFromOthers", "value": "Касания других игроков" },
     { "key": "settings.general.contactsFromOthers.tooltip", "value": "Разрешает рукам, головам и телам других игроков срабатывать на приёмниках касаний вашего аватара, например на тычках в нос и поглаживаниях по голове, которые меняют ваши переключатели Vixxy. Заблокированные игроки и игроки с отключёнными взаимодействиями их никогда не активируют." },
     { "key": "settings.general.bodyHaptics", "value": "Тактильная отдача тела" },
@@ -3876,6 +3878,8 @@
     { "key": "settings.developer.gizmoLabels", "value": "Подписи гизмо" },
     { "key": "settings.developer.gizmoDrawOnTop", "value": "Рисовать гизмо поверх всего" },
     { "key": "settings.developer.gizmoAllCameras", "value": "Гизмо во всех камерах" },
+    { "key": "settings.developer.turnOffAllGizmos", "value": "Выключить все гизмо" },
+    { "key": "settings.developer.turnOffAllGizmos.description", "value": "Выключает все включённые настройки гизмо. Подписи, отрисовка поверх и все камеры сохраняют свои значения." },
     { "key": "settings.developer.eyeTracking.title", "value": "Отслеживание глаз" },
     { "key": "trackerLinking.eyeTracking.preferOsc", "value": "Предпочитать взгляд от отслеживания лица" },
     { "key": "trackerLinking.eyeTracking.preferOsc.tooltip", "value": "Когда активны и взгляд глаз гарнитуры, и отслеживание лица по OSC, использовать для взгляда OSC-трекер лица. Отключите, чтобы предпочитать встроенный взгляд глаз гарнитуры. Веки/моргание всегда берутся из отслеживания лица." },
@@ -5978,6 +5982,82 @@
     {
       "key": "settings.controls.oneHanded.right.tooltip",
       "value": "Управлять всем с правого контроллера."
+    },
+    {
+      "key": "loading.stage.preparing",
+      "value": "Подготовка"
+    },
+    {
+      "key": "loading.stage.waiting",
+      "value": "Ожидание пакета"
+    },
+    {
+      "key": "loading.stage.opening",
+      "value": "Открытие пакета"
+    },
+    {
+      "key": "loading.stage.downloading",
+      "value": "Загрузка из сети"
+    },
+    {
+      "key": "loading.stage.saving",
+      "value": "Сохранение в кэш"
+    },
+    {
+      "key": "loading.stage.reading",
+      "value": "Чтение файла"
+    },
+    {
+      "key": "loading.stage.decrypting",
+      "value": "Расшифровка"
+    },
+    {
+      "key": "loading.stage.unpacking",
+      "value": "Распаковка пакета"
+    },
+    {
+      "key": "loading.stage.assets",
+      "value": "Загрузка ресурсов"
+    },
+    {
+      "key": "loading.stage.scene",
+      "value": "Загрузка сцены"
+    },
+    {
+      "key": "loading.stage.checking",
+      "value": "Проверка модели"
+    },
+    {
+      "key": "loading.stage.importing",
+      "value": "Импорт модели"
+    },
+    {
+      "key": "loading.stage.generating",
+      "value": "Построение модели"
+    },
+    {
+      "key": "loading.stage.components",
+      "value": "Добавление компонентов"
+    },
+    {
+      "key": "loading.stage.shaders",
+      "value": "Компиляция шейдеров"
+    },
+    {
+      "key": "loading.stage.activating",
+      "value": "Активация"
+    },
+    {
+      "key": "loading.stage.ready",
+      "value": "Готово"
+    },
+    {
+      "key": "loading.bar.seconds",
+      "value": "{0} с"
+    },
+    {
+      "key": "loading.bar.remaining",
+      "value": "осталось ~{0}"
     }
   ]
 }

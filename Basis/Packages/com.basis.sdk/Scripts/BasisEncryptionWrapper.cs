@@ -123,9 +123,7 @@ public static partial class BasisEncryptionWrapper
     // Progress/Status Messages
     private const string ProgressInitEncryption = "Initializing Encryption";
     private const string ProgressEncryptionComplete = "Encryption Complete";
-    private const string ProgressInitDecryption = "Initializing Decryption";
-    private const string ProgressDecryptionComplete = "Decryption Complete";
-    private const string ProgressReadingData = "Reading Data";
+    private const float DecryptReportStep = 0.25f;
     private const string ProgressWritingData = "Writing Data";
 
     public struct BasisPassword
@@ -266,7 +264,7 @@ public static partial class BasisEncryptionWrapper
     {
         try
         {
-            reportProgress?.ReportProgress(UniqueID, 0, ProgressInitDecryption);
+            reportProgress?.ReportProgress(UniqueID, 0, BasisLoadStage.Decrypting);
 
             if (ct.IsCancellationRequested)
             {
@@ -343,7 +341,7 @@ public static partial class BasisEncryptionWrapper
     {
         try
         {
-            reportProgress?.ReportProgress(UniqueID, 0, ProgressInitDecryption);
+            reportProgress?.ReportProgress(UniqueID, 0, BasisLoadStage.Decrypting);
 
             if (ct.IsCancellationRequested)
             {
@@ -477,10 +475,10 @@ public static partial class BasisEncryptionWrapper
 
             totalRead += bytesRead;
 
-            float progress = (float)totalRead / cipherLength * 90f + 5f;
-            if (progress - lastReportedProgress >= 1f)
+            float progress = (float)totalRead / cipherLength * 100f;
+            if (progress - lastReportedProgress >= DecryptReportStep)
             {
-                reportProgress?.ReportProgress(UniqueID, progress, ProgressReadingData);
+                reportProgress?.ReportBytes(UniqueID, totalRead, cipherLength, BasisLoadStage.Decrypting);
                 lastReportedProgress = progress;
             }
         }
@@ -496,7 +494,7 @@ public static partial class BasisEncryptionWrapper
             Buffer.BlockCopy(plain, 0, result, 0, totalRead);
         }
 
-        reportProgress?.ReportProgress(UniqueID, 100, ProgressDecryptionComplete);
+        reportProgress?.ReportBytes(UniqueID, cipherLength, cipherLength, BasisLoadStage.Decrypting);
         return BasisDecryptResult.Ok(result);
     }
 
@@ -578,10 +576,11 @@ public static partial class BasisEncryptionWrapper
         while (!all.IsCompleted)
         {
             await Task.WhenAny(all, BasisTasks.Delay(50));
-            float progress = (float)Interlocked.Read(ref decrypted[0]) / length * 90f + 5f;
-            if (progress - lastReportedProgress >= 1f)
+            long done = Interlocked.Read(ref decrypted[0]);
+            float progress = (float)done / length * 100f;
+            if (progress - lastReportedProgress >= DecryptReportStep)
             {
-                reportProgress?.ReportProgress(UniqueID, progress, ProgressReadingData);
+                reportProgress?.ReportBytes(UniqueID, done, length, BasisLoadStage.Decrypting);
                 lastReportedProgress = progress;
             }
         }
@@ -607,7 +606,7 @@ public static partial class BasisEncryptionWrapper
             Buffer.BlockCopy(plain, 0, result, 0, total);
         }
 
-        reportProgress?.ReportProgress(UniqueID, 100, ProgressDecryptionComplete);
+        reportProgress?.ReportBytes(UniqueID, cipherLength, cipherLength, BasisLoadStage.Decrypting);
         return BasisDecryptResult.Ok(result);
     }
 
