@@ -200,8 +200,10 @@ namespace UnityEngine.Rendering.Universal
                 }
                 else if (rendererData.lightCullResult.IsSceneLit())
                 {
+                    var blackViewSlices = frameData.Get<Universal2DResourceData>().blackViewSlicesTexture;
+                    var black = blackViewSlices.IsValid() ? blackViewSlices : graph.defaultResources.blackTexture;
                     for (var i = 0; i < RendererLighting.k_ShapeLightTextureIDs.Length; i++)
-                        builder.SetGlobalTextureAfterPass(graph.defaultResources.blackTexture, Shader.PropertyToID(RendererLighting.k_ShapeLightTextureIDs[i]));
+                        builder.SetGlobalTextureAfterPass(black, Shader.PropertyToID(RendererLighting.k_ShapeLightTextureIDs[i]));
                 }
             }
         }

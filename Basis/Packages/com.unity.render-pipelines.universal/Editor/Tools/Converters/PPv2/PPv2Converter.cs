@@ -276,12 +276,19 @@ namespace UnityEditor.Rendering.Universal
             {
                 var oldVolumeOrigin = PrefabUtility.GetCorrespondingObjectFromSource(oldVolume);
 
+                if (PrefabUtility.IsPartOfImmutablePrefab(oldVolumeOrigin))
+                {
+                    errorString.AppendLine(
+                        "PPv2 PostProcessVolume failed to be converted because its Prefab source is read-only.");
+                    return false;
+                }
+
                 if (!ConvertVolumeComponent(oldVolumeOrigin, errorString))
                 {
                     return false;
                 }
 
-                PrefabUtility.SavePrefabAsset(oldVolumeOrigin.gameObject);
+                PrefabUtility.SavePrefabAsset(oldVolumeOrigin.transform.root.gameObject);
 
                 newVolumeInstance = oldVolume.GetComponent<Volume>();
 

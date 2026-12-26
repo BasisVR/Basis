@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Basis.Scripts.UI
 {
@@ -82,7 +83,7 @@ namespace Basis.Scripts.UI
                     continue;
                 }
 
-                if (input.HasRaycaster && (!input.PointerActive || BasisHandBlocks.IsBlocked(input, BasisHandBlockKind.Raycast)))
+                if (input.HasRaycaster && (!input.PointerActive || input.PointerStale || BasisHandBlocks.IsBlocked(input, BasisHandBlockKind.Raycast)))
                 {
                     var staleEventData = input.BasisUIRaycast.CurrentEventData;
                     if (staleEventData != null && staleEventData.WasLastDown)
@@ -300,7 +301,8 @@ namespace Basis.Scripts.UI
 
             // ---- OTHER POINTER EVENTS ----
             UpdateHoverHaptic(currentEventData, BaseInput);
-            ProcessScrollWheel(currentEventData);
+            bool fromStick = !BaseInput.TryGetRole(out BasisBoneTrackedRole role) || role != BasisBoneTrackedRole.CenterEye;
+            ProcessScrollWheel(currentEventData, fromStick);
 
             // VR-friendly: larger drag threshold so tiny jitter isn't a drag.
             ProcessPointerButtonDrag(currentEventData, pixelDragThresholdMultiplier: 3.0f);
@@ -515,7 +517,8 @@ namespace Basis.Scripts.UI
             return axis * (SMModuleControllerSettings.ScrollSpeed * Time.unscaledDeltaTime);
         }
 
-        public void ProcessScrollWheel(BasisPointerEventData eventData)
+        /// <param name="fromStick">The delta comes from a controller's stick or pad, not from a mouse wheel.</param>
+        public void ProcessScrollWheel(BasisPointerEventData eventData, bool fromStick = false)
         {
             var scrollDelta = eventData.scrollDelta;
             if (!Mathf.Approximately(scrollDelta.sqrMagnitude, 0f))
@@ -531,6 +534,17 @@ namespace Basis.Scripts.UI
                     var scrollHandler = ExecuteEvents.GetEventHandler<IScrollHandler>(scrollTarget);
                     if (scrollHandler != null)
                     {
+                        // The stick that scrolls also turns the player, and a vertical ScrollRect takes the larger axis:
+                        // a sideways push would scroll it and a diagonal one flip it up and down.
+                        if (fromStick && scrollHandler.TryGetComponent(out ScrollRect scrollRect) && scrollRect.vertical && !scrollRect.horizontal)
+                        {
+                            scrollDelta.x = 0f;
+                            eventData.scrollDelta = scrollDelta;
+                            if (Mathf.Approximately(scrollDelta.y, 0f))
+                            {
+                                return;
+                            }
+                        }
                         ExecuteEvents.ExecuteHierarchy(scrollHandler, eventData, ExecuteEvents.scrollHandler);
                     }
                 }

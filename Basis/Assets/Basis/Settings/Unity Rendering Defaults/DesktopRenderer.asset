@@ -138,7 +138,7 @@ MonoBehaviour:
     layerMask:
       serializedVersion: 2
       m_Bits: 192
-    requireShadowCasting: 1
+    requireShadowCasting: 0
     rescanInterval: 2
     skinnedMode: 3
   tracingMode: 3

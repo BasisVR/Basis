@@ -22,6 +22,7 @@ namespace Basis.BasisUI
 
         private static HashSet<string> _builtInUrls;
         private static HashSet<string> _userUrls;
+        private static readonly Dictionary<string, UrlPattern> _patterns = new Dictionary<string, UrlPattern>(StringComparer.Ordinal);
 
         public static event Action OnListChanged;
 
@@ -108,50 +109,70 @@ namespace Basis.BasisUI
         {
             if (string.IsNullOrEmpty(url)) return false;
             EnsureCache();
-            foreach (string trustedUrl in _builtInUrls)
+            return Uri.TryCreate(url, UriKind.Absolute, out Uri uri) && (AnyMatches(uri, _builtInUrls) || AnyMatches(uri, _userUrls));
+        }
+
+        private static bool AnyMatches(Uri uri, HashSet<string> trustedUrls)
+        {
+            foreach (string trustedUrl in trustedUrls)
             {
-                if (MatchesWithWildcards(url, trustedUrl))
+                if (!_patterns.TryGetValue(trustedUrl, out UrlPattern pattern))
+                {
+                    pattern = UrlPattern.Parse(trustedUrl);
+                    _patterns[trustedUrl] = pattern;
+                }
+                if (pattern != null && pattern.Matches(uri))
+                {
                     return true;
-            }
-            foreach (string trustedUrl in _userUrls)
-            {
-                if (MatchesWithWildcards(url, trustedUrl))
-                    return true;
+                }
             }
             return false;
         }
 
         // Matched per URL component, never against the raw string: a single regex over the whole
         // URL lets '*' swallow the '/', '?' and '#' delimiters.
-        private static bool MatchesWithWildcards(string url, string pattern)
+        private sealed class UrlPattern
         {
-            if (string.IsNullOrEmpty(url) || string.IsNullOrEmpty(pattern)) return false;
-            if (!Uri.TryCreate(url, UriKind.Absolute, out Uri uri)) return false;
+            private string scheme, host, path;
+            private Regex hostMatch, pathMatch;
 
-            int schemeEnd = pattern.IndexOf("://", StringComparison.Ordinal);
-            if (schemeEnd <= 0) return false;
-            int hostStart = schemeEnd + 3;
-            int hostEnd = pattern.IndexOf('/', hostStart);
+            public static UrlPattern Parse(string pattern)
+            {
+                int schemeEnd = pattern.IndexOf("://", StringComparison.Ordinal);
+                if (schemeEnd <= 0)
+                {
+                    return null;
+                }
+                int hostStart = schemeEnd + 3;
+                int hostEnd = pattern.IndexOf('/', hostStart);
+                string host = hostEnd < 0 ? pattern.Substring(hostStart) : pattern.Substring(hostStart, hostEnd - hostStart);
+                if (host.Length == 0)
+                {
+                    return null;
+                }
+                return new UrlPattern { scheme = pattern.Substring(0, schemeEnd), host = host, path = hostEnd < 0 ? string.Empty : pattern.Substring(hostEnd) };
+            }
 
-            string patternScheme = pattern.Substring(0, schemeEnd);
-            string patternHost = hostEnd < 0
-                ? pattern.Substring(hostStart)
-                : pattern.Substring(hostStart, hostEnd - hostStart);
-            string patternPath = hostEnd < 0 ? string.Empty : pattern.Substring(hostEnd);
+            public bool Matches(Uri uri)
+            {
+                if (!string.Equals(uri.Scheme, scheme, StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+                hostMatch ??= Component(host, "[^/?#]*");
+                if (!hostMatch.IsMatch(uri.Host))
+                {
+                    return false;
+                }
+                if (path.Length == 0)
+                {
+                    return true;
+                }
+                pathMatch ??= Component(path, "[\\s\\S]*");
+                return pathMatch.IsMatch(uri.PathAndQuery + uri.Fragment);
+            }
 
-            if (patternHost.Length == 0) return false;
-            if (!string.Equals(uri.Scheme, patternScheme, StringComparison.OrdinalIgnoreCase)) return false;
-
-            if (!ComponentMatches(uri.Host, patternHost, "[^/?#]*")) return false;
-
-            if (patternPath.Length == 0) return true;
-            return ComponentMatches(uri.PathAndQuery + uri.Fragment, patternPath, "[\\s\\S]*");
-        }
-
-        private static bool ComponentMatches(string value, string pattern, string wildcard)
-        {
-            string regexPattern = "^" + Regex.Escape(pattern).Replace("\\*", wildcard) + "$";
-            return Regex.IsMatch(value, regexPattern, RegexOptions.IgnoreCase);
+            private static Regex Component(string pattern, string wildcard) => new Regex("^" + Regex.Escape(pattern).Replace("\\*", wildcard) + "$", RegexOptions.IgnoreCase);
         }
 
         public static void Add(string url)
@@ -185,7 +206,10 @@ namespace Basis.BasisUI
             if (string.IsNullOrEmpty(url)) return;
             EnsureCache();
             if (_userUrls.Remove(url))
+            {
+                _patterns.Clear();
                 Save();
+            }
         }
 
         public static List<string> GetAll()
@@ -214,6 +238,7 @@ namespace Basis.BasisUI
             EnsureCache();
             if (_userUrls.Count == 0) return;
             _userUrls.Clear();
+            _patterns.Clear();
             Save();
         }
 
@@ -238,6 +263,7 @@ namespace Basis.BasisUI
         {
             _builtInUrls = null;
             _userUrls = null;
+            _patterns.Clear();
         }
     }
 }

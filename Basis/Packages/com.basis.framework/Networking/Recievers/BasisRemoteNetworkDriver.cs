@@ -129,6 +129,7 @@ public static partial class BasisRemoteNetworkDriver
     [NoAutoStaticsCleanup] static NativeArray<quaternion> _prevBoneRotations;    // p1 = window start (Current)
     [NoAutoStaticsCleanup] static NativeArray<quaternion> _targetBoneRotations;  // p2 = window end   (Next)
     [NoAutoStaticsCleanup] static NativeArray<quaternion> _p3BoneRotations;      // neighbour after the window (end tangent)
+    [NoAutoStaticsCleanup] static NativeArray<float2> _outerWeights;             // per player: share of p0 and p3 in the tangents
     [NoAutoStaticsCleanup] static NativeArray<quaternion> _outBoneRotations;     // final interpolated bone deltas (read by compose)
 
     // LOD skip flag per player
@@ -177,6 +178,7 @@ public static partial class BasisRemoteNetworkDriver
     [NoAutoStaticsCleanup] static IntPtr _ptrPrevBoneRotations;
     [NoAutoStaticsCleanup] static IntPtr _ptrTargetBoneRotations;
     [NoAutoStaticsCleanup] static IntPtr _ptrP3BoneRotations;
+    [NoAutoStaticsCleanup] static IntPtr _ptrOuterWeights;
     [NoAutoStaticsCleanup] static IntPtr _ptrPrevHipsDelta;
     [NoAutoStaticsCleanup] static IntPtr _ptrTargetHipsDelta;
     [NoAutoStaticsCleanup] static IntPtr _ptrPrevHipsRotDelta;
@@ -252,6 +254,7 @@ public static partial class BasisRemoteNetworkDriver
             _prevHipsRotDelta[i] = quaternion.identity;
             _targetHipsRotDelta[i] = quaternion.identity;
             _outHipsRotDelta[i] = quaternion.identity;
+            _outerWeights[i] = new float2(1f, 1f);
             _interpolationTimes[i] = 0.0;
             _deltaTimes[i] = 1.0 / 60.0;
             _outPositions[i] = float3.zero;
@@ -359,6 +362,7 @@ public static partial class BasisRemoteNetworkDriver
         _ptrPrevBoneRotations = (IntPtr)_prevBoneRotations.GetUnsafePtr();
         _ptrTargetBoneRotations = (IntPtr)_targetBoneRotations.GetUnsafePtr();
         _ptrP3BoneRotations = (IntPtr)_p3BoneRotations.GetUnsafePtr();
+        _ptrOuterWeights = (IntPtr)_outerWeights.GetUnsafePtr();
         _ptrPrevHipsDelta = (IntPtr)_prevHipsDelta.GetUnsafePtr();
         _ptrTargetHipsDelta = (IntPtr)_targetHipsDelta.GetUnsafePtr();
         _ptrPrevHipsRotDelta = (IntPtr)_prevHipsRotDelta.GetUnsafePtr();
@@ -400,7 +404,7 @@ public static partial class BasisRemoteNetworkDriver
         _ptrPrevScales = _ptrTargetScales = IntPtr.Zero;
         _ptrP0Rotations = _ptrPrevRotations = _ptrTargetRotations = _ptrP3Rotations = IntPtr.Zero;
         _ptrP0BoneRotations = _ptrPrevBoneRotations = IntPtr.Zero;
-        _ptrTargetBoneRotations = _ptrP3BoneRotations = IntPtr.Zero;
+        _ptrTargetBoneRotations = _ptrP3BoneRotations = _ptrOuterWeights = IntPtr.Zero;
         _ptrPrevHipsDelta = _ptrTargetHipsDelta = IntPtr.Zero;
         _ptrPrevHipsRotDelta = _ptrTargetHipsRotDelta = IntPtr.Zero;
         _ptrPoseFilterSeeded = _ptrSkipBones = IntPtr.Zero;
@@ -553,6 +557,17 @@ public static partial class BasisRemoteNetworkDriver
         ((double*)(void*)_ptrDeltaTimes)[index] = deltaTimeSeconds;
     }
 
+    /// <summary>How far the frames before (x) and after (y) the window count in the bone spline's tangents; goes with <see cref="SetFrameInputs"/>.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static unsafe void SetOuterWeights(int index, float2 weights)
+    {
+        if (!_initialized || (uint)index >= _capacity)
+        {
+            return;
+        }
+        ((float2*)(void*)_ptrOuterWeights)[index] = weights;
+    }
+
     /// <summary>
     /// Write prev/target frame inputs for a given player index.
     /// Now accepts bone rotation arrays instead of muscle arrays.
@@ -689,6 +704,7 @@ public static partial class BasisRemoteNetworkDriver
             PreviousBones = _prevBoneRotations,
             TargetBones = _targetBoneRotations,
             P3Bones = _p3BoneRotations,
+            OuterWeights = _outerWeights,
             InterpolationTimes = _interpolationTimes,
             DeltaTimeSeconds = _deltaTimes,
             SkipBones = _skipBones,
@@ -1459,6 +1475,7 @@ public static partial class BasisRemoteNetworkDriver
         Resize(ref _prevHipsRotDelta, capacity, NativeArrayOptions.UninitializedMemory);
         Resize(ref _targetHipsRotDelta, capacity, NativeArrayOptions.UninitializedMemory);
         Resize(ref _outHipsRotDelta, capacity, NativeArrayOptions.UninitializedMemory);
+        Resize(ref _outerWeights, capacity, NativeArrayOptions.UninitializedMemory);
         Resize(ref _interpolationTimes, capacity, NativeArrayOptions.ClearMemory);
         Resize(ref _deltaTimes, capacity, NativeArrayOptions.UninitializedMemory);
         Resize(ref _outPositions, capacity, NativeArrayOptions.UninitializedMemory);
@@ -1507,7 +1524,7 @@ public static partial class BasisRemoteNetworkDriver
         D(ref _p0Rotations); D(ref _prevRotations); D(ref _targetRotations); D(ref _p3Rotations);
         D(ref _prevHipsDelta); D(ref _targetHipsDelta); D(ref _outHipsDelta);
         D(ref _prevHipsRotDelta); D(ref _targetHipsRotDelta); D(ref _outHipsRotDelta);
-        D(ref _interpolationTimes); D(ref _deltaTimes);
+        D(ref _outerWeights); D(ref _interpolationTimes); D(ref _deltaTimes);
         D(ref _outPositions); D(ref _outScales); D(ref _outRotations);
         D(ref _filteredPositions); D(ref _filteredRotations);
         D(ref _poseFilterSeeded);
@@ -1601,6 +1618,7 @@ public static partial class BasisRemoteNetworkDriver
         [ReadOnly] public NativeArray<quaternion> PreviousBones;
         [ReadOnly] public NativeArray<quaternion> TargetBones;
         [ReadOnly] public NativeArray<quaternion> P3Bones;
+        [ReadOnly] public NativeArray<float2> OuterWeights;
         [ReadOnly] public NativeArray<double> InterpolationTimes;
         [ReadOnly] public NativeArray<double> DeltaTimeSeconds;
         [ReadOnly] public NativeArray<byte> SkipBones;
@@ -1640,7 +1658,8 @@ public static partial class BasisRemoteNetworkDriver
             else
             {
                 float t = math.clamp((float)InterpolationTimes[playerIndex], 0f, 1f);
-                raw = BasisRemoteInterpolationCore.Rotation(P0Bones[index], p1, p2, P3Bones[index], t);
+                float2 outer = OuterWeights[playerIndex];
+                raw = BasisRemoteInterpolationCore.Rotation(P0Bones[index], p1, p2, P3Bones[index], t, outer.x, outer.y);
             }
 
             // Motion-adaptive one-pole toward the cubic output — heavy when the joint is still

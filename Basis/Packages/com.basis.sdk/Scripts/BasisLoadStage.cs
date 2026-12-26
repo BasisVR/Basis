@@ -23,7 +23,6 @@ public static class BasisLoadStage
     public const string Activating = "Activating";
     public const string Ready = "Ready";
     public const string SecondsKey = "loading.bar.seconds", SecondsText = "{0} s";
-    public const string RemainingKey = "loading.bar.remaining", RemainingText = "~{0} left";
 
     private static readonly Dictionary<string, string> keys = new Dictionary<string, string>(StringComparer.Ordinal)
     {
@@ -56,13 +55,12 @@ public static class BasisLoadStage
             translations = null;
             return;
         }
-        Dictionary<string, string> table = new Dictionary<string, string>(keys.Count + 2, StringComparer.Ordinal);
+        Dictionary<string, string> table = new Dictionary<string, string>(keys.Count + 1, StringComparer.Ordinal);
         foreach (string key in keys.Values)
         {
             Add(table, key, lookup);
         }
         Add(table, SecondsKey, lookup);
-        Add(table, RemainingKey, lookup);
         translations = table;
     }
 

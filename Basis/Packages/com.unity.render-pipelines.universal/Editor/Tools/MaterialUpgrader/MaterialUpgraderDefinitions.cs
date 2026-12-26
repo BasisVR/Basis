@@ -466,12 +466,11 @@ namespace UnityEditor.Rendering.Universal
             // If _EMISSION keyword is enabled, ensure globalIlluminationFlags are set correctly
             if (material.IsKeywordEnabled("_EMISSION"))
             {
-                LightingSettings lightingSettingsOrDefaultsFallback = Lightmapping.GetLightingSettingsOrDefaultsFallback();
 #pragma warning disable 618
                 MaterialGlobalIlluminationFlags materialGlobalIlluminationFlags =
                     MaterialGlobalIlluminationFlags.RealtimeDirectEmission |
-                    (lightingSettingsOrDefaultsFallback.realtimeGI ? MaterialGlobalIlluminationFlags.RealtimeIndirectEmission :
-                    (lightingSettingsOrDefaultsFallback.bakedGI ? MaterialGlobalIlluminationFlags.BakedEmission :
+                    (Lightmapping.realtimeGI ? MaterialGlobalIlluminationFlags.RealtimeIndirectEmission :
+                    (Lightmapping.bakedGI ? MaterialGlobalIlluminationFlags.BakedEmission :
                     MaterialGlobalIlluminationFlags.None));
 #pragma warning restore 618
                 material.globalIlluminationFlags = materialGlobalIlluminationFlags;

@@ -407,6 +407,53 @@ public static partial class BasisNetworkGenericMessages
     }
     public static void OnNetworkMessageSendDirect(ushort messageIndex, byte[] buffer = null, DeliveryMethod deliveryMethod = DeliveryMethod.Unreliable, ushort[] recipients = null, bool allowServerFallback = true)
     {
+        SendDirect(messageIndex, buffer, deliveryMethod, recipients, allowServerFallback, false);
+    }
+    /// <summary>
+    /// ReliableOrdered <see cref="OnNetworkMessageSendDirect"/> that also relays what a direct link took and had not
+    /// delivered when it ended. A recipient can then get the same message twice, so only for messages that may repeat.
+    /// </summary>
+    public static void OnNetworkMessageSendDirectResending(ushort messageIndex, byte[] buffer, ushort[] recipients = null)
+    {
+        SendDirect(messageIndex, buffer, DeliveryMethod.ReliableOrdered, recipients, true, true);
+    }
+    /// <summary>The server half of <see cref="OnNetworkMessageSendDirect"/> alone, also for players on a direct link.</summary>
+    public static void OnNetworkMessageSendDirectRelayed(ushort messageIndex, byte[] buffer, DeliveryMethod deliveryMethod, ushort[] recipients)
+    {
+        NetDataWriter netDataWriter = threadLocalWriter.Value;
+        netDataWriter.Reset();
+        SceneDataMessage sceneDataMessage = new SceneDataMessage
+        {
+            messageIndex = messageIndex,
+            payload = buffer,
+            recipients = recipients
+        };
+        sceneDataMessage.Serialize(netDataWriter);
+        BasisNetworkConnection.LocalPlayerPeer.Send(netDataWriter, BasisNetworkCommons.DirectSceneServerChannel, deliveryMethod);
+        BasisNetworkProfiler.AddToCounter(BasisNetworkProfilerCounter.SceneData, netDataWriter.Length);
+    }
+    /// <summary>Relays one direct-link scene frame ([messageIndex][payload]) to the player whose link ended. Any thread.</summary>
+    public static void RelayDirectSceneFrame(ushort recipient, byte[] frame, int length)
+    {
+        if (BasisNetworkConnection.LocalPlayerPeer == null || length < sizeof(ushort))
+        {
+            return;
+        }
+        try
+        {
+            NetDataReader reader = new NetDataReader(frame, 0, length);
+            ushort messageIndex = reader.GetUShort();
+            byte[] payload = reader.AvailableBytes > 0 ? reader.GetRemainingBytes() : null;
+            OnNetworkMessageSendDirectRelayed(messageIndex, payload, DeliveryMethod.ReliableOrdered, new[] { recipient });
+        }
+        catch (Exception ex)
+        {
+            BasisDebug.LogError($"Relaying undelivered scene data to player {recipient} failed: {ex.Message}", BasisDebug.LogTag.Networking);
+        }
+    }
+    [ThreadStatic] private static ushort[] relayRecipients;
+    private static void SendDirect(ushort messageIndex, byte[] buffer, DeliveryMethod deliveryMethod, ushort[] recipients, bool allowServerFallback, bool resendUndelivered)
+    {
         BasisP2PManager.PartitionRecipients(recipients, out List<ushort> directIds, out List<ushort> relayIds);
         bool relayBroadcast = allowServerFallback && BasisP2PManager.RelayAsBroadcast(recipients, directIds, relayIds, buffer != null ? buffer.Length : 0);
 
@@ -421,23 +468,27 @@ public static partial class BasisNetworkGenericMessages
             }
             for (int Index = 0; Index < directIds.Count; Index++)
             {
-                if (!BasisP2PManager.SendDirectTo(directIds[Index], p2pWriter, BasisNetworkCommons.DirectSceneChannel, deliveryMethod)) relayIds.Add(directIds[Index]);
+                bool sent = resendUndelivered
+                    ? BasisP2PManager.SendDirectSceneResending(directIds[Index], p2pWriter)
+                    : BasisP2PManager.SendDirectTo(directIds[Index], p2pWriter, BasisNetworkCommons.DirectSceneChannel, deliveryMethod);
+                if (!sent)
+                {
+                    relayIds.Add(directIds[Index]);
+                }
             }
         }
 
         if (allowServerFallback && relayIds != null && relayIds.Count > 0)
         {
-            NetDataWriter netDataWriter = threadLocalWriter.Value;
-            netDataWriter.Reset();
-            SceneDataMessage sceneDataMessage = new SceneDataMessage
+            if (!relayBroadcast)
             {
-                messageIndex = messageIndex,
-                payload = buffer,
-                recipients = relayBroadcast ? null : relayIds.ToArray()
-            };
-            sceneDataMessage.Serialize(netDataWriter);
-            BasisNetworkConnection.LocalPlayerPeer.Send(netDataWriter, BasisNetworkCommons.DirectSceneServerChannel, deliveryMethod);
-            BasisNetworkProfiler.AddToCounter(BasisNetworkProfilerCounter.SceneData, netDataWriter.Length);
+                if (relayRecipients == null || relayRecipients.Length != relayIds.Count)
+                {
+                    relayRecipients = new ushort[relayIds.Count];
+                }
+                relayIds.CopyTo(relayRecipients);
+            }
+            OnNetworkMessageSendDirectRelayed(messageIndex, buffer, deliveryMethod, relayBroadcast ? null : relayRecipients);
         }
     }
     public static void NetIDAssign(NetPacketReader reader, DeliveryMethod Method)

@@ -1,0 +1,210 @@
+{
+  "code": "nl",
+  "nativeName": "Nederlands",
+  "entries": [
+    {
+      "key": "settings.speechtotext.title",
+      "value": "Spraak naar tekst"
+    },
+    {
+      "key": "settings.speechtotext.enable",
+      "value": "Spraak naar tekst"
+    },
+    {
+      "key": "settings.speechtotext.enable.tooltip",
+      "value": "Zet wat je zegt om in chattekst. Het draait op dit apparaat en je stem gaat niet naar een spraakdienst. Het model wordt één keer gedownload, als je dit voor het eerst aanzet."
+    },
+    {
+      "key": "settings.speechtotext.language",
+      "value": "Gesproken taal"
+    },
+    {
+      "key": "settings.speechtotext.language.tooltip",
+      "value": "De taal die je spreekt. Herkennen bepaalt die per zin; zelf kiezen is betrouwbaarder bij korte zinnen."
+    },
+    {
+      "key": "settings.speechtotext.language.auto",
+      "value": "Herkennen"
+    },
+    {
+      "key": "settings.speechtotext.language.ar",
+      "value": "العربية"
+    },
+    {
+      "key": "settings.speechtotext.language.bn",
+      "value": "বাংলা"
+    },
+    {
+      "key": "settings.speechtotext.language.zh",
+      "value": "中文"
+    },
+    {
+      "key": "settings.speechtotext.language.cs",
+      "value": "Čeština"
+    },
+    {
+      "key": "settings.speechtotext.language.da",
+      "value": "Dansk"
+    },
+    {
+      "key": "settings.speechtotext.language.nl",
+      "value": "Nederlands"
+    },
+    {
+      "key": "settings.speechtotext.language.en",
+      "value": "English"
+    },
+    {
+      "key": "settings.speechtotext.language.fi",
+      "value": "Suomi"
+    },
+    {
+      "key": "settings.speechtotext.language.fr",
+      "value": "Français"
+    },
+    {
+      "key": "settings.speechtotext.language.de",
+      "value": "Deutsch"
+    },
+    {
+      "key": "settings.speechtotext.language.el",
+      "value": "Ελληνικά"
+    },
+    {
+      "key": "settings.speechtotext.language.hi",
+      "value": "हिन्दी"
+    },
+    {
+      "key": "settings.speechtotext.language.hu",
+      "value": "Magyar"
+    },
+    {
+      "key": "settings.speechtotext.language.id",
+      "value": "Bahasa Indonesia"
+    },
+    {
+      "key": "settings.speechtotext.language.it",
+      "value": "Italiano"
+    },
+    {
+      "key": "settings.speechtotext.language.ja",
+      "value": "日本語"
+    },
+    {
+      "key": "settings.speechtotext.language.ko",
+      "value": "한국어"
+    },
+    {
+      "key": "settings.speechtotext.language.no",
+      "value": "Norsk"
+    },
+    {
+      "key": "settings.speechtotext.language.pl",
+      "value": "Polski"
+    },
+    {
+      "key": "settings.speechtotext.language.pt",
+      "value": "Português"
+    },
+    {
+      "key": "settings.speechtotext.language.ro",
+      "value": "Română"
+    },
+    {
+      "key": "settings.speechtotext.language.ru",
+      "value": "Русский"
+    },
+    {
+      "key": "settings.speechtotext.language.es",
+      "value": "Español"
+    },
+    {
+      "key": "settings.speechtotext.language.sv",
+      "value": "Svenska"
+    },
+    {
+      "key": "settings.speechtotext.language.tr",
+      "value": "Türkçe"
+    },
+    {
+      "key": "settings.speechtotext.language.uk",
+      "value": "Українська"
+    },
+    {
+      "key": "settings.speechtotext.language.ur",
+      "value": "اردو"
+    },
+    {
+      "key": "settings.speechtotext.language.vi",
+      "value": "Tiếng Việt"
+    },
+    {
+      "key": "settings.speechtotext.english",
+      "value": "Vertalen naar Engels"
+    },
+    {
+      "key": "settings.speechtotext.english.tooltip",
+      "value": "Schrijft Engels, welke taal je ook spreekt."
+    },
+    {
+      "key": "settings.speechtotext.model",
+      "value": "Model"
+    },
+    {
+      "key": "settings.speechtotext.model.tooltip",
+      "value": "Small is nauwkeuriger, vertaalt beter en gebruikt ongeveer 1 GB geheugen. Base is sneller en gebruikt ongeveer de helft."
+    },
+    {
+      "key": "settings.speechtotext.model.small",
+      "value": "Small (250 MB)"
+    },
+    {
+      "key": "settings.speechtotext.model.base",
+      "value": "Base (78 MB)"
+    },
+    {
+      "key": "settings.speechtotext.output",
+      "value": "Als je stopt met praten"
+    },
+    {
+      "key": "settings.speechtotext.output.tooltip",
+      "value": "Naar chat sturen plaatst elke zin voor iedereen. Berichtveld zet hem in het chatveld zodat je hem eerst kunt nakijken. Privégesprekken gaan nooit naar de chat."
+    },
+    {
+      "key": "settings.speechtotext.output.send",
+      "value": "Naar chat sturen"
+    },
+    {
+      "key": "settings.speechtotext.output.review",
+      "value": "Berichtveld"
+    },
+    {
+      "key": "settings.speechtotext.status",
+      "value": "Status"
+    },
+    {
+      "key": "settings.speechtotext.status.downloading",
+      "value": "Downloaden: {0}%"
+    },
+    {
+      "key": "settings.speechtotext.status.loading",
+      "value": "Laden"
+    },
+    {
+      "key": "settings.speechtotext.status.listening",
+      "value": "Luistert"
+    },
+    {
+      "key": "settings.speechtotext.status.writing",
+      "value": "Schrijft"
+    },
+    {
+      "key": "settings.speechtotext.status.paused",
+      "value": "Gepauzeerd: gedempt, privégesprek of chat uit"
+    },
+    {
+      "key": "settings.speechtotext.status.failed",
+      "value": "Starten mislukt. Zet het uit en weer aan om het opnieuw te proberen."
+    }
+  ]
+}

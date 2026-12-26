@@ -165,6 +165,14 @@ namespace Basis
                 BasisNetworkPlayer.OnPlayerJoined -= LowLevelResolvePendingOwner;
                 BasisNetworkPlayer.OnPlayerJoined += LowLevelResolvePendingOwner;
 
+                // Someone joining late already holds both answers, so the calls below finish on the spot and would report ready
+                // before the scripts beside this one have started and subscribed.
+                await Task.Yield();
+                if (this == null || BasisNetworkConnection.LocalPlayerIsConnected == false)
+                {
+                    return;
+                }
+
                 Task<BasisIdResolutionResult> IDResolverAsync = BasisNetworkIdResolver.ResolveAsync(ContentInformation.LoadedNetID);
                 Task<BasisOwnershipResult> output = BasisNetworkOwnership.RequestCurrentOwnershipAsync(ContentInformation.LoadedNetID);
                 Task[] tasks = new Task[] { IDResolverAsync, output };

@@ -16,6 +16,7 @@ namespace Basis.Network.Core
             {
                 NatPunchEnabled = true,
                 UnsyncedEvents = true,
+                UnsyncedDeliveryEvent = true,
                 AutoRecycle = false,
                 MtuDiscovery = true,
                 ChannelsCount = BasisNetworkCommons.TotalChannels,

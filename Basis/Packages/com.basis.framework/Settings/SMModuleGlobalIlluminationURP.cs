@@ -262,7 +262,9 @@ public partial class SMModuleGlobalIlluminationURP : BasisSettingsBase
     /// <summary>See <see cref="ModeOptions"/>. Parsed by <see cref="ReadSkinnedMode"/>.</summary>
     [NoAutoStaticsCleanup] public static readonly string[] SkinnedMeshesOptions = { "Off", "Proxy" };
     /// <summary>See <see cref="ModeOptions"/>. Parsed by <see cref="ReadLayers"/>.</summary>
-    [NoAutoStaticsCleanup] public static readonly string[] LayersOptions = { "Avatars", "World", "World And Avatars" };
+    [NoAutoStaticsCleanup] public static readonly string[] LayersOptions = { "Avatars", "World", "World And Avatars", "Avatar Glow" };
+    /// <summary>The names the panels show for <see cref="LayersOptions"/>, in the same order.</summary>
+    [NoAutoStaticsCleanup] public static readonly string[] LayersLocalizationKeys = { "settings.graphics.gi.layers.avatars", "settings.graphics.gi.layers.world", "settings.graphics.gi.layers.worldAndAvatars", "settings.graphics.gi.layers.avatarGlow" };
     /// <summary>See <see cref="ModeOptions"/>. Parsed by <see cref="ReadQuality"/>.</summary>
     [NoAutoStaticsCleanup] public static readonly string[] QualityOptions = { "Low", "Medium", "High", "Ultra" };
     /// <summary>See <see cref="ModeOptions"/>. Parsed by <see cref="ReadFallback"/>.</summary>
@@ -438,6 +440,24 @@ public partial class SMModuleGlobalIlluminationURP : BasisSettingsBase
         instance.state.Capture = true;
         instance.captureOverride = photoOverride;
         instance.ApplyOverride();
+    }
+
+    // The path tracer needs a few frames for a picture of a new size.
+    public static bool CaptureIsPathTraced(Camera camera, BasisGlobalIlluminationCaptureOverride? photoOverride = null)
+    {
+        if (instance == null || !instance.state.Enabled || !IsCameraRegistered(camera))
+        {
+            return false;
+        }
+        BasisGlobalIlluminationDiffuseMode mode = photoOverride.HasValue ? ReadDiffuseMode(photoOverride.Value.Mode) : instance.state.Mode;
+        return mode == BasisGlobalIlluminationDiffuseMode.PathTracedBaked || mode == BasisGlobalIlluminationDiffuseMode.PathTracedExternal;
+    }
+
+    public static bool CaptureLightPending(Camera camera, out bool render)
+    {
+        BasisExternalRayTracer.CaptureLight light = BasisExternalRayTracer.CaptureLightOf(camera);
+        render = light == BasisExternalRayTracer.CaptureLight.Missing;
+        return render || light == BasisExternalRayTracer.CaptureLight.Waiting;
     }
 
     public static void EndCapture()
@@ -663,11 +683,14 @@ public partial class SMModuleGlobalIlluminationURP : BasisSettingsBase
     {
         switch (optionValue?.ToLowerInvariant())
         {
-            case "avatars": return BasisGlobalIlluminationSettings.AvatarLayers();
+            case "avatars":
+            case "avatar glow": return BasisGlobalIlluminationSettings.AvatarLayers();
             case "world": return BasisGlobalIlluminationSettings.WorldLayers();
             default: return BasisGlobalIlluminationSettings.DefaultRayTracedLayers();
         }
     }
+
+    public static bool ReadAvatarGlowOnly(string optionValue) => string.Equals(optionValue, LayersOptions[3], System.StringComparison.OrdinalIgnoreCase);
 
     public static BasisGlobalIlluminationRaySkinnedMode ReadSkinnedMode(string optionValue)
     {
@@ -925,6 +948,7 @@ public partial class SMModuleGlobalIlluminationURP : BasisSettingsBase
         target.worldVoxelSize = Mathf.Clamp(state.WorldVoxelSize, BasisSettingsDefaults.GI_WORLD_VOXEL_SIZE_MIN, BasisSettingsDefaults.GI_WORLD_VOXEL_SIZE_MAX);
         target.rayTracedSkinnedMeshes = state.SkinnedMeshes;
         target.rayTracedLayerMask = ReadLayers(state.Layers);
+        target.avatarGlowOnly = ReadAvatarGlowOnly(state.Layers);
 
         // Independent of Mode by design (see BasisGlobalIlluminationSettings.specular) - a reflection is
         // Mode still decides the backend: Ray Traced walks the shared acceleration structure, Screen

@@ -118,7 +118,9 @@ public class JoinBroadcastTests
         const int joins = 25;
         for (int i = 0; i < joins; i++)
         {
-            BasisServerHandleEvents.JoinBroadcast.Enqueue(BasisServerHandleEvents.JoinBroadcast.NextSeq(), 9300 + i, RecordFor((ushort)(9300 + i)));
+            long joinSeq = BasisServerHandleEvents.JoinBroadcast.NextSeq();
+            BasisServerHandleEvents.JoinBroadcast.RegisterPeer(9300 + i, joinSeq);
+            BasisServerHandleEvents.JoinBroadcast.Enqueue(joinSeq, 9300 + i, RecordFor((ushort)(9300 + i)));
         }
 
         BasisServerHandleEvents.JoinBroadcast.Flush();
@@ -127,6 +129,10 @@ public class JoinBroadcastTests
         byte[] framed = SentBatch(observer);
         Assert.Equal(joins, CountIn(framed));
 
+        for (int i = 0; i < joins; i++)
+        {
+            BasisServerHandleEvents.JoinBroadcast.UnregisterPeer(9300 + i);
+        }
         BasisServerHandleEvents.JoinBroadcast.UnregisterPeer(observer.Id);
     }
 
@@ -177,7 +183,10 @@ public class JoinBroadcastTests
         // Joins and leaves ride different channels, so a departure could otherwise overtake the
         // matching arrival and leave a player spawned forever. Cancelling the pair removes the race.
         const int flapper = 9701;
-        BasisServerHandleEvents.JoinBroadcast.Enqueue(BasisServerHandleEvents.JoinBroadcast.NextSeq(), flapper, RecordFor((ushort)flapper));
+        long flapperSeq = BasisServerHandleEvents.JoinBroadcast.NextSeq();
+        BasisServerHandleEvents.JoinBroadcast.RegisterPeer(flapper, flapperSeq);
+        BasisServerHandleEvents.JoinBroadcast.Enqueue(flapperSeq, flapper, RecordFor((ushort)flapper));
+        BasisServerHandleEvents.JoinBroadcast.UnregisterPeer(flapper);
         BasisServerHandleEvents.JoinBroadcast.EnqueueLeave(flapper);
 
         BasisServerHandleEvents.JoinBroadcast.Flush();
@@ -220,7 +229,9 @@ public class JoinBroadcastTests
         const ushort unrelated = 9902;
         BasisServerHandleEvents.JoinBroadcast.EnqueueLeave(reused);
         BasisServerHandleEvents.JoinBroadcast.EnqueueLeave(unrelated);
-        BasisServerHandleEvents.JoinBroadcast.Enqueue(BasisServerHandleEvents.JoinBroadcast.NextSeq(), reused, RecordFor(reused));
+        long reusedSeq = BasisServerHandleEvents.JoinBroadcast.NextSeq();
+        BasisServerHandleEvents.JoinBroadcast.RegisterPeer(reused, reusedSeq);
+        BasisServerHandleEvents.JoinBroadcast.Enqueue(reusedSeq, reused, RecordFor(reused));
 
         BasisServerHandleEvents.JoinBroadcast.Flush();
 
@@ -232,6 +243,7 @@ public class JoinBroadcastTests
         Assert.Equal(BasisNetworkCommons.DisconnectionChannel, watcher.Sent[2].Channel);
         Assert.Equal(unrelated, new NetDataReader(watcher.Sent[2].Data).GetUShort());
 
+        BasisServerHandleEvents.JoinBroadcast.UnregisterPeer(reused);
         BasisServerHandleEvents.JoinBroadcast.UnregisterPeer(watcher.Id);
     }
 

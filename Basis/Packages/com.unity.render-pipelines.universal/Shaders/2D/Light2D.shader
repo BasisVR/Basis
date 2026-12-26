@@ -27,6 +27,7 @@ Shader "Hidden/Light2D"
             #pragma multi_compile_local USE_POINT_LIGHT_COOKIES __
             #pragma multi_compile_local LIGHT_QUALITY_FAST __
             #pragma multi_compile_fragment _LIGHT_LAYERS __
+            #pragma multi_compile_instancing
 
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShapeLightShared.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -38,6 +39,7 @@ Shader "Hidden/Light2D"
                 float3 positionOS   : POSITION;
                 float4 color        : COLOR;
                 float2 uv           : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             struct Varyings
@@ -50,6 +52,7 @@ Shader "Hidden/Light2D"
                 SHADOW_COORDS(TEXCOORD2)
                 NORMALS_LIGHTING_COORDS(TEXCOORD3, TEXCOORD4)
                 LIGHT_OFFSET(TEXCOORD5)
+                UNITY_VERTEX_OUTPUT_STEREO
             };
 
             TEXTURE2D(_CookieTex);          // This can either be a sprite texture uv or a falloff texture
@@ -136,6 +139,8 @@ Shader "Hidden/Light2D"
 
             Varyings vert(Attributes attributes)
             {
+                UNITY_SETUP_INSTANCE_ID(attributes);
+
                 PerLight2D light;
 #if USE_STRUCTURED_BUFFER_FOR_LIGHT2D_DATA
                 light = GetPerLight2D(attributes.color);
@@ -149,6 +154,7 @@ Shader "Hidden/Light2D"
                     {
                         Varyings v = vert_shape(attributes, light);
                         v.lightOffset = attributes.color;
+                        UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(v);
                         return v;
                     }
                     break;
@@ -156,6 +162,7 @@ Shader "Hidden/Light2D"
                     {
                         Varyings v = vert_point(attributes, light);
                         v.lightOffset = attributes.color;
+                        UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(v);
                         return v;
                     }
                     break;
@@ -163,12 +170,14 @@ Shader "Hidden/Light2D"
                     {
                         Varyings v = vert_provider(attributes, light);
                         v.lightOffset = attributes.color;
+                        UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(v);
                         return v;
                     }
 
                 }
 
                 Varyings v = (Varyings)0;
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(v);
                 return v;
             }
 
@@ -252,6 +261,8 @@ Shader "Hidden/Light2D"
 
             FragmentOutput frag(Varyings i)
             {
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+
 #if _LIGHT_LAYERS && !USE_VOLUMETRIC
                 uint2 pixelCoords = i.positionCS.xy;
                 uint lightLayers = _L2D_LIGHT_RENDERING_LAYER;

@@ -20,38 +20,12 @@ namespace Basis.Scripts.UI.UI_Panels
         public string Display;
         public float ExpiresAt;
         [NonSerialized] public double StartedAt;
-        private double sampledAt = double.NegativeInfinity, sampledBeforeAt = double.NegativeInfinity;
-        private double sampled = -1d, sampledBefore = -1d;
 
         public LoadingOperationData(string key, float percentage, string display)
         {
             Key = key;
             Percentage = percentage;
             Display = display;
-        }
-
-        public double Remaining(double now)
-        {
-            double elapsed = now - StartedAt;
-            if (elapsed < BasisUILoadingBar.EstimateAfter || Percentage < 5f || Percentage >= 99f)
-            {
-                return -1d;
-            }
-            double estimate = elapsed * (BasisProgressReport.MaxValue - Percentage) / Percentage;
-            if (now - sampledAt >= 1d)
-            {
-                sampledBefore = sampled;
-                sampledBeforeAt = sampledAt;
-                sampled = estimate;
-                sampledAt = now;
-            }
-            if (sampledBefore < 0d || sampled < 0d)
-            {
-                return -1d;
-            }
-            double slack = 0.25d * estimate + 2d;
-            bool settled = Math.Abs(sampled - (now - sampledAt) - estimate) <= slack && Math.Abs(sampledBefore - (now - sampledBeforeAt) - estimate) <= slack;
-            return settled ? estimate : -1d;
         }
     }
 
@@ -73,7 +47,6 @@ namespace Basis.Scripts.UI.UI_Panels
         public static float CurrentPercentage { get; private set; }
         public static bool HasDisplay { get; private set; }
         public static string CurrentText { get; private set; } = string.Empty;
-        public const double EstimateAfter = 5d;
 
         private static readonly List<LoadingOperationData> loadingOperations = new List<LoadingOperationData>();
         private static bool hudSuppressed;
@@ -298,8 +271,7 @@ namespace Basis.Scripts.UI.UI_Panels
             {
                 return string.Empty;
             }
-            double now = Time.realtimeSinceStartupAsDouble;
-            return FormatDisplay(CurrentPercentage, CurrentDisplay, now - operation.StartedAt, operation.Remaining(now));
+            return FormatDisplay(CurrentPercentage, CurrentDisplay, Time.realtimeSinceStartupAsDouble - operation.StartedAt);
         }
 
         private static void RefreshCurrentText()
@@ -339,10 +311,10 @@ namespace Basis.Scripts.UI.UI_Panels
 
         public static string FormatDisplay(float percentage, string display)
         {
-            return FormatDisplay(percentage, display, -1d, -1d);
+            return FormatDisplay(percentage, display, -1d);
         }
 
-        public static string FormatDisplay(float percentage, string display, double elapsedSeconds, double remainingSeconds)
+        public static string FormatDisplay(float percentage, string display, double elapsedSeconds)
         {
             string text = Mathf.RoundToInt(percentage).ToString(CultureInfo.InvariantCulture) + "%";
             if (!string.IsNullOrEmpty(display))
@@ -352,12 +324,6 @@ namespace Basis.Scripts.UI.UI_Panels
             if (elapsedSeconds >= 1d)
             {
                 text += Separator + FormatDuration(elapsedSeconds);
-            }
-            if (remainingSeconds >= 0d)
-            {
-                double step = remainingSeconds < 60d ? 5d : 10d;
-                double rounded = Math.Ceiling(Math.Max(1d, remainingSeconds) / step) * step;
-                text += Separator + BasisLoadStage.Format(BasisLoadStage.RemainingKey, BasisLoadStage.RemainingText, FormatDuration(rounded));
             }
             return text;
         }

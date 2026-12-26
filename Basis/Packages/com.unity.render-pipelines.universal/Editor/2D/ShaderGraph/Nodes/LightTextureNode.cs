@@ -1,11 +1,11 @@
 using System;
 using UnityEditor.Graphing;
-using UnityEditor.Rendering.Universal.ShaderGraph;
 using UnityEditor.ShaderGraph;
 using UnityEditor.ShaderGraph.Drawing.Controls;
 using UnityEditor.ShaderGraph.Internal;
+using UnityEngine;
 
-namespace UnityEngine.Experimental.Rendering.Universal
+namespace UnityEditor.Rendering.Universal.ShaderGraph
 {
     enum BlendStyle
     {
@@ -16,6 +16,7 @@ namespace UnityEngine.Experimental.Rendering.Universal
     }
 
     [Title("Input", "2D", "Light Texture")]
+    [FormerName("UnityEngine.Experimental.Rendering.Universal.LightTextureNode")]
     [SubTargetFilterAttribute(new[] { typeof(UniversalSpriteCustomLitSubTarget), typeof(UniversalSpriteUnlitSubTarget)})]
     class LightTextureNode : AbstractMaterialNode, IGeneratesFunction
     {
@@ -65,13 +66,17 @@ namespace UnityEngine.Experimental.Rendering.Universal
         {
             registry.RequiresIncludePath("Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShapeLightShared.hlsl", true);
             registry.RequiresIncludePath("Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShapeLightVariables.hlsl");
+            registry.RequiresIncludePath("Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShapeLightTextures.hlsl");
 
             registry.ProvideFunction($"Unity_GetLightTexture{(int)m_BlendStyle}", s =>
             {
+                // UnityBuildTexture2DStructNoScale reads the texel size, which the shared include leaves out.
+                s.AppendLine($"float4 {GetVariableName()}_TexelSize;");
                 s.AppendLine($"UnityTexture2D Unity_GetLightTexture{(int)m_BlendStyle}()");
                 using (s.BlockScope())
                 {
-                    s.AppendLine("#if USE_SHAPE_LIGHT_TYPE_0 || USE_SHAPE_LIGHT_TYPE_1 || USE_SHAPE_LIGHT_TYPE_2 || USE_SHAPE_LIGHT_TYPE_3");
+                    // A Texture2D cannot hold the slice per view that single-pass XR needs.
+                    s.AppendLine("#if (USE_SHAPE_LIGHT_TYPE_0 || USE_SHAPE_LIGHT_TYPE_1 || USE_SHAPE_LIGHT_TYPE_2 || USE_SHAPE_LIGHT_TYPE_3) && !LIGHT2D_TEXTURES_PER_VIEW");
                     s.AppendLine("    return " + $"UnityBuildTexture2DStructNoScale(" + GetVariableName() + ");");
                     s.AppendLine("#else");
                     s.AppendLine("    return " + $"UnityBuildTexture2DStructNoScale(_DefaultWhiteTex);");
@@ -82,14 +87,6 @@ namespace UnityEngine.Experimental.Rendering.Universal
 
         public override void CollectShaderProperties(PropertyCollector properties, GenerationMode generationMode)
         {
-            properties.AddShaderProperty(new Texture2DShaderProperty()
-            {
-                overrideReferenceName = GetVariableName(),
-                generatePropertyBlock = false,
-                defaultType = Texture2DShaderProperty.DefaultType.White,
-                modifiable = false
-            });
-
             properties.AddShaderProperty(new Texture2DShaderProperty
             {
                 defaultType = Texture2DShaderProperty.DefaultType.White,

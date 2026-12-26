@@ -6,6 +6,7 @@ using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using Basis;
 using Basis.BasisUI;
+using Basis.Scripts.Drivers;
 using Basis.Scripts.Settings;
 
 namespace Cilbox
@@ -40,6 +41,8 @@ namespace Cilbox
 			SettingsProvider.DeveloperSectionBuilders.Add((Key + "title", BuildSection));
 			SettingsProvider.DeveloperResetActions.Remove(ResetDefaults);
 			SettingsProvider.DeveloperResetActions.Add(ResetDefaults);
+			BasisPerformanceBarData.OnReadScripts -= CilboxBasisCommon.ReadScriptTimes;
+			BasisPerformanceBarData.OnReadScripts += CilboxBasisCommon.ReadScriptTimes;
 			CilboxProfilerSettings.EnsureLoaded();
 			CilboxProfilerSettings.Enabled.OnChanged -= OnSettingChanged;
 			CilboxProfilerSettings.Enabled.OnChanged += OnSettingChanged;

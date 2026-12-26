@@ -104,9 +104,18 @@ namespace UnityEngine.Rendering.Universal
         }
         private TextureHandle _renderingLayersTexture;
 
+        // Black, with a slice per view, bound in place of an absent lighting buffer under single-pass XR.
+        internal TextureHandle blackViewSlicesTexture
+        {
+            get => CheckAndGetTextureHandle(ref _blackViewSlicesTexture);
+            set => CheckAndSetTextureHandle(ref _blackViewSlicesTexture, value);
+        }
+        private TextureHandle _blackViewSlicesTexture;
+
         /// <inheritdoc />
         public override void Reset()
         {
+            _blackViewSlicesTexture = TextureHandle.nullHandle;
             _normalsDepth = TextureHandle.nullHandle;
             _shadowDepth = TextureHandle.nullHandle;
             _upscaleTexture = TextureHandle.nullHandle;

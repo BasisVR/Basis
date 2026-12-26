@@ -149,6 +149,7 @@ namespace Basis.Scripts.Networking
             // (threadpool) and the net thread can't both cross the Connected boundary for
             // the same session and double-count _connectedSessionCount.
             public readonly object Gate = new object();
+            public readonly BasisP2PUndelivered Undelivered = new BasisP2PUndelivered();
         }
 
         private static readonly ConcurrentDictionary<string, Session> _sessionsByToken = new();
@@ -194,6 +195,7 @@ namespace Basis.Scripts.Networking
             if (_sessionsByOtherId.TryGetValue(player.playerId, out Session s))
             {
                 BasisDebug.Log($"[P2P] Player {player.playerId} left the server; dropping direct session (state {s.State}, token {Preview(s.Token)}).");
+                s.Undelivered.Clear();
                 DropSession(s, P2PSessionState.Idle);
             }
             _lastFailure.TryRemove(player.playerId, out _);
@@ -210,6 +212,7 @@ namespace Basis.Scripts.Networking
 
             foreach (var kvp in _sessionsByOtherId)
             {
+                kvp.Value.Undelivered.Clear();
                 ApplyState(kvp.Value, P2PSessionState.Idle);
                 NotifyStateChanged(kvp.Value.OtherPlayerId, P2PSessionState.Idle);
             }
@@ -450,6 +453,10 @@ namespace Basis.Scripts.Networking
 
         public static bool SendDirectTo(ushort otherPlayerId, NetDataWriter writer, byte channel, DeliveryMethod deliveryMethod)
         {
+            if (channel == BasisNetworkCommons.DirectSceneChannel && deliveryMethod == DeliveryMethod.ReliableOrdered)
+            {
+                return SendDirectScene(otherPlayerId, writer, false);
+            }
             if (writer == null || writer.Length == 0) return false;
             if (!TryGetP2PPeer(otherPlayerId, out NetPeer peer)) return false;
             try
@@ -464,10 +471,51 @@ namespace Basis.Scripts.Networking
             }
         }
 
+        /// <summary>
+        /// ReliableOrdered scene data over a direct link, kept until the link reports it delivered: whatever has not arrived
+        /// when the link ends goes through the server, ahead of anything sent later. The player can get a message twice, so
+        /// this is only for messages that may repeat. False when there is no link to take it.
+        /// </summary>
+        public static bool SendDirectSceneResending(ushort otherPlayerId, NetDataWriter writer)
+        {
+            return SendDirectScene(otherPlayerId, writer, true);
+        }
+
+        private static bool SendDirectScene(ushort otherPlayerId, NetDataWriter writer, bool resendUndelivered)
+        {
+            if (writer == null || writer.Length == 0) return false;
+            if (!_sessionsByOtherId.TryGetValue(otherPlayerId, out Session s)) return false;
+            lock (s.Undelivered.Gate)
+            {
+                if (s.State != P2PSessionState.Connected || !(s.P2PPeer is LNLNetPeer peer))
+                {
+                    return false;
+                }
+                BasisP2PUndelivered.Entry entry = s.Undelivered.Add(resendUndelivered ? writer.Data : null, writer.Length);
+                try
+                {
+                    peer.SendWithDeliveryEvent(writer, BasisNetworkCommons.DirectSceneChannel, DeliveryMethod.ReliableOrdered, entry);
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    BasisP2PUndelivered.Delivered(entry);
+                    BasisDebug.LogError($"[P2P] Direct send on channel {BasisNetworkCommons.DirectSceneChannel} to player {otherPlayerId} failed: {ex.Message}");
+                    return false;
+                }
+            }
+        }
+
+        [ThreadStatic] private static System.Collections.Generic.List<ushort> _partitionDirect;
+        [ThreadStatic] private static System.Collections.Generic.List<ushort> _partitionRelay;
+
+        // Both lists belong to the calling thread and are refilled by its next call; copy what has to last.
         public static void PartitionRecipients(ushort[] recipients, out System.Collections.Generic.List<ushort> directIds, out System.Collections.Generic.List<ushort> relayIds)
         {
-            directIds = new System.Collections.Generic.List<ushort>();
-            relayIds = new System.Collections.Generic.List<ushort>();
+            directIds = _partitionDirect ??= new System.Collections.Generic.List<ushort>();
+            relayIds = _partitionRelay ??= new System.Collections.Generic.List<ushort>();
+            directIds.Clear();
+            relayIds.Clear();
 
             if (recipients == null)
             {
@@ -839,6 +887,7 @@ namespace Basis.Scripts.Networking
                 _p2pListener.PeerConnectedEvent += OnP2PPeerConnected;
                 _p2pListener.PeerDisconnectedEvent += OnP2PPeerDisconnected;
                 _p2pListener.NetworkReceiveEvent += OnP2PNetworkReceive;
+                _p2pListener.MessageDeliveredEvent += BasisP2PUndelivered.Delivered;
 
                 string stackId = BasisNetworkConnection.LocalPlayerPeer?.StackId ?? BasisNetworkStackRegistry.DefaultId;
                 IBasisP2PSocket socket = BasisNetworkStackRegistry.CreateP2PSocket(stackId, _p2pListener, OnNatIntroductionSuccess);
@@ -1633,7 +1682,15 @@ namespace Basis.Scripts.Networking
             {
                 P2PSessionState previous = s.State;
                 if (previous == newState) return;
-                s.State = newState;
+                lock (s.Undelivered.Gate)
+                {
+                    if (previous == P2PSessionState.Connected)
+                    {
+                        ushort recipient = s.OtherPlayerId;
+                        s.Undelivered.Relay((frame, length) => BasisNetworkGenericMessages.RelayDirectSceneFrame(recipient, frame, length));
+                    }
+                    s.State = newState;
+                }
                 if (previous == P2PSessionState.Connected)
                     crossedToZero = Interlocked.Decrement(ref _connectedSessionCount) == 0;
                 else if (newState == P2PSessionState.Connected)

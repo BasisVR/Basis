@@ -37,6 +37,9 @@ public static partial class BasisNetworkHandleChat
     /// </summary>
     public static event Action<ushort, string> OnChatMessageReceived;
 
+    /// <summary>A chat message of the local player's went out, as it was sent.</summary>
+    public static event Action<string> OnLocalChatMessageSent;
+
     [NoAutoStaticsCleanup] private static readonly ThreadLocal<NetDataWriter> threadLocalWriter = new ThreadLocal<NetDataWriter>(() => new NetDataWriter());
 
     [RuntimeInitializeOnLoadMethod]
@@ -118,6 +121,7 @@ public static partial class BasisNetworkHandleChat
         writer.Reset();
         chatMessage.Serialize(writer);
         BasisNetworkConnection.LocalPlayerPeer.Send(writer, BasisNetworkCommons.ChatChannel, DeliveryMethod.ReliableOrdered);
+        OnLocalChatMessageSent?.Invoke(message);
     }
 
     /// <summary>

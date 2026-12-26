@@ -1,0 +1,210 @@
+{
+  "code": "en",
+  "nativeName": "English",
+  "entries": [
+    {
+      "key": "settings.speechtotext.title",
+      "value": "Speech to Text"
+    },
+    {
+      "key": "settings.speechtotext.enable",
+      "value": "Speech to Text"
+    },
+    {
+      "key": "settings.speechtotext.enable.tooltip",
+      "value": "Turns what you say into chat text. It runs on this device and your voice is not sent to a speech service. The model is downloaded once, when you first turn this on."
+    },
+    {
+      "key": "settings.speechtotext.language",
+      "value": "Spoken Language"
+    },
+    {
+      "key": "settings.speechtotext.language.tooltip",
+      "value": "The language you speak. Detect works it out for each sentence; choosing one is more reliable for short sentences."
+    },
+    {
+      "key": "settings.speechtotext.language.auto",
+      "value": "Detect"
+    },
+    {
+      "key": "settings.speechtotext.language.ar",
+      "value": "العربية"
+    },
+    {
+      "key": "settings.speechtotext.language.bn",
+      "value": "বাংলা"
+    },
+    {
+      "key": "settings.speechtotext.language.zh",
+      "value": "中文"
+    },
+    {
+      "key": "settings.speechtotext.language.cs",
+      "value": "Čeština"
+    },
+    {
+      "key": "settings.speechtotext.language.da",
+      "value": "Dansk"
+    },
+    {
+      "key": "settings.speechtotext.language.nl",
+      "value": "Nederlands"
+    },
+    {
+      "key": "settings.speechtotext.language.en",
+      "value": "English"
+    },
+    {
+      "key": "settings.speechtotext.language.fi",
+      "value": "Suomi"
+    },
+    {
+      "key": "settings.speechtotext.language.fr",
+      "value": "Français"
+    },
+    {
+      "key": "settings.speechtotext.language.de",
+      "value": "Deutsch"
+    },
+    {
+      "key": "settings.speechtotext.language.el",
+      "value": "Ελληνικά"
+    },
+    {
+      "key": "settings.speechtotext.language.hi",
+      "value": "हिन्दी"
+    },
+    {
+      "key": "settings.speechtotext.language.hu",
+      "value": "Magyar"
+    },
+    {
+      "key": "settings.speechtotext.language.id",
+      "value": "Bahasa Indonesia"
+    },
+    {
+      "key": "settings.speechtotext.language.it",
+      "value": "Italiano"
+    },
+    {
+      "key": "settings.speechtotext.language.ja",
+      "value": "日本語"
+    },
+    {
+      "key": "settings.speechtotext.language.ko",
+      "value": "한국어"
+    },
+    {
+      "key": "settings.speechtotext.language.no",
+      "value": "Norsk"
+    },
+    {
+      "key": "settings.speechtotext.language.pl",
+      "value": "Polski"
+    },
+    {
+      "key": "settings.speechtotext.language.pt",
+      "value": "Português"
+    },
+    {
+      "key": "settings.speechtotext.language.ro",
+      "value": "Română"
+    },
+    {
+      "key": "settings.speechtotext.language.ru",
+      "value": "Русский"
+    },
+    {
+      "key": "settings.speechtotext.language.es",
+      "value": "Español"
+    },
+    {
+      "key": "settings.speechtotext.language.sv",
+      "value": "Svenska"
+    },
+    {
+      "key": "settings.speechtotext.language.tr",
+      "value": "Türkçe"
+    },
+    {
+      "key": "settings.speechtotext.language.uk",
+      "value": "Українська"
+    },
+    {
+      "key": "settings.speechtotext.language.ur",
+      "value": "اردو"
+    },
+    {
+      "key": "settings.speechtotext.language.vi",
+      "value": "Tiếng Việt"
+    },
+    {
+      "key": "settings.speechtotext.english",
+      "value": "Translate to English"
+    },
+    {
+      "key": "settings.speechtotext.english.tooltip",
+      "value": "Writes English, whatever language you speak."
+    },
+    {
+      "key": "settings.speechtotext.model",
+      "value": "Model"
+    },
+    {
+      "key": "settings.speechtotext.model.tooltip",
+      "value": "Small is more accurate and translates better, and needs about 1 GB of memory. Base is faster and needs about half of that."
+    },
+    {
+      "key": "settings.speechtotext.model.small",
+      "value": "Small (250 MB)"
+    },
+    {
+      "key": "settings.speechtotext.model.base",
+      "value": "Base (78 MB)"
+    },
+    {
+      "key": "settings.speechtotext.output",
+      "value": "When You Stop Talking"
+    },
+    {
+      "key": "settings.speechtotext.output.tooltip",
+      "value": "Send to Chat posts each sentence for everyone. Message Box puts it in the chat message field so you can check it first. Private talk is never sent to chat."
+    },
+    {
+      "key": "settings.speechtotext.output.send",
+      "value": "Send to Chat"
+    },
+    {
+      "key": "settings.speechtotext.output.review",
+      "value": "Message Box"
+    },
+    {
+      "key": "settings.speechtotext.status",
+      "value": "Status"
+    },
+    {
+      "key": "settings.speechtotext.status.downloading",
+      "value": "Downloading: {0}%"
+    },
+    {
+      "key": "settings.speechtotext.status.loading",
+      "value": "Loading"
+    },
+    {
+      "key": "settings.speechtotext.status.listening",
+      "value": "Listening"
+    },
+    {
+      "key": "settings.speechtotext.status.writing",
+      "value": "Writing"
+    },
+    {
+      "key": "settings.speechtotext.status.paused",
+      "value": "Paused: muted, talking in private or chat is off"
+    },
+    {
+      "key": "settings.speechtotext.status.failed",
+      "value": "Could not start. Turn it off and on to try again."
+    }
+  ]
+}

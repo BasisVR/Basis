@@ -57,6 +57,8 @@ namespace Basis.Scripts.Drivers
         // toggle reads this to show what is actually eating a segment's time instead of just the
         // segment total. Exposed read-only; RescanCpuMarkers/DisposeCpuRecorders own the list.
         public static IReadOnlyList<MarkerRow> CpuRows => cpuRows;
+        [NoAutoStaticsCleanup] public static readonly BasisContentScriptTimes Scripts = new BasisContentScriptTimes();
+        public static event Action<BasisContentScriptTimes> OnReadScripts;
         public static float TargetMs { get; private set; }
         public static long Published { get; private set; }
 
@@ -95,6 +97,7 @@ namespace Basis.Scripts.Drivers
             DisposeCpuRecorders();
             Array.Clear(gpuMs, 0, gpuMs.Length);
             Array.Clear(cpuMs, 0, cpuMs.Length);
+            Scripts.Clear();
             Published++;
         }
 
@@ -140,6 +143,9 @@ namespace Basis.Scripts.Drivers
 
             SampleGpu(reading);
             SampleCpu(reading);
+            Scripts.BeginFrame();
+            OnReadScripts?.Invoke(Scripts);
+            Scripts.EndFrame((float)Smoothing);
             Published++;
         }
 

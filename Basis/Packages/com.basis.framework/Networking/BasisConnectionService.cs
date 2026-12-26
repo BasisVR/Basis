@@ -364,7 +364,7 @@ namespace Basis.Scripts.Networking
                 string value = arg.Substring(ConnectionArgPrefix.Length);
                 if (!BuildEntryFromConnectionString(value, out entry))
                 {
-                    BasisDebug.LogWarning($"--connection arg could not be parsed: {arg}");
+                    BasisDebug.LogWarning($"--connection arg could not be parsed: {BasisDeepLinkProvider.WithoutSecret(arg)}");
                     return false;
                 }
                 return true;

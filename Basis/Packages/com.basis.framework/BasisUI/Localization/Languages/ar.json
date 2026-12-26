@@ -106,31 +106,14 @@
     { "key": "camera.userMode.error.full", "value": "لا مكان لوضع مسبق آخر محفوظ. أزل واحدًا أولًا." },
     { "key": "camera.placement", "value": "الوضعية" },
     { "key": "camera.anchor", "value": "المرساة" },
-    { "key": "camera.anchor.description", "value": "ما يحمل الكاميرا. كل شيء آخر — أين تجلس، من تصور — يُحدَّد داخل أي إطار تختاره هنا." },
     { "key": "camera.anchor.hand", "value": "في يدك" },
-    { "key": "camera.anchor.hand.tooltip", "value": "تركب الكاميرا الأداة التي تحملها." },
-    { "key": "camera.anchor.playspace", "value": "معك" },
-    { "key": "camera.anchor.playspace.tooltip", "value": "تبقى معك أينما ذهبت. امشِ أو انتقل آنيًا أو حلّق وستأتي الكاميرا معك، محتفظة باللقطة نفسها." },
     { "key": "camera.anchor.world", "value": "مُتروكة في العالم" },
-    { "key": "camera.anchor.world.tooltip", "value": "تبقى بالضبط حيث وضعتها. حامل ثلاثي القوائم: يتحرك العالم بجانبها، ولا تتحرك هي." },
     { "key": "camera.anchor.attached", "value": "مُثبَّتة على شيء" },
-    { "key": "camera.anchor.attached.tooltip", "value": "تركب شيئًا يتحرك — مركبة، مصعد، لاعب. تسافر اللقطة معه بدلًا من أن تُترك خلفه." },
-    { "key": "camera.anchorFollowsBody", "value": "التحرك مع جسدي" },
-    { "key": "camera.anchorFollowsBody.description", "value": "يحمل الكاميرا عندما تمشي فعليًا في غرفتك، وليس فقط عندما تتحرك داخل اللعبة. الإيقاف أكثر ثباتًا وهو ما يريده الحامل الثلاثي؛ والتفعيل يُبقي الكاميرا معك عندما تبتعد عن مكان بدايتك." },
     { "key": "camera.anchorTarget", "value": "مُثبَّتة على" },
-    { "key": "camera.anchorTarget.description", "value": "ما تركبه الكاميرا. اختر لاعبًا هنا، أو استخدم الأزرار أدناه لتثبيتها على شيء في العالم." },
+    { "key": "camera.anchorTarget.description", "value": "الغرض الذي تم إنشاؤه والذي تُثبَّت عليه الكاميرا أو تنظر إليه." },
     { "key": "camera.anchorTarget.none", "value": "لا شيء" },
     { "key": "camera.anchorTarget.none.tooltip", "value": "لا شيء يحمل الكاميرا، لذا تثبت في مكانها — تمامًا كتركها في العالم." },
     { "key": "camera.anchorTarget.local", "value": "أنا" },
-    { "key": "camera.anchorTarget.local.tooltip", "value": "تركبك أينما ذهبت." },
-    { "key": "camera.anchorToSurface", "value": "تثبيت على الأرض" },
-    { "key": "camera.anchorToSurface.description", "value": "يثبّت الكاميرا على أي شيء تقف فوقه — سطح، منصة، مصعد. الخيار المناسب عندما تكون قد وضعت الكاميرا على شيء يتحرك." },
-    { "key": "camera.anchorToView", "value": "تثبيت على العرض" },
-    { "key": "camera.anchorToView.description", "value": "يثبّت الكاميرا على أي شيء تشير إليه، لشيء لا يمكنك وضعها عليه." },
-    { "key": "camera.anchor.status", "value": "حالة التثبيت" },
-    { "key": "camera.anchor.status.none", "value": "لم يُختر شيء، لذا تثبت الكاميرا في مكانها." },
-    { "key": "camera.anchor.status.riding", "value": "راكبة" },
-    { "key": "camera.anchor.status.lost", "value": "اختفى ما كانت مثبتة عليه. تثبت الكاميرا في مكانها الأخير." },
     { "key": "camera.sensorSize", "value": "حجم المستشعر" },
     { "key": "camera.shutterSpeed", "value": "سرعة الغالق" },
     { "key": "camera.iso", "value": "ISO" },
@@ -518,6 +501,10 @@
     { "key": "camera.handFlyTurnSensitivity.description", "value": "القوة الإجمالية للدوران المتتبَّع باليد، إضافة إلى منطقة التعطيل والمدى أعلاه. فوق 1 يصل دوران يد أصغر إلى السرعة الكاملة؛ وتحت 1 يخفف منه. مشترك بين الطيران باليد اليسرى والدوران باليد اليمنى." },
     { "key": "camera.flyOnMenu", "value": "إظهار مفتاح الطيران في القائمة الرئيسية" },
     { "key": "camera.flyOnMenu.description", "value": "يضع مفتاح طيران في شريط القائمة الرئيسية، لإرسال الكاميرا إلى العالم وإعادتها دون فتح هذه اللوحة. يتحكم في الكاميرا المحددة هنا، ويضيء ما دامت تلك الكاميرا تطير." },
+    { "key": "camera.flyReturn", "value": "العودة بعد الطيران" },
+    { "key": "camera.flyReturn.description", "value": "تعود الكاميرا ذات الحركة المحددة إليها عند توقف أدوات الطيران. عند الإيقاف تبقى الكاميرا حيث طرت بها." },
+    { "key": "camera.flyReturnDelay", "value": "تأخير العودة" },
+    { "key": "camera.flyReturnDelay.description", "value": "عدد الثواني التي يجب أن تبقى فيها أدوات الطيران دون حركة قبل أن تعود الكاميرا التي تتبع هدفًا إلى مكانها. 0 تعود فورًا." },
     { "key": "camera.follow", "value": "التتبع" },
     { "key": "camera.autoFollow", "value": "تتبع تلقائي" },
     { "key": "camera.teleportToMe", "value": "إحضار الكاميرا إليّ" },
@@ -532,8 +519,8 @@
     { "key": "camera.detachedMarker.size.description", "value": "مدى كِبَر العلامة المنفصلة عند رسمها، كنسبة من حجمها الطبيعي. في الواقع الافتراضي يمكنك أيضًا تغيير حجمها بالإمساك بالعلامة وسحب يديك بعيدًا عن بعضهما." },
     { "key": "camera.puckPreview", "value": "معاينة نظر القرص" },
     { "key": "camera.puckPreview.description", "value": "إظهار شاشة بما تراه الكاميرا كلما كانت خارج يدك وموجَّهة نحوك. تختفي مرة أخرى عندما تُدار الكاميرا بعيدًا عنك، ولا تظهر أبدًا في صورك أو بثوثك." },
-    { "key": "camera.followTarget", "value": "اللاعب المراد تصويره" },
-    { "key": "camera.followTarget.description", "value": "من الذي تتبعه الكاميرا — أنت، أو أي لاعب في النسخة." },
+    { "key": "camera.followTarget", "value": "اللاعب أو الغرض المراد تصويره" },
+    { "key": "camera.followTarget.description", "value": "من أو ما الذي تتبعه الكاميرا: أنت، أو أي لاعب في النسخة، أو أي غرض تم إنشاؤه." },
     { "key": "camera.followPlayspace", "value": "تتبع جسدي" },
     { "key": "camera.followPlayspace.description", "value": "يتتبع مركز كتلة جسمك، فيبقى تأطيرك سليمًا أثناء تنقلك في غرفتك." },
     { "key": "camera.lookAtMe", "value": "انظر إليّ" },
@@ -848,6 +835,8 @@
     { "key": "trackerLinking.tuning.rotationHalfLife.tooltip", "value": "مقدار تنعيم دوران المتتبع المقترن لتقليل الاهتزاز." },
     { "key": "trackerLinking.tuning.calibrationTolerance.tooltip", "value": "وسّع منطقة قبول المعايرة لكل متتبع. ارفع هذا إذا كان متتبع لا يرتبط أثناء معايرة الجسم الكامل." },
     { "key": "settings.nameplates.show.tooltip", "value": "اعرض لوحات أسماء عائمة فوق اللاعبين الآخرين في العالم." },
+    { "key": "settings.nameplates.showOwn", "value": "إظهار لوحة اسمي" },
+    { "key": "settings.nameplates.showOwn.tooltip", "value": "يعرض لوحة اسمك فوق رأسك. لا يراها غيرك. المرايا لا تعرض لوحات الأسماء؛ استخدم منظور الشخص الثالث لرؤيتها." },
     { "key": "settings.nameplates.menuOnly.tooltip", "value": "أظهر لوحات أسماء اللاعبين الآخرين فقط أثناء فتح قائمتك." },
     { "key": "settings.nameplates.hoverMenuOnly.tooltip", "value": "أظهر لوحة اسم اللاعب فقط أثناء توجيهك المؤشر إليه." },
     { "key": "settings.nameplates.selectDistance.tooltip", "value": "أقصى مسافة يمكنك عندها تحديد لوحات أسماء اللاعبين الآخرين." },
@@ -1748,11 +1737,15 @@
     { "key": "camera.noiseAmplitude.description", "value": "يقيس مقدار الاهتزاز كاملًا. القيمة 0 تعني السكون التام." },
     { "key": "camera.noiseFrequency", "value": "سرعة الاهتزاز" },
     { "key": "camera.modifiers", "value": "الحركة" },
+    { "key": "camera.subjectFacing", "value": "واجهة الموضوع" },
+    { "key": "camera.subjectFacing.description", "value": "الاتجاه الذي يُعد واجهة الموضوع لكل ما يدور معه. الجسم يبقى ثابتًا بينما ينظر حوله، والرأس يتبع اتجاه نظره." },
+    { "key": "camera.subjectFacing.body", "value": "الجسم" },
+    { "key": "camera.subjectFacing.head", "value": "الرأس" },
     { "key": "camera.tab.effects", "value": "مؤثرات الحركة" },
     { "key": "camera.subject", "value": "الموضوع" },
     { "key": "camera.modifier.position", "value": "موضع الكاميرا" },
     { "key": "camera.modifier.position.description", "value": "ما يحدد أين تجلس الكاميرا. يُركَّب واحد في كل مرة، بحيث لا يتنازع شيء عليه." },
-    { "key": "camera.modifier.rotation", "value": "تصويب الكاميرا" },
+    { "key": "camera.modifier.rotation", "value": "دوران الكاميرا" },
     { "key": "camera.modifier.rotation.description", "value": "ما يحدد إلى أين تشير الكاميرا. يُركَّب واحد في كل مرة." },
     { "key": "camera.modifier.advanced", "value": "متقدم" },
     { "key": "camera.modifier.advanced.description", "value": "الإعدادات الخاصة بالوضع الملائم نفسه. معظم اللقطات لا تحتاجها أبدًا." },
@@ -1776,12 +1769,27 @@
     { "key": "camera.modifier.frameSubject.description", "value": "يقترب أو يبتعد بالعربة للحفاظ على الموضوع بحجم مختار في الإطار." },
     { "key": "camera.modifier.lockedOff", "value": "البقاء في المكان" },
     { "key": "camera.modifier.lockedOff.description", "value": "تبقى بالضبط حيث وُضعت، كحامل ثلاثي القوائم." },
+    { "key": "camera.modifier.attachedToAnchor", "value": "مُثبَّتة على المرساة" },
+    { "key": "camera.modifier.attachedToAnchor.description", "value": "تحافظ على مكانها على ما ثُبِّتت عليه وتذهب معه أينما ذهب." },
+    { "key": "camera.modifier.lookAtAnchor", "value": "النظر إلى المرساة" },
+    { "key": "camera.modifier.lookAtAnchor.description", "value": "يبقي المرساة في المنتصف تمامًا، سواء كانت الكاميرا مثبتة عليها أم لا." },
+    { "key": "camera.modifier.customPosition", "value": "مخصص" },
+    { "key": "camera.modifier.customPosition.description", "value": "تقف عند الموضع الذي تكتبه في العالم." },
+    { "key": "camera.modifier.customRotation", "value": "مخصص" },
+    { "key": "camera.modifier.customRotation.description", "value": "تحافظ على الدوران الذي تضبطه." },
+    { "key": "camera.customPositionX", "value": "الموضع X" },
+    { "key": "camera.customPositionY", "value": "الموضع Y" },
+    { "key": "camera.customPositionZ", "value": "الموضع Z" },
+    { "key": "camera.customPosition.description", "value": "الموضع في العالم بالأمتار. يتحدّث عندما تطير بالكاميرا." },
+    { "key": "camera.customTilt", "value": "إمالة" },
+    { "key": "camera.customPan", "value": "تدوير أفقي" },
+    { "key": "camera.customRoll", "value": "ميل جانبي" },
     { "key": "camera.modifier.freeLook", "value": "نظرة حرة" },
     { "key": "camera.modifier.freeLook.description", "value": "أنت توجهها. لا شيء يقود الكاميرا نيابة عنك." },
     { "key": "camera.modifier.lookAtSubject", "value": "النظر إلى الموضوع" },
-    { "key": "camera.modifier.lookAtSubject.description", "value": "يبقي الموضوع في المنتصف تمامًا، في كل إطار." },
-    { "key": "camera.modifier.compose", "value": "النظر إلى الموضوع بمرونة" },
-    { "key": "camera.modifier.compose.description", "value": "يبقي الموضوع داخل منطقة ميتة ومنطقة ناعمة، بحيث لا تحرّك الحركات الصغيرة الكاميرا." },
+    { "key": "camera.modifier.lookAtSubject.description", "value": "يوجّه الكاميرا نحو الموضوع. تحدد المرونة مدى حركته قبل أن تتبعه الكاميرا." },
+    { "key": "camera.softness", "value": "المرونة" },
+    { "key": "camera.softness.description", "value": "عند 0 يبقى الموضوع في المنتصف تمامًا. القيم الأعلى تتيح له الابتعاد أكثر داخل الإطار قبل أن تدور الكاميرا." },
     { "key": "camera.modifier.matchSubject", "value": "مطابقة اتجاه الموضوع" },
     { "key": "camera.modifier.matchSubject.description", "value": "ينسخ اتجاه الموضوع نفسه، للقطات فوق الكتف." },
     { "key": "camera.modifier.aimAlongTrack", "value": "التصويب على طول المسار" },
@@ -1796,7 +1804,6 @@
     { "key": "camera.modifier.shake.description", "value": "تذبذب موضعي ودوراني، لشخصية محمولة أو طائرة." },
     { "key": "camera.modifier.lensOverride", "value": "تجاوز مجال الرؤية" },
     { "key": "camera.modifier.lensOverride.description", "value": "يُبقي مجال الرؤية عند القيمة أدناه بدلًا من شريط العدسة." },
-    { "key": "camera.modifier.needsSubject", "value": "خامل — يحتاج هذا المؤثر إلى شخص ليصوره، ولم يُحدَّد أي موضوع." },
     { "key": "camera.modifier.steadySubject", "value": "استقرار الموضوع" },
     { "key": "camera.modifier.steadySubject.description", "value": "يُهدّئ الموضوع قبل أن يصوّره أي شيء، بحيث لا يصل تمايل الرأس واهتزاز التتبّع إلى اللقطة أبدًا." },
     { "key": "camera.modifier.avoidCollision", "value": "التوقف عند الجدران" },
@@ -1832,8 +1839,16 @@
     { "key": "camera.aimPoint.normal.tooltip", "value": "نقطة ثابتة عند ارتفاع الرأس على خط منتصف الجسم. لا تتحرك عند الانحناء أو الإيماء." },
     { "key": "camera.aimPoint.head", "value": "الرأس" },
     { "key": "camera.aimPoint.head.tooltip", "value": "رأسهم نفسه، فيبقى في المنتصف عند الانحناء أو الجلوس القرفصاء أو النظر حولهم. يتبعه التركيز أيضًا." },
-    { "key": "camera.aimPoint.fullBody", "value": "الجسم بالكامل" },
-    { "key": "camera.aimPoint.fullBody.tooltip", "value": "منتصف الأفاتار من القدمين إلى قمة الرأس، مع تأطير بحجم يناسب طوله الكامل بحيث لا يُقطع شيء. يحل محل حجم الموضوع." },
+    { "key": "camera.aimPoint.leftHand", "value": "اليد اليسرى" },
+    { "key": "camera.aimPoint.leftHand.tooltip", "value": "هذا الجزء من الجسم، فيبقى في المنتصف أثناء حركته. يتبعه التركيز أيضًا." },
+    { "key": "camera.aimPoint.rightHand", "value": "اليد اليمنى" },
+    { "key": "camera.aimPoint.rightHand.tooltip", "value": "هذا الجزء من الجسم، فيبقى في المنتصف أثناء حركته. يتبعه التركيز أيضًا." },
+    { "key": "camera.aimPoint.hips", "value": "الوركان" },
+    { "key": "camera.aimPoint.hips.tooltip", "value": "هذا الجزء من الجسم، فيبقى في المنتصف أثناء حركته. يتبعه التركيز أيضًا." },
+    { "key": "camera.aimPoint.leftFoot", "value": "القدم اليسرى" },
+    { "key": "camera.aimPoint.leftFoot.tooltip", "value": "هذا الجزء من الجسم، فيبقى في المنتصف أثناء حركته. يتبعه التركيز أيضًا." },
+    { "key": "camera.aimPoint.rightFoot", "value": "القدم اليمنى" },
+    { "key": "camera.aimPoint.rightFoot.tooltip", "value": "هذا الجزء من الجسم، فيبقى في المنتصف أثناء حركته. يتبعه التركيز أيضًا." },
     { "key": "camera.framingSize", "value": "ملء الإطار" },
     { "key": "camera.framingSize.description", "value": "مقدار ما يجب أن يملأه الموضوع من الإطار." },
     { "key": "camera.framingMin", "value": "أقرب مسافة" },
@@ -1857,14 +1872,12 @@
     { "key": "camera.dolly.inactive", "value": "ضع مسارًا هنا، ثم اختر مسار العربة كموضع الكاميرا للتحرك عليه." },
     { "key": "camera.modifier.subject", "value": "الموضوع" },
     { "key": "camera.modifier.subject.description", "value": "من تصوّره الكاميرا. تستخدم عناصر التحكم بالموضع والتصويب كلها من يُحدَّد هنا." },
-    { "key": "camera.modifier.followPlayer", "value": "لاعب واحد" },
-    { "key": "camera.modifier.followPlayer.description", "value": "لاعب واحد: أنت، أو من يُختار من المثيل." },
+    { "key": "camera.modifier.followPlayer", "value": "لاعب أو غرض واحد" },
+    { "key": "camera.modifier.followPlayer.description", "value": "لاعب أو غرض واحد: أنت، أو من أو ما يُختار من المثيل." },
     { "key": "camera.modifier.targetGroup", "value": "مجموعة لاعبين" },
     { "key": "camera.modifier.targetGroup.description", "value": "الجميع في المجموعة دفعة واحدة، مؤطَّرين كموضوع واحد بحيث تحتويهم لقطة واسعة جميعًا." },
     { "key": "camera.modifier.fixedPoint", "value": "نقطة في العالم" },
     { "key": "camera.modifier.fixedPoint.description", "value": "مكان في العالم بدلًا من شخص. ليس له اتجاه، لذا فمحاور العالم واتجاه ثابت هما ما يحصل عليه المعدِّلون الآخرون." },
-    { "key": "camera.modifier.noSubject", "value": "لا أحد" },
-    { "key": "camera.modifier.noSubject.description", "value": "لا تصوّر أحدًا. عناصر التحكم التي تحتاج إلى موضوع تبقى حيث كانت." },
     { "key": "camera.groupIncludesMe", "value": "إدراجي" },
     { "key": "camera.groupIncludesMe.description", "value": "أطِّر نفسك كجزء من المجموعة، جنبًا إلى جنب مع الجميع فيها." },
     { "key": "camera.groupFill", "value": "إضافة الجميع هنا" },
@@ -1902,6 +1915,13 @@
     { "key": "camera.bindingMode.worldSpace.tooltip", "value": "الإزاحة ثابتة بالنسبة للعالم، بحيث يمكن للموضوع أن يدور في مكانه دون تحريك الكاميرا." },
     { "key": "camera.bindingMode.simpleFollow", "value": "الحفاظ على الجهة الحالية" },
     { "key": "camera.bindingMode.simpleFollow.tooltip", "value": "يحافظ على المسافة لكنه يبقي أي جهة كانت الكاميرا عليها بالفعل، بحيث لا تدور حولهم أبدًا." },
+    { "key": "camera.bindingMode.faceSubject", "value": "مواجهة الهدف" },
+    { "key": "camera.faceSmoothing", "value": "تنعيم الدوران" },
+    { "key": "camera.faceSmoothing.description", "value": "عدد الثواني التي تستغرقها الكاميرا للدوران ومواجهة الهدف عندما تتبع استدارته. القيمة الأعلى أهدأ." },
+    { "key": "camera.faceDeadZone", "value": "منطقة الدوران الميتة" },
+    { "key": "camera.faceDeadZone.description", "value": "عدد الدرجات التي يمكن للهدف أن يستدير أو يتمايل بها قبل أن تتحرك الكاميرا لمواجهته مجددًا. تُتجاهل حركات الورك الصغيرة داخلها." },
+    { "key": "camera.faceDelay", "value": "تأخير المتابعة" },
+    { "key": "camera.faceDelay.description", "value": "عدد الثواني التي يجب أن يبقى فيها الهدف مستديرًا خارج المنطقة الميتة قبل أن تبدأ الكاميرا بمتابعته، كي لا تحركها نظرة سريعة جانبية." },
     { "key": "camera.noiseProfile.off", "value": "متوقف" },
     { "key": "camera.noiseProfile.off.tooltip", "value": "ثابتة تمامًا." },
     { "key": "camera.noiseProfile.handheld", "value": "محمولة باليد" },
@@ -2811,6 +2831,7 @@
     { "key": "settings.graphics.performanceBar.segment.jiggle", "value": "فيزياء الاهتزاز" },
     { "key": "settings.graphics.performanceBar.segment.voice", "value": "الصوت" },
     { "key": "settings.graphics.performanceBar.segment.renderDispatch", "value": "توزيع العرض" },
+    { "key": "settings.graphics.performanceBar.scripts", "value": "البرامج النصية حسب المحتوى:" },
     { "key": "settings.graphics.rendering.title", "value": "التصيير" },
     { "key": "settings.graphics.rendering.description", "value": "خيارات الدقة والأداء." },
     { "key": "settings.graphics.memoryAllocation", "value": "ميزانية ذاكرة الخامات" },
@@ -3042,10 +3063,11 @@
     { "key": "settings.graphics.gi.fireflyClamp", "value": "سقف العيّنة" },
     { "key": "settings.graphics.gi.fireflyClamp.tooltip", "value": "أقصى ما يمكن أن تُسهم به عيّنة واحدة. سقوط شعاع واحد على شيء شديد السطوع هو ما يُنتج بكسلًا متلألئًا منفردًا يقوم المرشِّح بعدها بتلطيخه عبر جيرانه؛ وهذا هو السقف الذي يمنع ذلك. القيمة الأدنى أكثر استقرارًا وأخفت قليلًا." },
     { "key": "settings.graphics.gi.layers", "value": "طبقات ارتداد الضوء" },
-    { "key": "settings.graphics.gi.layers.tooltip", "value": "ما الذي يُسمح لمسار تتبع الأشعة بإصابته. العالم + الأفاتارات يشمل كل شيء وهو الطريقة التي عمل بها الارتداد دائمًا. العالم يستبعد الأشخاص من التتبع، فتظل الغرفة تُضيء نفسها لكن لا أحد يصبغ الحائط المجاور له. الأفاتارات هو الأرخص بفارق كبير، لأن المشهد المتتبَّع يصبح عندئذ حفنة من الكبسولات بدلًا من العالم كله. تتبع الأشعة فقط - مساحة الشاشة تُردِّد كل ما رسمته الكاميرا بالفعل ولا يوجد لديها مشهد لترشيحه." },
+    { "key": "settings.graphics.gi.layers.tooltip", "value": "من أين يأتي الضوء المرتد. الأفاتارات: ما يتوهج على الأفاتارات وما يرتد عنها. العوالم: كل شيء ما عدا الأفاتارات. كلاهما: العالم والأفاتارات معًا. توهج الأفاتارات فقط: ما يتوهج على الأفاتارات فقط، وهو الخيار الأقل تكلفة. في كل الخيارات يسقط الضوء على العالم وعلى الأفاتارات." },
+    { "key": "settings.graphics.gi.layers.avatarGlow", "value": "توهج الأفاتارات فقط" },
     { "key": "settings.graphics.gi.layers.avatars", "value": "الأفاتارات" },
-    { "key": "settings.graphics.gi.layers.world", "value": "العالم" },
-    { "key": "settings.graphics.gi.layers.worldAndAvatars", "value": "العالم + الأفاتارات" },
+    { "key": "settings.graphics.gi.layers.world", "value": "العوالم" },
+    { "key": "settings.graphics.gi.layers.worldAndAvatars", "value": "كلاهما" },
     { "key": "settings.graphics.gi.skinned", "value": "أفاتارات الإضاءة الشاملة" },
     { "key": "settings.graphics.gi.skinned.tooltip", "value": "ما إذا كانت الأفاتارات تُرَدِّد الضوء وتحجبه في وضع تتبع الأشعة. تُتتبَّع ككبسولات على عظامها لا كشبكتها الكاملة، لذا يتبع كل شخص حركته الخاصة في كل إطار بدلًا من تأخر عدد قليل من الأشخاص خلف حركاتهم. الإيقاف يستبعد الأشخاص من الارتداد كليًا." },
     { "key": "settings.graphics.gi.skinned.off", "value": "إيقاف" },
@@ -3911,6 +3933,10 @@
     { "key": "settings.graphics.avatarRangeIndicator.description", "value": "أظهر دائرة مدى ظهور الأفاتار عند قدميك." },
     { "key": "settings.remoteAudio.hearingRangeIndicator", "value": "مؤشر مدى السمع" },
     { "key": "settings.remoteAudio.hearingRangeIndicator.tooltip", "value": "أظهر دائرة عند قدميك تحدد إلى أي مدى يمكنك سماع اللاعبين الآخرين." },
+    { "key": "settings.remoteAudio.useAlternateHearingRange", "value": "استخدام مدى سمع بديل" },
+    { "key": "settings.remoteAudio.useAlternateHearingRange.tooltip", "value": "ينتقل إلى المدى البديل أدناه دون تغيير مدى السمع الذي حددته. أوقفه للعودة." },
+    { "key": "settings.remoteAudio.alternateHearingRange", "value": "مدى السمع البديل" },
+    { "key": "settings.remoteAudio.alternateHearingRange.tooltip", "value": "المسافة التي تسمع منها اللاعبين الآخرين أثناء تفعيل المدى البديل." },
     { "key": "settings.microphone.rangeIndicator", "value": "مؤشر مدى الميكروفون" },
     { "key": "settings.microphone.rangeIndicator.tooltip", "value": "أظهر دائرة عند قدميك تحدد إلى أي مدى يصل صوتك. يطابق لون ميكروفونك." },
     { "key": "settings.developer.enableStatistics", "value": "تمكين الإحصائيات" },
@@ -5581,6 +5607,12 @@
     { "key": "settings.graphics.upscalerQuality.ultraPerformance", "value": "أداء فائق" },
     { "key": "settings.graphics.upscalerQuality.ultraPerformance.tooltip", "value": "يعرض بثلث الدقة على كل محور. الخيار الأسرع، ويُفضَّل الاحتفاظ به للشاشات عالية الدقة جدًا." },
     { "key": "settings.graphics.upscalerSharpness", "value": "حدة رفع الدقة" },
+    { "key": "settings.graphics.sharpening", "value": "الحدة" },
+    { "key": "settings.graphics.sharpening.tooltip", "value": "يجعل الصورة أوضح. القيمة 0 توقفه. قد تسبب القيم العالية وميضًا، خاصة في النظارة." },
+    { "key": "settings.graphics.anisotropicFiltering", "value": "حدة الأسطح المائلة" },
+    { "key": "settings.graphics.anisotropicFiltering.tooltip", "value": "يحافظ على وضوح الأرضيات والجدران عند النظر بزاوية. يتبع \"تلقائي\" مستوى الجودة." },
+    { "key": "settings.graphics.textureDetail", "value": "تفاصيل الخامات" },
+    { "key": "settings.graphics.textureDetail.tooltip", "value": "التفاصيل الأقل توفر ذاكرة الفيديو لكنها تبدو أقل حدة عن قرب." },
     { "key": "settings.graphics.upscalerSharpness.tooltip", "value": "يزيد حدة الصورة المكبَّرة لاستعادة التفاصيل الدقيقة التي تُنعّمها DLSS وFSR. القيمة 0 توقف زيادة الحدة." },
     { "key": "settings.main.buildInfo.buildGuid", "value": "GUID النسخة" },
     { "key": "settings.main.buildInfo.dataPath", "value": "مسار البيانات" },
@@ -6060,8 +6092,280 @@
       "value": "{0} ث"
     },
     {
-      "key": "loading.bar.remaining",
-      "value": "متبقٍ ~{0}"
+      "key": "settings.bodyTracking.elbowReachSoftness.title",
+      "value": "تنعيم مدّ المرفق"
+    },
+    {
+      "key": "settings.bodyTracking.elbowHintRotationOnly.title",
+      "value": "متعقب المرفق: الدوران فقط"
+    },
+    {
+      "key": "settings.bodyTracking.elbowHintRotationOnly.title.tooltip",
+      "value": "يحدد موضع المرفق باستخدام دوران متعقب المرفق فقط مع تجاهل موضعه. عند الإيقاف يُستخدم موضع المتعقب ثم ينتقل إلى دورانه قرب المدّ الكامل."
+    },
+    {
+      "key": "settings.bodyTracking.elbowReachSoftness.title.tooltip",
+      "value": "مدى نعومة وصول المرفق إلى المدّ الكامل عند مدّ ذراعك. القيم الأعلى تبدأ التنعيم أبكر، وتتوقف اليد قبل وحدة التحكم بقليل قرب أقصى مدى. 0 = إيقاف."
+    },
+    {
+      "key": "settings.bodyTracking.kneeReachSoftness.title",
+      "value": "تنعيم مدّ الركبة"
+    },
+    {
+      "key": "settings.bodyTracking.kneeReachSoftness.title.tooltip",
+      "value": "مدى نعومة وصول الركبة إلى المدّ الكامل. القيم الأعلى تبدأ التنعيم أبكر، وتتوقف القدم قبل هدفها بقليل قرب أقصى مدى. 0 = إيقاف."
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.title.tooltip",
+      "value": "إلى أي مدى يمكنك إدارة رأسك قبل أن يبدأ الجذع بالدوران معه بلطف."
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.title.tooltip",
+      "value": "مدى سرعة دوران الجذع بلطف مع رأسك قبل الحد الصارم."
+    },
+    {
+      "key": "calibration.summary.source.estimated",
+      "value": "مُقدَّر من طولك"
+    },
+    {
+      "key": "library.openFile",
+      "value": "فتح ملف"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle",
+      "value": "الأحرف الصينية / اليابانية / الكورية"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.tooltip",
+      "value": "تشترك الصينية واليابانية والكورية في أحرف كثيرة تُرسم بشكل مختلف في كل لغة، وتختلف هونغ كونغ وتايوان أيضًا. يحدد هذا الخيار الأشكال المستخدمة عندما لا يوضح النص ذلك بنفسه. يتبع «تلقائي» لغة القائمة، ثم لغة النظام ومنطقته. الرسائل والأسماء التي تحتوي على كانا أو هانغل تستخدم دائمًا الأشكال اليابانية أو الكورية."
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.auto",
+      "value": "تلقائي"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.ja",
+      "value": "日本語 (اليابانية)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHans",
+      "value": "简体中文 (الصينية المبسطة)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHant",
+      "value": "繁體中文 台灣 (الصينية التقليدية، تايوان)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHK",
+      "value": "繁體中文 香港 (الصينية التقليدية، هونغ كونغ)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.ko",
+      "value": "한국어 (الكورية)"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend",
+      "value": "واجهة رسوميات تتبع المسارات"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.tooltip",
+      "value": "واجهة الرسوميات التي تستخدمها عملية تتبع المسارات. DirectX هي الافتراضية على Windows، أما Vulkan فهي المتتبع نفسه الذي يعمل على Linux وتعطي الصورة نفسها."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.directx",
+      "value": "DirectX"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.vulkan",
+      "value": "Vulkan"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu",
+      "value": "معالج رسوميات تتبع المسارات"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu.tooltip",
+      "value": "بطاقة الرسوميات التي تشغّل تتبع المسارات. تخفف بطاقة ثانية هذا العمل عن البطاقة التي ترسم اللعبة، مقابل نسخ كل إطار بينهما، مما يؤخر تغيرات الإضاءة قليلًا. مع DirectX فقط."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerInProcess",
+      "value": "تشغيل تتبع المسارات داخل Basis"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerInProcess.tooltip",
+      "value": "DirectX فقط. يشغّل تتبع المسارات داخل عملية اللعبة ويشارك خاماتها مباشرة بدلًا من نسخها من عملية منفصلة. يوفر نسخة واحدة، لكنه يسبب تقطعًا عندما يتأخر المتتبع. عند الإيقاف تُستخدم العملية المنفصلة."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu.sameAsGame",
+      "value": "مثل اللعبة"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays",
+      "value": "أشعة تتبع المسارات"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.tooltip",
+      "value": "عدد الأشعة المتتبَّعة لكل بكسل. المزيد من الأشعة يعطي إضاءة أنعم وأكثر ثباتًا ويستهلك وقتًا أكبر من معالج الرسوميات. يتبع «تلقائي» إعداد الجودة المسبق."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.auto",
+      "value": "تلقائي"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.2",
+      "value": "2"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.4",
+      "value": "4"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.8",
+      "value": "8"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.16",
+      "value": "16"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.32",
+      "value": "32"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays",
+      "value": "أشعة الأفاتار في تتبع المسارات"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays.tooltip",
+      "value": "أشعة إضافية لكل بكسل على أفاتار. تتحرك الأفاتارات، لذا لا تناسبها ذاكرة الإضاءة المشتركة؛ المزيد من الأشعة يمنحها ضوءًا مرتدًا أنقى وأدق، ولا يستهلك وقت معالج الرسوميات إلا حيث تظهر الأفاتارات على الشاشة."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays.off",
+      "value": "إيقاف"
+    },
+    {
+      "key": "settings.controls.pointer.title",
+      "value": "المؤشر"
+    },
+    {
+      "key": "settings.controls.pointer.description",
+      "value": "مدى ثبات مؤشر اليد وكيفية رسم خطه."
+    },
+    {
+      "key": "settings.controls.pointer.smoothing",
+      "value": "تنعيم المؤشر"
+    },
+    {
+      "key": "settings.controls.pointer.smoothing.tooltip",
+      "value": "يثبّت مؤشر الواقع الافتراضي عند ارتجاف اليد. يتأخر المؤشر قليلًا عن وحدة التحكم، وتقع النقرات حيث يُرسم المؤشر."
+    },
+    {
+      "key": "settings.controls.pointer.strength",
+      "value": "قوة التنعيم"
+    },
+    {
+      "key": "settings.controls.pointer.strength.tooltip",
+      "value": "مدى تثبيت الحركات الصغيرة عندما تكون يدك شبه ساكنة. القيم الأعلى أكثر ثباتًا لكنها أكثر تأخرًا."
+    },
+    {
+      "key": "settings.controls.pointer.release",
+      "value": "سرعة تحرير التنعيم"
+    },
+    {
+      "key": "settings.controls.pointer.release.tooltip",
+      "value": "سرعة الدوران، بالدرجات في الثانية، التي يتوقف عندها التنعيم تمامًا. مع القيم الأقل تتبع الحركات السريعة وحدة التحكم أبكر."
+    },
+    {
+      "key": "settings.controls.pointer.maxLag",
+      "value": "أقصى تأخر للمؤشر"
+    },
+    {
+      "key": "settings.controls.pointer.maxLag.tooltip",
+      "value": "أقصى مسافة يمكن أن يتأخرها المؤشر المنعَّم عن اتجاه تصويب وحدة التحكم."
+    },
+    {
+      "key": "settings.controls.pointer.curvedLine",
+      "value": "خط مؤشر منحنٍ"
+    },
+    {
+      "key": "settings.controls.pointer.curvedLine.tooltip",
+      "value": "يرسم المؤشر خارجًا من يدك باتجاه تصويبها الحقيقي ثم ينحني نحو الهدف المنعَّم. عند الإيقاف يُرسم خط مستقيم إلى الهدف."
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.title",
+      "value": "المنطقة الناعمة لانعراج الجذع (°)"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.description",
+      "value": "عدد الدرجات التي يمكن أن يدورها الرأس قبل أن يبدأ الجذع باتباعه بنعومة. بين هذه القيمة و«تراخي انعراج الجذع» يدور الجذع بسلاسة ويبقى متأخرًا عن الرأس بهذا المقدار. إذا ساوت القيمة «تراخي انعراج الجذع» أو تجاوزته يتوقف الاتباع الناعم. الافتراضي: 35"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.title",
+      "value": "سرعة الاتباع الناعم لانعراج الجذع"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.description",
+      "value": "مدى سرعة اتباع الجذع للرأس داخل المنطقة الناعمة. تزداد السرعة كلما اقترب الرأس من الحد الصارم. 0 = دون اتباع ناعم. الافتراضي: 3"
+    },
+    {
+      "key": "settings.platform.mode.webxr",
+      "value": "WebXR"
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrUnsupported",
+      "value": "لا تتوفر نظارة WebXR في هذا المتصفح، أو أنه لا يدعم WebXR مع WebGPU. وصّل نظارة أو فعّل ربط WebXR WebGPU من خيارات المتصفح التجريبية."
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrDenied",
+      "value": "لم يبدأ المتصفح جلسة الواقع الافتراضي. ربما رُفضت، أو لم يأتِ الطلب من نقرة."
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrDevice",
+      "value": "تعذّر على المتصفح مشاركة جهاز الرسوميات مع النظارة."
+    },
+    {
+      "key": "settings.cilboxPermissions.cap.spawnProps",
+      "value": "إنشاء أغراض من أفاتارك بالمكوّنات نفسها التي يمكن للغرض استخدامها"
+    },
+    {
+      "key": "settings.cilboxPermissions.cap.animationEvents",
+      "value": "إعادة تفعيل أحداث الرسوم المتحركة"
+    },
+    {
+      "key": "settings.cilboxPermissions.why.spawnProps",
+      "value": "الأغراض التي ينشئها الأفاتار تحتفظ عادةً بما يُسمح للأفاتارات باحتوائه فقط. يتيح هذا لها الاحتفاظ بكل ما يمكن أن يحتويه الغرض، مثل الأشياء القابلة للالتقاط والأزرار ومشغلات الوسائط."
+    },
+    {
+      "key": "settings.cilboxPermissions.why.animationEvents",
+      "value": "يزيل Basis أحداث الرسوم المتحركة من المحتوى لأنها تستطيع استدعاء دوال أي مكوّن باسمها خارج البيئة المعزولة للنصوص البرمجية. يتيح هذا للنصوص البرمجية إضافتها وتفعيلها مجددًا."
+    },
+    {
+      "key": "settings.bodyTracking.ikMode.bestFit",
+      "value": "أفضل ملاءمة"
+    },
+    {
+      "key": "settings.bodyTracking.ikMode.bestFit.tooltip",
+      "value": "يوازن بين ارتفاع العينين وامتداد الذراعين معًا مع ترجيح ارتفاع العينين. مفيد للأفاتارات التي تختلف أبعادها عن أبعادك."
+    },
+    {
+      "key": "settings.bodyTracking.armRatio",
+      "value": "نسبة الذراعين"
+    },
+    {
+      "key": "settings.bodyTracking.armRatio.tooltip",
+      "value": "طول ذراعيك بالنسبة إلى طولك. القيم الأعلى تجعلك أصغر مقارنة بالأفاتار، والأقل تجعلك أكبر. تناسب 45% معظم الناس. تُستخدم عند تحديد الحجم حسب الذراعين."
+    },
+    {
+      "key": "settings.platform.mode.webxr.description",
+      "value": "واقع افتراضي غامر في المتصفح عبر WebXR. الخروج من الواقع الافتراضي عبر المتصفح يعيدك إلى سطح المكتب."
+    },
+    {
+      "key": "settings.admin.title.keepSharedMediaOnLeave",
+      "value": "إبقاء الوسائط المشتركة عند مغادرة اللاعبين"
+    },
+    {
+      "key": "settings.admin.title.keepSharedMediaOnLeave.tooltip",
+      "value": "تبقى الصور ومقاطع الفيديو أو الصوت عندما يغادر اللاعب الذي شاركها، ويتولاها لاعب آخر في النسخة. عند الإيقاف تختفي لدى الجميع بمجرد مغادرته."
     }
   ]
 }

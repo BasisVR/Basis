@@ -106,31 +106,14 @@
     { "key": "camera.userMode.error.full", "value": "No hay espacio para otro preajuste guardado. Elimina uno primero." },
     { "key": "camera.placement", "value": "Colocación" },
     { "key": "camera.anchor", "value": "Anclaje" },
-    { "key": "camera.anchor.description", "value": "Qué transporta la cámara. Todo lo demás (dónde se sitúa, a quién filma) se resuelve dentro del marco que elijas aquí." },
     { "key": "camera.anchor.hand", "value": "En tu mano" },
-    { "key": "camera.anchor.hand.tooltip", "value": "La cámara va sobre el prop que estás sosteniendo." },
-    { "key": "camera.anchor.playspace", "value": "Contigo" },
-    { "key": "camera.anchor.playspace.tooltip", "value": "Se mantiene junto a ti. Camina, teletranspórtate o vuela y la cámara te acompaña, manteniendo el mismo plano." },
     { "key": "camera.anchor.world", "value": "Dejada en el mundo" },
-    { "key": "camera.anchor.world.tooltip", "value": "Se queda exactamente donde la dejaste. Un trípode: el mundo se mueve a su alrededor, ella no se mueve." },
     { "key": "camera.anchor.attached", "value": "Sujeta a algo" },
-    { "key": "camera.anchor.attached.tooltip", "value": "Va sobre algo que se mueve: un vehículo, un ascensor, un jugador. El plano viaja con ello en lugar de quedarse atrás." },
-    { "key": "camera.anchorFollowsBody", "value": "Moverse con mi cuerpo" },
-    { "key": "camera.anchorFollowsBody.description", "value": "Lleva la cámara contigo cuando caminas físicamente por tu habitación, no solo cuando te mueves dentro del juego. Desactivado es más estable y es lo que conviene a un trípode; activado mantiene la cámara contigo cuando te alejas de donde empezaste." },
     { "key": "camera.anchorTarget", "value": "Sujeta a" },
-    { "key": "camera.anchorTarget.description", "value": "Qué transporta la cámara. Elige un jugador aquí, o usa los botones de abajo para sujetarla a algo del mundo." },
+    { "key": "camera.anchorTarget.description", "value": "El objeto generado al que la cámara va sujeta o al que mira." },
     { "key": "camera.anchorTarget.none", "value": "Nada" },
     { "key": "camera.anchorTarget.none.tooltip", "value": "Nada transporta la cámara, así que se mantiene donde está, igual que dejarla en el mundo." },
     { "key": "camera.anchorTarget.local", "value": "Yo" },
-    { "key": "camera.anchorTarget.local.tooltip", "value": "Va contigo, adondequiera que vayas." },
-    { "key": "camera.anchorToSurface", "value": "Sujetar al suelo" },
-    { "key": "camera.anchorToSurface.description", "value": "Sujeta la cámara a aquello sobre lo que está apoyada: una plataforma, un andamio, un ascensor. La opción a usar cuando has dejado la cámara sobre algo que se mueve." },
-    { "key": "camera.anchorToView", "value": "Sujetar a la vista" },
-    { "key": "camera.anchorToView.description", "value": "Sujeta la cámara a aquello hacia lo que apunta, para algo sobre lo que no puedes apoyarla." },
-    { "key": "camera.anchor.status", "value": "Estado de la sujeción" },
-    { "key": "camera.anchor.status.none", "value": "No se ha elegido nada, así que la cámara se mantiene donde está." },
-    { "key": "camera.anchor.status.riding", "value": "Acompañando" },
-    { "key": "camera.anchor.status.lost", "value": "Aquello a lo que estaba sujeta ha desaparecido. La cámara se mantiene donde estaba." },
     { "key": "camera.sensorSize", "value": "Tamaño del sensor" },
     { "key": "camera.shutterSpeed", "value": "Velocidad de obturación" },
     { "key": "camera.iso", "value": "ISO" },
@@ -518,6 +501,10 @@
     { "key": "camera.handFlyTurnSensitivity.description", "value": "Fuerza global de la rotación por seguimiento de mano, sumada a la zona muerta y el alcance de arriba. Por encima de 1, un giro de mano más pequeño alcanza la velocidad máxima; por debajo de 1, la suaviza. Compartido por Vuelo con mano izquierda y Rotación con mano derecha." },
     { "key": "camera.flyOnMenu", "value": "Mostrar el interruptor de vuelo en el menú principal" },
     { "key": "camera.flyOnMenu.description", "value": "Coloca un interruptor de vuelo en la barra del menú principal, para enviar la cámara al mundo y traerla de vuelta sin abrir este panel. Controla la cámara seleccionada aquí y se ilumina mientras esa cámara vuela." },
+    { "key": "camera.flyReturn", "value": "Volver tras volar" },
+    { "key": "camera.flyReturn.description", "value": "Una cámara con movimiento vuelve a él cuando los controles de vuelo quedan quietos. Desactivado, la cámara se queda donde la llevaste volando." },
+    { "key": "camera.flyReturnDelay", "value": "Retraso de regreso" },
+    { "key": "camera.flyReturnDelay.description", "value": "Segundos que los controles de vuelo deben quedar quietos antes de que una cámara que sigue a un sujeto vuelva a su sitio. 0 vuelve al instante." },
     { "key": "camera.follow", "value": "Seguimiento" },
     { "key": "camera.autoFollow", "value": "Seguimiento automático" },
     { "key": "camera.teleportToMe", "value": "Traer la cámara hacia mí" },
@@ -532,8 +519,8 @@
     { "key": "camera.detachedMarker.size.description", "value": "El tamaño con el que se dibuja el marcador, como fracción de su tamaño natural. En VR también puedes cambiarle el tamaño sujetándolo y separando ambas manos." },
     { "key": "camera.puckPreview", "value": "Vista previa al mirar el disco" },
     { "key": "camera.puckPreview.description", "value": "Muestra en el disco una pantalla con lo que ve la cámara siempre que esté fuera de tu mano y orientada hacia ti. Desaparece de nuevo cuando la cámara se aleja de tu vista, y nunca aparece en tus fotos ni transmisiones." },
-    { "key": "camera.followTarget", "value": "Jugador a filmar" },
-    { "key": "camera.followTarget.description", "value": "A quién sigue la cámara: a ti o a cualquier jugador de la instancia." },
+    { "key": "camera.followTarget", "value": "Jugador u objeto a filmar" },
+    { "key": "camera.followTarget.description", "value": "A quién o qué sigue la cámara: a ti, a cualquier jugador de la instancia o a cualquier objeto generado." },
     { "key": "camera.followPlayspace", "value": "Seguir mi cuerpo" },
     { "key": "camera.followPlayspace.description", "value": "Sigue el centro de masa de tu cuerpo, de modo que al moverte por la habitación sigues encuadrado." },
     { "key": "camera.lookAtMe", "value": "Mirarme" },
@@ -848,6 +835,8 @@
     { "key": "trackerLinking.tuning.rotationHalfLife.tooltip", "value": "Cuánto se suaviza la rotación del tracker emparejado para reducir el temblor." },
     { "key": "trackerLinking.tuning.calibrationTolerance.tooltip", "value": "Amplía la zona de aceptación de calibración de cada tracker. Súbelo si un tracker no se vincula durante la calibración de cuerpo completo." },
     { "key": "settings.nameplates.show.tooltip", "value": "Muestra etiquetas de nombre flotantes sobre los demás jugadores en el mundo." },
+    { "key": "settings.nameplates.showOwn", "value": "Mostrar mi placa de nombre" },
+    { "key": "settings.nameplates.showOwn.tooltip", "value": "Muestra tu propia placa de nombre sobre tu cabeza. Solo la ves tú. Los espejos no muestran placas; usa la tercera persona para verla." },
     { "key": "settings.nameplates.menuOnly.tooltip", "value": "Muestra las placas de nombre de los demás jugadores solo mientras tu menú está abierto." },
     { "key": "settings.nameplates.hoverMenuOnly.tooltip", "value": "Muestra la placa de nombre de un jugador solo mientras lo estás apuntando." },
     { "key": "settings.nameplates.selectDistance.tooltip", "value": "Distancia máxima a la que puedes seleccionar las placas de nombre de los demás jugadores." },
@@ -1699,11 +1688,15 @@
     { "key": "camera.noiseAmplitude.description", "value": "Escala toda la vibración. 0 es perfectamente estable." },
     { "key": "camera.noiseFrequency", "value": "Velocidad de vibración" },
     { "key": "camera.modifiers", "value": "Movimiento" },
+    { "key": "camera.subjectFacing", "value": "Frente del sujeto" },
+    { "key": "camera.subjectFacing.description", "value": "Qué dirección cuenta como el frente del sujeto para todo lo que gira con él. Cuerpo se mantiene estable mientras mira alrededor, Cabeza sigue hacia donde mira." },
+    { "key": "camera.subjectFacing.body", "value": "Cuerpo" },
+    { "key": "camera.subjectFacing.head", "value": "Cabeza" },
     { "key": "camera.tab.effects", "value": "Efectos de movimiento" },
     { "key": "camera.subject", "value": "Sujeto" },
     { "key": "camera.modifier.position", "value": "Posición de la cámara" },
     { "key": "camera.modifier.position.description", "value": "Qué decide dónde se sitúa la cámara. Se coloca uno a la vez, para que nada compita por el control." },
-    { "key": "camera.modifier.rotation", "value": "Apuntado de la cámara" },
+    { "key": "camera.modifier.rotation", "value": "Rotación de la cámara" },
     { "key": "camera.modifier.rotation.description", "value": "Qué decide hacia dónde apunta la cámara. Se coloca uno a la vez." },
     { "key": "camera.modifier.advanced", "value": "Avanzado" },
     { "key": "camera.modifier.advanced.description", "value": "Los propios controles del modo ajustado. La mayoría de los planos nunca los necesitan." },
@@ -1727,12 +1720,27 @@
     { "key": "camera.modifier.frameSubject.description", "value": "Se acerca o aleja para mantener al sujeto con un tamaño elegido en el encuadre." },
     { "key": "camera.modifier.lockedOff", "value": "Quedarse quieta" },
     { "key": "camera.modifier.lockedOff.description", "value": "Se queda exactamente donde se colocó, como un trípode." },
+    { "key": "camera.modifier.attachedToAnchor", "value": "Sujeta al ancla" },
+    { "key": "camera.modifier.attachedToAnchor.description", "value": "Mantiene su lugar sobre aquello a lo que está sujeta y va a donde vaya." },
+    { "key": "camera.modifier.lookAtAnchor", "value": "Mirar al ancla" },
+    { "key": "camera.modifier.lookAtAnchor.description", "value": "Mantiene el ancla justo en el centro, esté o no sujeta la cámara a ella." },
+    { "key": "camera.modifier.customPosition", "value": "Personalizada" },
+    { "key": "camera.modifier.customPosition.description", "value": "Se coloca en la posición del mundo que escribas." },
+    { "key": "camera.modifier.customRotation", "value": "Personalizada" },
+    { "key": "camera.modifier.customRotation.description", "value": "Mantiene la rotación que ajustes." },
+    { "key": "camera.customPositionX", "value": "Posición X" },
+    { "key": "camera.customPositionY", "value": "Posición Y" },
+    { "key": "camera.customPositionZ", "value": "Posición Z" },
+    { "key": "camera.customPosition.description", "value": "Posición en el mundo en metros. Se actualiza al volar la cámara." },
+    { "key": "camera.customTilt", "value": "Inclinación" },
+    { "key": "camera.customPan", "value": "Paneo" },
+    { "key": "camera.customRoll", "value": "Balanceo" },
     { "key": "camera.modifier.freeLook", "value": "Vista libre" },
     { "key": "camera.modifier.freeLook.description", "value": "Tú la apuntas. Nada dirige la cámara por ti." },
     { "key": "camera.modifier.lookAtSubject", "value": "Mirar al sujeto" },
-    { "key": "camera.modifier.lookAtSubject.description", "value": "Mantiene al sujeto justo en el centro, en cada fotograma." },
-    { "key": "camera.modifier.compose", "value": "Mirar al sujeto (suave)" },
-    { "key": "camera.modifier.compose.description", "value": "Mantiene al sujeto dentro de una zona muerta y una zona suave, para que los movimientos pequeños no muevan la cámara." },
+    { "key": "camera.modifier.lookAtSubject.description", "value": "Apunta al sujeto. La suavidad define cuánto puede moverse antes de que la cámara lo siga." },
+    { "key": "camera.softness", "value": "Suavidad" },
+    { "key": "camera.softness.description", "value": "En 0 el sujeto queda justo en el centro. Con valores más altos puede desplazarse más por el encuadre antes de que la cámara gire." },
     { "key": "camera.modifier.matchSubject", "value": "Igualar la orientación del sujeto" },
     { "key": "camera.modifier.matchSubject.description", "value": "Copia la orientación propia del sujeto, para planos por encima del hombro." },
     { "key": "camera.modifier.aimAlongTrack", "value": "Apuntar a lo largo del raíl" },
@@ -1747,7 +1755,6 @@
     { "key": "camera.modifier.shake.description", "value": "Deriva de posición y rotación, para un personaje de mano o aéreo." },
     { "key": "camera.modifier.lensOverride", "value": "Anulación del campo de visión" },
     { "key": "camera.modifier.lensOverride.description", "value": "Mantiene el campo de visión en el valor de abajo en lugar del control de Objetivo." },
-    { "key": "camera.modifier.needsSubject", "value": "Inactivo: este efecto necesita a alguien que filmar, y no hay ningún Sujeto elegido." },
     { "key": "camera.modifier.steadySubject", "value": "Estabilizar sujeto" },
     { "key": "camera.modifier.steadySubject.description", "value": "Estabiliza al sujeto antes de que nada lo filme, para que el balanceo de la cabeza y las vibraciones de seguimiento nunca lleguen al plano." },
     { "key": "camera.modifier.avoidCollision", "value": "Detenerse en las paredes" },
@@ -1783,8 +1790,16 @@
     { "key": "camera.aimPoint.normal.tooltip", "value": "Un punto fijo a la altura de la cabeza en la línea central del cuerpo. No se mueve aunque se incline o asienta." },
     { "key": "camera.aimPoint.head", "value": "Cabeza" },
     { "key": "camera.aimPoint.head.tooltip", "value": "Su propia cabeza, de modo que permanece centrada aunque se incline, se agache o mire alrededor. El enfoque también la sigue." },
-    { "key": "camera.aimPoint.fullBody", "value": "Cuerpo completo" },
-    { "key": "camera.aimPoint.fullBody.tooltip", "value": "El punto medio del avatar desde los pies hasta la coronilla, con el encuadre ajustado a su altura completa para que no se corte nada. Sustituye a Tamaño del sujeto." },
+    { "key": "camera.aimPoint.leftHand", "value": "Mano izquierda" },
+    { "key": "camera.aimPoint.leftHand.tooltip", "value": "Esta parte de su cuerpo, de modo que permanece centrada mientras se mueve. El enfoque también la sigue." },
+    { "key": "camera.aimPoint.rightHand", "value": "Mano derecha" },
+    { "key": "camera.aimPoint.rightHand.tooltip", "value": "Esta parte de su cuerpo, de modo que permanece centrada mientras se mueve. El enfoque también la sigue." },
+    { "key": "camera.aimPoint.hips", "value": "Caderas" },
+    { "key": "camera.aimPoint.hips.tooltip", "value": "Esta parte de su cuerpo, de modo que permanece centrada mientras se mueve. El enfoque también la sigue." },
+    { "key": "camera.aimPoint.leftFoot", "value": "Pie izquierdo" },
+    { "key": "camera.aimPoint.leftFoot.tooltip", "value": "Esta parte de su cuerpo, de modo que permanece centrada mientras se mueve. El enfoque también la sigue." },
+    { "key": "camera.aimPoint.rightFoot", "value": "Pie derecho" },
+    { "key": "camera.aimPoint.rightFoot.tooltip", "value": "Esta parte de su cuerpo, de modo que permanece centrada mientras se mueve. El enfoque también la sigue." },
     { "key": "camera.framingSize", "value": "Ocupación del encuadre" },
     { "key": "camera.framingSize.description", "value": "Cuánto del encuadre debe ocupar el sujeto." },
     { "key": "camera.framingMin", "value": "Distancia mínima" },
@@ -1808,14 +1823,12 @@
     { "key": "camera.dolly.inactive", "value": "Traza un raíl aquí y luego elige Raíl de dolly como Posición de la cámara para recorrerlo." },
     { "key": "camera.modifier.subject", "value": "Sujeto" },
     { "key": "camera.modifier.subject.description", "value": "A quién está filmando la cámara. Los controles de posición y apuntado usan a quien esto resuelva." },
-    { "key": "camera.modifier.followPlayer", "value": "Un jugador" },
-    { "key": "camera.modifier.followPlayer.description", "value": "Un jugador: tú, o quien se elija de la instancia." },
+    { "key": "camera.modifier.followPlayer", "value": "Un jugador u objeto" },
+    { "key": "camera.modifier.followPlayer.description", "value": "Un jugador u objeto: tú, o quien o lo que se elija de la instancia." },
     { "key": "camera.modifier.targetGroup", "value": "Grupo de jugadores" },
     { "key": "camera.modifier.targetGroup.description", "value": "Todos los del grupo a la vez, encuadrados como un solo sujeto para que un plano general los contenga a todos." },
     { "key": "camera.modifier.fixedPoint", "value": "Punto en el mundo" },
     { "key": "camera.modifier.fixedPoint.description", "value": "Un lugar en el mundo en lugar de una persona. No tiene orientación propia, así que los demás modificadores reciben los ejes del mundo y una mira fija." },
-    { "key": "camera.modifier.noSubject", "value": "Nadie" },
-    { "key": "camera.modifier.noSubject.description", "value": "No filma a nadie. Los controles que necesitan un sujeto se quedan donde estaban." },
     { "key": "camera.groupIncludesMe", "value": "Incluirme" },
     { "key": "camera.groupIncludesMe.description", "value": "Encuádrate a ti mismo como parte del grupo, junto con todos los demás que lo forman." },
     { "key": "camera.groupFill", "value": "Añadir a todos los presentes" },
@@ -1853,6 +1866,13 @@
     { "key": "camera.bindingMode.worldSpace.tooltip", "value": "El desplazamiento está fijado al mundo, de modo que el sujeto puede girar sobre sí mismo sin mover la cámara." },
     { "key": "camera.bindingMode.simpleFollow", "value": "Mantener lado actual" },
     { "key": "camera.bindingMode.simpleFollow.tooltip", "value": "Mantiene la distancia pero conserva el lado en el que ya está la cámara, así que nunca gira a su alrededor." },
+    { "key": "camera.bindingMode.faceSubject", "value": "Frente al sujeto" },
+    { "key": "camera.faceSmoothing", "value": "Suavizado de giro" },
+    { "key": "camera.faceSmoothing.description", "value": "Segundos que tarda la cámara en girar para quedar frente al sujeto cuando sigue un giro. Más alto es más suave." },
+    { "key": "camera.faceDeadZone", "value": "Zona muerta de giro" },
+    { "key": "camera.faceDeadZone.description", "value": "Grados que el sujeto puede girar o balancearse antes de que la cámara se mueva para quedar de frente. Los pequeños movimientos de cadera dentro de ella se ignoran." },
+    { "key": "camera.faceDelay", "value": "Retraso de seguimiento" },
+    { "key": "camera.faceDelay.description", "value": "Segundos que el sujeto debe seguir girado más allá de la zona muerta antes de que la cámara empiece a seguirlo, para que una mirada rápida a un lado no la mueva." },
     { "key": "camera.noiseProfile.off", "value": "Desactivado" },
     { "key": "camera.noiseProfile.off.tooltip", "value": "Perfectamente quieta." },
     { "key": "camera.noiseProfile.handheld", "value": "De mano" },
@@ -2756,6 +2776,7 @@
     { "key": "settings.graphics.performanceBar.segment.jiggle", "value": "Física de rebote" },
     { "key": "settings.graphics.performanceBar.segment.voice", "value": "Voz" },
     { "key": "settings.graphics.performanceBar.segment.renderDispatch", "value": "Despacho de renderizado" },
+    { "key": "settings.graphics.performanceBar.scripts", "value": "Scripts por contenido:" },
     { "key": "settings.graphics.rendering.title", "value": "Renderizado" },
     { "key": "settings.graphics.rendering.description", "value": "Resolución y opciones relacionadas con el rendimiento." },
     { "key": "settings.graphics.memoryAllocation", "value": "Presupuesto de memoria de texturas" },
@@ -2987,10 +3008,11 @@
     { "key": "settings.graphics.gi.fireflyClamp", "value": "Límite de muestra" },
     { "key": "settings.graphics.gi.fireflyClamp.tooltip", "value": "Lo máximo que puede aportar una sola muestra. Un rayo que impacta en algo muy brillante es lo que produce un píxel brillante aislado que el filtro luego difumina sobre sus vecinos; este es el límite que lo evita. Un valor más bajo es más estable y da un resultado algo más tenue." },
     { "key": "settings.graphics.gi.layers", "value": "Rebote de luz desde" },
-    { "key": "settings.graphics.gi.layers.tooltip", "value": "Qué puede impactar el camino trazado por rayos. Mundo + avatares lo es todo, y es como ha funcionado siempre el rebote. Mundo deja a las personas fuera del trazado, así que la sala se sigue iluminando a sí misma pero nadie tiñe la pared de al lado. Avatares es, con diferencia, lo más barato, porque la escena trazada se reduce entonces a un puñado de cápsulas en vez de todo el mundo. Solo con trazado de rayos: Espacio de pantalla rebota lo que la cámara ya haya dibujado y no tiene escena que filtrar." },
+    { "key": "settings.graphics.gi.layers.tooltip", "value": "De dónde viene la luz que rebota. Avatares: lo que brilla en los avatares y lo que rebota en ellos. Mundos: todo menos los avatares. Ambos: el mundo y los avatares juntos. Solo brillo de avatares: solo lo que brilla en los avatares, la opción más barata. Con cualquier opción la luz cae sobre el mundo y sobre los avatares." },
+    { "key": "settings.graphics.gi.layers.avatarGlow", "value": "Solo brillo de avatares" },
     { "key": "settings.graphics.gi.layers.avatars", "value": "Avatares" },
-    { "key": "settings.graphics.gi.layers.world", "value": "Mundo" },
-    { "key": "settings.graphics.gi.layers.worldAndAvatars", "value": "Mundo + avatares" },
+    { "key": "settings.graphics.gi.layers.world", "value": "Mundos" },
+    { "key": "settings.graphics.gi.layers.worldAndAvatars", "value": "Ambos" },
     { "key": "settings.graphics.gi.skinned", "value": "Avatares con GI" },
     { "key": "settings.graphics.gi.skinned.tooltip", "value": "Si los avatares rebotan y bloquean luz en el modo de trazado de rayos. Se trazan como cápsulas sobre sus huesos en lugar de como su malla completa, así que todos siguen su propio movimiento cada fotograma en vez de que unas pocas personas se queden rezagadas por turnos. Desactivado deja a las personas completamente fuera del rebote." },
     { "key": "settings.graphics.gi.skinned.off", "value": "Desactivado" },
@@ -3827,6 +3849,10 @@
     { "key": "settings.graphics.avatarRangeIndicator.description", "value": "Muestra un círculo del rango de visibilidad de avatares a tus pies." },
     { "key": "settings.remoteAudio.hearingRangeIndicator", "value": "Indicador de rango de audición" },
     { "key": "settings.remoteAudio.hearingRangeIndicator.tooltip", "value": "Muestra un círculo a tus pies que marca a qué distancia puedes oír a otros jugadores." },
+    { "key": "settings.remoteAudio.useAlternateHearingRange", "value": "Usar rango de audición alternativo" },
+    { "key": "settings.remoteAudio.useAlternateHearingRange.tooltip", "value": "Cambia al rango alternativo de abajo sin modificar el rango de audición que has elegido. Desactívalo para volver." },
+    { "key": "settings.remoteAudio.alternateHearingRange", "value": "Rango de audición alternativo" },
+    { "key": "settings.remoteAudio.alternateHearingRange.tooltip", "value": "A qué distancia oyes a otros jugadores mientras el rango alternativo está activado." },
     { "key": "settings.microphone.rangeIndicator", "value": "Indicador de rango de micrófono" },
     { "key": "settings.microphone.rangeIndicator.tooltip", "value": "Muestra un círculo a tus pies que marca hasta dónde llega tu voz. Coincide con el color de tu micrófono." },
     { "key": "settings.developer.enableStatistics", "value": "Activar estadísticas" },
@@ -5470,6 +5496,12 @@
     { "key": "settings.graphics.upscalerQuality.ultraPerformance", "value": "Rendimiento ultra" },
     { "key": "settings.graphics.upscalerQuality.ultraPerformance.tooltip", "value": "Renderiza un tercio de la resolución en cada eje. La opción más rápida, mejor reservarla para pantallas de muy alta resolución." },
     { "key": "settings.graphics.upscalerSharpness", "value": "Nitidez del escalador" },
+    { "key": "settings.graphics.sharpening", "value": "Nitidez" },
+    { "key": "settings.graphics.sharpening.tooltip", "value": "Hace la imagen más nítida. 0 lo desactiva. Los valores altos pueden parpadear, sobre todo en un visor." },
+    { "key": "settings.graphics.anisotropicFiltering", "value": "Nitidez en ángulo" },
+    { "key": "settings.graphics.anisotropicFiltering.tooltip", "value": "Mantiene nítidos suelos y paredes vistos en ángulo. Auto sigue el nivel de calidad." },
+    { "key": "settings.graphics.textureDetail", "value": "Detalle de texturas" },
+    { "key": "settings.graphics.textureDetail.tooltip", "value": "Menos detalle ahorra memoria de vídeo, pero se ve más borroso de cerca." },
     { "key": "settings.graphics.upscalerSharpness.tooltip", "value": "Aumenta la nitidez de la imagen escalada para recuperar el detalle fino que DLSS y FSR suavizan. 0 desactiva el aumento de nitidez." },
     { "key": "settings.main.buildInfo.buildGuid", "value": "GUID de compilación" },
     { "key": "settings.main.buildInfo.dataPath", "value": "Ruta de datos" },
@@ -5949,8 +5981,280 @@
       "value": "{0} s"
     },
     {
-      "key": "loading.bar.remaining",
-      "value": "quedan ~{0}"
+      "key": "settings.bodyTracking.elbowReachSoftness.title",
+      "value": "Suavizado de extensión del codo"
+    },
+    {
+      "key": "settings.bodyTracking.elbowHintRotationOnly.title",
+      "value": "Tracker de codo solo por rotación"
+    },
+    {
+      "key": "settings.bodyTracking.elbowHintRotationOnly.title.tooltip",
+      "value": "Coloca el codo usando solo la rotación del tracker de codo, sin tener en cuenta su posición. Desactivado usa la posición del tracker y pasa a su rotación cerca de la extensión completa."
+    },
+    {
+      "key": "settings.bodyTracking.elbowReachSoftness.title.tooltip",
+      "value": "Con qué suavidad llega el codo a la extensión completa al estirar el brazo. Con valores más altos empieza antes; la mano se detiene un poco antes del mando cerca del alcance máximo. 0 = desactivado."
+    },
+    {
+      "key": "settings.bodyTracking.kneeReachSoftness.title",
+      "value": "Suavizado de extensión de la rodilla"
+    },
+    {
+      "key": "settings.bodyTracking.kneeReachSoftness.title.tooltip",
+      "value": "Con qué suavidad llega la rodilla a la extensión completa. Con valores más altos empieza antes; el pie se detiene un poco antes de su objetivo cerca del alcance máximo. 0 = desactivado."
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.title.tooltip",
+      "value": "Cuánto puedes girar la cabeza antes de que el torso empiece a girar suavemente con ella."
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.title.tooltip",
+      "value": "Con qué rapidez gira suavemente el torso con tu cabeza antes del límite fijo."
+    },
+    {
+      "key": "calibration.summary.source.estimated",
+      "value": "estimado a partir de tu altura"
+    },
+    {
+      "key": "library.openFile",
+      "value": "Abrir archivo"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle",
+      "value": "Caracteres chinos / japoneses / coreanos"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.tooltip",
+      "value": "El chino, el japonés y el coreano comparten muchos caracteres que se dibujan de forma distinta en cada idioma, y Hong Kong y Taiwán también difieren. Esto elige qué formas usar cuando el propio texto no lo indica. Auto sigue el idioma de tu menú y después el idioma y la región del sistema. Los mensajes y nombres que contienen kana o hangul siempre usan las formas japonesas o coreanas."
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.auto",
+      "value": "Auto"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.ja",
+      "value": "日本語 (japonés)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHans",
+      "value": "简体中文 (chino simplificado)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHant",
+      "value": "繁體中文 台灣 (chino tradicional, Taiwán)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHK",
+      "value": "繁體中文 香港 (chino tradicional, Hong Kong)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.ko",
+      "value": "한국어 (coreano)"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend",
+      "value": "API del trazado de rutas"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.tooltip",
+      "value": "Qué API gráfica usa el proceso de trazado de rutas. DirectX es la predeterminada en Windows; Vulkan es el mismo trazador que funciona en Linux y da la misma imagen."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.directx",
+      "value": "DirectX"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.vulkan",
+      "value": "Vulkan"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu",
+      "value": "GPU del trazado de rutas"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu.tooltip",
+      "value": "Qué tarjeta gráfica ejecuta el trazado de rutas. Una segunda tarjeta le quita ese trabajo a la que dibuja el juego, a cambio de copiar cada fotograma entre ellas, lo que retrasa un poco los cambios de luz. Solo con DirectX."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerInProcess",
+      "value": "Ejecutar el trazado de rutas dentro de Basis"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerInProcess.tooltip",
+      "value": "Solo DirectX. Ejecuta el trazado de rutas dentro del proceso del juego y comparte sus texturas directamente en lugar de copiarlas desde un proceso aparte. Ahorra una copia, pero da tirones cuando el trazador se retrasa. Desactivado usa el proceso aparte."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu.sameAsGame",
+      "value": "Igual que el juego"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays",
+      "value": "Rayos del trazado de rutas"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.tooltip",
+      "value": "Rayos trazados por píxel. Más rayos dan una iluminación más suave y estable, y cuestan más tiempo de GPU. Auto sigue el ajuste de calidad."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.auto",
+      "value": "Auto"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.2",
+      "value": "2"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.4",
+      "value": "4"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.8",
+      "value": "8"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.16",
+      "value": "16"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.32",
+      "value": "32"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays",
+      "value": "Rayos de avatar del trazado de rutas"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays.tooltip",
+      "value": "Rayos adicionales para cada píxel de un avatar. Los avatares se mueven, así que la caché de iluminación compartida no les va bien; más rayos les dan una luz indirecta más limpia y precisa, y solo cuestan tiempo de GPU donde hay avatares en pantalla."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays.off",
+      "value": "Desactivado"
+    },
+    {
+      "key": "settings.controls.pointer.title",
+      "value": "Puntero"
+    },
+    {
+      "key": "settings.controls.pointer.description",
+      "value": "Lo estable que es el puntero de la mano y cómo se dibuja su línea."
+    },
+    {
+      "key": "settings.controls.pointer.smoothing",
+      "value": "Suavizado del puntero"
+    },
+    {
+      "key": "settings.controls.pointer.smoothing.tooltip",
+      "value": "Estabiliza el puntero de VR frente al temblor de la mano. El puntero va un poco por detrás del mando y los clics caen donde se dibuja el puntero."
+    },
+    {
+      "key": "settings.controls.pointer.strength",
+      "value": "Intensidad del suavizado"
+    },
+    {
+      "key": "settings.controls.pointer.strength.tooltip",
+      "value": "Cuánto se estabilizan los movimientos pequeños cuando la mano está casi quieta. Más alto es más estable, pero va más retrasado."
+    },
+    {
+      "key": "settings.controls.pointer.release",
+      "value": "Velocidad de liberación del suavizado"
+    },
+    {
+      "key": "settings.controls.pointer.release.tooltip",
+      "value": "Velocidad de giro, en grados por segundo, a la que el suavizado se suelta por completo. Con valores más bajos, los giros rápidos siguen antes al mando."
+    },
+    {
+      "key": "settings.controls.pointer.maxLag",
+      "value": "Retraso máximo del puntero"
+    },
+    {
+      "key": "settings.controls.pointer.maxLag.tooltip",
+      "value": "Lo máximo que el puntero suavizado puede quedarse atrás respecto a donde apunta tu mando."
+    },
+    {
+      "key": "settings.controls.pointer.curvedLine",
+      "value": "Línea de puntero curva"
+    },
+    {
+      "key": "settings.controls.pointer.curvedLine.tooltip",
+      "value": "Dibuja el puntero saliendo de tu mano en su dirección real y curvándose hacia el objetivo suavizado. Desactivado dibuja una línea recta hasta el objetivo."
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.title",
+      "value": "Zona suave de yaw del torso (°)"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.description",
+      "value": "Grados que puede girar la cabeza antes de que el torso empiece a seguirla con suavidad. Entre este valor y Holgura de yaw del torso, el torso gira gradualmente y se queda a esta distancia por detrás de la cabeza. Si es igual o mayor que Holgura de yaw del torso, el seguimiento suave se desactiva. Predeterminado: 35"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.title",
+      "value": "Velocidad de seguimiento suave de yaw del torso"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.description",
+      "value": "Con qué rapidez sigue el torso a la cabeza dentro de la zona suave. Se acelera cuando la cabeza se acerca al límite fijo. 0 = sin seguimiento suave. Predeterminado: 3"
+    },
+    {
+      "key": "settings.platform.mode.webxr",
+      "value": "WebXR"
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrUnsupported",
+      "value": "Este navegador no tiene ningún visor WebXR disponible o no admite WebXR con WebGPU. Conecta un visor o activa la vinculación WebXR WebGPU en las opciones experimentales del navegador."
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrDenied",
+      "value": "El navegador no inició la sesión de VR. Puede que se haya rechazado o que la solicitud no viniera de un clic."
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrDevice",
+      "value": "El navegador no pudo compartir su dispositivo gráfico con el visor."
+    },
+    {
+      "key": "settings.cilboxPermissions.cap.spawnProps",
+      "value": "Generar objetos desde tu avatar con las mismas partes que puede usar un objeto del mundo"
+    },
+    {
+      "key": "settings.cilboxPermissions.cap.animationEvents",
+      "value": "Volver a activar los eventos de animación"
+    },
+    {
+      "key": "settings.cilboxPermissions.why.spawnProps",
+      "value": "Los objetos que genera un avatar normalmente solo conservan lo que los avatares pueden contener. Esto les permite conservar todo lo que puede contener un objeto del mundo, como objetos que se pueden coger, botones y reproductores multimedia."
+    },
+    {
+      "key": "settings.cilboxPermissions.why.animationEvents",
+      "value": "Basis elimina los eventos de animación del contenido porque pueden llamar por su nombre a métodos de cualquier componente, fuera del entorno aislado de los scripts. Esto permite que los scripts los vuelvan a añadir y los activen."
+    },
+    {
+      "key": "settings.bodyTracking.ikMode.bestFit",
+      "value": "Mejor ajuste"
+    },
+    {
+      "key": "settings.bodyTracking.ikMode.bestFit.tooltip",
+      "value": "Equilibra la altura de los ojos y la envergadura, dando más peso a la altura de los ojos. Útil para avatares con proporciones distintas a las tuyas."
+    },
+    {
+      "key": "settings.bodyTracking.armRatio",
+      "value": "Proporción de los brazos"
+    },
+    {
+      "key": "settings.bodyTracking.armRatio.tooltip",
+      "value": "Lo largos que son tus brazos para tu altura. Más alto te hace más pequeño en comparación con el avatar; más bajo te hace más grande. El 45 % le va bien a la mayoría. Se usa al ajustar el tamaño por los brazos."
+    },
+    {
+      "key": "settings.platform.mode.webxr.description",
+      "value": "VR inmersiva en el navegador mediante WebXR. Al salir de VR desde el navegador se vuelve a Escritorio."
+    },
+    {
+      "key": "settings.admin.title.keepSharedMediaOnLeave",
+      "value": "Conservar los medios compartidos cuando se van los jugadores"
+    },
+    {
+      "key": "settings.admin.title.keepSharedMediaOnLeave.tooltip",
+      "value": "Las imágenes y los clips de vídeo o audio se quedan cuando se va el jugador que los compartió, y otro jugador de la instancia se hace cargo de ellos. Desactivado, desaparecen para todos cuando se va."
     }
   ]
 }

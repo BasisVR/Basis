@@ -323,6 +323,9 @@ public class BasisOpenXRHandInput : BasisInputController
         PoseLost = _poseDevice == null || !_poseDevice.added || !_poseDevice.enabled
             || _devicePositionControl == null || _deviceRotationControl == null
             || (_trackingStateControl != null && (_trackingStateControl.ReadValue() & poseMask) != poseMask);
+        // Hand tracking can run with no controller device, and then these controls say nothing about the hand.
+        PointerPoseLost = TrackingHardware != BasisTrackingHardware.Optical
+            && (_poseDevice == null || !_poseDevice.added || (_trackingStateControl != null && (_trackingStateControl.ReadValue() & poseMask) == 0));
         if (_devicePositionControl != null)
         {
             Vector3 position = _devicePositionControl.ReadValue();

@@ -91,19 +91,18 @@ namespace UnityEditor.Rendering.Universal.ShaderGraph
             definition.name = filterName;
             definition.filterName = filterName;
             definition.parameters = parameters.ToArray();
-            definition.passes = new[]
+
+            // No settings callback: a pass with one draws one element at a time. UI Toolkit writes each binding's
+            // parameter itself, converted to the pass's color space.
+            var pass = new PostProcessingPass
             {
-                // No settings callback: a pass with one draws one element at a time. UI Toolkit writes each binding's
-                // parameter itself, converted to the pass's color space.
-                new PostProcessingPass
-                {
-                    material = material,
-                    passIndex = 0,
-                    parameterBindings = bindingsArray,
-                    readMargins = readMargins,
-                    writeMargins = writeMargins,
-                }
+                material = material,
+                passIndex = 0,
+                parameterBindings = bindingsArray,
+                writeMargins = writeMargins,
             };
+            PostProcessingPassBridge.SetReadMargins(ref pass, readMargins);
+            definition.passes = new[] { pass };
             return definition;
         }
     }

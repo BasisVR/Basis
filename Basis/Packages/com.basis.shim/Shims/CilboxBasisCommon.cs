@@ -1658,6 +1658,17 @@ namespace Cilbox
 			budgetWatch.Add(this);
 		}
 
+		internal static void ReadScriptTimes(Basis.Scripts.Drivers.BasisContentScriptTimes times)
+		{
+			for (int i = 0; i < budgetWatch.Count; i++)
+			{
+				if (budgetWatch[i] != null)
+				{
+					CilboxProfiler.AddScriptTime(budgetWatch[i], times);
+				}
+			}
+		}
+
 		static void ResetIdleBudgets()
 		{
 			for (int i = budgetWatch.Count - 1; i >= 0; i--)

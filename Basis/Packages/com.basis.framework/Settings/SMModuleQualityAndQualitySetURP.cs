@@ -135,6 +135,16 @@ namespace BattlePhaze.SettingsManager.Integrations
                 ApplyOpaqueDownsampling(optionValue);
                 return;
             }
+            if (matchedSettingName == BasisSettingsDefaults.AnisotropicFiltering.BindingKey)
+            {
+                ApplyAnisotropicFiltering(optionValue, BasisQualityTier.Current);
+                return;
+            }
+            if (matchedSettingName == BasisSettingsDefaults.TextureDetail.BindingKey)
+            {
+                ApplyTextureDetail(optionValue, BasisQualityTier.Current);
+                return;
+            }
             if (matchedSettingName != K_QUALITY_LEVEL)
                 return;
 
@@ -151,31 +161,31 @@ namespace BattlePhaze.SettingsManager.Integrations
             switch (optionValue)
             {
                 case "very low":
-                    ApplyQualitySettings(BasisQualityTier.VeryLow, AnisotropicFiltering.Disable, 256, false);
+                    ApplyQualitySettings(BasisQualityTier.VeryLow, 256, false);
                     Data.renderPostProcessing = false;
                     if (ChangeTerrainSettings) ChangeQualityOfTerrain(VeryLowTerrain);
                     break;
 
                 case "low":
-                    ApplyQualitySettings(BasisQualityTier.Low, AnisotropicFiltering.Enable, 512, true);
+                    ApplyQualitySettings(BasisQualityTier.Low, 512, true);
                     Data.renderPostProcessing = true;
                     if (ChangeTerrainSettings) ChangeQualityOfTerrain(LowTerrain);
                     break;
 
                 case "medium":
-                    ApplyQualitySettings(BasisQualityTier.Medium, AnisotropicFiltering.Enable, 1024, true);
+                    ApplyQualitySettings(BasisQualityTier.Medium, 1024, true);
                     Data.renderPostProcessing = true;
                     if (ChangeTerrainSettings) ChangeQualityOfTerrain(MediumTerrain);
                     break;
 
                 case "high":
-                    ApplyQualitySettings(BasisQualityTier.High, AnisotropicFiltering.Enable, 2048, true);
+                    ApplyQualitySettings(BasisQualityTier.High, 2048, true);
                     Data.renderPostProcessing = true;
                     if (ChangeTerrainSettings) ChangeQualityOfTerrain(HighTerrain);
                     break;
 
                 case "ultra":
-                    ApplyQualitySettings(BasisQualityTier.Ultra, AnisotropicFiltering.Enable, 4096, true);
+                    ApplyQualitySettings(BasisQualityTier.Ultra, 4096, true);
                     Data.renderPostProcessing = true;
                     if (ChangeTerrainSettings) ChangeQualityOfTerrain(UltraTerrain);
                     break;
@@ -383,13 +393,46 @@ namespace BattlePhaze.SettingsManager.Integrations
             return null;
         }
 
+        // Auto is what the quality level has always done: off at the lowest, above it whatever each texture was imported with.
+        public static AnisotropicFiltering AnisotropicMode(string optionValue, int tier, out int limit)
+        {
+            limit = -1;
+            if (string.Equals(optionValue, "off", System.StringComparison.OrdinalIgnoreCase))
+            {
+                return AnisotropicFiltering.Disable;
+            }
+            if (int.TryParse(optionValue, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int samples) && samples > 1)
+            {
+                limit = Mathf.Min(samples, 16);
+                return AnisotropicFiltering.ForceEnable;
+            }
+            return tier == BasisQualityTier.VeryLow ? AnisotropicFiltering.Disable : AnisotropicFiltering.Enable;
+        }
+
+        // Mip levels left out. The lowest quality level leaves one out itself, and the setting never brings that one back.
+        public static int TextureMipmapLimit(string optionValue, int tier)
+        {
+            int dropped = string.Equals(optionValue, "quarter", System.StringComparison.OrdinalIgnoreCase) ? 2 : string.Equals(optionValue, "half", System.StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+            return Mathf.Max(dropped, TextureMipmapLimitByTier[tier]);
+        }
+
+        private static void ApplyAnisotropicFiltering(string optionValue, int tier)
+        {
+            QualitySettings.anisotropicFiltering = AnisotropicMode(optionValue, tier, out int limit);
+            Texture.SetGlobalAnisotropicFilteringLimits(limit, limit);
+        }
+
+        private static void ApplyTextureDetail(string optionValue, int tier)
+        {
+            QualitySettings.globalTextureMipmapLimit = TextureMipmapLimit(optionValue, tier);
+        }
+
         private void ApplyQualitySettings(
             int tier,
-            AnisotropicFiltering anisotropicFilter,
             int particleBudget,
             bool renderShadows)
         {
-            QualitySettings.anisotropicFiltering = anisotropicFilter;
+            ApplyAnisotropicFiltering(BasisSettingsDefaults.AnisotropicFiltering.RawValue, tier);
             QualitySettings.particleRaycastBudget = particleBudget;
 
             // Geometry / skinning cost. lodBias shipped at 2 on every platform tier, which
@@ -397,7 +440,7 @@ namespace BattlePhaze.SettingsManager.Integrations
             // the authored distance.
             QualitySettings.lodBias = LodBiasByTier[tier];
             QualitySettings.skinWeights = SkinWeightsByTier[tier];
-            QualitySettings.globalTextureMipmapLimit = TextureMipmapLimitByTier[tier];
+            ApplyTextureDetail(BasisSettingsDefaults.TextureDetail.RawValue, tier);
             QualitySettings.softParticles = tier >= BasisQualityTier.Medium;
             QualitySettings.realtimeReflectionProbes = tier >= BasisQualityTier.Medium;
             QualitySettings.softVegetation = tier >= BasisQualityTier.Low;

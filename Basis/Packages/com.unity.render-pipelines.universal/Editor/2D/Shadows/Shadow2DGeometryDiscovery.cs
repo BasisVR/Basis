@@ -105,7 +105,7 @@ namespace UnityEditor.Rendering.Universal
             // The registry caches its dictionary; it has to see the new list.
             ShadowGeometryGeneratorRegistry.Invalidate();
 
-            EditorUtility.SetDirty(GraphicsSettings.currentRenderPipelineGlobalSettings);
+            EditorUtility.SetDirty(UniversalRenderPipelineGlobalSettings.instance);
             return true;
         }
 

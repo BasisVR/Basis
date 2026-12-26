@@ -176,10 +176,17 @@ namespace BasisPermissions
         public void SaveToXml(string pathOverride = null)
         {
             string path = pathOverride ?? _xmlPath;
-            PermissionStore snapshot = Snapshot();
-            PermissionXml.Save(path, snapshot);
-
             _dirty = false;
+            try
+            {
+                PermissionStore snapshot = Snapshot();
+                PermissionXml.Save(path, snapshot);
+            }
+            catch
+            {
+                _dirty = true;
+                throw;
+            }
         }
 
         // Debounced save: call this after edits

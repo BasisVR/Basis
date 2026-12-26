@@ -1,0 +1,210 @@
+{
+  "code": "it",
+  "nativeName": "Italiano",
+  "entries": [
+    {
+      "key": "settings.speechtotext.title",
+      "value": "Voce in testo"
+    },
+    {
+      "key": "settings.speechtotext.enable",
+      "value": "Voce in testo"
+    },
+    {
+      "key": "settings.speechtotext.enable.tooltip",
+      "value": "Trasforma ciò che dici in testo della chat. Funziona su questo dispositivo e la tua voce non viene inviata a servizi vocali. Il modello viene scaricato una volta, alla prima attivazione."
+    },
+    {
+      "key": "settings.speechtotext.language",
+      "value": "Lingua parlata"
+    },
+    {
+      "key": "settings.speechtotext.language.tooltip",
+      "value": "La lingua che parli. Rileva la individua a ogni frase; sceglierne una è più affidabile per le frasi brevi."
+    },
+    {
+      "key": "settings.speechtotext.language.auto",
+      "value": "Rileva"
+    },
+    {
+      "key": "settings.speechtotext.language.ar",
+      "value": "العربية"
+    },
+    {
+      "key": "settings.speechtotext.language.bn",
+      "value": "বাংলা"
+    },
+    {
+      "key": "settings.speechtotext.language.zh",
+      "value": "中文"
+    },
+    {
+      "key": "settings.speechtotext.language.cs",
+      "value": "Čeština"
+    },
+    {
+      "key": "settings.speechtotext.language.da",
+      "value": "Dansk"
+    },
+    {
+      "key": "settings.speechtotext.language.nl",
+      "value": "Nederlands"
+    },
+    {
+      "key": "settings.speechtotext.language.en",
+      "value": "English"
+    },
+    {
+      "key": "settings.speechtotext.language.fi",
+      "value": "Suomi"
+    },
+    {
+      "key": "settings.speechtotext.language.fr",
+      "value": "Français"
+    },
+    {
+      "key": "settings.speechtotext.language.de",
+      "value": "Deutsch"
+    },
+    {
+      "key": "settings.speechtotext.language.el",
+      "value": "Ελληνικά"
+    },
+    {
+      "key": "settings.speechtotext.language.hi",
+      "value": "हिन्दी"
+    },
+    {
+      "key": "settings.speechtotext.language.hu",
+      "value": "Magyar"
+    },
+    {
+      "key": "settings.speechtotext.language.id",
+      "value": "Bahasa Indonesia"
+    },
+    {
+      "key": "settings.speechtotext.language.it",
+      "value": "Italiano"
+    },
+    {
+      "key": "settings.speechtotext.language.ja",
+      "value": "日本語"
+    },
+    {
+      "key": "settings.speechtotext.language.ko",
+      "value": "한국어"
+    },
+    {
+      "key": "settings.speechtotext.language.no",
+      "value": "Norsk"
+    },
+    {
+      "key": "settings.speechtotext.language.pl",
+      "value": "Polski"
+    },
+    {
+      "key": "settings.speechtotext.language.pt",
+      "value": "Português"
+    },
+    {
+      "key": "settings.speechtotext.language.ro",
+      "value": "Română"
+    },
+    {
+      "key": "settings.speechtotext.language.ru",
+      "value": "Русский"
+    },
+    {
+      "key": "settings.speechtotext.language.es",
+      "value": "Español"
+    },
+    {
+      "key": "settings.speechtotext.language.sv",
+      "value": "Svenska"
+    },
+    {
+      "key": "settings.speechtotext.language.tr",
+      "value": "Türkçe"
+    },
+    {
+      "key": "settings.speechtotext.language.uk",
+      "value": "Українська"
+    },
+    {
+      "key": "settings.speechtotext.language.ur",
+      "value": "اردو"
+    },
+    {
+      "key": "settings.speechtotext.language.vi",
+      "value": "Tiếng Việt"
+    },
+    {
+      "key": "settings.speechtotext.english",
+      "value": "Traduci in inglese"
+    },
+    {
+      "key": "settings.speechtotext.english.tooltip",
+      "value": "Scrive in inglese, qualunque lingua tu parli."
+    },
+    {
+      "key": "settings.speechtotext.model",
+      "value": "Modello"
+    },
+    {
+      "key": "settings.speechtotext.model.tooltip",
+      "value": "Small è più preciso, traduce meglio e richiede circa 1 GB di memoria. Base è più veloce e ne richiede circa la metà."
+    },
+    {
+      "key": "settings.speechtotext.model.small",
+      "value": "Small (250 MB)"
+    },
+    {
+      "key": "settings.speechtotext.model.base",
+      "value": "Base (78 MB)"
+    },
+    {
+      "key": "settings.speechtotext.output",
+      "value": "Quando smetti di parlare"
+    },
+    {
+      "key": "settings.speechtotext.output.tooltip",
+      "value": "Invia alla chat pubblica ogni frase per tutti. Casella messaggio la mette nel campo della chat così puoi controllarla prima. Ciò che dici in privato non viene mai inviato alla chat."
+    },
+    {
+      "key": "settings.speechtotext.output.send",
+      "value": "Invia alla chat"
+    },
+    {
+      "key": "settings.speechtotext.output.review",
+      "value": "Casella messaggio"
+    },
+    {
+      "key": "settings.speechtotext.status",
+      "value": "Stato"
+    },
+    {
+      "key": "settings.speechtotext.status.downloading",
+      "value": "Download: {0}%"
+    },
+    {
+      "key": "settings.speechtotext.status.loading",
+      "value": "Caricamento"
+    },
+    {
+      "key": "settings.speechtotext.status.listening",
+      "value": "In ascolto"
+    },
+    {
+      "key": "settings.speechtotext.status.writing",
+      "value": "Scrittura"
+    },
+    {
+      "key": "settings.speechtotext.status.paused",
+      "value": "In pausa: microfono muto, conversazione privata o chat disattivata"
+    },
+    {
+      "key": "settings.speechtotext.status.failed",
+      "value": "Avvio non riuscito. Disattiva e riattiva per riprovare."
+    }
+  ]
+}

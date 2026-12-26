@@ -114,6 +114,74 @@ namespace UnityEngine.Rendering.Tests
             }
         }
 
+        // UUM-163191: changing the Light Type away from Provider must not rebuild the light's shape into the provider's mesh.
+        [TestCase(Light2D.LightType.Freeform)]
+        [TestCase(Light2D.LightType.Parametric)]
+        [TestCase(Light2D.LightType.Point)]
+        [TestCase(Light2D.LightType.Sprite)]
+        public void ChangingLightTypeFromProviderDoesNotModifyProviderMesh(Light2D.LightType newType)
+        {
+            var meshA = CreateTriangleMesh();
+            try
+            {
+                var light = m_GameObject.AddComponent<Light2D>();
+                light.lightType = Light2D.LightType.Provider;
+                light.light2DProvider = new SwitchableMeshLightProvider { mesh = meshA };
+                light.UpdateMesh(false);
+                Assert.AreSame(meshA, light.lightMesh);
+
+                light.lightType = newType;
+                light.UpdateMesh(false);
+
+                Assert.IsTrue(meshA != null, "The provider's mesh was destroyed.");
+                Assert.AreEqual(3, meshA.vertexCount, "The provider's mesh was modified.");
+                Assert.AreNotSame(meshA, light.lightMesh, "The light still uses the provider's mesh.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(meshA);
+            }
+        }
+
+        // UUM-163191: going Provider -> Freeform -> Provider -> Freeform must hand the provider's mesh back each time,
+        // never modify it, and keep one owned mesh while in Freeform instead of making a new one every frame.
+        [Test]
+        public void SwitchingLightTypeToAndFromProviderKeepsProviderMeshIntact()
+        {
+            var meshA = CreateTriangleMesh();
+            try
+            {
+                var light = m_GameObject.AddComponent<Light2D>();
+                light.lightType = Light2D.LightType.Provider;
+                light.light2DProvider = new SwitchableMeshLightProvider { mesh = meshA };
+                light.UpdateMesh(false);
+
+                for (var round = 0; round < 2; round++)
+                {
+                    light.lightType = Light2D.LightType.Freeform;
+                    light.UpdateMesh(false);
+                    var ownedMesh = light.lightMesh;
+                    Assert.AreNotSame(meshA, ownedMesh, $"Round {round}: the light still uses the provider's mesh.");
+                    Assert.Greater(ownedMesh.vertexCount, 0, $"Round {round}: the light's own mesh was not built.");
+
+                    light.UpdateMesh(false);
+                    Assert.AreSame(ownedMesh, light.lightMesh, $"Round {round}: the light's own mesh was replaced on the next update.");
+
+                    light.lightType = Light2D.LightType.Provider;
+                    light.UpdateMesh(false);
+                    Assert.AreSame(meshA, light.lightMesh, $"Round {round}: the light did not take the provider's mesh back.");
+                    Assert.IsTrue(ownedMesh == null, $"Round {round}: the light's own mesh was not destroyed.");
+
+                    Assert.IsTrue(meshA != null, $"Round {round}: the provider's mesh was destroyed.");
+                    Assert.AreEqual(3, meshA.vertexCount, $"Round {round}: the provider's mesh was modified.");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(meshA);
+            }
+        }
+
         class SwitchableMeshLightProvider : Light2DProvider
         {
             public Mesh mesh;

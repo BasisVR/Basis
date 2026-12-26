@@ -717,6 +717,11 @@ namespace UnityEngine.Rendering.Universal
 
             if (lightType != LightType.Provider)
             {
+                // Leaving Provider mode: m_Mesh may still be the provider's mesh. Drop it without destroying it, as
+                // SetProviderMesh(null) does, so the rebuild below writes into a mesh this light owns.
+                var droppedProviderMesh = !m_OwnsMesh && m_Mesh != null;
+                if (droppedProviderMesh)
+                    m_Mesh = null;
 
                 var shapePathHash = LightUtility.GetShapePathHash(shapePath);
                 var fallOffSizeChanged = LightUtility.CheckForChange(m_ShapeLightFalloffSize, ref m_PreviousShapeLightFalloffSize);
@@ -725,7 +730,7 @@ namespace UnityEngine.Rendering.Universal
                 var parametricAngleOffsetChanged = LightUtility.CheckForChange(m_ShapeLightParametricAngleOffset, ref m_PreviousShapeLightParametricAngleOffset);
                 var spriteInstanceChanged = LightUtility.CheckForChange(lightCookieSpriteEntityId, ref m_PreviousLightCookieSprite);
                 var shapePathHashChanged = LightUtility.CheckForChange(shapePathHash, ref m_PreviousShapePathHash);
-                var hashChanged = fallOffSizeChanged || parametricRadiusChanged || parametricSidesChanged ||
+                var hashChanged = droppedProviderMesh || fallOffSizeChanged || parametricRadiusChanged || parametricSidesChanged ||
                     parametricAngleOffsetChanged || spriteInstanceChanged || shapePathHashChanged || lightTypeChanged || NeedsColorIndexBaking();
 
                 // Mesh Rebuilding

@@ -34,6 +34,8 @@ PackedVaryings vert(Attributes input)
 FragmentOutput frag(PackedVaryings packedInput)
 {
     Varyings unpacked = UnpackVaryings(packedInput);
+    UNITY_SETUP_INSTANCE_ID(unpacked);
+    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(unpacked);
 
 #if _LIGHT_LAYERS && !USE_VOLUMETRIC && !defined(SHADERGRAPH_PREVIEW_MAIN) && !defined(SHADERGRAPH_PREVIEW)
     {
@@ -181,7 +183,7 @@ FragmentOutput frag(PackedVaryings packedInput)
 
 #if USE_NORMAL_MAP && !USE_VOLUMETRIC
     {
-        half4 normalSample = SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, screenUV);
+        half4 normalSample = SAMPLE_TEXTURE2D_LIGHT2D(_NormalMap, sampler_NormalMap, screenUV);
         half3 normalUnpacked = UnpackNormalRGBNoScale(normalSample);
         half3 planeNormal = -GetViewForwardDir();
         half3 projLightPos = _L2D_POSITION.xyz - (dot(_L2D_POSITION.xyz - unpacked.positionWS.xyz, planeNormal) - _L2D_POSITION.w) * planeNormal;
@@ -251,5 +253,12 @@ FragmentOutput frag(PackedVaryings packedInput)
         lightColor *= _L2D_VOLUME_OPACITY;
 #endif
 
-    return ToFragmentOutput(lightColor * _InverseHDREmulationScale);
+    // Mirror Hidden/Light2D: shape and provider lights scale RGB only
+    // (vert_shape_shared), while Point lights scale RGBA (frag_point).
+    // Scaling alpha for shape lights darkens them under Alpha Blend overlap.
+    if (_L2D_LIGHT_TYPE == 3)
+        lightColor *= _InverseHDREmulationScale;
+    else
+        lightColor.rgb *= _InverseHDREmulationScale;
+    return ToFragmentOutput(lightColor);
 }

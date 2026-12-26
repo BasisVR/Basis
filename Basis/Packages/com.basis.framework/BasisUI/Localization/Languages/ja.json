@@ -106,31 +106,14 @@
     { "key": "camera.userMode.error.full", "value": "これ以上プリセットを保存する余地がありません。先に 1 つ削除してください。" },
     { "key": "camera.placement", "value": "配置" },
     { "key": "camera.anchor", "value": "アンカー" },
-    { "key": "camera.anchor.description", "value": "カメラを何が運ぶかを設定します。位置や撮影対象など、それ以外の要素はすべて、ここで選んだ基準フレームの中で決まります。" },
     { "key": "camera.anchor.hand", "value": "手に持つ" },
-    { "key": "camera.anchor.hand.tooltip", "value": "カメラは、あなたが持っているプロップに追従します。" },
-    { "key": "camera.anchor.playspace", "value": "自分と一緒に" },
-    { "key": "camera.anchor.playspace.tooltip", "value": "常にあなたと同じ位置関係を保ちます。歩く、テレポートする、飛ぶ、いずれの場合もカメラは付いてきて同じ構図を維持します。" },
     { "key": "camera.anchor.world", "value": "ワールドに固定" },
-    { "key": "camera.anchor.world.tooltip", "value": "置いた場所にそのまま留まります。三脚のようなもので、ワールドの方が動いていき、カメラ自体は動きません。" },
     { "key": "camera.anchor.attached", "value": "何かに固定" },
-    { "key": "camera.anchor.attached.tooltip", "value": "乗り物やリフト、プレイヤーなど、動く対象に追従します。取り残されることなく、対象と一緒に画角が移動します。" },
-    { "key": "camera.anchorFollowsBody", "value": "実際の体の動きに合わせて移動" },
-    { "key": "camera.anchorFollowsBody.description", "value": "ゲーム内での移動だけでなく、実際に部屋の中を歩き回ったときにもカメラが付いてきます。オフの方が安定していて三脚的な用途に向いており、オンにすると開始位置から離れてもカメラが付いてきます。" },
     { "key": "camera.anchorTarget", "value": "固定先" },
-    { "key": "camera.anchorTarget.description", "value": "カメラが何に追従しているかを示します。ここでプレイヤーを選ぶか、下のボタンでワールド内の何かに固定してください。" },
+    { "key": "camera.anchorTarget.description", "value": "カメラを固定する、またはカメラが見るスポーンしたプロップ。" },
     { "key": "camera.anchorTarget.none", "value": "なし" },
     { "key": "camera.anchorTarget.none.tooltip", "value": "何もカメラを運んでいないため、その場に留まります。「ワールドに固定」と同じ状態です。" },
     { "key": "camera.anchorTarget.local", "value": "自分" },
-    { "key": "camera.anchorTarget.local.tooltip", "value": "どこへ行ってもあなたに追従します。" },
-    { "key": "camera.anchorToSurface", "value": "地面に固定" },
-    { "key": "camera.anchorToSurface.description", "value": "カメラが乗っている面（デッキ、足場、リフトなど）に固定します。動く物の上にカメラを置いた場合に使用してください。" },
-    { "key": "camera.anchorToView", "value": "視界に固定" },
-    { "key": "camera.anchorToView.description", "value": "カメラが向いている対象に固定します。カメラを乗せられない対象に使用してください。" },
-    { "key": "camera.anchor.status", "value": "固定状態" },
-    { "key": "camera.anchor.status.none", "value": "何も選択されていないため、カメラはその場に留まります。" },
-    { "key": "camera.anchor.status.riding", "value": "追従中" },
-    { "key": "camera.anchor.status.lost", "value": "固定先が消失しました。カメラは最後の位置に留まっています。" },
     { "key": "camera.sensorSize", "value": "センサーサイズ" },
     { "key": "camera.shutterSpeed", "value": "シャッタースピード" },
     { "key": "camera.iso", "value": "ISO" },
@@ -518,6 +501,10 @@
     { "key": "camera.handFlyTurnSensitivity.description", "value": "上記の不感帯と到達角度に加えた、手の追跡による回転の全体的な強さ。1を超えると小さな手の回転でも最高速度に達し、1未満では和らげます。左手で飛行と右手で回転で共有されます。" },
     { "key": "camera.flyOnMenu", "value": "メインメニューに飛行スイッチを表示" },
     { "key": "camera.flyOnMenu.description", "value": "メインメニューのバーに飛行スイッチを置き、このパネルを開かずにカメラを世界へ送り出したり呼び戻したりできます。ここで選んだカメラを操作し、そのカメラが飛行中は点灯します。" },
+    { "key": "camera.flyReturn", "value": "飛行後に戻る" },
+    { "key": "camera.flyReturn.description", "value": "動きが設定されたカメラは、飛行操作を止めると元の動きに戻ります。オフにすると、飛ばした位置に留まります。" },
+    { "key": "camera.flyReturnDelay", "value": "復帰までの待ち時間" },
+    { "key": "camera.flyReturnDelay.description", "value": "被写体を追うカメラが元の位置へ戻り始めるまで、飛行操作を止めておく秒数。0 ですぐに戻ります。" },
     { "key": "camera.follow", "value": "追従" },
     { "key": "camera.autoFollow", "value": "オートフォロー" },
     { "key": "camera.teleportToMe", "value": "カメラを手元に呼ぶ" },
@@ -532,8 +519,8 @@
     { "key": "camera.detachedMarker.size.description", "value": "手放したマーカーをどのくらいの大きさで描画するか、本来のサイズに対する比率で指定します。VRでは、マーカーを両手でつかんで引き離すことでもサイズを変更できます。" },
     { "key": "camera.puckPreview", "value": "パック注視プレビュー" },
     { "key": "camera.puckPreview.description", "value": "カメラが手から離れ、自分の方に向けられている間、カメラが見ている映像を画面に表示します。カメラをそらすと消え、写真や配信には一切映り込みません。" },
-    { "key": "camera.followTarget", "value": "撮影するプレイヤー" },
-    { "key": "camera.followTarget.description", "value": "カメラが追う対象 — 自分、またはインスタンス内の任意のプレイヤー。" },
+    { "key": "camera.followTarget", "value": "撮影するプレイヤーまたはプロップ" },
+    { "key": "camera.followTarget.description", "value": "カメラが追う対象です。自分、インスタンス内の任意のプレイヤー、またはスポーンしたプロップを選べます。" },
     { "key": "camera.followPlayspace", "value": "実際の体を追跡" },
     { "key": "camera.followPlayspace.description", "value": "体の重心を追跡するので、部屋の中を歩き回ってもフレームから外れません。" },
     { "key": "camera.lookAtMe", "value": "自分を向く" },
@@ -848,6 +835,8 @@
     { "key": "trackerLinking.tuning.rotationHalfLife.tooltip", "value": "ジッターを抑えるため、ペアにしたトラッカーの回転をどれだけ平滑化するか。" },
     { "key": "trackerLinking.tuning.calibrationTolerance.tooltip", "value": "すべてのトラッカーのキャリブレーション受け入れ範囲を広げます。フルボディキャリブレーション中にトラッカーがバインドされない場合はこれを上げてください。" },
     { "key": "settings.nameplates.show.tooltip", "value": "ワールド内の他のプレイヤーの上に浮かぶ名前ラベルを表示します。" },
+    { "key": "settings.nameplates.showOwn", "value": "自分のネームプレートを表示" },
+    { "key": "settings.nameplates.showOwn.tooltip", "value": "自分のネームプレートを頭上に表示します。見えるのは自分だけです。鏡には映らないので、三人称視点で確認してください。" },
     { "key": "settings.nameplates.menuOnly.tooltip", "value": "自分のメニューを開いている間だけ、他のプレイヤーのネームプレートを表示します。" },
     { "key": "settings.nameplates.hoverMenuOnly.tooltip", "value": "そのプレイヤーを指しているときだけネームプレートを表示します。" },
     { "key": "settings.nameplates.selectDistance.tooltip", "value": "他のプレイヤーのネームプレートを選択できる最大距離。" },
@@ -1748,11 +1737,15 @@
     { "key": "camera.noiseAmplitude.description", "value": "揺れ全体の大きさを調整します。0 で完全に静止します。" },
     { "key": "camera.noiseFrequency", "value": "揺れの速さ" },
     { "key": "camera.modifiers", "value": "動き" },
+    { "key": "camera.subjectFacing", "value": "被写体の正面" },
+    { "key": "camera.subjectFacing.description", "value": "被写体と一緒に回るものが、どの向きを正面とみなすか。「体」は見回しても安定し、「頭」は見ている方向に追従します。" },
+    { "key": "camera.subjectFacing.body", "value": "体" },
+    { "key": "camera.subjectFacing.head", "value": "頭" },
     { "key": "camera.tab.effects", "value": "動きのエフェクト" },
     { "key": "camera.subject", "value": "被写体" },
     { "key": "camera.modifier.position", "value": "カメラの位置" },
     { "key": "camera.modifier.position.description", "value": "カメラの位置を決める要素です。同時に設定できるのは 1 つだけなので、競合は起こりません。" },
-    { "key": "camera.modifier.rotation", "value": "カメラの向き" },
+    { "key": "camera.modifier.rotation", "value": "カメラの回転" },
     { "key": "camera.modifier.rotation.description", "value": "カメラの向きを決める要素です。同時に設定できるのは 1 つだけです。" },
     { "key": "camera.modifier.advanced", "value": "詳細設定" },
     { "key": "camera.modifier.advanced.description", "value": "適用中のモード固有の調整項目です。ほとんどのショットでは必要ありません。" },
@@ -1776,12 +1769,27 @@
     { "key": "camera.modifier.frameSubject.description", "value": "被写体をフレーム内で指定したサイズに保つよう、前後に移動します。" },
     { "key": "camera.modifier.lockedOff", "value": "その場に固定" },
     { "key": "camera.modifier.lockedOff.description", "value": "三脚のように、置かれた位置にそのまま留まります。" },
+    { "key": "camera.modifier.attachedToAnchor", "value": "アンカーに固定" },
+    { "key": "camera.modifier.attachedToAnchor.description", "value": "取り付けた相手の上で位置を保ち、どこへでも一緒に移動します。" },
+    { "key": "camera.modifier.lookAtAnchor", "value": "アンカーを見る" },
+    { "key": "camera.modifier.lookAtAnchor.description", "value": "カメラが固定されているかどうかに関わらず、アンカーを常に中央に捉えます。" },
+    { "key": "camera.modifier.customPosition", "value": "カスタム" },
+    { "key": "camera.modifier.customPosition.description", "value": "入力したワールド座標に置かれます。" },
+    { "key": "camera.modifier.customRotation", "value": "カスタム" },
+    { "key": "camera.modifier.customRotation.description", "value": "設定した回転を保ちます。" },
+    { "key": "camera.customPositionX", "value": "位置 X" },
+    { "key": "camera.customPositionY", "value": "位置 Y" },
+    { "key": "camera.customPositionZ", "value": "位置 Z" },
+    { "key": "camera.customPosition.description", "value": "ワールド座標（メートル）。カメラを飛ばすと更新されます。" },
+    { "key": "camera.customTilt", "value": "チルト" },
+    { "key": "camera.customPan", "value": "パン" },
+    { "key": "camera.customRoll", "value": "ロール" },
     { "key": "camera.modifier.freeLook", "value": "フリールック" },
     { "key": "camera.modifier.freeLook.description", "value": "自分で狙いを定めます。カメラの向きを自動で制御するものはありません。" },
     { "key": "camera.modifier.lookAtSubject", "value": "被写体を見る" },
-    { "key": "camera.modifier.lookAtSubject.description", "value": "常に被写体を画面中央に捉え続けます。" },
-    { "key": "camera.modifier.compose", "value": "被写体をゆるく見る" },
-    { "key": "camera.modifier.compose.description", "value": "被写体を「動かないゾーン」と「緩やかに追従するゾーン」の中に収め、小さな動きではカメラが動かないようにします。" },
+    { "key": "camera.modifier.lookAtSubject.description", "value": "被写体に向けます。柔らかさで、カメラが追うまでに被写体が動ける幅を決めます。" },
+    { "key": "camera.softness", "value": "柔らかさ" },
+    { "key": "camera.softness.description", "value": "0では被写体が常に画面中央に留まります。大きくするほど、カメラが向きを変えるまでに画面内を大きく動けます。" },
     { "key": "camera.modifier.matchSubject", "value": "被写体の向きに合わせる" },
     { "key": "camera.modifier.matchSubject.description", "value": "被写体自身の向きに合わせます。肩越しショットなどに使用します。" },
     { "key": "camera.modifier.aimAlongTrack", "value": "トラック方向に照準" },
@@ -1796,7 +1804,6 @@
     { "key": "camera.modifier.shake.description", "value": "位置と回転にゆらぎを加え、手持ちカメラや空中を漂うような雰囲気を演出します。" },
     { "key": "camera.modifier.lensOverride", "value": "視野角オーバーライド" },
     { "key": "camera.modifier.lensOverride.description", "value": "視野角をレンズのスライダーではなく、下の値に固定します。" },
-    { "key": "camera.modifier.needsSubject", "value": "待機中 — このエフェクトには撮影対象が必要ですが、被写体が選ばれていません。" },
     { "key": "camera.modifier.steadySubject", "value": "被写体の安定化" },
     { "key": "camera.modifier.steadySubject.description", "value": "撮影が始まる前に被写体の動きを安定させ、頭の揺れやトラッキングのジッターが映像に反映されないようにします。" },
     { "key": "camera.modifier.avoidCollision", "value": "壁で止まる" },
@@ -1832,8 +1839,16 @@
     { "key": "camera.aimPoint.normal.tooltip", "value": "体の中心線上、頭の高さにある固定点です。傾いたりうなずいたりしても動きません。" },
     { "key": "camera.aimPoint.head", "value": "頭" },
     { "key": "camera.aimPoint.head.tooltip", "value": "頭そのものを追うため、傾いたりしゃがんだり周囲を見回したりしても中央に留まります。フォーカスも頭に追従します。" },
-    { "key": "camera.aimPoint.fullBody", "value": "全身" },
-    { "key": "camera.aimPoint.fullBody.tooltip", "value": "足元から頭頂までのアバターの中間点で、全身が切れないよう身長全体に合わせて構図を調整します。「被写体サイズ」の代わりに使われます。" },
+    { "key": "camera.aimPoint.leftHand", "value": "左手" },
+    { "key": "camera.aimPoint.leftHand.tooltip", "value": "体のこの部位を追うため、動いても中央に留まります。フォーカスも追従します。" },
+    { "key": "camera.aimPoint.rightHand", "value": "右手" },
+    { "key": "camera.aimPoint.rightHand.tooltip", "value": "体のこの部位を追うため、動いても中央に留まります。フォーカスも追従します。" },
+    { "key": "camera.aimPoint.hips", "value": "腰" },
+    { "key": "camera.aimPoint.hips.tooltip", "value": "体のこの部位を追うため、動いても中央に留まります。フォーカスも追従します。" },
+    { "key": "camera.aimPoint.leftFoot", "value": "左足" },
+    { "key": "camera.aimPoint.leftFoot.tooltip", "value": "体のこの部位を追うため、動いても中央に留まります。フォーカスも追従します。" },
+    { "key": "camera.aimPoint.rightFoot", "value": "右足" },
+    { "key": "camera.aimPoint.rightFoot.tooltip", "value": "体のこの部位を追うため、動いても中央に留まります。フォーカスも追従します。" },
     { "key": "camera.framingSize", "value": "フレーム占有率" },
     { "key": "camera.framingSize.description", "value": "被写体がフレームをどれだけ占めるかを設定します。" },
     { "key": "camera.framingMin", "value": "最短距離" },
@@ -1857,14 +1872,12 @@
     { "key": "camera.dolly.inactive", "value": "ここにトラックを配置し、カメラの位置で「ドリートラック」を選ぶとその上を移動します。" },
     { "key": "camera.modifier.subject", "value": "被写体" },
     { "key": "camera.modifier.subject.description", "value": "カメラが誰を撮るか。位置と向きの制御はすべて、ここで決まった相手を使います。" },
-    { "key": "camera.modifier.followPlayer", "value": "プレイヤー1人" },
-    { "key": "camera.modifier.followPlayer.description", "value": "1 人のプレイヤーです。自分自身、またはインスタンスから選んだ誰かになります。" },
+    { "key": "camera.modifier.followPlayer", "value": "プレイヤーまたはプロップ1つ" },
+    { "key": "camera.modifier.followPlayer.description", "value": "1 人のプレイヤーまたは 1 つのプロップです。自分自身、またはインスタンスから選んだ対象になります。" },
     { "key": "camera.modifier.targetGroup", "value": "プレイヤーのグループ" },
     { "key": "camera.modifier.targetGroup.description", "value": "グループ内の全員をまとめて 1 つの被写体として扱い、広角ショットで全員を収めます。" },
     { "key": "camera.modifier.fixedPoint", "value": "ワールド上の地点" },
     { "key": "camera.modifier.fixedPoint.description", "value": "人物ではなく、ワールド内の特定の位置です。向きを持たないため、他のモディファイアにはワールド軸と固定された狙いが渡されます。" },
-    { "key": "camera.modifier.noSubject", "value": "なし" },
-    { "key": "camera.modifier.noSubject.description", "value": "誰も撮りません。被写体が必要な制御はその場に留まります。" },
     { "key": "camera.groupIncludesMe", "value": "自分を含める" },
     { "key": "camera.groupIncludesMe.description", "value": "自分自身もグループの一員としてフレームに含めます。" },
     { "key": "camera.groupFill", "value": "ここにいる全員を追加" },
@@ -1902,6 +1915,13 @@
     { "key": "camera.bindingMode.worldSpace.tooltip", "value": "オフセットはワールドに対して固定されるため、被写体がその場で向きを変えてもカメラは動きません。" },
     { "key": "camera.bindingMode.simpleFollow", "value": "現在の側を維持" },
     { "key": "camera.bindingMode.simpleFollow.tooltip", "value": "距離は保ちますが、カメラが現在いる側をそのまま維持するため、被写体の周りを回り込むことはありません。" },
+    { "key": "camera.bindingMode.faceSubject", "value": "被写体の正面" },
+    { "key": "camera.faceSmoothing", "value": "回転のなめらかさ" },
+    { "key": "camera.faceSmoothing.description", "value": "向きの変化を追うとき、カメラが被写体の正面へ回り込むまでの秒数。大きいほど穏やかです。" },
+    { "key": "camera.faceDeadZone", "value": "回転の不感帯" },
+    { "key": "camera.faceDeadZone.description", "value": "カメラが再び正面へ動くまでに、被写体が回ったり揺れたりできる角度。この範囲内の小さな腰の動きは無視されます。" },
+    { "key": "camera.faceDelay", "value": "追従の待ち時間" },
+    { "key": "camera.faceDelay.description", "value": "カメラが追い始めるまでに、被写体が不感帯を越えて向きを保つ必要がある秒数。ちらっと横を見ただけでは動きません。" },
     { "key": "camera.noiseProfile.off", "value": "オフ" },
     { "key": "camera.noiseProfile.off.tooltip", "value": "完全に静止しています。" },
     { "key": "camera.noiseProfile.handheld", "value": "ハンドヘルド" },
@@ -2811,6 +2831,7 @@
     { "key": "settings.graphics.performanceBar.segment.jiggle", "value": "ジグル物理演算" },
     { "key": "settings.graphics.performanceBar.segment.voice", "value": "ボイス" },
     { "key": "settings.graphics.performanceBar.segment.renderDispatch", "value": "レンダーディスパッチ" },
+    { "key": "settings.graphics.performanceBar.scripts", "value": "コンテンツ別スクリプト:" },
     { "key": "settings.graphics.rendering.title", "value": "描画" },
     { "key": "settings.graphics.rendering.description", "value": "解像度とパフォーマンス関連の設定。" },
     { "key": "settings.graphics.memoryAllocation", "value": "テクスチャメモリ予算" },
@@ -3042,10 +3063,11 @@
     { "key": "settings.graphics.gi.fireflyClamp", "value": "サンプル上限" },
     { "key": "settings.graphics.gi.fireflyClamp.tooltip", "value": "1つのサンプルが寄与できる最大値です。非常に明るいものに1本のレイが当たると、ぽつんと光る1ピクセルが生じ、それをフィルタが周囲に塗り広げてしまいます。この上限はそれを防ぎます。値を低くするとより安定しますが、わずかに暗くなります。" },
     { "key": "settings.graphics.gi.layers", "value": "バウンス光の対象" },
-    { "key": "settings.graphics.gi.layers.tooltip", "value": "レイトレースされた経路が何に当たれるかを決めます。「ワールド + アバター」はすべてを含み、これまでのバウンスの標準的な動作です。「ワールド」は人をトレースから除外するため、部屋自体は光りますが、隣にいる人が壁を色づけることはありません。「アバター」はトレース対象がワールド全体ではなく少数のカプセルだけになるため、はるかに軽量です。レイトレーシング時のみ有効 — スクリーンスペースはカメラがすでに描画した内容をそのままバウンスさせるため、絞り込む対象シーン自体がありません。" },
+    { "key": "settings.graphics.gi.layers.tooltip", "value": "バウンスする光がどこから来るかを選びます。「アバター」：アバターの光る部分と、アバターに反射した光。「ワールド」：アバター以外のすべて。「両方」：ワールドとアバターの両方。「アバターの発光のみ」：アバターの光る部分だけで、最も負荷の軽い選択肢です。どれを選んでも、光はワールドとアバターの両方に当たります。" },
+    { "key": "settings.graphics.gi.layers.avatarGlow", "value": "アバターの発光のみ" },
     { "key": "settings.graphics.gi.layers.avatars", "value": "アバター" },
     { "key": "settings.graphics.gi.layers.world", "value": "ワールド" },
-    { "key": "settings.graphics.gi.layers.worldAndAvatars", "value": "ワールド + アバター" },
+    { "key": "settings.graphics.gi.layers.worldAndAvatars", "value": "両方" },
     { "key": "settings.graphics.gi.skinned", "value": "GI対象アバター" },
     { "key": "settings.graphics.gi.skinned.tooltip", "value": "レイトレーシングモードでアバターが光をバウンス・遮断するかどうかを決めます。実際のメッシュではなくボーン上のカプセルとしてトレースされるため、一部の人だけが動きに遅れて追従するのではなく、全員が毎フレーム自分の動きに追従します。オフにすると、人はバウンスに一切関与しなくなります。" },
     { "key": "settings.graphics.gi.skinned.off", "value": "オフ" },
@@ -3911,6 +3933,10 @@
     { "key": "settings.graphics.avatarRangeIndicator.description", "value": "アバター表示範囲の円を足元に表示します。" },
     { "key": "settings.remoteAudio.hearingRangeIndicator", "value": "聴取範囲インジケーター" },
     { "key": "settings.remoteAudio.hearingRangeIndicator.tooltip", "value": "他のプレイヤーの声が聞こえる距離を示す円を足元に表示します。" },
+    { "key": "settings.remoteAudio.useAlternateHearingRange", "value": "代替の聴取範囲を使う" },
+    { "key": "settings.remoteAudio.useAlternateHearingRange.tooltip", "value": "設定済みの聴取範囲を変えずに、下の代替範囲へ切り替えます。オフにすると元に戻ります。" },
+    { "key": "settings.remoteAudio.alternateHearingRange", "value": "代替の聴取範囲" },
+    { "key": "settings.remoteAudio.alternateHearingRange.tooltip", "value": "代替範囲がオンの間、他のプレイヤーの声が聞こえる距離です。" },
     { "key": "settings.microphone.rangeIndicator", "value": "マイク範囲インジケーター" },
     { "key": "settings.microphone.rangeIndicator.tooltip", "value": "声が届く距離を示す円を足元に表示します。マイクの色に一致します。" },
     { "key": "settings.developer.enableStatistics", "value": "統計を有効化" },
@@ -5581,6 +5607,12 @@
     { "key": "settings.graphics.upscalerQuality.ultraPerformance", "value": "ウルトラパフォーマンス" },
     { "key": "settings.graphics.upscalerQuality.ultraPerformance.tooltip", "value": "各軸で解像度の 3 分の 1 で描画します。最も高速な設定で、非常に高解像度のディスプレイ向けです。" },
     { "key": "settings.graphics.upscalerSharpness", "value": "アップスケーラーのシャープネス" },
+    { "key": "settings.graphics.sharpening", "value": "シャープ" },
+    { "key": "settings.graphics.sharpening.tooltip", "value": "映像をくっきりさせます。0 でオフ。値が高いと、特にヘッドセットでちらつくことがあります。" },
+    { "key": "settings.graphics.anisotropicFiltering", "value": "斜め面の鮮明さ" },
+    { "key": "settings.graphics.anisotropicFiltering.tooltip", "value": "斜めから見た床や壁を鮮明に保ちます。自動は品質レベルに従います。" },
+    { "key": "settings.graphics.textureDetail", "value": "テクスチャの細かさ" },
+    { "key": "settings.graphics.textureDetail.tooltip", "value": "下げるとビデオメモリを節約できますが、近くでぼやけます。" },
     { "key": "settings.graphics.upscalerSharpness.tooltip", "value": "アップスケール後の画像をシャープにし、DLSS や FSR で柔らかくなった細部を取り戻します。0 にするとシャープ化はオフになります。" },
     { "key": "settings.main.buildInfo.buildGuid", "value": "ビルド GUID" },
     { "key": "settings.main.buildInfo.dataPath", "value": "データパス" },
@@ -6060,8 +6092,280 @@
       "value": "{0}秒"
     },
     {
-      "key": "loading.bar.remaining",
-      "value": "残り約{0}"
+      "key": "settings.bodyTracking.elbowReachSoftness.title",
+      "value": "肘の伸ばしの緩和"
+    },
+    {
+      "key": "settings.bodyTracking.elbowHintRotationOnly.title",
+      "value": "肘トラッカーは回転のみ使用"
+    },
+    {
+      "key": "settings.bodyTracking.elbowHintRotationOnly.title.tooltip",
+      "value": "肘トラッカーの位置を無視し、回転だけで肘の位置を決めます。オフの場合はトラッカーの位置を使い、腕が伸び切る直前に回転へ切り替えます。"
+    },
+    {
+      "key": "settings.bodyTracking.elbowReachSoftness.title.tooltip",
+      "value": "腕を伸ばしたとき、肘がどれだけ滑らかに伸び切るか。大きいほど早くから緩和が始まり、伸び切る手前で手がコントローラーの少し手前に止まります。0 = オフ。"
+    },
+    {
+      "key": "settings.bodyTracking.kneeReachSoftness.title",
+      "value": "膝の伸ばしの緩和"
+    },
+    {
+      "key": "settings.bodyTracking.kneeReachSoftness.title.tooltip",
+      "value": "膝がどれだけ滑らかに伸び切るか。大きいほど早くから緩和が始まり、伸び切る手前で足が目標の少し手前に止まります。0 = オフ。"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.title.tooltip",
+      "value": "胴体がゆっくり一緒に回り始めるまでに頭をどれだけ回せるか。"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.title.tooltip",
+      "value": "固定の限界に達する前に、胴体が頭に合わせてゆっくり回る速さ。"
+    },
+    {
+      "key": "calibration.summary.source.estimated",
+      "value": "身長から推定"
+    },
+    {
+      "key": "library.openFile",
+      "value": "ファイルを開く"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle",
+      "value": "中国語 / 日本語 / 韓国語の文字"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.tooltip",
+      "value": "中国語、日本語、韓国語には共通の漢字が多くありますが、字形は言語ごとに異なり、香港と台湾でも違います。文章だけでは判断できないときに使う字形を選びます。自動ではメニューの言語、次にシステムの言語と地域に従います。かなやハングルを含むメッセージや名前には、常に日本語または韓国語の字形を使います。"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.auto",
+      "value": "自動"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.ja",
+      "value": "日本語"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHans",
+      "value": "简体中文 (簡体字中国語)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHant",
+      "value": "繁體中文 台灣 (繁体字中国語・台湾)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHK",
+      "value": "繁體中文 香港 (繁体字中国語・香港)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.ko",
+      "value": "한국어 (韓国語)"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend",
+      "value": "パストレーサーの API"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.tooltip",
+      "value": "パストレーサーのプロセスが使うグラフィックス API。Windows の既定は DirectX です。Vulkan は Linux で動くものと同じパストレーサーで、同じ映像になります。"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.directx",
+      "value": "DirectX"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.vulkan",
+      "value": "Vulkan"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu",
+      "value": "パストレーサーの GPU"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu.tooltip",
+      "value": "パストレーサーを実行するグラフィックカード。2 枚目のカードを使うと、ゲームを描画するカードの負荷を減らせますが、フレームごとにカード間のコピーが必要になり、照明の変化が少し遅れます。DirectX のみ。"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerInProcess",
+      "value": "パストレーサーを Basis 内で実行"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerInProcess.tooltip",
+      "value": "DirectX のみ。パストレーサーをゲームのプロセス内で実行し、別プロセスからコピーせずにテクスチャを直接共有します。コピーを 1 回減らせますが、パストレーサーが遅れるとカクつきます。オフの場合は別プロセスを使います。"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu.sameAsGame",
+      "value": "ゲームと同じ"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays",
+      "value": "パストレーサーのレイ数"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.tooltip",
+      "value": "パストレーサーが 1 ピクセルあたりに飛ばすレイの数。多いほど照明が滑らかで安定しますが、GPU 時間が増えます。自動では画質プリセットに従います。"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.auto",
+      "value": "自動"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.2",
+      "value": "2"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.4",
+      "value": "4"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.8",
+      "value": "8"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.16",
+      "value": "16"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.32",
+      "value": "32"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays",
+      "value": "パストレーサーのアバター用レイ数"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays.tooltip",
+      "value": "アバター上の各ピクセルに追加で飛ばすレイの数。アバターは動くため、共有の照明キャッシュがうまく合いません。レイを増やすと間接光がよりきれいで正確になり、GPU 時間が増えるのはアバターが映っている部分だけです。"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays.off",
+      "value": "オフ"
+    },
+    {
+      "key": "settings.controls.pointer.title",
+      "value": "ポインター"
+    },
+    {
+      "key": "settings.controls.pointer.description",
+      "value": "手のポインターの安定性と、線の描き方。"
+    },
+    {
+      "key": "settings.controls.pointer.smoothing",
+      "value": "ポインターの手ぶれ補正"
+    },
+    {
+      "key": "settings.controls.pointer.smoothing.tooltip",
+      "value": "手の震えによる VR ポインターの揺れを抑えます。ポインターはコントローラーに少し遅れて動き、クリックはポインターが描かれている位置に当たります。"
+    },
+    {
+      "key": "settings.controls.pointer.strength",
+      "value": "補正の強さ"
+    },
+    {
+      "key": "settings.controls.pointer.strength.tooltip",
+      "value": "手がほとんど止まっているときに、小さな動きをどれだけ抑えるか。大きいほど安定しますが、遅れも大きくなります。"
+    },
+    {
+      "key": "settings.controls.pointer.release",
+      "value": "補正の解除速度"
+    },
+    {
+      "key": "settings.controls.pointer.release.tooltip",
+      "value": "補正が完全に外れる回転速度（度/秒）。小さいほど、素早い動きが早めにコントローラーへ追従します。"
+    },
+    {
+      "key": "settings.controls.pointer.maxLag",
+      "value": "ポインターの最大遅延"
+    },
+    {
+      "key": "settings.controls.pointer.maxLag.tooltip",
+      "value": "補正されたポインターが、コントローラーの狙う方向から遅れてよい最大の幅。"
+    },
+    {
+      "key": "settings.controls.pointer.curvedLine",
+      "value": "曲線のポインター線"
+    },
+    {
+      "key": "settings.controls.pointer.curvedLine.tooltip",
+      "value": "ポインターが手から実際の向きに伸び、補正後の目標へ曲がるように描きます。オフの場合は目標まで直線で描きます。"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.title",
+      "value": "胴体ヨーのソフトゾーン (°)"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.description",
+      "value": "胴体が滑らかに追い始めるまでに頭が回せる角度。この値から「胴体ヨーの遊び」までの間は、胴体がこの角度だけ頭に遅れて滑らかに回ります。「胴体ヨーの遊び」以上にすると、滑らかな追従はオフになります。既定値: 35"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.title",
+      "value": "胴体ヨーのソフト追従速度"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.description",
+      "value": "ソフトゾーン内で胴体が頭を追う速さ。頭が固定の限界に近づくほど速くなります。0 = 滑らかな追従なし。既定値: 3"
+    },
+    {
+      "key": "settings.platform.mode.webxr",
+      "value": "WebXR"
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrUnsupported",
+      "value": "このブラウザーで使える WebXR ヘッドセットがないか、WebGPU での WebXR に対応していません。ヘッドセットを接続するか、ブラウザーのフラグで WebXR WebGPU バインディングを有効にしてください。"
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrDenied",
+      "value": "ブラウザーが VR セッションを開始しませんでした。拒否されたか、クリック以外から要求された可能性があります。"
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrDevice",
+      "value": "ブラウザーがグラフィックスデバイスをヘッドセットと共有できませんでした。"
+    },
+    {
+      "key": "settings.cilboxPermissions.cap.spawnProps",
+      "value": "プロップと同じ部品を使えるオブジェクトをアバターからスポーンする"
+    },
+    {
+      "key": "settings.cilboxPermissions.cap.animationEvents",
+      "value": "アニメーションイベントを再び有効にする"
+    },
+    {
+      "key": "settings.cilboxPermissions.why.spawnProps",
+      "value": "アバターがスポーンするオブジェクトには通常、アバターに許可されたものだけが残ります。許可すると、つかめる物、ボタン、メディアプレーヤーなど、プロップに使えるものをすべて残せます。"
+    },
+    {
+      "key": "settings.cilboxPermissions.why.animationEvents",
+      "value": "アニメーションイベントは、スクリプトのサンドボックスの外で任意のコンポーネントのメソッドを名前で呼び出せるため、Basis はコンテンツから取り除きます。許可すると、スクリプトがそれらを追加し直して有効にできます。"
+    },
+    {
+      "key": "settings.bodyTracking.ikMode.bestFit",
+      "value": "ベストフィット"
+    },
+    {
+      "key": "settings.bodyTracking.ikMode.bestFit.tooltip",
+      "value": "目の高さを重視しながら、目の高さと両腕の長さを合わせて調整します。自分と体型の比率が違うアバターに便利です。"
+    },
+    {
+      "key": "settings.bodyTracking.armRatio",
+      "value": "腕の比率"
+    },
+    {
+      "key": "settings.bodyTracking.armRatio.tooltip",
+      "value": "身長に対する腕の長さ。大きくするとアバターに対して自分が小さく、小さくすると大きくなります。ほとんどの人には 45% が合います。腕でサイズを合わせるときに使います。"
+    },
+    {
+      "key": "settings.platform.mode.webxr.description",
+      "value": "WebXR によるブラウザーでの没入型 VR。ブラウザーから VR を終了するとデスクトップに戻ります。"
+    },
+    {
+      "key": "settings.admin.title.keepSharedMediaOnLeave",
+      "value": "プレイヤーの退出後も共有メディアを残す"
+    },
+    {
+      "key": "settings.admin.title.keepSharedMediaOnLeave.tooltip",
+      "value": "共有したプレイヤーが退出しても画像や動画・音声クリップが残り、インスタンス内の別のプレイヤーが引き継ぎます。オフの場合、共有者が退出すると全員の画面から消えます。"
     }
   ]
 }

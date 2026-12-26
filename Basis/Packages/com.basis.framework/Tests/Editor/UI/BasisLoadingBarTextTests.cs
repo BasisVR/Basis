@@ -19,24 +19,11 @@ namespace Basis.Tests.UI
         }
 
         [Test]
-        public void TextHoldsStageCountPercentageElapsedAndRemaining()
+        public void TextHoldsStageCountPercentageAndElapsed()
         {
-            Assert.AreEqual("Loading textures 142/310 \u00B7 38% \u00B7 12 s \u00B7 ~20 s left", BasisUILoadingBar.FormatDisplay(38f, "Loading textures 142/310", 12.3d, 19.6d));
+            Assert.AreEqual("Loading textures 142/310 \u00B7 38% \u00B7 12 s", BasisUILoadingBar.FormatDisplay(38f, "Loading textures 142/310", 12.3d));
             Assert.AreEqual("38%", BasisUILoadingBar.FormatDisplay(38f, string.Empty));
             Assert.AreEqual("1:05", BasisUILoadingBar.FormatDuration(65.9d));
-        }
-
-        [Test]
-        public void RemainingTimeWaitsForASettledEstimate()
-        {
-            LoadingOperationData operation = new LoadingOperationData("x", 20f, "a") { StartedAt = 0d };
-            Assert.Less(operation.Remaining(4d), 0d);
-            operation.Percentage = 25f;
-            Assert.Less(operation.Remaining(5d), 0d);
-            operation.Percentage = 30f;
-            Assert.AreEqual(14d, operation.Remaining(6d), 0.01d);
-            operation.Percentage = 99f;
-            Assert.Less(operation.Remaining(20d), 0d);
         }
     }
 }

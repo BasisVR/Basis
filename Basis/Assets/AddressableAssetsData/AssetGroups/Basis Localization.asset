@@ -43,6 +43,13 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 03e058b2421848188b3a05d84e4f619b
+    m_Address: Languages/com.basis.landiscovery/zh-Hant
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 06d43e66a99d9c742851f25200052b1a
     m_Address: Languages/zh-Hans
     m_ReadOnly: 0
@@ -50,8 +57,29 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 091ce4724f96454cbfa113087b6fdaca
+    m_Address: Languages/com.basis.speechtotext/es-MX
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 0a254b32dd74f3e4385fd513e484aee0
+    m_Address: Languages/com.basis.steamlobby/hi
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 0a2d3e23130738443974e235075c5667
     m_Address: Languages/com.basis.provider.servers/es
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 0a9354f3cd8d42a39f9a255e1df01ecb
+    m_Address: Languages/com.basis.speechtotext/en
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -92,6 +120,13 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 111d2f2bc711ee04da0b5c92c1a7727b
+    m_Address: Languages/com.basis.mediaplayer/de
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 11775d0be0c440b39bdad5b5d9c366c3
     m_Address: Languages/com.basis.screenshare/ja
     m_ReadOnly: 0
@@ -106,8 +141,29 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 15eb9447e62f87141becb9ed1d1b882f
+    m_Address: Languages/com.basis.capture/ar
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 1765139af2aa43e2a8c673bb037c91dd
     m_Address: Languages/com.basis.screenshare/hi
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 18c51999c1a34a1d8514bf0dd3c9c6b6
+    m_Address: Languages/com.basis.speechtotext/bn
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 19b6cdb005ea4b54b9407902e52f4e38
+    m_Address: Languages/com.basis.landiscovery/nl
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -127,6 +183,13 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 1c617da372074b188fd6503e910cb4b9
+    m_Address: Languages/com.basis.speechtotext/ar
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 1ccaa2e3045349a6ad8fc495497a18e6
     m_Address: Languages/com.basis.imagepickup/ur
     m_ReadOnly: 0
@@ -134,8 +197,22 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 1cf1d98f3e9844aaaa9e76a43393b4a0
+    m_Address: Languages/com.basis.speechtotext/es
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 1d623dc35b0a8084b952adc792b6bc8d
     m_Address: Languages/com.basis.provider.servers/es-MX
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 1ff076a2c6c6c1e40938ba1c6d910715
+    m_Address: Languages/com.basis.mediaplayer/es
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -155,8 +232,22 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 2152a3cf606c4797888054a6872e7fe3
+    m_Address: Languages/com.basis.speechtotext/ru
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 2184679ceb98f5742abde79ca7abf88b
     m_Address: Languages/dev.hai-vr.hvr.license-review/it
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 22492d8b91dc42b49377aeaee0a0b1e6
+    m_Address: Languages/com.basis.speechtotext/nl
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -185,6 +276,13 @@ MonoBehaviour:
     m_FolderGuid: 
   - m_GUID: 247d9fdae8cc2c24d8600c7123e0d384
     m_Address: Languages/com.basis.developer.recorder/it
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 26ce6dde4ec5463aae0010502099c2f4
+    m_Address: Languages/com.basis.landiscovery/es-MX
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -232,6 +330,27 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 30a9b059df9b43e4aa8491ab4cd4ed14
+    m_Address: Languages/com.basis.landiscovery/it
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 343c71bd6634b224eabf127ef689511b
+    m_Address: Languages/com.basis.capture/es-MX
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 3445aedf4d9f7bc4da0ae220569a6803
+    m_Address: Languages/com.basis.capture/bn
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 37b0700be4ebfb84e98f6cc5e965eebb
     m_Address: Languages/com.basis.developer.recorder/es
     m_ReadOnly: 0
@@ -253,8 +372,29 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 3a1940ef8fb6422aa944f9a06d3caee9
+    m_Address: Languages/com.basis.speechtotext/ur
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 3ac36cd0f517ed84c956bfb54be40683
     m_Address: Languages/com.basis.developer.recorder/de
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 3ac77ac139a14c942b95c1077e872c69
+    m_Address: Languages/com.basis.steamlobby/de
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 3e120492e34b49a7b3953dce9492b562
+    m_Address: Languages/com.basis.landiscovery/es
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -309,6 +449,13 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 47dab726aba588947bfeb074c0486ee8
+    m_Address: Languages/com.basis.mediaplayer/fr
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 481fa8a1fecd4fdbbee8476f878083db
     m_Address: Languages/dev.hai-vr.basis.freehand-menu/bn
     m_ReadOnly: 0
@@ -323,6 +470,13 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 4b4919a3a6c0ac84db8a375e36372371
+    m_Address: Languages/com.basis.mediaplayer/ru
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 4bb3e761313d3044b93f2259fc04c3e2
     m_Address: Languages/com.basis.developer.exceptions/ja
     m_ReadOnly: 0
@@ -332,6 +486,27 @@ MonoBehaviour:
     m_FolderGuid: 
   - m_GUID: 4be7db5b5b574e65b889c93ba0f7f3b5
     m_Address: Languages/dev.hai-vr.basis.freehand-menu/nl
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 4c17a91ca8aa158458f4f78b59e42cd9
+    m_Address: Languages/com.basis.steamlobby/ru
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 4d87961460264c6ba55b9ae53bf7c038
+    m_Address: Languages/com.basis.landiscovery/ar
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 4e57c5f5e12459447b17de86744223ac
+    m_Address: Languages/com.basis.capture/ur
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -358,6 +533,20 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 51cb52dde766d854cae73cd015f1cfe6
+    m_Address: Languages/com.basis.steamlobby/ja
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 528b6251e50f48d8b320e8724bd885f5
+    m_Address: Languages/com.basis.landiscovery/hi
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 52e0056c3318400409fcb37f41888ec9
     m_Address: Languages/com.basis.developer.exceptions/zh-Hant
     m_ReadOnly: 0
@@ -379,6 +568,13 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 5950c5bbbeddb3b43bf644d31558e63d
+    m_Address: Languages/com.basis.mediaplayer/nl
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 59a4ed3bbdd349ad9e507e16f7fc7c7f
     m_Address: Languages/com.basis.imagepickup/ar
     m_ReadOnly: 0
@@ -395,6 +591,27 @@ MonoBehaviour:
     m_FolderGuid: 
   - m_GUID: 5f2a8c6b1e4d397048bd65a3c9e70f24
     m_Address: Languages/ar
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 613a80f2db4cc5043aa381f23a2d0cf9
+    m_Address: Languages/com.basis.capture/ja
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 630be21b5833e174582a056e136a7786
+    m_Address: Languages/com.basis.mediaplayer/es-MX
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 631d66414bad7274bba2024a1272e3d0
+    m_Address: Languages/com.basis.capture/de
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -428,8 +645,22 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 6c388d24bcd5403cbb852f345fa8e578
+    m_Address: Languages/com.basis.speechtotext/zh-Hant
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 6d3bdd4c0108b524cbd1cf85c2e8d53f
     m_Address: Languages/com.basis.provider.servers/zh-Hant
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 6e31d2373a7cf4e4ca081450021f3fc2
+    m_Address: Languages/com.basis.mediaplayer/bn
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -442,8 +673,29 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 719cc459c10a41df99d0f43a42e5c2b4
+    m_Address: Languages/com.basis.landiscovery/bn
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 71b2aecc62e3869479fb97e70403fabb
     m_Address: Languages/com.basis.developer.recorder/zh-Hant
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 72e8424dcc5840ea89492f4ce3dcf836
+    m_Address: Languages/com.basis.landiscovery/ru
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 732dff68de8af8240b145f5b59f2c175
+    m_Address: Languages/com.basis.mediaplayer/ar
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -470,6 +722,13 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 7512f1a1cfafc624288d9b2815e6dba3
+    m_Address: Languages/com.basis.capture/zh-Hans
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 76e52e845190472e92581aaf37b49613
     m_Address: Languages/com.basis.inspector/es
     m_ReadOnly: 0
@@ -491,6 +750,13 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 7a9fbb8c5c354c3459e7c44b88ac0387
+    m_Address: Languages/com.basis.steamlobby/fr
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 7b3a9f1c2d4e5867a8b9c0d1e2f30491
     m_Address: Languages/es
     m_ReadOnly: 0
@@ -500,6 +766,20 @@ MonoBehaviour:
     m_FolderGuid: 
   - m_GUID: 7e42413d474f4edba53b549a0753b44a
     m_Address: Languages/com.basis.inspector/en
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 7ef1ba6d9f1c457409d9410d48427d2f
+    m_Address: Languages/com.basis.steamlobby/es
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 7ff7a685422dfe74abbf5f8039ea6110
+    m_Address: Languages/com.basis.capture/es
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -521,6 +801,13 @@ MonoBehaviour:
     m_FolderGuid: 
   - m_GUID: 81d9c2f72abdfbb4f9a543c2cef54b76
     m_Address: Languages/it
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 82fb61a63c0def34abe1e4e30fd10526
+    m_Address: Languages/com.basis.mediaplayer/zh-Hant
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -549,6 +836,20 @@ MonoBehaviour:
     m_FolderGuid: 
   - m_GUID: 87496d55c9cd46fa87743d67bbca96dd
     m_Address: Languages/com.basis.screenshare/pt
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 8b368633735c8194380105d9397f7932
+    m_Address: Languages/com.basis.steamlobby/it
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 8b6e653ca8c04e26ad80be28d67602d1
+    m_Address: Languages/com.basis.speechtotext/ja
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -603,6 +904,13 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 95724a0f7ad2d5c459692f44060d4bd7
+    m_Address: Languages/com.basis.capture/nl
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 96cf508408395fc4da6ea8d917721656
     m_Address: Languages/dev.hai-vr.hvr.license-review/pt
     m_ReadOnly: 0
@@ -617,6 +925,27 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 99908a2322c14b0f95a0a93fd4569926
+    m_Address: Languages/com.basis.landiscovery/de
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 9a89e5f4175d9194d8b6833b14af1998
+    m_Address: Languages/com.basis.mediaplayer/pt
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 9b5b03a2a8b696648a04a681f9156de1
+    m_Address: Languages/com.basis.mediaplayer/ur
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 9dadfb7ff5d3b514581a124a6e836063
     m_Address: Languages/dev.hai-vr.hvr.license-review/fr
     m_ReadOnly: 0
@@ -626,6 +955,13 @@ MonoBehaviour:
     m_FolderGuid: 
   - m_GUID: 9e7b564ad87147aba192d3cb42be0803
     m_Address: Languages/com.basis.imagepickup/ru
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 9f8063712194acb46adc226f6cdbf08a
+    m_Address: Languages/com.basis.steamlobby/bn
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -694,8 +1030,29 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: a9f7c0f75aae4e742b8e2c59b86c761e
+    m_Address: Languages/com.basis.steamlobby/pt
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: a9fc204271fa4b359bc7003dd13960dd
+    m_Address: Languages/com.basis.landiscovery/ur
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: a9fe21e0f77d4be7b4206540d93ecf34
     m_Address: Languages/com.basis.imagepickup/en
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: aad1ee510567c7245943ee2ae91d24da
+    m_Address: Languages/com.basis.capture/it
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -708,8 +1065,36 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: acf2e0abe4b9bde4fa08841c4861bc0d
+    m_Address: Languages/com.basis.capture/hi
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: ad6350cc473c01542ae929b0b0dffb56
+    m_Address: Languages/com.basis.mediaplayer/hi
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: ad967af7840042a58e190846e2349745
     m_Address: Languages/com.basis.imagepickup/zh-Hant
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: b138a9f5eeec65a4782485f5f86952d5
+    m_Address: Languages/com.basis.steamlobby/zh-Hans
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: b14fe42a5e464ad2b9e310ba49daeb83
+    m_Address: Languages/com.basis.speechtotext/pt
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -736,6 +1121,13 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: b777f9f8315d4ce3bbe878b41c1fbc62
+    m_Address: Languages/com.basis.landiscovery/ja
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: b7edbc25083ef5e4ea8b56b371fbdc47
     m_Address: Languages/dev.hai-vr.hvr.license-review/zh-Hans
     m_ReadOnly: 0
@@ -752,6 +1144,34 @@ MonoBehaviour:
     m_FolderGuid: 
   - m_GUID: b9058df935e047beae5489f05e5e3cce
     m_Address: Languages/com.basis.imagepickup/hi
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: ba3a977a23674e5e9b8dba4bce7cc1d9
+    m_Address: Languages/com.basis.speechtotext/hi
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: babd34b86cb183841a7d808ba80e9bdb
+    m_Address: Languages/com.basis.steamlobby/ar
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: bc4f3c825b0f40f4fbe296f2560f4127
+    m_Address: Languages/com.basis.steamlobby/zh-Hant
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: bcb2cadddb6660f44894f4d9f78b32b3
+    m_Address: Languages/com.basis.steamlobby/ur
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -841,6 +1261,13 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: c99e73f2c38f452c84ce71d50131a097
+    m_Address: Languages/com.basis.speechtotext/it
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: cc785dc39f1445f4a04ccf37f076e3dc
     m_Address: Languages/dev.hai-vr.basis.freehand-menu/it
     m_ReadOnly: 0
@@ -855,8 +1282,29 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: d10d9a157a464de4ab2ed79bb0d51645
+    m_Address: Languages/com.basis.landiscovery/pt
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: d134141214b74ce7a36bbd9238771d02
     m_Address: Languages/dev.hai-vr.basis.freehand-menu/pt
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: d23fcb39163964246be8813b26297062
+    m_Address: Languages/com.basis.capture/ru
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: d314165067a5e1043a55b57ed126770a
+    m_Address: Languages/com.basis.capture/pt
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -876,6 +1324,20 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: d481e7493f5fa9f4b903f9c3eafe68e7
+    m_Address: Languages/com.basis.mediaplayer/it
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: d4b46f6e41724d879650e5b8489942b9
+    m_Address: Languages/com.basis.landiscovery/zh-Hans
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: d5d3e32743704aa59dd22947eeb52f82
     m_Address: Languages/com.basis.screenshare/it
     m_ReadOnly: 0
@@ -890,6 +1352,13 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: d691e5673d83f7441a29f1f7b100b36d
+    m_Address: Languages/com.basis.capture/fr
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: d7fbf52ab1293c84d939efb93ed4d654
     m_Address: Languages/es-MX
     m_ReadOnly: 0
@@ -899,6 +1368,13 @@ MonoBehaviour:
     m_FolderGuid: 
   - m_GUID: d853f9789b3d4330bb8ef3b3bdf3bfb5
     m_Address: Languages/com.basis.inspector/ru
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: da884537b26c4fca8d1936571b065d3c
+    m_Address: Languages/com.basis.landiscovery/fr
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -932,8 +1408,29 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: e0854c737e8b4be8873603ad967db626
+    m_Address: Languages/com.basis.landiscovery/en
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: e19b5a580dc47484abd103d4d7c6b646
     m_Address: Languages/com.basis.developer.exceptions/en
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: e3e3de24b53a49818027dfac7bd292b3
+    m_Address: Languages/com.basis.speechtotext/fr
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: e47ff5a2ffb54dfda2f4125074b144f3
+    m_Address: Languages/com.basis.speechtotext/de
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -953,8 +1450,29 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: e6c45b5a23172dd4a87272609f5767e4
+    m_Address: Languages/com.basis.capture/zh-Hant
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: e88e919c9e0062d46b0e71b5d70ed9fb
+    m_Address: Languages/com.basis.mediaplayer/ja
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: e98a8e894d8e4e11aad363c9e4198b22
     m_Address: Languages/com.basis.imagepickup/it
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: e9ebaf8f6e75043438cc2c30a0328527
+    m_Address: Languages/com.basis.steamlobby/es-MX
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -969,6 +1487,13 @@ MonoBehaviour:
     m_FolderGuid: 
   - m_GUID: ec610aed7ed244958a40d9608aaf75b4
     m_Address: Languages/com.basis.screenshare/bn
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: eea05bff73dc4d96b32c62c74eb563d4
+    m_Address: Languages/com.basis.steamlobby/en
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -1002,6 +1527,13 @@ MonoBehaviour:
     - language
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: f488a4167fdb64d40be41e90f387be18
+    m_Address: Languages/com.basis.mediaplayer/zh-Hans
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: f493e178ba244e2f8bd668d7fd4ede3e
     m_Address: Languages/com.basis.screenshare/ru
     m_ReadOnly: 0
@@ -1011,6 +1543,13 @@ MonoBehaviour:
     m_FolderGuid: 
   - m_GUID: f6537e50c438161439b98b9ab08cbdf7
     m_Address: Languages/dev.hai-vr.hvr.license-review/ja
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: f80ecc4cddbb44a7b649366363e723ed
+    m_Address: Languages/com.basis.speechtotext/zh-Hans
     m_ReadOnly: 0
     m_SerializedLabels:
     - language
@@ -1039,6 +1578,13 @@ MonoBehaviour:
     m_FolderGuid: 
   - m_GUID: fbc1a1d926e14feea26b01b313571e4f
     m_Address: Languages/com.basis.screenshare/de
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - language
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: fe14eee6e5e58224ba49c239a1f6da89
+    m_Address: Languages/com.basis.steamlobby/nl
     m_ReadOnly: 0
     m_SerializedLabels:
     - language

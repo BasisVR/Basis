@@ -130,7 +130,7 @@ namespace Basis.Scripts.Device_Management.Devices.OpenVR
         }
         private void PollPose()
         {
-            PoseLost = true;
+            PoseLost = PointerPoseLost = true;
             if (!SteamVR.active || SteamVR.instance == null || SteamVR.instance.compositor == null)
             {
                 return;
@@ -203,6 +203,7 @@ namespace Basis.Scripts.Device_Management.Devices.OpenVR
             {
                 return;
             }
+            PointerPoseLost = false;
 
             // ------- CURLS (0..1 from SteamVR) -> [-1..1] rig values
             float[] curls = skeletonAction.GetFingerCurls();

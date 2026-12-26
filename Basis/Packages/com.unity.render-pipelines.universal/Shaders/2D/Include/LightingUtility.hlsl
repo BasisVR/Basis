@@ -1,6 +1,8 @@
 // Must match: LightBatch.isBatchingSupported
 #define USE_STRUCTURED_BUFFER_FOR_LIGHT2D_DATA 0
 
+#include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShapeLightTextures.hlsl"
+
 #if USE_NORMAL_MAP
     #if LIGHT_QUALITY_FAST
         #define NORMALS_LIGHTING_COORDS(TEXCOORDA, TEXCOORDB) \
@@ -15,7 +17,7 @@
             output.lightDirection.w = 0;
 
         #define APPLY_NORMALS_LIGHTING(input, lightColor, lightPosition, lightZDistance)\
-            half4 normal = SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, input.screenUV);\
+            half4 normal = SAMPLE_TEXTURE2D_LIGHT2D(_NormalMap, sampler_NormalMap, input.screenUV);\
             half3 normalUnpacked = UnpackNormalRGBNoScale(normal);\
             half3 dirToLight = normalize(input.lightDirection.xyz);\
             lightColor = lightColor * saturate(dot(dirToLight, normalUnpacked));
@@ -29,7 +31,7 @@
             output.positionWS = worldSpacePos;
 
         #define APPLY_NORMALS_LIGHTING(input, lightColor, lightPosition, lightZDistance)\
-            half4 normal = SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, input.screenUV);\
+            half4 normal = SAMPLE_TEXTURE2D_LIGHT2D(_NormalMap, sampler_NormalMap, input.screenUV);\
             half3 normalUnpacked = UnpackNormalRGBNoScale(normal);\
             half3 planeNormal = -GetViewForwardDir();\
             half3 projLightPos = lightPosition.xyz - (dot(lightPosition.xyz - input.positionWS.xyz, planeNormal) - lightZDistance) * planeNormal;\
@@ -38,7 +40,7 @@
     #endif
 
     #define NORMALS_LIGHTING_VARIABLES \
-            TEXTURE2D(_NormalMap); \
+            TEXTURE2D_LIGHT2D(_NormalMap); \
             SAMPLER(sampler_NormalMap);
 #else
     #define NORMALS_LIGHTING_COORDS(TEXCOORDA, TEXCOORDB)
@@ -67,8 +69,6 @@
     output.shadowUV = ComputeNormalizedDeviceCoordinates(output.positionCS.xyz / output.positionCS.w);
 
 #define SHAPE_LIGHT(index)\
-    TEXTURE2D(_ShapeLightTexture##index);\
-    SAMPLER(sampler_ShapeLightTexture##index);\
     half2 _ShapeLightBlendFactors##index;\
     half4 _ShapeLightMaskFilter##index;\
     half4 _ShapeLightInvertedFilter##index;

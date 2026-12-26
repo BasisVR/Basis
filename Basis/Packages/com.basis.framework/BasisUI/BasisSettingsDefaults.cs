@@ -43,6 +43,8 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<float> MicrophoneRange = new("microphonerange", new BasisPlatformDefault<float>(25));
 
         public static BasisSettingsBinding<float> HearingRange = new("hearingrange", new BasisPlatformDefault<float>(25));
+        public static BasisSettingsBinding<bool> UseAlternateHearingRange = new("usealternatehearingrange", new BasisPlatformDefault<bool>(false));
+        public static BasisSettingsBinding<float> AlternateHearingRange = new("alternatehearingrange", new BasisPlatformDefault<float>(20));
 
         public static BasisSettingsBinding<float> SelectedHeight = new("selectedheight", new BasisPlatformDefault<float>(1.6f));
 
@@ -517,9 +519,8 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<float> GlobalIlluminationSpecularFadeDistance = new("globalilluminationspecularfadedistance", new BasisPlatformDefault<float>(80f));
         public const float GI_SPECULAR_FADE_DISTANCE_MIN = 8f;
         public const float GI_SPECULAR_FADE_DISTANCE_MAX = 256f;
-        // Which layers the ray traced trace walks. World And Avatars is what it walked before this was a
-        // choice; narrowing it to Avatars is the cheap option, because the acceleration structure then
-        // holds a handful of capsules instead of the whole room.
+        // What the ray traced bounce comes from: Avatars, World, World And Avatars or Avatar Glow. The world
+        // stays in the acceleration structure for the avatar choices, because walls still block their light.
         public static BasisSettingsBinding<string> GlobalIlluminationLayers = new("globalilluminationlayers", new BasisPlatformDefault<string>("World And Avatars"));
 
         // The tracing internals, exposed so a look problem can be found by moving the thing that causes it
@@ -686,6 +687,11 @@ namespace Basis.BasisUI
         public const float UPSCALER_SHARPNESS_MIN = 0f;
         public const float UPSCALER_SHARPNESS_MAX = 1f;
         public static BasisSettingsBinding<string> DlssModel = new("dlssmodel", new BasisPlatformDefault<string>("Auto"));
+        public static BasisSettingsBinding<float> Sharpening = new("sharpening", new BasisPlatformDefault<float>(0f));
+        public const float SHARPENING_MIN = 0f;
+        public const float SHARPENING_MAX = 1f;
+        public static BasisSettingsBinding<string> AnisotropicFiltering = new("anisotropicfiltering", new BasisPlatformDefault<string>("Auto"));
+        public static BasisSettingsBinding<string> TextureDetail = new("texturedetail", new BasisPlatformDefault<string>("Full"));
 
         public static BasisSettingsBinding<bool> DevVariableRateShading = new("devvariablerateshading", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> DevVariableRateShadingDesktop = new("devvariablerateshadingdesktop", new BasisPlatformDefault<bool>(false));
@@ -2081,6 +2087,7 @@ namespace Basis.BasisUI
 
         // ---------------- REMOTE NAMEPLATE ----------------
         public static BasisSettingsBinding<bool> NPEnabled = new("np_enabled", new BasisPlatformDefault<bool>(true));
+        public static BasisSettingsBinding<bool> NPShowOwn = new("np_showown", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> NPMenuOnly = new("np_menuonly", new BasisPlatformDefault<bool>
         {
             android = true,
@@ -2278,6 +2285,8 @@ namespace Basis.BasisUI
             MicrophoneVolume.LoadBindingValue();
             MicrophoneRange.LoadBindingValue();
             HearingRange.LoadBindingValue();
+            AlternateHearingRange.LoadBindingValue();
+            UseAlternateHearingRange.LoadBindingValue();
             MicrophoneDenoiser.LoadBindingValue();
             MicrophoneMode.LoadBindingValue();
             P2PAvatarSyncRate.LoadBindingValue();
@@ -2403,6 +2412,9 @@ namespace Basis.BasisUI
             UpscalerQuality.LoadBindingValue();
             UpscalerSharpness.LoadBindingValue();
             DlssModel.LoadBindingValue();
+            Sharpening.LoadBindingValue();
+            AnisotropicFiltering.LoadBindingValue();
+            TextureDetail.LoadBindingValue();
             DevVariableRateShading.LoadBindingValue();
             DevGenericInputNames.LoadBindingValue();
             DevVariableRateShadingDesktop.LoadBindingValue();
@@ -3013,6 +3025,7 @@ namespace Basis.BasisUI
 
             // Remote Nameplate
             NPEnabled.LoadBindingValue();
+            NPShowOwn.LoadBindingValue();
             NPMenuOnly.LoadBindingValue();
             NPHoverMenuOnly.LoadBindingValue();
             NPSize.LoadBindingValue();

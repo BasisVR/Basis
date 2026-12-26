@@ -144,18 +144,37 @@ namespace BasisNetworkServer
         internal static void ApplyLinkUp(int senderId, string sessionToken)
         {
             if (!_sessions.TryGetValue(sessionToken, out Session s)) return;
-
-            if (senderId == s.InitiatorPeerId) s.InitiatorLinkUp = true;
-            else if (senderId == s.TargetPeerId) s.TargetLinkUp = true;
-            else return;
-
-            BNL.Log($"[P2P] LinkUp from peer {senderId} (token {Preview(s.Token)}); flags InitiatorUp={s.InitiatorLinkUp} TargetUp={s.TargetLinkUp}.");
-            if (s.InitiatorLinkUp && s.TargetLinkUp)
+            if (senderId != s.InitiatorPeerId && senderId != s.TargetPeerId)
             {
-                if (_offloadedPairs.TryAdd(PackPair(s.InitiatorPeerId, s.TargetPeerId), 0))
+                return;
+            }
+
+            bool initiatorUp, targetUp;
+            lock (s)
+            {
+                if (!_sessions.TryGetValue(sessionToken, out Session live) || live != s)
+                {
+                    return;
+                }
+                if (senderId == s.InitiatorPeerId)
+                {
+                    s.InitiatorLinkUp = true;
+                }
+                else
+                {
+                    s.TargetLinkUp = true;
+                }
+                initiatorUp = s.InitiatorLinkUp;
+                targetUp = s.TargetLinkUp;
+                if (initiatorUp && targetUp && _offloadedPairs.TryAdd(PackPair(s.InitiatorPeerId, s.TargetPeerId), 0))
                 {
                     Interlocked.Increment(ref _offloadedPairCount);
                 }
+            }
+
+            BNL.Log($"[P2P] LinkUp from peer {senderId} (token {Preview(s.Token)}); flags InitiatorUp={initiatorUp} TargetUp={targetUp}.");
+            if (initiatorUp && targetUp)
+            {
                 BNL.Log($"[P2P] OFFLOADED pair ({s.InitiatorPeerId},{s.TargetPeerId}) — server will skip relaying voice + avatar between them.");
 
                 // Positive confirmation to BOTH peers that the pair is fully direct now. A
@@ -278,10 +297,10 @@ namespace BasisNetworkServer
                     s.InitiatorLinkUp = false;
                     s.TargetLinkUp = false;
                     s.State = SessionState.ReadyForPunch;
-                }
-                if (wasOffloaded && _offloadedPairs.TryRemove(PackPair(s.InitiatorPeerId, s.TargetPeerId), out _))
-                {
-                    Interlocked.Decrement(ref _offloadedPairCount);
+                    if (wasOffloaded && _offloadedPairs.TryRemove(PackPair(s.InitiatorPeerId, s.TargetPeerId), out _))
+                    {
+                        Interlocked.Decrement(ref _offloadedPairCount);
+                    }
                 }
                 BNL.Log($"[P2P] LinkLost from peer {senderId} (token {Preview(s.Token)}); re-armed for punch, offload {(wasOffloaded ? "cleared (relay resumed)" : "already cleared")}.");
             }
@@ -436,9 +455,14 @@ namespace BasisNetworkServer
             UntrackPeerSession(s.InitiatorPeerId, token);
             UntrackPeerSession(s.TargetPeerId, token);
             // A stale token for the same pair (a replaced request) must not end the live session's offload.
-            if (s.InitiatorLinkUp && s.TargetLinkUp && _offloadedPairs.TryRemove(PackPair(s.InitiatorPeerId, s.TargetPeerId), out _))
+            lock (s)
             {
-                Interlocked.Decrement(ref _offloadedPairCount);
+                if (s.InitiatorLinkUp && s.TargetLinkUp && _offloadedPairs.TryRemove(PackPair(s.InitiatorPeerId, s.TargetPeerId), out _))
+                {
+                    Interlocked.Decrement(ref _offloadedPairCount);
+                }
+                s.InitiatorLinkUp = false;
+                s.TargetLinkUp = false;
             }
         }
 

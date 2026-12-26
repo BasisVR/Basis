@@ -10,6 +10,9 @@ public partial class SMModuleDistanceBasedReductions : BasisSettingsBase
     private static float _hearingRange = 25f * 25f;
     private static float _microphoneRangeCapMeters;
     private static float _hearingRangeCapMeters;
+    private static float? _hearingMeters;
+    private static float? _alternateHearingMeters;
+    private static bool? _useAlternateHearing;
     private static float _avatarRange = 25f * 25f;
     private static float _meshLod = 25f;
     private static int _maxVisibleAvatars = 0;
@@ -57,6 +60,8 @@ public partial class SMModuleDistanceBasedReductions : BasisSettingsBase
     private static string K_POSE_LOD => BasisSettingsDefaults.PoseLOD.BindingKey;
     private static string K_MIC_RANGE => BasisSettingsDefaults.MicrophoneRange.BindingKey;   // "microphonerange"
     private static string K_HEARING_RANGE => BasisSettingsDefaults.HearingRange.BindingKey;     // "hearingrange"
+    private static string K_USE_ALTERNATE_HEARING_RANGE => BasisSettingsDefaults.UseAlternateHearingRange.BindingKey; // "usealternatehearingrange"
+    private static string K_ALTERNATE_HEARING_RANGE => BasisSettingsDefaults.AlternateHearingRange.BindingKey; // "alternatehearingrange"
     private static string K_AVATAR_RANGE => BasisSettingsDefaults.AvatarRange.BindingKey;      // "avatarrange"
     private static string K_AVATAR_MESH_LOD => BasisSettingsDefaults.AvatarMeshLOD.BindingKey;    // "avatarmeshlod"
     private static string K_GLOBAL_MESH_LOD => BasisSettingsDefaults.GlobalMeshLOD.BindingKey;    // "global meshlod" (note space!)
@@ -104,7 +109,10 @@ public partial class SMModuleDistanceBasedReductions : BasisSettingsBase
 #if UNITY_SERVER
         HearingRange = 0f;
 #else
-        float raw = CapMeters(BasisSettingsDefaults.HearingRange.RawValue, _hearingRangeCapMeters);
+        float picked = _useAlternateHearing ?? BasisSettingsDefaults.UseAlternateHearingRange.RawValue
+            ? _alternateHearingMeters ?? BasisSettingsDefaults.AlternateHearingRange.RawValue
+            : _hearingMeters ?? BasisSettingsDefaults.HearingRange.RawValue;
+        float raw = CapMeters(picked, _hearingRangeCapMeters);
         HearingRange = SquaredDistance(raw);
 #endif
     }
@@ -199,7 +207,30 @@ public partial class SMModuleDistanceBasedReductions : BasisSettingsBase
                 break;
 
             case var s when s == K_HEARING_RANGE:
-                ApplyDistanceSetting(optionValue, "HearingRange", v => HearingRange = v, true, _hearingRangeCapMeters);
+                if (TryReadSlider(optionValue, out float hearingMeters))
+                {
+                    _hearingMeters = hearingMeters;
+                    ReapplyHearingRange();
+                    LogDistanceSetting("HearingRange", HearingRange);
+                }
+                break;
+
+            case var s when s == K_ALTERNATE_HEARING_RANGE:
+                if (TryReadSlider(optionValue, out float alternateMeters))
+                {
+                    _alternateHearingMeters = alternateMeters;
+                    ReapplyHearingRange();
+                    LogDistanceSetting("HearingRange", HearingRange);
+                }
+                break;
+
+            case var s when s == K_USE_ALTERNATE_HEARING_RANGE:
+                if (bool.TryParse(optionValue, out bool useAlternate))
+                {
+                    _useAlternateHearing = useAlternate;
+                    ReapplyHearingRange();
+                    LogDistanceSetting("HearingRange", HearingRange);
+                }
                 break;
 
             case var s when s == K_AVATAR_RANGE:

@@ -249,6 +249,8 @@ Shader "Hidden/Universal Render Pipeline/GaussianDepthOfField"
                 #pragma fragment FragPrefilter
                 #pragma multi_compile_local_fragment _ _HIGH_QUALITY_SAMPLING
                 #pragma multi_compile_fragment _ _ENABLE_ALPHA_OUTPUT
+
+                #pragma rendertarget_format_hint MRT0 R8_UNorm, R16_UNorm, R16_SFloat
             ENDHLSL
         }
 

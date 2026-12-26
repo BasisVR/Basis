@@ -106,31 +106,14 @@
     { "key": "camera.userMode.error.full", "value": "আরেকটি সেভ করা প্রিসেটের জন্য জায়গা নেই। প্রথমে একটি মুছুন।" },
     { "key": "camera.placement", "value": "স্থাপন" },
     { "key": "camera.anchor", "value": "অ্যাংকর" },
-    { "key": "camera.anchor.description", "value": "কী ক্যামেরা বহন করে। বাকি সবকিছু — এটি কোথায় থাকে, কাকে চিত্রায়িত করে — এখানে আপনি যে ফ্রেমটি বেছে নেন তার মধ্যেই নির্ধারিত হয়।" },
     { "key": "camera.anchor.hand", "value": "আপনার হাতে" },
-    { "key": "camera.anchor.hand.tooltip", "value": "ক্যামেরা আপনি যে প্রপ ধরে আছেন তার সাথে চলে।" },
-    { "key": "camera.anchor.playspace", "value": "আপনার সাথে" },
-    { "key": "camera.anchor.playspace.tooltip", "value": "আপনার সাথে অবস্থান বজায় রাখে। হাঁটুন, টেলিপোর্ট করুন বা উড়ুন, ক্যামেরা সাথে সাথে চলে, একই শট ধরে রাখে।" },
     { "key": "camera.anchor.world", "value": "জগতে রেখে দেওয়া" },
-    { "key": "camera.anchor.world.tooltip", "value": "ঠিক যেখানে আপনি এটি রাখেন সেখানেই থাকে। একটি ট্রাইপড: জগৎ এটির পাশ দিয়ে চলে যায়, এটি নড়ে না।" },
     { "key": "camera.anchor.attached", "value": "কিছুর সাথে সংযুক্ত" },
-    { "key": "camera.anchor.attached.tooltip", "value": "নড়াচড়া করে এমন কিছুর সাথে চলে — একটি যান, একটি লিফট, একটি খেলোয়াড়। ফেলে রাখার বদলে শটটি এর সাথে ভ্রমণ করে।" },
-    { "key": "camera.anchorFollowsBody", "value": "আমার শরীরের সাথে চলুক" },
-    { "key": "camera.anchorFollowsBody.description", "value": "আপনি যখন গেমে নড়াচড়া করেন শুধু তখনই নয়, বরং যখন আপনি শারীরিকভাবে আপনার ঘরের চারপাশে হাঁটেন তখনও ক্যামেরা বহন করে। বন্ধ থাকলে এটি আরও স্থির থাকে, যা একটি ট্রাইপড চায়; চালু থাকলে আপনি যেখান থেকে শুরু করেছিলেন সেখান থেকে সরে গেলেও ক্যামেরা আপনার সাথে থাকে।" },
     { "key": "camera.anchorTarget", "value": "সংযুক্ত" },
-    { "key": "camera.anchorTarget.description", "value": "ক্যামেরা কীসের সাথে চলছে। এখানে একজন খেলোয়াড় বেছে নিন, অথবা জগতের কোনো কিছুর সাথে এটি সংযুক্ত করতে নিচের বোতামগুলো ব্যবহার করুন।" },
+    { "key": "camera.anchorTarget.description", "value": "যে স্পন করা প্রপের সাথে ক্যামেরা সংযুক্ত থাকে বা যার দিকে তাকায়।" },
     { "key": "camera.anchorTarget.none", "value": "কিছুই না" },
     { "key": "camera.anchorTarget.none.tooltip", "value": "কিছুই ক্যামেরা বহন করে না, তাই এটি যেখানে আছে সেখানেই থাকে — জগতে রেখে দেওয়ার মতোই।" },
     { "key": "camera.anchorTarget.local", "value": "আমি" },
-    { "key": "camera.anchorTarget.local.tooltip", "value": "আপনি যেখানেই যান, আপনার সাথে চলে।" },
-    { "key": "camera.anchorToSurface", "value": "মাটিতে সংযুক্ত করুন" },
-    { "key": "camera.anchorToSurface.description", "value": "ক্যামেরা যার উপর দাঁড়িয়ে আছে তার সাথে এটি সংযুক্ত করে — একটি ডেক, একটি প্ল্যাটফর্ম, একটি লিফট। আপনি যখন নড়াচড়া করে এমন কিছুর উপর ক্যামেরা রাখেন তখন এটি ব্যবহার করুন।" },
-    { "key": "camera.anchorToView", "value": "দৃশ্যের সাথে সংযুক্ত করুন" },
-    { "key": "camera.anchorToView.description", "value": "ক্যামেরা যেদিকে নির্দেশিত তার সাথে এটি সংযুক্ত করে, এমন কিছুর জন্য যার উপর আপনি এটি দাঁড় করাতে পারবেন না।" },
-    { "key": "camera.anchor.status", "value": "সংযুক্তির অবস্থা" },
-    { "key": "camera.anchor.status.none", "value": "কিছুই বেছে নেওয়া হয়নি, তাই ক্যামেরা যেখানে আছে সেখানেই থাকে।" },
-    { "key": "camera.anchor.status.riding", "value": "চলমান" },
-    { "key": "camera.anchor.status.lost", "value": "এটি যার সাথে সংযুক্ত ছিল তা চলে গেছে। ক্যামেরা যেখানে ছিল সেখানেই ধরে আছে।" },
     { "key": "camera.sensorSize", "value": "সেন্সর সাইজ" },
     { "key": "camera.shutterSpeed", "value": "শাটার স্পিড" },
     { "key": "camera.iso", "value": "ISO" },
@@ -518,6 +501,10 @@
     { "key": "camera.handFlyTurnSensitivity.description", "value": "উপরের ডেডজোন ও রিচের পাশাপাশি, হ্যান্ড-ট্র্যাকড ঘূর্ণনের সামগ্রিক শক্তি। ১-এর উপরে ছোট হাত ঘূর্ণনও সর্বোচ্চ হারে পৌঁছায়; ১-এর নিচে তা নরম করে। বাম হাতে উড়ান ও ডান হাতে ঘোরান উভয়ে ভাগ করা।" },
     { "key": "camera.flyOnMenu", "value": "মূল মেনুতে ফ্লাই সুইচ দেখান" },
     { "key": "camera.flyOnMenu.description", "value": "মূল মেনুর বারে একটি ফ্লাই সুইচ বসায়, যাতে এই প্যানেল না খুলেই ক্যামেরাটিকে জগতে পাঠানো ও ফিরিয়ে আনা যায়। এটি এখানে নির্বাচিত ক্যামেরাটি চালায়, এবং সেই ক্যামেরা ওড়ার সময় জ্বলে থাকে।" },
+    { "key": "camera.flyReturn", "value": "উড়ানের পরে ফেরা" },
+    { "key": "camera.flyReturn.description", "value": "নড়াচড়া নির্ধারিত ক্যামেরা উড়ানের নিয়ন্ত্রণ থামলে সেখানেই ফিরে যায়। বন্ধ করলে আপনি যেখানে উড়িয়ে নিয়েছেন ক্যামেরা সেখানেই থাকে।" },
+    { "key": "camera.flyReturnDelay", "value": "ফেরার বিলম্ব" },
+    { "key": "camera.flyReturnDelay.description", "value": "বিষয় অনুসরণকারী ক্যামেরা নিজের জায়গায় ফেরার আগে উড়ানের নিয়ন্ত্রণ কত সেকেন্ড স্থির থাকবে। 0 হলে সঙ্গে সঙ্গে ফেরে।" },
     { "key": "camera.follow", "value": "ফলো" },
     { "key": "camera.autoFollow", "value": "অটো ফলো" },
     { "key": "camera.teleportToMe", "value": "ক্যামেরা আমার কাছে আনুন" },
@@ -532,8 +519,8 @@
     { "key": "camera.detachedMarker.size.description", "value": "বিচ্ছিন্ন মার্কারটি তার স্বাভাবিক আকারের কত অংশ হিসেবে আঁকা হয়, তা নির্ধারণ করে। VR-এ মার্কারটি ধরে দুই হাত দূরে টেনেও এর আকার বদলাতে পারেন।" },
     { "key": "camera.puckPreview", "value": "পাক লুক-অ্যাট প্রিভিউ" },
     { "key": "camera.puckPreview.description", "value": "ক্যামেরাটি যখন আপনার হাতের বাইরে থাকে এবং আপনার দিকে ফিরিয়ে রাখা হয়, তখন এটি যা দেখছে তার একটি স্ক্রিন দেখায়। ক্যামেরা অন্যদিকে ঘুরিয়ে নিলে এটি আবার চলে যায়, এবং এটি কখনও আপনার ছবি বা স্ট্রিমে দেখা যায় না।" },
-    { "key": "camera.followTarget", "value": "যে খেলোয়াড়কে চিত্রায়িত করবেন" },
-    { "key": "camera.followTarget.description", "value": "ক্যামেরা কাকে অনুসরণ করবে — আপনাকে, নাকি ইনস্ট্যান্সের যেকোনো প্লেয়ারকে।" },
+    { "key": "camera.followTarget", "value": "যে খেলোয়াড় বা প্রপকে চিত্রায়িত করবেন" },
+    { "key": "camera.followTarget.description", "value": "ক্যামেরা কাকে বা কী অনুসরণ করবে: আপনাকে, ইনস্ট্যান্সের যেকোনো প্লেয়ারকে, অথবা যেকোনো স্পন করা প্রপকে।" },
     { "key": "camera.followPlayspace", "value": "আমার শরীর ট্র্যাক করুন" },
     { "key": "camera.followPlayspace.description", "value": "আপনার শরীরের ভরকেন্দ্র অনুসরণ করে, ফলে ঘরে হাঁটাচলা করলেও আপনি ফ্রেমে থাকেন।" },
     { "key": "camera.lookAtMe", "value": "আমার দিকে তাকাও" },
@@ -848,6 +835,8 @@
     { "key": "trackerLinking.tuning.rotationHalfLife.tooltip", "value": "জিটার কমাতে জোড়া ট্র্যাকারের রোটেশন কতটা স্মুথ করা হয়।" },
     { "key": "trackerLinking.tuning.calibrationTolerance.tooltip", "value": "প্রতিটি ট্র্যাকারের ক্যালিব্রেশন অ্যাকসেপ্ট জোন প্রশস্ত করুন। ফুল-বডি ক্যালিব্রেশনের সময় কোনো ট্র্যাকার বাইন্ড না হলে এটি বাড়ান।" },
     { "key": "settings.nameplates.show.tooltip", "value": "বিশ্বে অন্য খেলোয়াড়দের উপরে ভাসমান নাম লেবেল প্রদর্শন করুন।" },
+    { "key": "settings.nameplates.showOwn", "value": "আমার নামফলক দেখান" },
+    { "key": "settings.nameplates.showOwn.tooltip", "value": "আপনার মাথার উপরে নিজের নামফলক দেখায়। শুধু আপনি এটি দেখেন। আয়নায় নামফলক দেখা যায় না; দেখতে থার্ড পারসন ব্যবহার করুন।" },
     { "key": "settings.nameplates.menuOnly.tooltip", "value": "শুধুমাত্র আপনার মেনু খোলা থাকাকালীন অন্য খেলোয়াড়দের নেমপ্লেট দেখান।" },
     { "key": "settings.nameplates.hoverMenuOnly.tooltip", "value": "শুধুমাত্র আপনি একজন খেলোয়াড়ের দিকে নির্দেশ করার সময় তার নেমপ্লেট দেখান।" },
     { "key": "settings.nameplates.selectDistance.tooltip", "value": "সর্বাধিক যত দূরত্বে আপনি অন্য খেলোয়াড়দের নেমপ্লেট নির্বাচন করতে পারেন।" },
@@ -1748,11 +1737,15 @@
     { "key": "camera.noiseAmplitude.description", "value": "পুরো কাঁপুনিকে স্কেল করে। 0 মানে সম্পূর্ণ স্থির।" },
     { "key": "camera.noiseFrequency", "value": "কাঁপুনির গতি" },
     { "key": "camera.modifiers", "value": "মুভমেন্ট" },
+    { "key": "camera.subjectFacing", "value": "বিষয়ের সামনের দিক" },
+    { "key": "camera.subjectFacing.description", "value": "বিষয়ের সাথে যা ঘোরে তার জন্য কোন দিকটি সামনের দিক ধরা হবে। শরীর চারপাশে তাকালেও স্থির থাকে, মাথা দৃষ্টির দিক অনুসরণ করে।" },
+    { "key": "camera.subjectFacing.body", "value": "শরীর" },
+    { "key": "camera.subjectFacing.head", "value": "মাথা" },
     { "key": "camera.tab.effects", "value": "মুভমেন্ট এফেক্ট" },
     { "key": "camera.subject", "value": "বিষয়" },
     { "key": "camera.modifier.position", "value": "ক্যামেরার অবস্থান" },
     { "key": "camera.modifier.position.description", "value": "কী ঠিক করে ক্যামেরা কোথায় বসে। একবারে একটি বসানো হয়, তাই এটি নিয়ে কিছুই সংঘর্ষ করতে পারে না।" },
-    { "key": "camera.modifier.rotation", "value": "ক্যামেরার লক্ষ্য" },
+    { "key": "camera.modifier.rotation", "value": "ক্যামেরার ঘূর্ণন" },
     { "key": "camera.modifier.rotation.description", "value": "কী ঠিক করে ক্যামেরা কোথায় নির্দেশ করে। একবারে একটি বসানো হয়।" },
     { "key": "camera.modifier.advanced", "value": "উন্নত" },
     { "key": "camera.modifier.advanced.description", "value": "ফিটেড মোডের নিজস্ব ডায়াল। বেশিরভাগ শটে এগুলোর প্রয়োজন হয় না।" },
@@ -1776,12 +1769,27 @@
     { "key": "camera.modifier.frameSubject.description", "value": "ফ্রেমে বিষয়টিকে একটি নির্বাচিত আকারে ধরে রাখতে ডলি করে ভেতরে বা বাইরে যায়।" },
     { "key": "camera.modifier.lockedOff", "value": "জায়গায় থাকুক" },
     { "key": "camera.modifier.lockedOff.description", "value": "ঠিক যেখানে রাখা হয়েছিল সেখানেই থাকে, একটি ট্রাইপডের মতো।" },
+    { "key": "camera.modifier.attachedToAnchor", "value": "অ্যাংকরে সংযুক্ত" },
+    { "key": "camera.modifier.attachedToAnchor.description", "value": "যার সাথে সংযুক্ত তার উপর নিজের জায়গা ধরে রাখে এবং সেটি যেখানে যায় সেখানে যায়।" },
+    { "key": "camera.modifier.lookAtAnchor", "value": "অ্যাংকরের দিকে তাকান" },
+    { "key": "camera.modifier.lookAtAnchor.description", "value": "ক্যামেরা এর সাথে সংযুক্ত থাকুক বা না থাকুক, অ্যাংকরকে একদম কেন্দ্রে রাখে।" },
+    { "key": "camera.modifier.customPosition", "value": "কাস্টম" },
+    { "key": "camera.modifier.customPosition.description", "value": "আপনি যে ওয়ার্ল্ড অবস্থান লেখেন সেখানে থাকে।" },
+    { "key": "camera.modifier.customRotation", "value": "কাস্টম" },
+    { "key": "camera.modifier.customRotation.description", "value": "আপনি যে ঘূর্ণন সেট করেন তা ধরে রাখে।" },
+    { "key": "camera.customPositionX", "value": "অবস্থান X" },
+    { "key": "camera.customPositionY", "value": "অবস্থান Y" },
+    { "key": "camera.customPositionZ", "value": "অবস্থান Z" },
+    { "key": "camera.customPosition.description", "value": "মিটারে ওয়ার্ল্ড অবস্থান। ক্যামেরা ওড়ালে এটি হালনাগাদ হয়।" },
+    { "key": "camera.customTilt", "value": "টিল্ট" },
+    { "key": "camera.customPan", "value": "প্যান" },
+    { "key": "camera.customRoll", "value": "রোল" },
     { "key": "camera.modifier.freeLook", "value": "ফ্রি লুক" },
     { "key": "camera.modifier.freeLook.description", "value": "আপনি এটি নির্দেশ করেন। আপনার জন্য কিছুই ক্যামেরা চালায় না।" },
     { "key": "camera.modifier.lookAtSubject", "value": "সাবজেক্টের দিকে তাকান" },
-    { "key": "camera.modifier.lookAtSubject.description", "value": "প্রতিটি ফ্রেমে বিষয়টিকে একদম কেন্দ্রে রাখে।" },
-    { "key": "camera.modifier.compose", "value": "সাবজেক্টের দিকে নরমভাবে তাকান" },
-    { "key": "camera.modifier.compose.description", "value": "বিষয়টিকে একটি ডেড জোন ও একটি সফট জোনের ভেতরে ধরে রাখে, ফলে ছোট নড়াচড়া ক্যামেরা সরায় না।" },
+    { "key": "camera.modifier.lookAtSubject.description", "value": "সাবজেক্টের দিকে তাক করে। ক্যামেরা অনুসরণ করার আগে সে কতটা সরতে পারে তা নমনীয়তা ঠিক করে।" },
+    { "key": "camera.softness", "value": "নমনীয়তা" },
+    { "key": "camera.softness.description", "value": "0 হলে সাবজেক্ট একদম কেন্দ্রে থাকে। মান বাড়ালে ক্যামেরা ঘোরার আগে সে ফ্রেমের মধ্যে আরও দূরে সরতে পারে।" },
     { "key": "camera.modifier.matchSubject", "value": "সাবজেক্টের মুখের দিক মেলান" },
     { "key": "camera.modifier.matchSubject.description", "value": "ওভার-দ্য-শোল্ডার শটের জন্য, বিষয়ের নিজস্ব মুখের দিক কপি করে।" },
     { "key": "camera.modifier.aimAlongTrack", "value": "ট্র্যাক বরাবর তাক করুন" },
@@ -1796,7 +1804,6 @@
     { "key": "camera.modifier.shake.description", "value": "একটি হ্যান্ডহেল্ড বা উড়ন্ত ক্যারেক্টারের জন্য পজিশনাল ও রোটেশনাল ওয়ান্ডার।" },
     { "key": "camera.modifier.lensOverride", "value": "ফিল্ড অফ ভিউ ওভাররাইড" },
     { "key": "camera.modifier.lensOverride.description", "value": "ফিল্ড অফ ভিউকে লেন্স স্লাইডারের বদলে নিচের মানে ধরে রাখে।" },
-    { "key": "camera.modifier.needsSubject", "value": "নিষ্ক্রিয় — এই এফেক্টের চিত্রায়িত করার জন্য কাউকে দরকার, এবং কোনো সাবজেক্ট বাছাই করা নেই।" },
     { "key": "camera.modifier.steadySubject", "value": "স্টেডি সাবজেক্ট" },
     { "key": "camera.modifier.steadySubject.description", "value": "কিছু তাদের চিত্রায়িত করার আগে বিষয়টিকে স্থির করে, ফলে মাথার দুলুনি ও ট্র্যাকিং জিটার কখনো শটে পৌঁছায় না।" },
     { "key": "camera.modifier.avoidCollision", "value": "দেয়ালে থামুন" },
@@ -1832,8 +1839,16 @@
     { "key": "camera.aimPoint.normal.tooltip", "value": "শরীরের কেন্দ্ররেখায় মাথার উচ্চতায় একটি স্থির বিন্দু। তারা হেলে পড়লে বা মাথা নাড়লেও এটি নড়ে না।" },
     { "key": "camera.aimPoint.head", "value": "মাথা" },
     { "key": "camera.aimPoint.head.tooltip", "value": "তাদের মাথা নিজেই, তাই তারা হেলে পড়লে, বসে পড়লে বা চারপাশে তাকালেও এটি কেন্দ্রে থাকে। ফোকাসও একে অনুসরণ করে।" },
-    { "key": "camera.aimPoint.fullBody", "value": "পূর্ণ শরীর" },
-    { "key": "camera.aimPoint.fullBody.tooltip", "value": "পা থেকে মাথার ওপর পর্যন্ত অবতারের মাঝামাঝি, ফ্রেমিং তাদের পূর্ণ উচ্চতা অনুযায়ী করা হয় যাতে কিছুই বাদ না যায়। এটি সাবজেক্ট সাইজের জায়গা নেয়।" },
+    { "key": "camera.aimPoint.leftHand", "value": "বাম হাত" },
+    { "key": "camera.aimPoint.leftHand.tooltip", "value": "শরীরের এই অংশ, তাই এটি নড়লেও কেন্দ্রে থাকে। ফোকাসও একে অনুসরণ করে।" },
+    { "key": "camera.aimPoint.rightHand", "value": "ডান হাত" },
+    { "key": "camera.aimPoint.rightHand.tooltip", "value": "শরীরের এই অংশ, তাই এটি নড়লেও কেন্দ্রে থাকে। ফোকাসও একে অনুসরণ করে।" },
+    { "key": "camera.aimPoint.hips", "value": "নিতম্ব" },
+    { "key": "camera.aimPoint.hips.tooltip", "value": "শরীরের এই অংশ, তাই এটি নড়লেও কেন্দ্রে থাকে। ফোকাসও একে অনুসরণ করে।" },
+    { "key": "camera.aimPoint.leftFoot", "value": "বাম পা" },
+    { "key": "camera.aimPoint.leftFoot.tooltip", "value": "শরীরের এই অংশ, তাই এটি নড়লেও কেন্দ্রে থাকে। ফোকাসও একে অনুসরণ করে।" },
+    { "key": "camera.aimPoint.rightFoot", "value": "ডান পা" },
+    { "key": "camera.aimPoint.rightFoot.tooltip", "value": "শরীরের এই অংশ, তাই এটি নড়লেও কেন্দ্রে থাকে। ফোকাসও একে অনুসরণ করে।" },
     { "key": "camera.framingSize", "value": "ফ্রেম ফিল" },
     { "key": "camera.framingSize.description", "value": "বিষয়টির ফ্রেমের কতটা পূরণ করা উচিত।" },
     { "key": "camera.framingMin", "value": "নিকটতম দূরত্ব" },
@@ -1857,14 +1872,12 @@
     { "key": "camera.dolly.inactive", "value": "এখানে একটি ট্র্যাক বসান, তারপর তাতে চলতে ক্যামেরার অবস্থান হিসেবে ডলি ট্র্যাক বেছে নিন।" },
     { "key": "camera.modifier.subject", "value": "বিষয়" },
     { "key": "camera.modifier.subject.description", "value": "ক্যামেরা কাকে চিত্রায়িত করছে। অবস্থান ও লক্ষ্য নিয়ন্ত্রণ সবই এখানে নির্ধারিত ব্যক্তিকে ব্যবহার করে।" },
-    { "key": "camera.modifier.followPlayer", "value": "একজন খেলোয়াড়" },
-    { "key": "camera.modifier.followPlayer.description", "value": "একজন খেলোয়াড়: আপনি, অথবা ইনস্ট্যান্স থেকে বেছে নেওয়া যে কেউ।" },
+    { "key": "camera.modifier.followPlayer", "value": "একজন খেলোয়াড় বা একটি প্রপ" },
+    { "key": "camera.modifier.followPlayer.description", "value": "একজন খেলোয়াড় বা একটি প্রপ: আপনি, অথবা ইনস্ট্যান্স থেকে বেছে নেওয়া যে কেউ বা যেকোনো কিছু।" },
     { "key": "camera.modifier.targetGroup", "value": "খেলোয়াড়দের দল" },
     { "key": "camera.modifier.targetGroup.description", "value": "গ্রুপের সবাই একসাথে, একটি বিষয় হিসেবে ফ্রেম করা যাতে একটি ওয়াইড শট তাদের সবাইকে ধরে রাখে।" },
     { "key": "camera.modifier.fixedPoint", "value": "ওয়ার্ল্ডের একটি বিন্দু" },
     { "key": "camera.modifier.fixedPoint.description", "value": "একজন ব্যক্তির বদলে জগতের একটি জায়গা। এর কোনো মুখ নেই, তাই জগতের অক্ষ ও একটি স্থির লক্ষ্যই অন্য মডিফায়ারগুলো পায়।" },
-    { "key": "camera.modifier.noSubject", "value": "কেউ না" },
-    { "key": "camera.modifier.noSubject.description", "value": "কাউকে চিত্রায়িত করে না। যেসব নিয়ন্ত্রণের সাবজেক্ট দরকার সেগুলো যেখানে ছিল সেখানেই থাকে।" },
     { "key": "camera.groupIncludesMe", "value": "আমাকে অন্তর্ভুক্ত করুন" },
     { "key": "camera.groupIncludesMe.description", "value": "নিজেকে গ্রুপের অংশ হিসেবে ফ্রেম করুন, এতে থাকা অন্য সবার পাশাপাশি।" },
     { "key": "camera.groupFill", "value": "এখানে সবাইকে যোগ করুন" },
@@ -1902,6 +1915,13 @@
     { "key": "camera.bindingMode.worldSpace.tooltip", "value": "অফসেট জগতের সাথে স্থির, ফলে বিষয়টি ক্যামেরা না সরিয়ে জায়গায় ঘুরতে পারে।" },
     { "key": "camera.bindingMode.simpleFollow", "value": "বর্তমান পাশ রাখুন" },
     { "key": "camera.bindingMode.simpleFollow.tooltip", "value": "দূরত্ব ধরে রাখে কিন্তু ক্যামেরা ইতিমধ্যে যে পাশে আছে তা রাখে, ফলে এটি তাদের চারপাশে কখনো দোলে না।" },
+    { "key": "camera.bindingMode.faceSubject", "value": "বিষয়ের মুখোমুখি" },
+    { "key": "camera.faceSmoothing", "value": "ঘোরার মসৃণতা" },
+    { "key": "camera.faceSmoothing.description", "value": "ঘোরা অনুসরণ করার সময় ক্যামেরা বিষয়ের মুখোমুখি ঘুরতে কত সেকেন্ড নেয়। বেশি মান মানে বেশি শান্ত।" },
+    { "key": "camera.faceDeadZone", "value": "ঘোরার ডেড জোন" },
+    { "key": "camera.faceDeadZone.description", "value": "ক্যামেরা আবার মুখোমুখি হওয়ার আগে বিষয় কত ডিগ্রি ঘুরতে বা দুলতে পারে। এর ভেতরে কোমরের ছোট নড়াচড়া উপেক্ষা করা হয়।" },
+    { "key": "camera.faceDelay", "value": "অনুসরণের বিলম্ব" },
+    { "key": "camera.faceDelay.description", "value": "ক্যামেরা অনুসরণ শুরু করার আগে বিষয়কে ডেড জোন পেরিয়ে কত সেকেন্ড ঘুরে থাকতে হবে, যাতে পাশে এক ঝলক তাকালে ক্যামেরা না নড়ে।" },
     { "key": "camera.noiseProfile.off", "value": "বন্ধ" },
     { "key": "camera.noiseProfile.off.tooltip", "value": "সম্পূর্ণ স্থির।" },
     { "key": "camera.noiseProfile.handheld", "value": "হ্যান্ডহেল্ড" },
@@ -2811,6 +2831,7 @@
     { "key": "settings.graphics.performanceBar.segment.jiggle", "value": "জিগল ফিজিক্স" },
     { "key": "settings.graphics.performanceBar.segment.voice", "value": "ভয়েস" },
     { "key": "settings.graphics.performanceBar.segment.renderDispatch", "value": "রেন্ডার ডিসপ্যাচ" },
+    { "key": "settings.graphics.performanceBar.scripts", "value": "কনটেন্ট অনুযায়ী স্ক্রিপ্ট:" },
     { "key": "settings.graphics.rendering.title", "value": "রেন্ডারিং" },
     { "key": "settings.graphics.rendering.description", "value": "রেজোলিউশন এবং কর্মক্ষমতা সম্পর্কিত বিকল্প।" },
     { "key": "settings.graphics.memoryAllocation", "value": "টেক্সচার মেমরি বাজেট" },
@@ -3042,10 +3063,11 @@
     { "key": "settings.graphics.gi.fireflyClamp", "value": "স্যাম্পল সিলিং" },
     { "key": "settings.graphics.gi.fireflyClamp.tooltip", "value": "একটি একক স্যাম্পল সর্বোচ্চ যতটা অবদান রাখতে পারে। খুব উজ্জ্বল কিছুর ওপর একটি রে পড়লে একটি একক ঝলমলে পিক্সেল তৈরি হয় যা ফিল্টার পরে তার আশেপাশে ছড়িয়ে দেয়; এটিই সেই সীমা যা তা আটকায়। কম মান বেশি স্থিতিশীল এবং সামান্য কম উজ্জ্বল।" },
     { "key": "settings.graphics.gi.layers", "value": "যেখান থেকে আলো বাউন্স হয়" },
-    { "key": "settings.graphics.gi.layers.tooltip", "value": "রে ট্রেসড পথ কী আঘাত করতে পারে তা নির্ধারণ করে। বিশ্ব + অবতার মানে সবকিছু, এবং বাউন্স সবসময় এভাবেই কাজ করেছে। বিশ্ব মানুষদের ট্রেসের বাইরে রাখে, তাই ঘর নিজেই আলোকিত থাকে কিন্তু কেউ তাদের পাশের দেয়ালে রঙ দেয় না। অবতার সবচেয়ে সাশ্রয়ী, কারণ তখন ট্রেস করা দৃশ্যটি পুরো বিশ্বের বদলে মুষ্টিমেয় কিছু ক্যাপসুল হয়ে যায়। শুধু রে ট্রেসড-এ প্রযোজ্য — স্ক্রিন স্পেস ক্যামেরা যা আগেই এঁকেছে তাই বাউন্স করে এবং ফিল্টার করার মতো কোনো দৃশ্য থাকে না।" },
+    { "key": "settings.graphics.gi.layers.tooltip", "value": "বাউন্স হওয়া আলো কোথা থেকে আসে। অবতার: অবতারের গায়ে যা জ্বলে এবং তাদের থেকে যা বাউন্স হয়। বিশ্বগুলো: অবতার ছাড়া সবকিছু। উভয়: বিশ্ব ও অবতার একসঙ্গে। শুধু অবতারের আভা: কেবল অবতারের গায়ে যা জ্বলে, সবচেয়ে কম খরচের বিকল্প। প্রতিটি বিকল্পেই আলো বিশ্ব ও অবতার উভয়ের ওপর পড়ে।" },
+    { "key": "settings.graphics.gi.layers.avatarGlow", "value": "শুধু অবতারের আভা" },
     { "key": "settings.graphics.gi.layers.avatars", "value": "অবতার" },
-    { "key": "settings.graphics.gi.layers.world", "value": "বিশ্ব" },
-    { "key": "settings.graphics.gi.layers.worldAndAvatars", "value": "বিশ্ব + অবতার" },
+    { "key": "settings.graphics.gi.layers.world", "value": "বিশ্বগুলো" },
+    { "key": "settings.graphics.gi.layers.worldAndAvatars", "value": "উভয়" },
     { "key": "settings.graphics.gi.skinned", "value": "GI অবতার" },
     { "key": "settings.graphics.gi.skinned.tooltip", "value": "রে ট্রেসড মোডে অবতাররা আলো বাউন্স ও ব্লক করবে কিনা তা নির্ধারণ করে। তাদের পূর্ণ মেশের বদলে হাড়ের ওপর ক্যাপসুল হিসেবে ট্রেস করা হয়, তাই একসাথে কয়েকজন পিছিয়ে থাকার বদলে প্রত্যেকে প্রতি ফ্রেমে নিজের নড়াচড়া অনুসরণ করে। বন্ধ থাকলে মানুষদের বাউন্স থেকে পুরোপুরি বাদ রাখে।" },
     { "key": "settings.graphics.gi.skinned.off", "value": "বন্ধ" },
@@ -3911,6 +3933,10 @@
     { "key": "settings.graphics.avatarRangeIndicator.description", "value": "আপনার পায়ের কাছে অবতার দৃশ্যমানতা পরিসর বৃত্ত দেখান।" },
     { "key": "settings.remoteAudio.hearingRangeIndicator", "value": "শ্রবণ পরিসর নির্দেশক" },
     { "key": "settings.remoteAudio.hearingRangeIndicator.tooltip", "value": "আপনি কত দূর থেকে অন্য খেলোয়াড়দের শুনতে পারেন তা চিহ্নিত করে আপনার পায়ের কাছে একটি বৃত্ত দেখান।" },
+    { "key": "settings.remoteAudio.useAlternateHearingRange", "value": "বিকল্প শ্রবণ পরিসর ব্যবহার করুন" },
+    { "key": "settings.remoteAudio.useAlternateHearingRange.tooltip", "value": "আপনার সেট করা শ্রবণ পরিসর না বদলে নিচের বিকল্প পরিসরে যায়। ফিরে যেতে বন্ধ করুন।" },
+    { "key": "settings.remoteAudio.alternateHearingRange", "value": "বিকল্প শ্রবণ পরিসর" },
+    { "key": "settings.remoteAudio.alternateHearingRange.tooltip", "value": "বিকল্প পরিসর চালু থাকলে আপনি কত দূর থেকে অন্য খেলোয়াড়দের শুনতে পাবেন।" },
     { "key": "settings.microphone.rangeIndicator", "value": "মাইক্রোফোন পরিসর নির্দেশক" },
     { "key": "settings.microphone.rangeIndicator.tooltip", "value": "আপনার কণ্ঠস্বর কত দূর পৌঁছায় তা চিহ্নিত করে আপনার পায়ের কাছে একটি বৃত্ত দেখান। আপনার মাইক্রোফোনের রঙের সাথে মেলে।" },
     { "key": "settings.developer.enableStatistics", "value": "পরিসংখ্যান সক্ষম করুন" },
@@ -5581,6 +5607,12 @@
     { "key": "settings.graphics.upscalerQuality.ultraPerformance", "value": "আল্ট্রা পারফরম্যান্স" },
     { "key": "settings.graphics.upscalerQuality.ultraPerformance.tooltip", "value": "প্রতিটি অক্ষে রেজোলিউশনের এক-তৃতীয়াংশ রেন্ডার করে। সবচেয়ে দ্রুত বিকল্প, খুব উচ্চ রেজোলিউশনের ডিসপ্লের জন্যই ভালো।" },
     { "key": "settings.graphics.upscalerSharpness", "value": "আপস্কেলার শার্পনেস" },
+    { "key": "settings.graphics.sharpening", "value": "শার্পনিং" },
+    { "key": "settings.graphics.sharpening.tooltip", "value": "ছবি আরও স্পষ্ট করে। 0 দিলে বন্ধ। বেশি মানে ঝিলমিল হতে পারে, বিশেষ করে হেডসেটে।" },
+    { "key": "settings.graphics.anisotropicFiltering", "value": "তির্যক তলের স্পষ্টতা" },
+    { "key": "settings.graphics.anisotropicFiltering.tooltip", "value": "তির্যকভাবে দেখলে মেঝে ও দেয়াল স্পষ্ট রাখে। অটো মানের স্তর অনুসরণ করে।" },
+    { "key": "settings.graphics.textureDetail", "value": "টেক্সচার বিবরণ" },
+    { "key": "settings.graphics.textureDetail.tooltip", "value": "কম বিবরণ ভিডিও মেমরি বাঁচায়, তবে কাছ থেকে ঝাপসা দেখায়।" },
     { "key": "settings.graphics.upscalerSharpness.tooltip", "value": "আপস্কেল করা ছবি শার্প করে, যাতে DLSS ও FSR যে সূক্ষ্ম বিবরণ নরম করে দেয় তা ফিরে আসে। 0 শার্পনিং বন্ধ করে।" },
     { "key": "settings.main.buildInfo.buildGuid", "value": "বিল্ড GUID" },
     { "key": "settings.main.buildInfo.dataPath", "value": "ডেটা পথ" },
@@ -6060,8 +6092,280 @@
       "value": "{0} সে"
     },
     {
-      "key": "loading.bar.remaining",
-      "value": "~{0} বাকি"
+      "key": "settings.bodyTracking.elbowReachSoftness.title",
+      "value": "কনুই প্রসারণের মসৃণতা"
+    },
+    {
+      "key": "settings.bodyTracking.elbowHintRotationOnly.title",
+      "value": "কনুই ট্র্যাকার শুধু ঘূর্ণন"
+    },
+    {
+      "key": "settings.bodyTracking.elbowHintRotationOnly.title.tooltip",
+      "value": "শুধু কনুই ট্র্যাকারের ঘূর্ণন দিয়ে কনুইয়ের অবস্থান ঠিক করে, এর অবস্থান উপেক্ষা করে। বন্ধ থাকলে ট্র্যাকারের অবস্থান ব্যবহার করে এবং প্রায় পুরো প্রসারণের কাছে এর ঘূর্ণনে চলে যায়।"
+    },
+    {
+      "key": "settings.bodyTracking.elbowReachSoftness.title.tooltip",
+      "value": "হাত বাড়ালে কনুই কতটা মসৃণভাবে পুরো প্রসারিত হয়। বেশি মানে আগে থেকে শুরু হয়; সর্বোচ্চ নাগালের কাছে হাত কন্ট্রোলারের একটু আগে থামে। 0 = বন্ধ।"
+    },
+    {
+      "key": "settings.bodyTracking.kneeReachSoftness.title",
+      "value": "হাঁটু প্রসারণের মসৃণতা"
+    },
+    {
+      "key": "settings.bodyTracking.kneeReachSoftness.title.tooltip",
+      "value": "হাঁটু কতটা মসৃণভাবে পুরো প্রসারিত হয়। বেশি মানে আগে থেকে শুরু হয়; সর্বোচ্চ নাগালের কাছে পা লক্ষ্যের একটু আগে থামে। 0 = বন্ধ।"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.title.tooltip",
+      "value": "টর্সো ধীরে ধীরে সাথে ঘুরতে শুরু করার আগে আপনি কতদূর মাথা ঘোরাতে পারেন।"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.title.tooltip",
+      "value": "কঠোর সীমার আগে টর্সো কত দ্রুত আপনার মাথার সাথে ধীরে ঘোরে।"
+    },
+    {
+      "key": "calibration.summary.source.estimated",
+      "value": "আপনার উচ্চতা থেকে অনুমিত"
+    },
+    {
+      "key": "library.openFile",
+      "value": "ফাইল খুলুন"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle",
+      "value": "চীনা / জাপানি / কোরীয় অক্ষর"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.tooltip",
+      "value": "চীনা, জাপানি ও কোরীয় ভাষায় অনেক অক্ষর একই, কিন্তু প্রতিটি ভাষায় ভিন্নভাবে আঁকা হয়; হংকং ও তাইওয়ানেও পার্থক্য আছে। লেখা থেকে বোঝা না গেলে কোন রূপ ব্যবহার হবে তা এখানে বেছে নিন। অটো প্রথমে আপনার মেনুর ভাষা, তারপর সিস্টেমের ভাষা ও অঞ্চল অনুসরণ করে। কানা বা হাঙ্গুল থাকা বার্তা ও নাম সবসময় জাপানি বা কোরীয় রূপ ব্যবহার করে।"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.auto",
+      "value": "অটো"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.ja",
+      "value": "日本語 (জাপানি)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHans",
+      "value": "简体中文 (সরলীকৃত চীনা)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHant",
+      "value": "繁體中文 台灣 (ঐতিহ্যবাহী চীনা, তাইওয়ান)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHK",
+      "value": "繁體中文 香港 (ঐতিহ্যবাহী চীনা, হংকং)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.ko",
+      "value": "한국어 (কোরীয়)"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend",
+      "value": "পাথ ট্রেসার ব্যাকএন্ড"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.tooltip",
+      "value": "পাথ ট্রেসার প্রসেস কোন গ্রাফিক্স API ব্যবহার করে। Windows-এ DirectX ডিফল্ট; Vulkan হলো Linux-এ চলা একই ট্রেসার এবং একই ছবি দেয়।"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.directx",
+      "value": "DirectX"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.vulkan",
+      "value": "Vulkan"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu",
+      "value": "পাথ ট্রেসার GPU"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu.tooltip",
+      "value": "কোন গ্রাফিক্স কার্ড পাথ ট্রেসার চালায়। দ্বিতীয় কার্ড গেম আঁকা কার্ডের উপর থেকে এই কাজ সরিয়ে নেয়, তবে প্রতিটি ফ্রেম দুটির মধ্যে কপি করতে হয়, ফলে আলোর পরিবর্তনে সামান্য দেরি হয়। শুধু DirectX ব্যাকএন্ড।"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerInProcess",
+      "value": "Basis-এর ভেতরে পাথ ট্রেসার চালান"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerInProcess.tooltip",
+      "value": "শুধু DirectX। গেমের প্রসেসের ভেতরে পাথ ট্রেসার চালায় এবং আলাদা প্রসেস থেকে কপি না করে সরাসরি টেক্সচার শেয়ার করে। একটি কপি বাঁচে, কিন্তু ট্রেসার পিছিয়ে পড়লে গেম আটকে আটকে চলে। বন্ধ থাকলে আলাদা প্রসেস ব্যবহার হয়।"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu.sameAsGame",
+      "value": "গেমের মতোই"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays",
+      "value": "পাথ ট্রেসার রশ্মি"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.tooltip",
+      "value": "প্রতি পিক্সেলে পাথ ট্রেসার কতগুলো রশ্মি ট্রেস করে। বেশি রশ্মি আলোকে আরও মসৃণ ও স্থির করে এবং বেশি GPU সময় নেয়। অটো কোয়ালিটি প্রিসেট অনুসরণ করে।"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.auto",
+      "value": "অটো"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.2",
+      "value": "2"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.4",
+      "value": "4"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.8",
+      "value": "8"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.16",
+      "value": "16"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.32",
+      "value": "32"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays",
+      "value": "পাথ ট্রেসার অ্যাভাটার রশ্মি"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays.tooltip",
+      "value": "অ্যাভাটারের প্রতিটি পিক্সেলের জন্য অতিরিক্ত রশ্মি। অ্যাভাটার নড়াচড়া করে, তাই শেয়ার করা আলোর ক্যাশ তাদের জন্য ভালো মানায় না; বেশি রশ্মি তাদের আরও পরিষ্কার ও সঠিক প্রতিফলিত আলো দেয় এবং শুধু স্ক্রিনে যেখানে অ্যাভাটার আছে সেখানেই GPU সময় নেয়।"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays.off",
+      "value": "বন্ধ"
+    },
+    {
+      "key": "settings.controls.pointer.title",
+      "value": "পয়েন্টার"
+    },
+    {
+      "key": "settings.controls.pointer.description",
+      "value": "হাতের পয়েন্টার কতটা স্থির এবং এর রেখা কীভাবে আঁকা হয়।"
+    },
+    {
+      "key": "settings.controls.pointer.smoothing",
+      "value": "পয়েন্টার স্মুথিং"
+    },
+    {
+      "key": "settings.controls.pointer.smoothing.tooltip",
+      "value": "হাত কাঁপলেও VR পয়েন্টার স্থির রাখে। পয়েন্টার কন্ট্রোলারের একটু পেছনে থাকে এবং ক্লিক পড়ে যেখানে পয়েন্টার আঁকা হয়।"
+    },
+    {
+      "key": "settings.controls.pointer.strength",
+      "value": "স্মুথিংয়ের শক্তি"
+    },
+    {
+      "key": "settings.controls.pointer.strength.tooltip",
+      "value": "হাত প্রায় স্থির থাকলে ছোট নড়াচড়া কতটা দমন করা হয়। বেশি হলে আরও স্থির, তবে আরও পিছিয়ে থাকে।"
+    },
+    {
+      "key": "settings.controls.pointer.release",
+      "value": "স্মুথিং ছাড়ার গতি"
+    },
+    {
+      "key": "settings.controls.pointer.release.tooltip",
+      "value": "প্রতি সেকেন্ডে কত ডিগ্রি ঘোরালে স্মুথিং পুরোপুরি ছেড়ে দেয়। কম মানে দ্রুত নড়াচড়া আরও আগে কন্ট্রোলার অনুসরণ করে।"
+    },
+    {
+      "key": "settings.controls.pointer.maxLag",
+      "value": "পয়েন্টারের সর্বোচ্চ বিলম্ব"
+    },
+    {
+      "key": "settings.controls.pointer.maxLag.tooltip",
+      "value": "স্মুথ করা পয়েন্টার আপনার কন্ট্রোলারের তাক করা দিক থেকে সর্বোচ্চ কতটা পিছিয়ে থাকতে পারে।"
+    },
+    {
+      "key": "settings.controls.pointer.curvedLine",
+      "value": "বাঁকানো পয়েন্টার রেখা"
+    },
+    {
+      "key": "settings.controls.pointer.curvedLine.tooltip",
+      "value": "পয়েন্টারকে হাত থেকে আসল দিকে বের করে স্মুথ করা লক্ষ্যের দিকে বাঁকিয়ে আঁকে। বন্ধ থাকলে লক্ষ্য পর্যন্ত সোজা রেখা আঁকে।"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.title",
+      "value": "টর্সো ইয়াও সফট জোন (°)"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.description",
+      "value": "টর্সো মসৃণভাবে অনুসরণ শুরু করার আগে মাথা কত ডিগ্রি ঘুরতে পারে। এই মান ও টর্সো ইয়াও প্লে-র মধ্যে টর্সো মসৃণভাবে ঘোরে এবং মাথার এতটা পেছনে থাকে। টর্সো ইয়াও প্লে-র সমান বা বেশি দিলে মসৃণ অনুসরণ বন্ধ হয়। ডিফল্ট: 35"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.title",
+      "value": "টর্সো ইয়াও সফট অনুসরণ গতি"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.description",
+      "value": "সফট জোনের ভেতরে টর্সো কত দ্রুত মাথাকে অনুসরণ করে। মাথা কঠোর সীমার কাছে গেলে গতি বাড়ে। 0 = মসৃণ অনুসরণ নেই। ডিফল্ট: 3"
+    },
+    {
+      "key": "settings.platform.mode.webxr",
+      "value": "WebXR"
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrUnsupported",
+      "value": "এই ব্রাউজারে কোনো WebXR হেডসেট নেই, অথবা এটি WebGPU-র সাথে WebXR সমর্থন করে না। একটি হেডসেট সংযুক্ত করুন, অথবা ব্রাউজার ফ্ল্যাগে WebXR WebGPU বাইন্ডিং চালু করুন।"
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrDenied",
+      "value": "ব্রাউজার VR সেশন শুরু করেনি। এটি প্রত্যাখ্যাত হয়ে থাকতে পারে, অথবা অনুরোধটি কোনো ক্লিক থেকে আসেনি।"
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrDevice",
+      "value": "ব্রাউজার তার গ্রাফিক্স ডিভাইস হেডসেটের সাথে শেয়ার করতে পারেনি।"
+    },
+    {
+      "key": "settings.cilboxPermissions.cap.spawnProps",
+      "value": "প্রপ যেসব অংশ ব্যবহার করতে পারে সেগুলোসহ আপনার অ্যাভাটার থেকে বস্তু স্পন করা"
+    },
+    {
+      "key": "settings.cilboxPermissions.cap.animationEvents",
+      "value": "অ্যানিমেশন ইভেন্ট আবার চালু করা"
+    },
+    {
+      "key": "settings.cilboxPermissions.why.spawnProps",
+      "value": "অ্যাভাটার যে বস্তু স্পন করে তাতে সাধারণত শুধু অ্যাভাটারে অনুমোদিত জিনিস থাকে। এটি সেগুলোকে প্রপে থাকতে পারে এমন সবকিছু রাখতে দেয়, যেমন তুলে নেওয়ার বস্তু, বোতাম ও মিডিয়া প্লেয়ার।"
+    },
+    {
+      "key": "settings.cilboxPermissions.why.animationEvents",
+      "value": "Basis কনটেন্ট থেকে অ্যানিমেশন ইভেন্ট সরিয়ে দেয়, কারণ সেগুলো স্ক্রিপ্ট স্যান্ডবক্সের বাইরে যেকোনো কম্পোনেন্টের মেথড নাম ধরে ডাকতে পারে। এটি স্ক্রিপ্টকে সেগুলো আবার যোগ ও চালু করতে দেয়।"
+    },
+    {
+      "key": "settings.bodyTracking.ikMode.bestFit",
+      "value": "সেরা মানানসই"
+    },
+    {
+      "key": "settings.bodyTracking.ikMode.bestFit.tooltip",
+      "value": "চোখের উচ্চতাকে প্রাধান্য দিয়ে চোখের উচ্চতা ও হাতের বিস্তার একসাথে সামঞ্জস্য করে। যেসব অ্যাভাটারের গড়ন আপনার থেকে আলাদা, তাদের জন্য উপযোগী।"
+    },
+    {
+      "key": "settings.bodyTracking.armRatio",
+      "value": "বাহুর অনুপাত"
+    },
+    {
+      "key": "settings.bodyTracking.armRatio.tooltip",
+      "value": "আপনার উচ্চতার তুলনায় বাহু কতটা লম্বা। বেশি হলে অ্যাভাটারের তুলনায় আপনি ছোট হন; কম হলে বড় হন। বেশিরভাগ মানুষের জন্য 45% মানানসই। বাহু অনুযায়ী মাপ ঠিক করার সময় ব্যবহৃত হয়।"
+    },
+    {
+      "key": "settings.platform.mode.webxr.description",
+      "value": "WebXR-এর মাধ্যমে ব্রাউজারে ইমারসিভ VR। ব্রাউজার থেকে VR ছাড়লে ডেস্কটপে ফিরে যায়।"
+    },
+    {
+      "key": "settings.admin.title.keepSharedMediaOnLeave",
+      "value": "খেলোয়াড় চলে গেলেও শেয়ার করা মিডিয়া রাখুন"
+    },
+    {
+      "key": "settings.admin.title.keepSharedMediaOnLeave.tooltip",
+      "value": "যে খেলোয়াড় শেয়ার করেছেন তিনি চলে গেলেও ছবি এবং ভিডিও বা অডিও ক্লিপ থেকে যায়, আর ইনস্ট্যান্সের অন্য একজন খেলোয়াড় সেগুলোর দায়িত্ব নেয়। বন্ধ থাকলে তিনি চলে যাওয়ার সাথে সাথে সবার কাছ থেকে সেগুলো মুছে যায়।"
     }
   ]
 }

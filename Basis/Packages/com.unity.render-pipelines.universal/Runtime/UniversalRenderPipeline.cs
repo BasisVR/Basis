@@ -14,10 +14,6 @@ using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Profiling;
 using static UnityEngine.Camera;
 
-#if ENABLE_WINDOW_ABSTRACTION && PLATFORM_SUPPORTS_PER_WINDOW_TRANSPARENCY
-using UnityEngine.Windowing;
-#endif
-
 namespace UnityEngine.Rendering.Universal
 {
     /// <summary>
@@ -1993,7 +1989,7 @@ namespace UnityEngine.Rendering.Universal
                 : Vector2.one;
 
 #if ENABLE_WINDOW_ABSTRACTION && PLATFORM_SUPPORTS_PER_WINDOW_TRANSPARENCY && !UNITY_EDITOR
-            bool needsAlphaChannel = WindowingTransparency.IsGameWindowTransparent(cameraData.camera.targetDisplay);
+            bool needsAlphaChannel = WindowingTransparencyBridge.IsGameWindowTransparent(cameraData.camera.targetDisplay);
 #else
             bool needsAlphaChannel = Graphics.preserveFramebufferAlpha;
 #endif

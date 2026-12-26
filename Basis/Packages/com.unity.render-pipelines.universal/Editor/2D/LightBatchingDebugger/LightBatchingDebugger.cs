@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Accessibility;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
@@ -410,7 +411,7 @@ namespace UnityEditor.Rendering.Universal
             EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
 
 #if UNITY_EDITOR
-            SortingLayer.onLayerChanged += QueueRefresh;
+            SortingLayerBridge.layerChanged += QueueRefresh;
 #endif
         }
 
@@ -419,7 +420,7 @@ namespace UnityEditor.Rendering.Universal
             EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
 
 #if UNITY_EDITOR
-            SortingLayer.onLayerChanged -= QueueRefresh;
+            SortingLayerBridge.layerChanged -= QueueRefresh;
 #endif
         }
 

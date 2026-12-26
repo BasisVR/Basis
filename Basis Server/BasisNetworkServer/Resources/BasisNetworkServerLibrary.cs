@@ -24,21 +24,36 @@ public static class BasisNetworkServerLibrary
 
     public static void SendLibraryToPeer(NetPeer peer)
     {
-        if (!TryGetCachedWire(out byte[] wire, out int wireLen)) return;
         NetDataWriter writer = NetworkServer.RentWriter();
-        writer.Put(wire, 0, wireLen);
+        if (!TryPutCachedWire(writer))
+        {
+            NetworkServer.ReturnWriter(writer);
+            return;
+        }
         NetworkServer.TrySend(peer, writer, BasisNetworkCommons.ServerLibraryChannel, DeliveryMethod.ReliableOrdered);
         NetworkServer.ReturnWriter(writer);
     }
 
     public static void BroadcastLibraryToAll()
     {
-        // Library mutated — rebuild cache before broadcasting.
-        lock (_cacheLock) RebuildCacheLocked();
-        if (_cachedWireLen == 0) return;
-
         NetDataWriter writer = NetworkServer.RentWriter();
-        writer.Put(_cachedWire, 0, _cachedWireLen);
+        bool hasWire;
+        // Library mutated — rebuild cache before broadcasting.
+        lock (_cacheLock)
+        {
+            RebuildCacheLocked();
+            hasWire = _cachedWireLen != 0;
+            if (hasWire)
+            {
+                writer.Put(_cachedWire, 0, _cachedWireLen);
+            }
+        }
+        if (!hasWire)
+        {
+            NetworkServer.ReturnWriter(writer);
+            return;
+        }
+
         NetworkServer.BroadcastMessageToClients(
             writer,
             BasisNetworkCommons.ServerLibraryChannel,
@@ -47,7 +62,7 @@ public static class BasisNetworkServerLibrary
         NetworkServer.ReturnWriter(writer);
     }
 
-    private static bool TryGetCachedWire(out byte[] wire, out int wireLen)
+    private static bool TryPutCachedWire(NetDataWriter writer)
     {
         lock (_cacheLock)
         {
@@ -55,9 +70,12 @@ public static class BasisNetworkServerLibrary
             {
                 RebuildCacheLocked();
             }
-            wire = _cachedWire;
-            wireLen = _cachedWireLen;
-            return wireLen > 0;
+            if (_cachedWireLen <= 0)
+            {
+                return false;
+            }
+            writer.Put(_cachedWire, 0, _cachedWireLen);
+            return true;
         }
     }
 

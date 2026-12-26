@@ -102,7 +102,14 @@ namespace BasisServerHandle
 
             public static void Enqueue(long seq, int peerId, byte[] payload)
             {
-                lock (_pending) { _pending.Add(new Record(seq, peerId, payload)); }
+                lock (_pending)
+                {
+                    if (!_peerSeq.ContainsKey(peerId))
+                    {
+                        return;
+                    }
+                    _pending.Add(new Record(seq, peerId, payload));
+                }
                 _signal.Set();
             }
 
@@ -126,8 +133,8 @@ namespace BasisServerHandle
                         _pending.RemoveAt(pendingJoin);
                         return;
                     }
+                    lock (_pendingLeaves) { _pendingLeaves.Add((ushort)peerId); }
                 }
-                lock (_pendingLeaves) { _pendingLeaves.Add((ushort)peerId); }
                 _signal.Set();
             }
 
@@ -158,6 +165,7 @@ namespace BasisServerHandle
                 // exactly once and guarantees progress: at least one record per flush, and every
                 // Frame suffix of the prefix fits the cap by construction.
                 Record[] batch;
+                ushort[] leaves;
                 lock (_pending)
                 {
                     if (_pending.Count == 0)
@@ -179,12 +187,11 @@ namespace BasisServerHandle
                         _pending.CopyTo(0, batch, 0, take);
                         _pending.RemoveRange(0, take);
                     }
-                }
-                ushort[] leaves;
-                lock (_pendingLeaves)
-                {
-                    leaves = _pendingLeaves.Count == 0 ? Array.Empty<ushort>() : _pendingLeaves.ToArray();
-                    _pendingLeaves.Clear();
+                    lock (_pendingLeaves)
+                    {
+                        leaves = _pendingLeaves.Count == 0 ? Array.Empty<ushort>() : _pendingLeaves.ToArray();
+                        _pendingLeaves.Clear();
+                    }
                 }
                 if (batch.Length == 0 && leaves.Length == 0) return;
 
@@ -564,6 +571,7 @@ namespace BasisServerHandle
             if (((ICollection<KeyValuePair<int, NetPeer>>)NetworkServer.AuthenticatedPeers).Remove(kvp))
             {
                 NetworkServer.RebuildPeerSnapshot();
+                JoinBroadcast.UnregisterPeer(id);
                 JoinBroadcast.EnqueueLeave(id);
             }
             request.Disconnect(reasonBytes);

@@ -1,8 +1,5 @@
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
-#if ENABLE_UIELEMENTS_MODULE
-using UnityEngine.UIElements;
-#endif
 
 namespace UnityEngine.Rendering.Universal
 {
@@ -49,7 +46,7 @@ namespace UnityEngine.Rendering.Universal
         {
 #if ENABLE_UIELEMENTS_MODULE
             m_RequiresComposition = cameraData.rendersOverlayUI
-                && UIElementsRuntimeUtility.AnyOverlayPanelHasBackdropFilter()
+                && UIElementsRuntimeUtilityBridge.AnyOverlayPanelHasBackdropFilter()
                 && !cameraData.stackLastCameraOutputToHDR;
 #else
             m_RequiresComposition = false;

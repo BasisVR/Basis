@@ -149,12 +149,12 @@ namespace UnityEngine.Rendering.Universal
                 if (passData.layerBatch.lightStats.useNormalMap)
                     s_PropertyBlock.SetTexture(k_NormalMapID, passData.normalMap);
                 else
-                    s_PropertyBlock.SetTexture(k_NormalMapID, passData.fallbackTexture);
+                    s_PropertyBlock.SetTexture(k_NormalMapID, passData.normalMapFallback);
 
                 if (useShadows && TryGetShadowIndex(ref layerBatch, j, out var shadowIndex))
                     s_PropertyBlock.SetTexture(k_ShadowMapID, passData.shadowTextures[shadowIndex]);
                 else
-                    s_PropertyBlock.SetTexture(k_ShadowMapID, passData.fallbackTexture);
+                    s_PropertyBlock.SetTexture(k_ShadowMapID, passData.shadowMapFallback);
 
                 if (!passData.isVolumetric || (passData.isVolumetric && light.volumetricEnabled))
                     RendererLighting.SetCookieShaderProperties(light, s_PropertyBlock);
@@ -202,7 +202,8 @@ namespace UnityEngine.Rendering.Universal
 
             internal TextureHandle normalMap;
             internal TextureHandle[] shadowTextures;
-            internal TextureHandle fallbackTexture;
+            internal TextureHandle shadowMapFallback;
+            internal TextureHandle normalMapFallback;
 
             internal int lightTextureIndex;
             internal bool useRenderingLayers;
@@ -246,8 +247,16 @@ namespace UnityEngine.Rendering.Universal
             passData.rendererData = rendererData;
             passData.isVolumetric = isVolumetric;
             passData.normalMap = layerBatch.lightStats.useNormalMap ? universal2DResourceData.normalsTexture[batchIndex] : TextureHandle.nullHandle;
-            passData.fallbackTexture = graph.defaultResources.blackTexture;
-            builder.UseTexture(passData.fallbackTexture);
+            passData.shadowMapFallback = graph.defaultResources.blackTexture;
+            builder.UseTexture(passData.shadowMapFallback);
+
+            // The normals buffer has a slice per view under single-pass XR, so its fallback must match.
+            passData.normalMapFallback = graph.defaultResources.blackTexture;
+            if (universal2DResourceData.blackViewSlicesTexture.IsValid())
+            {
+                passData.normalMapFallback = universal2DResourceData.blackViewSlicesTexture;
+                builder.UseTexture(passData.normalMapFallback);
+            }
 
             builder.AllowGlobalStateModification(true);
         }

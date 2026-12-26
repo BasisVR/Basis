@@ -106,31 +106,14 @@
     { "key": "camera.userMode.error.full", "value": "已保存的预设数量已达上限，请先删除一个。" },
     { "key": "camera.placement", "value": "放置" },
     { "key": "camera.anchor", "value": "锚定" },
-    { "key": "camera.anchor.description", "value": "决定相机由什么承载。其余一切——它的位置、拍摄对象——都取决于你在此处选择的参照系。" },
     { "key": "camera.anchor.hand", "value": "握在手中" },
-    { "key": "camera.anchor.hand.tooltip", "value": "相机随你手持的道具一起移动。" },
-    { "key": "camera.anchor.playspace", "value": "随身跟随" },
-    { "key": "camera.anchor.playspace.tooltip", "value": "始终与你保持相对位置。无论行走、传送还是飞行，相机都会一同移动，保持相同的取景。" },
     { "key": "camera.anchor.world", "value": "固定于场景" },
-    { "key": "camera.anchor.world.tooltip", "value": "始终停留在你放置的位置。如同三脚架：世界在它面前流动，它本身并不移动。" },
     { "key": "camera.anchor.attached", "value": "附着于物体" },
-    { "key": "camera.anchor.attached.tooltip", "value": "附着在会移动的物体上——载具、升降台或玩家。镜头会随其一起移动，而不会被留在原地。" },
-    { "key": "camera.anchorFollowsBody", "value": "随我的身体移动" },
-    { "key": "camera.anchorFollowsBody.description", "value": "当你在现实房间中走动时，相机也会随之移动，而不仅是游戏内的移动才会带动它。关闭时更稳定，适合三脚架式取景；开启后即使你离开起始位置，相机也会一直跟随你。" },
     { "key": "camera.anchorTarget", "value": "附着对象" },
-    { "key": "camera.anchorTarget.description", "value": "相机当前依附的对象。可在此处选择某位玩家，或使用下方按钮将其附着到场景中的物体上。" },
+    { "key": "camera.anchorTarget.description", "value": "相机附着或注视的已生成道具。" },
     { "key": "camera.anchorTarget.none", "value": "无" },
     { "key": "camera.anchorTarget.none.tooltip", "value": "没有任何对象承载相机，因此它会停留在原地——效果等同于固定于场景。" },
     { "key": "camera.anchorTarget.local", "value": "我" },
-    { "key": "camera.anchorTarget.local.tooltip", "value": "无论你去哪里，相机都会跟随你。" },
-    { "key": "camera.anchorToSurface", "value": "附着于地面" },
-    { "key": "camera.anchorToSurface.description", "value": "将相机附着到它所停放的表面上——甲板、平台或升降台。适合把相机放在会移动的物体上时使用。" },
-    { "key": "camera.anchorToView", "value": "附着于视野对象" },
-    { "key": "camera.anchorToView.description", "value": "将相机附着到它所对准的物体上，适用于无法把相机直接放置其上的情况。" },
-    { "key": "camera.anchor.status", "value": "附着状态" },
-    { "key": "camera.anchor.status.none", "value": "未选择任何对象，相机将停留在原地。" },
-    { "key": "camera.anchor.status.riding", "value": "依附中" },
-    { "key": "camera.anchor.status.lost", "value": "原先附着的对象已消失，相机将停留在最后位置。" },
     { "key": "camera.sensorSize", "value": "传感器尺寸" },
     { "key": "camera.shutterSpeed", "value": "快门速度" },
     { "key": "camera.iso", "value": "ISO" },
@@ -518,6 +501,10 @@
     { "key": "camera.handFlyTurnSensitivity.description", "value": "在上方死区和到达角度基础上，手部追踪旋转的总体强度。高于 1 时更小的手部转动即可达到最高速率；低于 1 则会减弱它。由左手飞行与右手旋转共用。" },
     { "key": "camera.flyOnMenu", "value": "在主菜单显示飞行开关" },
     { "key": "camera.flyOnMenu.description", "value": "在主菜单栏上放一个飞行开关，无需打开此面板即可把相机送入世界并召回。它操作此处所选的相机，并在该相机飞行时高亮。" },
+    { "key": "camera.flyReturn", "value": "飞行后返回" },
+    { "key": "camera.flyReturn.description", "value": "设有运动方式的相机会在飞行控制静止后回到原来的运动。关闭后，相机会停留在你飞到的位置。" },
+    { "key": "camera.flyReturnDelay", "value": "返回延迟" },
+    { "key": "camera.flyReturnDelay.description", "value": "飞行控制需静止多少秒后，跟随对象的相机才会回到原位。0 表示立即返回。" },
     { "key": "camera.follow", "value": "跟随" },
     { "key": "camera.autoFollow", "value": "自动跟随" },
     { "key": "camera.teleportToMe", "value": "把相机带到我身边" },
@@ -532,8 +519,8 @@
     { "key": "camera.detachedMarker.size.description", "value": "脱手标记的绘制大小，以其原始大小的比例表示。在 VR 中，你也可以通过抓住标记并双手向外拉开来调整其大小。" },
     { "key": "camera.puckPreview", "value": "浮标注视预览" },
     { "key": "camera.puckPreview.description", "value": "当相机离开你的手并转回朝向你时，显示一块屏幕呈现相机所见的画面；相机转开后画面便会消失，且永远不会出现在你的照片或直播画面中。" },
-    { "key": "camera.followTarget", "value": "要拍摄的玩家" },
-    { "key": "camera.followTarget.description", "value": "相机跟随谁——你，或实例中的任意玩家。" },
+    { "key": "camera.followTarget", "value": "要拍摄的玩家或道具" },
+    { "key": "camera.followTarget.description", "value": "相机跟随的对象：你、实例中的任意玩家，或任意已生成的道具。" },
     { "key": "camera.followPlayspace", "value": "跟踪我的身体" },
     { "key": "camera.followPlayspace.description", "value": "跟踪你身体的质心，因此在房间里走动时你仍保持在画面中。" },
     { "key": "camera.lookAtMe", "value": "看向我" },
@@ -848,6 +835,8 @@
     { "key": "trackerLinking.tuning.rotationHalfLife.tooltip", "value": "对配对追踪器的旋转进行平滑以减少抖动的程度。" },
     { "key": "trackerLinking.tuning.calibrationTolerance.tooltip", "value": "扩大每个追踪器的校准接受区域。如果某个追踪器在全身校准时无法绑定，请调高此值。" },
     { "key": "settings.nameplates.show.tooltip", "value": "在世界中其他玩家上方显示悬浮的姓名标签。" },
+    { "key": "settings.nameplates.showOwn", "value": "显示我的名牌" },
+    { "key": "settings.nameplates.showOwn.tooltip", "value": "在你头顶显示自己的名牌，只有你能看到。镜子不显示名牌；请用第三人称查看。" },
     { "key": "settings.nameplates.menuOnly.tooltip", "value": "仅在你的菜单打开时显示其他玩家的铭牌。" },
     { "key": "settings.nameplates.hoverMenuOnly.tooltip", "value": "仅在你指向某位玩家时显示其铭牌。" },
     { "key": "settings.nameplates.selectDistance.tooltip", "value": "你能选择其他玩家铭牌的最大距离。" },
@@ -1748,11 +1737,15 @@
     { "key": "camera.noiseAmplitude.description", "value": "缩放整体抖动。0 表示完全静止。" },
     { "key": "camera.noiseFrequency", "value": "抖动速度" },
     { "key": "camera.modifiers", "value": "运动" },
+    { "key": "camera.subjectFacing", "value": "主体正面" },
+    { "key": "camera.subjectFacing.description", "value": "对于随主体转动的设置，以哪个方向作为主体的正面。选择身体时，主体四处张望画面仍保持稳定；选择头部时，跟随其视线方向。" },
+    { "key": "camera.subjectFacing.body", "value": "身体" },
+    { "key": "camera.subjectFacing.head", "value": "头部" },
     { "key": "camera.tab.effects", "value": "运动效果" },
     { "key": "camera.subject", "value": "主体" },
     { "key": "camera.modifier.position", "value": "相机位置" },
     { "key": "camera.modifier.position.description", "value": "决定相机所处位置的因素。同一时间只能装配一个，因此不会出现相互冲突的情况。" },
-    { "key": "camera.modifier.rotation", "value": "相机指向" },
+    { "key": "camera.modifier.rotation", "value": "相机旋转" },
     { "key": "camera.modifier.rotation.description", "value": "决定相机朝向的因素。同一时间只能装配一个。" },
     { "key": "camera.modifier.advanced", "value": "高级" },
     { "key": "camera.modifier.advanced.description", "value": "该拟合模式自身的调节项。大多数镜头都用不到它们。" },
@@ -1776,12 +1769,27 @@
     { "key": "camera.modifier.frameSubject.description", "value": "前后推拉镜头，使主体在画面中保持所选定的大小。" },
     { "key": "camera.modifier.lockedOff", "value": "原地不动" },
     { "key": "camera.modifier.lockedOff.description", "value": "始终停留在放置的位置，如同三脚架。" },
+    { "key": "camera.modifier.attachedToAnchor", "value": "附着到锚点" },
+    { "key": "camera.modifier.attachedToAnchor.description", "value": "保持在所附着对象上的位置，并随其移动。" },
+    { "key": "camera.modifier.lookAtAnchor", "value": "看向锚点" },
+    { "key": "camera.modifier.lookAtAnchor.description", "value": "始终让锚点位于正中央，无论相机是否附着在上面。" },
+    { "key": "camera.modifier.customPosition", "value": "自定义" },
+    { "key": "camera.modifier.customPosition.description", "value": "停在你输入的世界坐标处。" },
+    { "key": "camera.modifier.customRotation", "value": "自定义" },
+    { "key": "camera.modifier.customRotation.description", "value": "保持你设定的旋转。" },
+    { "key": "camera.customPositionX", "value": "位置 X" },
+    { "key": "camera.customPositionY", "value": "位置 Y" },
+    { "key": "camera.customPositionZ", "value": "位置 Z" },
+    { "key": "camera.customPosition.description", "value": "世界坐标，单位为米。飞行移动相机时会随之更新。" },
+    { "key": "camera.customTilt", "value": "俯仰" },
+    { "key": "camera.customPan", "value": "平移" },
+    { "key": "camera.customRoll", "value": "翻滚" },
     { "key": "camera.modifier.freeLook", "value": "自由观察" },
     { "key": "camera.modifier.freeLook.description", "value": "由你亲自瞄准取景，不会有任何机制代为控制相机。" },
     { "key": "camera.modifier.lookAtSubject", "value": "注视主体" },
-    { "key": "camera.modifier.lookAtSubject.description", "value": "让主体始终保持在画面正中央。" },
-    { "key": "camera.modifier.compose", "value": "柔和注视主体" },
-    { "key": "camera.modifier.compose.description", "value": "将主体保持在一个静止区和缓冲区之内，因此细微移动不会引起相机跟动。" },
+    { "key": "camera.modifier.lookAtSubject.description", "value": "对准主体。柔和度决定主体移动多远后相机才会跟随。" },
+    { "key": "camera.softness", "value": "柔和度" },
+    { "key": "camera.softness.description", "value": "为 0 时主体始终位于正中央。数值越高，主体在画面中可偏离得越远，相机才会转动。" },
     { "key": "camera.modifier.matchSubject", "value": "匹配主体朝向" },
     { "key": "camera.modifier.matchSubject.description", "value": "复制主体自身的朝向，适合过肩镜头。" },
     { "key": "camera.modifier.aimAlongTrack", "value": "沿轨道瞄准" },
@@ -1796,7 +1804,6 @@
     { "key": "camera.modifier.shake.description", "value": "位置与旋转的随机漂移，适合手持或空中角色的运镜效果。" },
     { "key": "camera.modifier.lensOverride", "value": "视野覆盖" },
     { "key": "camera.modifier.lensOverride.description", "value": "将视野固定在下方的数值，而不是镜头滑块的值。" },
-    { "key": "camera.modifier.needsSubject", "value": "闲置中——该效果需要拍摄对象，但尚未选择主体。" },
     { "key": "camera.modifier.steadySubject", "value": "主体稳定" },
     { "key": "camera.modifier.steadySubject.description", "value": "在拍摄前先对主体进行稳定处理，使头部晃动和追踪抖动不会出现在画面中。" },
     { "key": "camera.modifier.avoidCollision", "value": "遇墙即停" },
@@ -1832,8 +1839,16 @@
     { "key": "camera.aimPoint.normal.tooltip", "value": "位于身体中线、头部高度处的固定点。对方倾身或点头时不会移动。" },
     { "key": "camera.aimPoint.head", "value": "头部" },
     { "key": "camera.aimPoint.head.tooltip", "value": "追踪对方的头部本身，因此无论其前倾、蹲下或环顾四周，头部都会保持居中。对焦也会随之跟随。" },
-    { "key": "camera.aimPoint.fullBody", "value": "全身" },
-    { "key": "camera.aimPoint.fullBody.tooltip", "value": "从头像双脚到头顶的中点，取景会依据其完整身高调整，确保不会被裁切。用于取代主体大小。" },
+    { "key": "camera.aimPoint.leftHand", "value": "左手" },
+    { "key": "camera.aimPoint.leftHand.tooltip", "value": "追踪对方身体的这一部位，因此它移动时也会保持居中。对焦也会随之跟随。" },
+    { "key": "camera.aimPoint.rightHand", "value": "右手" },
+    { "key": "camera.aimPoint.rightHand.tooltip", "value": "追踪对方身体的这一部位，因此它移动时也会保持居中。对焦也会随之跟随。" },
+    { "key": "camera.aimPoint.hips", "value": "髋部" },
+    { "key": "camera.aimPoint.hips.tooltip", "value": "追踪对方身体的这一部位，因此它移动时也会保持居中。对焦也会随之跟随。" },
+    { "key": "camera.aimPoint.leftFoot", "value": "左脚" },
+    { "key": "camera.aimPoint.leftFoot.tooltip", "value": "追踪对方身体的这一部位，因此它移动时也会保持居中。对焦也会随之跟随。" },
+    { "key": "camera.aimPoint.rightFoot", "value": "右脚" },
+    { "key": "camera.aimPoint.rightFoot.tooltip", "value": "追踪对方身体的这一部位，因此它移动时也会保持居中。对焦也会随之跟随。" },
     { "key": "camera.framingSize", "value": "画面占比" },
     { "key": "camera.framingSize.description", "value": "主体应占据画面的比例。" },
     { "key": "camera.framingMin", "value": "最近距离" },
@@ -1857,14 +1872,12 @@
     { "key": "camera.dolly.inactive", "value": "在此布置轨道，然后在“相机位置”中选择“移动轨道”即可沿轨道移动。" },
     { "key": "camera.modifier.subject", "value": "主体" },
     { "key": "camera.modifier.subject.description", "value": "相机拍摄的对象。位置与指向控制都使用这里确定的对象。" },
-    { "key": "camera.modifier.followPlayer", "value": "单个玩家" },
-    { "key": "camera.modifier.followPlayer.description", "value": "单个玩家：你自己，或从该实例中选择的任意一位玩家。" },
+    { "key": "camera.modifier.followPlayer", "value": "单个玩家或道具" },
+    { "key": "camera.modifier.followPlayer.description", "value": "单个玩家或道具：你自己，或从该实例中选择的任意玩家或道具。" },
     { "key": "camera.modifier.targetGroup", "value": "一组玩家" },
     { "key": "camera.modifier.targetGroup.description", "value": "群组中的所有人同时作为一个整体主体取景，以便一个大远景就能容纳所有人。" },
     { "key": "camera.modifier.fixedPoint", "value": "世界中的一点" },
     { "key": "camera.modifier.fixedPoint.description", "value": "场景中的一个位置，而非某个人。它没有朝向，因此其他修饰器获取到的是世界坐标轴和一个固定的瞄准方向。" },
-    { "key": "camera.modifier.noSubject", "value": "无" },
-    { "key": "camera.modifier.noSubject.description", "value": "不拍摄任何人。需要主体的控制会停留在原处。" },
     { "key": "camera.groupIncludesMe", "value": "包含我" },
     { "key": "camera.groupIncludesMe.description", "value": "将你自己也纳入取景范围，与群组中的其他人一同入镜。" },
     { "key": "camera.groupFill", "value": "添加此处所有人" },
@@ -1902,6 +1915,13 @@
     { "key": "camera.bindingMode.worldSpace.tooltip", "value": "偏移量固定于世界坐标系，因此主体原地转身不会带动相机移动。" },
     { "key": "camera.bindingMode.simpleFollow", "value": "保持当前所在侧" },
     { "key": "camera.bindingMode.simpleFollow.tooltip", "value": "保持距离不变，但相机会停留在当前所在的一侧，因此不会绕着主体旋转。" },
+    { "key": "camera.bindingMode.faceSubject", "value": "正对对象" },
+    { "key": "camera.faceSmoothing", "value": "转动平滑" },
+    { "key": "camera.faceSmoothing.description", "value": "相机跟随转身时转回正对对象所需的秒数。数值越大越平稳。" },
+    { "key": "camera.faceDeadZone", "value": "转动死区" },
+    { "key": "camera.faceDeadZone.description", "value": "对象在相机重新转向正对之前可以转动或摆动的角度。范围内的小幅髋部动作会被忽略。" },
+    { "key": "camera.faceDelay", "value": "跟随延迟" },
+    { "key": "camera.faceDelay.description", "value": "对象需要转过死区并保持多少秒，相机才开始跟随，这样快速侧看一眼不会移动相机。" },
     { "key": "camera.noiseProfile.off", "value": "关闭" },
     { "key": "camera.noiseProfile.off.tooltip", "value": "完全静止。" },
     { "key": "camera.noiseProfile.handheld", "value": "手持感" },
@@ -2811,6 +2831,7 @@
     { "key": "settings.graphics.performanceBar.segment.jiggle", "value": "抖动物理" },
     { "key": "settings.graphics.performanceBar.segment.voice", "value": "语音" },
     { "key": "settings.graphics.performanceBar.segment.renderDispatch", "value": "渲染调度" },
+    { "key": "settings.graphics.performanceBar.scripts", "value": "各内容的脚本：" },
     { "key": "settings.graphics.rendering.title", "value": "渲染" },
     { "key": "settings.graphics.rendering.description", "value": "分辨率和性能相关选项。" },
     { "key": "settings.graphics.memoryAllocation", "value": "纹理内存预算" },
@@ -3042,10 +3063,11 @@
     { "key": "settings.graphics.gi.fireflyClamp", "value": "采样上限" },
     { "key": "settings.graphics.gi.fireflyClamp.tooltip", "value": "单次采样所能贡献的最大亮度。当一条光线击中极亮的物体时，会产生一个孤立的闪烁像素，随后滤波会将其扩散到周围像素上；此项设置的就是阻止这种情况发生的上限。数值越低，画面越稳定，但也会略暗一些。" },
     { "key": "settings.graphics.gi.layers", "value": "反弹光范围" },
-    { "key": "settings.graphics.gi.layers.tooltip", "value": "决定光线追踪路径允许击中的对象。「世界 + 虚拟形象」包含所有内容，是反弹光一直以来的工作方式。「世界」会将人物排除在追踪之外，因此房间仍会自行产生光照，但站在墙边的人不会给墙面染色。「虚拟形象」开销远低于其他选项，因为此时被追踪的场景只是少数几个胶囊体，而非整个世界。仅在光线追踪模式下可用——「屏幕空间」只会反弹相机已经绘制出的内容，没有场景可供筛选。" },
+    { "key": "settings.graphics.gi.layers.tooltip", "value": "反弹光从哪里来。「虚拟形象」：虚拟形象上发光的部分，以及从它们身上反弹的光。「世界」：除虚拟形象以外的一切。「两者」：世界和虚拟形象。「仅虚拟形象发光」：只有虚拟形象上发光的部分，开销最低。无论选哪一项，光都会照到世界和虚拟形象上。" },
+    { "key": "settings.graphics.gi.layers.avatarGlow", "value": "仅虚拟形象发光" },
     { "key": "settings.graphics.gi.layers.avatars", "value": "虚拟形象" },
     { "key": "settings.graphics.gi.layers.world", "value": "世界" },
-    { "key": "settings.graphics.gi.layers.worldAndAvatars", "value": "世界 + 虚拟形象" },
+    { "key": "settings.graphics.gi.layers.worldAndAvatars", "value": "两者" },
     { "key": "settings.graphics.gi.skinned", "value": "虚拟形象全局光照" },
     { "key": "settings.graphics.gi.skinned.tooltip", "value": "在光线追踪模式下，虚拟形象是否会反弹和遮挡光线。它们是以骨骼上的胶囊体进行追踪，而非完整网格，因此每个人都能逐帧跟随自己的动作更新，而不会出现部分人物动作滞后的情况。关闭时，人物将完全不参与光线反弹。" },
     { "key": "settings.graphics.gi.skinned.off", "value": "关闭" },
@@ -3911,6 +3933,10 @@
     { "key": "settings.graphics.avatarRangeIndicator.description", "value": "在你脚下显示虚拟形象可见范围圆圈。" },
     { "key": "settings.remoteAudio.hearingRangeIndicator", "value": "听觉范围指示器" },
     { "key": "settings.remoteAudio.hearingRangeIndicator.tooltip", "value": "在你脚下显示一个圆圈，标示你能在多远距离听到其他玩家。" },
+    { "key": "settings.remoteAudio.useAlternateHearingRange", "value": "使用备用听觉范围" },
+    { "key": "settings.remoteAudio.useAlternateHearingRange.tooltip", "value": "切换到下方的备用范围，不会更改你设置的听觉范围。关闭即可恢复。" },
+    { "key": "settings.remoteAudio.alternateHearingRange", "value": "备用听觉范围" },
+    { "key": "settings.remoteAudio.alternateHearingRange.tooltip", "value": "启用备用范围时，你能听到其他玩家的最远距离。" },
     { "key": "settings.microphone.rangeIndicator", "value": "麦克风范围指示器" },
     { "key": "settings.microphone.rangeIndicator.tooltip", "value": "在你脚下显示一个圆圈，标示你的声音能传多远。与你的麦克风颜色一致。" },
     { "key": "settings.developer.enableStatistics", "value": "启用统计" },
@@ -5581,6 +5607,12 @@
     { "key": "settings.graphics.upscalerQuality.ultraPerformance", "value": "超级性能" },
     { "key": "settings.graphics.upscalerQuality.ultraPerformance.tooltip", "value": "在每个轴向上以三分之一的分辨率渲染。速度最快的选项，最适合超高分辨率显示器。" },
     { "key": "settings.graphics.upscalerSharpness", "value": "超分辨率锐化" },
+    { "key": "settings.graphics.sharpening", "value": "锐化" },
+    { "key": "settings.graphics.sharpening.tooltip", "value": "让画面更清晰。0 为关闭。数值过高可能闪烁，在头显中尤其明显。" },
+    { "key": "settings.graphics.anisotropicFiltering", "value": "斜面纹理清晰度" },
+    { "key": "settings.graphics.anisotropicFiltering.tooltip", "value": "让斜看的地面和墙面保持清晰。自动跟随画质等级。" },
+    { "key": "settings.graphics.textureDetail", "value": "纹理细节" },
+    { "key": "settings.graphics.textureDetail.tooltip", "value": "降低细节可节省显存，但近看会更模糊。" },
     { "key": "settings.graphics.upscalerSharpness.tooltip", "value": "锐化放大后的画面，找回被 DLSS 和 FSR 柔化的细节。设为 0 则关闭锐化。" },
     { "key": "settings.main.buildInfo.buildGuid", "value": "构建 GUID" },
     { "key": "settings.main.buildInfo.dataPath", "value": "数据路径" },
@@ -6060,8 +6092,280 @@
       "value": "{0} 秒"
     },
     {
-      "key": "loading.bar.remaining",
-      "value": "还剩约 {0}"
+      "key": "settings.bodyTracking.elbowReachSoftness.title",
+      "value": "肘部伸展缓和"
+    },
+    {
+      "key": "settings.bodyTracking.elbowHintRotationOnly.title",
+      "value": "肘部追踪器仅用旋转"
+    },
+    {
+      "key": "settings.bodyTracking.elbowHintRotationOnly.title.tooltip",
+      "value": "仅根据肘部追踪器的旋转来放置肘部，忽略其位置。关闭时使用追踪器的位置，并在接近完全伸直时切换为其旋转。"
+    },
+    {
+      "key": "settings.bodyTracking.elbowReachSoftness.title.tooltip",
+      "value": "伸手时肘部过渡到完全伸直的柔和程度。数值越高，缓和开始得越早；接近最大伸展时，手会停在控制器前面一点。0 = 关闭。"
+    },
+    {
+      "key": "settings.bodyTracking.kneeReachSoftness.title",
+      "value": "膝部伸展缓和"
+    },
+    {
+      "key": "settings.bodyTracking.kneeReachSoftness.title.tooltip",
+      "value": "膝部过渡到完全伸直的柔和程度。数值越高，缓和开始得越早；接近最大伸展时，脚会停在目标前面一点。0 = 关闭。"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.title.tooltip",
+      "value": "在躯干开始随头部缓慢转动之前，你能转动头部的幅度。"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.title.tooltip",
+      "value": "在到达硬性限制之前，躯干随头部缓慢转动的速度。"
+    },
+    {
+      "key": "calibration.summary.source.estimated",
+      "value": "根据你的身高估算"
+    },
+    {
+      "key": "library.openFile",
+      "value": "打开文件"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle",
+      "value": "中文 / 日文 / 韩文字形"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.tooltip",
+      "value": "中文、日文和韩文共用许多汉字，但各语言的写法不同，香港与台湾也有差异。当文字本身无法判断时，由此选项决定使用哪种字形。“自动”先依据菜单语言，再依据系统语言和地区。包含假名或谚文的消息和名称始终使用日文或韩文字形。"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.auto",
+      "value": "自动"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.ja",
+      "value": "日本語 (日文)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHans",
+      "value": "简体中文"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHant",
+      "value": "繁體中文 台灣 (繁体中文，台湾)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHK",
+      "value": "繁體中文 香港 (繁体中文，香港)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.ko",
+      "value": "한국어 (韩文)"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend",
+      "value": "路径追踪后端"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.tooltip",
+      "value": "路径追踪进程使用的图形 API。Windows 上默认为 DirectX；Vulkan 与 Linux 上运行的是同一个追踪器，画面相同。"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.directx",
+      "value": "DirectX"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.vulkan",
+      "value": "Vulkan"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu",
+      "value": "路径追踪 GPU"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu.tooltip",
+      "value": "由哪块显卡运行路径追踪。使用第二块显卡可以减轻绘制游戏的显卡的负担，但每一帧都要在两者之间复制，光照变化会稍有延迟。仅限 DirectX 后端。"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerInProcess",
+      "value": "在 Basis 内运行路径追踪"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerInProcess.tooltip",
+      "value": "仅限 DirectX。在游戏进程内运行路径追踪，直接共享纹理，而不是从单独的进程复制。可省去一次复制，但追踪跟不上时会卡顿。关闭时使用单独的进程。"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu.sameAsGame",
+      "value": "与游戏相同"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays",
+      "value": "路径追踪光线数"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.tooltip",
+      "value": "路径追踪为每个像素追踪的光线数。光线越多，光照越平滑稳定，占用的 GPU 时间也越多。“自动”跟随画质预设。"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.auto",
+      "value": "自动"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.2",
+      "value": "2"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.4",
+      "value": "4"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.8",
+      "value": "8"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.16",
+      "value": "16"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.32",
+      "value": "32"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays",
+      "value": "路径追踪虚拟形象光线数"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays.tooltip",
+      "value": "为虚拟形象上的每个像素额外追踪的光线。虚拟形象会移动，不适合使用共享的光照缓存；更多光线能让它们的间接光更干净准确，并且只在画面中有虚拟形象的地方占用 GPU 时间。"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays.off",
+      "value": "关闭"
+    },
+    {
+      "key": "settings.controls.pointer.title",
+      "value": "指针"
+    },
+    {
+      "key": "settings.controls.pointer.description",
+      "value": "手部指针的稳定程度及其线条的绘制方式。"
+    },
+    {
+      "key": "settings.controls.pointer.smoothing",
+      "value": "指针平滑"
+    },
+    {
+      "key": "settings.controls.pointer.smoothing.tooltip",
+      "value": "抑制手抖，使 VR 指针更稳定。指针会略微滞后于控制器，点击位置以绘制出的指针为准。"
+    },
+    {
+      "key": "settings.controls.pointer.strength",
+      "value": "平滑强度"
+    },
+    {
+      "key": "settings.controls.pointer.strength.tooltip",
+      "value": "手几乎静止时，对细小移动的稳定强度。数值越高越稳定，但滞后也越大。"
+    },
+    {
+      "key": "settings.controls.pointer.release",
+      "value": "平滑解除速度"
+    },
+    {
+      "key": "settings.controls.pointer.release.tooltip",
+      "value": "平滑完全解除时的转动速度（度/秒）。数值越低，快速挥动时指针会越早跟上控制器。"
+    },
+    {
+      "key": "settings.controls.pointer.maxLag",
+      "value": "指针最大滞后"
+    },
+    {
+      "key": "settings.controls.pointer.maxLag.tooltip",
+      "value": "平滑后的指针最多可以落后于控制器瞄准方向多远。"
+    },
+    {
+      "key": "settings.controls.pointer.curvedLine",
+      "value": "弯曲指针线"
+    },
+    {
+      "key": "settings.controls.pointer.curvedLine.tooltip",
+      "value": "让指针线沿手部的真实瞄准方向射出，再弯向平滑后的目标。关闭时直接画一条直线到目标。"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.title",
+      "value": "躯干偏航柔和区（°）"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.description",
+      "value": "躯干开始柔和跟随之前头部可转动的角度。在此值与“躯干偏航留隙”之间，躯干会平滑转动，并落后头部这一角度。设为等于或大于“躯干偏航留隙”时，柔和跟随关闭。默认值：35"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.title",
+      "value": "躯干偏航柔和跟随速度"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.description",
+      "value": "在柔和区内躯干跟随头部的速度。头部越接近硬性限制，跟随越快。0 = 不柔和跟随。默认值：3"
+    },
+    {
+      "key": "settings.platform.mode.webxr",
+      "value": "WebXR"
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrUnsupported",
+      "value": "此浏览器没有可用的 WebXR 头显，或不支持在 WebGPU 下使用 WebXR。请连接头显，或在浏览器实验选项中启用 WebXR WebGPU 绑定。"
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrDenied",
+      "value": "浏览器未启动 VR 会话。请求可能被拒绝，或并非由点击触发。"
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrDevice",
+      "value": "浏览器无法与头显共享其图形设备。"
+    },
+    {
+      "key": "settings.cilboxPermissions.cap.spawnProps",
+      "value": "从你的虚拟形象生成物体，并可使用与道具相同的部件"
+    },
+    {
+      "key": "settings.cilboxPermissions.cap.animationEvents",
+      "value": "重新启用动画事件"
+    },
+    {
+      "key": "settings.cilboxPermissions.why.spawnProps",
+      "value": "虚拟形象生成的物体通常只保留虚拟形象允许包含的内容。允许后，它们可以保留道具能包含的一切，例如可拾取物、按钮和媒体播放器。"
+    },
+    {
+      "key": "settings.cilboxPermissions.why.animationEvents",
+      "value": "Basis 会从内容中移除动画事件，因为它们能在脚本沙盒之外按名称调用任意组件的方法。允许后，脚本可以重新添加并启用它们。"
+    },
+    {
+      "key": "settings.bodyTracking.ikMode.bestFit",
+      "value": "最佳适配"
+    },
+    {
+      "key": "settings.bodyTracking.ikMode.bestFit.tooltip",
+      "value": "同时兼顾眼高与臂展，以眼高为主。适合身材比例与你不同的虚拟形象。"
+    },
+    {
+      "key": "settings.bodyTracking.armRatio",
+      "value": "手臂比例"
+    },
+    {
+      "key": "settings.bodyTracking.armRatio.tooltip",
+      "value": "你的手臂相对于身高的长度。数值越高，你相对于虚拟形象越小；数值越低则越大。45% 适合大多数人。按手臂确定大小时使用。"
+    },
+    {
+      "key": "settings.platform.mode.webxr.description",
+      "value": "通过 WebXR 在浏览器中体验沉浸式 VR。从浏览器退出 VR 后会返回桌面模式。"
+    },
+    {
+      "key": "settings.admin.title.keepSharedMediaOnLeave",
+      "value": "玩家离开时保留共享媒体"
+    },
+    {
+      "key": "settings.admin.title.keepSharedMediaOnLeave.tooltip",
+      "value": "分享者离开后，图片以及视频或音频片段会保留，并由实例中的另一位玩家接管。关闭时，分享者一离开，这些内容就会对所有人消失。"
     }
   ]
 }

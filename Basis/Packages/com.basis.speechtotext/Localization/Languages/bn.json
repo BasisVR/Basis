@@ -1,0 +1,210 @@
+{
+  "code": "bn",
+  "nativeName": "বাংলা",
+  "entries": [
+    {
+      "key": "settings.speechtotext.title",
+      "value": "কথা থেকে লেখা"
+    },
+    {
+      "key": "settings.speechtotext.enable",
+      "value": "কথা থেকে লেখা"
+    },
+    {
+      "key": "settings.speechtotext.enable.tooltip",
+      "value": "আপনার কথাকে চ্যাটের লেখায় বদলে দেয়। এটি এই ডিভাইসেই চলে, আপনার কণ্ঠ কোনো পরিষেবায় পাঠানো হয় না। প্রথমবার চালু করলে মডেলটি একবার ডাউনলোড হয়।"
+    },
+    {
+      "key": "settings.speechtotext.language",
+      "value": "কথার ভাষা"
+    },
+    {
+      "key": "settings.speechtotext.language.tooltip",
+      "value": "আপনি যে ভাষায় কথা বলেন। শনাক্ত করুন প্রতিটি বাক্যে ভাষা বোঝে; ছোট বাক্যের জন্য ভাষা বেছে নেওয়া বেশি নির্ভরযোগ্য।"
+    },
+    {
+      "key": "settings.speechtotext.language.auto",
+      "value": "শনাক্ত করুন"
+    },
+    {
+      "key": "settings.speechtotext.language.ar",
+      "value": "العربية"
+    },
+    {
+      "key": "settings.speechtotext.language.bn",
+      "value": "বাংলা"
+    },
+    {
+      "key": "settings.speechtotext.language.zh",
+      "value": "中文"
+    },
+    {
+      "key": "settings.speechtotext.language.cs",
+      "value": "Čeština"
+    },
+    {
+      "key": "settings.speechtotext.language.da",
+      "value": "Dansk"
+    },
+    {
+      "key": "settings.speechtotext.language.nl",
+      "value": "Nederlands"
+    },
+    {
+      "key": "settings.speechtotext.language.en",
+      "value": "English"
+    },
+    {
+      "key": "settings.speechtotext.language.fi",
+      "value": "Suomi"
+    },
+    {
+      "key": "settings.speechtotext.language.fr",
+      "value": "Français"
+    },
+    {
+      "key": "settings.speechtotext.language.de",
+      "value": "Deutsch"
+    },
+    {
+      "key": "settings.speechtotext.language.el",
+      "value": "Ελληνικά"
+    },
+    {
+      "key": "settings.speechtotext.language.hi",
+      "value": "हिन्दी"
+    },
+    {
+      "key": "settings.speechtotext.language.hu",
+      "value": "Magyar"
+    },
+    {
+      "key": "settings.speechtotext.language.id",
+      "value": "Bahasa Indonesia"
+    },
+    {
+      "key": "settings.speechtotext.language.it",
+      "value": "Italiano"
+    },
+    {
+      "key": "settings.speechtotext.language.ja",
+      "value": "日本語"
+    },
+    {
+      "key": "settings.speechtotext.language.ko",
+      "value": "한국어"
+    },
+    {
+      "key": "settings.speechtotext.language.no",
+      "value": "Norsk"
+    },
+    {
+      "key": "settings.speechtotext.language.pl",
+      "value": "Polski"
+    },
+    {
+      "key": "settings.speechtotext.language.pt",
+      "value": "Português"
+    },
+    {
+      "key": "settings.speechtotext.language.ro",
+      "value": "Română"
+    },
+    {
+      "key": "settings.speechtotext.language.ru",
+      "value": "Русский"
+    },
+    {
+      "key": "settings.speechtotext.language.es",
+      "value": "Español"
+    },
+    {
+      "key": "settings.speechtotext.language.sv",
+      "value": "Svenska"
+    },
+    {
+      "key": "settings.speechtotext.language.tr",
+      "value": "Türkçe"
+    },
+    {
+      "key": "settings.speechtotext.language.uk",
+      "value": "Українська"
+    },
+    {
+      "key": "settings.speechtotext.language.ur",
+      "value": "اردو"
+    },
+    {
+      "key": "settings.speechtotext.language.vi",
+      "value": "Tiếng Việt"
+    },
+    {
+      "key": "settings.speechtotext.english",
+      "value": "ইংরেজিতে অনুবাদ"
+    },
+    {
+      "key": "settings.speechtotext.english.tooltip",
+      "value": "যে ভাষাতেই বলুন, ইংরেজিতে লেখে।"
+    },
+    {
+      "key": "settings.speechtotext.model",
+      "value": "মডেল"
+    },
+    {
+      "key": "settings.speechtotext.model.tooltip",
+      "value": "Small বেশি নির্ভুল, ভালো অনুবাদ করে এবং প্রায় 1 GB মেমরি লাগে। Base দ্রুত এবং প্রায় অর্ধেক মেমরি লাগে।"
+    },
+    {
+      "key": "settings.speechtotext.model.small",
+      "value": "Small (250 MB)"
+    },
+    {
+      "key": "settings.speechtotext.model.base",
+      "value": "Base (78 MB)"
+    },
+    {
+      "key": "settings.speechtotext.output",
+      "value": "কথা থামালে"
+    },
+    {
+      "key": "settings.speechtotext.output.tooltip",
+      "value": "চ্যাটে পাঠান প্রতিটি বাক্য সবাইকে দেখায়। বার্তা বাক্স সেটি চ্যাটের ঘরে রাখে যাতে আগে দেখে নিতে পারেন। ব্যক্তিগত কথা কখনও চ্যাটে যায় না।"
+    },
+    {
+      "key": "settings.speechtotext.output.send",
+      "value": "চ্যাটে পাঠান"
+    },
+    {
+      "key": "settings.speechtotext.output.review",
+      "value": "বার্তা বাক্স"
+    },
+    {
+      "key": "settings.speechtotext.status",
+      "value": "অবস্থা"
+    },
+    {
+      "key": "settings.speechtotext.status.downloading",
+      "value": "ডাউনলোড হচ্ছে: {0}%"
+    },
+    {
+      "key": "settings.speechtotext.status.loading",
+      "value": "লোড হচ্ছে"
+    },
+    {
+      "key": "settings.speechtotext.status.listening",
+      "value": "শুনছে"
+    },
+    {
+      "key": "settings.speechtotext.status.writing",
+      "value": "লিখছে"
+    },
+    {
+      "key": "settings.speechtotext.status.paused",
+      "value": "থেমে আছে: মিউট, ব্যক্তিগত কথা বা চ্যাট বন্ধ"
+    },
+    {
+      "key": "settings.speechtotext.status.failed",
+      "value": "চালু করা যায়নি। বন্ধ করে আবার চালু করুন।"
+    }
+  ]
+}

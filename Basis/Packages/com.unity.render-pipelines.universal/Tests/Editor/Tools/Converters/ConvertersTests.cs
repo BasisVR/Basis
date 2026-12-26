@@ -177,6 +177,43 @@ namespace UnityEditor.Rendering.Universal.Tools
             }
         }
 
+        // Reports its items once the test finishes the scan, like the asset converters do after the Search service
+        // indexed the project, and throws when converting the first one
+        class ThrowingConvertConverter : IRenderPipelineConverter
+        {
+            public static ThrowingConvertConverter instance;
+
+            Action<List<IRenderPipelineConverterItem>> m_OnScanFinish;
+
+            public ThrowingConvertConverter()
+            {
+                instance = this;
+            }
+
+            public void Scan(Action<List<IRenderPipelineConverterItem>> onScanFinish)
+            {
+                m_OnScanFinish = onScanFinish;
+            }
+
+            public void FinishScan()
+            {
+                m_OnScanFinish(new List<IRenderPipelineConverterItem>
+                {
+                    new TestConverterItem { name = "ThrowingItem", info = "ThrowingInfo" },
+                    new TestConverterItem { name = "NextItem", info = "NextInfo" }
+                });
+            }
+
+            public Status Convert(IRenderPipelineConverterItem item, out string message)
+            {
+                if (item.name == "ThrowingItem")
+                    throw new InvalidOperationException("Convert failed");
+
+                message = null;
+                return Status.Success;
+            }
+        }
+
         [Test]
         public void ScanToFile_WritesScannedItemsWithoutConverting()
         {
@@ -398,6 +435,46 @@ namespace UnityEditor.Rendering.Universal.Tools
             Assert.AreEqual("Completed", scanFile.status);
             Assert.AreEqual("PPv2", scanFile.converters[0].converterType);
             Assert.That(scanFile.converters[0].items, Is.Null.Or.Empty);
+        }
+#endif
+
+#if PPV2_EXISTS
+        [Test]
+        public void PPv2ConverterConvert_PrefabInstanceWithVolumeOnChild_ConvertsThePrefabSource()
+        {
+            const string prefabPath = "Assets/PPv2ChildVolumeTest.prefab";
+            const string scenePath = "Assets/PPv2ChildVolumeTest.unity";
+
+            try
+            {
+                var root = new GameObject("Root");
+                var child = new GameObject("Child");
+                child.transform.SetParent(root.transform);
+                child.AddComponent<UnityEngine.Rendering.PostProcessing.PostProcessVolume>();
+                var prefab = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+                UnityEngine.Object.DestroyImmediate(root);
+
+                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                Assert.IsTrue(EditorSceneManager.SaveScene(scene, scenePath));
+                var item = new RenderPipelineConverterAssetItem(GlobalObjectId.GetGlobalObjectIdSlow(instance).ToString());
+
+                var converter = new PPv2Converter();
+                converter.BeforeConvert();
+                var status = converter.Convert(item, out var message);
+                converter.AfterConvert();
+
+                Assert.AreEqual(Status.Success, status, message);
+                var prefabChild = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath).transform.GetChild(0);
+                Assert.IsNotNull(prefabChild.GetComponent<UnityEngine.Rendering.Volume>(),
+                    "The Volume on a child of the prefab must be converted in the prefab source.");
+            }
+            finally
+            {
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                AssetDatabase.DeleteAsset(prefabPath);
+                AssetDatabase.DeleteAsset(scenePath);
+            }
         }
 #endif
 
@@ -787,6 +864,20 @@ namespace UnityEditor.Rendering.Universal.Tools
         {
             bool ok = Converters.RunInBatchMode(new List<Type>() { typeof(NotAConverterType) });
             Assert.IsFalse(ok);
+        }
+
+        [Test]
+        public void RunInBatchMode_ConverterThrowsWhileConverting_CompletesAndReportsError()
+        {
+            LogAssert.Expect(LogType.Exception, "InvalidOperationException: Convert failed");
+
+            string result = null;
+            Converters.RunInBatchMode(new List<Type> { typeof(ThrowingConvertConverter) }, output => result = output);
+            ThrowingConvertConverter.instance.FinishScan();
+
+            Assert.IsNotNull(result, "A converter that throws must not leave the batch hanging.");
+            StringAssert.Contains($"- Error\t{nameof(ThrowingConvertConverter)}\tThrowingItem\tThrowingInfo\tConvert failed", result);
+            StringAssert.Contains($"- Success\t{nameof(ThrowingConvertConverter)}\tNextItem\tNextInfo", result);
         }
 
         public static IEnumerable<TestCaseData> TestCases()

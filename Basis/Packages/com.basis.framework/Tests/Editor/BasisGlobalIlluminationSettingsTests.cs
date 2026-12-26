@@ -788,6 +788,35 @@ namespace Basis.Tests.Graphics
         // ----- capture lifecycle -----
 
         [Test]
+        public void OnlyAPathTracedPhotoWaitsForItsLight()
+        {
+            SMModuleGlobalIlluminationURP module = NewModule();
+            module.Awake();
+            GameObject captureObject = new GameObject("capture-camera");
+            UnityEngine.Camera capture = captureObject.AddComponent<UnityEngine.Camera>();
+            try
+            {
+                SMModuleGlobalIlluminationURP.RegisterCamera(capture);
+                module.ValidSettingsChange(BasisSettingsDefaults.UseGlobalIllumination.BindingKey, "true");
+                module.ValidSettingsChange(BasisSettingsDefaults.GlobalIlluminationMode.BindingKey, "ray traced");
+                Assert.IsFalse(SMModuleGlobalIlluminationURP.CaptureIsPathTraced(capture));
+
+                module.ValidSettingsChange(BasisSettingsDefaults.GlobalIlluminationMode.BindingKey, "path traced");
+                Assert.IsTrue(SMModuleGlobalIlluminationURP.CaptureIsPathTraced(capture));
+                Assert.IsFalse(SMModuleGlobalIlluminationURP.CaptureIsPathTraced(capture, new BasisGlobalIlluminationCaptureOverride { Mode = "ray traced" }), "The photo's own mode decides.");
+
+                module.ValidSettingsChange(BasisSettingsDefaults.UseGlobalIllumination.BindingKey, "false");
+                Assert.IsFalse(SMModuleGlobalIlluminationURP.CaptureIsPathTraced(capture));
+            }
+            finally
+            {
+                SMModuleGlobalIlluminationURP.UnregisterCamera(capture);
+                UnityEngine.Object.DestroyImmediate(captureObject);
+                module.OnDestroy();
+            }
+        }
+
+        [Test]
         public void CaptureOnlyEngagesForARegisteredCameraWhileTheEffectIsOn()
         {
             SMModuleGlobalIlluminationURP module = NewModule();

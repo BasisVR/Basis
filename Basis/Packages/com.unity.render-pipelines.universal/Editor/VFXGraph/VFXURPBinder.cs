@@ -289,8 +289,9 @@ namespace UnityEditor.VFX.URP
                 {
                     var (name, exp) = (input.Key,input.Value);
 
-                    if (!VFXSubTarget.kVFXShaderValueTypeMap.TryGetValue(VFXExpression.TypeToType(exp.valueType), out var shaderValueType))
-                        throw new Exception($"Unsupported property type for {name}: {exp.valueType}");
+                    var type = VFXExpression.TypeToType(exp.valueType);
+                    if (!VFXSubTarget.kVFXShaderValueTypeMap.TryGetValue(type, out var shaderValueType))
+                        throw new Exception($"Unsupported property type for {name}: {type}");
 
 					if (alreadyAddedField.Contains(name))
 						throw new Exception($"Name conflict detected in SurfaceDescriptionInputs: {name}");

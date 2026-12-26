@@ -264,6 +264,22 @@ namespace Basis.Scripts.Networking
                 Append(builder, apiMarker);
             }
 
+            // The new process starts before this one has saved its window, so it can open with the size of an earlier session.
+            bool fullScreen = Screen.fullScreenMode == FullScreenMode.ExclusiveFullScreen || Screen.fullScreenMode == FullScreenMode.FullScreenWindow;
+            Append(builder, "-screen-width");
+            Append(builder, Screen.width.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            Append(builder, "-screen-height");
+            Append(builder, Screen.height.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            Append(builder, "-screen-fullscreen");
+            Append(builder, fullScreen ? "1" : "0");
+#if UNITY_STANDALONE_WIN
+            if (fullScreen)
+            {
+                Append(builder, "-window-mode");
+                Append(builder, Screen.fullScreenMode == FullScreenMode.ExclusiveFullScreen ? "exclusive" : "borderless");
+            }
+#endif
+
             if (BasisNetworkConnection.LocalPlayerIsConnected)
             {
                 string connection = BuildConnectionValue();

@@ -12,6 +12,7 @@ namespace Basis.Scripts.Drivers
         [ReadOnly] public NativeArray<byte> mode;
         [ReadOnly] public NativeArray<float3> rawInputs;
         [ReadOnly] public NativeArray<float4> tuning;
+        [ReadOnly] public NativeArray<float2> trail;
         public NativeArray<BasisEuroVec3State> euroStates;
         public NativeArray<float3> fallbackStates;
         [WriteOnly] public NativeArray<float3> outputs;
@@ -47,7 +48,7 @@ namespace Basis.Scripts.Drivers
             BasisEuroVec3State st = euroStates[i];
             float3 result = BasisFilterMath.EuroVec3(ref st, x, math.max(dt, 1e-6f), t.x, t.y, t.z);
             euroStates[i] = st;
-            outputs[i] = math.transform(playspaceToWorld, result);
+            outputs[i] = math.transform(playspaceToWorld, BasisFilterMath.LimitTrail(result, x, trail[i]));
         }
     }
     [BurstCompile]
@@ -56,6 +57,7 @@ namespace Basis.Scripts.Drivers
         [ReadOnly] public NativeArray<byte> mode;
         [ReadOnly] public NativeArray<quaternion> rawInputs;
         [ReadOnly] public NativeArray<float4> tuning;
+        [ReadOnly] public NativeArray<float2> trail;
         public NativeArray<BasisEuroQuatState> euroStates;
         public NativeArray<quaternion> fallbackStates;
         [WriteOnly] public NativeArray<quaternion> outputs;
@@ -87,7 +89,7 @@ namespace Basis.Scripts.Drivers
             BasisEuroQuatState st = euroStates[i];
             quaternion result = BasisFilterMath.EuroQuat(ref st, q, math.max(dt, 1e-6f), t.x, t.y, t.z);
             euroStates[i] = st;
-            outputs[i] = math.mul(playspaceRotation, result);
+            outputs[i] = math.mul(playspaceRotation, BasisFilterMath.LimitTrail(result, q, trail[i]));
         }
     }
     [BurstCompile]
@@ -187,6 +189,31 @@ namespace Basis.Scripts.Drivers
             }
             st.prev = outQ;
             return outQ;
+        }
+        /// <summary>Distances up to limit.x are kept; beyond it they bend smoothly toward limit.x + limit.y. A zero limit.y keeps every distance.</summary>
+        public static float LimitTrail(float distance, float2 limit)
+        {
+            return limit.y > 0f && distance > limit.x ? limit.x + limit.y * (1f - math.exp((limit.x - distance) / limit.y)) : distance;
+        }
+        /// <summary>The filtered position, no further from the raw one than the limit allows. The filter's own state is not touched.</summary>
+        public static float3 LimitTrail(float3 filtered, float3 raw, float2 limit)
+        {
+            if (!(limit.y > 0f) || !IsFinite(raw))
+            {
+                return filtered;
+            }
+            float distance = math.distance(filtered, raw), kept = LimitTrail(distance, limit);
+            return kept < distance ? raw + (filtered - raw) * (kept / distance) : filtered;
+        }
+        public static quaternion LimitTrail(quaternion filtered, quaternion raw, float2 limit)
+        {
+            if (!(limit.y > 0f) || !IsUnit(raw))
+            {
+                return filtered;
+            }
+            float4 step = math.mul(filtered, math.conjugate(raw)).value;
+            float angle = 2f * math.atan2(math.length(step.xyz), math.abs(step.w)), kept = LimitTrail(angle, limit);
+            return kept < angle ? math.normalize(SlerpShortest(raw, filtered, kept / angle)) : filtered;
         }
         public static quaternion SlerpShortest(quaternion a, quaternion b, float t)
         {

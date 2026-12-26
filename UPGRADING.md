@@ -2,7 +2,7 @@
 
 Basis tracks the newest Unity 6.7 release (the 6000.7 LTS since 6000.7.0f1), and every bump touches four things: the editor version, the package manifest, the embedded URP fork, and whatever Basis code leans on APIs that moved. Most of the work is in the URP fork. The rest is bookkeeping, but the bookkeeping is where upgrades usually break.
 
-The steps below are the ones used for every 6000.7.0 beta from b3 to b11 and for the move to 6000.7.0f1. Paths are relative to the repository root unless they start with `<editor>`, which means an installed editor folder such as `C:/Program Files/Unity/Hub/Editor/6000.7.0f1/Editor`.
+The steps below are the ones used for every 6000.7.0 beta from b3 to b11 and for the moves to 6000.7.0f1 and 6000.7.1f1. Paths are relative to the repository root unless they start with `<editor>`, which means an installed editor folder such as `C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor`.
 
 ## Before you start
 
@@ -14,7 +14,7 @@ Install the new editor with the modules the builds need: Windows (Mono and IL2CP
 
 ## 1. See what Unity actually changed
 
-Releases on the same line rarely change version numbers. URP, Core and Shader Graph have reported `17.7.0` from b2 through f1, while their contents changed in nearly every release. Compare the checksums instead:
+Releases on the same line rarely change version numbers. URP, Core and Shader Graph have reported `17.7.0` from b2 through 6000.7.1f1, while their contents changed in nearly every release. Compare the checksums instead:
 
 ```sh
 OLD="<old editor>/Data/Resources/PackageManager/BuiltInPackages"
@@ -172,12 +172,12 @@ Any hit means two assets share a GUID, and Unity will pick one at random.
 Set both lines of `Basis/ProjectSettings/ProjectVersion.txt`. The changeset is in the editor's file version, which you can read from PowerShell:
 
 ```powershell
-(Get-Item '<new editor>\Unity.exe').VersionInfo.ProductVersion   # 6000.7.0f1_ea2b73bb28cf
+(Get-Item '<new editor>\Unity.exe').VersionInfo.ProductVersion   # 6000.7.1f1_d6f3d73be958
 ```
 
 ```
-m_EditorVersion: 6000.7.0f1
-m_EditorVersionWithRevision: 6000.7.0f1 (ea2b73bb28cf)
+m_EditorVersion: 6000.7.1f1
+m_EditorVersionWithRevision: 6000.7.1f1 (d6f3d73be958)
 ```
 
 CI reads the version and changeset from this file (`.github/actions/unity-editor-image`) and builds its editor image from them, so nothing else in the repository needs the version.
@@ -206,7 +206,7 @@ At the very least:
 
 ## Where Basis differs from stock URP
 
-These are the Basis changes to the fork as of 6000.7.0f1. Everything else in the folder should be byte-identical to the editor's copy, line endings aside.
+These are the Basis changes to the fork as of 6000.7.1f1. Everything else in the folder should be byte-identical to the editor's copy, line endings aside.
 
 ### Variable rate shading
 
@@ -255,6 +255,7 @@ The `ENABLE_UPSCALER_FRAMEWORK` scripting define is still set for Standalone in 
 - `ShaderLibrary/BRDF.hlsl` adds `SpecularAntialiasedSmoothness`, which widens roughness by the screen-space normal derivatives, and `Lighting.hlsl` applies it in `UniversalFragmentPBR` for fragment shaders. It is always on.
 - `UniversalRenderPipelineAsset.opaqueDownsampling` has a setter, used by the Graphics settings dropdown (`SMModuleQualityAndQualitySetURP`).
 - `ReflectionProbeManager` skips culled probes whose `reflectionProbe` was destroyed, instead of throwing.
+- `RenderingLayerUtils.RequireRenderingLayers` skips null renderer features. A renderer asset holds a null entry for every optional Basis package that isn't installed, and without the check player builds throw.
 - `Shaders/DepthNormalsPass.hlsl` includes `Shaders/Utils/NormalMap.hlsl`. Upstream calls `UseNormalMap()` there without including it, which breaks any custom shader using the classic `SurfaceInput.hlsl` + `DepthNormalsPass.hlsl` pattern (the pool table shaders, for one). Drop the line if upstream ever adds the include.
 - `DrawObjectsPass` always uses the default depth state (LEqual with ZWrite) instead of switching to Equal with ZWrite off under depth priming.
 - `UniversalRendererRenderGraph` has one comment explaining why depth priming needs single-sample targets. No behaviour change.
@@ -278,5 +279,6 @@ The `ENABLE_UPSCALER_FRAMEWORK` scripting define is still set for Standalone in 
 - f1 added `where TUpscaler : IUpscaler, new()` to Core's `UpscalerRegistry.Register<TUpscaler, TOptions>`. A custom upscaler registered through it needs a public parameterless constructor.
 - f1 removed `SetUpSpriteInstanceProperties()` from `Shaders/2D/Include/Core2D.hlsl`; instanced sprites now get `unity_SpriteProps` from a macro. Shaders that called it (`BasisMicrophoneLevelRing`) fail with an undeclared identifier, and the call can simply be deleted.
 - Both `Editor/SceneTemplates/*/ReflectionProbe-0.exr` files were committed with CRLF conversion before `.gitattributes` marked `*.exr` binary, so Unity logged "File could not be read" for them. They were restored from the editor copy in the f1 upgrade. The rebase script now compares binary files byte for byte, so damage like this appears as a Basis change when you regenerate the delta after rebasing.
+- 6000.7.1f1 lists UUM-167223 as a known issue: Addressables builds with Optimize Mesh Data enabled can strip vertex data that a mesh's material needs. Basis has that setting on (`StripUnusedMeshComponents` in `ProjectSettings.asset`), and 6000.7.0f1 did not list the issue. If meshes in a player build have broken shading, check this first.
 - XR Hands and OpenXR tagged `7.0.0-pre.1` as latest, which needs Unity 7000.0. Basis stays on the 1.x line.
 - Addressables 4.1.2 gates code on `Unity >= 6000.7.0b8`. An offline compile that treats the editor as plain `6000.7.0` reports false errors.

@@ -5,8 +5,16 @@ using System.Net.Sockets;
 namespace Basis.Network.Core
 {
 
-    public partial class EventBasedNetListener : LiteNetLib.INetEventListener
+    public partial class EventBasedNetListener : LiteNetLib.INetEventListener, LiteNetLib.IDeliveryEventListener
     {
+        /// <summary>A message sent with <see cref="LNLNetPeer.SendWithDeliveryEvent"/> arrived whole: its token.</summary>
+        public event Action<object> MessageDeliveredEvent;
+
+        void LiteNetLib.IDeliveryEventListener.OnMessageDelivered(LiteNetLib.NetPeer peer, object userData)
+        {
+            MessageDeliveredEvent?.Invoke(userData);
+        }
+
         void LiteNetLib.INetEventListener.OnConnectionRequest(LiteNetLib.ConnectionRequest request)
         {
             ConnectionRequestEvent?.Invoke(new LNLConnectionRequest(request));
@@ -220,6 +228,11 @@ namespace Basis.Network.Core
         void NetPeer.Send(NetDataWriter data, byte channelNumber, DeliveryMethod deliveryMethod)
         {
             peer.Send(data.AsReadOnlySpan(), channelNumber, (LiteNetLib.DeliveryMethod)(byte)deliveryMethod);
+        }
+
+        public void SendWithDeliveryEvent(NetDataWriter data, byte channelNumber, DeliveryMethod deliveryMethod, object token)
+        {
+            peer.SendWithDeliveryEvent(data.AsReadOnlySpan(), channelNumber, (LiteNetLib.DeliveryMethod)(byte)deliveryMethod, token);
         }
 
         void NetPeer.SendUnreliableRawMerge(byte[] data, int offset, int length, byte channelNumber, int patchOffset, byte patchValue)

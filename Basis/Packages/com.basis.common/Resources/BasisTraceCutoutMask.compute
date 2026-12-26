@@ -1,0 +1,16 @@
+#pragma kernel BakeMask
+
+Texture2D<float4> _Source;
+SamplerState sampler_LinearClamp;
+RWTexture2DArray<unorm float> _Masks;
+uint _Slice;
+
+[numthreads(8, 8, 1)]
+void BakeMask(uint3 id : SV_DispatchThreadID)
+{
+    uint width, height, levels, size, rows, slices;
+    _Source.GetDimensions(0, width, height, levels);
+    _Masks.GetDimensions(size, rows, slices);
+    float level = clamp(0.5 * log2(max(1.0, float(width) * float(height)) / (float(size) * float(rows))), 0.0, float(levels) - 1.0);
+    _Masks[uint3(id.xy, _Slice)] = _Source.SampleLevel(sampler_LinearClamp, (float2(id.xy) + 0.5) / float2(size, rows), level).a;
+}

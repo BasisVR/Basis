@@ -50,6 +50,7 @@ namespace Basis.Scripts.Drivers
 
         public Quaternion DerivedRootToCharacterBasis = Quaternion.identity;
         public Quaternion HipsToCharacterBasis = Quaternion.identity;
+        public Quaternion HeadToCharacterBasis = Quaternion.identity;
 
         public bool InBoneDriver = false;
 
@@ -441,6 +442,7 @@ namespace Basis.Scripts.Drivers
             // it back out.
             DerivedRootToCharacterBasis = BasisGenericBoneRotationUtils.GetDerivedRootToCharacterBasis(References);
             HipsToCharacterBasis = math.conjugate(BasisGenericBoneRotationUtils.GetRestFrame(References, HumanBodyBones.Hips));
+            HeadToCharacterBasis = math.conjugate(BasisGenericBoneRotationUtils.GetRestFrame(References, HumanBodyBones.Head));
 
             // Initialize this player's interpolation slot before registering it with the bone
             // job system. The bone Schedule reads _filtered*[playerId] earlier in LateUpdate than

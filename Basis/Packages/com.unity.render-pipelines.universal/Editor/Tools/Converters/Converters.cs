@@ -685,7 +685,20 @@ namespace UnityEditor.Rendering.Universal
                         if (!item.isEnabled)
                             continue;
 
-                        var status = converter.Convert(item, out var message);
+                        Status status;
+                        string message;
+                        try
+                        {
+                            status = converter.Convert(item, out message);
+                        }
+                        catch (Exception e)
+                        {
+                            // Runs after Scan returned, so an escaping exception would leave the batch hanging
+                            Debug.LogException(e);
+                            status = Status.Error;
+                            message = e.Message;
+                        }
+
                         switch (status)
                         {
                             case Status.Pending:

@@ -116,6 +116,14 @@ namespace Basis.Scripts.Networking
             return link;
         }
 
+        internal static string WithoutSecret(string link)
+        {
+            int secret = link == null ? -1 : link.IndexOfAny(SecretMarkers);
+            return secret < 0 ? link : link.Substring(0, secret + 1) + "***";
+        }
+
+        private static readonly char[] SecretMarkers = { '?', '#' };
+
         /// <summary>
         /// Formats a <c>basisdemo://</c> invite link from a <see cref="ServerDirectoryEntry"/>.
         /// Returns <see cref="string.Empty"/> if the entry has no address.
@@ -313,13 +321,22 @@ namespace Basis.Scripts.Networking
         private static string MutexName => DeepLinkScheme.ToUpperInvariant() + "_DeepLink_Instance";
         private static string PipeName  => @"\\.\pipe\" + DeepLinkScheme + "_deeplink";
         private const int    PipeBufSz  = 8192;
-        private static volatile bool _pipeStop;
+        private static volatile bool _pipeStop, _pipeServing;
 
         [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
         private static extern IntPtr CreateMutexW(IntPtr attr, bool owner, string name);
 
         [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
         private static extern bool CloseHandle(IntPtr h);
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+        private static extern IntPtr CreateEventW(IntPtr attr, bool manualReset, bool initialState, string name);
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool SetEvent(IntPtr h);
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+        private static extern uint WaitForMultipleObjects(uint count, IntPtr[] handles, bool waitAll, uint milliseconds);
 
         [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
         private static extern IntPtr CreateNamedPipeW(string name, uint openMode, uint pipeMode,
@@ -344,13 +361,17 @@ namespace Basis.Scripts.Networking
         private static bool InitializeSingleInstance()
         {
             const int ERROR_ALREADY_EXISTS = 183;
-            CreateMutexW(IntPtr.Zero, true, MutexName);
+            IntPtr mutex = CreateMutexW(IntPtr.Zero, true, MutexName);
             bool alreadyRunning = System.Runtime.InteropServices.Marshal.GetLastWin32Error() == ERROR_ALREADY_EXISTS;
 
             if (alreadyRunning)
             {
                 string url = GetCliDeepLinkUrl();
-                if (string.IsNullOrEmpty(url)) return true;
+                if (string.IsNullOrEmpty(url))
+                {
+                    TakeOverWhenFree(mutex);
+                    return true;
+                }
 
                 byte[] data = System.Text.Encoding.UTF8.GetBytes(url);
                 bool forwarded = false;
@@ -369,10 +390,11 @@ namespace Basis.Scripts.Networking
 
                 if (!forwarded)
                 {
-                    BasisDebug.LogWarning($"[BasisDeepLink] Another instance is running but could not take {url} over the pipe; opening it here instead.");
+                    BasisDebug.LogWarning($"[BasisDeepLink] Another instance is running but could not take {WithoutSecret(url)} over the pipe; opening it here instead.");
+                    TakeOverWhenFree(mutex);
                     return true;
                 }
-                BasisDebug.Log($"[BasisDeepLink] Another instance is already running, forwarded {url} to it; closing this second instance.");
+                BasisDebug.Log($"[BasisDeepLink] Another instance is already running, forwarded {WithoutSecret(url)} to it; closing this second instance.");
                 System.Diagnostics.Process.GetCurrentProcess().Kill();
                 return false;
             }
@@ -383,18 +405,62 @@ namespace Basis.Scripts.Networking
             return true;
         }
 
+        // An in-app restart starts this instance before the old one has quit. Windows hands the mutex over when its
+        // holder ends, so this one waits for it and only then starts taking links.
+        private static void TakeOverWhenFree(IntPtr mutex)
+        {
+            IntPtr quit = CreateEventW(IntPtr.Zero, true, false, null);
+            if (mutex == IntPtr.Zero || quit == IntPtr.Zero)
+            {
+                return;
+            }
+            Application.quitting += () =>
+            {
+                _pipeStop = true;
+                SetEvent(quit);
+                if (_pipeServing)
+                {
+                    StopPipeServer();
+                }
+            };
+            Thread t = new Thread(() =>
+            {
+                const uint INFINITE = 0xFFFFFFFF;
+                const uint WAIT_MUTEX = 1;
+                const uint WAIT_ABANDONED_MUTEX = 0x81;
+                uint result = WaitForMultipleObjects(2, new[] { quit, mutex }, false, INFINITE);
+                if (result == WAIT_MUTEX || result == WAIT_ABANDONED_MUTEX)
+                {
+                    _pipeServing = true;
+                    PipeServerLoop();
+                }
+            }) { IsBackground = true, Name = "BasisVR_PipeServer" };
+            t.Start();
+        }
+
         private static void PipeServerLoop()
         {
             const uint PIPE_ACCESS_INBOUND = 0x1;
             const uint PIPE_TYPE_BYTE      = 0x0;
             const uint PIPE_WAIT           = 0x0;
             IntPtr invalid = new IntPtr(-1);
+            bool retried = false;
 
             while (!_pipeStop)
             {
                 IntPtr pipe = CreateNamedPipeW(PipeName, PIPE_ACCESS_INBOUND,
                     PIPE_TYPE_BYTE | PIPE_WAIT, 1, 0, PipeBufSz, 0, IntPtr.Zero);
-                if (pipe == invalid) break;
+                if (pipe == invalid)
+                {
+                    if (retried)
+                    {
+                        break;
+                    }
+                    // The previous holder's pipe can outlive its mutex by a moment.
+                    retried = true;
+                    Thread.Sleep(500);
+                    continue;
+                }
 
                 if (!ConnectNamedPipe(pipe, IntPtr.Zero)) { CloseHandle(pipe); continue; }
                 if (_pipeStop) { CloseHandle(pipe); break; }

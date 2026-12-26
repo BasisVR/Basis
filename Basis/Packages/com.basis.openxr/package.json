@@ -9,7 +9,7 @@
   },
   "license": "MIT",
   "dependencies": {
-    "com.unity.xr.openxr": "1.19.0",
+    "com.unity.xr.openxr": "1.19.1",
     "com.unity.addressables": "5.0.0",
     "com.unity.inputsystem": "6.7.0",
     "com.unity.mathematics": "1.4.0",

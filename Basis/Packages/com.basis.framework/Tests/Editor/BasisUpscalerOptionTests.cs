@@ -1,3 +1,4 @@
+using BattlePhaze.SettingsManager.Integrations;
 using Basis.BasisUI;
 using NUnit.Framework;
 using UnityEngine.Rendering;
@@ -76,6 +77,37 @@ namespace Basis.Tests.Rendering
             float sharpness = BasisSettingsDefaults.UpscalerSharpness.DefaultValue.GetDefault();
             Assert.That(sharpness, Is.InRange(BasisSettingsDefaults.UPSCALER_SHARPNESS_MIN, BasisSettingsDefaults.UPSCALER_SHARPNESS_MAX));
             Assert.That(sharpness, Is.GreaterThan(0f));
+        }
+
+        [Test]
+        public void PictureSettings_StartWhereTheQualityLevelLeavesThem()
+        {
+            Assert.That(BasisSettingsDefaults.Sharpening.DefaultValue.GetDefault(), Is.EqualTo(BasisSettingsDefaults.SHARPENING_MIN));
+            string filtering = BasisSettingsDefaults.AnisotropicFiltering.DefaultValue.GetDefault(), detail = BasisSettingsDefaults.TextureDetail.DefaultValue.GetDefault();
+            for (int tier = BasisQualityTier.VeryLow; tier <= BasisQualityTier.Ultra; tier++)
+            {
+                UnityEngine.AnisotropicFiltering expected = tier == BasisQualityTier.VeryLow ? UnityEngine.AnisotropicFiltering.Disable : UnityEngine.AnisotropicFiltering.Enable;
+                Assert.That(SMModuleQualityAndQualitySetURP.AnisotropicMode(filtering, tier, out int limit), Is.EqualTo(expected));
+                Assert.That(limit, Is.EqualTo(-1));
+                Assert.That(SMModuleQualityAndQualitySetURP.TextureMipmapLimit(detail, tier), Is.EqualTo(tier == BasisQualityTier.VeryLow ? 1 : 0));
+            }
+        }
+
+        [TestCase("off", UnityEngine.AnisotropicFiltering.Disable, -1)]
+        [TestCase("4", UnityEngine.AnisotropicFiltering.ForceEnable, 4)]
+        [TestCase("16", UnityEngine.AnisotropicFiltering.ForceEnable, 16)]
+        public void AnisotropicFiltering_ReadsItsOptions(string option, UnityEngine.AnisotropicFiltering mode, int limit)
+        {
+            Assert.That(SMModuleQualityAndQualitySetURP.AnisotropicMode(option, BasisQualityTier.VeryLow, out int read), Is.EqualTo(mode));
+            Assert.That(read, Is.EqualTo(limit));
+        }
+
+        [TestCase("half", BasisQualityTier.Ultra, 1)]
+        [TestCase("quarter", BasisQualityTier.Ultra, 2)]
+        [TestCase("quarter", BasisQualityTier.VeryLow, 2)]
+        public void TextureDetail_LeavesOutMipLevels(string option, int tier, int expected)
+        {
+            Assert.That(SMModuleQualityAndQualitySetURP.TextureMipmapLimit(option, tier), Is.EqualTo(expected));
         }
 
 #if UNITY_EDITOR_WIN

@@ -1,6 +1,7 @@
 ﻿#if UNITY_EDITOR
 using UnityEditor;
 using UnityEditor.Overlays;
+using UnityEditor.Rendering;
 using UnityEngine.UIElements;
 
 namespace UnityEngine.Rendering.Universal
@@ -10,7 +11,7 @@ namespace UnityEngine.Rendering.Universal
         "Batch Type",
         defaultDisplay = false,
         defaultDockZone = DockZone.RightColumn,
-        group = OverlayAttribute.unityGroup,
+        group = OverlayAttributeBridge.unityGroup,
         defaultDockIndex = 1)]
     class BatchingTypeDebugOverlay : Overlay, ITransientOverlay
     {

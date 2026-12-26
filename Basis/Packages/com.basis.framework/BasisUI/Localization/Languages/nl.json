@@ -106,31 +106,14 @@
     { "key": "camera.userMode.error.full", "value": "Er is geen ruimte meer voor een extra opgeslagen voorinstelling. Verwijder er eerst een." },
     { "key": "camera.placement", "value": "Plaatsing" },
     { "key": "camera.anchor", "value": "Anker" },
-    { "key": "camera.anchor.description", "value": "Wat de camera draagt. Al het andere — waar hij zich bevindt, wie hij filmt — wordt bepaald binnen welk kader je hier ook kiest." },
     { "key": "camera.anchor.hand", "value": "In Je Hand" },
-    { "key": "camera.anchor.hand.tooltip", "value": "De camera rijdt mee met de prop die je vasthoudt." },
-    { "key": "camera.anchor.playspace", "value": "Bij Jou" },
-    { "key": "camera.anchor.playspace.tooltip", "value": "Blijft bij je in de buurt. Loop, teleporteer of vlieg en de camera gaat mee, terwijl hij hetzelfde shot vasthoudt." },
     { "key": "camera.anchor.world", "value": "Achtergelaten In De Wereld" },
-    { "key": "camera.anchor.world.tooltip", "value": "Blijft precies waar je hem neerzet. Een statief: de wereld beweegt eraan voorbij, hij beweegt niet." },
     { "key": "camera.anchor.attached", "value": "Ergens Aan Bevestigd" },
-    { "key": "camera.anchor.attached.tooltip", "value": "Rijdt mee met iets dat beweegt — een voertuig, een lift, een speler. Het shot reist ermee mee in plaats van achtergelaten te worden." },
-    { "key": "camera.anchorFollowsBody", "value": "Meebewegen Met Mijn Lichaam" },
-    { "key": "camera.anchorFollowsBody.description", "value": "Draagt de camera mee wanneer je fysiek door je kamer loopt, niet alleen wanneer je in het spel beweegt. Uit is stabieler en is wat een statief wil; aan houdt de camera bij je wanneer je wegstapt van waar je begon." },
     { "key": "camera.anchorTarget", "value": "Bevestigd Aan" },
-    { "key": "camera.anchorTarget.description", "value": "Wat de camera meedraagt. Kies hier een speler, of gebruik de knoppen hieronder om hem aan iets in de wereld te bevestigen." },
+    { "key": "camera.anchorTarget.description", "value": "De gespawnde prop waar de camera aan vastzit of naar kijkt." },
     { "key": "camera.anchorTarget.none", "value": "Niets" },
     { "key": "camera.anchorTarget.none.tooltip", "value": "Niets draagt de camera, dus hij blijft waar hij is — hetzelfde als hem in de wereld achterlaten." },
     { "key": "camera.anchorTarget.local", "value": "Ik" },
-    { "key": "camera.anchorTarget.local.tooltip", "value": "Rijdt met je mee, waar je ook heen gaat." },
-    { "key": "camera.anchorToSurface", "value": "Bevestigen Aan Grond" },
-    { "key": "camera.anchorToSurface.description", "value": "Bevestigt de camera aan waar hij op staat — een dek, een platform, een lift. Te gebruiken wanneer je de camera hebt neergezet op iets dat beweegt." },
-    { "key": "camera.anchorToView", "value": "Bevestigen Aan Weergave" },
-    { "key": "camera.anchorToView.description", "value": "Bevestigt de camera aan waar hij op gericht is, voor iets waar je hem niet op kunt neerzetten." },
-    { "key": "camera.anchor.status", "value": "Bevestigingsstatus" },
-    { "key": "camera.anchor.status.none", "value": "Niets gekozen, dus de camera blijft waar hij is." },
-    { "key": "camera.anchor.status.riding", "value": "Rijdt Mee" },
-    { "key": "camera.anchor.status.lost", "value": "Waar dit aan bevestigd was, is verdwenen. De camera blijft waar hij was." },
     { "key": "camera.sensorSize", "value": "Sensorgrootte" },
     { "key": "camera.shutterSpeed", "value": "Sluitertijd" },
     { "key": "camera.iso", "value": "ISO" },
@@ -518,6 +501,10 @@
     { "key": "camera.handFlyTurnSensitivity.description", "value": "Totale sterkte van handgevolgde rotatie, bovenop de dode zone en het bereik hierboven. Boven 1 bereikt een kleinere handdraai het volle tempo; onder 1 verzacht het. Gedeeld door Vliegen met Linkerhand en Draaien met Rechterhand." },
     { "key": "camera.flyOnMenu", "value": "Vliegschakelaar in hoofdmenu tonen" },
     { "key": "camera.flyOnMenu.description", "value": "Zet een vliegschakelaar in de balk van het hoofdmenu, zodat de camera de wereld in kan en weer terug zonder dit paneel te openen. Hij bestuurt de hier gekozen camera en licht op zolang die camera vliegt." },
+    { "key": "camera.flyReturn", "value": "Terugkeren na vliegen" },
+    { "key": "camera.flyReturn.description", "value": "Een camera met een beweging drijft daarnaar terug zodra de vliegbediening stil is. Uit houdt de camera waar je hem heen vloog." },
+    { "key": "camera.flyReturnDelay", "value": "Terugkeervertraging" },
+    { "key": "camera.flyReturnDelay.description", "value": "Seconden dat de vliegbediening stil moet zijn voordat een camera die een onderwerp volgt terugdrijft naar zijn plek. 0 keert meteen terug." },
     { "key": "camera.follow", "value": "Volgen" },
     { "key": "camera.autoFollow", "value": "Automatisch volgen" },
     { "key": "camera.teleportToMe", "value": "Camera Naar Mij Halen" },
@@ -532,8 +519,8 @@
     { "key": "camera.detachedMarker.size.description", "value": "Hoe groot de losgekoppelde markering wordt weergegeven, als aandeel van zijn natuurlijke grootte. In VR kun je hem ook vergroten door de markering vast te houden en beide handen uit elkaar te trekken." },
     { "key": "camera.puckPreview", "value": "Puck-voorvertoning" },
     { "key": "camera.puckPreview.description", "value": "Toont een scherm van wat de camera ziet zodra hij buiten je hand is en naar je toe is gedraaid. Het verdwijnt weer zodra de camera wordt weggedraaid, en verschijnt nooit in je foto's of streams." },
-    { "key": "camera.followTarget", "value": "Te Filmen Speler" },
-    { "key": "camera.followTarget.description", "value": "Wie de camera volgt — jou of een willekeurige speler in de instantie." },
+    { "key": "camera.followTarget", "value": "Te filmen speler of prop" },
+    { "key": "camera.followTarget.description", "value": "Wie of wat de camera volgt: jou, een willekeurige speler in de instantie of een gespawnde prop." },
     { "key": "camera.followPlayspace", "value": "Mijn Lichaam Volgen" },
     { "key": "camera.followPlayspace.description", "value": "Volgt het massamiddelpunt van je lichaam, zodat je in beeld blijft terwijl je door je kamer loopt." },
     { "key": "camera.lookAtMe", "value": "Op mij richten" },
@@ -848,6 +835,8 @@
     { "key": "trackerLinking.tuning.rotationHalfLife.tooltip", "value": "Hoeveel de rotatie van de gekoppelde tracker wordt gladgestreken om jitter te verminderen." },
     { "key": "trackerLinking.tuning.calibrationTolerance.tooltip", "value": "Verbreed de kalibratie-acceptatiezone van elke tracker. Verhoog dit als een tracker niet bindt tijdens de full-body kalibratie." },
     { "key": "settings.nameplates.show.tooltip", "value": "Toon zwevende naamlabels boven andere spelers in de wereld." },
+    { "key": "settings.nameplates.showOwn", "value": "Mijn naambord tonen" },
+    { "key": "settings.nameplates.showOwn.tooltip", "value": "Toont je eigen naambord boven je hoofd. Alleen jij ziet het. Spiegels tonen geen naamborden; gebruik de derde persoon om het te zien." },
     { "key": "settings.nameplates.menuOnly.tooltip", "value": "Toon de naamplaten van andere spelers alleen terwijl je menu open is." },
     { "key": "settings.nameplates.hoverMenuOnly.tooltip", "value": "Toon de naamplaat van een speler alleen terwijl je naar hem wijst." },
     { "key": "settings.nameplates.selectDistance.tooltip", "value": "Maximale afstand waarop je de naamplaten van andere spelers kunt selecteren." },
@@ -1748,11 +1737,15 @@
     { "key": "camera.noiseAmplitude.description", "value": "Schaalt de hele trilling. 0 is volkomen stil." },
     { "key": "camera.noiseFrequency", "value": "Trilsnelheid" },
     { "key": "camera.modifiers", "value": "Beweging" },
+    { "key": "camera.subjectFacing", "value": "Voorkant van onderwerp" },
+    { "key": "camera.subjectFacing.description", "value": "Welke richting geldt als de voorkant van het onderwerp voor alles wat meedraait. Lichaam blijft rustig terwijl het rondkijkt, Hoofd volgt de kijkrichting." },
+    { "key": "camera.subjectFacing.body", "value": "Lichaam" },
+    { "key": "camera.subjectFacing.head", "value": "Hoofd" },
     { "key": "camera.tab.effects", "value": "Bewegingseffecten" },
     { "key": "camera.subject", "value": "Onderwerp" },
     { "key": "camera.modifier.position", "value": "Camerapositie" },
     { "key": "camera.modifier.position.description", "value": "Wat bepaalt waar de camera zich bevindt. Er is er telkens één gemonteerd, zodat niets erover kan strijden." },
-    { "key": "camera.modifier.rotation", "value": "Camerarichting" },
+    { "key": "camera.modifier.rotation", "value": "Camerarotatie" },
     { "key": "camera.modifier.rotation.description", "value": "Wat bepaalt waar de camera naar wijst. Er is er telkens één gemonteerd." },
     { "key": "camera.modifier.advanced", "value": "Geavanceerd" },
     { "key": "camera.modifier.advanced.description", "value": "De eigen instellingen van de gekozen modus. De meeste shots hebben ze nooit nodig." },
@@ -1776,12 +1769,27 @@
     { "key": "camera.modifier.frameSubject.description", "value": "Rijdt naar voren of achteren om het onderwerp op een gekozen grootte in beeld te houden." },
     { "key": "camera.modifier.lockedOff", "value": "Blijf Staan" },
     { "key": "camera.modifier.lockedOff.description", "value": "Blijft precies waar hij is neergezet, zoals een statief." },
+    { "key": "camera.modifier.attachedToAnchor", "value": "Vast aan anker" },
+    { "key": "camera.modifier.attachedToAnchor.description", "value": "Houdt zijn plek op datgene waaraan hij vastzit en gaat overal mee naartoe." },
+    { "key": "camera.modifier.lookAtAnchor", "value": "Kijk naar anker" },
+    { "key": "camera.modifier.lookAtAnchor.description", "value": "Houdt het anker precies in het midden, of de camera er nu aan vastzit of niet." },
+    { "key": "camera.modifier.customPosition", "value": "Aangepast" },
+    { "key": "camera.modifier.customPosition.description", "value": "Staat op de wereldpositie die je invoert." },
+    { "key": "camera.modifier.customRotation", "value": "Aangepast" },
+    { "key": "camera.modifier.customRotation.description", "value": "Houdt de rotatie die je instelt." },
+    { "key": "camera.customPositionX", "value": "Positie X" },
+    { "key": "camera.customPositionY", "value": "Positie Y" },
+    { "key": "camera.customPositionZ", "value": "Positie Z" },
+    { "key": "camera.customPosition.description", "value": "Wereldpositie in meters. Past zich aan als je met de camera vliegt." },
+    { "key": "camera.customTilt", "value": "Kantelen" },
+    { "key": "camera.customPan", "value": "Draaien" },
+    { "key": "camera.customRoll", "value": "Rollen" },
     { "key": "camera.modifier.freeLook", "value": "Vrij Kijken" },
     { "key": "camera.modifier.freeLook.description", "value": "Jij richt hem. Niets stuurt de camera voor je." },
     { "key": "camera.modifier.lookAtSubject", "value": "Naar Onderwerp Kijken" },
-    { "key": "camera.modifier.lookAtSubject.description", "value": "Houdt het onderwerp elk beeld precies in het midden." },
-    { "key": "camera.modifier.compose", "value": "Zacht Naar Onderwerp Kijken" },
-    { "key": "camera.modifier.compose.description", "value": "Houdt het onderwerp binnen een dode zone en een zachte zone, zodat kleine bewegingen de camera niet verplaatsen." },
+    { "key": "camera.modifier.lookAtSubject.description", "value": "Richt op het onderwerp. Zachtheid bepaalt hoe ver het kan bewegen voordat de camera volgt." },
+    { "key": "camera.softness", "value": "Zachtheid" },
+    { "key": "camera.softness.description", "value": "Bij 0 blijft het onderwerp precies in het midden. Hogere waarden laten het verder door het beeld bewegen voordat de camera draait." },
     { "key": "camera.modifier.matchSubject", "value": "Kijkrichting Onderwerp Overnemen" },
     { "key": "camera.modifier.matchSubject.description", "value": "Kopieert de eigen kijkrichting van het onderwerp, voor shots over de schouder." },
     { "key": "camera.modifier.aimAlongTrack", "value": "Richten Langs Track" },
@@ -1796,7 +1804,6 @@
     { "key": "camera.modifier.shake.description", "value": "Positionele en rotationele afwijking, voor een handheld of vliegend personage." },
     { "key": "camera.modifier.lensOverride", "value": "Gezichtsveld-override" },
     { "key": "camera.modifier.lensOverride.description", "value": "Houdt het gezichtsveld op de waarde hieronder in plaats van de Lens-schuif." },
-    { "key": "camera.modifier.needsSubject", "value": "Inactief — dit effect heeft iemand nodig om te filmen, en er is geen Onderwerp gekozen." },
     { "key": "camera.modifier.steadySubject", "value": "Onderwerp Stabiliseren" },
     { "key": "camera.modifier.steadySubject.description", "value": "Laat het onderwerp tot rust komen voordat iets het filmt, zodat hoofdgewiebel en trackingjitter het shot nooit bereiken." },
     { "key": "camera.modifier.avoidCollision", "value": "Stoppen Bij Muren" },
@@ -1832,8 +1839,16 @@
     { "key": "camera.aimPoint.normal.tooltip", "value": "Een vast punt op hoofdhoogte op de middellijn van het lichaam. Beweegt niet als iemand leunt of knikt." },
     { "key": "camera.aimPoint.head", "value": "Hoofd" },
     { "key": "camera.aimPoint.head.tooltip", "value": "Hun hoofd zelf, zodat het gecentreerd blijft terwijl ze leunen, hurken of rondkijken. De scherpstelling volgt het ook." },
-    { "key": "camera.aimPoint.fullBody", "value": "Volledig lichaam" },
-    { "key": "camera.aimPoint.fullBody.tooltip", "value": "Het midden van de avatar van voeten tot kruin, met de framing afgestemd op de volledige lengte zodat niets wordt afgesneden. Vervangt Onderwerpgrootte." },
+    { "key": "camera.aimPoint.leftHand", "value": "Linkerhand" },
+    { "key": "camera.aimPoint.leftHand.tooltip", "value": "Dit lichaamsdeel, zodat het gecentreerd blijft terwijl het beweegt. De scherpstelling volgt het ook." },
+    { "key": "camera.aimPoint.rightHand", "value": "Rechterhand" },
+    { "key": "camera.aimPoint.rightHand.tooltip", "value": "Dit lichaamsdeel, zodat het gecentreerd blijft terwijl het beweegt. De scherpstelling volgt het ook." },
+    { "key": "camera.aimPoint.hips", "value": "Heupen" },
+    { "key": "camera.aimPoint.hips.tooltip", "value": "Dit lichaamsdeel, zodat het gecentreerd blijft terwijl het beweegt. De scherpstelling volgt het ook." },
+    { "key": "camera.aimPoint.leftFoot", "value": "Linkervoet" },
+    { "key": "camera.aimPoint.leftFoot.tooltip", "value": "Dit lichaamsdeel, zodat het gecentreerd blijft terwijl het beweegt. De scherpstelling volgt het ook." },
+    { "key": "camera.aimPoint.rightFoot", "value": "Rechtervoet" },
+    { "key": "camera.aimPoint.rightFoot.tooltip", "value": "Dit lichaamsdeel, zodat het gecentreerd blijft terwijl het beweegt. De scherpstelling volgt het ook." },
     { "key": "camera.framingSize", "value": "Kadervulling" },
     { "key": "camera.framingSize.description", "value": "Hoeveel van het beeld het onderwerp moet vullen." },
     { "key": "camera.framingMin", "value": "Kortste Afstand" },
@@ -1857,14 +1872,12 @@
     { "key": "camera.dolly.inactive", "value": "Leg hier een rail uit en kies dan Dollyrail als Camerapositie om erover te rijden." },
     { "key": "camera.modifier.subject", "value": "Onderwerp" },
     { "key": "camera.modifier.subject.description", "value": "Wie de camera filmt. De positie- en richtbesturing gebruiken allemaal wie hieruit volgt." },
-    { "key": "camera.modifier.followPlayer", "value": "Eén Speler" },
-    { "key": "camera.modifier.followPlayer.description", "value": "Eén speler: jij, of wie er ook uit de instance is gekozen." },
+    { "key": "camera.modifier.followPlayer", "value": "Eén speler of prop" },
+    { "key": "camera.modifier.followPlayer.description", "value": "Eén speler of prop: jij, of wie of wat er ook uit de instance is gekozen." },
     { "key": "camera.modifier.targetGroup", "value": "Groep Spelers" },
     { "key": "camera.modifier.targetGroup.description", "value": "Iedereen in de groep tegelijk, gekadreerd als één onderwerp zodat een breed shot ze allemaal vasthoudt." },
     { "key": "camera.modifier.fixedPoint", "value": "Punt In De Wereld" },
     { "key": "camera.modifier.fixedPoint.description", "value": "Een plek in de wereld in plaats van een persoon. Deze heeft geen kijkrichting, dus wereldassen en een vaste richting zijn wat de andere modifiers krijgen." },
-    { "key": "camera.modifier.noSubject", "value": "Niemand" },
-    { "key": "camera.modifier.noSubject.description", "value": "Filmt niemand. Besturingen die een onderwerp nodig hebben, blijven waar ze waren." },
     { "key": "camera.groupIncludesMe", "value": "Mezelf Toevoegen" },
     { "key": "camera.groupIncludesMe.description", "value": "Kadreert jezelf als onderdeel van de groep, samen met iedereen erin." },
     { "key": "camera.groupFill", "value": "Iedereen Hier Toevoegen" },
@@ -1902,6 +1915,13 @@
     { "key": "camera.bindingMode.worldSpace.tooltip", "value": "De offset ligt vast ten opzichte van de wereld, zodat het onderwerp op de plek kan draaien zonder de camera te verplaatsen." },
     { "key": "camera.bindingMode.simpleFollow", "value": "Huidige Kant Behouden" },
     { "key": "camera.bindingMode.simpleFollow.tooltip", "value": "Houdt de afstand aan maar blijft aan de kant waar de camera al is, zodat hij nooit om hen heen zwaait." },
+    { "key": "camera.bindingMode.faceSubject", "value": "Naar onderwerp gericht" },
+    { "key": "camera.faceSmoothing", "value": "Draaiverzachting" },
+    { "key": "camera.faceSmoothing.description", "value": "Seconden die de camera nodig heeft om na een draai weer naar het onderwerp te kijken. Hoger is rustiger." },
+    { "key": "camera.faceDeadZone", "value": "Dode zone draaien" },
+    { "key": "camera.faceDeadZone.description", "value": "Graden die het onderwerp kan draaien of wiegen voordat de camera weer meedraait. Kleine heupbewegingen daarbinnen worden genegeerd." },
+    { "key": "camera.faceDelay", "value": "Volgvertraging" },
+    { "key": "camera.faceDelay.description", "value": "Seconden dat het onderwerp voorbij de dode zone gedraaid moet blijven voordat de camera volgt, zodat een snelle blik opzij hem niet verplaatst." },
     { "key": "camera.noiseProfile.off", "value": "Uit" },
     { "key": "camera.noiseProfile.off.tooltip", "value": "Perfect stil." },
     { "key": "camera.noiseProfile.handheld", "value": "Handheld" },
@@ -2811,6 +2831,7 @@
     { "key": "settings.graphics.performanceBar.segment.jiggle", "value": "Jiggle-fysica" },
     { "key": "settings.graphics.performanceBar.segment.voice", "value": "Stem" },
     { "key": "settings.graphics.performanceBar.segment.renderDispatch", "value": "Render-dispatch" },
+    { "key": "settings.graphics.performanceBar.scripts", "value": "Scripts per inhoud:" },
     { "key": "settings.graphics.rendering.title", "value": "Rendering" },
     { "key": "settings.graphics.rendering.description", "value": "Resolutie- en prestatiegerelateerde opties." },
     { "key": "settings.graphics.memoryAllocation", "value": "Textuurgeheugenbudget" },
@@ -3042,10 +3063,11 @@
     { "key": "settings.graphics.gi.fireflyClamp", "value": "Sample-limiet" },
     { "key": "settings.graphics.gi.fireflyClamp.tooltip", "value": "Het maximum dat één sample mag bijdragen. Eén straal die op iets heel fels terechtkomt, veroorzaakt een enkele fonkelende pixel die het filter vervolgens over zijn buren uitsmeert; dit is het plafond dat dit voorkomt. Lager is stabieler en iets donkerder." },
     { "key": "settings.graphics.gi.layers", "value": "Kaatslicht Van" },
-    { "key": "settings.graphics.gi.layers.tooltip", "value": "Wat het getraceerde pad mag raken. Wereld + Avatars is alles en is hoe de kaatsing altijd heeft gewerkt. Wereld laat mensen buiten de trace, zodat de ruimte zichzelf nog steeds verlicht maar niemand de muur ernaast tint. Avatars is verreweg het goedkoopst, omdat de getraceerde scène dan een handvol capsules is in plaats van de hele wereld. Alleen bij Ray Traced — Screen Space kaatst wat de camera al heeft getekend en heeft geen scène om te filteren." },
+    { "key": "settings.graphics.gi.layers.tooltip", "value": "Waar het weerkaatste licht vandaan komt. Avatars: wat op avatars gloeit en wat van ze weerkaatst. Werelden: alles behalve avatars. Beide: de wereld en avatars samen. Alleen gloed van avatars: alleen wat op avatars gloeit, de goedkoopste keuze. Bij elke keuze valt het licht op de wereld en op avatars." },
+    { "key": "settings.graphics.gi.layers.avatarGlow", "value": "Alleen gloed van avatars" },
     { "key": "settings.graphics.gi.layers.avatars", "value": "Avatars" },
-    { "key": "settings.graphics.gi.layers.world", "value": "Wereld" },
-    { "key": "settings.graphics.gi.layers.worldAndAvatars", "value": "Wereld + Avatars" },
+    { "key": "settings.graphics.gi.layers.world", "value": "Werelden" },
+    { "key": "settings.graphics.gi.layers.worldAndAvatars", "value": "Beide" },
     { "key": "settings.graphics.gi.skinned", "value": "GI-avatars" },
     { "key": "settings.graphics.gi.skinned.tooltip", "value": "Of avatars licht kaatsen en blokkeren in de ray traced modus. Ze worden getraceerd als capsules op hun botten in plaats van als hun volledige mesh, zodat iedereen elk beeld zijn eigen beweging volgt in plaats van dat een paar mensen tegelijk achterlopen. Uit laat mensen volledig buiten de kaatsing." },
     { "key": "settings.graphics.gi.skinned.off", "value": "Uit" },
@@ -3399,27 +3421,27 @@
     { "key": "camera.dollyEaseOut.description", "value": "Curve waarmee de camera tot stilstand komt, aankomend bij het laatste waypoint." },
     { "key": "camera.dollyEaseOutPortion", "value": "Lengte Uitrijden" },
     { "key": "camera.dollyEaseOutPortion.description", "value": "Hoeveel van de rail wordt besteed aan afremmen tot stilstand. 0 stopt abrupt." },
-    { "key": "camera.dollyEase.linear", "value": "Linear" },
+    { "key": "camera.dollyEase.linear", "value": "Lineair" },
     { "key": "camera.dollyEase.linear.description", "value": "Helemaal geen inrijden. De beweging is op volle snelheid van het eerste tot het laatste beeld." },
-    { "key": "camera.dollyEase.sine", "value": "Sine" },
+    { "key": "camera.dollyEase.sine", "value": "Sinus" },
     { "key": "camera.dollyEase.sine.description", "value": "De zachtste inrijding. Nauwelijks merkbaar als effect, wat hem de veilige keuze maakt." },
-    { "key": "camera.dollyEase.quad", "value": "Quadratic" },
+    { "key": "camera.dollyEase.quad", "value": "Kwadratisch" },
     { "key": "camera.dollyEase.quad.description", "value": "Een zachte, gelijkmatige oploop. Iets doelgerichter dan Sine." },
-    { "key": "camera.dollyEase.cubic", "value": "Cubic" },
+    { "key": "camera.dollyEase.cubic", "value": "Kubisch" },
     { "key": "camera.dollyEase.cubic.description", "value": "De klassieke camera-inrijding: langzaam vertrekken, dan snel weg." },
-    { "key": "camera.dollyEase.quart", "value": "Quartic" },
+    { "key": "camera.dollyEase.quart", "value": "Vierdegraads" },
     { "key": "camera.dollyEase.quart.description", "value": "Steiler dan Cubic. Blijft merkbaar langer stilstaan voordat hij vertrekt." },
-    { "key": "camera.dollyEase.quint", "value": "Quintic" },
+    { "key": "camera.dollyEase.quint", "value": "Vijfdegraads" },
     { "key": "camera.dollyEase.quint.description", "value": "Weer steiler. Een lange stilstand, dan een snelle opbouw." },
-    { "key": "camera.dollyEase.expo", "value": "Exponential" },
+    { "key": "camera.dollyEase.expo", "value": "Exponentieel" },
     { "key": "camera.dollyEase.expo.description", "value": "De meest extreme van de vloeiende curves. Bijna stilstaand, dan een plotselinge sprint." },
-    { "key": "camera.dollyEase.circ", "value": "Circular" },
+    { "key": "camera.dollyEase.circ", "value": "Cirkelvormig" },
     { "key": "camera.dollyEase.circ.description", "value": "Langzaam vertrekken en dan erg scherp, als de schouder van een cirkel." },
-    { "key": "camera.dollyEase.back", "value": "Back" },
+    { "key": "camera.dollyEase.back", "value": "Terugveren" },
     { "key": "camera.dollyEase.back.description", "value": "Haalt uit tegen de beweging in voordat hij vertrekt, voor een shot met wat gewicht erachter." },
-    { "key": "camera.dollyEase.elastic", "value": "Elastic" },
+    { "key": "camera.dollyEase.elastic", "value": "Elastisch" },
     { "key": "camera.dollyEase.elastic.description", "value": "Schiet voorbij de snelheid en veert er weer op terug. Een losse, geveerde rig." },
-    { "key": "camera.dollyEase.bounce", "value": "Bounce" },
+    { "key": "camera.dollyEase.bounce", "value": "Stuiteren" },
     { "key": "camera.dollyEase.bounce.description", "value": "Komt aan in een reeks afnemende sprongen. Grof, en zelden subtiel." },
     { "key": "camera.dollySpeedColor", "value": "Rail Kleuren Op Snelheid" },
     { "key": "camera.dollySpeedColor.description", "value": "Kleurt het pad naar hoe snel de camera door elk deel ervan beweegt: blauw langzaam tot rood snel. Toont de inrijding, en waar wijd uiteenstaande waypoints de beweging laten racen." },
@@ -3911,6 +3933,10 @@
     { "key": "settings.graphics.avatarRangeIndicator.description", "value": "Toon de cirkel voor het zichtbaarheidsbereik van avatars bij je voeten." },
     { "key": "settings.remoteAudio.hearingRangeIndicator", "value": "Hoorbereik-indicator" },
     { "key": "settings.remoteAudio.hearingRangeIndicator.tooltip", "value": "Toon een cirkel bij je voeten die aangeeft tot hoe ver je andere spelers kunt horen." },
+    { "key": "settings.remoteAudio.useAlternateHearingRange", "value": "Alternatief hoorbereik gebruiken" },
+    { "key": "settings.remoteAudio.useAlternateHearingRange.tooltip", "value": "Schakelt over naar het alternatieve bereik hieronder zonder je ingestelde hoorbereik te wijzigen. Zet uit om terug te gaan." },
+    { "key": "settings.remoteAudio.alternateHearingRange", "value": "Alternatief hoorbereik" },
+    { "key": "settings.remoteAudio.alternateHearingRange.tooltip", "value": "Hoe ver je andere spelers kunt horen terwijl het alternatieve bereik aanstaat." },
     { "key": "settings.microphone.rangeIndicator", "value": "Microfoonbereik-indicator" },
     { "key": "settings.microphone.rangeIndicator.tooltip", "value": "Toon een cirkel bij je voeten die aangeeft tot hoe ver je stem reikt. Komt overeen met je microfoonkleur." },
     { "key": "settings.developer.enableStatistics", "value": "Statistieken Inschakelen" },
@@ -5581,6 +5607,12 @@
     { "key": "settings.graphics.upscalerQuality.ultraPerformance", "value": "Ultraprestaties" },
     { "key": "settings.graphics.upscalerQuality.ultraPerformance.tooltip", "value": "Rendert een derde van de resolutie per as. De snelste optie, het best voor schermen met een zeer hoge resolutie." },
     { "key": "settings.graphics.upscalerSharpness", "value": "Upscalerscherpte" },
+    { "key": "settings.graphics.sharpening", "value": "Verscherping" },
+    { "key": "settings.graphics.sharpening.tooltip", "value": "Maakt het beeld scherper. 0 zet het uit. Hoge waarden kunnen flikkeren, vooral in een headset." },
+    { "key": "settings.graphics.anisotropicFiltering", "value": "Scherpte schuine texturen" },
+    { "key": "settings.graphics.anisotropicFiltering.tooltip", "value": "Houdt vloeren en muren scherp onder een hoek. Auto volgt het kwaliteitsniveau." },
+    { "key": "settings.graphics.textureDetail", "value": "Textuurdetail" },
+    { "key": "settings.graphics.textureDetail.tooltip", "value": "Minder detail bespaart videogeheugen, maar oogt van dichtbij zachter." },
     { "key": "settings.graphics.upscalerSharpness.tooltip", "value": "Verscherpt het opgeschaalde beeld om fijne details terug te halen die DLSS en FSR verzachten. 0 schakelt verscherping uit." },
     { "key": "settings.main.buildInfo.buildGuid", "value": "Build-GUID" },
     { "key": "settings.main.buildInfo.dataPath", "value": "Gegevenspad" },
@@ -6060,8 +6092,280 @@
       "value": "{0} s"
     },
     {
-      "key": "loading.bar.remaining",
-      "value": "nog ~{0}"
+      "key": "settings.bodyTracking.elbowReachSoftness.title",
+      "value": "Zacht strekken van de elleboog"
+    },
+    {
+      "key": "settings.bodyTracking.elbowHintRotationOnly.title",
+      "value": "Elleboogtracker alleen rotatie"
+    },
+    {
+      "key": "settings.bodyTracking.elbowHintRotationOnly.title.tooltip",
+      "value": "Plaatst de elleboog alleen op basis van de rotatie van de elleboogtracker en negeert de positie. Uit gebruikt de positie van de tracker en schakelt vlak voor volledige strekking over op de rotatie."
+    },
+    {
+      "key": "settings.bodyTracking.elbowReachSoftness.title.tooltip",
+      "value": "Hoe zacht de elleboog naar volledige strekking gaat als je je arm uitstrekt. Hogere waarden beginnen eerder; de hand stopt bij bijna volledig bereik iets voor de controller. 0 = uit."
+    },
+    {
+      "key": "settings.bodyTracking.kneeReachSoftness.title",
+      "value": "Zacht strekken van de knie"
+    },
+    {
+      "key": "settings.bodyTracking.kneeReachSoftness.title.tooltip",
+      "value": "Hoe zacht de knie naar volledige strekking gaat. Hogere waarden beginnen eerder; de voet stopt bij bijna volledig bereik iets voor zijn doel. 0 = uit."
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.title.tooltip",
+      "value": "Hoe ver je je hoofd kunt draaien voordat de romp zachtjes begint mee te draaien."
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.title.tooltip",
+      "value": "Hoe snel de romp zachtjes met je hoofd meedraait voor de harde grens."
+    },
+    {
+      "key": "calibration.summary.source.estimated",
+      "value": "geschat op basis van je lengte"
+    },
+    {
+      "key": "library.openFile",
+      "value": "Bestand openen"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle",
+      "value": "Chinese / Japanse / Koreaanse tekens"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.tooltip",
+      "value": "Chinees, Japans en Koreaans delen veel tekens die in elke taal anders worden getekend, en ook Hongkong en Taiwan verschillen. Hiermee kies je welke vormen worden gebruikt als de tekst zelf dat niet duidelijk maakt. Automatisch volgt je menutaal en daarna je systeemtaal en regio. Berichten en namen met kana of hangul gebruiken altijd Japanse of Koreaanse vormen."
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.auto",
+      "value": "Automatisch"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.ja",
+      "value": "日本語 (Japans)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHans",
+      "value": "简体中文 (Vereenvoudigd Chinees)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHant",
+      "value": "繁體中文 台灣 (Traditioneel Chinees, Taiwan)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHK",
+      "value": "繁體中文 香港 (Traditioneel Chinees, Hongkong)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.ko",
+      "value": "한국어 (Koreaans)"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend",
+      "value": "API voor path tracing"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.tooltip",
+      "value": "Welke grafische API het path-tracingproces gebruikt. DirectX is de standaard op Windows; Vulkan is dezelfde tracer als op Linux en geeft hetzelfde beeld."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.directx",
+      "value": "DirectX"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.vulkan",
+      "value": "Vulkan"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu",
+      "value": "GPU voor path tracing"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu.tooltip",
+      "value": "Welke videokaart de path tracing uitvoert. Een tweede kaart neemt dit werk over van de kaart die het spel tekent, maar elk beeld moet dan tussen beide worden gekopieerd, wat lichtveranderingen iets vertraagt. Alleen met DirectX."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerInProcess",
+      "value": "Path tracing binnen Basis uitvoeren"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerInProcess.tooltip",
+      "value": "Alleen DirectX. Voert de path tracing uit in het spelproces en deelt de texturen rechtstreeks in plaats van ze uit een apart proces te kopiëren. Bespaart een kopie, maar hapert als de tracer achterloopt. Uit gebruikt het aparte proces."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu.sameAsGame",
+      "value": "Zelfde als het spel"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays",
+      "value": "Stralen voor path tracing"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.tooltip",
+      "value": "Aantal stralen per pixel. Meer stralen geven gelijkmatiger en stabieler licht en kosten meer GPU-tijd. Automatisch volgt de kwaliteitsinstelling."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.auto",
+      "value": "Automatisch"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.2",
+      "value": "2"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.4",
+      "value": "4"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.8",
+      "value": "8"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.16",
+      "value": "16"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.32",
+      "value": "32"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays",
+      "value": "Avatarstralen voor path tracing"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays.tooltip",
+      "value": "Extra stralen voor elke pixel op een avatar. Avatars bewegen, dus de gedeelde lichtcache past slecht bij hen; meer stralen geven hun schoner en nauwkeuriger indirect licht en kosten alleen GPU-tijd waar avatars in beeld zijn."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays.off",
+      "value": "Uit"
+    },
+    {
+      "key": "settings.controls.pointer.title",
+      "value": "Aanwijzer"
+    },
+    {
+      "key": "settings.controls.pointer.description",
+      "value": "Hoe stabiel de handaanwijzer is en hoe de lijn ervan wordt getekend."
+    },
+    {
+      "key": "settings.controls.pointer.smoothing",
+      "value": "Aanwijzer stabiliseren"
+    },
+    {
+      "key": "settings.controls.pointer.smoothing.tooltip",
+      "value": "Houdt de VR-aanwijzer stabiel als je hand trilt. De aanwijzer loopt iets achter op je controller en klikken komen terecht waar de aanwijzer wordt getekend."
+    },
+    {
+      "key": "settings.controls.pointer.strength",
+      "value": "Sterkte van stabilisatie"
+    },
+    {
+      "key": "settings.controls.pointer.strength.tooltip",
+      "value": "Hoe sterk kleine bewegingen worden gestabiliseerd terwijl je hand bijna stil is. Hoger is stabieler, maar loopt verder achter."
+    },
+    {
+      "key": "settings.controls.pointer.release",
+      "value": "Loslaatsnelheid van stabilisatie"
+    },
+    {
+      "key": "settings.controls.pointer.release.tooltip",
+      "value": "Draaisnelheid, in graden per seconde, waarbij de stabilisatie helemaal loslaat. Bij lagere waarden volgen snelle bewegingen de controller eerder."
+    },
+    {
+      "key": "settings.controls.pointer.maxLag",
+      "value": "Maximale achterstand van aanwijzer"
+    },
+    {
+      "key": "settings.controls.pointer.maxLag.tooltip",
+      "value": "Hoe ver de gestabiliseerde aanwijzer hooguit mag achterlopen op waar je controller naar wijst."
+    },
+    {
+      "key": "settings.controls.pointer.curvedLine",
+      "value": "Gebogen aanwijzerlijn"
+    },
+    {
+      "key": "settings.controls.pointer.curvedLine.tooltip",
+      "value": "Tekent de aanwijzer vanuit je hand in de echte richting en laat hem afbuigen naar het gestabiliseerde doel. Uit tekent een rechte lijn naar het doel."
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.title",
+      "value": "Zachte Romp Yaw-zone (°)"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.description",
+      "value": "Hoeveel graden het hoofd kan draaien voordat de romp het rustig volgt. Tussen deze waarde en Romp Yaw Speling draait de romp geleidelijk mee en blijft hij deze hoek achter het hoofd. Op Romp Yaw Speling of hoger staat het rustig volgen uit. Standaard: 35"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.title",
+      "value": "Zachte Romp Yaw-volgsnelheid"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.description",
+      "value": "Hoe snel de romp het hoofd volgt binnen de zachte zone. Dit gaat sneller naarmate het hoofd de harde grens nadert. 0 = niet rustig volgen. Standaard: 3"
+    },
+    {
+      "key": "settings.platform.mode.webxr",
+      "value": "WebXR"
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrUnsupported",
+      "value": "Deze browser heeft geen WebXR-headset beschikbaar of ondersteunt WebXR niet met WebGPU. Sluit een headset aan of zet de WebXR WebGPU-koppeling aan in de browservlaggen."
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrDenied",
+      "value": "De browser heeft de VR-sessie niet gestart. Misschien is die geweigerd, of kwam het verzoek niet van een klik."
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrDevice",
+      "value": "De browser kon zijn grafische apparaat niet delen met de headset."
+    },
+    {
+      "key": "settings.cilboxPermissions.cap.spawnProps",
+      "value": "Objecten spawnen vanuit je avatar met dezelfde onderdelen die een prop mag gebruiken"
+    },
+    {
+      "key": "settings.cilboxPermissions.cap.animationEvents",
+      "value": "Animatiegebeurtenissen weer inschakelen"
+    },
+    {
+      "key": "settings.cilboxPermissions.why.spawnProps",
+      "value": "Objecten die een avatar spawnt, houden normaal alleen wat avatars mogen bevatten. Hiermee houden ze alles wat een prop mag bevatten, zoals oppakbare voorwerpen, knoppen en mediaspelers."
+    },
+    {
+      "key": "settings.cilboxPermissions.why.animationEvents",
+      "value": "Basis verwijdert animatiegebeurtenissen uit content omdat ze buiten de scriptsandbox methoden op elk component bij naam kunnen aanroepen. Hiermee kunnen scripts ze weer toevoegen en inschakelen."
+    },
+    {
+      "key": "settings.bodyTracking.ikMode.bestFit",
+      "value": "Beste pasvorm"
+    },
+    {
+      "key": "settings.bodyTracking.ikMode.bestFit.tooltip",
+      "value": "Brengt ooghoogte en armspanwijdte samen in balans, met de nadruk op ooghoogte. Handig voor avatars met andere verhoudingen dan jij."
+    },
+    {
+      "key": "settings.bodyTracking.armRatio",
+      "value": "Armverhouding"
+    },
+    {
+      "key": "settings.bodyTracking.armRatio.tooltip",
+      "value": "Hoe lang je armen zijn voor je lengte. Hoger maakt je kleiner ten opzichte van de avatar; lager maakt je groter. 45% past bij de meeste mensen. Wordt gebruikt bij schalen op armen."
+    },
+    {
+      "key": "settings.platform.mode.webxr.description",
+      "value": "Volledige VR in de browser via WebXR. Als je VR vanuit de browser verlaat, ga je terug naar Desktop."
+    },
+    {
+      "key": "settings.admin.title.keepSharedMediaOnLeave",
+      "value": "Gedeelde media behouden als spelers vertrekken"
+    },
+    {
+      "key": "settings.admin.title.keepSharedMediaOnLeave.tooltip",
+      "value": "Afbeeldingen en video- of audioclips blijven als de speler die ze deelde vertrekt, en een andere speler in de instantie neemt ze over. Als dit uit staat, verdwijnen ze voor iedereen zodra die speler vertrekt."
     }
   ]
 }

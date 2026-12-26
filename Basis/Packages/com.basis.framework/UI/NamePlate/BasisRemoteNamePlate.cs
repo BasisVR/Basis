@@ -383,54 +383,62 @@ namespace Basis.Scripts.UI.NamePlate
 
         private void CreateChatTextDisplay()
         {
+            CreateChatDisplay(Self, gameObject.layer, LoadingText != null ? LoadingText.font : null, out ChatText, out ChatBubbleFilter, out ChatBubbleRenderer);
+            chatDisplayLastActiveTime = Time.timeAsDouble;
+            chatOverlayCulled = false;
+        }
+
+        /// <summary>The bubble and its text over a plate, both hidden, for a remote's plate and for the local player's own.</summary>
+        internal static void CreateChatDisplay(Transform plate, int layer, TMP_FontAsset font, out TextMeshPro chatText, out MeshFilter bubbleFilter, out MeshRenderer bubbleRenderer)
+        {
             // Create the chat bubble background object
             GameObject chatBubbleObj = new GameObject("ChatBubble");
-            chatBubbleObj.transform.SetParent(Self, false);
+            chatBubbleObj.transform.SetParent(plate, false);
             chatBubbleObj.transform.SetLocalPositionAndRotation(new Vector3(0, 12f, 0), Quaternion.identity);
             chatBubbleObj.transform.localScale = Vector3.one;
-            chatBubbleObj.layer = gameObject.layer;
+            chatBubbleObj.layer = layer;
 
-            ChatBubbleFilter = chatBubbleObj.AddComponent<MeshFilter>();
-            ChatBubbleRenderer = chatBubbleObj.AddComponent<MeshRenderer>();
+            bubbleFilter = chatBubbleObj.AddComponent<MeshFilter>();
+            bubbleRenderer = chatBubbleObj.AddComponent<MeshRenderer>();
 
             if (BasisRemoteNamePlateDriver.SelectedNamePlateMaterial != null)
             {
-                ChatBubbleRenderer.sharedMaterial = BasisNamePlateDepthMaterials.Surface(BasisRemoteNamePlateDriver.SelectedNamePlateMaterial);
-                ChatBubbleRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                ChatBubbleRenderer.receiveShadows = false;
-                ChatBubbleRenderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                bubbleRenderer.sharedMaterial = BasisNamePlateDepthMaterials.Surface(BasisRemoteNamePlateDriver.SelectedNamePlateMaterial);
+                bubbleRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                bubbleRenderer.receiveShadows = false;
+                bubbleRenderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
             }
             chatBubbleObj.SetActive(false);
 
             // Create the chat text TMP object
             GameObject chatTextObj = new GameObject("ChatText");
-            chatTextObj.transform.SetParent(Self, false);
+            chatTextObj.transform.SetParent(plate, false);
             // Position above the nameplate (nameplate is at y=0, half height ~4.5 units)
             chatTextObj.transform.SetLocalPositionAndRotation(new Vector3(0, 12f, 1f), Quaternion.Euler(0, 180, 0));
             chatTextObj.transform.localScale = Vector3.one;
-            chatTextObj.layer = gameObject.layer;
+            chatTextObj.layer = layer;
 
-            ChatText = chatTextObj.AddComponent<TextMeshPro>();
-            ChatText.alignment = TextAlignmentOptions.Center;
-            ChatText.fontSize = 28;
-            ChatText.enableAutoSizing = true;
-            ChatText.fontSizeMin = 14;
-            ChatText.fontSizeMax = 28;
-            ChatText.color = Color.white;
-            ChatText.textWrappingMode =  TextWrappingModes.Normal;
-            ChatText.overflowMode = TextOverflowModes.Truncate;
+            chatText = chatTextObj.AddComponent<TextMeshPro>();
+            chatText.alignment = TextAlignmentOptions.Center;
+            chatText.fontSize = 28;
+            chatText.enableAutoSizing = true;
+            chatText.fontSizeMin = 14;
+            chatText.fontSizeMax = 28;
+            chatText.color = Color.white;
+            chatText.textWrappingMode =  TextWrappingModes.Normal;
+            chatText.overflowMode = TextOverflowModes.Truncate;
             // Sanitized on send only, so the received text is whatever the sender transmitted.
-            ChatText.richText = false;
+            chatText.richText = false;
 
             // Use same font as the loading text if available
-            if (LoadingText != null && LoadingText.font != null)
+            if (font != null)
             {
-                ChatText.font = LoadingText.font;
+                chatText.font = font;
             }
-            BasisNamePlateDepthMaterials.Apply(ChatText);
+            BasisNamePlateDepthMaterials.Apply(chatText);
 
             // Size the rect to fit above nameplate
-            if (ChatText.TryGetComponent(out RectTransform chatRect))
+            if (chatText.TryGetComponent(out RectTransform chatRect))
             {
                 chatRect.sizeDelta = new Vector2(58, 10);
             }
@@ -446,8 +454,6 @@ namespace Basis.Scripts.UI.NamePlate
             }
 
             chatTextObj.SetActive(false);
-            chatDisplayLastActiveTime = Time.timeAsDouble;
-            chatOverlayCulled = false;
         }
 
         public void DeInitialize()

@@ -1,0 +1,210 @@
+{
+  "code": "ja",
+  "nativeName": "日本語",
+  "entries": [
+    {
+      "key": "settings.speechtotext.title",
+      "value": "音声テキスト変換"
+    },
+    {
+      "key": "settings.speechtotext.enable",
+      "value": "音声テキスト変換"
+    },
+    {
+      "key": "settings.speechtotext.enable.tooltip",
+      "value": "話した内容をチャットの文字にします。この端末で動作し、声が音声サービスに送られることはありません。モデルは初めてオンにしたときに一度だけダウンロードされます。"
+    },
+    {
+      "key": "settings.speechtotext.language",
+      "value": "話す言語"
+    },
+    {
+      "key": "settings.speechtotext.language.tooltip",
+      "value": "あなたが話す言語です。「検出」は文ごとに判定します。短い文では言語を選ぶ方が確実です。"
+    },
+    {
+      "key": "settings.speechtotext.language.auto",
+      "value": "検出"
+    },
+    {
+      "key": "settings.speechtotext.language.ar",
+      "value": "العربية"
+    },
+    {
+      "key": "settings.speechtotext.language.bn",
+      "value": "বাংলা"
+    },
+    {
+      "key": "settings.speechtotext.language.zh",
+      "value": "中文"
+    },
+    {
+      "key": "settings.speechtotext.language.cs",
+      "value": "Čeština"
+    },
+    {
+      "key": "settings.speechtotext.language.da",
+      "value": "Dansk"
+    },
+    {
+      "key": "settings.speechtotext.language.nl",
+      "value": "Nederlands"
+    },
+    {
+      "key": "settings.speechtotext.language.en",
+      "value": "English"
+    },
+    {
+      "key": "settings.speechtotext.language.fi",
+      "value": "Suomi"
+    },
+    {
+      "key": "settings.speechtotext.language.fr",
+      "value": "Français"
+    },
+    {
+      "key": "settings.speechtotext.language.de",
+      "value": "Deutsch"
+    },
+    {
+      "key": "settings.speechtotext.language.el",
+      "value": "Ελληνικά"
+    },
+    {
+      "key": "settings.speechtotext.language.hi",
+      "value": "हिन्दी"
+    },
+    {
+      "key": "settings.speechtotext.language.hu",
+      "value": "Magyar"
+    },
+    {
+      "key": "settings.speechtotext.language.id",
+      "value": "Bahasa Indonesia"
+    },
+    {
+      "key": "settings.speechtotext.language.it",
+      "value": "Italiano"
+    },
+    {
+      "key": "settings.speechtotext.language.ja",
+      "value": "日本語"
+    },
+    {
+      "key": "settings.speechtotext.language.ko",
+      "value": "한국어"
+    },
+    {
+      "key": "settings.speechtotext.language.no",
+      "value": "Norsk"
+    },
+    {
+      "key": "settings.speechtotext.language.pl",
+      "value": "Polski"
+    },
+    {
+      "key": "settings.speechtotext.language.pt",
+      "value": "Português"
+    },
+    {
+      "key": "settings.speechtotext.language.ro",
+      "value": "Română"
+    },
+    {
+      "key": "settings.speechtotext.language.ru",
+      "value": "Русский"
+    },
+    {
+      "key": "settings.speechtotext.language.es",
+      "value": "Español"
+    },
+    {
+      "key": "settings.speechtotext.language.sv",
+      "value": "Svenska"
+    },
+    {
+      "key": "settings.speechtotext.language.tr",
+      "value": "Türkçe"
+    },
+    {
+      "key": "settings.speechtotext.language.uk",
+      "value": "Українська"
+    },
+    {
+      "key": "settings.speechtotext.language.ur",
+      "value": "اردو"
+    },
+    {
+      "key": "settings.speechtotext.language.vi",
+      "value": "Tiếng Việt"
+    },
+    {
+      "key": "settings.speechtotext.english",
+      "value": "英語に翻訳"
+    },
+    {
+      "key": "settings.speechtotext.english.tooltip",
+      "value": "どの言語で話しても英語で書きます。"
+    },
+    {
+      "key": "settings.speechtotext.model",
+      "value": "モデル"
+    },
+    {
+      "key": "settings.speechtotext.model.tooltip",
+      "value": "Small はより正確で翻訳も得意ですが、約1 GBのメモリを使います。Base は速く、メモリは約半分です。"
+    },
+    {
+      "key": "settings.speechtotext.model.small",
+      "value": "Small (250 MB)"
+    },
+    {
+      "key": "settings.speechtotext.model.base",
+      "value": "Base (78 MB)"
+    },
+    {
+      "key": "settings.speechtotext.output",
+      "value": "話し終えたとき"
+    },
+    {
+      "key": "settings.speechtotext.output.tooltip",
+      "value": "「チャットに送信」は文ごとに全員へ投稿します。「メッセージ欄」はチャット欄に入れるので、先に確認できます。プライベートな会話がチャットに送られることはありません。"
+    },
+    {
+      "key": "settings.speechtotext.output.send",
+      "value": "チャットに送信"
+    },
+    {
+      "key": "settings.speechtotext.output.review",
+      "value": "メッセージ欄"
+    },
+    {
+      "key": "settings.speechtotext.status",
+      "value": "状態"
+    },
+    {
+      "key": "settings.speechtotext.status.downloading",
+      "value": "ダウンロード中: {0}%"
+    },
+    {
+      "key": "settings.speechtotext.status.loading",
+      "value": "読み込み中"
+    },
+    {
+      "key": "settings.speechtotext.status.listening",
+      "value": "聞き取り中"
+    },
+    {
+      "key": "settings.speechtotext.status.writing",
+      "value": "書き込み中"
+    },
+    {
+      "key": "settings.speechtotext.status.paused",
+      "value": "一時停止: ミュート、プライベート会話、またはチャットがオフ"
+    },
+    {
+      "key": "settings.speechtotext.status.failed",
+      "value": "開始できませんでした。オフにしてからもう一度オンにしてください。"
+    }
+  ]
+}

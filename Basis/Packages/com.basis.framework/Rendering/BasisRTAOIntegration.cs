@@ -157,6 +157,7 @@ namespace Basis.Scripts.Rendering
 #if BASIS_HAS_GI
             BasisRTAOFeature.SharedStructureProvider = ProvideSharedStructure;
             BasisRTAOFeature.SharedStructureBuilder = BuildSharedStructure;
+            BasisRTAOFeature.SharedCutoutsProvider = ProvideSharedCutouts;
             BasisGlobalIlluminationFeature.ExternalAmbientOcclusionActive = ExternalAmbientOcclusionActive;
 #endif
             BasisSettingsSystem.OnSettingChanged += OnSettingChanged;
@@ -208,6 +209,7 @@ namespace Basis.Scripts.Rendering
 #if BASIS_HAS_GI
             BasisRTAOFeature.SharedStructureProvider = null;
             BasisRTAOFeature.SharedStructureBuilder = null;
+            BasisRTAOFeature.SharedCutoutsProvider = null;
             BasisGlobalIlluminationFeature.ExternalAmbientOcclusionActive = null;
 #endif
             ClearOverrides();
@@ -265,6 +267,11 @@ namespace Basis.Scripts.Rendering
             BasisGlobalIlluminationRayTracer tracer = BasisGlobalIlluminationRayTracer.Instance;
             if (tracer?.Scene != null && tracer.Scene.NeedsBuild)
                 tracer.Scene.Build(cmd);
+        }
+
+        private static BasisTraceCutouts ProvideSharedCutouts()
+        {
+            return BasisGlobalIlluminationRayTracer.Instance?.Scene?.Cutouts;
         }
 #endif
 

@@ -27,12 +27,6 @@ namespace Basis.Scripts.Networking.Receivers
     {
         public const int BoneCount = BasisBoneRotationCompression.SyncBoneCount; // 51
 
-        // Cached delegates — created once, avoids per-frame Action/Comparison heap allocations.
-        [NoAutoStaticsCleanup] private static readonly Action<BasisAvatarBuffer> s_releaseBuffer = BasisAvatarBufferPool.Release;
-        [NoAutoStaticsCleanup] private static readonly Comparison<BasisAvatarBuffer> s_sequenceCompare = static (a, b) => (sbyte)(a.Sequence - b.Sequence);
-
-        private double _serverClockSeconds;
-        private bool _serverClockSeeded;
         /// <summary>
         /// If staging backlog exceeds this, older frames are dropped to reduce latency.
         /// </summary>
@@ -140,66 +134,22 @@ namespace Basis.Scripts.Networking.Receivers
         // Avoids 3000+ Unity null checks per frame with 1k receivers.
         private bool _avatarDirty = true;
 
-        private double interpolationTime = 0f; // 0..1 over current->next window
         // Cached on main thread during PreCompute so ComputeData can read it off-thread.
         internal float CachedHumanScale = 1f;
 
         public bool HasBufferHolds;
 
-        // ---------------- sequence tracking for unreliable delivery ----------------
-        private byte _highestSequence;
-        /// <summary>
-        /// 0 = no packets seen, 1 = initial data only (seq unset), 2+ = stale-check active.
-        /// The first packet (initial join data, seq=0) doesn't seed the tracker;
-        /// the second packet (first streaming update with real sequence) does.
-        /// </summary>
-        private int _seenPackets;
-        private readonly List<BasisAvatarBuffer> _pendingSort = new List<BasisAvatarBuffer>(16);
-
-        // ---------------- staging (ring buffer) ----------------
-        private const int MaxStage = 64;
-        public int StagedCount;
-
-        // Main-thread-only jitter buffer. Bounded. Overwrites oldest when full.
-        private BasisRingBuffer<BasisAvatarBuffer> _stagedRing;
+        // Staging, sequence tracking and playback timing, all on the compute pass.
+        [System.NonSerialized] private readonly BasisRemotePosePlayback _playback = new BasisRemotePosePlayback();
+        public int StagedCount => _playback.StagedCount;
 
         public Transform LastAvatarsTransform;
         public bool DidLastAvatarTransformChanged;
 
-        // Playback rate control: catches up smoothly when backlog grows.
-        private const float CatchupGain = 0.12f;          // 0.05..0.25 tune
-        private const float MinPlaybackRate = 0.85f;
-        private const float MaxPlaybackRate = 1.35f;
-        // EMA time constant (s) for the applied playback rate, smooths rate steps.
-        private const float RateSmoothingTau = 0.20f;
-
-        // Adaptive jitter buffer depth. Floors at MinJitterDepth = 2 packets of baseline
-        // cushion (~100ms at 50ms sync) so the slowdown branch only fires on actual
-        // starvation, not routine jitter. Grows toward MaxJitterDepth on underruns, decays
-        // back when stable. Cold start begins at the floor so a fresh remote join doesn't
-        // overshoot into the slowdown branch.
+        // Bounds of the adaptive jitter depth shown for a player: 2 packets of cushion (~100ms at 50ms sync), 1 on a direct link.
         public const int MinJitterDepth = 2;
         public const int MaxJitterDepth = 4;
-        private const float InitialJitterDepth = MinJitterDepth;
-        private const float DepthBumpOnUnderrun = 0.5f;
-        private const float DepthDecayPerSecond = 0.5f;
-        // Hysteretic catch-up band: stay at rate 1.0 until backlog exceeds Enter, then
-        // drain down to Exit before disengaging. The gap stops the boundary chattering
-        // green<->amber on routine +/-1-packet jitter.
-        private const float CatchupEnterDeadband = 2.0f;
-        private const float CatchupExitDeadband = 1.0f;
-        private float _dynamicJitterDepth = InitialJitterDepth;
-        private BasisJitterFloor _jitterFloor;
-        private double _jitterClock;
         private bool _directLink;
-        private bool _starving;
-        private double _starveStart, _starveWindow;
-        private const double UnderrunMinIntervals = 0.75, UnderrunMaxIntervals = 4.0;
-        private const double MaxBufferSeconds = 0.5, DepthHoldSeconds = 10.0;
-        private double _lastUnderrunAt = double.NegativeInfinity;
-        private bool AllowLowFloor => _directLink;
-        private float _lastPlaybackRate = 1f;
-        private bool _catchingUp;
 
         // Received bytes-on-wire metering for the per-player network gizmos. Accumulated off the
         // main thread in AccountReceivedBytes (Interlocked) and windowed into a rate in ComputeData.
@@ -215,22 +165,19 @@ namespace Basis.Scripts.Networking.Receivers
         private float _voiceBytesPerSecond;
         private float _voicePacketsPerSecond;
 
-        public bool HasCurrentBuffer = false;
-        public bool HasNextBuffer = false;
-        public bool HasPreviousBuffer = false;
-        public bool SentLatest = false;
-        // Catmull-Rom control points: Previous(p0) -> Current(p1) -> Next(p2) -> peek staged(p3).
-        // Previous is the retained outgoing Current; it supplies the p0 tangent for the spline.
-        public BasisAvatarBuffer Previous { get; private set; }
-        public BasisAvatarBuffer Current { get; private set; }
-        public BasisAvatarBuffer Next { get; private set; }
+        public bool HasCurrentBuffer => _playback.Current != null;
+        public bool HasNextBuffer => _playback.Next != null;
+        public bool HasPreviousBuffer => _playback.Previous != null;
+        public BasisAvatarBuffer Previous => _playback.Previous;
+        public BasisAvatarBuffer Current => _playback.Current;
+        public BasisAvatarBuffer Next => _playback.Next;
 
-        public double InterpolationTimeDebug => interpolationTime;
-        public float LastPlaybackRate => _lastPlaybackRate;
-        public float DynamicJitterDepth => _dynamicJitterDepth;
-        public float JitterFloor => _jitterFloor.Floor(AllowLowFloor, _jitterClock);
-        public byte HighestSequence => _highestSequence;
-        public int SeenPackets => _seenPackets;
+        public double InterpolationTimeDebug => _playback.InterpolationTime;
+        public float LastPlaybackRate => _playback.PlaybackRate;
+        public float DynamicJitterDepth => _playback.JitterDepth;
+        public float JitterFloor => _playback.Floor;
+        public byte HighestSequence => _playback.HighestSequence;
+        public int SeenPackets => _playback.SeenPackets;
         public float CachedHumanScaleDebug => CachedHumanScale;
         public float BytesPerSecond => _bytesPerSecond;
         public float PacketsPerSecond => _packetsPerSecond;
@@ -342,7 +289,6 @@ namespace Basis.Scripts.Networking.Receivers
         /// </summary>
         public void ComputeData(double unscaledDeltaTime)
         {
-            _jitterClock += unscaledDeltaTime;
             bool directLink = BasisP2PManager.GetSessionState(playerId) == BasisP2PManager.P2PSessionState.Connected;
             if (directLink != _directLink)
             {
@@ -385,244 +331,36 @@ namespace Basis.Scripts.Networking.Receivers
 
             if (!hasRequiredData) return;
 
-            // 1) Pull network packets, drop stale, sort by sequence, then stage
+            // 1) Pull network packets and stage them where their sequence belongs
 #if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             UnityEngine.Profiling.Profiler.BeginSample("ComputeData.PacketDrain");
 #endif
+            double now = BasisAvatarBuffer.Clock;
             if (System.Threading.Interlocked.Exchange(ref _pendingCount, 0) > 0)
             {
-                _pendingSort.Clear();
                 while (PayloadQueue.TryDequeue(out BasisAvatarBuffer buffer))
                 {
-                    if (_seenPackets >= 2)
-                    {
-                        byte fwd = unchecked((byte)(buffer.Sequence - _highestSequence));
-                        if (fwd >= 128)
-                        {
-                            BasisAvatarBufferPool.Release(buffer);
-                            continue;
-                        }
-                        if (fwd > 0)
-                        {
-                            _highestSequence = buffer.Sequence;
-                        }
-                    }
-                    else if (_seenPackets == 1)
-                    {
-                        // First real streaming packet — seq is the sender's true streaming index.
-                        _highestSequence = buffer.Sequence;
-                        _seenPackets++;
-                    }
-                    else
-                    {
-                        // _seenPackets == 0: initial join data. Sequence is left at the pool's
-                        // default 0 (BasisNetworkAvatarDecompressor's LocalAvatarSyncMessage path
-                        // never assigns it) and SecondsInterval is a 10 ms placeholder, not a
-                        // real streaming cadence. If init lands in the same drain as the first
-                        // streaming packets, the signed-byte sort puts init last and the lerp
-                        // ends up interpolating BACKWARD to the init pose with a tiny 10 ms
-                        // window. Stage it directly at the seeded clock so it becomes Current
-                        // and never enters the sort.
-                        _seenPackets++;
-                        if (!_serverClockSeeded)
-                        {
-                            _serverClockSeconds = 0.0;
-                            _serverClockSeeded = true;
-                        }
-                        buffer.ServerTimeSeconds = _serverClockSeconds;
-                        _stagedRing.EnqueueOverwriteOldest(buffer, onOverwrite: s_releaseBuffer);
-                        continue;
-                    }
-
-                    _pendingSort.Add(buffer);
+                    _playback.Enqueue(buffer, now);
                 }
-
-                if (_pendingSort.Count > 1)
-                {
-                    _pendingSort.Sort(s_sequenceCompare);
-                }
-
-                for (int i = 0; i < _pendingSort.Count; i++)
-                {
-                    var buffer = _pendingSort[i];
-
-                    if (!_serverClockSeeded)
-                    {
-                        _serverClockSeconds = 0.0;
-                        _serverClockSeeded = true;
-                    }
-
-                    // One interval per enqueued packet. Dropped packets aren't enqueued,
-                    // so windowDuration always equals SecondsInterval and a single drop
-                    // shows up as the avatar fast-forwarding briefly through one packet
-                    // of motion — preferable to the gap-aware variant where any
-                    // anomalous seqDelta clamps to 16 and stretches the window 16×.
-                    _serverClockSeconds += buffer.SecondsInterval;
-                    buffer.ServerTimeSeconds = _serverClockSeconds;
-
-                    _stagedRing.EnqueueOverwriteOldest(buffer, onOverwrite: s_releaseBuffer);
-                }
-                StagedCount = _stagedRing.Count;
             }
 #if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             UnityEngine.Profiling.Profiler.EndSample();
 #endif
 
-            // 2) Ensure we have a valid interpolation window (Current -> Next)
-#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
-            UnityEngine.Profiling.Profiler.BeginSample("ComputeData.BufferWindow");
-#endif
-            if (!HasCurrentBuffer)
-            {
-                TrySeedFirstFromStaging();
-            }
-
-            if (!HasNextBuffer)
-            {
-                TrySetLastFromStaging();
-            }
-
-            HasBufferHolds = HasCurrentBuffer && HasNextBuffer;
-            if (_starving && HasBufferHolds)
-            {
-                _starving = false;
-                double starved = _jitterClock - _starveStart;
-                if (starved >= _starveWindow * UnderrunMinIntervals && starved <= _starveWindow * UnderrunMaxIntervals)
-                {
-                    _jitterFloor.OnUnderrun(AllowLowFloor, _jitterClock);
-                    _lastUnderrunAt = _jitterClock;
-                }
-            }
-            if (!HasBufferHolds)
-            {
-#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
-                UnityEngine.Profiling.Profiler.EndSample();
-#endif
-                return;
-            }
-
-            // 2b) Trim excess staging
-            while (_stagedRing.Count > BufferCapacityBeforeCleanup)
-            {
-                if (_stagedRing.TryDequeueOldest(out var buf))
-                {
-                    BasisAvatarBufferPool.Release(buf);
-                }
-                else
-                {
-                    break;
-                }
-            }
-            StagedCount = _stagedRing.Count;
-#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
-            UnityEngine.Profiling.Profiler.EndSample();
-#endif
-
-            // 3) Advance time and slide the interpolation window forward as needed.
+            // 2) Advance time and slide the interpolation window (Current -> Next) forward as needed.
 #if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             UnityEngine.Profiling.Profiler.BeginSample("ComputeData.FrameInputs");
 #endif
+            HasBufferHolds = _playback.Advance(unscaledDeltaTime, _directLink, now);
             if (HasBufferHolds)
             {
-                float floor = _jitterFloor.Floor(AllowLowFloor, _jitterClock);
-                _dynamicJitterDepth = _jitterClock - _lastUnderrunAt > DepthHoldSeconds
-                    ? math.max(floor, _dynamicJitterDepth - DepthDecayPerSecond * (float)unscaledDeltaTime)
-                    : math.max(floor, _dynamicJitterDepth);
+                BasisRemoteNetworkDriver.SetFrameTiming(playerId, math.max(0.0, _playback.InterpolationTime), unscaledDeltaTime);
 
-                double windowDuration = Next.ServerTimeSeconds - Current.ServerTimeSeconds;
-                if (!(windowDuration > 1e-6 && windowDuration < 1e6))
+                if (_playback.WindowChanged)
                 {
-                    windowDuration = math.max(Next.SecondsInterval, 1e-3);
-                }
-                float diff = (float)StagedCount - _dynamicJitterDepth;
-                float rate;
-                if (diff < 0f)
-                {
-                    rate = 1f + CatchupGain * diff;
-                    _catchingUp = false;
-                }
-                else
-                {
-                    if (_catchingUp)
-                    {
-                        if (diff <= CatchupExitDeadband) _catchingUp = false;
-                    }
-                    else if (diff > CatchupEnterDeadband)
-                    {
-                        _catchingUp = true;
-                    }
-                    rate = _catchingUp ? 1f + CatchupGain * (diff - CatchupExitDeadband) : 1f;
-                }
-                rate = math.clamp(rate, MinPlaybackRate, MaxPlaybackRate);
-                float rateSmoothing = 1f - math.exp(-(float)unscaledDeltaTime / RateSmoothingTau);
-                _lastPlaybackRate = math.lerp(_lastPlaybackRate, rate, rateSmoothing);
-
-                interpolationTime += (unscaledDeltaTime / windowDuration * (double)_lastPlaybackRate);
-                if (!math.isfinite(interpolationTime))
-                {
-                    interpolationTime = 1;
-                }
-
-                while (interpolationTime >= 1.0 && _stagedRing.Count != 0)
-                {
-                    // Retain the outgoing Current as Previous (p0 tangent) rather than releasing
-                    // it; release the stale Previous first so the buffer pool doesn't leak.
-                    if (HasPreviousBuffer)
-                    {
-                        BasisAvatarBufferPool.Release(Previous);
-                    }
-                    Previous = Current;
-                    HasPreviousBuffer = HasCurrentBuffer;
-
-                    Current = Next;
-                    HasCurrentBuffer = true;
-                    HasNextBuffer = false;
-                    Next = null;
-
-                    interpolationTime -= 1.0;
-
-                    TrySetLastFromStaging();
                     RefreshWindowEffectorMask();
-
-                    HasBufferHolds = HasCurrentBuffer && HasNextBuffer;
-                    if (!HasBufferHolds)
-                    {
-                        // Window starved during advance — grow target so next time has headroom.
-                        _dynamicJitterDepth = math.min(_dynamicJitterDepth + DepthBumpOnUnderrun, math.max((float)MaxJitterDepth, (float)(MaxBufferSeconds / math.max(windowDuration, 1e-3))));
-                        if (!_starving)
-                        {
-                            _starving = true;
-                            _starveStart = _jitterClock;
-                            _starveWindow = windowDuration;
-                        }
-                        break;
-                    }
-
-                    windowDuration = Next.ServerTimeSeconds - Current.ServerTimeSeconds;
-                    if (!(windowDuration > 1e-6 && windowDuration < 1e6))
-                    {
-                        windowDuration = math.max(Next.SecondsInterval, 1e-3);
-                    }
-                }
-
-                if (interpolationTime > 1.0)
-                {
-                    interpolationTime = 1.0;
-                }
-
-                StagedCount = _stagedRing.Count;
-
-                BasisRemoteNetworkDriver.SetFrameTiming(playerId, interpolationTime, unscaledDeltaTime);
-
-                if (SentLatest)
-                {
-                    var p1 = Current;
-                    var p2 = Next;
-                    // p0 = retained Previous (duplicate p1 at cold start); p3 = peek the next
-                    // staged frame (duplicate p2 on underrun). Duplicated endpoints make the
-                    // Catmull-Rom tangents one-sided — the spline stays bounded, no branch needed.
-                    var p0 = HasPreviousBuffer ? Previous : p1;
-                    var p3 = _stagedRing.TryPeekOldest(out var peek) ? peek : p2;
+                    BasisAvatarBuffer p1 = Current, p2 = Next;
+                    _playback.GetControlPoints(out BasisAvatarBuffer p0, out BasisAvatarBuffer p3, out float2 outerWeights);
 
                     // Expand the finger channels through THIS avatar's grid before the window is
                     // handed to the interpolator. It happens here, not in the decompressor, because
@@ -643,8 +381,9 @@ namespace Basis.Scripts.Networking.Receivers
                         p1.HipsLocalRotation, p2.HipsLocalRotation,
                         p0.BoneRotations, p1.BoneRotations, p2.BoneRotations, p3.BoneRotations
                     );
+                    BasisRemoteNetworkDriver.SetOuterWeights(playerId, outerWeights);
                     IsDataReady = true;
-                    SentLatest = false;
+                    _playback.WindowChanged = false;
                 }
             }
 #if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
@@ -791,26 +530,12 @@ namespace Basis.Scripts.Networking.Receivers
         public override void Initialize()
         {
             _avatarDirty = true;
-            _serverClockSeconds = 0.0;
-            _serverClockSeeded = false;
-            _highestSequence = 0;
-            _seenPackets = 0;
             _hasKeyframeBaseline = false;
             RemotePlayer = (BasisRemotePlayer)Player;
             AudioReceiverModule.Initialize(this);
 
             // Reset staging
-            _stagedRing = new BasisRingBuffer<BasisAvatarBuffer>(MaxStage);
-            StagedCount = 0;
             ClearAndRelease();
-            interpolationTime = 0f;
-            _dynamicJitterDepth = InitialJitterDepth;
-            _jitterFloor.Reset();
-            _jitterClock = 0;
-            _starving = false;
-            _lastUnderrunAt = double.NegativeInfinity;
-            _lastPlaybackRate = 1f;
-            _catchingUp = false;
             // Clear any packets that arrived before init (rare, but safe)
             while (PayloadQueue.TryDequeue(out var buf))
             {
@@ -912,19 +637,7 @@ namespace Basis.Scripts.Networking.Receivers
         public override void DeInitialize()
         {
             _avatarDirty = true;
-            _serverClockSeconds = 0.0;
-            _serverClockSeeded = false;
-            _highestSequence = 0;
-            _seenPackets = 0;
             _hasKeyframeBaseline = false;
-            if (_stagedRing != null)
-            {
-                while (_stagedRing.TryDequeueOldest(out var buf))
-                {
-                    BasisAvatarBufferPool.Release(buf);
-                }
-                StagedCount = 0;
-            }
 
             while (PayloadQueue.TryDequeue(out var buffer))
             {
@@ -985,74 +698,10 @@ namespace Basis.Scripts.Networking.Receivers
             hasID = true;
         }
 
-        private void TrySeedFirstFromStaging()
-        {
-            if (HasCurrentBuffer) return;
-            if (_stagedRing.TryDequeueOldest(out var first))
-            {
-                // Fresh window (cold start or recovery after starvation): any retained Previous
-                // predates the gap and would poison the p0 tangent, so drop it — p0 duplicates p1.
-                if (HasPreviousBuffer)
-                {
-                    BasisAvatarBufferPool.Release(Previous);
-                    Previous = null;
-                    HasPreviousBuffer = false;
-                }
-                Current = first;
-                SentLatest = true;
-                HasCurrentBuffer = true;
-                RefreshWindowEffectorMask();
-            }
-
-            StagedCount = _stagedRing.Count;
-        }
-
-        // Seed Next with ONE next-oldest staged frame (do NOT drain staging)
-        private void TrySetLastFromStaging()
-        {
-            if (!HasCurrentBuffer || HasNextBuffer)
-            {
-                return;
-            }
-
-            if (_stagedRing.TryDequeueOldest(out var next))
-            {
-                Next = next;
-                SentLatest = true;
-                HasNextBuffer = true;
-                RefreshWindowEffectorMask();
-            }
-
-            StagedCount = _stagedRing.Count;
-        }
-
         public void ClearAndRelease()
         {
-            if (HasPreviousBuffer)
-            {
-                BasisAvatarBufferPool.Release(Previous);
-                Previous = null;
-                HasPreviousBuffer = false;
-            }
-            ReleaseCurrent();
-            if (HasNextBuffer)
-            {
-                BasisAvatarBufferPool.Release(Next);
-                Next = null;
-                HasNextBuffer = false;
-            }
+            _playback.Reset();
             _windowEffectorMask = 0;
-        }
-
-        public void ReleaseCurrent()
-        {
-            if (HasCurrentBuffer)
-            {
-                BasisAvatarBufferPool.Release(Current);
-                Current = null;
-                HasCurrentBuffer = false;
-                _windowEffectorMask = 0;
-            }
         }
     }
 }

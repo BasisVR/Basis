@@ -121,9 +121,7 @@ namespace OpenLipSync.Inference
                     return Result.Success;
                 }
 #endif
-#if ENABLE_CORECLR
-                InstallOrtResolver();
-#endif
+                EnsureNativeRuntime();
                 var sessionOptions = new SessionOptions();
                 sessionOptions.LogSeverityLevel = OrtLoggingLevel.ORT_LOGGING_LEVEL_WARNING;
                 sessionOptions.GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL;
@@ -151,6 +149,14 @@ namespace OpenLipSync.Inference
                 LastError = DescribeFailure(ex);
                 return Result.CannotCreateContext;
             }
+        }
+
+        /// <summary>Points ONNX Runtime at the bundled library, for whoever opens a session first. Main thread.</summary>
+        public static void EnsureNativeRuntime()
+        {
+#if ENABLE_CORECLR
+            InstallOrtResolver();
+#endif
         }
 
         private static string OrtVersion => typeof(InferenceSession).Assembly.GetName().Version.ToString(3);

@@ -41,6 +41,7 @@ namespace Basis.BasisUI
         /// </summary>
         public static void BuildNamePlateContent(RectTransform container, PanelElementDescriptor tabDescriptor = null)
         {
+            PanelToggle toggleShowOwn = null;
             PanelToggle toggleMenuOnly = null;
             PanelToggle toggleHoverMenuOnly = null;
             PanelSlider sliderSelectDistance = null;
@@ -49,6 +50,7 @@ namespace Basis.BasisUI
 
             void ApplyAppearanceVisibility(bool enabled)
             {
+                toggleShowOwn.Descriptor.SetActive(enabled);
                 toggleMenuOnly.Descriptor.SetActive(enabled);
                 toggleHoverMenuOnly.Descriptor.SetActive(enabled);
                 sliderSelectDistance.Descriptor.SetActive(enabled);
@@ -73,6 +75,11 @@ namespace Basis.BasisUI
                 toggleEnabled.Descriptor.SetTitle(BasisLocalization.Get("settings.nameplates.show"));
                 toggleEnabled.Descriptor.SetTooltip(BasisLocalization.Get("settings.nameplates.show.tooltip"));
                 toggleEnabled.AssignBinding(BasisSettingsDefaults.NPEnabled);
+
+                toggleShowOwn = PanelToggle.CreateNewEntry(container);
+                toggleShowOwn.Descriptor.SetTitle(BasisLocalization.Get("settings.nameplates.showOwn"));
+                toggleShowOwn.Descriptor.SetTooltip(BasisLocalization.Get("settings.nameplates.showOwn.tooltip"));
+                toggleShowOwn.AssignBinding(BasisSettingsDefaults.NPShowOwn);
 
                 toggleMenuOnly = PanelToggle.CreateNewEntry(container);
                 toggleMenuOnly.Descriptor.SetTitle(BasisLocalization.Get("settings.nameplates.menuOnly"));
@@ -124,6 +131,7 @@ namespace Basis.BasisUI
         public static void ResetNamePlateDefaults()
         {
             BasisSettingsDefaults.NPEnabled.ResetToDefault();
+            BasisSettingsDefaults.NPShowOwn.ResetToDefault();
             BasisSettingsDefaults.NPMenuOnly.ResetToDefault();
             BasisSettingsDefaults.NPHoverMenuOnly.ResetToDefault();
             BasisSettingsDefaults.NPSelectDistance.ResetToDefault();

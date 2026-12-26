@@ -1,0 +1,17 @@
+{
+  "name": "com.basis.speechtotext",
+  "displayName": "Basis Speech to Text",
+  "version": "0.1.0",
+  "description": "Writes what the player says into the chat, in the language spoken or translated to English, with a speech model that runs on the device.",
+  "author": {
+    "name": "BasisVR",
+    "url": "https://github.com/BasisVR"
+  },
+  "license": "MIT",
+  "vpmDependencies": {
+    "com.basis.framework": "0.0.1",
+    "com.basis.settings": "0.0.1",
+    "com.basis.common": "0.0.1",
+    "com.basis.openlipsync": "0.2.0"
+  }
+}

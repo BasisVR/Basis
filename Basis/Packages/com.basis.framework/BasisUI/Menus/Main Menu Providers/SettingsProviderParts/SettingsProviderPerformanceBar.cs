@@ -2,7 +2,9 @@ using Unity.Scripting.LifecycleManagement;
 using System.Collections.Generic;
 using System.Text;
 using Basis.Scripts.Drivers;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Basis.BasisUI
 {
@@ -41,6 +43,48 @@ namespace Basis.BasisUI
         private static PanelElementDescriptor _cpuField;
         private static int _tickCounter;
         private static bool _subscribed;
+        private static SteadyLegend _gpuLegend, _cpuLegend;
+
+        // The number of segments shown changes from refresh to refresh, and with it how the legend wraps. A legend keeps the
+        // tallest height it needed at its current width, or everything below it would move. FreezeLayoutSize does not fit:
+        // it pins one height for good, and the detailed list is far taller than the short one.
+        private struct SteadyLegend
+        {
+            private RectTransform _rect;
+            private LayoutElement _layout;
+            private float _width, _tallest;
+
+            public SteadyLegend(PanelElementDescriptor field)
+            {
+                TextMeshProUGUI label = field.DescriptionLabel;
+                label.verticalAlignment = VerticalAlignmentOptions.Top;
+                _rect = label.rectTransform;
+                _layout = label.gameObject.AddComponent<LayoutElement>();
+                _width = _tallest = 0f;
+            }
+
+            // Called before the text changes, when the layout of the text before it has settled.
+            public void Hold()
+            {
+                Rect rect = _rect.rect;
+                if (Mathf.Abs(rect.width - _width) > 0.5f)
+                {
+                    Release();
+                    _width = rect.width;
+                }
+                else if (rect.height > _tallest + 0.5f)
+                {
+                    _tallest = rect.height;
+                    _layout.minHeight = rect.height;
+                }
+            }
+
+            public void Release()
+            {
+                _width = _tallest = 0f;
+                _layout.minHeight = -1f;
+            }
+        }
 
         public static void BuildPerformanceBarGroup(RectTransform container, PanelElementDescriptor descriptor)
         {
@@ -77,6 +121,14 @@ namespace Basis.BasisUI
             cpuField.SetDescription(BasisLocalization.Get("settings.graphics.performanceBar.measuring"));
             BasisPerformanceBarView.Create(cpuField.ContentParent, false);
 
+            toggleDetailed.OnValueChanged += _ =>
+            {
+                if (ReferenceEquals(_cpuField, cpuField))
+                {
+                    _cpuLegend.Release();
+                }
+            };
+
             ApplyVisible(gpuField, cpuField, toggleShow.Value);
             toggleShow.OnValueChanged += value =>
             {
@@ -104,6 +156,8 @@ namespace Basis.BasisUI
             _gpuField = gpuField;
             _cpuField = cpuField;
             _tickCounter = 0;
+            _gpuLegend = new SteadyLegend(gpuField);
+            _cpuLegend = new SteadyLegend(cpuField);
 
             if (!_subscribed)
             {
@@ -120,6 +174,7 @@ namespace Basis.BasisUI
             _group = null;
             _gpuField = null;
             _cpuField = null;
+            _gpuLegend = _cpuLegend = default;
         }
 
         private static void Unsubscribe()
@@ -137,10 +192,57 @@ namespace Basis.BasisUI
             if (++_tickCounter < RefreshIntervalTicks) return;
             _tickCounter = 0;
 
+            _gpuLegend.Hold();
+            _cpuLegend.Hold();
             _gpuField.SetDescription(FormatLegend(BasisPerformanceBarData.GpuMs, GpuLabels, BasisPerformanceBarView.GpuPalette));
-            _cpuField.SetDescription(BasisSettingsDefaults.PerformanceBarDetailed.RawValue
-                ? FormatDetailedCpuLegend()
-                : FormatLegend(BasisPerformanceBarData.CpuMs, CpuLabels, BasisPerformanceBarView.CpuPalette));
+            bool detailed = BasisSettingsDefaults.PerformanceBarDetailed.RawValue;
+            string scripts = FormatScripts(detailed);
+            string legend = detailed ? FormatDetailedCpuLegend() : FormatLegend(BasisPerformanceBarData.CpuMs, CpuLabels, BasisPerformanceBarView.CpuPalette);
+            if (scripts.Length > 0)
+            {
+                legend = detailed ? scripts + "\n\n" + legend : legend + "\n" + scripts;
+            }
+            _cpuField.SetDescription(legend);
+        }
+
+        // Order must match BasisContentScriptKind.
+        [NoAutoStaticsCleanup] private static readonly string[] ScriptKindLabels =
+        {
+            "settings.developer.cilboxProfiler.source.world",
+            "settings.developer.cilboxProfiler.source.prop",
+            "settings.developer.cilboxProfiler.source.avatar",
+        };
+
+        private static readonly List<BasisContentScriptTimes.Entry> _scriptScratch = new List<BasisContentScriptTimes.Entry>(16);
+
+        // Script time has no profiler marker of its own and is part of the "Other" segment, so it takes that colour.
+        private static string FormatScripts(bool all)
+        {
+            BasisPerformanceBarData.Scripts.Costliest(all, _scriptScratch);
+            if (_scriptScratch.Count == 0)
+            {
+                return string.Empty;
+            }
+            StringBuilder sb = new StringBuilder(160);
+            sb.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(BasisPerformanceBarView.CpuPalette[(int)BasisPerformanceCpuSegment.Other])).Append('>');
+            sb.Append(BasisLocalization.Get("settings.graphics.performanceBar.scripts"));
+            for (int i = 0; i < _scriptScratch.Count; i++)
+            {
+                BasisContentScriptTimes.Entry entry = _scriptScratch[i];
+                sb.Append(all ? "\n" : i == 0 ? " " : "   ");
+                sb.Append(BasisLocalization.Get(ScriptKindLabels[(int)entry.Kind]));
+                if (entry.Name.Length > 0)
+                {
+                    sb.Append(' ').Append(entry.Name);
+                }
+                if (entry.Copies > 1)
+                {
+                    sb.Append(" \u00d7").Append(entry.Copies);
+                }
+                sb.Append(' ').Append(entry.SmoothedMs.ToString("F2")).Append("ms");
+            }
+            _scriptScratch.Clear();
+            return sb.Append("</color>").ToString();
         }
 
         // Colors each segment's text with the same swatch its bar uses, so the legend and the bar

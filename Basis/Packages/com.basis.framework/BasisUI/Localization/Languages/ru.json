@@ -106,31 +106,14 @@
     { "key": "camera.userMode.error.full", "value": "Больше нет места для нового сохранённого пресета. Сначала удалите один из существующих." },
     { "key": "camera.placement", "value": "Размещение" },
     { "key": "camera.anchor", "value": "Привязка" },
-    { "key": "camera.anchor.description", "value": "Что несёт на себе камеру. Всё остальное — где она находится, кого снимает — определяется внутри выбранной здесь системы отсчёта." },
     { "key": "camera.anchor.hand", "value": "В руке" },
-    { "key": "camera.anchor.hand.tooltip", "value": "Камера крепится к предмету, который вы держите." },
-    { "key": "camera.anchor.playspace", "value": "С вами" },
-    { "key": "camera.anchor.playspace.tooltip", "value": "Держится рядом с вами. Идёте, телепортируетесь или летите — камера следует за вами, сохраняя тот же кадр." },
     { "key": "camera.anchor.world", "value": "Оставлена в мире" },
-    { "key": "camera.anchor.world.tooltip", "value": "Остаётся точно там, где вы её поставили. Штатив: мир движется мимо неё, а не она сама." },
     { "key": "camera.anchor.attached", "value": "Прикреплена к объекту" },
-    { "key": "camera.anchor.attached.tooltip", "value": "Едет на чём-то движущемся — транспорте, лифте, игроке. Кадр перемещается вместе с ним, а не остаётся позади." },
-    { "key": "camera.anchorFollowsBody", "value": "Двигаться с моим телом" },
-    { "key": "camera.anchorFollowsBody.description", "value": "Переносит камеру, когда вы физически перемещаетесь по комнате, а не только когда двигаетесь в игре. Выключено — более стабильный вариант, подходящий для штатива; включено — камера остаётся с вами, когда вы отходите от исходной точки." },
     { "key": "camera.anchorTarget", "value": "Прикреплена к" },
-    { "key": "camera.anchorTarget.description", "value": "На чём едет камера. Выберите здесь игрока или используйте кнопки ниже, чтобы прикрепить её к объекту в мире." },
+    { "key": "camera.anchorTarget.description", "value": "Созданный предмет, на котором закреплена камера или на который она смотрит." },
     { "key": "camera.anchorTarget.none", "value": "Ничего" },
     { "key": "camera.anchorTarget.none.tooltip", "value": "Камеру ничто не несёт, поэтому она остаётся на месте — так же, как если бы её оставили в мире." },
     { "key": "camera.anchorTarget.local", "value": "Я" },
-    { "key": "camera.anchorTarget.local.tooltip", "value": "Едет на вас, куда бы вы ни пошли." },
-    { "key": "camera.anchorToSurface", "value": "Прикрепить к поверхности" },
-    { "key": "camera.anchorToSurface.description", "value": "Прикрепляет камеру к тому, на чём она стоит, — палубе, платформе, лифту. Используйте этот вариант, если вы поставили камеру на что-то движущееся." },
-    { "key": "camera.anchorToView", "value": "Прикрепить по направлению взгляда" },
-    { "key": "camera.anchorToView.description", "value": "Прикрепляет камеру к тому, на что она направлена, — для случаев, когда на объект её поставить нельзя." },
-    { "key": "camera.anchor.status", "value": "Состояние крепления" },
-    { "key": "camera.anchor.status.none", "value": "Ничего не выбрано, поэтому камера остаётся на месте." },
-    { "key": "camera.anchor.status.riding", "value": "Едет" },
-    { "key": "camera.anchor.status.lost", "value": "Объект, к которому была прикреплена камера, исчез. Камера остаётся там, где была." },
     { "key": "camera.sensorSize", "value": "Размер сенсора" },
     { "key": "camera.shutterSpeed", "value": "Выдержка" },
     { "key": "camera.iso", "value": "ISO" },
@@ -518,6 +501,10 @@
     { "key": "camera.handFlyTurnSensitivity.description", "value": "Общая сила поворота по отслеживанию руки, в дополнение к мёртвой зоне и радиусу выше. Выше 1 более мелкий поворот руки достигает полной скорости; ниже 1 смягчает его. Общая для полёта левой рукой и поворота правой рукой." },
     { "key": "camera.flyOnMenu", "value": "Показывать переключатель полёта в главном меню" },
     { "key": "camera.flyOnMenu.description", "value": "Добавляет переключатель полёта на панель главного меню, чтобы отправлять камеру в мир и возвращать её, не открывая эту панель. Он управляет выбранной здесь камерой и подсвечивается, пока эта камера летит." },
+    { "key": "camera.flyReturn", "value": "Возврат после полёта" },
+    { "key": "camera.flyReturn.description", "value": "Камера с заданным движением возвращается к нему, когда управление полётом бездействует. Если выключено, камера остаётся там, куда вы её увели." },
+    { "key": "camera.flyReturnDelay", "value": "Задержка возврата" },
+    { "key": "camera.flyReturnDelay.description", "value": "Сколько секунд управление полётом должно бездействовать, прежде чем камера, следящая за объектом, вернётся на своё место. 0 возвращает сразу." },
     { "key": "camera.follow", "value": "Слежение" },
     { "key": "camera.autoFollow", "value": "Автослежение" },
     { "key": "camera.teleportToMe", "value": "Вернуть камеру ко мне" },
@@ -532,8 +519,8 @@
     { "key": "camera.detachedMarker.size.description", "value": "Насколько крупно отображается отсоединённая метка, в долях от её исходного размера. В VR её также можно изменить в размере, взяв метку и разведя руки в стороны." },
     { "key": "camera.puckPreview", "value": "Предпросмотр на шайбе" },
     { "key": "camera.puckPreview.description", "value": "Показывать экран с тем, что видит камера, когда она не в руке и развёрнута к вам. Экран пропадает, как только камера отворачивается, и никогда не попадает на ваши фото и трансляции." },
-    { "key": "camera.followTarget", "value": "Кого снимать" },
-    { "key": "camera.followTarget.description", "value": "За кем следует камера — за вами или за любым игроком в инстансе." },
+    { "key": "camera.followTarget", "value": "Кого или что снимать" },
+    { "key": "camera.followTarget.description", "value": "За кем или чем следует камера: за вами, за любым игроком в инстансе или за любым созданным предметом." },
     { "key": "camera.followPlayspace", "value": "Отслеживать моё тело" },
     { "key": "camera.followPlayspace.description", "value": "Отслеживает центр масс вашего тела, так что при ходьбе по комнате вы остаётесь в кадре." },
     { "key": "camera.lookAtMe", "value": "Смотреть на меня" },
@@ -848,6 +835,8 @@
     { "key": "trackerLinking.tuning.rotationHalfLife.tooltip", "value": "Насколько сглаживается вращение связанного трекера для уменьшения дрожания." },
     { "key": "trackerLinking.tuning.calibrationTolerance.tooltip", "value": "Расширить зону приёма при калибровке для каждого трекера. Увеличьте, если трекер не привязывается во время полной калибровки тела." },
     { "key": "settings.nameplates.show.tooltip", "value": "Показывать плавающие таблички с именами над другими игроками в мире." },
+    { "key": "settings.nameplates.showOwn", "value": "Показывать мою табличку" },
+    { "key": "settings.nameplates.showOwn.tooltip", "value": "Показывает вашу табличку с именем над головой. Видите её только вы. В зеркалах таблички не видны; включите вид от третьего лица." },
     { "key": "settings.nameplates.menuOnly.tooltip", "value": "Показывать таблички с именами других игроков, только пока открыто ваше меню." },
     { "key": "settings.nameplates.hoverMenuOnly.tooltip", "value": "Показывать табличку игрока, только пока вы наводитесь на него." },
     { "key": "settings.nameplates.selectDistance.tooltip", "value": "Максимальная дистанция, на которой вы можете выбирать таблички других игроков." },
@@ -1748,11 +1737,15 @@
     { "key": "camera.noiseAmplitude.description", "value": "Масштабирует всю тряску. 0 — полностью неподвижно." },
     { "key": "camera.noiseFrequency", "value": "Скорость тряски" },
     { "key": "camera.modifiers", "value": "Движение" },
+    { "key": "camera.subjectFacing", "value": "Перёд объекта" },
+    { "key": "camera.subjectFacing.description", "value": "Какое направление считается передом объекта для всего, что поворачивается вместе с ним. Тело остаётся неподвижным, пока объект осматривается, Голова следует за взглядом." },
+    { "key": "camera.subjectFacing.body", "value": "Тело" },
+    { "key": "camera.subjectFacing.head", "value": "Голова" },
     { "key": "camera.tab.effects", "value": "Эффекты движения" },
     { "key": "camera.subject", "value": "Объект" },
     { "key": "camera.modifier.position", "value": "Положение камеры" },
     { "key": "camera.modifier.position.description", "value": "Определяет, где располагается камера. Одновременно может быть применён только один, поэтому конфликтов не возникает." },
-    { "key": "camera.modifier.rotation", "value": "Наведение камеры" },
+    { "key": "camera.modifier.rotation", "value": "Поворот камеры" },
     { "key": "camera.modifier.rotation.description", "value": "Определяет, куда направлена камера. Одновременно может быть применён только один." },
     { "key": "camera.modifier.advanced", "value": "Дополнительно" },
     { "key": "camera.modifier.advanced.description", "value": "Собственные регуляторы выбранного режима. Большинству кадров они никогда не нужны." },
@@ -1776,12 +1769,27 @@
     { "key": "camera.modifier.frameSubject.description", "value": "Приближается или отдаляется, чтобы удерживать объект в кадре нужного размера." },
     { "key": "camera.modifier.lockedOff", "value": "Стоять на месте" },
     { "key": "camera.modifier.lockedOff.description", "value": "Остаётся точно там, где была поставлена, — как штатив." },
+    { "key": "camera.modifier.attachedToAnchor", "value": "Закреплена на якоре" },
+    { "key": "camera.modifier.attachedToAnchor.description", "value": "Держит своё место на том, к чему прикреплена, и движется вместе с ним." },
+    { "key": "camera.modifier.lookAtAnchor", "value": "Смотреть на якорь" },
+    { "key": "camera.modifier.lookAtAnchor.description", "value": "Держит якорь точно в центре, даже если камера на нём не закреплена." },
+    { "key": "camera.modifier.customPosition", "value": "Свой" },
+    { "key": "camera.modifier.customPosition.description", "value": "Стоит в точке мира, которую вы ввели." },
+    { "key": "camera.modifier.customRotation", "value": "Свой" },
+    { "key": "camera.modifier.customRotation.description", "value": "Сохраняет заданный вами поворот." },
+    { "key": "camera.customPositionX", "value": "Позиция X" },
+    { "key": "camera.customPositionY", "value": "Позиция Y" },
+    { "key": "camera.customPositionZ", "value": "Позиция Z" },
+    { "key": "camera.customPosition.description", "value": "Положение в мире в метрах. Обновляется при полёте камеры." },
+    { "key": "camera.customTilt", "value": "Наклон" },
+    { "key": "camera.customPan", "value": "Панорама" },
+    { "key": "camera.customRoll", "value": "Крен" },
     { "key": "camera.modifier.freeLook", "value": "Свободный обзор" },
     { "key": "camera.modifier.freeLook.description", "value": "Наводите вы. Ничто не направляет камеру за вас." },
     { "key": "camera.modifier.lookAtSubject", "value": "Смотреть на объект" },
-    { "key": "camera.modifier.lookAtSubject.description", "value": "Удерживает объект точно по центру в каждом кадре." },
-    { "key": "camera.modifier.compose", "value": "Мягко смотреть на объект" },
-    { "key": "camera.modifier.compose.description", "value": "Удерживает объект внутри мёртвой и мягкой зоны, чтобы небольшие движения не сдвигали камеру." },
+    { "key": "camera.modifier.lookAtSubject.description", "value": "Наводится на объект. Мягкость задаёт, насколько он может сместиться, прежде чем камера последует за ним." },
+    { "key": "camera.softness", "value": "Мягкость" },
+    { "key": "camera.softness.description", "value": "При 0 объект остаётся точно по центру. Чем выше значение, тем дальше он может сместиться в кадре до поворота камеры." },
     { "key": "camera.modifier.matchSubject", "value": "Повторять поворот объекта" },
     { "key": "camera.modifier.matchSubject.description", "value": "Повторяет направление взгляда объекта — для кадров из-за плеча." },
     { "key": "camera.modifier.aimAlongTrack", "value": "Наведение вдоль рельсов" },
@@ -1796,7 +1804,6 @@
     { "key": "camera.modifier.shake.description", "value": "Позиционное и вращательное дрожание — для эффекта ручной камеры или полёта." },
     { "key": "camera.modifier.lensOverride", "value": "Переопределение поля зрения" },
     { "key": "camera.modifier.lensOverride.description", "value": "Удерживает поле зрения на значении ниже вместо ползунка объектива." },
-    { "key": "camera.modifier.needsSubject", "value": "Простаивает — этому эффекту нужен объект съёмки, а объект не выбран." },
     { "key": "camera.modifier.steadySubject", "value": "Стабилизировать объект" },
     { "key": "camera.modifier.steadySubject.description", "value": "Успокаивает объект прежде, чем его начинают снимать, чтобы покачивание головы и дрожание трекинга не попадали в кадр." },
     { "key": "camera.modifier.avoidCollision", "value": "Останавливаться у стен" },
@@ -1832,8 +1839,16 @@
     { "key": "camera.aimPoint.normal.tooltip", "value": "Неподвижная точка на уровне головы по центральной линии тела. Не смещается, когда персонаж наклоняется или кивает." },
     { "key": "camera.aimPoint.head", "value": "Голова" },
     { "key": "camera.aimPoint.head.tooltip", "value": "Сама голова персонажа, поэтому она остаётся по центру, даже если он наклоняется, приседает или осматривается. Фокус тоже следует за ней." },
-    { "key": "camera.aimPoint.fullBody", "value": "Всё тело" },
-    { "key": "camera.aimPoint.fullBody.tooltip", "value": "Середина аватара от стоп до макушки, с кадром, подогнанным под его полный рост, чтобы ничего не обрезалось. Заменяет собой параметр «Размер объекта»." },
+    { "key": "camera.aimPoint.leftHand", "value": "Левая рука" },
+    { "key": "camera.aimPoint.leftHand.tooltip", "value": "Эта часть тела, поэтому она остаётся по центру при движении. Фокус тоже следует за ней." },
+    { "key": "camera.aimPoint.rightHand", "value": "Правая рука" },
+    { "key": "camera.aimPoint.rightHand.tooltip", "value": "Эта часть тела, поэтому она остаётся по центру при движении. Фокус тоже следует за ней." },
+    { "key": "camera.aimPoint.hips", "value": "Таз" },
+    { "key": "camera.aimPoint.hips.tooltip", "value": "Эта часть тела, поэтому она остаётся по центру при движении. Фокус тоже следует за ней." },
+    { "key": "camera.aimPoint.leftFoot", "value": "Левая стопа" },
+    { "key": "camera.aimPoint.leftFoot.tooltip", "value": "Эта часть тела, поэтому она остаётся по центру при движении. Фокус тоже следует за ней." },
+    { "key": "camera.aimPoint.rightFoot", "value": "Правая стопа" },
+    { "key": "camera.aimPoint.rightFoot.tooltip", "value": "Эта часть тела, поэтому она остаётся по центру при движении. Фокус тоже следует за ней." },
     { "key": "camera.framingSize", "value": "Заполнение кадра" },
     { "key": "camera.framingSize.description", "value": "Какую часть кадра должен занимать объект." },
     { "key": "camera.framingMin", "value": "Минимальная дистанция" },
@@ -1857,14 +1872,12 @@
     { "key": "camera.dolly.inactive", "value": "Проложите здесь траекторию, затем выберите «Операторская тележка» как положение камеры, чтобы ехать по ней." },
     { "key": "camera.modifier.subject", "value": "Объект" },
     { "key": "camera.modifier.subject.description", "value": "Кого снимает камера. Управление положением и наведением использует того, кто здесь определён." },
-    { "key": "camera.modifier.followPlayer", "value": "Один игрок" },
-    { "key": "camera.modifier.followPlayer.description", "value": "Один игрок: вы или тот, кто выбран из числа присутствующих в инстансе." },
+    { "key": "camera.modifier.followPlayer", "value": "Один игрок или предмет" },
+    { "key": "camera.modifier.followPlayer.description", "value": "Один игрок или предмет: вы либо тот, кто или что выбрано в инстансе." },
     { "key": "camera.modifier.targetGroup", "value": "Группа игроков" },
     { "key": "camera.modifier.targetGroup.description", "value": "Все участники группы одновременно, кадрируемые как единый объект, чтобы общий план вмещал их всех." },
     { "key": "camera.modifier.fixedPoint", "value": "Точка в мире" },
     { "key": "camera.modifier.fixedPoint.description", "value": "Место в мире, а не человек. У неё нет направления взгляда, поэтому остальные модификаторы получают мировые оси и фиксированное направление." },
-    { "key": "camera.modifier.noSubject", "value": "Никто" },
-    { "key": "camera.modifier.noSubject.description", "value": "Никого не снимает. Управление, которому нужен объект, остаётся где было." },
     { "key": "camera.groupIncludesMe", "value": "Включить меня" },
     { "key": "camera.groupIncludesMe.description", "value": "Включить себя в кадр как часть группы, наравне с остальными её участниками." },
     { "key": "camera.groupFill", "value": "Добавить всех присутствующих" },
@@ -1902,6 +1915,13 @@
     { "key": "camera.bindingMode.worldSpace.tooltip", "value": "Смещение зафиксировано относительно мира, поэтому объект может поворачиваться на месте, не сдвигая камеру." },
     { "key": "camera.bindingMode.simpleFollow", "value": "Сохранять текущую сторону" },
     { "key": "camera.bindingMode.simpleFollow.tooltip", "value": "Сохраняет дистанцию, но удерживает камеру с той стороны, где она уже находится, так что она никогда не облетает объект вокруг." },
+    { "key": "camera.bindingMode.faceSubject", "value": "Лицом к объекту" },
+    { "key": "camera.faceSmoothing", "value": "Сглаживание поворота" },
+    { "key": "camera.faceSmoothing.description", "value": "Сколько секунд камера разворачивается лицом к объекту, когда следует за поворотом. Больше значение, спокойнее движение." },
+    { "key": "camera.faceDeadZone", "value": "Мёртвая зона поворота" },
+    { "key": "camera.faceDeadZone.description", "value": "На сколько градусов объект может повернуться или качнуться, прежде чем камера снова развернётся к нему. Мелкие движения бёдер внутри зоны не учитываются." },
+    { "key": "camera.faceDelay", "value": "Задержка следования" },
+    { "key": "camera.faceDelay.description", "value": "Сколько секунд объект должен оставаться повёрнутым за пределы мёртвой зоны, прежде чем камера начнёт следовать, чтобы короткий взгляд в сторону её не сдвигал." },
     { "key": "camera.noiseProfile.off", "value": "Выключено" },
     { "key": "camera.noiseProfile.off.tooltip", "value": "Полная неподвижность." },
     { "key": "camera.noiseProfile.handheld", "value": "Ручная камера" },
@@ -2811,6 +2831,7 @@
     { "key": "settings.graphics.performanceBar.segment.jiggle", "value": "Физика покачивания" },
     { "key": "settings.graphics.performanceBar.segment.voice", "value": "Голос" },
     { "key": "settings.graphics.performanceBar.segment.renderDispatch", "value": "Диспетчеризация рендера" },
+    { "key": "settings.graphics.performanceBar.scripts", "value": "Скрипты по контенту:" },
     { "key": "settings.graphics.rendering.title", "value": "Рендеринг" },
     { "key": "settings.graphics.rendering.description", "value": "Разрешение и параметры производительности." },
     { "key": "settings.graphics.memoryAllocation", "value": "Бюджет памяти текстур" },
@@ -3042,10 +3063,11 @@
     { "key": "settings.graphics.gi.fireflyClamp", "value": "Потолок сэмпла" },
     { "key": "settings.graphics.gi.fireflyClamp.tooltip", "value": "Максимальный вклад одного сэмпла. Луч, попавший на что-то очень яркое, создаёт одиночный сверкающий пиксель, который фильтр затем размазывает по соседним — это и есть потолок, который этому препятствует. Меньшее значение даёт более стабильную, но чуть более тёмную картинку." },
     { "key": "settings.graphics.gi.layers", "value": "Источник переотражённого света" },
-    { "key": "settings.graphics.gi.layers.tooltip", "value": "Во что может попадать трассируемый луч. «Мир + аватары» — это всё, и именно так переотражение работало всегда. «Мир» исключает людей из трассировки, поэтому комната по-прежнему освещает сама себя, но никто не подсвечивает стену рядом с собой. «Аватары» — самый дешёвый вариант с большим отрывом, поскольку трассируемая сцена — это лишь горстка капсул, а не весь мир. Только при трассировке лучей — «Экранное пространство» переотражает то, что уже отрисовала камера, и ему нечего фильтровать в сцене." },
+    { "key": "settings.graphics.gi.layers.tooltip", "value": "Откуда берётся отражённый свет. «Аватары»: то, что светится на аватарах, и то, что отражается от них. «Миры»: всё, кроме аватаров. «Всё»: мир и аватары вместе. «Только свечение аватаров»: только то, что светится на аватарах, самый дешёвый вариант. При любом выборе свет падает и на мир, и на аватары." },
+    { "key": "settings.graphics.gi.layers.avatarGlow", "value": "Только свечение аватаров" },
     { "key": "settings.graphics.gi.layers.avatars", "value": "Аватары" },
-    { "key": "settings.graphics.gi.layers.world", "value": "Мир" },
-    { "key": "settings.graphics.gi.layers.worldAndAvatars", "value": "Мир + аватары" },
+    { "key": "settings.graphics.gi.layers.world", "value": "Миры" },
+    { "key": "settings.graphics.gi.layers.worldAndAvatars", "value": "Всё" },
     { "key": "settings.graphics.gi.skinned", "value": "Аватары в GI" },
     { "key": "settings.graphics.gi.skinned.tooltip", "value": "Переотражают ли и блокируют ли аватары свет в режиме трассировки лучей. Они трассируются как капсулы на костях, а не как полная сетка, поэтому все следуют за собственным движением каждый кадр, а не по очереди с отставанием. При выключении люди полностью исключаются из переотражения." },
     { "key": "settings.graphics.gi.skinned.off", "value": "Выключено" },
@@ -3911,6 +3933,10 @@
     { "key": "settings.graphics.avatarRangeIndicator.description", "value": "Показывать круг дальности видимости аватаров у ваших ног." },
     { "key": "settings.remoteAudio.hearingRangeIndicator", "value": "Индикатор диапазона слышимости" },
     { "key": "settings.remoteAudio.hearingRangeIndicator.tooltip", "value": "Показывать круг у ваших ног, отмечающий, на каком расстоянии вы слышите других игроков." },
+    { "key": "settings.remoteAudio.useAlternateHearingRange", "value": "Другой диапазон слышимости" },
+    { "key": "settings.remoteAudio.useAlternateHearingRange.tooltip", "value": "Переключает на диапазон ниже, не меняя заданный вами диапазон слышимости. Выключите, чтобы вернуться." },
+    { "key": "settings.remoteAudio.alternateHearingRange", "value": "Второй диапазон слышимости" },
+    { "key": "settings.remoteAudio.alternateHearingRange.tooltip", "value": "На каком расстоянии вы слышите других игроков, пока включён второй диапазон." },
     { "key": "settings.microphone.rangeIndicator", "value": "Индикатор диапазона микрофона" },
     { "key": "settings.microphone.rangeIndicator.tooltip", "value": "Показывать круг у ваших ног, отмечающий, насколько далеко достаёт ваш голос. Соответствует цвету вашего микрофона." },
     { "key": "settings.developer.enableStatistics", "value": "Включить статистику" },
@@ -5581,6 +5607,12 @@
     { "key": "settings.graphics.upscalerQuality.ultraPerformance", "value": "Ультрапроизводительность" },
     { "key": "settings.graphics.upscalerQuality.ultraPerformance.tooltip", "value": "Рендерит треть разрешения по каждой оси. Самый быстрый вариант, лучше всего подходит для дисплеев с очень высоким разрешением." },
     { "key": "settings.graphics.upscalerSharpness", "value": "Резкость масштабирования" },
+    { "key": "settings.graphics.sharpening", "value": "Резкость" },
+    { "key": "settings.graphics.sharpening.tooltip", "value": "Делает картинку чётче. 0 отключает. Высокие значения могут вызывать мерцание, особенно в шлеме." },
+    { "key": "settings.graphics.anisotropicFiltering", "value": "Чёткость под углом" },
+    { "key": "settings.graphics.anisotropicFiltering.tooltip", "value": "Сохраняет чёткость полов и стен под углом. «Авто» следует уровню качества." },
+    { "key": "settings.graphics.textureDetail", "value": "Детализация текстур" },
+    { "key": "settings.graphics.textureDetail.tooltip", "value": "Меньшая детализация экономит видеопамять, но вблизи картинка мягче." },
     { "key": "settings.graphics.upscalerSharpness.tooltip", "value": "Повышает резкость масштабированного изображения, возвращая мелкие детали, которые смягчают DLSS и FSR. 0 отключает повышение резкости." },
     { "key": "settings.main.buildInfo.buildGuid", "value": "GUID сборки" },
     { "key": "settings.main.buildInfo.dataPath", "value": "Путь к данным" },
@@ -6060,8 +6092,280 @@
       "value": "{0} с"
     },
     {
-      "key": "loading.bar.remaining",
-      "value": "осталось ~{0}"
+      "key": "settings.bodyTracking.elbowReachSoftness.title",
+      "value": "Плавность выпрямления локтя"
+    },
+    {
+      "key": "settings.bodyTracking.elbowHintRotationOnly.title",
+      "value": "Трекер локтя: только поворот"
+    },
+    {
+      "key": "settings.bodyTracking.elbowHintRotationOnly.title.tooltip",
+      "value": "Положение локтя определяется только по повороту трекера локтя, без учёта его позиции. Если выключено, используется позиция трекера, а почти при полном выпрямлении - его поворот."
+    },
+    {
+      "key": "settings.bodyTracking.elbowReachSoftness.title.tooltip",
+      "value": "Насколько плавно локоть выпрямляется, когда вы тянете руку. Чем выше значение, тем раньше начинается сглаживание; почти на полном вытяжении кисть останавливается чуть раньше контроллера. 0 = выключено."
+    },
+    {
+      "key": "settings.bodyTracking.kneeReachSoftness.title",
+      "value": "Плавность выпрямления колена"
+    },
+    {
+      "key": "settings.bodyTracking.kneeReachSoftness.title.tooltip",
+      "value": "Насколько плавно выпрямляется колено. Чем выше значение, тем раньше начинается сглаживание; почти на полном вытяжении стопа останавливается чуть раньше своей цели. 0 = выключено."
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.title.tooltip",
+      "value": "Насколько вы можете повернуть голову, прежде чем торс начнёт плавно поворачиваться за ней."
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.title.tooltip",
+      "value": "Как быстро торс плавно поворачивается за головой до жёсткого предела."
+    },
+    {
+      "key": "calibration.summary.source.estimated",
+      "value": "рассчитано по вашему росту"
+    },
+    {
+      "key": "library.openFile",
+      "value": "Открыть файл"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle",
+      "value": "Китайские / японские / корейские иероглифы"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.tooltip",
+      "value": "В китайском, японском и корейском много общих иероглифов, но в каждом языке они пишутся по-своему; различаются также Гонконг и Тайвань. Здесь выбирается, какие формы использовать, если это не ясно из самого текста. «Авто» учитывает язык меню, затем язык и регион системы. Сообщения и имена с каной или хангылем всегда используют японские или корейские формы."
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.auto",
+      "value": "Авто"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.ja",
+      "value": "日本語 (японский)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHans",
+      "value": "简体中文 (упрощённый китайский)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHant",
+      "value": "繁體中文 台灣 (традиционный китайский, Тайвань)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.zhHK",
+      "value": "繁體中文 香港 (традиционный китайский, Гонконг)"
+    },
+    {
+      "key": "settings.general.cjkGlyphStyle.ko",
+      "value": "한국어 (корейский)"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend",
+      "value": "API трассировки путей"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.tooltip",
+      "value": "Какой графический API использует процесс трассировки путей. В Windows по умолчанию DirectX; Vulkan - тот же трассировщик, что работает в Linux, и даёт такую же картинку."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.directx",
+      "value": "DirectX"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerBackend.vulkan",
+      "value": "Vulkan"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu",
+      "value": "Видеокарта для трассировки путей"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu.tooltip",
+      "value": "На какой видеокарте выполняется трассировка путей. Вторая карта снимает эту работу с той, что рисует игру, но каждый кадр приходится копировать между ними, поэтому изменения освещения немного запаздывают. Только для DirectX."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerInProcess",
+      "value": "Выполнять трассировку путей внутри Basis"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerInProcess.tooltip",
+      "value": "Только DirectX. Трассировка путей выполняется в процессе игры и напрямую использует её текстуры, а не копирует их из отдельного процесса. Экономит одно копирование, но вызывает рывки, когда трассировщик не успевает. Если выключено, используется отдельный процесс."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerGpu.sameAsGame",
+      "value": "Та же, что у игры"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays",
+      "value": "Лучи трассировки путей"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.tooltip",
+      "value": "Сколько лучей трассируется на пиксель. Чем больше лучей, тем ровнее и стабильнее освещение и тем выше нагрузка на GPU. «Авто» следует настройке качества."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.auto",
+      "value": "Авто"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.2",
+      "value": "2"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.4",
+      "value": "4"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.8",
+      "value": "8"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.16",
+      "value": "16"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerRays.32",
+      "value": "32"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays",
+      "value": "Лучи трассировки путей для аватаров"
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays.tooltip",
+      "value": "Дополнительные лучи для каждого пикселя на аватаре. Аватары движутся, поэтому общий кэш освещения им плохо подходит; дополнительные лучи дают более чистый и точный отражённый свет и нагружают GPU только там, где на экране есть аватары."
+    },
+    {
+      "key": "settings.graphics.gi.pathTracerAvatarRays.off",
+      "value": "Выключено"
+    },
+    {
+      "key": "settings.controls.pointer.title",
+      "value": "Указатель"
+    },
+    {
+      "key": "settings.controls.pointer.description",
+      "value": "Насколько устойчив указатель руки и как рисуется его линия."
+    },
+    {
+      "key": "settings.controls.pointer.smoothing",
+      "value": "Сглаживание указателя"
+    },
+    {
+      "key": "settings.controls.pointer.smoothing.tooltip",
+      "value": "Стабилизирует указатель VR при дрожании руки. Указатель немного отстаёт от контроллера, а нажатия попадают туда, где он нарисован."
+    },
+    {
+      "key": "settings.controls.pointer.strength",
+      "value": "Сила сглаживания"
+    },
+    {
+      "key": "settings.controls.pointer.strength.tooltip",
+      "value": "Насколько сильно гасятся мелкие движения, когда рука почти неподвижна. Чем выше, тем устойчивее, но тем больше отставание."
+    },
+    {
+      "key": "settings.controls.pointer.release",
+      "value": "Скорость отключения сглаживания"
+    },
+    {
+      "key": "settings.controls.pointer.release.tooltip",
+      "value": "Скорость поворота в градусах в секунду, при которой сглаживание полностью отключается. При меньших значениях быстрые движения раньше начинают следовать за контроллером."
+    },
+    {
+      "key": "settings.controls.pointer.maxLag",
+      "value": "Максимальное отставание указателя"
+    },
+    {
+      "key": "settings.controls.pointer.maxLag.tooltip",
+      "value": "Насколько далеко сглаженный указатель может отставать от направления контроллера."
+    },
+    {
+      "key": "settings.controls.pointer.curvedLine",
+      "value": "Изогнутая линия указателя"
+    },
+    {
+      "key": "settings.controls.pointer.curvedLine.tooltip",
+      "value": "Линия указателя выходит из руки в её настоящем направлении и изгибается к сглаженной цели. Если выключено, к цели рисуется прямая линия."
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.title",
+      "value": "Мягкая зона поворота торса (°)"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftZone.description",
+      "value": "На сколько градусов может повернуться голова, прежде чем торс начнёт плавно следовать за ней. Между этим значением и «Люфтом поворота торса» торс поворачивается плавно, отставая от головы на этот угол. Если значение не меньше «Люфта поворота торса», плавное следование отключено. По умолчанию: 35"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.title",
+      "value": "Скорость мягкого следования торса"
+    },
+    {
+      "key": "settings.bodyTracking.vspineTorsoYawSoftFollow.description",
+      "value": "Как быстро торс следует за головой внутри мягкой зоны. Скорость растёт, когда голова приближается к жёсткому пределу. 0 = без плавного следования. По умолчанию: 3"
+    },
+    {
+      "key": "settings.platform.mode.webxr",
+      "value": "WebXR"
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrUnsupported",
+      "value": "В этом браузере нет доступного шлема WebXR, или он не поддерживает WebXR вместе с WebGPU. Подключите шлем или включите привязку WebXR WebGPU во флагах браузера."
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrDenied",
+      "value": "Браузер не запустил сеанс VR. Возможно, запрос был отклонён или не был вызван нажатием."
+    },
+    {
+      "key": "settings.platform.vrFailed.webxrDevice",
+      "value": "Браузеру не удалось предоставить шлему доступ к своему графическому устройству."
+    },
+    {
+      "key": "settings.cilboxPermissions.cap.spawnProps",
+      "value": "Создавать предметы от вашего аватара с теми же компонентами, что доступны предметам"
+    },
+    {
+      "key": "settings.cilboxPermissions.cap.animationEvents",
+      "value": "Снова включать события анимации"
+    },
+    {
+      "key": "settings.cilboxPermissions.why.spawnProps",
+      "value": "Предметы, созданные аватаром, обычно сохраняют только то, что разрешено аватарам. Это позволяет им сохранять всё, что может содержать обычный предмет: поднимаемые объекты, кнопки, медиаплееры."
+    },
+    {
+      "key": "settings.cilboxPermissions.why.animationEvents",
+      "value": "Basis удаляет события анимации из контента, потому что они могут вызывать по имени методы любых компонентов вне песочницы скриптов. Это позволяет скриптам снова добавлять и включать их."
+    },
+    {
+      "key": "settings.bodyTracking.ikMode.bestFit",
+      "value": "Наилучшее соответствие"
+    },
+    {
+      "key": "settings.bodyTracking.ikMode.bestFit.tooltip",
+      "value": "Учитывает вместе высоту глаз и размах рук, отдавая предпочтение высоте глаз. Полезно для аватаров, чьи пропорции отличаются от ваших."
+    },
+    {
+      "key": "settings.bodyTracking.armRatio",
+      "value": "Пропорция рук"
+    },
+    {
+      "key": "settings.bodyTracking.armRatio.tooltip",
+      "value": "Какой длины ваши руки относительно роста. Чем выше значение, тем меньше вы по сравнению с аватаром; чем ниже, тем больше. Большинству подходит 45%. Используется при подборе размера по рукам."
+    },
+    {
+      "key": "settings.platform.mode.webxr.description",
+      "value": "Иммерсивная VR в браузере через WebXR. При выходе из VR в браузере вы вернётесь в режим рабочего стола."
+    },
+    {
+      "key": "settings.admin.title.keepSharedMediaOnLeave",
+      "value": "Сохранять общие медиафайлы при выходе игроков"
+    },
+    {
+      "key": "settings.admin.title.keepSharedMediaOnLeave.tooltip",
+      "value": "Изображения, видео и аудиоклипы остаются, когда выходит поделившийся ими игрок, и переходят к другому игроку в инстансе. Если выключено, они исчезают у всех вместе с его выходом."
     }
   ]
 }

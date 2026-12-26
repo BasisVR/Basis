@@ -349,34 +349,58 @@ public static class JigglePhysics {
                 if (cam == null) {
                     continue;
                 }
+                float3 position = cam.transform.position;
                 if (expansion > 1f) {
-                    var projection = cam.projectionMatrix;
-                    var inverseExpansion = 1f / expansion;
-                    projection.m00 *= inverseExpansion;
-                    projection.m01 *= inverseExpansion;
-                    projection.m02 *= inverseExpansion;
-                    projection.m03 *= inverseExpansion;
-                    projection.m10 *= inverseExpansion;
-                    projection.m11 *= inverseExpansion;
-                    projection.m12 *= inverseExpansion;
-                    projection.m13 *= inverseExpansion;
-                    GeometryUtility.CalculateFrustumPlanes(projection * cam.worldToCameraMatrix, cullingFrustumScratch);
+                    CalculateExpandedFrustum(cam.projectionMatrix, cam.worldToCameraMatrix, expansion);
                 } else {
                     GeometryUtility.CalculateFrustumPlanes(cam, cullingFrustumScratch);
                 }
-                cullingCameraBuffer[count] = new JiggleCullingCamera() {
-                    plane0 = PlaneToFloat4(cullingFrustumScratch[0]),
-                    plane1 = PlaneToFloat4(cullingFrustumScratch[1]),
-                    plane2 = PlaneToFloat4(cullingFrustumScratch[2]),
-                    plane3 = PlaneToFloat4(cullingFrustumScratch[3]),
-                    plane4 = PlaneToFloat4(cullingFrustumScratch[4]),
-                    plane5 = PlaneToFloat4(cullingFrustumScratch[5]),
-                    position = cam.transform.position,
-                };
-                count++;
+                cullingCameraBuffer[count++] = CullingCameraFromScratch(position);
+                // Each eye sees further to its outer side than the camera's own centred projection does.
+                if (cam.stereoEnabled) {
+                    AddCullingEye(cam, Camera.StereoscopicEye.Left, position, expansion, ref count);
+                    AddCullingEye(cam, Camera.StereoscopicEye.Right, position, expansion, ref count);
+                }
             }
         }
         cullingCameraCount = count;
+    }
+
+    private static void AddCullingEye(Camera cam, Camera.StereoscopicEye eye, float3 position, float expansion, ref int count) {
+        if (count >= MaxCullingCameras) {
+            return;
+        }
+        var projection = cam.GetStereoProjectionMatrix(eye);
+        if (projection.m33 != 0f) {
+            return;
+        }
+        CalculateExpandedFrustum(projection, cam.GetStereoViewMatrix(eye), expansion);
+        cullingCameraBuffer[count++] = CullingCameraFromScratch(position);
+    }
+
+    private static void CalculateExpandedFrustum(Matrix4x4 projection, Matrix4x4 view, float expansion) {
+        var inverseExpansion = 1f / expansion;
+        projection.m00 *= inverseExpansion;
+        projection.m01 *= inverseExpansion;
+        projection.m02 *= inverseExpansion;
+        projection.m03 *= inverseExpansion;
+        projection.m10 *= inverseExpansion;
+        projection.m11 *= inverseExpansion;
+        projection.m12 *= inverseExpansion;
+        projection.m13 *= inverseExpansion;
+        GeometryUtility.CalculateFrustumPlanes(projection * view, cullingFrustumScratch);
+    }
+
+    private static JiggleCullingCamera CullingCameraFromScratch(float3 position) {
+        return new JiggleCullingCamera() {
+            plane0 = PlaneToFloat4(cullingFrustumScratch[0]),
+            plane1 = PlaneToFloat4(cullingFrustumScratch[1]),
+            plane2 = PlaneToFloat4(cullingFrustumScratch[2]),
+            plane3 = PlaneToFloat4(cullingFrustumScratch[3]),
+            plane4 = PlaneToFloat4(cullingFrustumScratch[4]),
+            plane5 = PlaneToFloat4(cullingFrustumScratch[5]),
+            position = position,
+        };
     }
 
     private static float4 PlaneToFloat4(Plane plane) {

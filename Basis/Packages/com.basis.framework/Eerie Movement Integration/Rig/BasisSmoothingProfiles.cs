@@ -6,6 +6,8 @@ namespace Basis.Scripts.Drivers
     public struct BasisSmoothingProfile
     {
         public float MinCutoff, Beta, DerivativeCutoff, PositionHz, RotationHz;
+        /// <summary>How far a hand may trail its device: x is the distance left as filtered, y the range beyond it that the trail bends into. Metres of the real hand, radians. Zero is no limit.</summary>
+        public float2 HandPositionTrail, HandRotationTrail;
         public BasisSmoothingProfile(float minCutoff, float beta, float derivativeCutoff, float positionHz, float rotationHz)
         {
             MinCutoff = minCutoff;
@@ -13,6 +15,7 @@ namespace Basis.Scripts.Drivers
             DerivativeCutoff = derivativeCutoff;
             PositionHz = positionHz;
             RotationHz = rotationHz;
+            HandPositionTrail = HandRotationTrail = float2.zero;
         }
     }
     public static class BasisSmoothingProfiles
@@ -55,7 +58,12 @@ namespace Basis.Scripts.Drivers
             "settings.bodyTracking.smoothing.preset.optical",
             "settings.bodyTracking.smoothing.preset.custom",
         };
-        private static readonly BasisSmoothingProfile Light = new(8f, 2f, 3f, 30f, 35f);
+        // Up to about 0.1 m/s and 25 degrees a second the trail stays inside x, so a still or aiming hand is filtered exactly as without the limit.
+        private static readonly BasisSmoothingProfile Light = new(8f, 2f, 3f, 30f, 35f)
+        {
+            HandPositionTrail = new float2(0.006f, 0.004f),
+            HandRotationTrail = new float2(math.radians(1f), math.radians(0.5f)),
+        };
         private static readonly BasisSmoothingProfile Heavy = new(2f, 5f, 2f, 10f, 12f);
         private static readonly BasisSmoothingProfile Optical = new(1f, 9f, 1.5f, 8f, 10f);
         public static bool IsOff(string preset) => preset == PresetOff;

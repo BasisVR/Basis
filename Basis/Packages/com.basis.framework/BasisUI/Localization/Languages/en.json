@@ -371,48 +371,16 @@
       "value": "Anchor"
     },
     {
-      "key": "camera.anchor.description",
-      "value": "What carries the camera. Everything else — where it sits, who it films — is worked out inside whichever frame you pick here."
-    },
-    {
       "key": "camera.anchor.hand",
       "value": "In Your Hand"
-    },
-    {
-      "key": "camera.anchor.hand.tooltip",
-      "value": "The camera rides the prop you are holding."
-    },
-    {
-      "key": "camera.anchor.playspace",
-      "value": "With You"
-    },
-    {
-      "key": "camera.anchor.playspace.tooltip",
-      "value": "Keeps station with you. Walk, teleport or fly and the camera comes along, holding the same shot."
     },
     {
       "key": "camera.anchor.world",
       "value": "Left In The World"
     },
     {
-      "key": "camera.anchor.world.tooltip",
-      "value": "Stays exactly where you put it. A tripod: the world moves past it, it does not move."
-    },
-    {
       "key": "camera.anchor.attached",
       "value": "Attached To Something"
-    },
-    {
-      "key": "camera.anchor.attached.tooltip",
-      "value": "Rides something that moves — a vehicle, a lift, a player. The shot travels with it instead of being left behind."
-    },
-    {
-      "key": "camera.anchorFollowsBody",
-      "value": "Move With My Body"
-    },
-    {
-      "key": "camera.anchorFollowsBody.description",
-      "value": "Carries the camera when you physically walk around your room, not just when you move in game. Off is steadier and is what a tripod wants; on keeps the camera with you when you step away from where you started."
     },
     {
       "key": "camera.anchorTarget",
@@ -420,7 +388,7 @@
     },
     {
       "key": "camera.anchorTarget.description",
-      "value": "What the camera is riding. Pick a player here, or use the buttons below to attach it to something in the world."
+      "value": "The spawned prop the camera rides or looks at."
     },
     {
       "key": "camera.anchorTarget.none",
@@ -433,42 +401,6 @@
     {
       "key": "camera.anchorTarget.local",
       "value": "Me"
-    },
-    {
-      "key": "camera.anchorTarget.local.tooltip",
-      "value": "Rides you, wherever you go."
-    },
-    {
-      "key": "camera.anchorToSurface",
-      "value": "Attach To Ground"
-    },
-    {
-      "key": "camera.anchorToSurface.description",
-      "value": "Attaches the camera to whatever it is standing over — a deck, a platform, a lift. The one to use when you have set the camera down on something that moves."
-    },
-    {
-      "key": "camera.anchorToView",
-      "value": "Attach To View"
-    },
-    {
-      "key": "camera.anchorToView.description",
-      "value": "Attaches the camera to whatever it is pointed at, for something you cannot stand it on."
-    },
-    {
-      "key": "camera.anchor.status",
-      "value": "Attachment Status"
-    },
-    {
-      "key": "camera.anchor.status.none",
-      "value": "Nothing picked, so the camera holds where it is."
-    },
-    {
-      "key": "camera.anchor.status.riding",
-      "value": "Riding"
-    },
-    {
-      "key": "camera.anchor.status.lost",
-      "value": "What this was attached to has gone. The camera is holding where it was."
     },
     {
       "key": "camera.sensorSize",
@@ -2023,6 +1955,22 @@
       "value": "Puts a fly switch on the main menu's bar, so the camera can be sent out into the world and brought back without opening this panel. It drives the camera selected here, and lights up while that camera is flying."
     },
     {
+      "key": "camera.flyReturn",
+      "value": "Return After Flying"
+    },
+    {
+      "key": "camera.flyReturn.description",
+      "value": "A camera with a movement drifts back to it once the fly controls rest. Off keeps the camera where you flew it."
+    },
+    {
+      "key": "camera.flyReturnDelay",
+      "value": "Return Delay"
+    },
+    {
+      "key": "camera.flyReturnDelay.description",
+      "value": "Seconds the fly controls must rest before a camera following a subject drifts back to its own spot. 0 returns at once."
+    },
+    {
       "key": "camera.follow",
       "value": "Follow"
     },
@@ -2080,11 +2028,11 @@
     },
     {
       "key": "camera.followTarget",
-      "value": "Player To Film"
+      "value": "Player Or Prop To Film"
     },
     {
       "key": "camera.followTarget.description",
-      "value": "Who the camera follows — you, or any player in the instance."
+      "value": "Who or what the camera follows: you, any player in the instance, or any spawned prop."
     },
     {
       "key": "camera.followPlayspace",
@@ -2529,6 +2477,30 @@
     {
       "key": "settings.graphics.upscalerQuality.tooltip",
       "value": "How much of the full resolution the upscaler renders before rebuilding the image. Lower settings run faster but look softer."
+    },
+    {
+      "key": "settings.graphics.sharpening",
+      "value": "Sharpening"
+    },
+    {
+      "key": "settings.graphics.sharpening.tooltip",
+      "value": "Makes the picture crisper. 0 turns it off. High values can shimmer, most of all in a headset."
+    },
+    {
+      "key": "settings.graphics.anisotropicFiltering",
+      "value": "Angled Texture Sharpness"
+    },
+    {
+      "key": "settings.graphics.anisotropicFiltering.tooltip",
+      "value": "Keeps floors and walls sharp when seen at a slant. Auto follows the quality level."
+    },
+    {
+      "key": "settings.graphics.textureDetail",
+      "value": "Texture Detail"
+    },
+    {
+      "key": "settings.graphics.textureDetail.tooltip",
+      "value": "Lower detail saves video memory but looks softer up close."
     },
     {
       "key": "settings.graphics.upscalerSharpness.tooltip",
@@ -3345,6 +3317,14 @@
     {
       "key": "settings.nameplates.show.tooltip",
       "value": "Display floating name labels above other players in the world."
+    },
+    {
+      "key": "settings.nameplates.showOwn",
+      "value": "Show My Nameplate"
+    },
+    {
+      "key": "settings.nameplates.showOwn.tooltip",
+      "value": "Shows your own nameplate above your head. Only you see it. Mirrors do not show nameplates; use third person to see it."
     },
     {
       "key": "settings.nameplates.menuOnly.tooltip",
@@ -8535,6 +8515,10 @@
       "value": "Render Dispatch"
     },
     {
+      "key": "settings.graphics.performanceBar.scripts",
+      "value": "Scripts by content:"
+    },
+    {
       "key": "settings.graphics.rendering.title",
       "value": "Rendering"
     },
@@ -9212,7 +9196,11 @@
     },
     {
       "key": "settings.graphics.gi.layers.tooltip",
-      "value": "What the ray traced path is allowed to hit. World And Avatars is everything and is how the bounce has always worked. World leaves people out of the trace, so the room still lights itself but nobody tints the wall beside them. Avatars is the cheapest by far, because the traced scene is then a handful of capsules rather than the whole world. Ray traced only - Screen Space bounces whatever the camera already drew and has no scene to filter."
+      "value": "Where the bounced light comes from. Avatars: what glows on avatars and what bounces off them. Worlds: everything except avatars. Both: the world and avatars together. Avatar Glow Only: only what glows on avatars, the cheapest choice. With every choice the light falls on the world and on avatars."
+    },
+    {
+      "key": "settings.graphics.gi.layers.avatarGlow",
+      "value": "Avatar Glow Only"
     },
     {
       "key": "settings.graphics.gi.layers.avatars",
@@ -9220,11 +9208,11 @@
     },
     {
       "key": "settings.graphics.gi.layers.world",
-      "value": "World"
+      "value": "Worlds"
     },
     {
       "key": "settings.graphics.gi.layers.worldAndAvatars",
-      "value": "World + Avatars"
+      "value": "Both"
     },
     {
       "key": "settings.graphics.gi.skinned",
@@ -13077,6 +13065,22 @@
     {
       "key": "settings.remoteAudio.hearingRangeIndicator.tooltip",
       "value": "Show a circle at your feet marking how far away you can hear other players."
+    },
+    {
+      "key": "settings.remoteAudio.useAlternateHearingRange",
+      "value": "Use Alternate Hearing Range"
+    },
+    {
+      "key": "settings.remoteAudio.useAlternateHearingRange.tooltip",
+      "value": "Switch to the alternate range below without changing the hearing range you set. Turn it off to go back."
+    },
+    {
+      "key": "settings.remoteAudio.alternateHearingRange",
+      "value": "Alternate Hearing Range"
+    },
+    {
+      "key": "settings.remoteAudio.alternateHearingRange.tooltip",
+      "value": "How far away you can hear other players while the alternate range is on."
     },
     {
       "key": "settings.microphone.rangeIndicator",
@@ -17817,6 +17821,22 @@
       "value": "Movement"
     },
     {
+      "key": "camera.subjectFacing",
+      "value": "Subject Forward"
+    },
+    {
+      "key": "camera.subjectFacing.description",
+      "value": "Which way counts as the subject's front for anything that turns with them. Body stays steady while they look around, Head follows where they look."
+    },
+    {
+      "key": "camera.subjectFacing.body",
+      "value": "Body"
+    },
+    {
+      "key": "camera.subjectFacing.head",
+      "value": "Head"
+    },
+    {
       "key": "camera.tab.effects",
       "value": "Movement Effects"
     },
@@ -17834,7 +17854,7 @@
     },
     {
       "key": "camera.modifier.rotation",
-      "value": "Camera Aim"
+      "value": "Camera Rotation"
     },
     {
       "key": "camera.modifier.rotation.description",
@@ -17929,6 +17949,66 @@
       "value": "Stays exactly where it was put, like a tripod."
     },
     {
+      "key": "camera.modifier.attachedToAnchor",
+      "value": "Attached To Anchor"
+    },
+    {
+      "key": "camera.modifier.attachedToAnchor.description",
+      "value": "Holds its place on whatever it is attached to, and goes wherever that goes."
+    },
+    {
+      "key": "camera.modifier.lookAtAnchor",
+      "value": "Look At Anchor"
+    },
+    {
+      "key": "camera.modifier.lookAtAnchor.description",
+      "value": "Keeps the anchor dead centre, whether or not the camera is riding it."
+    },
+    {
+      "key": "camera.modifier.customPosition",
+      "value": "Custom"
+    },
+    {
+      "key": "camera.modifier.customPosition.description",
+      "value": "Stands at the world position you type in."
+    },
+    {
+      "key": "camera.modifier.customRotation",
+      "value": "Custom"
+    },
+    {
+      "key": "camera.modifier.customRotation.description",
+      "value": "Keeps the rotation you set."
+    },
+    {
+      "key": "camera.customPositionX",
+      "value": "Position X"
+    },
+    {
+      "key": "camera.customPositionY",
+      "value": "Position Y"
+    },
+    {
+      "key": "camera.customPositionZ",
+      "value": "Position Z"
+    },
+    {
+      "key": "camera.customPosition.description",
+      "value": "World position in metres. Flying the camera updates it."
+    },
+    {
+      "key": "camera.customTilt",
+      "value": "Tilt"
+    },
+    {
+      "key": "camera.customPan",
+      "value": "Pan"
+    },
+    {
+      "key": "camera.customRoll",
+      "value": "Roll"
+    },
+    {
       "key": "camera.modifier.freeLook",
       "value": "Free Look"
     },
@@ -17942,15 +18022,15 @@
     },
     {
       "key": "camera.modifier.lookAtSubject.description",
-      "value": "Keeps the subject dead centre, every frame."
+      "value": "Aims at the subject. Softness sets how far they can move before the camera follows."
     },
     {
-      "key": "camera.modifier.compose",
-      "value": "Soft Look At Subject"
+      "key": "camera.softness",
+      "value": "Softness"
     },
     {
-      "key": "camera.modifier.compose.description",
-      "value": "Holds the subject inside a dead zone and a soft zone, so small movements do not move the camera."
+      "key": "camera.softness.description",
+      "value": "At 0 the subject stays dead centre. Higher lets them drift further across the frame before the camera turns."
     },
     {
       "key": "camera.modifier.matchSubject",
@@ -18007,10 +18087,6 @@
     {
       "key": "camera.modifier.lensOverride.description",
       "value": "Holds the field of view at the value below instead of the Lens slider."
-    },
-    {
-      "key": "camera.modifier.needsSubject",
-      "value": "Idle — this effect needs someone to film, and no Subject is picked."
     },
     {
       "key": "camera.modifier.steadySubject",
@@ -18153,12 +18229,44 @@
       "value": "Their head itself, so it stays centred as they lean, crouch or look around. Focus follows it too."
     },
     {
-      "key": "camera.aimPoint.fullBody",
-      "value": "Full Body"
+      "key": "camera.aimPoint.leftHand",
+      "value": "Left Hand"
     },
     {
-      "key": "camera.aimPoint.fullBody.tooltip",
-      "value": "The middle of the avatar from feet to crown, with the framing sized to their full height so nothing is cut off. Takes the place of Subject Size."
+      "key": "camera.aimPoint.leftHand.tooltip",
+      "value": "This part of their body, so it stays centred as it moves. Focus follows it too."
+    },
+    {
+      "key": "camera.aimPoint.rightHand",
+      "value": "Right Hand"
+    },
+    {
+      "key": "camera.aimPoint.rightHand.tooltip",
+      "value": "This part of their body, so it stays centred as it moves. Focus follows it too."
+    },
+    {
+      "key": "camera.aimPoint.hips",
+      "value": "Hips"
+    },
+    {
+      "key": "camera.aimPoint.hips.tooltip",
+      "value": "This part of their body, so it stays centred as it moves. Focus follows it too."
+    },
+    {
+      "key": "camera.aimPoint.leftFoot",
+      "value": "Left Foot"
+    },
+    {
+      "key": "camera.aimPoint.leftFoot.tooltip",
+      "value": "This part of their body, so it stays centred as it moves. Focus follows it too."
+    },
+    {
+      "key": "camera.aimPoint.rightFoot",
+      "value": "Right Foot"
+    },
+    {
+      "key": "camera.aimPoint.rightFoot.tooltip",
+      "value": "This part of their body, so it stays centred as it moves. Focus follows it too."
     },
     {
       "key": "camera.framingSize",
@@ -18254,11 +18362,11 @@
     },
     {
       "key": "camera.modifier.followPlayer",
-      "value": "One Player"
+      "value": "One Player Or Prop"
     },
     {
       "key": "camera.modifier.followPlayer.description",
-      "value": "One player: you, or whoever is picked from the instance."
+      "value": "One player or prop: you, or whoever or whatever is picked from the instance."
     },
     {
       "key": "camera.modifier.targetGroup",
@@ -18275,14 +18383,6 @@
     {
       "key": "camera.modifier.fixedPoint.description",
       "value": "A place in the world rather than a person. It has no facing, so world axes and a fixed aim are what the other modifiers get."
-    },
-    {
-      "key": "camera.modifier.noSubject",
-      "value": "Nobody"
-    },
-    {
-      "key": "camera.modifier.noSubject.description",
-      "value": "Films no one. Controls that need a subject hold wherever they were."
     },
     {
       "key": "camera.groupIncludesMe",
@@ -18431,6 +18531,34 @@
     {
       "key": "camera.bindingMode.simpleFollow.tooltip",
       "value": "Holds the distance but keeps whatever side the camera is already on, so it never swings around them."
+    },
+    {
+      "key": "camera.bindingMode.faceSubject",
+      "value": "Face Subject"
+    },
+    {
+      "key": "camera.faceSmoothing",
+      "value": "Rotational Smoothing"
+    },
+    {
+      "key": "camera.faceSmoothing.description",
+      "value": "Seconds the camera takes to swing round to face the subject once it follows a turn. Higher is calmer."
+    },
+    {
+      "key": "camera.faceDeadZone",
+      "value": "Rotation Dead Zone"
+    },
+    {
+      "key": "camera.faceDeadZone.description",
+      "value": "Degrees the subject can turn or sway before the camera moves to face them again. Small hip movements inside it are ignored."
+    },
+    {
+      "key": "camera.faceDelay",
+      "value": "Follow Delay"
+    },
+    {
+      "key": "camera.faceDelay.description",
+      "value": "Seconds the subject must stay turned past the dead zone before the camera starts to follow, so a quick glance aside does not move it."
     },
     {
       "key": "camera.noiseProfile.off",
@@ -23255,10 +23383,6 @@
     {
       "key": "loading.bar.seconds",
       "value": "{0} s"
-    },
-    {
-      "key": "loading.bar.remaining",
-      "value": "~{0} left"
     }
   ]
 }

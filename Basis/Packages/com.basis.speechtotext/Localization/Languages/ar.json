@@ -1,0 +1,210 @@
+{
+  "code": "ar",
+  "nativeName": "العربية",
+  "entries": [
+    {
+      "key": "settings.speechtotext.title",
+      "value": "تحويل الكلام إلى نص"
+    },
+    {
+      "key": "settings.speechtotext.enable",
+      "value": "تحويل الكلام إلى نص"
+    },
+    {
+      "key": "settings.speechtotext.enable.tooltip",
+      "value": "يحوّل ما تقوله إلى نص في الدردشة. يعمل على هذا الجهاز ولا يُرسل صوتك إلى أي خدمة. يُنزَّل النموذج مرة واحدة عند أول تشغيل."
+    },
+    {
+      "key": "settings.speechtotext.language",
+      "value": "لغة الكلام"
+    },
+    {
+      "key": "settings.speechtotext.language.tooltip",
+      "value": "اللغة التي تتحدثها. خيار الكشف يحددها لكل جملة، واختيارها بنفسك أدق للجمل القصيرة."
+    },
+    {
+      "key": "settings.speechtotext.language.auto",
+      "value": "كشف"
+    },
+    {
+      "key": "settings.speechtotext.language.ar",
+      "value": "العربية"
+    },
+    {
+      "key": "settings.speechtotext.language.bn",
+      "value": "বাংলা"
+    },
+    {
+      "key": "settings.speechtotext.language.zh",
+      "value": "中文"
+    },
+    {
+      "key": "settings.speechtotext.language.cs",
+      "value": "Čeština"
+    },
+    {
+      "key": "settings.speechtotext.language.da",
+      "value": "Dansk"
+    },
+    {
+      "key": "settings.speechtotext.language.nl",
+      "value": "Nederlands"
+    },
+    {
+      "key": "settings.speechtotext.language.en",
+      "value": "English"
+    },
+    {
+      "key": "settings.speechtotext.language.fi",
+      "value": "Suomi"
+    },
+    {
+      "key": "settings.speechtotext.language.fr",
+      "value": "Français"
+    },
+    {
+      "key": "settings.speechtotext.language.de",
+      "value": "Deutsch"
+    },
+    {
+      "key": "settings.speechtotext.language.el",
+      "value": "Ελληνικά"
+    },
+    {
+      "key": "settings.speechtotext.language.hi",
+      "value": "हिन्दी"
+    },
+    {
+      "key": "settings.speechtotext.language.hu",
+      "value": "Magyar"
+    },
+    {
+      "key": "settings.speechtotext.language.id",
+      "value": "Bahasa Indonesia"
+    },
+    {
+      "key": "settings.speechtotext.language.it",
+      "value": "Italiano"
+    },
+    {
+      "key": "settings.speechtotext.language.ja",
+      "value": "日本語"
+    },
+    {
+      "key": "settings.speechtotext.language.ko",
+      "value": "한국어"
+    },
+    {
+      "key": "settings.speechtotext.language.no",
+      "value": "Norsk"
+    },
+    {
+      "key": "settings.speechtotext.language.pl",
+      "value": "Polski"
+    },
+    {
+      "key": "settings.speechtotext.language.pt",
+      "value": "Português"
+    },
+    {
+      "key": "settings.speechtotext.language.ro",
+      "value": "Română"
+    },
+    {
+      "key": "settings.speechtotext.language.ru",
+      "value": "Русский"
+    },
+    {
+      "key": "settings.speechtotext.language.es",
+      "value": "Español"
+    },
+    {
+      "key": "settings.speechtotext.language.sv",
+      "value": "Svenska"
+    },
+    {
+      "key": "settings.speechtotext.language.tr",
+      "value": "Türkçe"
+    },
+    {
+      "key": "settings.speechtotext.language.uk",
+      "value": "Українська"
+    },
+    {
+      "key": "settings.speechtotext.language.ur",
+      "value": "اردو"
+    },
+    {
+      "key": "settings.speechtotext.language.vi",
+      "value": "Tiếng Việt"
+    },
+    {
+      "key": "settings.speechtotext.english",
+      "value": "الترجمة إلى الإنجليزية"
+    },
+    {
+      "key": "settings.speechtotext.english.tooltip",
+      "value": "يكتب بالإنجليزية أيًا كانت لغتك."
+    },
+    {
+      "key": "settings.speechtotext.model",
+      "value": "النموذج"
+    },
+    {
+      "key": "settings.speechtotext.model.tooltip",
+      "value": "Small أدق ويترجم أفضل ويحتاج نحو 1 غيغابايت من الذاكرة. Base أسرع ويحتاج نحو نصف ذلك."
+    },
+    {
+      "key": "settings.speechtotext.model.small",
+      "value": "Small (250 MB)"
+    },
+    {
+      "key": "settings.speechtotext.model.base",
+      "value": "Base (78 MB)"
+    },
+    {
+      "key": "settings.speechtotext.output",
+      "value": "عندما تتوقف عن الكلام"
+    },
+    {
+      "key": "settings.speechtotext.output.tooltip",
+      "value": "الإرسال إلى الدردشة ينشر كل جملة للجميع. مربع الرسالة يضعها في حقل الدردشة لتراجعها أولًا. الحديث الخاص لا يُرسل إلى الدردشة أبدًا."
+    },
+    {
+      "key": "settings.speechtotext.output.send",
+      "value": "إرسال إلى الدردشة"
+    },
+    {
+      "key": "settings.speechtotext.output.review",
+      "value": "مربع الرسالة"
+    },
+    {
+      "key": "settings.speechtotext.status",
+      "value": "الحالة"
+    },
+    {
+      "key": "settings.speechtotext.status.downloading",
+      "value": "جارٍ التنزيل: {0}%"
+    },
+    {
+      "key": "settings.speechtotext.status.loading",
+      "value": "جارٍ التحميل"
+    },
+    {
+      "key": "settings.speechtotext.status.listening",
+      "value": "يستمع"
+    },
+    {
+      "key": "settings.speechtotext.status.writing",
+      "value": "يكتب"
+    },
+    {
+      "key": "settings.speechtotext.status.paused",
+      "value": "متوقف: الميكروفون مكتوم أو حديث خاص أو الدردشة معطلة"
+    },
+    {
+      "key": "settings.speechtotext.status.failed",
+      "value": "تعذر البدء. أوقفه ثم شغّله للمحاولة مجددًا."
+    }
+  ]
+}

@@ -330,10 +330,21 @@ namespace UnityEngine.Rendering.Universal
         // True if dimensions, msaa samples and slices match. If false, then the attachments cannot be used in the same native render pass.
         internal static bool HasMatchingAttachmentProperties(in RenderTargetInfo rtInfo, in TextureDesc texDesc)
         {
-            return Mathf.Max(rtInfo.msaaSamples, 1) == Mathf.Max((int)texDesc.msaaSamples, 1)
+            return IsCompatibleWithPreRotatedBackBuffer() && Mathf.Max(rtInfo.msaaSamples, 1) == Mathf.Max((int)texDesc.msaaSamples, 1)
                 && rtInfo.width == texDesc.width
                 && rtInfo.height == texDesc.height
                 && rtInfo.volumeDepth == texDesc.slices;
+        }
+
+        // True if pretransform is enabled, is backbuffer and we target extent diffs
+        internal static bool IsCompatibleWithPreRotatedBackBuffer()
+        {
+            var preTransform = Screen.currentSwapChainPreTransform;
+            if (preTransform == SwapchainPreTransform.Rotate90 || 
+                preTransform == SwapchainPreTransform.Rotate270)
+                return false; // because rendergraph URP sees those resource in logical orientation (but in memory its physical and they missmatch extents)
+            
+            return true;
         }
 
         internal static TextureHandle CreateRenderGraphTexture(RenderGraph renderGraph, in TextureDesc desc, string name, bool clear, Color clearColor,

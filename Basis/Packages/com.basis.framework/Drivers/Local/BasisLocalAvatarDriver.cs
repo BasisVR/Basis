@@ -493,6 +493,7 @@ namespace Basis.Scripts.Drivers
                 tposeSoleAvatar = BasisLocalPlayer.Instance.BasisAvatar;
                 TposeSoleHeight = BasisAvatarSole.TryMeasure(BasisLocalPlayer.Instance.AvatarTransform, animator.GetBoneTransform(HumanBodyBones.LeftFoot), animator.GetBoneTransform(HumanBodyBones.RightFoot), CurrentApplyScale(), ActiveAvatarEyeHeight(), out float sole) ? sole : 0f;
                 BasisDebug.Log($"T-pose soles {TposeSoleHeight * 100f:F2} cm from the avatar root", BasisDebug.LogTag.Avatar);
+                Basis.Scripts.UI.NamePlate.BasisLocalNamePlate.MeasureTpose(BasisLocalPlayer.Instance, animator, CurrentApplyScale());
             }
             TposeStateChange?.Invoke();
 

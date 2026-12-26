@@ -53,6 +53,10 @@ namespace Basis.Scripts.Drivers
 
         /// <summary>Raised after main camera render settings (clearFlags, backgroundColor, skybox, clip planes) are applied from a scene.</summary>
         public static event Action RenderSettingsApplied;
+        /// <summary>
+        /// Raised after the main camera's clip planes are set: by a scene, a new avatar size or the clip override.
+        /// </summary>
+        public static event Action ClipPlanesApplied;
 
         public static void RaiseRenderSettingsApplied()
         {
@@ -626,6 +630,7 @@ namespace Basis.Scripts.Drivers
                 float overrideFar = Mathf.Max(BasisSettingsDefaults.CameraClipFar.RawValue, overrideNear + 1e-3f);
                 Camera.nearClipPlane = overrideNear;
                 Camera.farClipPlane = overrideFar;
+                ClipPlanesApplied?.Invoke();
                 return;
             }
             // Ensure that the near clip plane is never far enough away that the avatar body clips through it.
@@ -642,6 +647,7 @@ namespace Basis.Scripts.Drivers
                 Camera.nearClipPlane = Mathf.Clamp(DesiredClipNear, eyeHeightMeters / 128.0f, eyeHeightMeters / 32.0f);
                 Camera.farClipPlane = Mathf.Clamp(DesiredClipFar, eyeHeightMeters * 128.0f, eyeHeightMeters * 8192.0f);
             }
+            ClipPlanesApplied?.Invoke();
         }
         /// <summary>
         /// Generates the collision mask for the camera in third-person mode.

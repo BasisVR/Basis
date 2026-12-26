@@ -46,6 +46,35 @@ public sealed class BasisRingBuffer<T>
         }
     }
 
+    /// <summary>The element <paramref name="index"/> places after the oldest.</summary>
+    public T this[int index]
+    {
+        get
+        {
+            if ((uint)index >= (uint)_count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(index));
+            }
+            return _data[(_head + index) % _data.Length];
+        }
+    }
+
+    /// <summary>Puts an item <paramref name="index"/> places after the oldest and moves the newer ones back. Throws when full.</summary>
+    public void Insert(int index, T item)
+    {
+        if ((uint)index > (uint)_count || _count == _data.Length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(index));
+        }
+        for (int i = _count; i > index; i--)
+        {
+            _data[(_head + i) % _data.Length] = _data[(_head + i - 1) % _data.Length];
+        }
+        _data[(_head + index) % _data.Length] = item;
+        _tail = (_tail + 1) % _data.Length;
+        _count++;
+    }
+
     /// <summary>Returns the oldest element without removing it. False if empty.</summary>
     public bool TryPeekOldest(out T item)
     {

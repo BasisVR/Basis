@@ -41,12 +41,27 @@ public static class BasisRemoteInterpolationCore
     /// SQUAD and visually indistinguishable at network step sizes.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static quaternion Rotation(quaternion p0, quaternion p1, quaternion p2, quaternion p3, float t)
+    public static quaternion Rotation(quaternion p0, quaternion p1, quaternion p2, quaternion p3, float t) => Rotation(p0, p1, p2, p3, t, 1f, 1f);
+
+    /// <summary>
+    /// <see cref="Rotation(quaternion, quaternion, quaternion, quaternion, float)"/> with the share the outer snapshots have in
+    /// the tangents. Below 1 beside a window longer than this one, so the motion keeps its speed across the seam.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static quaternion Rotation(quaternion p0, quaternion p1, quaternion p2, quaternion p3, float t, float before, float after)
     {
         float4 a = p0.value, b = p1.value, c = p2.value, d = p3.value;
         if (math.dot(b, a) < 0f) a = -a;
         if (math.dot(b, c) < 0f) c = -c;
         if (math.dot(b, d) < 0f) d = -d;
+        if (before != 1f)
+        {
+            a = c + (a - c) * before;
+        }
+        if (after != 1f)
+        {
+            d = b + (d - b) * after;
+        }
 
         float t2 = t * t, t3 = t2 * t;
         float4 r = 0.5f * ((2f * b)

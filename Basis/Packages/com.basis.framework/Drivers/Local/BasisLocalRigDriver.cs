@@ -163,6 +163,7 @@ namespace Basis.Scripts.Drivers
         private NativeArray<quaternion> rotInputs, rotOutputs;
         private NativeArray<byte> posModeNative, rotModeNative;
         private NativeArray<float4> posTuning, rotTuning;
+        private NativeArray<float2> posTrail, rotTrail;
         private NativeArray<float3> fallbackPosStates;
         private NativeArray<quaternion> fallbackRotStates;
         private NativeArray<BasisEuroVec3State> euroPosStates;
@@ -329,6 +330,8 @@ namespace Basis.Scripts.Drivers
             rotModeNative = new NativeArray<byte>(SlotCount, Allocator.Persistent);
             posTuning = new NativeArray<float4>(SlotCount, Allocator.Persistent);
             rotTuning = new NativeArray<float4>(SlotCount, Allocator.Persistent);
+            posTrail = new NativeArray<float2>(SlotCount, Allocator.Persistent);
+            rotTrail = new NativeArray<float2>(SlotCount, Allocator.Persistent);
             fallbackPosStates = new NativeArray<float3>(SlotCount, Allocator.Persistent);
             fallbackRotStates = new NativeArray<quaternion>(SlotCount, Allocator.Persistent);
             euroPosStates = new NativeArray<BasisEuroVec3State>(SlotCount, Allocator.Persistent);
@@ -351,6 +354,8 @@ namespace Basis.Scripts.Drivers
             if (rotModeNative.IsCreated) rotModeNative.Dispose();
             if (posTuning.IsCreated) posTuning.Dispose();
             if (rotTuning.IsCreated) rotTuning.Dispose();
+            if (posTrail.IsCreated) posTrail.Dispose();
+            if (rotTrail.IsCreated) rotTrail.Dispose();
             if (fallbackPosStates.IsCreated) fallbackPosStates.Dispose();
             if (fallbackRotStates.IsCreated) fallbackRotStates.Dispose();
             if (euroPosStates.IsCreated) euroPosStates.Dispose();
@@ -387,6 +392,7 @@ namespace Basis.Scripts.Drivers
         [NoAutoStaticsCleanup] private static readonly float4[] groupPosTuning = new float4[BasisSmoothingProfiles.GroupCount], groupRotTuning = new float4[BasisSmoothingProfiles.GroupCount];
         [NoAutoStaticsCleanup] private static readonly bool[] groupOff = new bool[BasisSmoothingProfiles.GroupCount];
         [NoAutoStaticsCleanup] private static readonly BasisTrackingHardware[] groupHardware = new BasisTrackingHardware[BasisSmoothingProfiles.GroupCount];
+        private static float2 handPosTrail, handRotTrail;
         private static void ResolveGroupHardware()
         {
             for (int Index = 0; Index < groupHardware.Length; Index++)
@@ -469,6 +475,12 @@ namespace Basis.Scripts.Drivers
                 float minCutoff = profile.MinCutoff / strength, dCutoff = profile.DerivativeCutoff / strength;
                 groupPosTuning[Index] = new float4(minCutoff, profile.Beta, dCutoff, ExpAlpha(profile.PositionHz / strength, deltaTime));
                 groupRotTuning[Index] = new float4(minCutoff, profile.Beta, dCutoff, ExpAlpha(profile.RotationHz / strength, deltaTime));
+                if (Index == (int)BasisSmoothingGroup.Hands)
+                {
+                    // The poses come scaled by the device scale, so the distance a hand may trail is too.
+                    handPosTrail = profile.HandPositionTrail * BasisHeightDriver.DeviceScale;
+                    handRotTrail = profile.HandRotationTrail;
+                }
             }
         }
         public void OnTPose() => OnTPose(BasisLocalAvatarDriver.CurrentlyTposing);
@@ -1115,6 +1127,8 @@ namespace Basis.Scripts.Drivers
                     posModePtr[i] = newPosMode;
                     rotModePtr[i] = newRotMode;
                 }
+                posTrail[sLeftHand] = posTrail[sRightHand] = handPosTrail;
+                rotTrail[sLeftHand] = rotTrail[sRightHand] = handRotTrail;
                 posModePtr[sLeftShoulder] = (byte)BasisFilterMode.Passthrough;
                 posModePtr[sRightShoulder] = (byte)BasisFilterMode.Passthrough;
             }
@@ -1132,11 +1146,11 @@ namespace Basis.Scripts.Drivers
             Matrix4x4 playspaceMatrix = BasisLocalPlayer.localToWorldMatrix;
             var posJob = new BasisBatchPositionFilterJob
             {
-                mode = posModeNative, rawInputs = posInputs, tuning = posTuning, euroStates = euroPosStates, fallbackStates = fallbackPosStates, outputs = posOutputs, dt = safeDt, playspaceToWorld = playspaceMatrix,
+                mode = posModeNative, rawInputs = posInputs, tuning = posTuning, trail = posTrail, euroStates = euroPosStates, fallbackStates = fallbackPosStates, outputs = posOutputs, dt = safeDt, playspaceToWorld = playspaceMatrix,
             };
             var rotJob = new BasisBatchRotationFilterJob
             {
-                mode = rotModeNative, rawInputs = rotInputs, tuning = rotTuning, euroStates = euroRotStates, fallbackStates = fallbackRotStates, outputs = rotOutputs, dt = safeDt, playspaceRotation = playspaceMatrix.rotation,
+                mode = rotModeNative, rawInputs = rotInputs, tuning = rotTuning, trail = rotTrail, euroStates = euroRotStates, fallbackStates = fallbackRotStates, outputs = rotOutputs, dt = safeDt, playspaceRotation = playspaceMatrix.rotation,
             };
             posJob.Run(SlotCount);
             rotJob.Run(SlotCount);

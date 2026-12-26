@@ -14,6 +14,7 @@ namespace Cilbox
 	{
 		[NonSerialized] internal CilboxClass[] profilerClasses;
 		[NonSerialized] internal CilboxProfileBox profilerState;
+		[NonSerialized] internal string scriptTimeName;
 	}
 	internal sealed class CilboxProfileEntry
 	{
@@ -604,11 +605,22 @@ namespace Cilbox
 		static void Describe(CilboxProfileBox state)
 		{
 			CilboxBasisCommon box = state.Box;
-			state.Kind = box is CilboxAvatarBasis ? KindAvatar : box is CilboxPropBasis ? KindProp : KindWorld;
+			state.Kind = KindOf(box);
+			state.Name = Clean(ContentName(box), 14);
+		}
+		static int KindOf(CilboxBasisCommon box) => box is CilboxAvatarBasis ? KindAvatar : box is CilboxPropBasis ? KindProp : KindWorld;
+		static string ContentName(CilboxBasisCommon box)
+		{
 			string name = BasisContent.TryResolve(box, out BasisContentBase content) ? content.BasisBundleDescription?.AssetBundleName : null;
 			if (string.IsNullOrEmpty(name)) name = box.gameObject.scene.name;
 			if (string.IsNullOrEmpty(name)) name = box.name;
-			state.Name = Clean(name, 14);
+			return name;
+		}
+		internal static void AddScriptTime(CilboxBasisCommon box, BasisContentScriptTimes times)
+		{
+			box.scriptTimeName ??= Basis.BasisUI.BasisExternalLinks.CleanName(ContentName(box));
+			int kind = KindOf(box);
+			times.Add(kind == KindAvatar ? BasisContentScriptKind.Avatar : kind == KindProp ? BasisContentScriptKind.Prop : BasisContentScriptKind.World, box.scriptTimeName, box.usSpentLastFrame / 1000d);
 		}
 		static StackElement Enter(CilMetadataTokenInfo token, ArraySegment<StackElement> stack, ArraySegment<StackElement> parameters)
 		{

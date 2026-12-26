@@ -841,6 +841,11 @@ namespace Basis.Scripts.UI.NamePlate
             TextMeshPro bubbleText = namePlate.GetBubbleSourceText();
             if (bubbleText == null) return;
 
+            GenerateChatBubble(bubbleText, namePlate.ChatText.transform, namePlate.ChatBubbleFilter, namePlate.ChatBubbleRenderer, namePlate.NameHidden);
+        }
+
+        internal static void GenerateChatBubble(TextMeshPro bubbleText, Transform chatText, MeshFilter bubbleFilter, MeshRenderer bubbleRenderer, bool nameHidden)
+        {
             bubbleText.ForceMeshUpdate();
             Vector2 textSize = bubbleText.GetRenderedValues(true);
 
@@ -848,21 +853,21 @@ namespace Basis.Scripts.UI.NamePlate
             float halfWidth = Mathf.Max((textSize.x / 2f) + padding, 6f);
             float halfHeight = Mathf.Max((textSize.y / 2f) + padding, 3f);
 
-            if (namePlate.ChatBubbleFilter.sharedMesh != null)
+            if (bubbleFilter.sharedMesh != null)
             {
-                Object.Destroy(namePlate.ChatBubbleFilter.sharedMesh);
+                Object.Destroy(bubbleFilter.sharedMesh);
             }
-            namePlate.ChatBubbleFilter.sharedMesh = GenerateRoundedQuad(halfWidth, halfHeight, "Chat Bubble Quad");
+            bubbleFilter.sharedMesh = GenerateRoundedQuad(halfWidth, halfHeight, "Chat Bubble Quad");
 
-            if (namePlate.ChatBubbleRenderer.sharedMaterial == null)
+            if (bubbleRenderer.sharedMaterial == null)
             {
-                namePlate.ChatBubbleRenderer.sharedMaterial = BasisNamePlateDepthMaterials.Surface(SelectedNamePlateMaterial);
+                bubbleRenderer.sharedMaterial = BasisNamePlateDepthMaterials.Surface(SelectedNamePlateMaterial);
             }
 
             float chatScale = NamePlateSize > 0.0001f ? (ChatSize / NamePlateSize) : ChatSize;
-            float localY = (namePlate.NameHidden ? -ChatNameClearance : ChatNameClearance + ChatBubbleGap) + (halfHeight * chatScale);
-            ApplyChatObjectTransform(namePlate.ChatText.transform, chatScale, localY);
-            ApplyChatObjectTransform(namePlate.ChatBubbleFilter.transform, chatScale, localY);
+            float localY = (nameHidden ? -ChatNameClearance : ChatNameClearance + ChatBubbleGap) + (halfHeight * chatScale);
+            ApplyChatObjectTransform(chatText, chatScale, localY);
+            ApplyChatObjectTransform(bubbleFilter.transform, chatScale, localY);
         }
 
         private static void ApplyChatObjectTransform(Transform t, float scale, float localY)

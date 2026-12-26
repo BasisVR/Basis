@@ -1,0 +1,210 @@
+{
+  "code": "zh-Hant",
+  "nativeName": "繁體中文",
+  "entries": [
+    {
+      "key": "settings.speechtotext.title",
+      "value": "語音轉文字"
+    },
+    {
+      "key": "settings.speechtotext.enable",
+      "value": "語音轉文字"
+    },
+    {
+      "key": "settings.speechtotext.enable.tooltip",
+      "value": "把你說的話變成聊天文字。在本裝置上執行，你的聲音不會傳送到語音服務。模型在首次開啟時下載一次。"
+    },
+    {
+      "key": "settings.speechtotext.language",
+      "value": "說話語言"
+    },
+    {
+      "key": "settings.speechtotext.language.tooltip",
+      "value": "你說的語言。「偵測」會逐句判斷；對於短句，直接選擇語言更可靠。"
+    },
+    {
+      "key": "settings.speechtotext.language.auto",
+      "value": "偵測"
+    },
+    {
+      "key": "settings.speechtotext.language.ar",
+      "value": "العربية"
+    },
+    {
+      "key": "settings.speechtotext.language.bn",
+      "value": "বাংলা"
+    },
+    {
+      "key": "settings.speechtotext.language.zh",
+      "value": "中文"
+    },
+    {
+      "key": "settings.speechtotext.language.cs",
+      "value": "Čeština"
+    },
+    {
+      "key": "settings.speechtotext.language.da",
+      "value": "Dansk"
+    },
+    {
+      "key": "settings.speechtotext.language.nl",
+      "value": "Nederlands"
+    },
+    {
+      "key": "settings.speechtotext.language.en",
+      "value": "English"
+    },
+    {
+      "key": "settings.speechtotext.language.fi",
+      "value": "Suomi"
+    },
+    {
+      "key": "settings.speechtotext.language.fr",
+      "value": "Français"
+    },
+    {
+      "key": "settings.speechtotext.language.de",
+      "value": "Deutsch"
+    },
+    {
+      "key": "settings.speechtotext.language.el",
+      "value": "Ελληνικά"
+    },
+    {
+      "key": "settings.speechtotext.language.hi",
+      "value": "हिन्दी"
+    },
+    {
+      "key": "settings.speechtotext.language.hu",
+      "value": "Magyar"
+    },
+    {
+      "key": "settings.speechtotext.language.id",
+      "value": "Bahasa Indonesia"
+    },
+    {
+      "key": "settings.speechtotext.language.it",
+      "value": "Italiano"
+    },
+    {
+      "key": "settings.speechtotext.language.ja",
+      "value": "日本語"
+    },
+    {
+      "key": "settings.speechtotext.language.ko",
+      "value": "한국어"
+    },
+    {
+      "key": "settings.speechtotext.language.no",
+      "value": "Norsk"
+    },
+    {
+      "key": "settings.speechtotext.language.pl",
+      "value": "Polski"
+    },
+    {
+      "key": "settings.speechtotext.language.pt",
+      "value": "Português"
+    },
+    {
+      "key": "settings.speechtotext.language.ro",
+      "value": "Română"
+    },
+    {
+      "key": "settings.speechtotext.language.ru",
+      "value": "Русский"
+    },
+    {
+      "key": "settings.speechtotext.language.es",
+      "value": "Español"
+    },
+    {
+      "key": "settings.speechtotext.language.sv",
+      "value": "Svenska"
+    },
+    {
+      "key": "settings.speechtotext.language.tr",
+      "value": "Türkçe"
+    },
+    {
+      "key": "settings.speechtotext.language.uk",
+      "value": "Українська"
+    },
+    {
+      "key": "settings.speechtotext.language.ur",
+      "value": "اردو"
+    },
+    {
+      "key": "settings.speechtotext.language.vi",
+      "value": "Tiếng Việt"
+    },
+    {
+      "key": "settings.speechtotext.english",
+      "value": "翻譯成英文"
+    },
+    {
+      "key": "settings.speechtotext.english.tooltip",
+      "value": "無論你說哪種語言，都寫成英文。"
+    },
+    {
+      "key": "settings.speechtotext.model",
+      "value": "模型"
+    },
+    {
+      "key": "settings.speechtotext.model.tooltip",
+      "value": "Small 更準確，翻譯更好，約需 1 GB 記憶體。Base 更快，約需一半記憶體。"
+    },
+    {
+      "key": "settings.speechtotext.model.small",
+      "value": "Small (250 MB)"
+    },
+    {
+      "key": "settings.speechtotext.model.base",
+      "value": "Base (78 MB)"
+    },
+    {
+      "key": "settings.speechtotext.output",
+      "value": "停止說話時"
+    },
+    {
+      "key": "settings.speechtotext.output.tooltip",
+      "value": "「傳送到聊天」會把每句話發給所有人。「訊息框」會先放進聊天輸入框供你檢查。私下交談絕不會傳送到聊天。"
+    },
+    {
+      "key": "settings.speechtotext.output.send",
+      "value": "傳送到聊天"
+    },
+    {
+      "key": "settings.speechtotext.output.review",
+      "value": "訊息框"
+    },
+    {
+      "key": "settings.speechtotext.status",
+      "value": "狀態"
+    },
+    {
+      "key": "settings.speechtotext.status.downloading",
+      "value": "正在下載：{0}%"
+    },
+    {
+      "key": "settings.speechtotext.status.loading",
+      "value": "正在載入"
+    },
+    {
+      "key": "settings.speechtotext.status.listening",
+      "value": "正在聆聽"
+    },
+    {
+      "key": "settings.speechtotext.status.writing",
+      "value": "正在書寫"
+    },
+    {
+      "key": "settings.speechtotext.status.paused",
+      "value": "已暫停：靜音、私下交談或聊天已關閉"
+    },
+    {
+      "key": "settings.speechtotext.status.failed",
+      "value": "無法啟動。請關閉後重新開啟。"
+    }
+  ]
+}

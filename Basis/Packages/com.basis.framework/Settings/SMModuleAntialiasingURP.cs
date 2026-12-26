@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Basis.BasisUI;
 using Basis.Scripts.Device_Management;
 using Basis.Scripts.Drivers;
+using Basis.Scripts.Rendering;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -23,7 +24,9 @@ public class SMModuleAntialiasingURP : BasisSettingsBase
     public static readonly string[] DlssModelLabelKeys = { "settings.graphics.dlssModel.auto", "settings.graphics.dlssModel.default", "settings.graphics.dlssModel.k", "settings.graphics.dlssModel.m", "settings.graphics.dlssModel.l" };
     public static bool TemporalUpscalerActive { get; private set; }
     public static event Action TemporalUpscalerChanged;
-    public static float UpscalerSharpness => Mathf.Clamp01(BasisSettingsDefaults.UpscalerSharpness.RawValue);
+    private const string Fsr1UpscalerId = "amd.fsr1";
+    // An upscaler that sharpens takes the stronger of its own setting and Sharpening, and the picture is not sharpened a second time.
+    public static float UpscalerSharpness => Mathf.Clamp01(Mathf.Max(BasisSettingsDefaults.UpscalerSharpness.RawValue, BasisSettingsDefaults.Sharpening.RawValue));
     private const string Rtx40OrNewerPattern = @"\bRTX\s+(?:PRO\s+)?[4-9]0[5-9]0\b|\bAda\b|\bBlackwell\b";
     private static string requestedUpscalerId = string.Empty;
     private static string requestedQuality;
@@ -122,7 +125,7 @@ public class SMModuleAntialiasingURP : BasisSettingsBase
             ApplyUpscaler(requestedUpscalerId);
             return;
         }
-        if (matchedSettingName == BasisSettingsDefaults.UpscalerSharpness.BindingKey || matchedSettingName == BasisSettingsDefaults.DlssModel.BindingKey)
+        if (matchedSettingName == BasisSettingsDefaults.UpscalerSharpness.BindingKey || matchedSettingName == BasisSettingsDefaults.Sharpening.BindingKey || matchedSettingName == BasisSettingsDefaults.DlssModel.BindingKey)
         {
             ApplyUpscaler(requestedUpscalerId);
             return;
@@ -177,7 +180,7 @@ public class SMModuleAntialiasingURP : BasisSettingsBase
                 upscalerId = "unity.point";
                 break;
             case "fsr":
-                upscalerId = "amd.fsr1";
+                upscalerId = Fsr1UpscalerId;
                 break;
             case "stp":
                 upscalerId = "unity.stp";
@@ -245,6 +248,7 @@ public class SMModuleAntialiasingURP : BasisSettingsBase
         }
         cameraSharpening = sharpenOnCamera ? UpscalerSharpness : 0f;
         ApplyCameraSharpening();
+        BasisSharpening.Set(temporal ? 0f : BasisSettingsDefaults.Sharpening.RawValue, requestedUpscalerId == Fsr1UpscalerId && !BasisDeviceManagement.IsCurrentModeVR());
         if (temporal != TemporalUpscalerActive)
         {
             TemporalUpscalerActive = temporal;

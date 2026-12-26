@@ -14,7 +14,14 @@ namespace Basis.Scripts.Networking.NetworkedAvatar
         public const int BoneCount = BasisBoneRotationCompression.SyncBoneCount; // 51 (excludes Hips, Eyes, Jaw)
         public const int FingerCount = BasisBoneRotationCompression.FingerChannelCount; // 10 curl/splay pairs
         public byte Sequence;
+        /// <summary>When playback reaches this frame, on the sender's clock.</summary>
         public double ServerTimeSeconds;
+        /// <summary>When the packet came in, on <see cref="Clock"/> (0: not stamped).</summary>
+        public double ReceivedAt;
+        /// <summary>The playback's own notes: the frame's unwrapped number, and the frames missing before it.</summary>
+        internal int Step;
+        internal float Missing;
+        public static double Clock => System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
         // Position/Rotation carry the HIPS world pose (sent in the high-precision
         // 12+7 byte slots). Root world is derived on the receiver from this pose
         // plus the local deltas below — so the visually anchored bone gets the
@@ -89,6 +96,7 @@ namespace Basis.Scripts.Networking.NetworkedAvatar
             RawLength = length;
             RawQuality = quality;
             SecondsInterval = secondsInterval;
+            ReceivedAt = Clock;
         }
 
         public bool IsDisposed = false;
@@ -130,6 +138,10 @@ namespace Basis.Scripts.Networking.NetworkedAvatar
             EnsureAllocated();
 
             Sequence = 0;
+            ServerTimeSeconds = 0;
+            ReceivedAt = 0;
+            Step = 0;
+            Missing = 0f;
             Rotation = quaternion.identity;
             Scale = new float3(1f, 1f, 1f);
             Position = new float3(0f, 0f, 0f);

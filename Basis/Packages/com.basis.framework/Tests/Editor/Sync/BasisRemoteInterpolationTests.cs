@@ -296,6 +296,8 @@ namespace Basis.Tests.Sync
             var times = new NativeArray<double>(1, Allocator.TempJob);
             var dts = new NativeArray<double>(1, Allocator.TempJob);
             var skip = new NativeArray<byte>(1, Allocator.TempJob);
+            var outer = new NativeArray<float2>(1, Allocator.TempJob);
+            outer[0] = new float2(1f, 1f);
             _rng = 11u;
             quaternion held = RndQ();
             for (int i = 0; i < bones; i++)
@@ -310,7 +312,7 @@ namespace Basis.Tests.Sync
             times[0] = 0.5; dts[0] = 1.0 / 144.0;
             var job = new BasisRemoteNetworkDriver.InterpolateBoneRotationsJob
             {
-                P0Bones = p0, PreviousBones = p1, TargetBones = p2, P3Bones = p3,
+                P0Bones = p0, PreviousBones = p1, TargetBones = p2, P3Bones = p3, OuterWeights = outer,
                 InterpolationTimes = times, DeltaTimeSeconds = dts, SkipBones = skip, OutputBones = outQ,
                 FilterMinCutoffHz = 1.5f, HeadFilterMinCutoffHz = 0.8f, FilterBeta = 250f
             };
@@ -325,7 +327,7 @@ namespace Basis.Tests.Sync
                 Assert.That(math.all(outQ[i].value == quaternion.identity.value), Is.True, $"bone {i} drifted after settling");
             for (int i = 1; i < bones; i += 2)
                 Assert.That(AngleDeg(outQ[i], held), Is.LessThan(1e-3f), $"bone {i} drifted after settling");
-            p0.Dispose(); p1.Dispose(); p2.Dispose(); p3.Dispose(); outQ.Dispose(); times.Dispose(); dts.Dispose(); skip.Dispose();
+            p0.Dispose(); p1.Dispose(); p2.Dispose(); p3.Dispose(); outQ.Dispose(); times.Dispose(); dts.Dispose(); skip.Dispose(); outer.Dispose();
         }
 
         // ── RingBuffer peek used to supply p3 without consuming the staged frame ──
@@ -401,6 +403,34 @@ namespace Basis.Tests.Sync
             Assert.That(d, Is.EqualTo(10), "peeked element is still the next dequeue");
             Assert.That(rb.TryPeekOldest(out int p2), Is.True);
             Assert.That(p2, Is.EqualTo(20));
+        }
+
+        [Test]
+        public void RingBuffer_Insert_KeepsOrderAcrossTheWrap()
+        {
+            var rb = new BasisRingBuffer<int>(5);
+            for (int i = 0; i < 4; i++)
+            {
+                rb.EnqueueOverwriteOldest(-1);
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                rb.TryDequeueOldest(out _);
+            }
+            rb.EnqueueOverwriteOldest(10);
+            rb.EnqueueOverwriteOldest(30);
+            rb.Insert(1, 20);
+            rb.Insert(0, 5);
+            rb.Insert(4, 40);
+            Assert.That(rb.Count, Is.EqualTo(5));
+            Assert.That(rb[0], Is.EqualTo(5));
+            Assert.That(rb[4], Is.EqualTo(40));
+            Assert.Throws<ArgumentOutOfRangeException>(() => rb.Insert(1, 99), "full");
+            foreach (int expected in new[] { 5, 10, 20, 30, 40 })
+            {
+                rb.TryDequeueOldest(out int value);
+                Assert.That(value, Is.EqualTo(expected));
+            }
         }
     }
 }

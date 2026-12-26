@@ -101,7 +101,7 @@ namespace UnityEditor
         }
 
         /// <inheritdoc />
-        protected internal override Object[] GetEmissives()
+        protected override Object[] GetEmissives()
         {
             HashSet<Material> materials = new HashSet<Material>();
             foreach (var mr in GetObjectsForLightingExplorer<MeshRenderer>())

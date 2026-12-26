@@ -217,30 +217,37 @@ namespace Basis.Network.Server.Generic
             // Append rather than replace. A peer picks up images repeatedly now - once on join and
             // again each time they walk into range of another card - and overwriting the job would
             // throw away whatever of the previous batch had not gone out yet.
-            if (_replays.TryGetValue(peer.Id, out ReplayJob existing))
+            ReplayJob job = null;
+            while (true)
             {
-                lock (existing.Sync)
+                if (_replays.TryGetValue(peer.Id, out ReplayJob existing))
                 {
-                    if (!existing.Retired)
+                    lock (existing.Sync)
                     {
-                        existing.Payloads.AddRange(payloads);
-                        existing.Peer = peer;
-                        EnsurePump();
-                        return true;
+                        if (!existing.Retired)
+                        {
+                            existing.Payloads.AddRange(payloads);
+                            existing.Peer = peer;
+                            EnsurePump();
+                            return true;
+                        }
                     }
                 }
+
+                job ??= new ReplayJob
+                {
+                    Peer = peer,
+                    Payloads = payloads,
+                    Cursor = 0,
+                    Tokens = ratePerSecond * BurstSeconds,
+                    LastRefillTicks = DateTime.UtcNow.Ticks,
+                };
+
+                if (existing == null ? _replays.TryAdd(peer.Id, job) : _replays.TryUpdate(peer.Id, job, existing))
+                {
+                    break;
+                }
             }
-
-            var job = new ReplayJob
-            {
-                Peer = peer,
-                Payloads = payloads,
-                Cursor = 0,
-                Tokens = ratePerSecond * BurstSeconds,
-                LastRefillTicks = DateTime.UtcNow.Ticks,
-            };
-
-            _replays[peer.Id] = job;
             EnsurePump();
             return true;
         }
@@ -299,7 +306,7 @@ namespace Basis.Network.Server.Generic
                 // transport's TrySend is what it says it is.
                 if (send == null || ratePerSecond <= 0 || job.Peer == null)
                 {
-                    _replays.TryRemove(pair.Key, out _);
+                    ((ICollection<KeyValuePair<int, ReplayJob>>)_replays).Remove(pair);
                     continue;
                 }
 
@@ -341,7 +348,7 @@ namespace Basis.Network.Server.Generic
                 }
                 if (retired)
                 {
-                    _replays.TryRemove(pair.Key, out _);
+                    ((ICollection<KeyValuePair<int, ReplayJob>>)_replays).Remove(pair);
                 }
             }
         }

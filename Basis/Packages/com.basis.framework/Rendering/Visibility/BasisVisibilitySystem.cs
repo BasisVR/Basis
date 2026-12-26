@@ -108,19 +108,41 @@ namespace Basis.Scripts.Rendering
                     continue;
                 }
 
+                Vector3 position = camera.transform.position;
                 GeometryUtility.CalculateFrustumPlanes(camera, _planeScratch);
-                _cameras[_cameraCount] = new BasisVisibilityCamera
+                AddScratchFrustum(position);
+                // Each eye sees further to its outer side than the camera's own centred projection does.
+                if (camera.stereoEnabled)
                 {
-                    Plane0 = ToFloat4(_planeScratch[0]),
-                    Plane1 = ToFloat4(_planeScratch[1]),
-                    Plane2 = ToFloat4(_planeScratch[2]),
-                    Plane3 = ToFloat4(_planeScratch[3]),
-                    Plane4 = ToFloat4(_planeScratch[4]),
-                    Plane5 = ToFloat4(_planeScratch[5]),
-                    Position = camera.transform.position,
-                };
-                _cameraCount++;
+                    AddEye(camera, Camera.StereoscopicEye.Left, position);
+                    AddEye(camera, Camera.StereoscopicEye.Right, position);
+                }
             }
+        }
+
+        private static void AddEye(Camera camera, Camera.StereoscopicEye eye, Vector3 position)
+        {
+            Matrix4x4 projection = camera.GetStereoProjectionMatrix(eye);
+            if (_cameraCount >= MaxCameras || projection.m33 != 0f)
+            {
+                return;
+            }
+            GeometryUtility.CalculateFrustumPlanes(projection * camera.GetStereoViewMatrix(eye), _planeScratch);
+            AddScratchFrustum(position);
+        }
+
+        private static void AddScratchFrustum(Vector3 position)
+        {
+            _cameras[_cameraCount++] = new BasisVisibilityCamera
+            {
+                Plane0 = ToFloat4(_planeScratch[0]),
+                Plane1 = ToFloat4(_planeScratch[1]),
+                Plane2 = ToFloat4(_planeScratch[2]),
+                Plane3 = ToFloat4(_planeScratch[3]),
+                Plane4 = ToFloat4(_planeScratch[4]),
+                Plane5 = ToFloat4(_planeScratch[5]),
+                Position = position,
+            };
         }
 
         public static JobHandle Schedule(JobHandle dependsOn)

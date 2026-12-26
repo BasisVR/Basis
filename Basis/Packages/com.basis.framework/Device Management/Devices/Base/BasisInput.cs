@@ -58,6 +58,13 @@ namespace Basis.Scripts.Device_Management.Devices
         /// </summary>
         [System.NonSerialized]
         public bool PoseLost;
+        /// <summary>
+        /// The device reports neither a position nor a rotation (asleep, switched off or gone), so its pointer still sits at the
+        /// last pose. A controller that keeps its rotation still points and does not count.
+        /// </summary>
+        [System.NonSerialized] public bool PointerPoseLost;
+        /// <summary>The pointer is at rest at an old pose. A press held through a short loss keeps it, or the press would end and begin again.</summary>
+        public bool PointerStale => PointerPoseLost && CurrentInputState.Trigger <= 0f;
 
         /// <summary>
         /// Vertical lift applied to the last pose. Cached samples retain their original lift
@@ -985,7 +992,7 @@ namespace Basis.Scripts.Device_Management.Devices
             {
                 return;
             }
-            bool pointerActive = PointerActive;
+            bool pointerActive = PointerActive && !PointerStale;
             bool rayBlocked = pointerActive && BasisHandBlocks.IsBlocked(this, BasisHandBlockKind.Raycast);
             if (pointerActive && !rayBlocked)
             {
