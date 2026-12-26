@@ -582,6 +582,16 @@
       },
       "url": "https://packages.unity.com"
     },
+    "com.valvesoftware.openxr.utils": {
+      "version": "https://github.com/ValveSoftware/Unity.git?path=com.valvesoftware.openxr.utils#7e842352310fc2cb458ac6b127ce1afc233173a1",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.xr.openxr": "1.16.0",
+        "com.unity.inputsystem": "1.7.0"
+      },
+      "hash": "7e842352310fc2cb458ac6b127ce1afc233173a1"
+    },
     "com.valvesoftware.unity.openvr": {
       "version": "file:com.valvesoftware.unity.openvr",
       "depth": 0,
