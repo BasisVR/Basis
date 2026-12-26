@@ -156,6 +156,10 @@
     {
       "id": "jp.keijiro.klak.syphon",
       "version": "https://github.com/BasisVR/KlakSyphon.git"
+    },
+    {
+      "id": "town.mr.vrsl-urp",
+      "version": "https://github.com/towneh/vrsl-urp.git"
     }
   ]
 }
