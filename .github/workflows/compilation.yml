@@ -319,6 +319,7 @@ jobs:
       projectPath: Basis
       buildName: BasisVR
       websocketTransportPackage: https://github.com/dooly123/Basis-TCP-Transport-Package.git
+      webxrPackage: https://github.com/BasisVR/BasisWebXR.git
       webMaximumMemoryMegabytes: 16384
     needs: [check-secret]
     if: needs.check-secret.outputs.secret-is-set == 'true'
@@ -355,10 +356,6 @@ jobs:
         shell: bash
         run: |
           manifest="${projectPath}/Packages/manifest.json"
-          webxrPackage=$(jq -er '
-            first(.packages[] | select(.id == "com.basis.webxr") | .version)
-            // error("Missing com.basis.webxr in Basis Labs preset")
-          ' "${projectPath}/bpm-presets/basis-labs.json")
           jq --arg websocket "$websocketTransportPackage" --arg webxr "$webxrPackage" '
             .dependencies["com.basis.transport.websocket"] = $websocket |
             .dependencies["com.basis.webxr"] = $webxr
