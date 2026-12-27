@@ -226,6 +226,111 @@ namespace Basis.Tests.Sync
             Assert.That(fastest, Is.InRange(Speed * 0.98f, Speed * 1.3f));
         }
 
+        /// <summary>The walk seen from <paramref name="metres"/> away: frames at the distance's interval, labelled up to 910 ms, every sixth number skipped at full rate.</summary>
+        private Played PlayFrom(Func<double, double> metres, double seconds)
+        {
+            Played played = new Played { Playback = NewPlayback() };
+            double next = 0;
+            int sequence = 0;
+            for (double now = FrameSeconds; now < seconds; now += FrameSeconds)
+            {
+                double interval = Math.Min(SendSeconds * (1 + metres(now) * metres(now) * 0.005), 2.55);
+                if (now >= next || next > now + interval)
+                {
+                    next = now + interval;
+                    sequence++;
+                    if (interval > SendSeconds * 1.2 || sequence % 6 != 0)
+                    {
+                        played.Playback.Enqueue(Frame((byte)sequence, (float)now * Speed, 100 + now, Math.Min(interval, 0.91)), 100 + now);
+                    }
+                }
+                if (played.Playback.Advance(FrameSeconds, false, 100 + now))
+                {
+                    played.Times.Add(now);
+                    played.X.Add(ShownX(played.Playback));
+                }
+            }
+            return played;
+        }
+
+        [TestCase(20, 0)]
+        [TestCase(60, 0)]
+        [TestCase(200, 0)]
+        [TestCase(60, 4)]
+        [TestCase(200, 4)]
+        public void APlayerWhoComesNearIsShownInTimeAtOnce(double far, double nearSeconds)
+        {
+            double arrived = nearSeconds + far;
+            Played played = PlayFrom(t => t < nearSeconds || t > arrived ? 0 : 80, arrived + 30);
+            Assert.That(played.Behind(arrived + 2.5), Is.InRange(0f, 0.3f));
+            Assert.That(played.Behind(arrived + 5), Is.InRange(0f, 0.25f));
+            Assert.That(played.Behind(arrived + 29), Is.InRange(0f, 0.25f));
+            (float slowest, float fastest) = played.Speeds(arrived + 5);
+            Assert.That(slowest, Is.InRange(Speed * 0.75f, Speed * 1.05f));
+            Assert.That(fastest, Is.InRange(Speed * 0.95f, Speed * 1.3f));
+        }
+
+        [TestCase(1.5)]
+        [TestCase(4)]
+        [TestCase(20)]
+        public void APlayerWhoComesCloserStepByStepIsShownInTime(double metresPerSecond)
+        {
+            double arrived = 60 + 100 / metresPerSecond;
+            Played played = PlayFrom(t => Math.Clamp((arrived - t) * metresPerSecond, 0, 100), arrived + 20);
+            Assert.That(played.Behind(arrived + 2.5), Is.InRange(0f, 0.8f));
+            Assert.That(played.Behind(arrived + 8), Is.InRange(0f, 0.25f));
+        }
+
+        [Test]
+        public void AFullBufferIsSkippedNotStretched()
+        {
+            BasisRemotePosePlayback playback = NewPlayback();
+            float shown = 0f;
+            int sequence = 0;
+            // Five frames for each one the label leaves time for.
+            for (double now = 0; now < 20; now += 0.01)
+            {
+                playback.Enqueue(Frame((byte)sequence++, (float)now * Speed, 100 + now), 100 + now);
+                if (playback.Advance(0.01, false, 100 + now))
+                {
+                    shown = ShownX(playback);
+                    Assert.That(playback.Next.ServerTimeSeconds - playback.Current.ServerTimeSeconds, Is.LessThanOrEqualTo(0.6));
+                }
+            }
+            Assert.That(20 - shown / Speed, Is.InRange(0.0, 1.0));
+        }
+
+        [TestCase(6)]
+        [TestCase(12)]
+        [TestCase(20)]
+        public void APauseWhileThePaceIsMeasuredIsNotCarriedOn(int after)
+        {
+            // The label stays, one frame comes 1.6 s after the one before.
+            BasisRemotePosePlayback playback = NewPlayback();
+            int sequence = 0;
+            double next = 0, worst = 0, late = 0;
+            for (double now = FrameSeconds; now < 15; now += FrameSeconds)
+            {
+                if (now >= next)
+                {
+                    next = now + (sequence == after ? 1.6 : SendSeconds);
+                    sequence++;
+                    if (sequence % 6 != 0)
+                    {
+                        playback.Enqueue(Frame((byte)sequence, (float)now * Speed, 100 + now), 100 + now);
+                    }
+                }
+                if (playback.Advance(FrameSeconds, false, 100 + now))
+                {
+                    double since = now - after * SendSeconds - 1.6, behind = now - ShownX(playback) / Speed;
+                    worst = since > 1 ? Math.Max(worst, behind) : worst;
+                    late = since > 4 ? Math.Max(late, behind) : late;
+                }
+            }
+            Assert.That(worst, Is.LessThan(0.75));
+            Assert.That(late, Is.LessThan(0.3));
+        }
+
         [Test]
         public void RepeatedFramesAddNoDelay()
         {

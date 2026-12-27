@@ -228,7 +228,7 @@ namespace Basis.Scripts.Drivers
         public readonly List<JiggleColliderSerializable> JiggleCollidersArms = new List<JiggleColliderSerializable>();
         /// <summary>Hand tip spheres (one per hand) — the coarsest stand-in for the whole hand.</summary>
         public readonly List<JiggleColliderSerializable> JiggleCollidersHands = new List<JiggleColliderSerializable>();
-        /// <summary>Per-finger capsules and finger-tip spheres (the bulk of the collider count).</summary>
+        /// <summary>Per-finger capsules out to the fingertip (the bulk of the collider count).</summary>
         public readonly List<JiggleColliderSerializable> JiggleCollidersFingers = new List<JiggleColliderSerializable>();
 
         /// <summary>True once <see cref="AddJiggleRigColliders"/> has built a non-empty collider set.</summary>
@@ -430,7 +430,7 @@ namespace Basis.Scripts.Drivers
         /// <summary>
         /// Creates capsule jiggle colliders along consecutive bone pairs in an array (e.g. finger bones).
         /// Each pair of consecutive transforms gets a capsule spanning the bone length.
-        /// The last bone in the array receives a sphere collider for the tip.
+        /// The last bone in the array receives a capsule out to its estimated tip, or a sphere when no tip can be estimated.
         /// </summary>
         /// <param name="target">List the created colliders are appended to.</param>
         /// <param name="Parents">Ordered bone transforms (e.g. proximal, intermediate, distal).</param>
@@ -487,6 +487,7 @@ namespace Basis.Scripts.Drivers
                 float invAvgScale = 3f / (sx + sy + sz);
 
                 Transform tNext = (i + 1 < count) ? Parents[i + 1] : null;
+                Vector3 segmentEnd = default;
                 if (tNext == null && !addTipSphere)
                 {
                     hasCached = false;
@@ -495,14 +496,21 @@ namespace Basis.Scripts.Drivers
                 if (tNext != null)
                 {
                     Matrix4x4 mNext = tNext.localToWorldMatrix;
-                    Vector3 posNext = new Vector3(mNext.m03, mNext.m13, mNext.m23);
+                    segmentEnd = new Vector3(mNext.m03, mNext.m13, mNext.m23);
                     cachedMatrix = mNext;
-                    cachedPos = posNext;
+                    cachedPos = segmentEnd;
                     hasCached = true;
+                }
+                else
+                {
+                    hasCached = false;
+                }
 
-                    float dx = posNext.x - pos.x;
-                    float dy = posNext.y - pos.y;
-                    float dz = posNext.z - pos.z;
+                if (tNext != null || TryEstimateTip(i > 0 ? Parents[i - 1] : null, t, out segmentEnd))
+                {
+                    float dx = segmentEnd.x - pos.x;
+                    float dy = segmentEnd.y - pos.y;
+                    float dz = segmentEnd.z - pos.z;
                     float boneLength = Mathf.Sqrt(dx * dx + dy * dy + dz * dz);
 
                     float rawDotX = m.m00 * dx + m.m10 * dy + m.m20 * dz;
@@ -528,7 +536,7 @@ namespace Basis.Scripts.Drivers
                         {
                             type = JiggleCollider.JiggleColliderType.Capsule,
                             localToWorldMatrix = m,
-                            radius = Radius * invAvgScale * _colliderScaleRebase,
+                            radius = (tNext != null ? Radius : tipRadius) * invAvgScale * _colliderScaleRebase,
                             height = boneLength * invAvgScale,
                             capsuleAxis = axis,
                             localOffset = localOffset
@@ -538,8 +546,6 @@ namespace Basis.Scripts.Drivers
                 }
                 else
                 {
-                    hasCached = false;
-
                     target.Add(new JiggleColliderSerializable
                     {
                         collider = new JiggleCollider()
@@ -552,6 +558,39 @@ namespace Basis.Scripts.Drivers
                     });
                 }
             }
+        }
+
+        /// <summary>
+        /// Estimates where the segment past the last mapped bone ends: its first child when that sits at a
+        /// plausible length, else 0.8 of the previous segment along the same local direction. The local
+        /// direction keeps the estimate independent of how far the finger is curled when this runs.
+        /// </summary>
+        public static bool TryEstimateTip(Transform previous, Transform last, out Vector3 tip)
+        {
+            tip = default;
+            if (previous == null || last == null)
+            {
+                return false;
+            }
+            Vector3 lastPosition = last.position;
+            Vector3 segment = lastPosition - previous.position;
+            float length = segment.magnitude;
+            if (length < 1e-5f)
+            {
+                return false;
+            }
+            if (last.childCount > 0)
+            {
+                Vector3 child = last.GetChild(0).position;
+                float childLength = (child - lastPosition).magnitude;
+                if (childLength > length * 0.3f && childLength < length * 1.6f)
+                {
+                    tip = child;
+                    return true;
+                }
+            }
+            tip = lastPosition + last.rotation * (Quaternion.Inverse(previous.rotation) * segment) * 0.8f;
+            return true;
         }
 
         /// <summary>

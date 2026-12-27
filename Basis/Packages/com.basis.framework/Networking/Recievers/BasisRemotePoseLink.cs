@@ -25,6 +25,8 @@ namespace Basis.Scripts.Networking.Receivers
         // The first labels over their numbers: the middle one is the pace to start measuring from, as most frames lose no neighbour.
         private readonly double[] _perStep = new double[HalfWindow / 2];
         private int _labels;
+        // The label the measured pace belongs to, and the newest one.
+        private double _paceLabel, _label;
 
         // The largest need in each second of the last five, and the second it belongs to.
         private readonly double[] _need = new double[Buckets];
@@ -58,6 +60,33 @@ namespace Basis.Scripts.Networking.Receivers
             }
             double elapsed = steps * _stepSeconds;
             return !gaps && Math.Abs(elapsed - interval) <= interval * IntervalTolerance ? interval : elapsed;
+        }
+
+        /// <summary>The sender's time between two frames is at most <paramref name="interval"/>.</summary>
+        public void Bound(double interval)
+        {
+            _stepSeconds = Math.Min(_stepSeconds, interval);
+        }
+
+        /// <summary>
+        /// A frame labelled <paramref name="interval"/> is next. True when that is 1.5 times the label the pace was measured under, or as
+        /// far below it (the player went off or came near): the old pace says nothing about these frames, so the labels count until a
+        /// new one is measured.
+        /// </summary>
+        public bool Relabelled(double interval)
+        {
+            if (_paceLabel > 0 && interval * 1.5 > _paceLabel && interval < _paceLabel * 1.5)
+            {
+                _label = interval;
+                return false;
+            }
+            bool had = _paceLabel > 0;
+            if (had)
+            {
+                Reset();
+            }
+            _paceLabel = _label = interval;
+            return had;
         }
 
         /// <summary>The frame numbered <paramref name="step"/> (unwrapped) arrived, <paramref name="gap"/> seconds of the sender's time after the frame before it.</summary>
@@ -186,6 +215,7 @@ namespace Basis.Scripts.Networking.Receivers
             _base = 0;
             _runBase = 0;
             _silence = false;
+            _paceLabel = _label = 0;
             Array.Clear(_need, 0, Buckets);
             Array.Clear(_needSecond, 0, Buckets);
         }
@@ -240,6 +270,7 @@ namespace Basis.Scripts.Networking.Receivers
             double change = byEdge * byMiddle <= 0 ? 0 : (_measured < 2 ? 1.0 : 0.5) * (Math.Abs(byEdge) < Math.Abs(byMiddle) ? byEdge : byMiddle);
             _stepSeconds = Math.Clamp(_stepSeconds + change, 0.005, 1.0);
             _measured++;
+            _paceLabel = _label;
         }
 
         private static void Sort(Span<double> values)

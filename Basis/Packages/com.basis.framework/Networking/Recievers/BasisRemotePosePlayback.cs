@@ -29,6 +29,7 @@ namespace Basis.Scripts.Networking.Receivers
         private const double MaxGapSeconds = 0.5;
         private const float MaxGapSpeed = 12f;
         private const int GapsForgotten = 64;
+        private const int FillingStage = 3;
         private const float TrimRate = 1.04f;
         /// <summary>
         /// The share of a frame's wait at the server put into its play time. A server that thins the stream sends in even turns what
@@ -123,7 +124,18 @@ namespace Basis.Scripts.Networking.Receivers
             }
 
             double arrival = ArrivalOf(frame);
+            if (_link.Relabelled(interval))
+            {
+                _rough = false;
+                _sinceGap = GapsForgotten;
+            }
             double paced = steps == 0 ? interval : _link.Elapsed(steps, interval, _sinceGap < GapsForgotten);
+            if (_staged.Count > FillingStage && paced > steps * interval)
+            {
+                // A sender slower than its label cannot fill the buffer: the measured pace is wrong.
+                paced = steps * interval;
+                _link.Bound(interval);
+            }
             // While no number is missing the label stands, though the sender may be slower than it says: its frames are then shown as they
             // come, each held a moment, rather than later. Among gaps it does not: a server that skips numbers to keep to its label
             // sends the ones between at the sender's own pace.
@@ -163,6 +175,10 @@ namespace Basis.Scripts.Networking.Receivers
             while (_staged.Count > StageLimit)
             {
                 Release(Pop());
+            }
+            if (_staged.Count == StageLimit && StageLimit > 1 && Next != null && _staged[0].ServerTimeSeconds - Next.ServerTimeSeconds > MaxGapSeconds)
+            {
+                SkipToStaged();
             }
         }
 
@@ -314,6 +330,26 @@ namespace Basis.Scripts.Networking.Receivers
             _newestTime = _newestArrival = _shift = 0;
             _newestFrame = null;
             WindowChanged = false;
+        }
+
+        /// <summary>
+        /// Playback goes on from the oldest staged frame: the time of the frames dropped before it would otherwise be crossed in one
+        /// step, which grows with every frame dropped meanwhile.
+        /// </summary>
+        private void SkipToStaged()
+        {
+            if (Previous != null)
+            {
+                Release(Previous);
+                Previous = null;
+            }
+            Release(Current);
+            Release(Next);
+            Current = Pop();
+            Next = Pop();
+            _interpolationTime = 0;
+            _starving = false;
+            WindowChanged = true;
         }
 
         private static int StageLimit => math.clamp(BasisNetworkReceiver.BufferCapacityBeforeCleanup, 1, MaxStage - 1);
