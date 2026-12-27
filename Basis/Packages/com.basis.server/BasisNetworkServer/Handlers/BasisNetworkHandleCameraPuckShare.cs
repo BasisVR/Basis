@@ -34,7 +34,7 @@ namespace BasisNetworkServer
                 {
                     bool shared = reader.GetByte() != 0;
                     reader.Recycle();
-                    if (!StateLimiter.TryConsume(peer) || !NetworkServer.AuthenticatedPeers.TryGetValue(peer.Id, out NetPeer current) || current != peer)
+                    if (!StateLimiter.TryConsume(peer) || !NetworkServer.AuthenticatedPeers.TryGetValue(peer.Id, out NetPeer current) || !current.Equals(peer))
                     {
                         return;
                     }

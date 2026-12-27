@@ -296,8 +296,10 @@ namespace Basis.Scripts.BasisSdk.Players
             }
             bool wasCharacterEnabled = LocalCharacterDriver.IsEnabled;
             LocalCharacterDriver.IsEnabled = false;
-            Vector3 deltaPosition = position - this.transform.position;
+            this.transform.GetPositionAndRotation(out Vector3 previousPosition, out Quaternion previousRotation);
+            Vector3 deltaPosition = position - previousPosition;
             this.transform.SetPositionAndRotation(position, rotation);
+            MoveEyeWithRoot(position, rotation * Quaternion.Inverse(previousRotation), previousPosition);
             AvatarTransform.rotation = Quaternion.identity;
             LocalCharacterDriver.IsEnabled = wasCharacterEnabled;
             LocalAnimatorDriver.HandleTeleport();
@@ -312,6 +314,15 @@ namespace Basis.Scripts.BasisSdk.Players
             }
             BasisLocalFootDriver?.Teleport(deltaPosition);
             OnTeleportEvent?.Invoke();
+        }
+        private static void MoveEyeWithRoot(Vector3 rootPosition, Quaternion rootTurn, Vector3 previousRootPosition)
+        {
+            if (BasisLocalBoneDriver.HasEye == false)
+            {
+                return;
+            }
+            BasisCalibratedCoords eye = BasisLocalBoneDriver.EyeControl.OutgoingWorldData;
+            BasisLocalBoneDriver.EyeControl.SetOutgoingWorld(rootPosition + rootTurn * (eye.position - previousRootPosition), rootTurn * eye.rotation);
         }
         private Vector3 GetFeetAlignedRoot(Vector3 targetPosition, Quaternion targetRotation)
         {
