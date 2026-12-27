@@ -1477,6 +1477,19 @@ namespace Basis.Scripts.BasisSdk.Interactions
         protected virtual bool DesktopMiddleClickReserved => false;
 
         /// <summary>
+        /// Where a wheel step may take a held object: it stops at the limits. An object grabbed outside them (a large one held by
+        /// its edge) is never pulled in by itself, and a step back toward the range always counts.
+        /// </summary>
+        public static float StepZoopDistance(float current, float next, float min, float max)
+        {
+            if (next > current)
+            {
+                return Mathf.Min(next, Mathf.Max(current, max));
+            }
+            return next < current ? Mathf.Max(next, Mathf.Min(current, min)) : current;
+        }
+
+        /// <summary>
         /// Handles desktop-only controls: mouse wheel zoom ("zoop"), Shift + mouse wheel scaling
         /// (when <see cref="enableScaleWithGesture"/> is on) and drag rotation.
         /// Temporarily pauses head/look rotation while rotating.
@@ -1513,11 +1526,8 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
                 // Enforce min/max distance along the source forward.
                 float maxDistance = DesktopZoopMaxDistance + BasisHeightDriver.ScaledAvatarEyeHeight / 2;
-
-                if (mouseScroll != 0 && newTargetOffset.z > DesktopZoopMinDistance && newTargetOffset.z < maxDistance)
-                {
-                    targetOffset = newTargetOffset;
-                }
+                newTargetOffset.z = StepZoopDistance(targetOffset.z, newTargetOffset.z, DesktopZoopMinDistance, maxDistance);
+                targetOffset = newTargetOffset;
             }
 
             var dampendOffset = Vector3.SmoothDamp(currentOffset, targetOffset, ref currentZoopVelocity, k_DesktopZoopSmoothing, k_DesktopZoopMaxVelocity);

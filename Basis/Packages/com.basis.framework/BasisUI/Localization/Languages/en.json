@@ -371,16 +371,48 @@
       "value": "Anchor"
     },
     {
+      "key": "camera.anchor.description",
+      "value": "What carries the camera. Everything else — where it sits, who it films — is worked out inside whichever frame you pick here."
+    },
+    {
       "key": "camera.anchor.hand",
       "value": "In Your Hand"
+    },
+    {
+      "key": "camera.anchor.hand.tooltip",
+      "value": "The camera rides the prop you are holding."
+    },
+    {
+      "key": "camera.anchor.playspace",
+      "value": "With You"
+    },
+    {
+      "key": "camera.anchor.playspace.tooltip",
+      "value": "Keeps station with you. Walk, teleport or fly and the camera comes along, holding the same shot."
     },
     {
       "key": "camera.anchor.world",
       "value": "Left In The World"
     },
     {
+      "key": "camera.anchor.world.tooltip",
+      "value": "Stays exactly where you put it. A tripod: the world moves past it, it does not move."
+    },
+    {
       "key": "camera.anchor.attached",
       "value": "Attached To Something"
+    },
+    {
+      "key": "camera.anchor.attached.tooltip",
+      "value": "Rides something that moves — a vehicle, a lift, a player. The shot travels with it instead of being left behind."
+    },
+    {
+      "key": "camera.anchorFollowsBody",
+      "value": "Move With My Body"
+    },
+    {
+      "key": "camera.anchorFollowsBody.description",
+      "value": "Carries the camera when you physically walk around your room, not just when you move in game. Off is steadier and is what a tripod wants; on keeps the camera with you when you step away from where you started."
     },
     {
       "key": "camera.anchorTarget",
@@ -401,6 +433,42 @@
     {
       "key": "camera.anchorTarget.local",
       "value": "Me"
+    },
+    {
+      "key": "camera.anchorTarget.local.tooltip",
+      "value": "Rides you, wherever you go."
+    },
+    {
+      "key": "camera.anchorToSurface",
+      "value": "Attach To Ground"
+    },
+    {
+      "key": "camera.anchorToSurface.description",
+      "value": "Attaches the camera to whatever it is standing over — a deck, a platform, a lift. The one to use when you have set the camera down on something that moves."
+    },
+    {
+      "key": "camera.anchorToView",
+      "value": "Attach To View"
+    },
+    {
+      "key": "camera.anchorToView.description",
+      "value": "Attaches the camera to whatever it is pointed at, for something you cannot stand it on."
+    },
+    {
+      "key": "camera.anchor.status",
+      "value": "Attachment Status"
+    },
+    {
+      "key": "camera.anchor.status.none",
+      "value": "Nothing picked, so the camera holds where it is."
+    },
+    {
+      "key": "camera.anchor.status.riding",
+      "value": "Riding"
+    },
+    {
+      "key": "camera.anchor.status.lost",
+      "value": "What this was attached to has gone. The camera is holding where it was."
     },
     {
       "key": "camera.sensorSize",
@@ -1185,6 +1253,10 @@
     {
       "key": "camera.whiteBalanceTemp",
       "value": "White Balance Temperature"
+    },
+    {
+      "key": "camera.warmth",
+      "value": "Warmth"
     },
     {
       "key": "camera.whiteBalanceTint",
@@ -18025,6 +18097,14 @@
       "value": "Aims at the subject. Softness sets how far they can move before the camera follows."
     },
     {
+      "key": "camera.modifier.compose",
+      "value": "Soft Look At Subject"
+    },
+    {
+      "key": "camera.modifier.compose.description",
+      "value": "Holds the subject inside a dead zone and a soft zone, so small movements do not move the camera."
+    },
+    {
       "key": "camera.softness",
       "value": "Softness"
     },
@@ -18087,6 +18167,10 @@
     {
       "key": "camera.modifier.lensOverride.description",
       "value": "Holds the field of view at the value below instead of the Lens slider."
+    },
+    {
+      "key": "camera.modifier.needsSubject",
+      "value": "Idle — this effect needs someone to film, and no Subject is picked."
     },
     {
       "key": "camera.modifier.steadySubject",
@@ -18227,6 +18311,14 @@
     {
       "key": "camera.aimPoint.head.tooltip",
       "value": "Their head itself, so it stays centred as they lean, crouch or look around. Focus follows it too."
+    },
+    {
+      "key": "camera.aimPoint.fullBody",
+      "value": "Full Body"
+    },
+    {
+      "key": "camera.aimPoint.fullBody.tooltip",
+      "value": "The middle of the avatar from feet to crown, with the framing sized to their full height so nothing is cut off. Takes the place of Subject Size."
     },
     {
       "key": "camera.aimPoint.leftHand",
@@ -18383,6 +18475,14 @@
     {
       "key": "camera.modifier.fixedPoint.description",
       "value": "A place in the world rather than a person. It has no facing, so world axes and a fixed aim are what the other modifiers get."
+    },
+    {
+      "key": "camera.modifier.noSubject",
+      "value": "Nobody"
+    },
+    {
+      "key": "camera.modifier.noSubject.description",
+      "value": "Films no one. Controls that need a subject hold wherever they were."
     },
     {
       "key": "camera.groupIncludesMe",

@@ -177,5 +177,6 @@ MonoBehaviour:
   - BasisPlatformSwitch
   - Basis.Shims.BasisPlatformEventShim
   - HVR.Freehand.HVRFreehandMenuItem
+  - BasisStandInAvatar
   IncludePackageApprovals: 1
   Kind: 0
