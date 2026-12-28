@@ -363,6 +363,14 @@ namespace Basis.Scripts.BasisSdk.Players
                 BasisSceneFactory.SpawnPlayer(this);
             }
         }
+        /// <summary>
+        /// Content and other players name web or hosted addresses only; anything else they name is not kept,
+        /// because what is kept loads again as the user's own.
+        /// </summary>
+        public static bool MayBeRemembered(BasisRemoteEncyptedBundle remote)
+        {
+            return !remote.IsNetworkSourced || SerializableBasis.ContentShareFolder.IsShareableUrl(remote.RemoteBeeFileLocation) || BasisServerHostedBee.IsHostedUrl(remote.RemoteBeeFileLocation);
+        }
         public async Task CreateAvatar(byte LoadMode, BasisLoadableBundle BasisLoadableBundle)
         {
             string previousAvatarUniqueID = CurrentAvatarUniqueID;
@@ -390,7 +398,7 @@ namespace Basis.Scripts.BasisSdk.Players
             {
                 return;
             }
-            if (LoadMode != (byte)BasisLoadMode.ByGameobjectReference)
+            if (LoadMode != (byte)BasisLoadMode.ByGameobjectReference && MayBeRemembered(BasisLoadableBundle.BasisRemoteBundleEncrypted))
             {
                 BasisDataStore.SaveAvatar(CurrentAvatarUniqueID, LoadMode, LoadFileNameAndExtension, BasisLoadableBundle.UnlockPassword);
                 if (LoadMode == (byte)BasisLoadMode.Download && !string.IsNullOrEmpty(CurrentAvatarUniqueID) && !BasisAvatarFactory.IsLoadingAvatar(BasisLoadableBundle))

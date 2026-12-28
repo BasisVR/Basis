@@ -122,16 +122,14 @@ public static class BasisVrmAvatarLoader
     private static async Task<string> CachedPath(string location)
     {
         (bool found, BasisBEEExtensionMeta meta) = await BasisLoadHandler.IsMetaDataOnDiscAsync(location);
-        string path = found ? meta?.StoredLocal?.DownloadedBeeFileLocation : null;
-        return !string.IsNullOrEmpty(path) && File.Exists(path) ? path : null;
+        return found && BasisLoadHandler.TryResolveRecordedCachePath(meta?.StoredLocal?.DownloadedBeeFileLocation, out string path) ? path : null;
     }
     private static async Task<(byte[] Data, string Version)> ReadCache(BasisTrackedBundleWrapper wrapper, string location, CancellationToken cancellationToken)
     {
         try
         {
             (bool found, BasisBEEExtensionMeta meta) = await BasisLoadHandler.IsMetaDataOnDiscAsync(location);
-            string path = found ? meta?.StoredLocal?.DownloadedBeeFileLocation : null;
-            if (string.IsNullOrEmpty(path) || !File.Exists(path)) return (null, null);
+            if (!found || !BasisLoadHandler.TryResolveRecordedCachePath(meta?.StoredLocal?.DownloadedBeeFileLocation, out string path)) return (null, null);
             if (!await BasisBeeManagement.CacheIsCurrentForRequestedVersionAsync(wrapper, meta, location, true, cancellationToken)) return (null, null);
             byte[] data = await BasisTasks.Run(() => File.ReadAllBytes(path));
             if (BasisVrmDocument.LooksLikeGlb(data) && BitConverter.ToUInt32(data, 8) == data.Length && string.Equals(await BasisTasks.Run(() => Hash(data)), meta.UniqueVersion, StringComparison.OrdinalIgnoreCase))

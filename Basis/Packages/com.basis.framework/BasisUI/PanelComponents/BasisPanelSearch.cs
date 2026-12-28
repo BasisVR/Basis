@@ -442,6 +442,10 @@ namespace Basis.BasisUI
             for (int i = 0; i < _sectionBuffer.Count; i++)
             {
                 PanelSectionToggle section = _sectionBuffer[i];
+                if (section != null && section.BuildDeferredContent())
+                {
+                    expanded = true;
+                }
                 if (section == null || section.Expanded) continue;
 
                 // A collapsed section with nothing registered under it is a lazy one: its rows
@@ -956,6 +960,12 @@ namespace Basis.BasisUI
                     for (int i = 0; i < _sectionBuffer.Count && found == null; i++)
                     {
                         PanelSectionToggle section = _sectionBuffer[i];
+                        if (section != null && section.BuildDeferredContent())
+                        {
+                            openedAny = true;
+                            found = FindControl(page, match);
+                            if (found != null) break;
+                        }
                         if (section == null || section.Expanded) continue;
                         GetSectionContents(section, _contentBuffer);
                         if (_contentBuffer.Count > 0) continue;

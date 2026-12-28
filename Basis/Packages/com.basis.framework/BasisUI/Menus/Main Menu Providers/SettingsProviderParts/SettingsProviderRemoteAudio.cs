@@ -69,12 +69,14 @@ namespace Basis.BasisUI
             sliderAlternateHearing.Descriptor.SetTooltip(BasisLocalization.Get("settings.remoteAudio.alternateHearingRange.tooltip"));
             BasisAudioRangeSliderLimit.Attach(sliderAlternateHearing, BasisAudioRangeSliderLimit.RangeKind.Hearing);
 
-            sliderAlternateHearing.Descriptor.SetActive(toggleAlternateHearing.Value);
-            toggleAlternateHearing.OnValueChanged += (val) =>
+            // Only the range in use can be changed; the other one stays visible, greyed out.
+            void ShowRangeInUse(bool alternate)
             {
-                sliderAlternateHearing.Descriptor.SetActive(val);
-                RebuildLayout();
-            };
+                sliderHearingRange.SetInteractable(!alternate);
+                sliderAlternateHearing.SetInteractable(alternate);
+            }
+            ShowRangeInUse(toggleAlternateHearing.Value);
+            toggleAlternateHearing.OnValueChanged += ShowRangeInUse;
 
             PanelSlider sliderListenerConeAngle = PanelSlider.CreateEntryAndBind(
                 listenerDampenGroup,

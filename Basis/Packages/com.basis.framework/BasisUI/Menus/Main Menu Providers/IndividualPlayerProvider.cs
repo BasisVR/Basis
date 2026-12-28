@@ -164,6 +164,7 @@ namespace Basis.BasisUI
             await BasisPlayerSettingsManager.SetPlayerSettings(s);
 
             player.IsBlocked = s.IsBlocked;
+            player.RaiseBlockedChanged();
 
             if (player.NetworkReceiver != null && player.NetworkReceiver.AudioReceiverModule != null)
             {
@@ -467,6 +468,7 @@ namespace Basis.BasisUI
 
             TextMeshProUGUI titleLabel = panel.Descriptor.TitleLabel;
             if (titleLabel != null) titleLabel.text = target.DisplayName;
+            BasisMenuPanelBack.SetTitle(panel, target.SafeDisplayName);
 
             // Each page is populated before it is handed to the group, so its rows are built while
             // the page is still active and their deferred Awake cannot overwrite the titles here.

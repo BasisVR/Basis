@@ -796,6 +796,11 @@ namespace Basis.BasisUI
                 toggleDisablePropPickup.Descriptor.SetTitle(BasisLocalization.Get("settings.general.disablePropPickup"));
                 toggleDisablePropPickup.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.disablePropPickup.tooltip"));
 
+                PanelToggle toggleThrowProps = PanelToggle.CreateNewEntry(container);
+                toggleThrowProps.AssignBinding(BasisSettingsDefaults.ThrowProps);
+                toggleThrowProps.Descriptor.SetTitle(BasisLocalization.Get("settings.general.throwProps"));
+                toggleThrowProps.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.throwProps.tooltip"));
+
                 PanelToggle toggleDisableVRAutoHold = PanelToggle.CreateNewEntry(container);
                 toggleDisableVRAutoHold.AssignBinding(BasisSettingsDefaults.DisableVRAutoHold);
                 toggleDisableVRAutoHold.Descriptor.SetTitle(BasisLocalization.Get("settings.general.disableVRAutoHold"));
@@ -2091,15 +2096,6 @@ namespace Basis.BasisUI
             BuildPerformanceModeSection(container);
 
             SettingsProviderFrameBottleneck.BuildFrameBottleneckGroup(container, descriptor);
-
-            // Every segment here reads from Unity's Sampler/Recorder/ProfilerMarker APIs, which are
-            // stripped/disabled outside the Editor and Development Builds — the whole breakdown would
-            // just read zeros in a release build, so it isn't built there at all. Also gated behind the
-            // Developer toggle (General tab) even in a Development Build, per the maintainer's call.
-            if (Debug.isDebugBuild && BasisSettingsDefaults.ShowDeveloperTab.RawValue)
-            {
-                SettingsProviderPerformanceBar.BuildPerformanceBarGroup(container, descriptor);
-            }
 
             // Renderer (+ its explicit-API PSO cache control) moved up here, right under the
             // performance breakdown, instead of sitting at the foot of the page.
@@ -3668,6 +3664,7 @@ namespace Basis.BasisUI
             BasisSettingsDefaults.AvatarPreviewOffsetY.ResetToDefault();
             BasisSettingsDefaults.DisableSeats.ResetToDefault();
             BasisSettingsDefaults.DisablePropPickup.ResetToDefault();
+            BasisSettingsDefaults.ThrowProps.ResetToDefault();
             BasisSettingsDefaults.DisableVRAutoHold.ResetToDefault();
             BasisSettingsDefaults.JiggleGrabInteractions.ResetToDefault();
             BasisSettingsDefaults.WeatherWindMovesJiggle.ResetToDefault();

@@ -56,6 +56,10 @@ namespace Basis.BasisUI
 
             group.gameObject.SetActive(effectiveOpen);
             sectionToggle.SetExpandedWithoutNotify(effectiveOpen);
+            if (effectiveOpen)
+            {
+                sectionToggle.BuildDeferredContent();
+            }
             sectionToggle.OnExpandedChanged += visible =>
             {
                 group.gameObject.SetActive(visible);

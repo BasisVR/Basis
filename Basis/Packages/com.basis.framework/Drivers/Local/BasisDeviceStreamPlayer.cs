@@ -46,9 +46,10 @@ namespace Basis.Scripts.Drivers
     /// </summary>
     public class BasisDeviceStreamPlayer : MonoBehaviour
     {
-        [Header("Recording")]
-        [Tooltip("Absolute path to a .bds device stream. Loaded on Play() when no recording is set.")]
-        public string RecordingPath = string.Empty;
+        /// <summary>
+        /// Path of the .bds device stream that <see cref="Load"/> read. Set in code only and never saved with the object.
+        /// </summary>
+        [NonSerialized] public string RecordingPath = string.Empty;
 
         [Header("Playback State")]
         public bool IsPlaying;

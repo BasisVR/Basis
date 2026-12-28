@@ -327,7 +327,11 @@ namespace Basis.Scripts.UI.NamePlate
             var settings = await BasisPlayerSettingsManager.RequestPlayerSettings(BasisRemotePlayer.UUID);
             if (this == null || BasisRemotePlayer == null) return;
 
-            BasisRemotePlayer.IsBlocked = settings.IsBlocked;
+            if (BasisRemotePlayer.IsBlocked != settings.IsBlocked)
+            {
+                BasisRemotePlayer.IsBlocked = settings.IsBlocked;
+                BasisRemotePlayer.RaiseBlockedChanged();
+            }
             BasisRemotePlayer.AlwaysShowAvatar = settings.AlwaysShowAvatar;
             RefreshActiveState();
         }

@@ -101,6 +101,7 @@ namespace Basis.BasisUI
             }
 
             ClearRegisteredContentMarkers();
+            _deferredContent = null;
 
             _created = false;
 
@@ -125,6 +126,10 @@ namespace Basis.BasisUI
         {
             ToggleComponent?.SetIsOnWithoutNotify(value);
             base.SetValue(value);
+            if (value)
+            {
+                BuildDeferredContent();
+            }
             OnExpandedChanged?.Invoke(value);
             RefreshVisualState();
         }
@@ -220,6 +225,56 @@ namespace Basis.BasisUI
             _resetProbeFrame = -1;
         }
 
+        // ---- Deferred content ----------------------------------------------------------------
+
+        private Action _deferredContent;
+        private bool _deferredHasReset;
+        private bool _deferredFailed;
+
+        /// <summary>
+        /// Leaves the rows of a registered container unmade until something needs them: the section
+        /// opening, a reset, search or a shared link. They are made once and then kept.
+        /// <paramref name="hasReset"/> says whether any of them knows a default, so the header can
+        /// offer its reset without making them.
+        /// </summary>
+        public void DeferContent(Action build, bool hasReset)
+        {
+            _deferredContent = build;
+            _deferredHasReset = hasReset;
+            _resetProbeFrame = -1;
+        }
+
+        /// <summary>
+        /// Makes the deferred rows now. False when there were none left to make, or when making them
+        /// failed: that is logged once, and the next call tries again.
+        /// </summary>
+        public bool BuildDeferredContent()
+        {
+            if (_deferredContent == null)
+            {
+                return false;
+            }
+
+            Action build = _deferredContent;
+            _deferredContent = null;
+            _resetProbeFrame = -1;
+            try
+            {
+                build();
+            }
+            catch (Exception e)
+            {
+                _deferredContent = build;
+                if (!_deferredFailed)
+                {
+                    _deferredFailed = true;
+                    BasisDebug.LogError($"The rows of section \"{_title}\" could not be built: {e}");
+                }
+                return false;
+            }
+            return true;
+        }
+
         /// <summary>
         /// Fills <paramref name="results"/> with the containers registered as this section's content.
         /// Containers destroyed since they were registered — a lazy section's box after it collapsed —
@@ -271,7 +326,7 @@ namespace Basis.BasisUI
                 _resetProbeFrame = Time.frameCount;
 
                 CollectResetTargets(_resetProbe);
-                _resetProbeResult = _resetProbe.Count > 0;
+                _resetProbeResult = _resetProbe.Count > 0 || DeferredContentHasReset();
                 _resetProbe.Clear();
                 return _resetProbeResult;
             }
@@ -284,6 +339,7 @@ namespace Basis.BasisUI
         /// </summary>
         public override void RequestReset()
         {
+            BuildDeferredContentWithin();
             List<PanelComponent> targets = new();
             CollectResetTargets(targets);
             if (targets.Count == 0) return;
@@ -327,6 +383,7 @@ namespace Basis.BasisUI
         /// </summary>
         public override void ApplyResetToDefault()
         {
+            BuildDeferredContentWithin();
             List<PanelComponent> targets = new();
             CollectResetTargets(targets);
             ApplyResetTo(targets);
@@ -356,6 +413,45 @@ namespace Basis.BasisUI
             }
 
             _resetContainers.Clear();
+        }
+
+        private bool DeferredContentHasReset()
+        {
+            if (_deferredContent != null && _deferredHasReset)
+            {
+                return true;
+            }
+
+            GetContentContainers(_resetContainers);
+            bool found = false;
+            for (int i = 0; i < _resetContainers.Count && !found; i++)
+            {
+                PanelSectionToggle[] nested = _resetContainers[i].GetComponentsInChildren<PanelSectionToggle>(true);
+                for (int j = 0; j < nested.Length && !found; j++)
+                {
+                    found = nested[j]._deferredContent != null && nested[j]._deferredHasReset;
+                }
+            }
+
+            _resetContainers.Clear();
+            return found;
+        }
+
+        /// <summary>Makes the deferred rows of this section and of the sections nested in it, for a reset that covers them all.</summary>
+        private void BuildDeferredContentWithin()
+        {
+            BuildDeferredContent();
+
+            List<Transform> containers = new();
+            GetContentContainers(containers);
+            for (int i = 0; i < containers.Count; i++)
+            {
+                PanelSectionToggle[] nested = containers[i].GetComponentsInChildren<PanelSectionToggle>(true);
+                for (int j = 0; j < nested.Length; j++)
+                {
+                    nested[j].BuildDeferredContent();
+                }
+            }
         }
 
         private static void ApplyResetTo(List<PanelComponent> targets)

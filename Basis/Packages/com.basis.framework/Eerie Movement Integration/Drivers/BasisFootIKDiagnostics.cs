@@ -32,6 +32,15 @@ public class BasisFootIKDiagnostics : MonoBehaviour
     {
         StopLogging();
     }
+    /// <summary>
+    /// The log is always a .csv file next to the other logs of the client; the override only names it.
+    /// </summary>
+    public static string LogPath(string requested)
+    {
+        string name = string.IsNullOrWhiteSpace(requested) ? string.Empty : Path.GetFileNameWithoutExtension(requested.Replace('\\', '/')).Replace(':', '_');
+        return Path.Combine(Application.persistentDataPath, (name.Trim('.', ' ').Length == 0 ? "BasisFootIK" : name) + ".csv");
+    }
+
     public void StartLogging()
     {
         if (IsLogging)
@@ -39,10 +48,9 @@ public class BasisFootIKDiagnostics : MonoBehaviour
             return;
         }
 
-        ResolvedLogPath = string.IsNullOrEmpty(LogPathOverride) ? Path.Combine(Application.persistentDataPath, "BasisFootIK.csv") : LogPathOverride;
-
         try
         {
+            ResolvedLogPath = LogPath(LogPathOverride);
             string dir = Path.GetDirectoryName(ResolvedLogPath);
             if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
             {

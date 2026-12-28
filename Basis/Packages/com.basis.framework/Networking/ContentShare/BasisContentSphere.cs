@@ -438,6 +438,12 @@ public partial class BasisContentSphere : BasisInteractableObject
                 return;
         }
 
+        if (!ContentShareFolder.IsShareableUrl(ContentURL) && !BasisServerHostedBee.IsHostedUrl(ContentURL))
+        {
+            BasisDebug.LogWarning($"Shared {GetContentTypeName()} could not be saved: its address is not a web address.", BasisDebug.LogTag.Networking);
+            return;
+        }
+
         string pass = await BasisContentKeyClient.ResolvePasswordAsync(ContentURL, string.Empty, UnlockPassword, CancellationToken.None);
         if (string.IsNullOrEmpty(pass))
         {

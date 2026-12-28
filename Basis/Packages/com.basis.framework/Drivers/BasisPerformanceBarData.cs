@@ -23,6 +23,14 @@ namespace Basis.Scripts.Drivers
         public const int GpuSegmentCount = 7;
         public const int CpuSegmentCount = 9;
 
+        // Categorical colours in BasisPerformanceCpuSegment order; "Other" is a catch-all and takes the muted ink.
+        [NoAutoStaticsCleanup] public static readonly Color[] CpuPalette =
+        {
+            new Color32(0x39, 0x87, 0xe5, 255), new Color32(0xd9, 0x59, 0x26, 255), new Color32(0x19, 0x9e, 0x70, 255),
+            new Color32(0xc9, 0x85, 0x00, 255), new Color32(0xd5, 0x51, 0x81, 255), new Color32(0x00, 0x83, 0x00, 255),
+            new Color32(0x90, 0x85, 0xe9, 255), new Color32(0xe6, 0x67, 0x67, 255), new Color32(0x89, 0x87, 0x81, 255),
+        };
+
         private const double Smoothing = 0.15;
         private const double NsToMs = 1.0 / 1_000_000.0;
         private const int RescanInterval = 120;

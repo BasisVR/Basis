@@ -187,6 +187,7 @@ namespace Basis.BasisUI
                     return;
             }
 
+            BasisUserShares.Try(validation.ProcessedUrl);
             BundledContentHolder.Mode itemType;
             try
             {
@@ -210,6 +211,7 @@ namespace Basis.BasisUI
             }
 
             await LibraryProvider.AddNewNewItemKey(itemType, validation.ProcessedUrl, validation.Password);
+            BasisUserShares.Keep(validation.ProcessedUrl);
             BasisDebug.Log($"BEE drop: added {fileName} as {itemType}.", LogTag);
 
             // The library can be closed again between the probe starting and finishing.

@@ -223,6 +223,7 @@ namespace Basis.BasisUI
                                 validationMessageField.Descriptor.SetTitle(Basis.BasisUI.BasisLocalization.Get("library.dialog.add.validating"));
                                 validationMessageField.Descriptor.SetDescription(Basis.BasisUI.BasisLocalization.Get("library.dialog.add.checkingMetadata"));
 
+                                BasisUserShares.Try(validationResponse.ProcessedUrl);
                                 (BundledContentHolder.Mode itemType, BasisMetaLoadResult meta) = await LibraryProvider.TryDetectModeFromUrl(
                                     validationResponse.ProcessedUrl,
                                     validationResponse.Password);
@@ -253,6 +254,7 @@ namespace Basis.BasisUI
 
                                 // add the item to the basis key store
                                 await AddNewNewItemKey(itemType, validationResponse.ProcessedUrl, validationResponse.Password);
+                                BasisUserShares.Keep(validationResponse.ProcessedUrl);
 
                                 // just close the overlay
                                 newItemDialogBox.CloseWithResult(null);

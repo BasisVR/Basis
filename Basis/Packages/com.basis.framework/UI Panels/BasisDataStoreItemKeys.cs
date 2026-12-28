@@ -199,6 +199,10 @@ namespace Basis.Scripts.UI.UI_Panels
                 keys.Data = newArr;
 
                 await SaveKeysToFile();
+                if (!System.Array.Exists(newArr, other => other != null && other.Url == keyToRemove.Url))
+                {
+                    BasisUserShares.Remove(keyToRemove.Url);
+                }
                 BasisDebug.Log($"Item key removed: {keyToRemove.Url}");
             }
             finally

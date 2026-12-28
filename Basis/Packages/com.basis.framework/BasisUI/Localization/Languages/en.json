@@ -2067,6 +2067,62 @@
       "value": "What marks the camera when it leaves your hand — a solid puck, a lightweight wireframe, or nothing. Either one can be taken hold of to fly the camera."
     },
     {
+      "key": "camera.followMode",
+      "value": "Follow Mode"
+    },
+    {
+      "key": "camera.followWho",
+      "value": "Who To Follow"
+    },
+    {
+      "key": "camera.followWho.more",
+      "value": "More ({0}/{1})"
+    },
+    {
+      "key": "camera.grabSmoothing",
+      "value": "Grabbed Camera Smoothing"
+    },
+    {
+      "key": "camera.grabSmoothing.description",
+      "value": "Smooths a shared camera while it is held: one you take from another player, and yours in someone else's hand. Only changes it for you. 0 turns it off."
+    },
+    {
+      "key": "camera.modeSmoothing",
+      "value": "Smoothing: {0}"
+    },
+    {
+      "key": "camera.modeSmoothing.description",
+      "value": "How many seconds the camera takes to catch up in the mode it is in now. Each mode keeps its own value. 0 turns it off."
+    },
+    {
+      "key": "camera.modeSmoothing.hand",
+      "value": "In Hand"
+    },
+    {
+      "key": "camera.smoothing",
+      "value": "Smoothing"
+    },
+    {
+      "key": "camera.type",
+      "value": "Camera Type"
+    },
+    {
+      "key": "camera.type.standard",
+      "value": "Standard"
+    },
+    {
+      "key": "camera.follow.angle",
+      "value": "Angle"
+    },
+    {
+      "key": "camera.follow.height",
+      "value": "Height"
+    },
+    {
+      "key": "camera.follow.side",
+      "value": "Sideways"
+    },
+    {
       "key": "camera.puckSharing",
       "value": "Puck Sharing"
     },
@@ -7507,6 +7563,14 @@
       "value": "Prevent picking up props placed in the world."
     },
     {
+      "key": "settings.general.throwProps",
+      "value": "Throw Props"
+    },
+    {
+      "key": "settings.general.throwProps.tooltip",
+      "value": "A prop you let go keeps the speed of your hand. Turn this off and it no longer flies away: it stays where you let go, or falls if it has gravity."
+    },
+    {
       "key": "settings.general.disableVRAutoHold",
       "value": "Disable VR Auto-Hold"
     },
@@ -8403,10 +8467,6 @@
       "value": "Measuring frame timings..."
     },
     {
-      "key": "settings.graphics.bottleneck.pending",
-      "value": "..."
-    },
-    {
       "key": "settings.graphics.bottleneck.verdict.measuring",
       "value": "Measuring"
     },
@@ -8467,20 +8527,8 @@
       "value": "{0:0.0} ms   ({1:0} FPS)   Cap: {2:0} FPS"
     },
     {
-      "key": "settings.graphics.bottleneck.cpu",
-      "value": "CPU"
-    },
-    {
-      "key": "settings.graphics.bottleneck.cpu.value",
-      "value": "{0:0.0} ms of work\nMain thread {1:0.0} ms | Render thread {2:0.0} ms | Waiting {3:0.0} ms"
-    },
-    {
       "key": "settings.graphics.bottleneck.gpu",
       "value": "GPU"
-    },
-    {
-      "key": "settings.graphics.bottleneck.gpu.value",
-      "value": "{0:0.0} ms of work"
     },
     {
       "key": "settings.graphics.bottleneck.gpu.unavailable",
@@ -8493,6 +8541,42 @@
     {
       "key": "settings.graphics.bottleneck.renderPassCapture.tooltip",
       "value": "Records the next 300 frames and writes a per-pass GPU/CPU timing breakdown to this device's ProfilerCaptures folder."
+    },
+    {
+      "key": "settings.graphics.performance.held.mainThread",
+      "value": "The main thread holds the frame back"
+    },
+    {
+      "key": "settings.graphics.performance.held.renderThread",
+      "value": "The render thread holds the frame back"
+    },
+    {
+      "key": "settings.graphics.performance.held.gpu",
+      "value": "The GPU holds the frame back"
+    },
+    {
+      "key": "settings.graphics.performance.held.balanced",
+      "value": "CPU and GPU take about the same time"
+    },
+    {
+      "key": "settings.graphics.performance.held.frameLimit",
+      "value": "The frame limit holds the frame back"
+    },
+    {
+      "key": "settings.graphics.performance.held.unknown",
+      "value": "The GPU's time is not known"
+    },
+    {
+      "key": "settings.graphics.performance.mainThread",
+      "value": "Main Thread"
+    },
+    {
+      "key": "settings.graphics.performance.renderThread",
+      "value": "Render Thread"
+    },
+    {
+      "key": "settings.graphics.performance.waiting",
+      "value": "Waiting"
     },
     {
       "key": "settings.graphics.performanceBar.title",
@@ -8513,18 +8597,6 @@
     {
       "key": "settings.graphics.performanceBar.detailed.tooltip",
       "value": "Lists every individual system feeding the CPU bar's segments, sorted by cost, instead of just the section totals. GPU stays at section detail either way."
-    },
-    {
-      "key": "settings.graphics.performanceBar.gpu",
-      "value": "GPU"
-    },
-    {
-      "key": "settings.graphics.performanceBar.cpu",
-      "value": "CPU"
-    },
-    {
-      "key": "settings.graphics.performanceBar.measuring",
-      "value": "Measuring..."
     },
     {
       "key": "settings.graphics.performanceBar.segment.shadows",

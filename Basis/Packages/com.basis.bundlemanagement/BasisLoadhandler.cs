@@ -580,6 +580,7 @@ public static partial class BasisLoadHandler
             discInfo.StoredLocal.DownloadedBeeFileLocation = beePath;
             return true;
         }
+        discInfo.StoredLocal.DownloadedBeeFileLocation = string.Empty;
         return false;
     }
 
@@ -590,6 +591,7 @@ public static partial class BasisLoadHandler
             discInfo.StoredLocal.DownloadedConnectorFileLocation = connectorPath;
             return true;
         }
+        discInfo.StoredLocal.DownloadedConnectorFileLocation = string.Empty;
         return false;
     }
 
@@ -597,9 +599,8 @@ public static partial class BasisLoadHandler
     {
         path = null;
         if (string.IsNullOrWhiteSpace(recordedPath)) return false;
-        if (File.Exists(recordedPath))
+        if (BasisCacheFiles.TryGetExisting(recordedPath, out path))
         {
-            path = recordedPath;
             return true;
         }
         string name;
@@ -612,10 +613,7 @@ public static partial class BasisLoadHandler
             return false;
         }
         if (string.IsNullOrWhiteSpace(name)) return false;
-        string moved = Path.Combine(BasisIOManagement.GenerateFolderPath(BasisBeeConstants.AssetBundlesFolder), name);
-        if (!File.Exists(moved)) return false;
-        path = moved;
-        return true;
+        return BasisCacheFiles.IsPlainFileName(name) && BasisCacheFiles.TryGetExisting(Path.Combine(BasisCacheFiles.Folder, name), out path);
     }
 
     public static BasisBEEExtensionMeta MigrateToSourceScopedFiles(string loadedFromMetaPath, BasisBEEExtensionMeta discInfo)
@@ -716,7 +714,10 @@ public static partial class BasisLoadHandler
 
     private static bool HasAnyCachedPayload(BasisBEEExtensionMeta discInfo)
     {
-        return TryResolveStoredBeePath(discInfo, out _) || TryResolveStoredConnectorPath(discInfo, out _);
+        discInfo.StoredLocal ??= new BasisStoredEncryptedBundle();
+        bool bee = TryResolveStoredBeePath(discInfo, out _);
+        bool connector = TryResolveStoredConnectorPath(discInfo, out _);
+        return bee || connector;
     }
 
     private static bool TryLazyLoadDiscInfo(string metaUrl, string currentPlatform, out BasisBEEExtensionMeta info)
@@ -989,9 +990,6 @@ public static partial class BasisLoadHandler
 
     private static void CleanupFiles(BasisStoredEncryptedBundle bundle)
     {
-        if (!string.IsNullOrWhiteSpace(bundle?.DownloadedBeeFileLocation) && File.Exists(bundle.DownloadedBeeFileLocation))
-        {
-            File.Delete(bundle.DownloadedBeeFileLocation);
-        }
+        BasisCacheFiles.Delete(bundle?.DownloadedBeeFileLocation);
     }
 }

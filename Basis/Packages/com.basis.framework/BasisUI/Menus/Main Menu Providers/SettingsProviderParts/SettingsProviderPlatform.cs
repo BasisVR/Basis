@@ -29,10 +29,6 @@ public static class SettingsProviderPlatform
             BasisLocalization.Get("settings.platform.activeMode"),
             showGroupTitle: false);
 
-        var currentModeField = PanelTextField.CreateNew(infoGroup.ContentParent);
-        currentModeField.Descriptor.SetTitle(BasisLocalization.Get("settings.platform.deviceMode"));
-        currentModeField.SetValue(currentMode);
-
         BasisDeviceManagement dm = BasisDeviceManagement.Instance;
 
 #if BASIS_HAS_OPENVR || BASIS_HAS_OPENXR
@@ -123,7 +119,15 @@ public static class SettingsProviderPlatform
             }
         }
 
+        // The section's saved open state is keyed by its title, so the mode joins the title afterwards.
         PanelSectionToggleHelpers.FinalizeCollapsibleGroup(deviceModeToggle, infoGroup, true, onExpandedChanged);
+        void ShowMode(string mode)
+        {
+            deviceModeToggle.SetTitle($"{BasisLocalization.Get("settings.platform.activeMode")} - {GetModeDisplayName(mode)}");
+        }
+        ShowMode(currentMode);
+        BasisDeviceManagement.OnBootModeChanged += ShowMode;
+        deviceModeToggle.OnInstanceReleased += () => BasisDeviceManagement.OnBootModeChanged -= ShowMode;
     }
 
     private static string GetModeDisplayName(string mode) => BasisXRRuntimeNotice.ModeDisplayName(mode);

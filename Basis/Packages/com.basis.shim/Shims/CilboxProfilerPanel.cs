@@ -164,7 +164,7 @@ namespace Cilbox
 				return false;
 			}
 			material = new Material(shader) { name = "Cilbox Profiler Graph", hideFlags = HideFlags.HideAndDontSave };
-			Color[] palette = BasisPerformanceBarView.CpuPalette;
+			Color[] palette = BasisPerformanceBarData.CpuPalette;
 			bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
 			for (int i = 0; i < colors.Length; i++)
 			{

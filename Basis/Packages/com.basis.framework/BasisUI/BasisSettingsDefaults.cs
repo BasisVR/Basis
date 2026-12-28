@@ -1289,7 +1289,10 @@ namespace Basis.BasisUI
 
         // Hide remote players' handheld camera pucks (and their owner tags) locally.
         public static BasisSettingsBinding<bool> HideRemoteCameraPucks = new("hideremotecamerapucks", new BasisPlatformDefault<bool>(false));
+        // Seconds another player's camera eases behind the hand that holds it. 0 is off.
+        public static BasisSettingsBinding<float> GrabbedCameraSmoothing = new("grabbedcamerasmoothing", new BasisPlatformDefault<float>(0.1f));
         public static BasisSettingsBinding<bool> DisablePropPickup = new("disableproppickup", new BasisPlatformDefault<bool>(false));
+        public static BasisSettingsBinding<bool> ThrowProps = new("throwprops", new BasisPlatformDefault<bool>(true));
         public static BasisSettingsBinding<bool> ExternalLinkRequests = new("externallinkrequests", new BasisPlatformDefault<bool>(true));
         public static BasisSettingsBinding<bool> AllowUntrustedScriptPermissions = new("allowuntrustedscriptpermissions", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<float> ScriptModelTriangles = new("scriptmodeltriangles", new BasisPlatformDefault<float>
@@ -2233,9 +2236,9 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<float> CameraClipFar = new("cameraclipfar", new BasisPlatformDefault<float>(1000f));
 
         // Noise Gate
-        public static BasisSettingsBinding<bool> UseNoiseGate = new("usenoisegate", new BasisPlatformDefault<bool>(false));
-        public static BasisSettingsBinding<bool> AutoNoiseGate = new("autonoisegate", new BasisPlatformDefault<bool>(true));
-        public static BasisSettingsBinding<float> NoiseGateThreshold = new("noisegatethreshold", new BasisPlatformDefault<float>(0.01f)); // RMS threshold
+        public static BasisSettingsBinding<bool> UseNoiseGate = new("usenoisegatev2", new BasisPlatformDefault<bool>(true));
+        public static BasisSettingsBinding<bool> AutoNoiseGate = new("autonoisegatev2", new BasisPlatformDefault<bool>(false));
+        public static BasisSettingsBinding<float> NoiseGateThreshold = new("noisegatethresholdv2", new BasisPlatformDefault<float>(0.02f)); // RMS threshold, shown as 20% of SMDMicrophone.NoiseGateThresholdMax
         public static BasisSettingsBinding<float> NoiseGateAttack = new("noisegateattack", new BasisPlatformDefault<float>(0.10f)); // 0..1
         public static BasisSettingsBinding<float> NoiseGateRelease = new("noisegaterelease", new BasisPlatformDefault<float>(0.05f)); // 0..1
 
@@ -2765,7 +2768,9 @@ namespace Basis.BasisUI
             HideRemoteCameraPucks.LoadBindingValue();
             BasisNetworkPIPCameraDriver.SetHideRemoteCameraPucks(HideRemoteCameraPucks.RawValue);
             HideRemoteCameraPucks.OnChanged += BasisNetworkPIPCameraDriver.SetHideRemoteCameraPucks;
+            GrabbedCameraSmoothing.LoadBindingValue();
             DisablePropPickup.LoadBindingValue();
+            ThrowProps.LoadBindingValue();
             ExternalLinkRequests.LoadBindingValue();
             AllowUntrustedScriptPermissions.LoadBindingValue();
             ScriptModelTriangles.LoadBindingValue();

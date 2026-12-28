@@ -98,6 +98,7 @@ public class BasisAvatarPedestal : BasisInteractableObject
     /// </summary>
     public async void Initialize()
     {
+        MarkBundleSource();
         switch (LoadMode)
         {
             case BasisLoadMode.ByGameobjectReference:
@@ -259,10 +260,47 @@ public class BasisAvatarPedestal : BasisInteractableObject
     }
 
     /// <summary>
+    /// The bundle address of a pedestal is content, so it is a download address. Only an address
+    /// saved in the creator's own open scene may name a file of the creator.
+    /// </summary>
+    public void MarkBundleSource()
+    {
+        if (LoadMode == BasisLoadMode.ByGameobjectReference || LoadableBundle?.BasisRemoteBundleEncrypted == null || IsSavedInProjectScene())
+        {
+            return;
+        }
+        LoadableBundle.BasisRemoteBundleEncrypted.IsNetworkSourced = true;
+    }
+
+    private bool IsSavedInProjectScene()
+    {
+#if UNITY_EDITOR
+        string path = gameObject.scene.path;
+        string address = LoadableBundle.BasisRemoteBundleEncrypted.RemoteBeeFileLocation;
+        if (!BasisIOManagement.IsLocalBeeUrl(address) || BasisWorldSceneGate.IsClaimed(gameObject.scene) || string.IsNullOrEmpty(path) || !System.IO.File.Exists(path))
+        {
+            return false;
+        }
+        string escaped = address.Replace("\\", "\\\\");
+        foreach (string line in System.IO.File.ReadLines(path))
+        {
+            if (line.IndexOf(address, StringComparison.Ordinal) >= 0 || line.IndexOf(escaped, StringComparison.Ordinal) >= 0)
+            {
+                return true;
+            }
+        }
+        return false;
+#else
+        return false;
+#endif
+    }
+
+    /// <summary>
     /// Loads the local avatar asynchronously using the selected load mode and bundle.
     /// </summary>
     public async void LocalAvatarLoad()
     {
+        MarkBundleSource();
         await BasisLocalPlayer.Instance.CreateAvatarFromMode(LoadMode, LoadableBundle);
         WasJustPressed = false;
     }
