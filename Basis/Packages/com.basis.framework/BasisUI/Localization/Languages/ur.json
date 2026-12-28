@@ -594,6 +594,7 @@
     { "key": "camera.sliders.room", "value": "اضافی جگہ" },
     { "key": "camera.sliders.style", "value": "انداز" },
     { "key": "camera.followWho", "value": "کس کی پیروی کریں" },
+    { "key": "camera.followWho.back", "value": "پچھلا" },
     { "key": "camera.followWho.more", "value": "مزید ({0}/{1})" },
     { "key": "camera.grabSmoothing", "value": "پکڑے گئے کیمرے کی ہمواری" },
     { "key": "camera.grabSmoothing.description", "value": "شیئر کیے گئے کیمرے کو پکڑے رہنے کے دوران ہموار کرتا ہے: جو آپ کسی کھلاڑی سے لیتے ہیں، اور کسی اور کے ہاتھ میں آپ کا کیمرہ۔ صرف آپ کے لیے بدلتا ہے۔ 0 اسے بند کرتا ہے۔" },

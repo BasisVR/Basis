@@ -303,5 +303,45 @@ namespace Basis.Framework.Tests
             }
             Assert.That(clicks >= held * Trials && stayed >= pressed * Trials, Is.True, $"{clicks} pressed, {stayed} clicked of {Trials}");
         }
+
+        [Test]
+        public void OnlyAControlThatMustBeAimedAtIsNotClickedWhenLetGoBesideIt()
+        {
+            var root = new GameObject("Root");
+            try
+            {
+                GameObject Control(string name)
+                {
+                    var made = new GameObject(name, typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.Button));
+                    made.transform.SetParent(root.transform, false);
+                    return made;
+                }
+                GameObject plain = Control("Plain"), exact = Control("Exact"), neighbour = Control("Neighbour");
+                var label = new GameObject("Label", typeof(UnityEngine.UI.Image));
+                label.transform.SetParent(exact.transform, false);
+                BasisExactClick.Mark(exact.transform);
+
+                var press = new BasisPointerEventData(null) { rawPointerPress = plain };
+                Assert.That(BasisExactClick.SlidOff(press, plain, neighbour), Is.False);
+                Assert.That(BasisExactClick.SlidOff(press, plain, null), Is.False);
+
+                press.rawPointerPress = exact;
+                press.PressExact = true;
+                Assert.That(BasisExactClick.SlidOff(press, exact, exact), Is.False);
+                Assert.That(BasisExactClick.SlidOff(press, exact, label), Is.False);
+                Assert.That(BasisExactClick.SlidOff(press, exact, neighbour), Is.True);
+                Assert.That(BasisExactClick.SlidOff(press, exact, null), Is.True);
+
+                // Marked while it is held.
+                press.rawPointerPress = plain;
+                press.PressExact = false;
+                BasisExactClick.Mark(plain.transform);
+                Assert.That(BasisExactClick.SlidOff(press, plain, neighbour), Is.True);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }

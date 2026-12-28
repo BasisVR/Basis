@@ -594,6 +594,7 @@
     { "key": "camera.sliders.room", "value": "Extra ruimte" },
     { "key": "camera.sliders.style", "value": "Stijl" },
     { "key": "camera.followWho", "value": "Wie volgen" },
+    { "key": "camera.followWho.back", "value": "Terug" },
     { "key": "camera.followWho.more", "value": "Meer ({0}/{1})" },
     { "key": "camera.grabSmoothing", "value": "Vastgepakte Camera Vloeiend" },
     { "key": "camera.grabSmoothing.description", "value": "Maakt een gedeelde camera vloeiend zolang hij wordt vastgehouden: een die je van een andere speler pakt, en die van jou in andermans hand. Geldt alleen voor jou. 0 zet het uit." },

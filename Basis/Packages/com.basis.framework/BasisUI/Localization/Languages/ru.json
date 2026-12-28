@@ -594,6 +594,7 @@
     { "key": "camera.sliders.room", "value": "Запас места" },
     { "key": "camera.sliders.style", "value": "Стиль" },
     { "key": "camera.followWho", "value": "За кем следовать" },
+    { "key": "camera.followWho.back", "value": "Назад" },
     { "key": "camera.followWho.more", "value": "Ещё ({0}/{1})" },
     { "key": "camera.grabSmoothing", "value": "Сглаживание взятой камеры" },
     { "key": "camera.grabSmoothing.description", "value": "Сглаживает общую камеру, пока её держат: ту, что вы взяли у другого игрока, и вашу в чужой руке. Действует только у вас. 0 выключает." },

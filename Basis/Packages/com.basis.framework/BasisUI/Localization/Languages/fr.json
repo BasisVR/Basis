@@ -594,6 +594,7 @@
     { "key": "camera.sliders.room", "value": "Espace en plus" },
     { "key": "camera.sliders.style", "value": "Style" },
     { "key": "camera.followWho", "value": "Qui suivre" },
+    { "key": "camera.followWho.back", "value": "Retour" },
     { "key": "camera.followWho.more", "value": "Plus ({0}/{1})" },
     { "key": "camera.grabSmoothing", "value": "Lissage de caméra saisie" },
     { "key": "camera.grabSmoothing.description", "value": "Lisse une caméra partagée tant qu'elle est tenue : celle que tu prends à un autre joueur, et la tienne dans la main d'un autre. Ne change que pour toi. 0 le désactive." },

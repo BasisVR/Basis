@@ -594,6 +594,7 @@
     { "key": "camera.sliders.room", "value": "Spazio extra" },
     { "key": "camera.sliders.style", "value": "Stile" },
     { "key": "camera.followWho", "value": "Chi seguire" },
+    { "key": "camera.followWho.back", "value": "Indietro" },
     { "key": "camera.followWho.more", "value": "Altri ({0}/{1})" },
     { "key": "camera.grabSmoothing", "value": "Fluidità fotocamera afferrata" },
     { "key": "camera.grabSmoothing.description", "value": "Rende fluida una fotocamera condivisa mentre è tenuta in mano: quella che prendi a un altro giocatore e la tua in mano ad altri. Vale solo per te. 0 la disattiva." },

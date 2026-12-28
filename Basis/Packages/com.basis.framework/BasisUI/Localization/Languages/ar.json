@@ -594,6 +594,7 @@
     { "key": "camera.sliders.room", "value": "مساحة إضافية" },
     { "key": "camera.sliders.style", "value": "النمط" },
     { "key": "camera.followWho", "value": "من تتابع" },
+    { "key": "camera.followWho.back", "value": "السابق" },
     { "key": "camera.followWho.more", "value": "المزيد ({0}/{1})" },
     { "key": "camera.grabSmoothing", "value": "تنعيم الكاميرا الممسوكة" },
     { "key": "camera.grabSmoothing.description", "value": "ينعّم حركة الكاميرا المشتركة أثناء الإمساك بها: التي تأخذها من لاعب آخر، وكاميرتك في يد غيرك. يتغير لديك فقط. القيمة 0 توقفه." },

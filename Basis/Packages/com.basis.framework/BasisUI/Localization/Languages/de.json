@@ -594,6 +594,7 @@
     { "key": "camera.sliders.room", "value": "Zusätzlicher Platz" },
     { "key": "camera.sliders.style", "value": "Stil" },
     { "key": "camera.followWho", "value": "Wem folgen" },
+    { "key": "camera.followWho.back", "value": "Zurück" },
     { "key": "camera.followWho.more", "value": "Mehr ({0}/{1})" },
     { "key": "camera.grabSmoothing", "value": "Glättung gegriffener Kameras" },
     { "key": "camera.grabSmoothing.description", "value": "Glättet eine geteilte Kamera, solange sie gehalten wird: eine, die du einem anderen Spieler abnimmst, und deine in fremder Hand. Gilt nur für dich. 0 schaltet es aus." },

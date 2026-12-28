@@ -594,6 +594,7 @@
     { "key": "camera.sliders.room", "value": "বাড়তি জায়গা" },
     { "key": "camera.sliders.style", "value": "ধরন" },
     { "key": "camera.followWho", "value": "কাকে অনুসরণ করবেন" },
+    { "key": "camera.followWho.back", "value": "আগের" },
     { "key": "camera.followWho.more", "value": "আরও ({0}/{1})" },
     { "key": "camera.grabSmoothing", "value": "ধরা ক্যামেরার মসৃণতা" },
     { "key": "camera.grabSmoothing.description", "value": "শেয়ার করা ক্যামেরা ধরে রাখার সময় সেটির নড়াচড়া মসৃণ করে: অন্য খেলোয়াড়ের কাছ থেকে নেওয়া ক্যামেরা, আর অন্যের হাতে আপনার ক্যামেরা। শুধু আপনার জন্য বদলায়। 0 দিলে বন্ধ হয়।" },

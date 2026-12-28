@@ -594,6 +594,7 @@
     { "key": "camera.sliders.room", "value": "額外空間" },
     { "key": "camera.sliders.style", "value": "風格" },
     { "key": "camera.followWho", "value": "跟隨對象" },
+    { "key": "camera.followWho.back", "value": "上一頁" },
     { "key": "camera.followWho.more", "value": "更多 ({0}/{1})" },
     { "key": "camera.grabSmoothing", "value": "抓取相機平滑" },
     { "key": "camera.grabSmoothing.description", "value": "讓共享相機在被拿著時移動更平滑：你從其他玩家那裡拿來的相機，以及別人手中你的相機。只對你生效。0 為關閉。" },

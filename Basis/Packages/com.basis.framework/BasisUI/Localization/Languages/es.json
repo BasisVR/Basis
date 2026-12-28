@@ -594,6 +594,7 @@
     { "key": "camera.sliders.room", "value": "Espacio extra" },
     { "key": "camera.sliders.style", "value": "Estilo" },
     { "key": "camera.followWho", "value": "A quién seguir" },
+    { "key": "camera.followWho.back", "value": "Atrás" },
     { "key": "camera.followWho.more", "value": "Más ({0}/{1})" },
     { "key": "camera.grabSmoothing", "value": "Suavizado de cámara agarrada" },
     { "key": "camera.grabSmoothing.description", "value": "Suaviza una cámara compartida mientras alguien la sostiene: la que tomas de otro jugador y la tuya en manos de otro. Solo cambia para ti. 0 lo desactiva." },

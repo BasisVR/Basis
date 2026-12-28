@@ -2327,6 +2327,10 @@
       "value": "Who To Follow"
     },
     {
+      "key": "camera.followWho.back",
+      "value": "Back"
+    },
+    {
       "key": "camera.followWho.more",
       "value": "More ({0}/{1})"
     },

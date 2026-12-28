@@ -594,6 +594,7 @@
     { "key": "camera.sliders.room", "value": "余白" },
     { "key": "camera.sliders.style", "value": "スタイル" },
     { "key": "camera.followWho", "value": "追従する相手" },
+    { "key": "camera.followWho.back", "value": "前へ" },
     { "key": "camera.followWho.more", "value": "次へ ({0}/{1})" },
     { "key": "camera.grabSmoothing", "value": "つかんだカメラのスムージング" },
     { "key": "camera.grabSmoothing.description", "value": "共有カメラがつかまれている間の動きを滑らかにします。他のプレイヤーから取ったカメラと、他の人が持っている自分のカメラが対象です。自分にだけ適用されます。0 でオフになります。" },

@@ -594,6 +594,7 @@
     { "key": "camera.sliders.room", "value": "额外空间" },
     { "key": "camera.sliders.style", "value": "风格" },
     { "key": "camera.followWho", "value": "跟随对象" },
+    { "key": "camera.followWho.back", "value": "上一页" },
     { "key": "camera.followWho.more", "value": "更多 ({0}/{1})" },
     { "key": "camera.grabSmoothing", "value": "抓取相机平滑" },
     { "key": "camera.grabSmoothing.description", "value": "让共享相机在被拿着时移动更平滑：你从其他玩家那里拿来的相机，以及别人手中你的相机。只对你生效。0 为关闭。" },

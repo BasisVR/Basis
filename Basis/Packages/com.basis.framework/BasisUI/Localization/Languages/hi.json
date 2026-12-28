@@ -594,6 +594,7 @@
     { "key": "camera.sliders.room", "value": "अतिरिक्त जगह" },
     { "key": "camera.sliders.style", "value": "शैली" },
     { "key": "camera.followWho", "value": "किसे फ़ॉलो करें" },
+    { "key": "camera.followWho.back", "value": "पिछला" },
     { "key": "camera.followWho.more", "value": "और ({0}/{1})" },
     { "key": "camera.grabSmoothing", "value": "पकड़े गए कैमरे की स्मूदिंग" },
     { "key": "camera.grabSmoothing.description", "value": "शेयर किए गए कैमरे को पकड़े रहने के दौरान स्मूद करता है: जो आप दूसरे खिलाड़ी से लेते हैं, और किसी और के हाथ में आपका कैमरा। सिर्फ़ आपके लिए बदलता है। 0 इसे बंद करता है।" },
