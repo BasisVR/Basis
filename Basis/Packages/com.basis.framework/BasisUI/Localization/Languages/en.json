@@ -2319,6 +2319,10 @@
       "value": "Extra Room"
     },
     {
+      "key": "camera.sliders.style",
+      "value": "Style"
+    },
+    {
       "key": "camera.followWho",
       "value": "Who To Follow"
     },
@@ -2641,6 +2645,42 @@
     {
       "key": "camera.streamFit.fill",
       "value": "Fill"
+    },
+    {
+      "key": "camera.photoCountdown",
+      "value": "Photo Countdown"
+    },
+    {
+      "key": "camera.photoCountdown.description",
+      "value": "How long the timer counts before it takes the photo. The button beside the timer on the camera changes it too."
+    },
+    {
+      "key": "camera.fadeButtons",
+      "value": "Fade Buttons"
+    },
+    {
+      "key": "camera.fadeButtons.description",
+      "value": "How long after you last pointed at the camera its buttons fade. Pointing at it brings them back."
+    },
+    {
+      "key": "camera.fadeButtons.to",
+      "value": "Fade Buttons To"
+    },
+    {
+      "key": "camera.fadeButtons.to.description",
+      "value": "How visible the faded buttons stay."
+    },
+    {
+      "key": "camera.closeDrawers",
+      "value": "Close Drawers After"
+    },
+    {
+      "key": "camera.closeDrawers.description",
+      "value": "How long after you last pointed at the camera an open drawer on its screen closes."
+    },
+    {
+      "key": "camera.closeDrawers.never",
+      "value": "Never"
     },
     {
       "key": "camera.selfie",
@@ -18187,6 +18227,78 @@
     {
       "key": "camera.dampRotation.description",
       "value": "Seconds the camera takes to finish a turn. Only used when the aim is not composition based."
+    },
+    {
+      "key": "camera.moveStyle",
+      "value": "Movement Style"
+    },
+    {
+      "key": "camera.moveStyle.description",
+      "value": "How the camera moves to its place."
+    },
+    {
+      "key": "camera.turnStyle",
+      "value": "Turn Style"
+    },
+    {
+      "key": "camera.turnStyle.description",
+      "value": "How the camera turns to what it aims at."
+    },
+    {
+      "key": "camera.moveStyle.smooth",
+      "value": "Smooth"
+    },
+    {
+      "key": "camera.moveStyle.smooth.description",
+      "value": "Starts and stops gently."
+    },
+    {
+      "key": "camera.moveStyle.steady",
+      "value": "Steady"
+    },
+    {
+      "key": "camera.moveStyle.steady.description",
+      "value": "Ignores small movements, then makes one calm move."
+    },
+    {
+      "key": "camera.moveStyle.weighted",
+      "value": "Weighted"
+    },
+    {
+      "key": "camera.moveStyle.weighted.description",
+      "value": "Starts slowly and may swing a little past."
+    },
+    {
+      "key": "camera.moveStyle.simple",
+      "value": "Simple"
+    },
+    {
+      "key": "camera.moveStyle.simple.description",
+      "value": "Starts fast and slows down toward the end."
+    },
+    {
+      "key": "camera.freeDistance",
+      "value": "Free Distance"
+    },
+    {
+      "key": "camera.freeDistance.description",
+      "value": "How far the subject can move before the camera follows. Used by Steady."
+    },
+    {
+      "key": "camera.freeAngle",
+      "value": "Free Angle"
+    },
+    {
+      "key": "camera.freeAngle.description",
+      "value": "How far off the aim can be before the camera turns. Used by Steady."
+    },
+    {
+      "key": "camera.maxTurnSpeed",
+      "value": "Max Turn Speed"
+    },
+    {
+      "key": "camera.maxTurnSpeed.description",
+      "value": "The fastest the camera turns, in degrees per second. 0 is off."
     },
     {
       "key": "camera.blendStyle",
