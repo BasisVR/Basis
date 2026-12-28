@@ -83,6 +83,7 @@ namespace Basis.Scripts.UI.NamePlate
             nameRenderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
             nameRenderer.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
             nameRenderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+            BasisNamePlateViews.Register(nameRenderer, self);
             block = new MaterialPropertyBlock();
             bakedName = null;
             bakedMaterial = null;

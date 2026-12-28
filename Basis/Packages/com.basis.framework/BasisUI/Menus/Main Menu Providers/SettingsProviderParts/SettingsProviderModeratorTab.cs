@@ -26,6 +26,7 @@ namespace Basis.BasisUI
         public static PanelTabPage ModeratorTab(PanelTabGroup tabGroup)
         {
             PanelTabPage tab = PanelTabPage.CreateVertical(tabGroup.Descriptor.ContentParent);
+            Basis.Scripts.UI.BasisExactClick.Mark(tab);
             PanelElementDescriptor descriptor = tab.Descriptor;
 
             descriptor.SetIcon(AddressableAssets.Sprites.Settings);

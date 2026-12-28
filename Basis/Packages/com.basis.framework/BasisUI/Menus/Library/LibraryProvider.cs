@@ -1269,6 +1269,9 @@ namespace Basis.BasisUI
         /// <summary>Smallest size for the item card's button texts; what is too long even then ends in an ellipsis.</summary>
         private const float ActionTextMinSize = 14f;
 
+        /// <summary>Kept free above and below such a text: the lowest marks of some scripts would lie on the button's border.</summary>
+        private const float ActionTextEdge = 4f;
+
         /// <summary>A button's text wraps at a fixed size and runs past the button when it is too long. Here it is drawn smaller instead.</summary>
         private static void KeepTextInside(PanelButton button)
         {
@@ -1277,6 +1280,10 @@ namespace Basis.BasisUI
             {
                 return;
             }
+            Vector4 margin = label.margin;
+            margin.y += ActionTextEdge;
+            margin.w += ActionTextEdge;
+            label.margin = margin;
             label.fontSizeMax = label.fontSize;
             label.fontSizeMin = Mathf.Min(ActionTextMinSize, label.fontSize);
             label.enableAutoSizing = true;
@@ -1838,6 +1845,7 @@ namespace Basis.BasisUI
                 if (netConnectedForTypes && !isLocalItem && BasisNetworkModeration.LocalPlayerHasNode(BasisPermissions.PermNodes.ResourceSaveToDisk))
                 {
                     saveToServerToggle = PanelToggle.CreateNew(advancedActionsPanel.TabButtonParent, PanelToggle.Styles.Entry);
+                    Basis.Scripts.UI.BasisExactClick.Mark(saveToServerToggle);
                     saveToServerToggle.SetValueWithoutNotify(false);
                     saveToServerToggle.Descriptor.SetTitle(BasisLocalization.Get("library.saveToServer"));
                     saveToServerToggle.Descriptor.SetIcon(AddressableAssets.Sprites.Pin);
@@ -3719,7 +3727,7 @@ namespace Basis.BasisUI
             {
                 bool savedToDisk = BasisRuntimeSpawnRegistry.IsSavedToDisk(itemKey.LoadedNetID);
                 byte diskMode = itemKey.SpawnMode == BasisRuntimeSpawnRegistry.SpawnMode.Scene ? (byte)1 : (byte)0;
-                BuildEntryActionButton(itemListPanel.TabButtonParent, new EntryActionButton
+                PanelButton saveToServer = BuildEntryActionButton(itemListPanel.TabButtonParent, new EntryActionButton
                 {
                     Style = savedToDisk ? ButtonStyles.AcceptButton : ButtonStyles.StandardButton,
                     Icon = AddressableAssets.Sprites.Pin,
@@ -3731,6 +3739,7 @@ namespace Basis.BasisUI
                         return Task.CompletedTask;
                     },
                 });
+                Basis.Scripts.UI.BasisExactClick.Mark(saveToServer);
             }
 
             // Network items can be protected; only an admin may remove those. Non-network items always removable.

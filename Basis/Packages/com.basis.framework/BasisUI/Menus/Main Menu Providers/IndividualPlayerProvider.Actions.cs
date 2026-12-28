@@ -324,6 +324,7 @@ namespace Basis.BasisUI
 
             // ---- Block ----
             PanelButton blockBtn = NewAction("menu.individualPlayer.block.button.description");
+            Basis.Scripts.UI.BasisExactClick.Mark(blockBtn);
             void PaintBlock(BasisPlayerSettingsData s)
             {
                 if (blockBtn == null || blockBtn.Descriptor == null) return;
@@ -392,7 +393,9 @@ namespace Basis.BasisUI
 
             // ---- Group chat (the private voice set) and private chat (this person only) ----
             PanelButton groupChatBtn = NewAction("menu.individualPlayer.privateChat.add.description");
+            Basis.Scripts.UI.BasisExactClick.Mark(groupChatBtn);
             PanelButton privateChatBtn = NewAction("menu.individualPlayer.talkToOnly.description");
+            Basis.Scripts.UI.BasisExactClick.Mark(privateChatBtn);
             void PaintTalkModes()
             {
                 if (groupChatBtn != null && groupChatBtn.Descriptor != null)
@@ -468,6 +471,7 @@ namespace Basis.BasisUI
             if (hasNetTarget && BasisTalkModeManager.LocalCanAnnounce())
             {
                 PanelButton announceBtn = NewAction("menu.individualPlayer.announce.description");
+                Basis.Scripts.UI.BasisExactClick.Mark(announceBtn);
                 void PaintAnnounce()
                 {
                     if (announceBtn == null || announceBtn.Descriptor == null) return;
@@ -493,6 +497,7 @@ namespace Basis.BasisUI
             if (hasNetTarget && BasisTalkModeManager.LocalCanShout())
             {
                 PanelButton shoutBtn = NewAction("menu.individualPlayer.shout.description");
+                Basis.Scripts.UI.BasisExactClick.Mark(shoutBtn);
                 void PaintShout()
                 {
                     if (shoutBtn == null || shoutBtn.Descriptor == null) return;
@@ -521,6 +526,7 @@ namespace Basis.BasisUI
 
             // ---- Direct connection ----
             PanelToggle directConnToggle = PanelToggle.CreateNewEntry(rows);
+            Basis.Scripts.UI.BasisExactClick.Mark(directConnToggle);
             directConnToggle.Descriptor.SetTitle(BasisLocalization.Get("menu.individualPlayer.directConnection"));
             directConnToggle.Descriptor.SetTooltip(BasisLocalization.Get("menu.individualPlayer.directConnection.description"));
             void PaintDirectConn()
@@ -546,6 +552,7 @@ namespace Basis.BasisUI
 
             // ---- Jiggle grabbing ----
             PanelToggle jiggleGrabToggle = PanelToggle.CreateNewEntry(rows);
+            Basis.Scripts.UI.BasisExactClick.Mark(jiggleGrabToggle);
             jiggleGrabToggle.Descriptor.SetTitle(BasisLocalization.Get("menu.individualPlayer.jiggleGrab"));
             jiggleGrabToggle.Descriptor.SetDescription(string.Empty);
             jiggleGrabToggle.Descriptor.SetTooltip(BasisLocalization.Get("menu.individualPlayer.jiggleGrab.description"));

@@ -121,7 +121,9 @@ namespace Basis.BasisUI
             new Rule("Basis.Shims.BasisSaveShim", null, "saves", false),
             new Rule("Basis.Shims.BasisServerStorageShim", null, "serverSaves", false),
             new Rule("Basis.Shims.BasisWebRequestShim", null, "webRequests", true),
-            new Rule("Basis.", null, "basisInternals", false),
+            new Rule("Basis.Shims.", null, "basisInternals", false),
+            new Rule("Basis.", null, "basisInternals", true),
+            new Rule("HVR.", null, "basisInternals", true),
         };
 
         public static List<Line> Describe(IEnumerable<string> items) => Describe(items, null);
@@ -306,6 +308,12 @@ namespace Basis.BasisUI
                 if (rule.Member != null && !string.Equals(rule.Member, member, StringComparison.Ordinal)) continue;
                 severe = rule.Severe;
                 return rule.Key;
+            }
+            // Many client classes have no namespace.
+            if (type.StartsWith("Basis", StringComparison.Ordinal))
+            {
+                severe = true;
+                return "basisInternals";
             }
             return "other";
         }

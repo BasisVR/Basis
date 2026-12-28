@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
+using Basis.BundleCheck;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
@@ -95,17 +96,17 @@ public static class BasisEncryptionToData
         }
     }
 
-    public static Task<BasisEncryptionWrapper.BasisDecryptResult> DecryptSection(string uniqueID, BasisEncryptionWrapper.BasisPassword password, BasisBundleSection section, BasisProgressReport progressCallback, System.Threading.CancellationToken ct = default)
+    public static Task<BasisEncryptionWrapper.BasisDecryptResult> DecryptSection(string uniqueID, BasisEncryptionWrapper.BasisPassword password, BasisBundleSection section, BasisProgressReport progressCallback, System.Threading.CancellationToken ct = default, int room = 0)
     {
         if (section.Bytes != null)
         {
-            return BasisEncryptionWrapper.DecryptFromBytesAsync(uniqueID, password, section.Bytes, progressCallback, ct);
+            return BasisEncryptionWrapper.DecryptFromBytesAsync(uniqueID, password, section.Bytes, progressCallback, ct, room);
         }
 
-        return BasisEncryptionWrapper.DecryptFromFileAsync(uniqueID, password, section.FilePath, section.Offset, section.Length, progressCallback, ct);
+        return BasisEncryptionWrapper.DecryptFromFileAsync(uniqueID, password, section.FilePath, section.Offset, section.Length, progressCallback, ct, room);
     }
 
-    public static async Task<AssetBundleCreateRequest> GenerateBundleFromFile(string Password, BasisBundleSection Section, uint CRC, BasisProgressReport progressCallback, Action<string> unityVersionResolved = null)
+    public static async Task<AssetBundleCreateRequest> GenerateBundleFromFile(string Password, BasisBundleSection Section, uint CRC, BasisProgressReport progressCallback, Action<string> unityVersionResolved = null, Action<BundleCheckResult> refused = null)
     {
         // Define the password object for decryption
         var BasisPassword = new BasisEncryptionWrapper.BasisPassword
@@ -118,9 +119,9 @@ public static class BasisEncryptionToData
         }
         string UniqueID = BasisGenerateUniqueID.GenerateUniqueID();
         // Decrypt the file asynchronously
-        var decrypted = await DecryptSection(UniqueID, BasisPassword, Section, progressCallback.Stage(UniqueID, 0, 30));
+        var decrypted = await DecryptSection(UniqueID, BasisPassword, Section, progressCallback.Stage(UniqueID, 0, 30), room: BundleChecker.RoomFor(Section.Length));
 
-        if (!decrypted.Success || decrypted.Data == null || decrypted.Data.Length == 0)
+        if (!decrypted.Success || decrypted.Data == null || decrypted.Length == 0)
         {
             BasisDebug.LogError($"Decrypt failed: {decrypted.Error} | {decrypted.Message}");
             return null; // <-- critical
@@ -130,19 +131,28 @@ public static class BasisEncryptionToData
             ? builtWithUnityVersion
             : null);
 
+        BundleCheckPolicy rules = BasisBundleRules.Current();
+        BundleCheckResult check = await BasisTasks.Run(() => BundleChecker.Check(decrypted.Data, decrypted.Length, CRC, rules));
+        BasisBundleRules.Log(check);
+        if (check.Verdict == BundleVerdict.Refused)
+        {
+            refused?.Invoke(check);
+            return null;
+        }
+
         BasisDebug.Log("Attempting Asset Bundle Load...", BasisDebug.LogTag.Event);
 
         AssetBundleCreateRequest assetBundleCreateRequest;
         try
         {
-            assetBundleCreateRequest = AssetBundle.LoadFromMemoryAsync(decrypted.Data, CRC);
+            assetBundleCreateRequest = AssetBundle.LoadFromMemoryAsync(check.Bytes, check.Crc);
         }
         catch (Exception ex)
         {
             BasisDebug.LogError($"LoadFromMemoryAsync threw: {ex}");
             return null;
         }
-        using BasisLoadStep unpack = BasisLoadPace.Begin(progressCallback.Stage(UniqueID, 30, 100), BasisLoadStage.Unpacking, "bundle.unpack", decrypted.Data.LongLength, 5e-9d, decrypted.Data.LongLength);
+        using BasisLoadStep unpack = BasisLoadPace.Begin(progressCallback.Stage(UniqueID, 30, 100), BasisLoadStage.Unpacking, "bundle.unpack", check.Bytes.LongLength, 5e-9d, check.Bytes.LongLength);
         while (!assetBundleCreateRequest.isDone)
         {
             unpack.Observe(assetBundleCreateRequest.progress);

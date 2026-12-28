@@ -625,6 +625,8 @@ public static partial class BasisNetworkPIPCameraDriver
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         renderer.receiveShadows = false;
 
+        Basis.Scripts.UI.NamePlate.BasisNamePlateViews.Register(renderer, plateGo.transform);
+
         int index = currentPositions.Length;
         currentPositions.Add(position);
         targetPositions.Add(position);

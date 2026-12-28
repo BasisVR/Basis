@@ -50,8 +50,12 @@ public class BasisLoadInGameobjectAddressable : MonoBehaviour
     /// </summary>
     private async void Start()
     {
+        // The object joins a scene, so it keeps what a scene may hold.
+        ChecksRequired checks = RequiredChecks;
+        checks.UseContentRemoval = true;
+        checks.ScrubPersistentUnityEvents = true;
         InstantiationParameters instantiationParameters = new InstantiationParameters(Position, Rotation, null);
-        Result = await AddressableResourceProcess.LoadAsGameObjectsAsync(BasisDeviceManagement.Instance.CreationGameobject, LoadRequest, instantiationParameters, RequiredChecks, Selector);
+        Result = await AddressableResourceProcess.LoadAsGameObjectsAsync(BasisDeviceManagement.Instance.CreationGameobject, LoadRequest, instantiationParameters, checks, BundledContentHolder.Selector.World);
     }
 
     /// <summary>

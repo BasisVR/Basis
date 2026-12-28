@@ -92,6 +92,7 @@ namespace Basis.BasisUI
             watcher.OnDestroyed = box.HandlePopped;
 
             BasisPanelInputDelay.Arm(box._background.gameObject);
+            Basis.Scripts.UI.BasisExactClick.Mark(box._background);
 
             return box;
         }

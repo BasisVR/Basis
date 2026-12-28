@@ -20,7 +20,7 @@ namespace Basis.BasisUI
     /// <see cref="BasisLocalization.CurrentLanguage"/> via the
     /// <c>LocaleToLayout</c> map and rebuilt when the user switches languages.
     /// Layout: live input mirror row, alphabetic rows from the keyboard data,
-    /// and a function row (caps, space, delete, copy, paste, enter, close).
+    /// and a function row (caps, shift, space, delete, copy, paste, enter, close).
     /// </summary>
     [AutoStaticsCleanup]
     public partial class BasisMenuVirtualKeyboardPanel : BasisMenuPanel
@@ -33,6 +33,8 @@ namespace Basis.BasisUI
 
         public const string TitleKey = "keyboard.title";
         public const string CapsKey = "keyboard.key.caps";
+        public const string ShiftKey = "keyboard.key.shift";
+        public const string ClearKey = "keyboard.key.clear";
         public const string SpaceKey = "keyboard.key.space";
         public const string DeleteKey = "keyboard.key.delete";
         public const string EnterKey = "keyboard.key.enter";
@@ -67,7 +69,7 @@ namespace Basis.BasisUI
         public const float DeleteRepeatInterval = 0.1f;
 
         // Shifted variants for non-letter keys — the number row swaps to
-        // symbols when Caps is on, matching a physical QWERTY shift behavior.
+        // symbols while Shift is on. Caps leaves them alone, like a physical keyboard.
         // Letters fall back to ToUpper / ToLower automatically.
         private static readonly Dictionary<string, string> ShiftMap = new Dictionary<string, string>
         {
@@ -111,6 +113,7 @@ namespace Basis.BasisUI
         public const float ModifierWeight = 1.5f;
         public const float SpaceWeight = 5f;
         public const float CloseWeight = 0.75f;
+        public const float ClearWeight = 0.12f;
 
         public static BasisMenuVirtualKeyboardPanel Instance { get; private set; }
         public static bool HasInstance => Instance != null && !Instance.IsReleased;
@@ -119,6 +122,7 @@ namespace Basis.BasisUI
         public string SelectedLanguage = "English";
         public string SelectedStyle = "QWERTY";
         public bool IsCapital;
+        public bool IsShifted;
         public LanguageStyle CurrentLanguageStyle;
 
         private static string _preferredLanguage;
@@ -128,6 +132,7 @@ namespace Basis.BasisUI
         public TMP_InputField TMPInputField;
 
         public PanelTextField DisplayField;
+        public PanelButton ClearButton;
 
         public GameObject KeyboardArea;
         public readonly List<GameObject> RowObjects = new List<GameObject>();
@@ -166,6 +171,7 @@ namespace Basis.BasisUI
 
         private void HandleLocaleChanged()
         {
+            ClearButton.Descriptor.SetTitle(BasisLocalization.Get(ClearKey));
             // Re-detect and rebuild only the keyboard area; the panel itself
             // and its display field can stay put.
             var (language, style) = DetectLocaleLayout();
@@ -327,6 +333,12 @@ namespace Basis.BasisUI
             if (DisplayField && !DisplayField.IsReleased) DisplayField.ReleaseInstance();
             DisplayField = null;
 
+            if (ClearButton && !ClearButton.IsReleased)
+            {
+                ClearButton.ReleaseInstance();
+            }
+            ClearButton = null;
+
             if (_headerRow) Destroy(_headerRow);
             _headerRow = null;
 
@@ -380,7 +392,7 @@ namespace Basis.BasisUI
 
             HorizontalLayoutGroup horizontal = _headerRow.AddComponent<HorizontalLayoutGroup>();
             horizontal.childForceExpandHeight = true;
-            horizontal.childForceExpandWidth = true;
+            horizontal.childForceExpandWidth = false;
             horizontal.childControlHeight = true;
             horizontal.childControlWidth = true;
             horizontal.spacing = KeySpacing;
@@ -401,6 +413,30 @@ namespace Basis.BasisUI
             {
                 DisplayField._placeholderLabel.text = BasisLocalization.Get(DisplayPlaceholderKey);
             }
+            SetWeight(DisplayField.gameObject, 1f);
+
+            // Beside the text and away from the keys, where a missed press cannot empty the field.
+            ClearButton = PanelButton.CreateNew(PanelButton.ButtonStyles.StandardButton, rowTransform);
+            ClearButton.Descriptor.SetTitle(BasisLocalization.Get(ClearKey));
+            SetWeight(ClearButton.gameObject, ClearWeight);
+            ClearButton.OnClicked += ClearText;
+        }
+
+        private static void SetWeight(GameObject target, float weight)
+        {
+            if (!target.TryGetComponent(out LayoutElement layout))
+            {
+                layout = target.AddComponent<LayoutElement>();
+            }
+            layout.flexibleWidth = weight;
+            layout.minWidth = 0f;
+            layout.preferredWidth = 0f;
+        }
+
+        private void ClearText()
+        {
+            BasisTextFieldCaret.Clear(TMPInputField, InputField);
+            UpdateDisplay();
         }
 
         /// <summary>
@@ -543,6 +579,7 @@ namespace Basis.BasisUI
             layout.flexibleHeight = 0f;
 
             string capsLabel = BasisLocalization.Get(CapsKey);
+            string shiftLabel = BasisLocalization.Get(ShiftKey);
             string spaceLabel = BasisLocalization.Get(SpaceKey);
             string deleteLabel = BasisLocalization.Get(DeleteKey);
             string copyLabel = BasisLocalization.Get(CopyKey);
@@ -550,7 +587,7 @@ namespace Basis.BasisUI
             string enterLabel = BasisLocalization.Get(EnterKey);
             string closeLabel = BasisLocalization.Get(CloseKey);
 
-            // Order: Language, Caps (modifiers, leftmost) | Space (dominant) |
+            // Order: Language, Caps, Shift (modifiers, leftmost) | Space (dominant) |
             // Delete, Copy, Paste, Enter, Close (action keys, right-aligned)
             AddKey(_functionRow.transform, SelectedLanguage,
                 BasisVirtualKeyboardSpecialKey.IsLanguageKey,
@@ -558,6 +595,10 @@ namespace Basis.BasisUI
 
             AddKey(_functionRow.transform, capsLabel,
                 BasisVirtualKeyboardSpecialKey.IsCaseSwitchKey,
+                PanelButton.ButtonStyles.StandardButton, ModifierWeight);
+
+            AddKey(_functionRow.transform, shiftLabel,
+                BasisVirtualKeyboardSpecialKey.IsShiftKey,
                 PanelButton.ButtonStyles.StandardButton, ModifierWeight);
 
             AddKey(_functionRow.transform, spaceLabel,
@@ -619,6 +660,11 @@ namespace Basis.BasisUI
                 button.Layout.flexibleWidth = weight;
                 button.Layout.minWidth = 0f;
                 button.Layout.preferredWidth = 0f;
+            }
+
+            if (special == BasisVirtualKeyboardSpecialKey.IsCaseSwitchKey || special == BasisVirtualKeyboardSpecialKey.IsShiftKey)
+            {
+                button.ButtonStyling.SetIndicatorStyle("Indicator");
             }
 
             int captured = _keys.Count;
@@ -692,10 +738,18 @@ namespace Basis.BasisUI
             for (int i = 0; i < _keys.Count; i++)
             {
                 KeyEntry entry = _keys[i];
+                if (entry.Special == BasisVirtualKeyboardSpecialKey.IsCaseSwitchKey)
+                {
+                    entry.Button.ButtonStyling.ShowIndicator(IsCapital);
+                }
+                else if (entry.Special == BasisVirtualKeyboardSpecialKey.IsShiftKey)
+                {
+                    entry.Button.ButtonStyling.ShowIndicator(IsShifted);
+                }
                 if (entry.Special != BasisVirtualKeyboardSpecialKey.NotSpecial) continue;
                 // The space key has BaseLabel = " " — leave its visual label alone.
                 if (string.IsNullOrWhiteSpace(entry.BaseLabel)) continue;
-                entry.Button.Descriptor.SetTitle(GetDisplayChar(entry.BaseLabel, IsCapital));
+                entry.Button.Descriptor.SetTitle(GetDisplayChar(entry.BaseLabel, IsCapital, IsShifted));
             }
             RefreshKeyAvailability();
         }
@@ -704,7 +758,7 @@ namespace Basis.BasisUI
         /// Greys out character keys the target field would reject outright — a numbers-only field
         /// shows its letter keys disabled, for example — instead of letting the user press a key
         /// that silently does nothing. Only keys that insert a literal character are evaluated;
-        /// delete/copy/paste/enter/close/caps/language stay usable regardless of the field's rules.
+        /// delete/copy/paste/enter/close/caps/shift/language stay usable regardless of the field's rules.
         /// </summary>
         private void RefreshKeyAvailability()
         {
@@ -716,7 +770,7 @@ namespace Basis.BasisUI
 
                 string produced = string.IsNullOrWhiteSpace(entry.BaseLabel)
                     ? entry.BaseLabel
-                    : GetDisplayChar(entry.BaseLabel, IsCapital);
+                    : GetDisplayChar(entry.BaseLabel, IsCapital, IsShifted);
 
                 // Multi-code-unit keys (some CJK/Indic layouts) can't be checked against the
                 // single-character rules below — leave them enabled rather than guess.
@@ -732,12 +786,12 @@ namespace Basis.BasisUI
             }
         }
 
-        private static string GetDisplayChar(string baseLabel, bool capital)
+        /// <summary>What a key shows and types: Caps turns only the letters, Shift the letters and the symbols, and both together give small letters.</summary>
+        internal static string GetDisplayChar(string baseLabel, bool caps, bool shift)
         {
             if (string.IsNullOrEmpty(baseLabel)) return baseLabel;
-            if (!capital) return baseLabel.ToLower();
-            if (ShiftMap.TryGetValue(baseLabel, out string shifted)) return shifted;
-            return baseLabel.ToUpper();
+            if (ShiftMap.TryGetValue(baseLabel, out string shifted)) return shift ? shifted : baseLabel;
+            return caps != shift ? baseLabel.ToUpper() : baseLabel.ToLower();
         }
 
         private void OnKeyPressed(int index)
@@ -758,6 +812,11 @@ namespace Basis.BasisUI
 
                 case BasisVirtualKeyboardSpecialKey.IsCaseSwitchKey:
                     IsCapital = !IsCapital;
+                    ApplyCase();
+                    return;
+
+                case BasisVirtualKeyboardSpecialKey.IsShiftKey:
+                    IsShifted = !IsShifted;
                     ApplyCase();
                     return;
 
@@ -792,8 +851,13 @@ namespace Basis.BasisUI
                 default:
                     string toAppend = string.IsNullOrWhiteSpace(entry.BaseLabel)
                         ? entry.BaseLabel
-                        : GetDisplayChar(entry.BaseLabel, IsCapital);
+                        : GetDisplayChar(entry.BaseLabel, IsCapital, IsShifted);
                     InsertText(toAppend);
+                    if (IsShifted && !string.IsNullOrWhiteSpace(entry.BaseLabel))
+                    {
+                        IsShifted = false;
+                        ApplyCase();
+                    }
                     UpdateDisplay();
                     return;
             }

@@ -173,6 +173,10 @@ namespace Basis.Scripts.UI.NamePlate
         [NoAutoStaticsCleanup] private static GraphicsBuffer plateMatrixBuffer;
         [NoAutoStaticsCleanup] private static GraphicsBuffer plateColorBuffer;
         private static int gpuBufferCapacity;
+        // The same plates turned to another camera, filled only while that camera asks for them.
+        [NoAutoStaticsCleanup] private static NativeArray<Matrix4x4> viewMatrices;
+        [NoAutoStaticsCleanup] private static GraphicsBuffer viewMatrixBuffer;
+        private static bool viewBound;
 
         private static Layer panel;
         private static readonly Dictionary<Material, Layer> textLayers = new();
@@ -319,6 +323,7 @@ namespace Basis.Scripts.UI.NamePlate
         /// </summary>
         public static void FinishFrame()
         {
+            BasisNamePlateViews.End();
             if (!vertexJobsPending && !publishPending) return;
             using var _scope = BasisNamePlateMarkers.Finish.Auto();
             if (vertexJobsPending)
@@ -1016,6 +1021,63 @@ namespace Basis.Scripts.UI.NamePlate
                 if (m != null) m.SetBuffer(PlateMatricesId, plateMatrixBuffer);
         }
 
+        /// <summary>
+        /// Turns the plates to another camera until <see cref="EndView"/>, with that camera's own
+        /// behind and distance culling. Reuses the frame's positions, so it is one small job and one
+        /// upload. Layers transformed on the CPU keep facing the player.
+        /// </summary>
+        internal static void BeginView(Vector3 position, Vector3 forward)
+        {
+            int count = snapshot.Count;
+            if (!UseBoneSystemMatrices || plateMatrixBuffer == null || count == 0 || count > plateCapacity || !platePos.IsCreated)
+            {
+                return;
+            }
+
+            if (!viewMatrices.IsCreated || viewMatrices.Length < plateCapacity)
+            {
+                if (viewMatrices.IsCreated) viewMatrices.Dispose();
+                viewMatrices = new NativeArray<Matrix4x4>(plateCapacity, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
+            }
+            if (viewMatrixBuffer == null || viewMatrixBuffer.count < plateMatrixBuffer.count)
+            {
+                viewMatrixBuffer?.Dispose();
+                viewMatrixBuffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, plateMatrixBuffer.count, UnsafeUtility.SizeOf<float4>());
+            }
+
+            new BuildMatricesJob
+            {
+                PlatePos = platePos,
+                PlateSlot = plateSlot,
+                Matrices = viewMatrices.Reinterpret<float4x4>(),
+                Scale = BasisRemoteNamePlateDriver.PlateWorldScale(),
+                CamPos = position,
+                CamFwd = forward,
+                MaxDistSqr = MaxDistance > 0f ? MaxDistance * MaxDistance : float.MaxValue,
+                BehindDot = BehindDotThreshold,
+                CullBehind = CullBehind
+            }.Run(count);
+            viewMatrixBuffer.SetData(viewMatrices.Reinterpret<float4>(UnsafeUtility.SizeOf<Matrix4x4>()), 0, 0, count * 4);
+            BindMatrices(viewMatrixBuffer);
+            viewBound = true;
+        }
+
+        internal static void EndView()
+        {
+            if (!viewBound) return;
+            viewBound = false;
+            BindMatrices(plateMatrixBuffer);
+        }
+
+        private static void BindMatrices(GraphicsBuffer buffer)
+        {
+            if (panelMaterial != null) panelMaterial.SetBuffer(PlateMatricesId, buffer);
+            foreach (Material material in textBillboardMats.Values)
+            {
+                if (material != null) material.SetBuffer(PlateMatricesId, buffer);
+            }
+        }
+
         private static void ApplyPanelKeyword()
         {
             panelKeywordApplied = GpuBillboardPanel;
@@ -1075,6 +1137,7 @@ namespace Basis.Scripts.UI.NamePlate
             mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
             mr.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
             mr.enabled = false;
+            BasisNamePlateViews.Register(mr, null);
 
             return new Layer { Renderer = mr, Mesh = mesh };
         }
@@ -1128,6 +1191,10 @@ namespace Basis.Scripts.UI.NamePlate
             if (occlusionCommands.IsCreated) occlusionCommands.Dispose();
             if (occlusionHits.IsCreated) occlusionHits.Dispose();
             if (uvScratch.IsCreated) uvScratch.Dispose();
+            if (viewMatrices.IsCreated) viewMatrices.Dispose();
+            viewMatrixBuffer?.Dispose();
+            viewMatrixBuffer = null;
+            viewBound = false;
             if (panelScratch.IsCreated) panelScratch.Dispose();
             if (textScratch.IsCreated) textScratch.Dispose();
             if (indexScratch.IsCreated) indexScratch.Dispose();

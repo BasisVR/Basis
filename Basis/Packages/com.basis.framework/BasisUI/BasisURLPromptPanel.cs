@@ -180,6 +180,7 @@ namespace Basis.BasisUI
             panel.LoadData(UrlPromptPanelData);
             panel.Setup(url, callback);
             panel.SetLayer(PanelLayer.Overlay);
+            Basis.Scripts.UI.BasisExactClick.Mark(panel);
             BasisPanelMoveHandle.Attach(panel, nameof(BasisMenuURLPromptPanel));
             panel.transform.SetAsLastSibling();
 

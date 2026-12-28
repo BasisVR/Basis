@@ -48,6 +48,7 @@ namespace Basis.BasisUI
             PanelButton[] rotationGrab = CreateAxisRow(container, "trackerLinking.deviceOffsets.grabRotation", "trackerLinking.deviceOffsets.grabRotation.description");
 
             PanelButton resetButton = PanelButton.CreateNew(container);
+            Basis.Scripts.UI.BasisExactClick.Mark(resetButton);
             resetButton.Descriptor.SetTitle(BasisLocalization.Get("trackerLinking.deviceOffsets.reset"));
             resetButton.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.deviceOffsets.reset.tooltip"));
 

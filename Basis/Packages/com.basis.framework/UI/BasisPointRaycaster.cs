@@ -182,7 +182,12 @@ namespace Basis.Scripts.UI
         public void UpdateRaycast()
         {
             UpdateRay();
+            ray = SteadyRay(ray);
+            CastRay();
+        }
 
+        private void CastRay()
+        {
             BasisPhysicsSyncGate.FlushIfDirty();
 
             PhysicHitCount = Physics.RaycastNonAlloc(

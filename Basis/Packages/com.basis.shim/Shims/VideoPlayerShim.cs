@@ -3,6 +3,7 @@ using UnityEngine;
 using Cilbox;
 using UnityEngine.Video;
 using Basis.BasisUI;
+using Basis.Scripts.Common;
 using System;
 using System.Collections;
 
@@ -181,39 +182,39 @@ namespace Basis.Shims
         }
         public string url
         {
-            get { return videoPlayer.url; }
+            get { return BasisVideoAddress.Waiting(videoPlayer) ?? videoPlayer.url; }
             set
             {
                 string url = value;
 
-                if (url == videoPlayer.url) return;
+                if (url == null || url == this.url)
+                {
+                    return;
+                }
                 if(hasPendingConfirmedUrl && url == pendingConfirmedUrl) return;
                 if (!url.StartsWith("https://") && !url.StartsWith("http://")) return;
 
-                Uri uri = null;
-                try
+                if (!BasisUrlSecurity.IsHttpUrlAllowed(url, out string refusal))
                 {
-                    uri = new Uri(url);
+                    BasisDebug.LogError($"[VideoPlayerShim] {refusal}", BasisDebug.LogTag.Shims);
+                    return;
                 }
-                catch (Exception e)
-                {
-                    BasisDebug.LogError($"[VideoPlayerShim] Failed to parse URL: {e}", BasisDebug.LogTag.Shims);
-                }
+                Uri uri = new Uri(url);
 
                 if (BasisTrustedUrls.IsTrusted(url))
                 {
                     BasisDebug.Log($"[VideoPlayerShim] Auto-accepting trusted URL \"{url}\"", BasisDebug.LogTag.Shims);
                     AutoDenyPendingUrlRequest();
-                    videoPlayer.url = url;
+                    BasisVideoAddress.Open(videoPlayer, url);
                     if (playRequestedForPendingUrl)
                     {
                         playRequestedForPendingUrl = false;
-                        videoPlayer.Play();
+                        BasisVideoAddress.Play(videoPlayer);
                     }
                     if (prepareRequestedForPendingUrl)
                     {
                         prepareRequestedForPendingUrl = false;
-                        videoPlayer.Prepare();
+                        BasisVideoAddress.Prepare(videoPlayer);
                     }
                     return;
                 }
@@ -282,7 +283,7 @@ namespace Basis.Shims
         public float GetDirectAudioVolume(ushort trackIndex) { return videoPlayer.GetDirectAudioVolume(trackIndex); }
         public AudioSource GetTargetAudioSource(ushort trackIndex) { return videoPlayer.GetTargetAudioSource(trackIndex); }
         public bool IsAudioTrackEnabled(ushort trackIndex) { return videoPlayer.IsAudioTrackEnabled(trackIndex); }
-        public void Pause() { videoPlayer.Pause(); }
+        public void Pause() { BasisVideoAddress.Hold(videoPlayer); videoPlayer.Pause(); }
         public void Play()
         {
             if (hasPendingConfirmedUrl)
@@ -292,7 +293,7 @@ namespace Basis.Shims
             }
 
             playRequestedForPendingUrl = false;
-            videoPlayer.Play();
+            BasisVideoAddress.Play(videoPlayer);
         }
         public void Prepare()
         {
@@ -303,13 +304,13 @@ namespace Basis.Shims
             }
 
             prepareRequestedForPendingUrl = false;
-            videoPlayer.Prepare();
+            BasisVideoAddress.Prepare(videoPlayer);
         }
         public void SetDirectAudioMute(ushort trackIndex, bool mute) { videoPlayer.SetDirectAudioMute(trackIndex, mute); }
         public void SetDirectAudioVolume(ushort trackIndex, float volume) { videoPlayer.SetDirectAudioVolume(trackIndex, volume); }
         public void SetTargetAudioSource(ushort trackIndex, AudioSource source) { videoPlayer.SetTargetAudioSource(trackIndex, source); }
         public void StepForward() { videoPlayer.StepForward(); }
-        public void Stop() { videoPlayer.Stop(); }
+        public void Stop() { BasisVideoAddress.Hold(videoPlayer); videoPlayer.Stop(); }
         //
         // Events
         //
@@ -369,7 +370,7 @@ namespace Basis.Shims
         private void ApplyPendingUrl(string url)
         {
             BasisDebug.Log($"[VideoPlayerShim] Setting URL to \"{url}\"", BasisDebug.LogTag.Shims);
-            videoPlayer.url = url;
+            BasisVideoAddress.Open(videoPlayer, url);
             hasPendingConfirmedUrl = false;
             pendingConfirmedUrl = string.Empty;
             if (pendingUrlTimeoutCoroutine != null)
@@ -380,12 +381,12 @@ namespace Basis.Shims
             if (playRequestedForPendingUrl)
             {
                 playRequestedForPendingUrl = false;
-                videoPlayer.Play();
+                BasisVideoAddress.Play(videoPlayer);
             }
             if (prepareRequestedForPendingUrl)
             {
                 prepareRequestedForPendingUrl = false;
-                videoPlayer.Prepare();
+                BasisVideoAddress.Prepare(videoPlayer);
             }
         }
 

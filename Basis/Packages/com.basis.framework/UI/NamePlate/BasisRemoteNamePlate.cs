@@ -413,6 +413,7 @@ namespace Basis.Scripts.UI.NamePlate
                 bubbleRenderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
             }
             chatBubbleObj.SetActive(false);
+            BasisNamePlateViews.Register(bubbleRenderer, plate);
 
             // Create the chat text TMP object
             GameObject chatTextObj = new GameObject("ChatText");
@@ -455,6 +456,7 @@ namespace Basis.Scripts.UI.NamePlate
                 chatTextRenderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
                 chatTextRenderer.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
                 chatTextRenderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+                BasisNamePlateViews.Register(chatTextRenderer, plate);
             }
 
             chatTextObj.SetActive(false);

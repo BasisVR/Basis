@@ -688,6 +688,7 @@ namespace Basis.BasisUI.Mirrors
 
             RectTransform actions = PanelElementDescriptor.BuildActionRow(content, "MirrorActions");
             PanelButton reset = PanelButton.CreateNew(actions);
+            Basis.Scripts.UI.BasisExactClick.Mark(reset);
             reset.Descriptor.SetTitle(BasisLocalization.Get("mirror.reset"));
             reset.OnClicked += () =>
             {

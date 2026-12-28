@@ -224,6 +224,7 @@ public class BasisCacheFilesTests
         {
             using (new FileStream(store, FileMode.Open, FileAccess.Read, FileShare.None))
             {
+                UnityEngine.TestTools.LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("The list of shared files was not read"));
                 BasisUserShares.Keep("file://host.example.test/share/b.bee");
                 Assert.IsTrue(BasisUserShares.Contains("file://host.example.test/share/b.bee"));
             }

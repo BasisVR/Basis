@@ -287,6 +287,11 @@ public static class SettingsProviderControllerConfig
             toggleCurvedLine.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.pointer.curvedLine.tooltip"));
             toggleCurvedLine.AssignBinding(BasisSettingsDefaults.PointerCurvedLine);
 
+            PanelToggle toggleSteady = PanelToggle.CreateNewEntry(group);
+            toggleSteady.Descriptor.SetTitle(BasisLocalization.Get("settings.controls.pointer.steadyClicking"));
+            toggleSteady.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.pointer.steadyClicking.tooltip"));
+            toggleSteady.AssignBinding(BasisSettingsDefaults.SteadyClicking);
+
             void ApplyTuningVisibility(bool smoothingOn)
             {
                 sliderStrength.Descriptor.SetActive(smoothingOn);
@@ -513,6 +518,7 @@ public static class SettingsProviderControllerConfig
         status.SetTitle(BasisLocalization.Get("settings.controls.joystickBind.status"));
 
         PanelButton unbindButton = PanelButton.CreateNew(parent);
+        Basis.Scripts.UI.BasisExactClick.Mark(unbindButton);
         unbindButton.Descriptor.SetTitle(BasisLocalization.Get("settings.controls.joystickBind.unbind"));
         unbindButton.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.joystickBind.unbind.tooltip"));
         unbindButton.OnClicked += BasisPanelJoystickBind.Clear;
@@ -568,6 +574,7 @@ public static class SettingsProviderControllerConfig
         BasisSettingsDefaults.PointerSmoothingReleaseSpeed.ResetToDefault();
         BasisSettingsDefaults.PointerSmoothingMaxLag.ResetToDefault();
         BasisSettingsDefaults.PointerCurvedLine.ResetToDefault();
+        BasisSettingsDefaults.SteadyClicking.ResetToDefault();
         BasisSettingsDefaults.ScrollSpeed.ResetToDefault();
         BasisSettingsDefaults.ControllerDeadZone.ResetToDefault();
         BasisSettingsDefaults.Basexdeadzone.ResetToDefault();

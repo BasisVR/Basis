@@ -113,6 +113,9 @@ namespace Basis.Scripts.UI
                         continue;
                     }
 
+                    eventData.SteadyHolding = input.BasisPointRaycaster.SteadyHolding;
+                    eventData.SteadyDragging = input.BasisPointRaycaster.SteadyDragging;
+
                     bool hasActiveUITarget = input.BasisUIRaycast.WasCorrectLayer && input.BasisUIRaycast.HadRaycastUITarget;
                     bool hasToolkitTarget = input.BasisUIRaycast.WasCorrectLayer && input.BasisUIRaycast.HadToolkitPanelTarget;
                     BasisUIToolkitPointer toolkitPointer = input.BasisUIRaycast.ToolkitPointer;
@@ -648,8 +651,11 @@ namespace Basis.Scripts.UI
             if (!CurrentEventData.dragging)
             {
                 var threshold = EventSystem.current.pixelDragThreshold * pixelDragThresholdMultiplier;
-                if (!CurrentEventData.useDragThreshold ||
-                    (CurrentEventData.pressPosition - CurrentEventData.position).sqrMagnitude >= (threshold * threshold))
+                // Screen pixels move with the head too, so a press that rests on its point is told apart by the hand's angle.
+                bool moved = CurrentEventData.SteadyHolding
+                    ? CurrentEventData.SteadyDragging
+                    : (CurrentEventData.pressPosition - CurrentEventData.position).sqrMagnitude >= (threshold * threshold);
+                if (!CurrentEventData.useDragThreshold || moved)
                 {
                     var target = CurrentEventData.pointerDrag;
                     ExecuteEvents.Execute(target, CurrentEventData, ExecuteEvents.beginDragHandler);

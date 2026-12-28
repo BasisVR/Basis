@@ -1044,9 +1044,244 @@ namespace Cilbox
 			"InitializeArray", "IsReferenceOrContainsReferences", "EnsureSufficientExecutionStack",
 		};
 
+		// Engine parts that load code or content, or take a path of their own.
+		private static readonly HashSet<string> clientOnlyTypes = new HashSet<string>(StringComparer.Ordinal)
+		{
+			"Unity.Profiling.Memory.MemoryProfiler",
+			"UnityEngine.Apple.FrameCapture",
+			"UnityEngine.Diagnostics.PlayerConnection",
+			"UnityEngine.Profiling.Memory.Experimental.MemoryProfiler",
+			"UnityEngine.TypeTreeStoreManager",
+		};
+
+		private static readonly string[] clientOnlyNamespaces =
+		{
+			"Unity.Loading.",
+			"Unity.Properties.",
+			"Unity.Serialization.",
+			"UnityEngine.AddressableAssets.",
+			"UnityEngine.Assemblies.",
+			"UnityEngine.ResourceManagement.",
+		};
+
+		private static readonly HashSet<string> clientOnlyMembers = new HashSet<string>(StringComparer.Ordinal)
+		{
+			"UnityEngine.Profiling.Profiler.AddFramesFromFile",
+			"UnityEngine.InputSystem.LowLevel.InputEventTrace.LoadFrom",
+			"UnityEngine.InputSystem.LowLevel.InputEventTrace.ReadFrom",
+			"UnityEngine.InputSystem.LowLevel.InputEventTrace.WriteTo",
+			"UnityEngine.Rendering.GraphicsStateCollection..ctor",
+			"UnityEngine.Rendering.GraphicsStateCollection.LoadFromFile",
+			"UnityEngine.Rendering.GraphicsStateCollection.SaveToFile",
+			"UnityEngine.Rendering.GraphicsStateCollection.SendToEditor",
+			"UnityEngine.TextCore.LowLevel.FontEngine.LoadFontFace",
+		};
+
+		private static bool ClientOnly(string sType)
+		{
+			int nested = sType.IndexOf('+');
+			if (clientOnlyTypes.Contains(nested < 0 ? sType : sType.Substring(0, nested)))
+			{
+				return true;
+			}
+			for (int i = 0; i < clientOnlyNamespaces.Length; i++)
+			{
+				if (sType.StartsWith(clientOnlyNamespaces[i], StringComparison.Ordinal))
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
+		private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Assembly, object> clientAssemblies = new System.Runtime.CompilerServices.ConditionalWeakTable<Assembly, object>();
+
+		/// <summary>
+		/// Whether a type is part of the client itself: neither .NET, the engine nor the script interface.
+		/// Scripts reach such a type through a whitelist only.
+		/// </summary>
+		internal static bool ClientType(Type type)
+		{
+			if (type == null)
+			{
+				return false;
+			}
+			while (type.HasElementType)
+			{
+				type = type.GetElementType();
+			}
+			return (bool)clientAssemblies.GetValue(type.Assembly, assembly => ClientAssembly(assembly.GetName().Name ?? string.Empty));
+		}
+
+		private static bool ClientAssembly(string name)
+		{
+			if (name == "BasisShims" || name == "Cilbox" || name == "mscorlib" || name == "netstandard" || name == "System" || name == "UnityEngine" || name == "UnityEditor")
+			{
+				return false;
+			}
+			return !(name.StartsWith("System.", StringComparison.Ordinal) || name.StartsWith("Mono.", StringComparison.Ordinal) || name.StartsWith("Microsoft.", StringComparison.Ordinal)
+				|| name.StartsWith("Unity.", StringComparison.Ordinal) || name.StartsWith("UnityEngine.", StringComparison.Ordinal) || name.StartsWith("UnityEditor.", StringComparison.Ordinal));
+		}
+
+		// Members of components content may carry that lead to files or keys of the client.
+		private static readonly HashSet<string> clientOnlyComponentMembers = new HashSet<string>(StringComparer.Ordinal)
+		{
+			"BasisAvatarPedestal.LoadableBundle",
+			"BasisLoadInGameobjectAddressable.LoadRequest",
+			"Basis.Scripts.BasisSdk.Interactions.BasisPlayerInteract.LoadMaterialAddress",
+			"HVR.Basis.Comms.OSCAcquisitionServer.SendWakeUpMessage",
+			"SteamAudio.SteamAudioProbeBatch.BeginBake",
+		};
+
+		private static bool ClientOnlyComponentMember(string sType, string name)
+		{
+			return clientOnlyComponentMembers.Contains(sType + "." + name)
+				|| (sType == "SteamAudio.SteamAudioManager" && (name.StartsWith("Export", StringComparison.Ordinal) || name.StartsWith("Install", StringComparison.Ordinal)));
+		}
+
+		[NoAutoStaticsCleanup] private static readonly object contentTypesGate = new object();
+		[NoAutoStaticsCleanup] private static volatile HashSet<Type> contentTypes;
+		private static BundledContentHolder contentTypesHolder;
+		private static int contentTypesVersion;
+
+		/// <summary>
+		/// Whether a client type is one content may carry as a component, or a value type or enum such a component shows.
+		/// Those can be asked for; the rest of the client cannot.
+		/// </summary>
+		internal static bool ContentType(Type type)
+		{
+			while (type.HasElementType)
+			{
+				type = type.GetElementType();
+			}
+			if (type.IsEnum)
+			{
+				return true;
+			}
+			BundledContentHolder holder = BundledContentHolder.Instance;
+			if (holder is null)
+			{
+				return false;
+			}
+			HashSet<Type> found = contentTypes;
+			if (found == null || !ReferenceEquals(contentTypesHolder, holder) || contentTypesVersion != BasisContentPoliceInclusions.Version)
+			{
+				lock (contentTypesGate)
+				{
+					found = FindContentTypes(holder);
+					contentTypesHolder = holder;
+					contentTypesVersion = BasisContentPoliceInclusions.Version;
+					contentTypes = found;
+				}
+			}
+			return found.Contains(type.IsGenericType ? type.GetGenericTypeDefinition() : type);
+		}
+
+		private static HashSet<Type> FindContentTypes(BundledContentHolder holder)
+		{
+			HashSet<string> names = new HashSet<string>(StringComparer.Ordinal);
+			foreach (BundledContentHolder.Selector kind in Enum.GetValues(typeof(BundledContentHolder.Selector)))
+			{
+				if (holder.GetSelector(kind, out ContentPoliceSelector selector) && selector is not null)
+				{
+					names.UnionWith(selector.ApprovedTypeNames);
+				}
+			}
+			HashSet<Type> found = new HashSet<Type>();
+			foreach (Assembly assembly in UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies())
+			{
+				if (assembly.IsDynamic || !ClientAssembly(assembly.GetName().Name ?? string.Empty))
+				{
+					continue;
+				}
+				foreach (string name in names)
+				{
+					// The base classes hold inherited members; they stop at the first one of the engine.
+					for (Type type = assembly.GetType(name, false); type != null && ClientType(type); type = type.BaseType)
+					{
+						if (found.Add(type.IsGenericType ? type.GetGenericTypeDefinition() : type))
+						{
+							AddShownValues(type, found);
+						}
+					}
+				}
+			}
+			return found;
+		}
+
+		private static void AddShownValues(Type component, HashSet<Type> found)
+		{
+			const BindingFlags Shown = BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+			foreach (FieldInfo field in component.GetFields(Shown))
+			{
+				AddValue(field.FieldType, found);
+			}
+			foreach (PropertyInfo property in component.GetProperties(Shown))
+			{
+				AddValue(property.PropertyType, found);
+			}
+			foreach (MethodInfo method in component.GetMethods(Shown))
+			{
+				AddValue(method.ReturnType, found);
+				foreach (ParameterInfo parameter in method.GetParameters())
+				{
+					AddValue(parameter.ParameterType, found);
+				}
+			}
+			foreach (Type nested in component.GetNestedTypes(BindingFlags.Public))
+			{
+				AddValue(nested, found);
+			}
+		}
+
+		private static void AddValue(Type type, HashSet<Type> found)
+		{
+			while (type.HasElementType)
+			{
+				type = type.GetElementType();
+			}
+			if (type.IsValueType && !type.IsGenericType && ClientType(type))
+			{
+				found.Add(type);
+			}
+		}
+
+		private bool ClosedType(Type type, string sType)
+		{
+			return ClientType(type) && !WhitelistedType(sType) && !ContentType(type);
+		}
+
+		private bool WhitelistedType(string sType)
+		{
+			if (commonWhiteListType.Contains(sType) || ExtraWhiteListType.Contains(sType))
+			{
+				return true;
+			}
+			foreach (var allowedType in commonWhiteListType)
+			{
+				if (MatchesWildcard(allowedType, sType))
+				{
+					return true;
+				}
+			}
+			foreach (var allowedType in ExtraWhiteListType)
+			{
+				if (MatchesWildcard(allowedType, sType))
+				{
+					return true;
+				}
+			}
+			return CilboxPackageAccess.AllowsType(sType, CilboxPackageAccess.KindOf(this));
+		}
+
+		private static bool ClientOnlyField(string sFieldName)
+		{
+			return sFieldName != null && (sFieldName.IndexOf("Password", StringComparison.OrdinalIgnoreCase) >= 0 || sFieldName.IndexOf("PrivateKey", StringComparison.OrdinalIgnoreCase) >= 0);
+		}
+
 		internal static bool Floored(string sType)
 		{
-			if (sType == null || hardDeniedTypes.Contains(sType))
+			if (sType == null || hardDeniedTypes.Contains(sType) || ClientOnly(sType))
 			{
 				return true;
 			}
@@ -1102,11 +1337,29 @@ namespace Cilbox
 			{
 				return name == "get_logFile" || name == "set_logFile" || name == "set_enableBinaryLog";
 			}
+			if ((name.StartsWith("get_", StringComparison.Ordinal) && ClientOnlyField(name)) || clientOnlyMembers.Contains(declaringType.FullName + "." + name))
+			{
+				return true;
+			}
 			if (declaringType.FullName == "BasisMediaPlayer")
 			{
 				return name == "LoadLocalPath" || name == "LoadSource" || name == "CaptureScreenshot";
 			}
 			return false;
+		}
+
+		// A font can be made from a font of the content or from a path; only the first is for scripts.
+		private static bool TakesFontPath(Type declaringType, string name, string fullSignature)
+		{
+			if (declaringType == typeof(Font) && name == ConstructorInfo.ConstructorName)
+			{
+				return fullSignature == null || fullSignature.IndexOf("String", StringComparison.Ordinal) >= 0;
+			}
+			if (name != "CreateFontAsset" || (declaringType?.FullName != "TMPro.TMP_FontAsset" && declaringType?.FullName != "UnityEngine.TextCore.Text.FontAsset"))
+			{
+				return false;
+			}
+			return fullSignature == null || fullSignature.IndexOf("CreateFontAsset(UnityEngine.Font", StringComparison.Ordinal) < 0;
 		}
 
 		public override bool CheckTypeAllowed(Type t)
@@ -1121,7 +1374,12 @@ namespace Cilbox
 			// "System.String[]". An array grants nothing its element type does not.
 			while (t.IsArray && t.GetElementType() != null && t.GetElementType().FullName != null) t = t.GetElementType();
 			if (t.IsPointer) return Beyond(CilboxItems.TypePrefix + t.FullName, true);
-			return CheckTypeAllowed(GetSanitizedTypeName(t));
+			string sType = GetSanitizedTypeName(t);
+			if (ClosedType(t, sType))
+			{
+				return Beyond(CilboxItems.TypePrefix + sType, true);
+			}
+			return CheckTypeAllowed(sType);
 		}
 
 		public override bool CheckFieldAllowed(Type t, string sFieldName)
@@ -1130,7 +1388,12 @@ namespace Cilbox
 			if (t.IsPointer) return Beyond(CilboxItems.FieldPrefix + t.FullName + "." + sFieldName, true);
 			FieldInfo field = t.GetField(sFieldName, BindingFlags.Static | BindingFlags.Public | BindingFlags.Instance);
 			if (field != null && field.FieldType.IsPointer) return Beyond(CilboxItems.FieldPrefix + GetSanitizedTypeName(t) + "." + sFieldName, true);
-			return CheckFieldAllowed(GetSanitizedTypeName(t), sFieldName);
+			string sType = GetSanitizedTypeName(t);
+			if (ClosedType(t, sType) || ClientOnlyComponentMember(sType, sFieldName))
+			{
+				return Beyond(CilboxItems.FieldPrefix + sType + "." + sFieldName, true);
+			}
+			return CheckFieldAllowed(sType, sFieldName);
 		}
 
 		public bool CheckTypeAllowed(string sType)
@@ -1144,17 +1407,10 @@ namespace Cilbox
 			{
 				return Beyond(CilboxItems.TypePrefix + sType, true);
 			}
-			if (commonWhiteListType.Contains(sType)) return true;
-			if (ExtraWhiteListType.Contains(sType)) return true;
-			foreach (var allowedType in commonWhiteListType)
+			if (WhitelistedType(sType))
 			{
-				if (MatchesWildcard(allowedType, sType)) return true;
+				return true;
 			}
-			foreach (var allowedType in ExtraWhiteListType)
-			{
-				if (MatchesWildcard(allowedType, sType)) return true;
-			}
-			if (CilboxPackageAccess.AllowsType(sType, CilboxPackageAccess.KindOf(this))) return true;
 			return Beyond(CilboxItems.TypePrefix + sType, sType.StartsWith("Cilbox.", StringComparison.Ordinal));
 		}
 
@@ -1162,6 +1418,10 @@ namespace Cilbox
 		{
 			if (!CheckTypeAllowed(sType)) return false;
 			string fullField = sType + "." + sFieldName;
+			if (ClientOnlyField(sFieldName))
+			{
+				return Beyond(CilboxItems.FieldPrefix + fullField, true);
+			}
 			if (sType == typeof(Basis.Scripts.Networking.BasisNetworkConnection).FullName) return Beyond(CilboxItems.FieldPrefix + fullField, true);
 			if (sType == typeof(Basis.BasisUI.BasisSettingsDefaults).FullName && sFieldName == nameof(Basis.BasisUI.BasisSettingsDefaults.AllowUntrustedScriptPermissions)) return Beyond(CilboxItems.FieldPrefix + fullField, true);
 			if (commonWhiteListFields.Contains(fullField)) return true;
@@ -1208,9 +1468,25 @@ namespace Cilbox
 				}
 			}
 
-			if (FlooredMember(declaringType, name))
+			if (FlooredMember(declaringType, name) || TakesFontPath(declaringType, name, fullSignature) || (declaringType != null && !CompilerHelper(declaringType) && (ClosedType(declaringType, GetSanitizedTypeName(declaringType)) || ClientOnlyComponentMember(GetSanitizedTypeName(declaringType), name))))
 			{
 				return Beyond(MethodItem(declaringType, name), true);
+			}
+
+			if (CilboxJson.IsRedirect(declaringType, name))
+			{
+				if (!CuratedMethodAllowed(declaringType, name) && !Beyond(MethodItem(declaringType, name), false))
+				{
+					return false;
+				}
+				if (parametersIn == null)
+				{
+					return true;
+				}
+				bool generic = genericArgumentsIn != null && genericArgumentsIn.Length > 0;
+				Type argument = generic ? usage.GetNativeTypeFromDescriptor(genericArgumentsIn[0]) : null;
+				mi = generic && argument == null ? null : CilboxJson.Resolve(name, parametersIn.Length, argument);
+				return mi != null || Beyond(MethodItem(declaringType, name), true);
 			}
 
 			if (CilboxPackageAccess.Blocks(declaringType, name, CilboxPackageAccess.KindOf(this))) return Beyond(MethodItem(declaringType, name), true);

@@ -219,7 +219,18 @@ namespace Basis.Shims
 		}
 		static bool MaybeContentKey(string name, string owner)
 		{
+			if (name.IndexOf('\n') >= 0 || name.StartsWith(SharedPrefix, StringComparison.Ordinal) || name.StartsWith(ProtectedPrefix, StringComparison.Ordinal) || name.StartsWith(ReadOnlyPrefix, StringComparison.Ordinal))
+			{
+				return true;
+			}
 			if (!string.IsNullOrEmpty(owner) && name == owner.ToLowerInvariant()) return true;
+			lock (seenContentKeys)
+			{
+				if (seenContentKeys.Contains(name))
+				{
+					return true;
+				}
+			}
 			if (name.Length != GeneratedIdLength && name.Length != ScriptHashLength) return false;
 			for (int i = 0; i < name.Length; i++)
 			{
@@ -232,9 +243,34 @@ namespace Basis.Shims
 		{
 			try
 			{
-				if (!Directory.Exists(folder) && Directory.Exists(legacy)) Directory.Move(legacy, folder);
+				if (!Directory.Exists(folder) && Directory.Exists(legacy) && !File.Exists(Path.Combine(legacy, StampFile)))
+				{
+					Directory.Move(legacy, folder);
+				}
 			}
 			catch (Exception) { }
+		}
+		// Content keys met in this session. A shared store of such a name never takes the older folder.
+		static readonly HashSet<string> seenContentKeys = new HashSet<string>(StringComparer.Ordinal);
+		const int MaxSeenContentKeys = 4096;
+		internal static void NoteContentKey(string key)
+		{
+			if (string.IsNullOrWhiteSpace(key))
+			{
+				return;
+			}
+			string name = key.Trim().ToLowerInvariant();
+			if (name.Length > MaxNameLength)
+			{
+				return;
+			}
+			lock (seenContentKeys)
+			{
+				if (seenContentKeys.Count < MaxSeenContentKeys)
+				{
+					seenContentKeys.Add(name);
+				}
+			}
 		}
 		static string SlotFile(string folder, string slot) => folder == null || string.IsNullOrEmpty(slot) || slot.Length > MaxNameLength ? null : Path.Combine(folder, Hash(slot) + Extension);
 		static string ContentKey(CilboxBasisCommon box)
@@ -242,6 +278,7 @@ namespace Basis.Shims
 			if (box.saveContentKey != null) return box.saveContentKey;
 			string id = CilboxBasisConsent.TryOwner(box, box.gameObject, out BasisContentBase content) && content.BasisBundleDescription != null ? content.BasisBundleDescription.ContentGroupId : null;
 			box.saveContentKey = string.IsNullOrWhiteSpace(id) ? box.codeHash ?? string.Empty : id.Trim();
+			NoteContentKey(box.saveContentKey);
 			return box.saveContentKey;
 		}
 		static bool Claim(CilboxBasisCommon box, string folder)

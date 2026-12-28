@@ -59,16 +59,19 @@ public static partial class SettingsProviderBackup
             createInfo = CreateInfoRow(container, BasisLocalization.Get("settings.developer.backup.create.description"));
 
             PanelToggle includeIdentity = PanelToggle.CreateNewEntry(container);
+            Basis.Scripts.UI.BasisExactClick.Mark(includeIdentity);
             includeIdentity.Descriptor.SetTitle(BasisLocalization.Get("settings.developer.backup.includeIdentity"));
             includeIdentity.Descriptor.SetTooltip(BasisLocalization.Get("settings.developer.backup.includeIdentity.tooltip"));
             includeIdentity.SetValueWithoutNotify(true);
 
             PanelToggle includeCache = PanelToggle.CreateNewEntry(container);
+            Basis.Scripts.UI.BasisExactClick.Mark(includeCache);
             includeCache.Descriptor.SetTitle(BasisLocalization.Get("settings.developer.backup.includeCache"));
             includeCache.Descriptor.SetTooltip(BasisLocalization.Get("settings.developer.backup.includeCache.tooltip"));
             includeCache.SetValueWithoutNotify(false);
 
             PanelButton createButton = PanelButton.CreateNew(container);
+            Basis.Scripts.UI.BasisExactClick.Mark(createButton);
             createButton.Descriptor.SetTooltip(BasisLocalization.Get("settings.developer.backup.create.tooltip"));
             createButton.OnClicked += () =>
                 CreateBackup(includeCache.Value, includeIdentity.Value, () => refreshList?.Invoke());
@@ -100,6 +103,7 @@ public static partial class SettingsProviderBackup
             restoreInfo = CreateInfoRow(container, BasisLocalization.Get("settings.developer.backup.restore.description"));
 
             PanelToggle restoreIdentity = PanelToggle.CreateNewEntry(container);
+            Basis.Scripts.UI.BasisExactClick.Mark(restoreIdentity);
             restoreIdentity.Descriptor.SetTitle(BasisLocalization.Get("settings.developer.backup.restoreIdentity"));
             restoreIdentity.Descriptor.SetTooltip(BasisLocalization.Get("settings.developer.backup.restoreIdentity.tooltip"));
             restoreIdentity.SetValueWithoutNotify(true);
@@ -110,6 +114,7 @@ public static partial class SettingsProviderBackup
             pathField.SetValueWithoutNotify(string.Empty);
 
             PanelButton pathRestoreButton = PanelButton.CreateNew(container);
+            Basis.Scripts.UI.BasisExactClick.Mark(pathRestoreButton);
             pathRestoreButton.Descriptor.SetTitle(BasisLocalization.Get("settings.developer.backup.restoreFromPath"));
             pathRestoreButton.Descriptor.SetTooltip(BasisLocalization.Get("settings.developer.backup.restoreFromPath.tooltip"));
             pathRestoreButton.OnClicked += () =>
@@ -175,6 +180,7 @@ public static partial class SettingsProviderBackup
         foreach (BasisUserDataBackup.ArchiveInfo archive in archives)
         {
             PanelButton entry = PanelButton.CreateNew(parent);
+            Basis.Scripts.UI.BasisExactClick.Mark(entry);
             entry.Descriptor.SetTitle($"{archive.FileName}  ({BasisUserDataBackup.FormatBytes(archive.SizeBytes)})");
             entry.Descriptor.SetDescription(DescribeArchive(archive));
 
