@@ -64,6 +64,9 @@ namespace Basis.BasisUI
         public const float FunctionRowHeight = 90f;
         public const float KeySpacing = 6f;
         public const float RowSpacing = 6f;
+        private const int RootPadding = 8;
+        /// <summary>What the panel's own frame leaves free on each side.</summary>
+        private const float ContentInset = 16f;
 
         public const float DeleteRepeatDelay = 0.5f;
         public const float DeleteRepeatInterval = 0.1f;
@@ -111,9 +114,9 @@ namespace Basis.BasisUI
         // childForceExpandWidth is on. Tuning these shapes the keyboard.
         public const float LetterWeight = 1f;
         public const float ModifierWeight = 1.5f;
-        public const float SpaceWeight = 5f;
-        public const float CloseWeight = 0.75f;
-        public const float ClearWeight = 0.12f;
+        public const float SpaceWeight = 2f;
+        public const float CloseWeight = 1.25f;
+        public const float ClearWeight = 0.135f;
 
         public static BasisMenuVirtualKeyboardPanel Instance { get; private set; }
         public static bool HasInstance => Instance != null && !Instance.IsReleased;
@@ -380,7 +383,7 @@ namespace Basis.BasisUI
             root.childControlHeight = true;
             root.childControlWidth = true;
             root.spacing = RowSpacing;
-            root.padding = new RectOffset(8, 8, 8, 8);
+            root.padding = new RectOffset(RootPadding, RootPadding, RootPadding, RootPadding);
         }
 
         private void CreateHeaderRow()
@@ -396,6 +399,8 @@ namespace Basis.BasisUI
             horizontal.childControlHeight = true;
             horizontal.childControlWidth = true;
             horizontal.spacing = KeySpacing;
+            // Move and Reset float over this corner.
+            horizontal.padding.right = Mathf.CeilToInt(BasisPanelMoveHandle.OverlayStripWidth - ContentInset - RootPadding + KeySpacing);
 
             LayoutElement layout = _headerRow.AddComponent<LayoutElement>();
             layout.minHeight = HeaderRowHeight;

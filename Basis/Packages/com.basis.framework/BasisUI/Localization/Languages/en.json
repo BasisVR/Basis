@@ -724,7 +724,7 @@
     },
     {
       "key": "camera.video.status.idle",
-      "value": "Ready. Videos save next to your photos as MJPEG AVI files."
+      "value": "Ready. Videos save next to your photos."
     },
     {
       "key": "camera.video.status.recording",
@@ -741,6 +741,10 @@
     {
       "key": "camera.video.status.saved",
       "value": "Saved {0}"
+    },
+    {
+      "key": "camera.video.status.rate",
+      "value": "Recorded {0} of {1} pictures a second. The game was slower than the video."
     },
     {
       "key": "camera.video.status.failed",
@@ -781,6 +785,58 @@
     {
       "key": "camera.video.quality.description",
       "value": "JPEG quality of each frame. Higher looks better and makes a much larger file."
+    },
+    {
+      "key": "camera.video.format",
+      "value": "Video Format"
+    },
+    {
+      "key": "camera.video.format.description",
+      "value": "What a video is saved as. The list shows what this PC can write at the chosen size and rate."
+    },
+    {
+      "key": "camera.video.format.avi",
+      "value": "AVI (Motion JPEG)"
+    },
+    {
+      "key": "camera.video.format.avi.tooltip",
+      "value": "Works on every PC. Large files."
+    },
+    {
+      "key": "camera.video.format.mp4",
+      "value": "MP4 (H.264, AAC)"
+    },
+    {
+      "key": "camera.video.format.mp4.tooltip",
+      "value": "Small files that play almost everywhere. The file is lost if the game crashes while recording."
+    },
+    {
+      "key": "camera.video.format.mkv",
+      "value": "MKV (H.264, Opus)"
+    },
+    {
+      "key": "camera.video.format.mkv.tooltip",
+      "value": "Small files that still play up to the last second after a crash. Not every player opens them."
+    },
+    {
+      "key": "camera.video.status.noSystemParts",
+      "value": "{0} needs Windows' media features. Videos save as AVI."
+    },
+    {
+      "key": "camera.video.status.noEncoder",
+      "value": "This PC has no encoder for {0}. Videos save as AVI."
+    },
+    {
+      "key": "camera.video.status.refused",
+      "value": "This PC cannot write {0} at this size and rate. Videos save as AVI."
+    },
+    {
+      "key": "camera.video.status.switched",
+      "value": "The {0} encoder stopped. The rest was saved as AVI."
+    },
+    {
+      "key": "camera.video.minuteSize",
+      "value": "About {0} MB a minute with these settings."
     },
     {
       "key": "camera.video.timeLimit",
@@ -1041,6 +1097,26 @@
     {
       "key": "camera.aperture.description",
       "value": "Lower is a shallower focus with more blur (Bokeh)."
+    },
+    {
+      "key": "camera.apertureMode",
+      "value": "Aperture Mode"
+    },
+    {
+      "key": "camera.apertureMode.description",
+      "value": "Even Blur opens and closes the aperture as the focus moves, so the background stays equally blurred. Follow Light opens it in dark places and closes it in bright ones."
+    },
+    {
+      "key": "camera.apertureMode.manual",
+      "value": "Manual"
+    },
+    {
+      "key": "camera.apertureMode.even",
+      "value": "Even Blur"
+    },
+    {
+      "key": "camera.apertureMode.light",
+      "value": "Follow Light"
     },
     {
       "key": "camera.focalLength",
@@ -1343,6 +1419,14 @@
       "value": "Fog"
     },
     {
+      "key": "camera.section.fog.description",
+      "value": "Off leaves all fog out of this camera's picture. Your own view keeps it."
+    },
+    {
+      "key": "camera.fog.world",
+      "value": "As in the World"
+    },
+    {
       "key": "camera.effect.likeSettings",
       "value": "Same as Graphics ({0})"
     },
@@ -1504,7 +1588,7 @@
     },
     {
       "key": "camera.motionBlur.description",
-      "value": "Smear the shot along the direction things are moving. Zero switches it off."
+      "value": "Smears the picture along its movement. A photo taken while everything holds still stays sharp."
     },
     {
       "key": "camera.motionBlurClamp",
@@ -2235,14 +2319,6 @@
       "value": "Extra Room"
     },
     {
-      "key": "camera.sliders.ringHeights",
-      "value": "Ring Heights"
-    },
-    {
-      "key": "camera.sliders.ringDistances",
-      "value": "Ring Distances"
-    },
-    {
       "key": "camera.followWho",
       "value": "Who To Follow"
     },
@@ -2349,10 +2425,6 @@
     {
       "key": "camera.printBorder.description",
       "value": "The frame around the photo."
-    },
-    {
-      "key": "camera.follow.angle",
-      "value": "Angle"
     },
     {
       "key": "camera.follow.height",
@@ -18201,56 +18273,8 @@
       "value": "Keeps every player in the instance in frame instead of a single target."
     },
     {
-      "key": "camera.orbit",
-      "value": "Orbit"
-    },
-    {
-      "key": "camera.orbit.inactive",
-      "value": "Used when Camera Movement is set to Orbit."
-    },
-    {
-      "key": "camera.orbitFollowHeading",
-      "value": "Turn With Subject"
-    },
-    {
-      "key": "camera.orbitFollowHeading.description",
-      "value": "Keeps the orbit anchored to the way the subject faces, so it stays in front as they turn."
-    },
-    {
       "key": "camera.orbitHeading",
       "value": "Orbit Angle"
-    },
-    {
-      "key": "camera.orbitVertical",
-      "value": "Orbit Height"
-    },
-    {
-      "key": "camera.orbitVertical.description",
-      "value": "Sweeps from the low ring through the waist ring to the high ring."
-    },
-    {
-      "key": "camera.orbitTopHeight",
-      "value": "High Ring Height"
-    },
-    {
-      "key": "camera.orbitTopRadius",
-      "value": "High Ring Distance"
-    },
-    {
-      "key": "camera.orbitMidHeight",
-      "value": "Waist Ring Height"
-    },
-    {
-      "key": "camera.orbitMidRadius",
-      "value": "Waist Ring Distance"
-    },
-    {
-      "key": "camera.orbitBottomHeight",
-      "value": "Low Ring Height"
-    },
-    {
-      "key": "camera.orbitBottomRadius",
-      "value": "Low Ring Distance"
     },
     {
       "key": "camera.noise",
@@ -18377,14 +18401,6 @@
       "value": "Holds an offset from the subject and eases along behind them."
     },
     {
-      "key": "camera.modifier.orbit",
-      "value": "Orbit"
-    },
-    {
-      "key": "camera.modifier.orbit.description",
-      "value": "Rides a ring around the subject, sweeping between a low, waist and high rig."
-    },
-    {
       "key": "camera.modifier.dollyTrack",
       "value": "Dolly Track"
     },
@@ -18482,7 +18498,19 @@
     },
     {
       "key": "camera.allowPanning.description",
-      "value": "On, you can turn the camera away from what it looks at. Off, it always keeps looking at it."
+      "value": "Which ways you can turn the camera away from what it looks at. Off, it always keeps looking at it."
+    },
+    {
+      "key": "camera.allowPanning.both",
+      "value": "Both Ways"
+    },
+    {
+      "key": "camera.allowPanning.horizontal",
+      "value": "Horizontal"
+    },
+    {
+      "key": "camera.allowPanning.vertical",
+      "value": "Vertical"
     },
     {
       "key": "camera.softness",
@@ -18701,6 +18729,22 @@
       "value": "This part of their body, so it stays centred as it moves. Focus follows it too."
     },
     {
+      "key": "camera.aimPoint.chest",
+      "value": "Chest"
+    },
+    {
+      "key": "camera.aimPoint.chest.tooltip",
+      "value": "This part of their body, so it stays centred as it moves. Focus follows it too."
+    },
+    {
+      "key": "camera.aimPoint.lowerBack",
+      "value": "Lower Back"
+    },
+    {
+      "key": "camera.aimPoint.lowerBack.tooltip",
+      "value": "This part of their body, so it stays centred as it moves. Focus follows it too."
+    },
+    {
       "key": "camera.aimPoint.leftFoot",
       "value": "Left Foot"
     },
@@ -18717,16 +18761,16 @@
       "value": "This part of their body, so it stays centred as it moves. Focus follows it too."
     },
     {
-      "key": "camera.orbitDamping",
-      "value": "Orbit Lag"
-    },
-    {
-      "key": "camera.orbitDamping.description",
-      "value": "Seconds for the orbit to catch up in heading and ring position."
-    },
-    {
       "key": "camera.orbitHeading.description",
       "value": "Angle around the subject. 0 places the camera in front, facing back at them."
+    },
+    {
+      "key": "camera.orbitSpeed",
+      "value": "Orbit Speed"
+    },
+    {
+      "key": "camera.orbitSpeed.description",
+      "value": "Degrees per second the camera circles the subject by itself. Negative goes the other way, 0 leaves it where it is."
     },
     {
       "key": "camera.composerDamp.description",
