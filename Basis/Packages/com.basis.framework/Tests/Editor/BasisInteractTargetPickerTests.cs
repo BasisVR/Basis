@@ -26,11 +26,15 @@ namespace Basis.Tests.Interactions
             return BasisInteractTargetPicker.Classify(point, Hand, Aim, Hand, Grab, Reach, scale, out score);
         }
 
-        private static bool Wins(Vector3 challenger, Vector3 holder, float margin = 0f)
+        private static float Strength(Vector3 point, bool direct = false)
         {
-            BasisInteractReach challengerReach = Classify(challenger, out float challengerScore);
-            BasisInteractReach holderReach = Classify(holder, out float holderScore);
-            return BasisInteractTargetPicker.Beats(challengerReach, challengerScore, holderReach, holderScore, margin);
+            BasisInteractReach reach = Classify(point, out float score);
+            return BasisInteractTargetPicker.Strength(reach, score, Grab, Reach, direct);
+        }
+
+        private static bool Wins(Vector3 challenger, Vector3 holder)
+        {
+            return Strength(challenger) > Strength(holder);
         }
 
         // ── the reported bug ────────────────────────────────────────────────
@@ -53,7 +57,7 @@ namespace Basis.Tests.Interactions
             Vector3 ahead = Hand + Vector3.forward * 0.6f;
             Vector3 behind = Hand + Vector3.back * 0.2f;
 
-            Assert.AreEqual(BasisInteractReach.Nearby, Classify(behind, out _));
+            Assert.AreEqual(BasisInteractReach.None, Classify(behind, out _));
             Assert.IsTrue(Wins(ahead, behind));
         }
 
@@ -97,47 +101,51 @@ namespace Basis.Tests.Interactions
         [Test]
         public void TheAimCone_WidensWithDistance()
         {
-            float near = BasisInteractTargetPicker.AimConeRadius(0.5f, 1f);
-            float far = BasisInteractTargetPicker.AimConeRadius(3f, 1f);
+            float near = BasisInteractTargetPicker.AimConeRadius(1f, Reach, 1f);
+            float far = BasisInteractTargetPicker.AimConeRadius(3f, Reach, 1f);
 
             Assert.Greater(far, near);
-            Assert.AreEqual(0.5f * Mathf.Tan(BasisInteractTargetPicker.AimConeHalfAngleDegrees * Mathf.Deg2Rad), near, Tolerance);
+            Assert.AreEqual(Mathf.Tan(BasisInteractTargetPicker.AimConeHalfAngleDegrees * Mathf.Deg2Rad), near, Tolerance);
         }
 
         [Test]
-        public void TheAimCone_NeverCollapsesAtTheHand()
+        public void TheAimCone_NeverCollapsesAtTheHand_AndFollowsAvatarScale()
         {
-            Assert.AreEqual(BasisInteractTargetPicker.AimConeMinRadius, BasisInteractTargetPicker.AimConeRadius(0f, 1f), Tolerance);
+            float share = BasisInteractTargetPicker.AimConeMinReachShare;
+            Assert.AreEqual(Reach * share, BasisInteractTargetPicker.AimConeRadius(0f, Reach, 1f), Tolerance);
+            Assert.AreEqual(Reach * 0.1f * share, BasisInteractTargetPicker.AimConeRadius(0f, Reach * 0.1f, 1f), Tolerance);
         }
 
         [Test]
         public void AProp_JustOutsideTheCone_DropsToNearby()
         {
             float depth = 0.4f;
-            float radius = BasisInteractTargetPicker.AimConeRadius(depth, 1f);
+            float radius = BasisInteractTargetPicker.AimConeRadius(depth, Reach, 1f);
 
             Assert.AreEqual(BasisInteractReach.Aimed, Classify(Hand + Vector3.forward * depth + Vector3.right * (radius - 0.01f), out _));
             Assert.AreEqual(BasisInteractReach.Nearby, Classify(Hand + Vector3.forward * depth + Vector3.right * (radius + 0.01f), out _));
         }
 
         [Test]
-        public void AmongAimedProps_TheNearerAlongTheRayWins()
+        public void AmongEquallyCentredProps_TheNearerAlongTheRayWins()
         {
             Assert.IsTrue(Wins(Hand + Vector3.forward * 0.8f, Hand + Vector3.forward * 2.5f));
         }
 
         [Test]
-        public void AmongAimedPropsAtTheSameDepth_TheMoreCentredWins()
+        public void TheMoreCentredProp_BeatsANearerOneBesideTheRay()
         {
-            Vector3 centred = Hand + Vector3.forward * 1f;
-            Vector3 edge = Hand + Vector3.forward * 1f + Vector3.right * 0.2f;
+            Vector3 centred = Hand + Vector3.forward * 1.6f;
+            Vector3 beside = Hand + Vector3.forward * 0.8f + Vector3.right * 0.045f;
 
-            Classify(centred, out float centredScore);
-            Classify(edge, out float edgeScore);
+            Assert.AreEqual(BasisInteractReach.Aimed, Classify(beside, out _));
+            Assert.IsTrue(Wins(centred, beside));
+        }
 
-            Assert.AreEqual(1f, centredScore, Tolerance);
-            Assert.AreEqual(1f + 0.2f * BasisInteractTargetPicker.OffAxisWeight, edgeScore, Tolerance);
-            Assert.IsTrue(Wins(centred, edge));
+        [Test]
+        public void TheRayItself_BeatsAnythingMerelyCloseToIt()
+        {
+            Assert.Greater(Strength(Hand + Vector3.forward * 3f, true), Strength(Hand + Vector3.forward * 0.6f));
         }
 
         [Test]
@@ -150,37 +158,10 @@ namespace Basis.Tests.Interactions
         // ── holding on to a target ──────────────────────────────────────────
 
         [Test]
-        public void AMarginallyBetterChallenger_DoesNotStealTheTarget()
-        {
-            Vector3 held = Hand + Vector3.forward * 1f;
-            Vector3 challenger = Hand + Vector3.forward * 0.98f;
-
-            Assert.IsFalse(Wins(challenger, held, BasisInteractTargetPicker.SwitchMargin));
-        }
-
-        [Test]
-        public void AClearlyBetterChallenger_TakesTheTarget()
-        {
-            Vector3 held = Hand + Vector3.forward * 1f;
-            Vector3 challenger = Hand + Vector3.forward * 0.5f;
-
-            Assert.IsTrue(Wins(challenger, held, BasisInteractTargetPicker.SwitchMargin));
-        }
-
-        [Test]
-        public void ABetterBand_IgnoresTheMargin()
-        {
-            Assert.IsTrue(BasisInteractTargetPicker.Beats(
-                BasisInteractReach.Aimed, 3f,
-                BasisInteractReach.Nearby, 0.05f,
-                BasisInteractTargetPicker.SwitchMargin));
-        }
-
-        [Test]
         public void TheStickyScale_KeepsATargetAimedJustOutsideTheFreshCone()
         {
             float depth = 0.4f;
-            float radius = BasisInteractTargetPicker.AimConeRadius(depth, 1f);
+            float radius = BasisInteractTargetPicker.AimConeRadius(depth, Reach, 1f);
             Vector3 drifted = Hand + Vector3.forward * depth + Vector3.right * (radius * 1.2f);
 
             Assert.AreEqual(BasisInteractReach.Nearby, Classify(drifted, out _));
@@ -190,7 +171,7 @@ namespace Basis.Tests.Interactions
         [Test]
         public void TheStickyScale_AlsoWidensTheHandAndReachBands()
         {
-            Vector3 justOutOfHand = Hand + Vector3.back * (Grab * 1.2f);
+            Vector3 justOutOfHand = Hand + Vector3.down * (Grab * 1.2f);
             Vector3 justOutOfReach = Hand + Vector3.right * (Reach * 1.2f);
 
             Assert.AreEqual(BasisInteractReach.Nearby, Classify(justOutOfHand, out _));
@@ -209,7 +190,7 @@ namespace Basis.Tests.Interactions
                 Hand + Vector3.forward * 0.6f, Hand, Vector3.zero, Hand, Grab, Reach, 1f, out float score);
 
             Assert.AreEqual(BasisInteractReach.Aimed, reach);
-            Assert.AreEqual(0.6f, score, Tolerance);
+            Assert.AreEqual(0.6f * BasisInteractTargetPicker.DepthWeight, score, Tolerance);
         }
 
         [Test]

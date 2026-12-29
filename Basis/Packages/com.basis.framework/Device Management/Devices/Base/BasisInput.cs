@@ -1153,16 +1153,12 @@ namespace Basis.Scripts.Device_Management.Devices
                 InteractionLineRenderer.enabled = false;
                 InteractionLineRenderer.material = BasisPlayerInteract.LineMaterial;
                 InteractionLineRenderer.useWorldSpace = true;
-                InteractionLineRenderer.textureMode = LineTextureMode.Tile;
-                InteractionLineRenderer.positionCount = 2;
-                InteractionLineRenderer.numCapVertices = 20;
-                InteractionLineRenderer.numCornerVertices = 20;
+                InteractionLineRenderer.textureMode = LineTextureMode.Stretch;
+                InteractionLineRenderer.positionCount = BasisInteractPointer.LinePoints;
+                InteractionLineRenderer.numCapVertices = 4;
+                InteractionLineRenderer.numCornerVertices = 4;
                 InteractionLineRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 InteractionLineRenderer.widthMultiplier = 1;
-                InteractionLineRenderer.startWidth = 0.02f;
-                InteractionLineRenderer.endWidth = 0.02f;
-                InteractionLineRenderer.useWorldSpace = true;
-                InteractionLineRenderer.textureMode = LineTextureMode.Tile;
                 InteractionLineRenderer.applyActiveColorSpace = false;
                 Basis.Scripts.UI.BasisRaycastLineCustomization.StyleInteractionLine(InteractionLineRenderer);
             }

@@ -435,6 +435,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
         private AsyncOperationHandle<Material> _asyncOperationHighlightMat;
         private GameObject _seatHighlightObject;
         private MeshFilter _seatHighlightMeshFilter;
+        private Renderer _seatHighlightRenderer;
         private Mesh _seatHighlightMesh;
         private Material _colliderHighlightMat;
         private const string k_LoadMaterialAddress = "Interactable/InteractHighlightMat.mat";
@@ -612,6 +613,11 @@ namespace Basis.Scripts.BasisSdk.Interactions
             return Mathf.Min(alignedOffset * Mathf.Sin(angle * Mathf.Deg2Rad), limit);
         }
 
+        protected override Renderer[] OutlineRenderers()
+        {
+            return _seatHighlightRenderer != null && highlightMode != ShowSeatHighlightMode.Never ? new[] { _seatHighlightRenderer } : null;
+        }
+
         public void HighlightSeat(bool hover)
         {
             if (_seatHighlightObject == null)
@@ -687,6 +693,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             _seatHighlightMeshFilter = _seatHighlightObject.AddComponent<MeshFilter>();
             MeshRenderer meshRenderer = _seatHighlightObject.AddComponent<MeshRenderer>();
             meshRenderer.material = _colliderHighlightMat;
+            _seatHighlightRenderer = meshRenderer;
             OnValidate(); // Will generate the mesh and assign it.
             HighlightSeat(false);
         }
@@ -765,6 +772,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
             OnHoverStartEvent?.Invoke(input);
             HighlightSeat(true);
+            ShowOutline();
         }
 
         /// <summary>
@@ -785,6 +793,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                     }
                 }
                 OnHoverEndEvent?.Invoke(input, willInteract);
+                HideOutline(role);
                 HighlightSeat(false);
             }
         }

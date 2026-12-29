@@ -745,6 +745,92 @@ namespace Basis.BasisUI
             return tab;
         }
 
+        private static void BuildGrabbingSection(RectTransform container)
+        {
+            PanelSectionToggleHelpers.CreateCollapsibleBoxedSection(container,
+                BasisLocalization.Get("settings.general.grabbing.title"), () =>
+            {
+                PanelSlider sliderGrabSpeed = PanelSlider.CreateEntryAndBind(
+                    container,
+                    PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.general.grabSpeed"), 0.25f, 4f, false, 2, ValueDisplayMode.Raw),
+                    BasisSettingsDefaults.GrabSpeed);
+                sliderGrabSpeed.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.grabSpeed.tooltip"));
+
+                PanelSlider sliderGrabMomentum = PanelSlider.CreateEntryAndBind(
+                    container,
+                    PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.general.grabMomentum"), 0f, 1.5f, false, 2, ValueDisplayMode.Raw),
+                    BasisSettingsDefaults.GrabMomentum);
+                sliderGrabMomentum.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.grabMomentum.tooltip"));
+
+                PanelSlider sliderGrabSwingTime = PanelSlider.CreateEntryAndBind(
+                    container,
+                    PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.general.grabSwingTime"), 0f, 3f, false, 2, ValueDisplayMode.Raw),
+                    BasisSettingsDefaults.GrabSwingTime);
+                sliderGrabSwingTime.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.grabSwingTime.tooltip"));
+
+                PanelSlider sliderGrabOutlineSize = PanelSlider.CreateEntryAndBind(
+                    container,
+                    PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.general.grabOutlineSize"), 0f, 4f, false, 2, ValueDisplayMode.Raw),
+                    BasisSettingsDefaults.GrabOutlineSize);
+                sliderGrabOutlineSize.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.grabOutlineSize.tooltip"));
+
+                PanelSlider sliderGrabGlowStrength = PanelSlider.CreateEntryAndBind(
+                    container,
+                    PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.general.grabGlowStrength"), 0f, 3f, false, 2, ValueDisplayMode.Raw),
+                    BasisSettingsDefaults.GrabGlowStrength);
+                sliderGrabGlowStrength.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.grabGlowStrength.tooltip"));
+
+                PanelSlider sliderGrabGlowSize = PanelSlider.CreateEntryAndBind(
+                    container,
+                    PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.general.grabGlowSize"), 0.25f, 4f, false, 2, ValueDisplayMode.Raw),
+                    BasisSettingsDefaults.GrabGlowSize);
+                sliderGrabGlowSize.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.grabGlowSize.tooltip"));
+
+                PanelSlider sliderGrabBeamSize = PanelSlider.CreateEntryAndBind(
+                    container,
+                    PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.general.grabBeamSize"), 0.25f, 4f, false, 2, ValueDisplayMode.Raw),
+                    BasisSettingsDefaults.GrabBeamSize);
+                sliderGrabBeamSize.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.grabBeamSize.tooltip"));
+
+                PanelSlider sliderGrabCurve = PanelSlider.CreateEntryAndBind(
+                    container,
+                    PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.general.grabCurve"), 0f, 3f, false, 2, ValueDisplayMode.Raw),
+                    BasisSettingsDefaults.GrabCurve);
+                sliderGrabCurve.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.grabCurve.tooltip"));
+
+                PanelToggle toggleGrabBeamDesktop = PanelToggle.CreateNewEntry(container);
+                toggleGrabBeamDesktop.AssignBinding(BasisSettingsDefaults.GrabBeamDesktop);
+                toggleGrabBeamDesktop.Descriptor.SetTitle(BasisLocalization.Get("settings.general.grabBeamDesktop"));
+                toggleGrabBeamDesktop.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.grabBeamDesktop.tooltip"));
+
+                PanelSlider sliderGrabDotSize = PanelSlider.CreateEntryAndBind(
+                    container,
+                    PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.general.grabDotSize"), 0f, 4f, false, 2, ValueDisplayMode.Raw),
+                    BasisSettingsDefaults.GrabDotSize);
+                sliderGrabDotSize.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.grabDotSize.tooltip"));
+
+                PanelToggle toggleGrabDotAlways = PanelToggle.CreateNewEntry(container);
+                toggleGrabDotAlways.AssignBinding(BasisSettingsDefaults.GrabDotAlways);
+                toggleGrabDotAlways.Descriptor.SetTitle(BasisLocalization.Get("settings.general.grabDotAlways"));
+                toggleGrabDotAlways.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.grabDotAlways.tooltip"));
+
+                PanelToggle toggleGrabPointerOverlay = PanelToggle.CreateNewEntry(container);
+                toggleGrabPointerOverlay.AssignBinding(BasisSettingsDefaults.GrabPointerOverlay);
+                toggleGrabPointerOverlay.Descriptor.SetTitle(BasisLocalization.Get("settings.general.grabPointerOverlay"));
+                toggleGrabPointerOverlay.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.grabPointerOverlay.tooltip"));
+
+                PanelToggle toggleInteractionMotion = PanelToggle.CreateNewEntry(container);
+                toggleInteractionMotion.AssignBinding(BasisSettingsDefaults.InteractionMotion);
+                toggleInteractionMotion.Descriptor.SetTitle(BasisLocalization.Get("settings.general.interactionMotion"));
+                toggleInteractionMotion.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.interactionMotion.tooltip"));
+
+                PanelToggle toggleInteractionHaptics = PanelToggle.CreateNewEntry(container);
+                toggleInteractionHaptics.AssignBinding(BasisSettingsDefaults.InteractionHaptics);
+                toggleInteractionHaptics.Descriptor.SetTitle(BasisLocalization.Get("settings.general.interactionHaptics"));
+                toggleInteractionHaptics.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.interactionHaptics.tooltip"));
+            }, false, _ => PanelElementDescriptor.RebuildLayoutChain(container, container));
+        }
+
         private static void BuildInteractionsSection(RectTransform container)
         {
             PanelSlider sliderMenuTeleportDistance = null;
@@ -3443,6 +3529,7 @@ namespace Basis.BasisUI
             });
 
             BuildInteractionsSection(container);
+            BuildGrabbingSection(container);
             BuildHudSection(container);
             BuildCameraSection(container);
 
@@ -3530,14 +3617,14 @@ namespace Basis.BasisUI
                     c => Basis.Scripts.UI.BasisRaycastLineCustomization.PreviewUiLineColor(c));
 
                 Color highlightColorInit = Basis.Scripts.BasisSdk.Highlight.BasisHighlightConfigOverride.ParseColor(BasisSettingsDefaults.HighlightColor.RawValue)
-                    ?? new Color(0.48365337f, 0.33490568f, 1f, 1f);
+                    ?? Basis.Scripts.BasisSdk.Highlight.BasisHighlightAccent.Current;
                 SettingsProviderUIStyle.AddBindingColorPicker(content,
                     BasisLocalization.Get("settings.chat.pickup.highlightColor"),
                     BasisSettingsDefaults.HighlightColor, highlightColorInit,
                     c => Basis.Scripts.BasisSdk.Highlight.BasisHighlightConfigOverride.PreviewColor(c));
 
                 Color pickupLineColorInit = Basis.Scripts.UI.BasisRaycastLineCustomization.ParseColor(BasisSettingsDefaults.PickupLineColor.RawValue)
-                    ?? new Color(0.48365337f, 0.33490568f, 1f, 1f);
+                    ?? Basis.Scripts.BasisSdk.Highlight.BasisHighlightAccent.Current;
                 SettingsProviderUIStyle.AddBindingColorPicker(content,
                     BasisLocalization.Get("settings.chat.pickup.lineColor"),
                     BasisSettingsDefaults.PickupLineColor, pickupLineColorInit,
@@ -3666,6 +3753,20 @@ namespace Basis.BasisUI
             BasisSettingsDefaults.DisablePropPickup.ResetToDefault();
             BasisSettingsDefaults.ThrowProps.ResetToDefault();
             BasisSettingsDefaults.DisableVRAutoHold.ResetToDefault();
+            BasisSettingsDefaults.InteractionHaptics.ResetToDefault();
+            BasisSettingsDefaults.InteractionMotion.ResetToDefault();
+            BasisSettingsDefaults.GrabOutlineSize.ResetToDefault();
+            BasisSettingsDefaults.GrabGlowStrength.ResetToDefault();
+            BasisSettingsDefaults.GrabGlowSize.ResetToDefault();
+            BasisSettingsDefaults.GrabBeamSize.ResetToDefault();
+            BasisSettingsDefaults.GrabDotSize.ResetToDefault();
+            BasisSettingsDefaults.GrabPointerOverlay.ResetToDefault();
+            BasisSettingsDefaults.GrabDotAlways.ResetToDefault();
+            BasisSettingsDefaults.GrabBeamDesktop.ResetToDefault();
+            BasisSettingsDefaults.GrabCurve.ResetToDefault();
+            BasisSettingsDefaults.GrabSpeed.ResetToDefault();
+            BasisSettingsDefaults.GrabMomentum.ResetToDefault();
+            BasisSettingsDefaults.GrabSwingTime.ResetToDefault();
             BasisSettingsDefaults.JiggleGrabInteractions.ResetToDefault();
             BasisSettingsDefaults.WeatherWindMovesJiggle.ResetToDefault();
             BasisSettingsDefaults.ContactsFromOthers.ResetToDefault();

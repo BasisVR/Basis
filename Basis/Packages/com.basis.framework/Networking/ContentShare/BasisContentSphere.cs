@@ -576,6 +576,7 @@ public partial class BasisContentSphere : BasisInteractableObject
             BasisDebug.LogWarning("BasisContentSphere input state is not ignored OnHoverStart");
         Inputs.ChangeStateByRole(found.Value.Role, BasisInteractInputState.Hovering);
         OnHoverStartEvent?.Invoke(input);
+        ShowOutline();
     }
 
     public override void OnHoverEnd(BasisInput input, bool willInteract)
@@ -587,7 +588,13 @@ public partial class BasisContentSphere : BasisInteractableObject
                 Inputs.ChangeStateByRole(role, BasisInteractInputState.Ignored);
             }
             OnHoverEndEvent?.Invoke(input, willInteract);
+            HideOutline(role);
         }
+    }
+
+    protected override Renderer[] OutlineRenderers()
+    {
+        return Renderer != null && rift == null ? new[] { Renderer } : null;
     }
 
     public override void OnInteractStart(BasisInput input)

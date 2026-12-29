@@ -1,7 +1,9 @@
 using Unity.Scripting.LifecycleManagement;
 using Basis.BasisUI;
+using Basis.Scripts.BasisSdk.Highlight;
 using Basis.Scripts.BasisSdk.Players;
 using Basis.Scripts.Device_Management.Devices;
+using Basis.Scripts.TransformBinders.BoneControl;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -284,6 +286,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
         /// </summary>
         public virtual void OnDestroy()
         {
+            HideOutline();
             UnregisterColliderOwners();
             BasisLocalPlayer.OnLocalPlayerInitialized -= SetupInputs;
             var Devices = Basis.Scripts.Device_Management.BasisDeviceManagement.Instance.AllInputDevices;
@@ -379,16 +382,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                     continue;
                 }
 
-                Vector3 point;
-
-                if (col is MeshCollider meshCol && !meshCol.convex)
-                {
-                    point = meshCol.bounds.ClosestPoint(source);
-                }
-                else
-                {
-                    point = col.ClosestPoint(source);
-                }
+                Vector3 point = ClosestPointOn(col, source);
 
                 float distanceSqr = (point - source).sqrMagnitude;
 
@@ -400,6 +394,13 @@ namespace Basis.Scripts.BasisSdk.Interactions
             }
 
             return closestPoint;
+        }
+
+        internal static Vector3 ClosestPointOn(Collider collider, Vector3 source)
+        {
+            return collider is MeshCollider mesh && !mesh.convex
+                ? mesh.bounds.ClosestPoint(source)
+                : collider.ClosestPoint(source);
         }
 
         /// <summary>
@@ -756,6 +757,89 @@ namespace Basis.Scripts.BasisSdk.Interactions
             return InteractableEnabled && (CanHover(input) || CanInteract(input));
         }
 
+        /// <summary>
+        /// Called every frame an input points at this, with the world position it would take hold of.
+        /// </summary>
+        protected internal virtual void OnAimedAt(Vector3 point)
+        {
+            if (_outlined == null)
+            {
+                return;
+            }
+
+            int count = _outlined.Length;
+            float span = 0f;
+            for (int index = 0; index < count; index++)
+            {
+                Renderer outlined = _outlined[index];
+                if (outlined != null && outlined.gameObject.activeInHierarchy)
+                {
+                    span = Mathf.Max(span, BasisHighlightManager.SpanFrom(outlined, point));
+                }
+            }
+            for (int index = 0; index < count; index++)
+            {
+                BasisHighlightManager.SetContact(_outlined[index], point, span);
+            }
+        }
+
+        private Renderer[] _outlined;
+
+        /// <summary>What <see cref="ShowOutline"/> outlines. Asked for each time a hover starts.</summary>
+        protected virtual Renderer[] OutlineRenderers() => null;
+
+        protected void ShowOutline()
+        {
+            _outlined = OutlineRenderers();
+            if (_outlined == null)
+            {
+                return;
+            }
+            foreach (Renderer outlined in _outlined)
+            {
+                if (outlined != null && outlined.gameObject.activeInHierarchy)
+                {
+                    BasisHighlightManager.Highlight(outlined);
+                }
+            }
+        }
+
+        /// <summary>Takes the outline away, unless another hand is still pointing here.</summary>
+        protected void HideOutline(BasisBoneTrackedRole leaving)
+        {
+            if (!AnyOtherInputHovering(leaving))
+            {
+                HideOutline();
+            }
+        }
+
+        private void HideOutline()
+        {
+            if (_outlined == null)
+            {
+                return;
+            }
+            foreach (Renderer outlined in _outlined)
+            {
+                BasisHighlightManager.Unhighlight(outlined);
+            }
+            _outlined = null;
+        }
+
+        /// <summary>
+        /// Returns whether any input other than <paramref name="excludeRole"/> is currently hovering this object.
+        /// Each role maps to a unique wrapper slot, so excluding by role safely ignores the calling input.
+        /// </summary>
+        protected bool AnyOtherInputHovering(BasisBoneTrackedRole excludeRole)
+        {
+            return IsHoveringExcept(Inputs.desktopCenterEye)
+                || IsHoveringExcept(Inputs.leftHand)
+                || IsHoveringExcept(Inputs.rightHand);
+
+            bool IsHoveringExcept(BasisInputWrapper wrapper)
+                => wrapper.Role != excludeRole && wrapper.GetState() == BasisInteractInputState.Hovering;
+        }
+
         public virtual bool PointerClaimedByUI(BasisInput input)
         {
             return input.BasisUIRaycast != null && input.BasisUIRaycast.HadRaycastUITarget;
@@ -773,7 +857,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
         public virtual bool CanDirectGrab(BasisInput input)
         {
             if (!AllowDirectGrab || !InteractableEnabled) return false;
-            if (input.BasisUIRaycast != null && input.BasisUIRaycast.HadRaycastUITarget) return false;
+            if (PointerClaimedByUI(input)) return false;
             if (!Inputs.IsInputAdded(input)) return false;
             if (!input.TryGetRole(out TransformBinders.BoneControl.BasisBoneTrackedRole role)) return false;
             if (role != TransformBinders.BoneControl.BasisBoneTrackedRole.LeftHand &&

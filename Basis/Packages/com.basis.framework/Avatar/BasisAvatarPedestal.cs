@@ -374,6 +374,7 @@ public class BasisAvatarPedestal : BasisInteractableObject
             BasisDebug.LogWarning(nameof(BasisPickupInteractable) + " did not find role for input on hover");
 
         OnHoverStartEvent?.Invoke(input);
+        ShowOutline();
         HighlightObject(true);
     }
 
@@ -390,6 +391,7 @@ public class BasisAvatarPedestal : BasisInteractableObject
                 }
             }
             OnHoverEndEvent?.Invoke(input, willInteract);
+            HideOutline(role);
             HighlightObject(false);
         }
     }
@@ -427,6 +429,16 @@ public class BasisAvatarPedestal : BasisInteractableObject
                 OnInteractEndEvent?.Invoke(input);
             }
         }
+    }
+
+    /// <inheritdoc/>
+    protected override Renderer[] OutlineRenderers()
+    {
+        if (ShowAvatarMode == ShowAvatarOnPedestal.RealAvatar)
+        {
+            return Avatar != null ? Avatar.GetComponentsInChildren<Renderer>() : null;
+        }
+        return Renderer != null ? new[] { Renderer } : null;
     }
 
     /// <summary>
