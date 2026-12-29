@@ -2797,8 +2797,6 @@
     { "key": "settings.audio.title", "value": "オーディオ設定" },
     { "key": "settings.microphone.title", "value": "マイク設定" },
     { "key": "settings.graphics.title", "value": "グラフィック設定" },
-    { "key": "settings.developer.showFrameTimeMs", "value": "フレーム時間を表示（ms）" },
-    { "key": "settings.developer.showFrameTimeMs.tooltip", "value": "各メニューパネルの上部に表示される時間/FPS行のFPSの隣に、現在のフレーム時間をミリ秒単位で追加表示します。" },
 
     { "key": "settings.tab.general", "value": "一般" },
     { "key": "settings.tab.audio", "value": "オーディオ" },
@@ -6639,6 +6637,21 @@
     {
       "key": "settings.admin.title.keepSharedMediaOnLeave.tooltip",
       "value": "共有したプレイヤーが退出しても画像や動画・音声クリップが残り、インスタンス内の別のプレイヤーが引き継ぎます。オフの場合、共有者が退出すると全員の画面から消えます。"
-    }
+    },
+    { "key": "settings.readouts.title", "value": "表示項目" },
+    { "key": "settings.readouts.open.tooltip", "value": "ここに表示する内容を選ぶ" },
+    { "key": "settings.readouts.needsServer", "value": "サーバーへの接続が必要です。" },
+    { "key": "settings.readouts.time", "value": "時刻" },
+    { "key": "settings.readouts.time.tooltip", "value": "このデバイスの時刻です。" },
+    { "key": "settings.readouts.roundTrip", "value": "往復時間 (RTT)" },
+    { "key": "settings.readouts.roundTrip.tooltip", "value": "メッセージがサーバーまで往復する時間（ミリ秒）。多くのゲームでは ping と呼ばれます。" },
+    { "key": "settings.readouts.oneWay", "value": "片道時間 (STT)" },
+    { "key": "settings.readouts.oneWay.tooltip", "value": "往復時間の半分。メッセージがサーバーに届くまでのおおよその時間（ミリ秒）で、これも ping と呼ばれます。" },
+    { "key": "settings.readouts.players", "value": "プレイヤー数 (CCU)" },
+    { "key": "settings.readouts.players.tooltip", "value": "このサーバーにいる人数と定員です。" },
+    { "key": "settings.readouts.frameRate", "value": "フレームレート (FPS)" },
+    { "key": "settings.readouts.frameRate.tooltip", "value": "1 秒間に描画される画像の数です。多いほど滑らかです。" },
+    { "key": "settings.readouts.frameTime", "value": "フレーム時間 (MS)" },
+    { "key": "settings.readouts.frameTime.tooltip", "value": "1 枚の画像にかかる時間（ミリ秒）です。短いほど滑らかです。" }
   ]
 }

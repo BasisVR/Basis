@@ -2797,8 +2797,6 @@
     { "key": "settings.audio.title", "value": "إعدادات الصوت" },
     { "key": "settings.microphone.title", "value": "إعدادات الميكروفون" },
     { "key": "settings.graphics.title", "value": "إعدادات الرسومات" },
-    { "key": "settings.developer.showFrameTimeMs", "value": "إظهار زمن الإطار (ms)" },
-    { "key": "settings.developer.showFrameTimeMs.tooltip", "value": "يضيف زمن الإطار الحالي بالميلي ثانية بجانب معدل الإطارات في سطر الوقت/معدل الإطارات الظاهر أعلى كل لوحة قائمة." },
 
     { "key": "settings.tab.general", "value": "عام" },
     { "key": "settings.tab.audio", "value": "الصوت" },
@@ -6639,6 +6637,21 @@
     {
       "key": "settings.admin.title.keepSharedMediaOnLeave.tooltip",
       "value": "تبقى الصور ومقاطع الفيديو أو الصوت عندما يغادر اللاعب الذي شاركها، ويتولاها لاعب آخر في النسخة. عند الإيقاف تختفي لدى الجميع بمجرد مغادرته."
-    }
+    },
+    { "key": "settings.readouts.title", "value": "المؤشرات" },
+    { "key": "settings.readouts.open.tooltip", "value": "اختر ما يظهر هنا" },
+    { "key": "settings.readouts.needsServer", "value": "يتطلب الاتصال بخادم." },
+    { "key": "settings.readouts.time", "value": "الوقت" },
+    { "key": "settings.readouts.time.tooltip", "value": "الوقت على هذا الجهاز." },
+    { "key": "settings.readouts.roundTrip", "value": "زمن الذهاب والإياب (RTT)" },
+    { "key": "settings.readouts.roundTrip.tooltip", "value": "المدة التي تستغرقها الرسالة إلى الخادم والعودة، بالميلي ثانية. تسميه معظم الألعاب ping." },
+    { "key": "settings.readouts.oneWay", "value": "زمن الذهاب (STT)" },
+    { "key": "settings.readouts.oneWay.tooltip", "value": "نصف زمن الذهاب والإياب: المدة التقريبية لوصول الرسالة إلى الخادم، بالميلي ثانية. يسمى أيضًا ping." },
+    { "key": "settings.readouts.players", "value": "اللاعبون (CCU)" },
+    { "key": "settings.readouts.players.tooltip", "value": "عدد اللاعبين على هذا الخادم وسعته." },
+    { "key": "settings.readouts.frameRate", "value": "الإطارات في الثانية (FPS)" },
+    { "key": "settings.readouts.frameRate.tooltip", "value": "عدد الصور المرسومة كل ثانية. كلما زاد كان العرض أكثر سلاسة." },
+    { "key": "settings.readouts.frameTime", "value": "زمن الإطار (MS)" },
+    { "key": "settings.readouts.frameTime.tooltip", "value": "المدة التي تستغرقها الصورة الواحدة، بالميلي ثانية. كلما قل كان العرض أكثر سلاسة." }
   ]
 }

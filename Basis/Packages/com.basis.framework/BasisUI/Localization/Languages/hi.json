@@ -2797,8 +2797,6 @@
     { "key": "settings.audio.title", "value": "ऑडियो सेटिंग्स" },
     { "key": "settings.microphone.title", "value": "माइक्रोफ़ोन सेटिंग्स" },
     { "key": "settings.graphics.title", "value": "ग्राफ़िक्स सेटिंग्स" },
-    { "key": "settings.developer.showFrameTimeMs", "value": "फ़्रेम टाइम दिखाएं (ms)" },
-    { "key": "settings.developer.showFrameTimeMs.tooltip", "value": "हर मेनू पैनल के ऊपर दिखाई देने वाली टाइम/FPS लाइन में FPS के बगल में वर्तमान फ़्रेम टाइम को मिलीसेकंड में जोड़ता है।" },
 
     { "key": "settings.tab.general", "value": "सामान्य" },
     { "key": "settings.tab.audio", "value": "ऑडियो" },
@@ -6639,6 +6637,21 @@
     {
       "key": "settings.admin.title.keepSharedMediaOnLeave.tooltip",
       "value": "साझा करने वाले खिलाड़ी के जाने पर भी चित्र और वीडियो या ऑडियो क्लिप बने रहते हैं, और इंस्टेंस का कोई दूसरा खिलाड़ी उन्हें संभाल लेता है। बंद होने पर, उसके जाते ही वे सबके लिए गायब हो जाते हैं।"
-    }
+    },
+    { "key": "settings.readouts.title", "value": "रीडआउट" },
+    { "key": "settings.readouts.open.tooltip", "value": "चुनें कि यहाँ क्या दिखे" },
+    { "key": "settings.readouts.needsServer", "value": "सर्वर कनेक्शन चाहिए।" },
+    { "key": "settings.readouts.time", "value": "समय" },
+    { "key": "settings.readouts.time.tooltip", "value": "इस डिवाइस का समय।" },
+    { "key": "settings.readouts.roundTrip", "value": "आने-जाने का समय (RTT)" },
+    { "key": "settings.readouts.roundTrip.tooltip", "value": "संदेश को सर्वर तक जाने और वापस आने में लगने वाला समय, मिलीसेकंड में। ज़्यादातर गेम इसे ping कहते हैं।" },
+    { "key": "settings.readouts.oneWay", "value": "एकतरफ़ा समय (STT)" },
+    { "key": "settings.readouts.oneWay.tooltip", "value": "आने-जाने के समय का आधा: संदेश को सर्वर तक पहुँचने में लगभग इतना समय लगता है, मिलीसेकंड में। इसे भी ping कहते हैं।" },
+    { "key": "settings.readouts.players", "value": "खिलाड़ी (CCU)" },
+    { "key": "settings.readouts.players.tooltip", "value": "इस सर्वर पर कितने खिलाड़ी हैं और कितनों की जगह है।" },
+    { "key": "settings.readouts.frameRate", "value": "फ़्रेम प्रति सेकंड (FPS)" },
+    { "key": "settings.readouts.frameRate.tooltip", "value": "हर सेकंड कितनी तस्वीरें बनती हैं। जितना ज़्यादा, उतना सहज।" },
+    { "key": "settings.readouts.frameTime", "value": "फ़्रेम टाइम (MS)" },
+    { "key": "settings.readouts.frameTime.tooltip", "value": "एक तस्वीर में लगने वाला समय, मिलीसेकंड में। जितना कम, उतना सहज।" }
   ]
 }

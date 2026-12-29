@@ -2797,8 +2797,6 @@
     { "key": "settings.audio.title", "value": "Impostazioni audio" },
     { "key": "settings.microphone.title", "value": "Impostazioni microfono" },
     { "key": "settings.graphics.title", "value": "Impostazioni grafiche" },
-    { "key": "settings.developer.showFrameTimeMs", "value": "Mostra tempo di frame (ms)" },
-    { "key": "settings.developer.showFrameTimeMs.tooltip", "value": "Aggiunge il tempo di frame corrente in millisecondi accanto agli FPS nella riga Tempo/FPS mostrata in alto in ogni pannello del menu." },
 
     { "key": "settings.tab.general", "value": "Generale" },
     { "key": "settings.tab.audio", "value": "Audio" },
@@ -6639,6 +6637,21 @@
     {
       "key": "settings.admin.title.keepSharedMediaOnLeave.tooltip",
       "value": "Immagini e clip video o audio restano quando il giocatore che li ha condivisi esce, e un altro giocatore nell'istanza li prende in carico. Se disattivato, spariscono per tutti quando esce."
-    }
+    },
+    { "key": "settings.readouts.title", "value": "Indicatori" },
+    { "key": "settings.readouts.open.tooltip", "value": "Scegli cosa mostrare qui" },
+    { "key": "settings.readouts.needsServer", "value": "Serve una connessione a un server." },
+    { "key": "settings.readouts.time", "value": "Ora" },
+    { "key": "settings.readouts.time.tooltip", "value": "L'ora di questo dispositivo." },
+    { "key": "settings.readouts.roundTrip", "value": "Tempo di andata e ritorno (RTT)" },
+    { "key": "settings.readouts.roundTrip.tooltip", "value": "Quanto impiega un messaggio ad andare al server e tornare, in millisecondi. Quasi tutti i giochi lo chiamano ping." },
+    { "key": "settings.readouts.oneWay", "value": "Tempo di sola andata (STT)" },
+    { "key": "settings.readouts.oneWay.tooltip", "value": "Metà del tempo di andata e ritorno: circa quanto impiega un messaggio a raggiungere il server, in millisecondi. Detto anche ping." },
+    { "key": "settings.readouts.players", "value": "Giocatori (CCU)" },
+    { "key": "settings.readouts.players.tooltip", "value": "Quanti giocatori ci sono su questo server e quanti ce ne stanno." },
+    { "key": "settings.readouts.frameRate", "value": "Fotogrammi al secondo (FPS)" },
+    { "key": "settings.readouts.frameRate.tooltip", "value": "Quante immagini vengono disegnate ogni secondo. Più sono, più è fluido." },
+    { "key": "settings.readouts.frameTime", "value": "Tempo per fotogramma (MS)" },
+    { "key": "settings.readouts.frameTime.tooltip", "value": "Quanto impiega una singola immagine, in millisecondi. Meno è, più è fluido." }
   ]
 }

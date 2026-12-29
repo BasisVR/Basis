@@ -85,6 +85,13 @@ namespace Basis.BasisUI
             provider = null;
             place = null;
             label = null;
+            if (BasisReadoutWindow.Holds(control))
+            {
+                provider = FindProvider(MenuKey(typeof(SettingsProvider)));
+                place = BasisReadoutWindow.SharePlace;
+                label = BasisLocalization.Get(BasisReadoutWindow.TitleKey);
+                return provider != null;
+            }
             BasisMenuPanel panel = OpenPanel();
             if (control == null || panel == null || !control.transform.IsChildOf(panel.transform)) return false;
             if (PlayerModerationTools.IsAboutOnePlayer(control)) return false;
@@ -171,7 +178,8 @@ namespace Basis.BasisUI
             BasisMenuActionProvider<BasisMainMenu> provider = match != null ? FindProvider(menu) : null;
             string place = TakePlace(tab, out tab);
             IBasisMenuSharePlace places = place != null ? provider as IBasisMenuSharePlace : null;
-            bool opened = provider != null && (place != null ? places != null : !(provider is IBasisMenuSharePlace && provider.Hidden));
+            bool readouts = place == BasisReadoutWindow.SharePlace && provider is SettingsProvider;
+            bool opened = readouts || provider != null && (place != null ? places != null : !(provider is IBasisMenuSharePlace && provider.Hidden));
             if (places != null)
             {
                 opened = places.OpenSharePlace(place);
@@ -179,6 +187,7 @@ namespace Basis.BasisUI
             else if (opened)
             {
                 BasisMainMenu.OpenWithProvider(provider);
+                opened = !readouts || BasisReadoutWindow.Open();
             }
             BasisMenuPanel panel = opened && BasisMainMenu.ActivePanelProvider == provider ? OpenPanel() : null;
             if (panel == null)
@@ -203,7 +212,7 @@ namespace Basis.BasisUI
                         await WaitRealtime(RetrySeconds);
                         continue;
                     }
-                    RectTransform page = SelectTabs(places != null ? places.SharePlaceRoot(place) : OpenContent(), tab);
+                    RectTransform page = SelectTabs(places != null ? places.SharePlaceRoot(place) : place != null ? BasisReadoutWindow.Content : OpenContent(), tab);
                     control = page != null ? BasisPanelSearch.RevealControl(page, match) : null;
                     if (control != null) break;
                     if (places == null || Time.unscaledTime >= giveUp)

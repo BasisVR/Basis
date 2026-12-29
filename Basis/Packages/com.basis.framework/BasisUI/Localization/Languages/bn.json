@@ -2797,8 +2797,6 @@
     { "key": "settings.audio.title", "value": "অডিও সেটিংস" },
     { "key": "settings.microphone.title", "value": "মাইক্রোফোন সেটিংস" },
     { "key": "settings.graphics.title", "value": "গ্রাফিক্স সেটিংস" },
-    { "key": "settings.developer.showFrameTimeMs", "value": "ফ্রেম টাইম দেখান (ms)" },
-    { "key": "settings.developer.showFrameTimeMs.tooltip", "value": "প্রতিটি মেনু প্যানেলের উপরে দেখানো টাইম/FPS লাইনে FPS-এর পাশে বর্তমান ফ্রেম টাইম মিলিসেকেন্ডে যোগ করে।" },
 
     { "key": "settings.tab.general", "value": "সাধারণ" },
     { "key": "settings.tab.audio", "value": "অডিও" },
@@ -6639,6 +6637,21 @@
     {
       "key": "settings.admin.title.keepSharedMediaOnLeave.tooltip",
       "value": "যে খেলোয়াড় শেয়ার করেছেন তিনি চলে গেলেও ছবি এবং ভিডিও বা অডিও ক্লিপ থেকে যায়, আর ইনস্ট্যান্সের অন্য একজন খেলোয়াড় সেগুলোর দায়িত্ব নেয়। বন্ধ থাকলে তিনি চলে যাওয়ার সাথে সাথে সবার কাছ থেকে সেগুলো মুছে যায়।"
-    }
+    },
+    { "key": "settings.readouts.title", "value": "রিডআউট" },
+    { "key": "settings.readouts.open.tooltip", "value": "এখানে কী দেখানো হবে তা বেছে নিন" },
+    { "key": "settings.readouts.needsServer", "value": "সার্ভার সংযোগ প্রয়োজন।" },
+    { "key": "settings.readouts.time", "value": "সময়" },
+    { "key": "settings.readouts.time.tooltip", "value": "এই ডিভাইসের সময়।" },
+    { "key": "settings.readouts.roundTrip", "value": "যাওয়া-আসার সময় (RTT)" },
+    { "key": "settings.readouts.roundTrip.tooltip", "value": "একটি বার্তা সার্ভারে গিয়ে ফিরে আসতে যত সময় নেয়, মিলিসেকেন্ডে। বেশিরভাগ গেম একে ping বলে।" },
+    { "key": "settings.readouts.oneWay", "value": "একমুখী সময় (STT)" },
+    { "key": "settings.readouts.oneWay.tooltip", "value": "যাওয়া-আসার সময়ের অর্ধেক: বার্তা সার্ভারে পৌঁছাতে প্রায় এই সময় লাগে, মিলিসেকেন্ডে। একেও ping বলা হয়।" },
+    { "key": "settings.readouts.players", "value": "খেলোয়াড় (CCU)" },
+    { "key": "settings.readouts.players.tooltip", "value": "এই সার্ভারে কতজন খেলোয়াড় আছে এবং কতজনের জায়গা আছে।" },
+    { "key": "settings.readouts.frameRate", "value": "প্রতি সেকেন্ডে ফ্রেম (FPS)" },
+    { "key": "settings.readouts.frameRate.tooltip", "value": "প্রতি সেকেন্ডে কতগুলো ছবি আঁকা হয়। যত বেশি, তত মসৃণ।" },
+    { "key": "settings.readouts.frameTime", "value": "ফ্রেম টাইম (MS)" },
+    { "key": "settings.readouts.frameTime.tooltip", "value": "একটি ছবিতে যত সময় লাগে, মিলিসেকেন্ডে। যত কম, তত মসৃণ।" }
   ]
 }

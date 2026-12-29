@@ -2797,8 +2797,6 @@
     { "key": "settings.audio.title", "value": "音频设置" },
     { "key": "settings.microphone.title", "value": "麦克风设置" },
     { "key": "settings.graphics.title", "value": "图形设置" },
-    { "key": "settings.developer.showFrameTimeMs", "value": "显示帧时间（ms）" },
-    { "key": "settings.developer.showFrameTimeMs.tooltip", "value": "在每个菜单面板顶部显示的时间/FPS 行中，于 FPS 旁附加当前帧时间（毫秒）。" },
 
     { "key": "settings.tab.general", "value": "通用" },
     { "key": "settings.tab.audio", "value": "音频" },
@@ -6639,6 +6637,21 @@
     {
       "key": "settings.admin.title.keepSharedMediaOnLeave.tooltip",
       "value": "分享者离开后，图片以及视频或音频片段会保留，并由实例中的另一位玩家接管。关闭时，分享者一离开，这些内容就会对所有人消失。"
-    }
+    },
+    { "key": "settings.readouts.title", "value": "显示项目" },
+    { "key": "settings.readouts.open.tooltip", "value": "选择此处显示的内容" },
+    { "key": "settings.readouts.needsServer", "value": "需要连接到服务器。" },
+    { "key": "settings.readouts.time", "value": "时间" },
+    { "key": "settings.readouts.time.tooltip", "value": "此设备上的时间。" },
+    { "key": "settings.readouts.roundTrip", "value": "往返时间 (RTT)" },
+    { "key": "settings.readouts.roundTrip.tooltip", "value": "消息到达服务器再返回所需的时间（毫秒）。多数游戏称之为 ping。" },
+    { "key": "settings.readouts.oneWay", "value": "单程时间 (STT)" },
+    { "key": "settings.readouts.oneWay.tooltip", "value": "往返时间的一半：消息到达服务器大约所需的时间（毫秒）。也称为 ping。" },
+    { "key": "settings.readouts.players", "value": "玩家数 (CCU)" },
+    { "key": "settings.readouts.players.tooltip", "value": "此服务器上的玩家数量和容量。" },
+    { "key": "settings.readouts.frameRate", "value": "每秒帧数 (FPS)" },
+    { "key": "settings.readouts.frameRate.tooltip", "value": "每秒绘制的画面数量。越高越流畅。" },
+    { "key": "settings.readouts.frameTime", "value": "帧时间 (MS)" },
+    { "key": "settings.readouts.frameTime.tooltip", "value": "绘制一帧所需的时间（毫秒）。越低越流畅。" }
   ]
 }

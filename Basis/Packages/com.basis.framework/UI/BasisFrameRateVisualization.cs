@@ -1,92 +1,186 @@
+using System;
+using Basis;
+using Basis.BasisUI;
+using Basis.BasisUI.Styling;
+using Basis.Scripts.Drivers;
+using Basis.Scripts.Networking;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using Basis.BasisUI;
-using Basis.Scripts.Networking;
-using Basis.Scripts.Drivers;
-using System;
+
+/// <summary>
+/// The line beside the title of the settings window. A press on it opens <see cref="BasisReadoutWindow"/>, where the player
+/// picks what it shows. It has its own text and canvas, so a new number never lays out the header or redraws the panel, and
+/// it does not run at all while nothing is picked.
+/// </summary>
 public class BasisFrameRateVisualization : MonoBehaviour
 {
-    public TextMeshProUGUI fpsText;
-    public string Title;
-    public string TimeLabel = "Time:";
-
-    private int cachedHour, cachedMinute, cachedSecond;
-    private float nextTimeUpdate;
-
-    // Reusable character buffer — adjust size if needed
-    private char[] buffer = new char[160];
-
-    // Throttle redraws to 10 Hz. SetCharArray forces a TMP vertex/layout
-    // rebuild, and the user can't read FPS updates faster than this anyway.
     private const float RedrawInterval = 0.1f;
-    private float _redrawTimer;
+    private const float TitleGap = 26f, Padding = 12f, Height = 56f, TextScale = 0.7f, SmallestText = 12f, QuietAlpha = 0.65f, HoverAlpha = 0.12f, WidthSlack = 6f;
 
-    private bool _cascadeFrozen;
-    private bool _canvasIsolated;
+    private TextMeshProUGUI _title, _label;
+    private RectTransform _line;
+    private Image _area;
+    private BasisHeaderLine _text;
+    private BasisReadout _shown;
+    private BasisReadings _readings;
+    private float _redrawTimer, _nextTimeUpdate;
+    private bool _ticking, _quiet;
+    private Action<bool> _picked;
 
-    /// <summary>
-    /// Puts the live label on its own nested Canvas so the 10 Hz SetCharArray only
-    /// re-batches this one text, not the whole settings panel header + tab bar it
-    /// shares a canvas with. Inherits the parent canvas's shader channels so TMP
-    /// renders identically.
-    /// </summary>
-    private void IsolateLabelCanvas()
+    public static BasisFrameRateVisualization Attach(BasisMenuPanel panel)
     {
-        if (_canvasIsolated || fpsText == null) return;
-        _canvasIsolated = true;
-
-        if (fpsText.TryGetComponent(out Canvas _)) return;
-        Canvas parent = fpsText.GetComponentInParent<Canvas>();
-        Canvas canvas = fpsText.gameObject.AddComponent<Canvas>();
-        if (parent != null) canvas.additionalShaderChannels = parent.additionalShaderChannels;
+        TextMeshProUGUI title = panel != null ? panel.Descriptor.TitleLabel : null;
+        if (title == null)
+        {
+            return null;
+        }
+        BasisFrameRateVisualization line = title.gameObject.AddComponent<BasisFrameRateVisualization>();
+        line.Build(title, panel.Descriptor.Header);
+        return line;
     }
 
-    /// <summary>
-    /// The panel Title label lives inside Title → Title Content → Panel Element Base,
-    /// each with a ContentSizeFitter. Without this, every 10 Hz SetCharArray cascades
-    /// a layout rebuild up through all of them, which shows up as multi-percent cost
-    /// in LayoutRebuilder.PerformLayoutCalculation/Control on the profiler.
-    /// Walking up and pinning each ancestor's current size into a LayoutElement
-    /// (then disabling its CSF) stops the cascade at the main menu panel root.
-    /// </summary>
-    private void FreezeAncestorCascade()
+    private void Build(TextMeshProUGUI title, RectTransform header)
     {
-        if (_cascadeFrozen || fpsText == null) return;
-        _cascadeFrozen = true;
+        _title = title;
+        _text = new BasisHeaderLine(BasisLocalization.Get("settings.header.time"));
 
-        Transform t = fpsText.transform;
-        int depth = 0;
-        while (t != null && depth < 5)
+        // The title takes all the room up to the buttons, so its right edge is where this has to end.
+        _line = BasisWorldPanelKit.CreateRect("Readouts", title.transform, Vector2.zero, Vector2.zero);
+        _line.anchorMin = new Vector2(0f, 0.5f);
+        _line.anchorMax = new Vector2(1f, 0.5f);
+        _line.pivot = new Vector2(0f, 0.5f);
+        float start = Mathf.Ceil(title.GetPreferredValues(title.text).x) + TitleGap;
+        _line.offsetMin = new Vector2(start, -Height * 0.5f);
+        _line.offsetMax = new Vector2(0f, Height * 0.5f);
+
+        Canvas parent = title.GetComponentInParent<Canvas>();
+        Canvas canvas = _line.gameObject.AddComponent<Canvas>();
+        if (parent != null)
         {
-            if (t is RectTransform rt && rt.TryGetComponent(out ContentSizeFitter csf) && csf.enabled)
-            {
-                LayoutRebuilder.ForceRebuildLayoutImmediate(rt);
-                if (!rt.TryGetComponent(out LayoutElement le))
-                {
-                    le = rt.gameObject.AddComponent<LayoutElement>();
-                }
-                le.preferredHeight = rt.rect.height;
-                le.minHeight = rt.rect.height;
-                csf.enabled = false;
-            }
-            t = t.parent;
-            depth++;
+            canvas.additionalShaderChannels = parent.additionalShaderChannels;
         }
+
+        RectTransform area = BasisWorldPanelKit.CreateRect("Press Area", _line, Vector2.zero, new Vector2(Height, Height));
+        area.anchorMin = area.anchorMax = area.pivot = new Vector2(0f, 0.5f);
+        area.anchoredPosition = new Vector2(-Padding, 0f);
+        _area = area.gameObject.AddComponent<Image>();
+        Image menuImage = header != null ? header.GetComponentInChildren<Button>(true)?.targetGraphic as Image : null;
+        if (menuImage != null)
+        {
+            _area.material = menuImage.material;
+            _area.sprite = menuImage.sprite;
+            _area.type = menuImage.type;
+            _area.pixelsPerUnitMultiplier = menuImage.pixelsPerUnitMultiplier;
+        }
+        UiShape.Round(_area);
+        area.gameObject.AddComponent<BasisReadoutPressArea>().Bind(_area, HoverAlpha);
+
+        _label = BasisWorldPanelKit.CreateRect("Text", _line, Vector2.zero, Vector2.zero).gameObject.AddComponent<TextMeshProUGUI>();
+        BasisWorldPanelKit.Stretch(_label.rectTransform);
+        _label.raycastTarget = false;
+        _label.alignment = TextAlignmentOptions.MidlineLeft;
+        _label.textWrappingMode = TextWrappingModes.Normal;
+        _label.overflowMode = TextOverflowModes.Ellipsis;
+        _label.richText = false;
+        TakeTitleStyle();
+
+        Restart();
+    }
+
+    private void TakeTitleStyle()
+    {
+        _label.font = _title.font;
+        _label.fontSharedMaterial = _title.fontSharedMaterial;
+        _label.fontStyle = _title.fontStyle;
+        _label.fontSizeMax = _title.fontSize * TextScale;
+        _label.fontSizeMin = SmallestText;
+        _label.enableAutoSizing = true;
+        PaintLabel();
+    }
+
+    private void PaintLabel()
+    {
+        Color color = _title.color;
+        if (_quiet)
+        {
+            color.a *= QuietAlpha;
+        }
+        _label.color = color;
     }
 
     private void OnEnable()
     {
-        // The line and the header's height are there before the panel can be seen.
-        _redrawTimer = RedrawInterval;
-        BasisFrameClock.AddRequest();
-        BasisFrameClock.OnTick += OnFrameTick;
+        _picked ??= _ => Restart();
+        BasisSettingsBinding<bool>[] switches = BasisReadoutWindow.Switches;
+        for (int Index = 0; Index < switches.Length; Index++)
+        {
+            switches[Index].OnChanged += _picked;
+        }
+        UiStyleSettings.Updated += Restyle;
+        if (_label != null)
+        {
+            Restart();
+        }
     }
 
     private void OnDisable()
     {
-        BasisFrameClock.OnTick -= OnFrameTick;
-        BasisFrameClock.RemoveRequest();
+        BasisSettingsBinding<bool>[] switches = BasisReadoutWindow.Switches;
+        for (int Index = 0; Index < switches.Length; Index++)
+        {
+            switches[Index].OnChanged -= _picked;
+        }
+        UiStyleSettings.Updated -= Restyle;
+        SetTicking(false);
+    }
+
+    /// <summary>The header gives the title its width only after this was built, and again when a button comes or goes.</summary>
+    private void OnRectTransformDimensionsChange()
+    {
+        if (_label != null)
+        {
+            _label.ForceMeshUpdate();
+            FitArea();
+        }
+    }
+
+    private void Restyle()
+    {
+        if (_label != null)
+        {
+            TakeTitleStyle();
+        }
+    }
+
+    /// <summary>Takes over what is picked now and shows it at once.</summary>
+    private void Restart()
+    {
+        _shown = BasisReadoutWindow.Picked();
+        SetTicking(isActiveAndEnabled && _shown != BasisReadout.None);
+        _redrawTimer = 0f;
+        _nextTimeUpdate = 0f;
+        Redraw();
+    }
+
+    private void SetTicking(bool ticking)
+    {
+        if (_ticking == ticking)
+        {
+            return;
+        }
+        _ticking = ticking;
+        if (ticking)
+        {
+            BasisFrameClock.AddRequest();
+            BasisFrameClock.OnTick += OnFrameTick;
+        }
+        else
+        {
+            BasisFrameClock.OnTick -= OnFrameTick;
+            BasisFrameClock.RemoveRequest();
+        }
     }
 
     private void OnFrameTick()
@@ -96,137 +190,128 @@ public class BasisFrameRateVisualization : MonoBehaviour
         {
             return;
         }
+        // A long frame is not made up for.
+        _redrawTimer = Mathf.Min(_redrawTimer - RedrawInterval, RedrawInterval);
+        Redraw();
+    }
 
-        _redrawTimer -= RedrawInterval;
-
-        float fps = BasisFrameClock.SmoothedFramesPerSecond;
-
-        // Only fetch system time once per second
-        float time = Time.unscaledTime;
-        if (time >= nextTimeUpdate)
+    private void Redraw()
+    {
+        Read();
+        bool changed = _text.Write(_shown, _readings), quiet = _text.Length == 0;
+        if (quiet != _quiet)
         {
-            var now = DateTime.Now;
-            cachedHour = now.Hour;
-            cachedMinute = now.Minute;
-            cachedSecond = now.Second;
-            nextTimeUpdate = time + 1f;
+            _quiet = quiet;
+            PaintLabel();
+        }
+        else if (!changed)
+        {
+            return;
         }
 
-        int idx = 0;
-
-        // Copy title straight into buffer
-        for (int i = 0; i < Title.Length; i++)
-            buffer[idx++] = Title[i];
-
-        // Scale down stats relative to title
-        idx = Append(buffer, "     <size=70%>", idx);
-        idx = Append(buffer, TimeLabel, idx);
-        idx = AppendTwoDigit(cachedHour, idx);
-        buffer[idx++] = ':';
-        idx = AppendTwoDigit(cachedMinute, idx);
-        buffer[idx++] = ':';
-        idx = AppendTwoDigit(cachedSecond, idx);
-
-        var peer = BasisNetworkConnection.LocalPlayerPeer;
-
-        if (peer != null)
+        if (quiet)
         {
-            idx = Append(buffer, " RTT:", idx);
-            idx = AppendInt(peer.RoundTripTime, idx);
-            idx = Append(buffer, " STT:", idx);
-            idx = AppendInt(peer.Ping, idx);
-            idx = Append(buffer, " CCU:", idx);
-            idx = AppendInt(BasisNetworkPlayers.ReceiverCount + 1, idx);
-            int peerLimit = BasisNetworkManagement.ServerMetaDataMessage.PeerLimit;
-            if (peerLimit > 0)
+            _label.SetText(BasisLocalization.Get(BasisReadoutWindow.TitleKey));
+        }
+        else
+        {
+            _label.SetCharArray(_text.Text, 0, _text.Length);
+        }
+        _label.ForceMeshUpdate();
+        FitArea();
+    }
+
+    private void Read()
+    {
+        if ((_shown & BasisReadout.Time) != 0)
+        {
+            float time = Time.unscaledTime;
+            if (time >= _nextTimeUpdate)
             {
-                buffer[idx++] = '/';
-                idx = AppendInt(peerLimit, idx);
+                DateTime now = DateTime.Now;
+                _readings.Hour = now.Hour;
+                _readings.Minute = now.Minute;
+                _readings.Second = now.Second;
+                _nextTimeUpdate = time + 1f - now.Millisecond * 0.001f;
             }
         }
-
-        idx = Append(buffer, " FPS:", idx);
-        idx = AppendFloat(fps, 2, idx);
-
-        if (BasisSettingsDefaults.ShowFrameTimeMs.RawValue)
+        if ((_shown & BasisReadout.NeedsServer) != 0)
         {
-            float ms = fps > 0f ? 1000f / fps : 0f;
-            idx = Append(buffer, " MS:", idx);
-            idx = AppendFloat(ms, 2, idx);
+            var peer = BasisNetworkConnection.LocalPlayerPeer;
+            _readings.Connected = peer != null;
+            if (peer != null)
+            {
+                _readings.RoundTrip = peer.RoundTripTime;
+                _readings.OneWay = peer.Ping;
+                _readings.Players = BasisNetworkPlayers.ReceiverCount + 1;
+                _readings.PlayerLimit = BasisNetworkManagement.ServerMetaDataMessage.PeerLimit;
+            }
         }
-
-        // We don't convert to string → no GC
-        fpsText.SetCharArray(buffer, 0, idx);
-
-        // First tick with real content is present — freeze the ancestor CSF
-        // chain so subsequent ticks don't cascade layout rebuilds, and pull the
-        // label onto its own canvas so the redraw doesn't rebatch the whole panel.
-        FreezeAncestorCascade();
-        IsolateLabelCanvas();
+        _readings.FrameRate = BasisFrameClock.SmoothedFramesPerSecond;
     }
 
-    // -------- Helpers (no GC) --------
-
-    private int Append(char[] buf, string str, int index)
+    /// <summary>The place to press is as wide as the text and no wider.</summary>
+    private void FitArea()
     {
-        for (int i = 0; i < str.Length; i++)
-            buf[index++] = str[i];
-        return index;
+        float width = Mathf.Min(_label.textBounds.max.x - _label.rectTransform.rect.xMin, _line.rect.width) + Padding * 2f;
+        Vector2 size = _area.rectTransform.sizeDelta;
+        if (width > size.x || width < size.x - WidthSlack * 2f)
+        {
+            _area.rectTransform.sizeDelta = new Vector2(width + WidthSlack, Height);
+        }
+    }
+}
+
+/// <summary>Takes the pointer for the line: hover text and highlight, and the press that opens the window.</summary>
+public sealed class BasisReadoutPressArea : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+{
+    private Image _image;
+    private float _hoverAlpha;
+    private bool _pointerInside;
+
+    public void Bind(Image image, float hoverAlpha)
+    {
+        _image = image;
+        _hoverAlpha = hoverAlpha;
+        Light(false);
     }
 
-    private int AppendTwoDigit(int val, int index)
+    private void Light(bool on)
     {
-        buffer[index++] = (char)('0' + val / 10);
-        buffer[index++] = (char)('0' + val % 10);
-        return index;
+        _image.color = new Color(1f, 1f, 1f, on ? _hoverAlpha : 0f);
     }
 
-    private int AppendInt(int val, int index)
+    public void OnPointerEnter(PointerEventData eventData)
     {
-        if (val < 0)
-        {
-            buffer[index++] = '-';
-            val = -val;
-        }
-        if (val == 0)
-        {
-            buffer[index++] = '0';
-            return index;
-        }
-        int start = index;
-        while (val > 0)
-        {
-            buffer[index++] = (char)('0' + val % 10);
-            val /= 10;
-        }
-        // Reverse digits in-place
-        int end = index - 1;
-        while (start < end)
-        {
-            char tmp = buffer[start];
-            buffer[start] = buffer[end];
-            buffer[end] = tmp;
-            start++;
-            end--;
-        }
-        return index;
+        _pointerInside = true;
+        Light(true);
+        BasisMainMenu.ShowTooltip(BasisLocalization.Get(BasisReadoutWindow.OpenTooltipKey), _image.rectTransform);
     }
 
-    // Manual float format (no ToString → no garbage)
-    private int AppendFloat(float value, int decimals, int index)
+    public void OnPointerExit(PointerEventData eventData)
     {
-        int whole = (int)value;
-        float frac = Mathf.Abs(value - whole);
+        Leave();
+    }
 
-        index = AppendInt(whole, index);
-        buffer[index++] = '.';
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        Leave();
+        BasisReadoutWindow.Open();
+    }
 
-        for (int i = 0; i < decimals; i++)
+    private void OnDisable()
+    {
+        Leave();
+    }
+
+    private void Leave()
+    {
+        if (!_pointerInside)
         {
-            frac *= 10f;
-            buffer[index++] = (char)('0' + (int)frac % 10);
+            return;
         }
-
-        return index;
+        _pointerInside = false;
+        Light(false);
+        BasisMainMenu.HideTooltip();
     }
 }

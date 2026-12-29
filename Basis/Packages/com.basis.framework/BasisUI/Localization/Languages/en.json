@@ -7883,14 +7883,6 @@
       "value": "Graphics Settings"
     },
     {
-      "key": "settings.developer.showFrameTimeMs",
-      "value": "Show Frame Time (ms)"
-    },
-    {
-      "key": "settings.developer.showFrameTimeMs.tooltip",
-      "value": "Append the current frame time in milliseconds next to FPS in the Time/FPS line shown at the top of every menu panel."
-    },
-    {
       "key": "settings.tab.general",
       "value": "General"
     },
@@ -24091,6 +24083,66 @@
     {
       "key": "loading.bar.seconds",
       "value": "{0} s"
+    },
+    {
+      "key": "settings.readouts.title",
+      "value": "Readouts"
+    },
+    {
+      "key": "settings.readouts.open.tooltip",
+      "value": "Choose what is shown here"
+    },
+    {
+      "key": "settings.readouts.needsServer",
+      "value": "Needs a server connection."
+    },
+    {
+      "key": "settings.readouts.time",
+      "value": "Time"
+    },
+    {
+      "key": "settings.readouts.time.tooltip",
+      "value": "The time of day on this device."
+    },
+    {
+      "key": "settings.readouts.roundTrip",
+      "value": "Round Trip Time (RTT)"
+    },
+    {
+      "key": "settings.readouts.roundTrip.tooltip",
+      "value": "How long a message takes to the server and back, in milliseconds. This is what most games call ping."
+    },
+    {
+      "key": "settings.readouts.oneWay",
+      "value": "One-Way Time (STT)"
+    },
+    {
+      "key": "settings.readouts.oneWay.tooltip",
+      "value": "Half of the round trip: about how long a message takes to reach the server, in milliseconds. Also called ping."
+    },
+    {
+      "key": "settings.readouts.players",
+      "value": "Players (CCU)"
+    },
+    {
+      "key": "settings.readouts.players.tooltip",
+      "value": "How many players are on this server, and how many fit."
+    },
+    {
+      "key": "settings.readouts.frameRate",
+      "value": "Frames Per Second (FPS)"
+    },
+    {
+      "key": "settings.readouts.frameRate.tooltip",
+      "value": "How many pictures are drawn each second. Higher is smoother."
+    },
+    {
+      "key": "settings.readouts.frameTime",
+      "value": "Frame Time (MS)"
+    },
+    {
+      "key": "settings.readouts.frameTime.tooltip",
+      "value": "How long one picture takes, in milliseconds. Lower is smoother."
     }
   ]
 }

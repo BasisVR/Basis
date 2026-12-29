@@ -146,6 +146,7 @@ namespace Basis.BasisUI
             }
 
             CollectModeratorResults(results);
+            BasisReadoutWindow.CollectSearchResults(_searchQuery, results);
             if (_searchIndexRoutine != null)
             {
                 BasisPanelSearchPopup.ExpectMoreResults();
@@ -343,6 +344,7 @@ namespace Basis.BasisUI
                 await Awaitable.NextFrameAsync();
                 PanelTabGroup group = _searchTabGroup;
                 if (group == null || BasisMainMenu.ActiveMenuTitle != StaticTitle) return null;
+                if (BasisReadoutWindow.Has(bindingKey)) return await BasisMenuLocation.ShowControl(BasisReadoutWindow.OpenAt(bindingKey));
                 Predicate<PanelComponent> match = control => control != null && control.BoundSettingKey == bindingKey;
                 // The tab a search has read it on comes first, which saves building all those before it.
                 foreach (KeyValuePair<string, TabWords> known in _searchIndex)

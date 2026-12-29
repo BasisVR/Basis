@@ -2797,8 +2797,6 @@
     { "key": "settings.audio.title", "value": "آڈیو ترتیبات" },
     { "key": "settings.microphone.title", "value": "مائیکروفون ترتیبات" },
     { "key": "settings.graphics.title", "value": "گرافکس ترتیبات" },
-    { "key": "settings.developer.showFrameTimeMs", "value": "فریم ٹائم دکھائیں (ms)" },
-    { "key": "settings.developer.showFrameTimeMs.tooltip", "value": "ہر مینو پینل کے اوپر دکھائی جانے والی ٹائم/FPS لائن میں FPS کے ساتھ موجودہ فریم ٹائم ملی سیکنڈز میں شامل کرتا ہے۔" },
 
     { "key": "settings.tab.general", "value": "عمومی" },
     { "key": "settings.tab.audio", "value": "آڈیو" },
@@ -6639,6 +6637,21 @@
     {
       "key": "settings.admin.title.keepSharedMediaOnLeave.tooltip",
       "value": "شیئر کرنے والے کھلاڑی کے جانے پر بھی تصاویر اور ویڈیو یا آڈیو کلپس باقی رہتے ہیں، اور انسٹینس کا کوئی دوسرا کھلاڑی انہیں سنبھال لیتا ہے۔ بند ہونے پر، اس کے جاتے ہی وہ سب کے لیے غائب ہو جاتے ہیں۔"
-    }
+    },
+    { "key": "settings.readouts.title", "value": "پیمائشیں" },
+    { "key": "settings.readouts.open.tooltip", "value": "منتخب کریں کہ یہاں کیا دکھایا جائے" },
+    { "key": "settings.readouts.needsServer", "value": "سرور سے کنکشن درکار ہے۔" },
+    { "key": "settings.readouts.time", "value": "وقت" },
+    { "key": "settings.readouts.time.tooltip", "value": "اس آلے کا وقت۔" },
+    { "key": "settings.readouts.roundTrip", "value": "آنے جانے کا وقت (RTT)" },
+    { "key": "settings.readouts.roundTrip.tooltip", "value": "پیغام کو سرور تک جانے اور واپس آنے میں لگنے والا وقت، ملی سیکنڈ میں۔ اکثر گیمز اسے ping کہتے ہیں۔" },
+    { "key": "settings.readouts.oneWay", "value": "ایک طرفہ وقت (STT)" },
+    { "key": "settings.readouts.oneWay.tooltip", "value": "آنے جانے کے وقت کا آدھا: پیغام کو سرور تک پہنچنے میں تقریباً اتنا وقت لگتا ہے، ملی سیکنڈ میں۔ اسے بھی ping کہتے ہیں۔" },
+    { "key": "settings.readouts.players", "value": "کھلاڑی (CCU)" },
+    { "key": "settings.readouts.players.tooltip", "value": "اس سرور پر کتنے کھلاڑی ہیں اور کتنوں کی گنجائش ہے۔" },
+    { "key": "settings.readouts.frameRate", "value": "فریم فی سیکنڈ (FPS)" },
+    { "key": "settings.readouts.frameRate.tooltip", "value": "ہر سیکنڈ میں کتنی تصویریں بنتی ہیں۔ زیادہ ہو تو حرکت زیادہ ہموار ہوتی ہے۔" },
+    { "key": "settings.readouts.frameTime", "value": "فریم ٹائم (MS)" },
+    { "key": "settings.readouts.frameTime.tooltip", "value": "ایک تصویر میں لگنے والا وقت، ملی سیکنڈ میں۔ کم ہو تو حرکت زیادہ ہموار ہوتی ہے۔" }
   ]
 }

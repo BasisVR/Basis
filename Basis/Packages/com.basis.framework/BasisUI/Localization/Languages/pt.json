@@ -2746,8 +2746,6 @@
     { "key": "settings.audio.title", "value": "Configurações de Áudio" },
     { "key": "settings.microphone.title", "value": "Configurações de Microfone" },
     { "key": "settings.graphics.title", "value": "Configurações Gráficas" },
-    { "key": "settings.developer.showFrameTimeMs", "value": "Mostrar Tempo de Quadro (ms)" },
-    { "key": "settings.developer.showFrameTimeMs.tooltip", "value": "Acrescenta o tempo de quadro atual em milissegundos ao lado dos FPS na linha Tempo/FPS mostrada no topo de cada painel do menu." },
     { "key": "settings.tab.general", "value": "Geral" },
     { "key": "settings.tab.audio", "value": "Áudio" },
     { "key": "settings.tab.microphone", "value": "Microfone" },
@@ -6528,6 +6526,21 @@
     {
       "key": "settings.admin.title.keepSharedMediaOnLeave.tooltip",
       "value": "Imagens e clipes de vídeo ou áudio permanecem quando o jogador que os compartilhou sai, e outro jogador na instância assume o controle deles. Desligado, eles somem para todos quando ele sai."
-    }
+    },
+    { "key": "settings.readouts.title", "value": "Indicadores" },
+    { "key": "settings.readouts.open.tooltip", "value": "Escolha o que aparece aqui" },
+    { "key": "settings.readouts.needsServer", "value": "Precisa de conexão com um servidor." },
+    { "key": "settings.readouts.time", "value": "Hora" },
+    { "key": "settings.readouts.time.tooltip", "value": "A hora deste dispositivo." },
+    { "key": "settings.readouts.roundTrip", "value": "Tempo de ida e volta (RTT)" },
+    { "key": "settings.readouts.roundTrip.tooltip", "value": "Quanto tempo uma mensagem leva até o servidor e de volta, em milissegundos. A maioria dos jogos chama isso de ping." },
+    { "key": "settings.readouts.oneWay", "value": "Tempo de ida (STT)" },
+    { "key": "settings.readouts.oneWay.tooltip", "value": "Metade da ida e volta: mais ou menos o tempo que uma mensagem leva até o servidor, em milissegundos. Também chamado de ping." },
+    { "key": "settings.readouts.players", "value": "Jogadores (CCU)" },
+    { "key": "settings.readouts.players.tooltip", "value": "Quantos jogadores estão neste servidor e quantos cabem." },
+    { "key": "settings.readouts.frameRate", "value": "Quadros por segundo (FPS)" },
+    { "key": "settings.readouts.frameRate.tooltip", "value": "Quantas imagens são desenhadas por segundo. Quanto mais, mais fluido." },
+    { "key": "settings.readouts.frameTime", "value": "Tempo de quadro (MS)" },
+    { "key": "settings.readouts.frameTime.tooltip", "value": "Quanto tempo uma imagem leva, em milissegundos. Quanto menos, mais fluido." }
   ]
 }

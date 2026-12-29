@@ -60,6 +60,12 @@ namespace Basis.BasisUI
 
         public static BasisSettingsBinding<bool> ShowDeveloperTab = new("showdevelopertab", new BasisPlatformDefault<bool>(false));
 
+        // What the line beside the settings title shows, see BasisReadoutWindow.
+        public static BasisSettingsBinding<bool> ReadoutTime = new("readouttime", new BasisPlatformDefault<bool>(true));
+        public static BasisSettingsBinding<bool> ReadoutRoundTrip = new("readoutroundtrip", new BasisPlatformDefault<bool>(false));
+        public static BasisSettingsBinding<bool> ReadoutOneWay = new("readoutoneway", new BasisPlatformDefault<bool>(false));
+        public static BasisSettingsBinding<bool> ReadoutPlayers = new("readoutplayers", new BasisPlatformDefault<bool>(false));
+        public static BasisSettingsBinding<bool> ReadoutFrameRate = new("readoutframerate", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> ShowFrameTimeMs = new("showframetimems", new BasisPlatformDefault<bool>(false));
 
         public static BasisSettingsBinding<bool> CustomScale = new("customscale", new BasisPlatformDefault<bool>(false));
@@ -2743,6 +2749,11 @@ namespace Basis.BasisUI
             MenuTeleport.LoadBindingValue();
             MenuTeleportDistance.LoadBindingValue();
             ShowDeveloperTab.LoadBindingValue();
+            ReadoutTime.LoadBindingValue();
+            ReadoutRoundTrip.LoadBindingValue();
+            ReadoutOneWay.LoadBindingValue();
+            ReadoutPlayers.LoadBindingValue();
+            ReadoutFrameRate.LoadBindingValue();
             ShowFrameTimeMs.LoadBindingValue();
             AvatarPreview.LoadBindingValue();
             AvatarPreviewMirror.LoadBindingValue();

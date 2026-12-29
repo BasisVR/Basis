@@ -2797,8 +2797,6 @@
     { "key": "settings.audio.title", "value": "Настройки звука" },
     { "key": "settings.microphone.title", "value": "Настройки микрофона" },
     { "key": "settings.graphics.title", "value": "Настройки графики" },
-    { "key": "settings.developer.showFrameTimeMs", "value": "Показывать время кадра (мс)" },
-    { "key": "settings.developer.showFrameTimeMs.tooltip", "value": "Добавляет текущее время кадра в миллисекундах рядом с FPS в строке Время/FPS, показываемой вверху каждой панели меню." },
 
     { "key": "settings.tab.general", "value": "Общие" },
     { "key": "settings.tab.audio", "value": "Звук" },
@@ -6639,6 +6637,21 @@
     {
       "key": "settings.admin.title.keepSharedMediaOnLeave.tooltip",
       "value": "Изображения, видео и аудиоклипы остаются, когда выходит поделившийся ими игрок, и переходят к другому игроку в инстансе. Если выключено, они исчезают у всех вместе с его выходом."
-    }
+    },
+    { "key": "settings.readouts.title", "value": "Показатели" },
+    { "key": "settings.readouts.open.tooltip", "value": "Выберите, что показывать здесь" },
+    { "key": "settings.readouts.needsServer", "value": "Нужно подключение к серверу." },
+    { "key": "settings.readouts.time", "value": "Время" },
+    { "key": "settings.readouts.time.tooltip", "value": "Время на этом устройстве." },
+    { "key": "settings.readouts.roundTrip", "value": "Время туда и обратно (RTT)" },
+    { "key": "settings.readouts.roundTrip.tooltip", "value": "Сколько миллисекунд сообщение идёт до сервера и обратно. В большинстве игр это называется пингом (ping)." },
+    { "key": "settings.readouts.oneWay", "value": "Время в одну сторону (STT)" },
+    { "key": "settings.readouts.oneWay.tooltip", "value": "Половина пути туда и обратно: примерно столько миллисекунд сообщение идёт до сервера. Тоже называется пингом (ping)." },
+    { "key": "settings.readouts.players", "value": "Игроки (CCU)" },
+    { "key": "settings.readouts.players.tooltip", "value": "Сколько игроков на этом сервере и сколько мест всего." },
+    { "key": "settings.readouts.frameRate", "value": "Кадры в секунду (FPS)" },
+    { "key": "settings.readouts.frameRate.tooltip", "value": "Сколько кадров рисуется каждую секунду. Чем больше, тем плавнее." },
+    { "key": "settings.readouts.frameTime", "value": "Время кадра (MS)" },
+    { "key": "settings.readouts.frameTime.tooltip", "value": "Сколько миллисекунд занимает один кадр. Чем меньше, тем плавнее." }
   ]
 }

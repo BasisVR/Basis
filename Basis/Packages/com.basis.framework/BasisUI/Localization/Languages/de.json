@@ -2797,8 +2797,6 @@
     { "key": "settings.audio.title", "value": "Audio-Einstellungen" },
     { "key": "settings.microphone.title", "value": "Mikrofon-Einstellungen" },
     { "key": "settings.graphics.title", "value": "Grafik-Einstellungen" },
-    { "key": "settings.developer.showFrameTimeMs", "value": "Bildzeit anzeigen (ms)" },
-    { "key": "settings.developer.showFrameTimeMs.tooltip", "value": "Zeigt die aktuelle Bildzeit in Millisekunden neben FPS in der Zeit/FPS-Zeile oben in jedem Menüfenster an." },
 
     { "key": "settings.tab.general", "value": "Allgemein" },
     { "key": "settings.tab.audio", "value": "Audio" },
@@ -6639,6 +6637,21 @@
     {
       "key": "settings.admin.title.keepSharedMediaOnLeave.tooltip",
       "value": "Bilder sowie Video- und Audioclips bleiben, wenn der Spieler geht, der sie geteilt hat, und ein anderer Spieler in der Instanz übernimmt sie. Wenn aus, verschwinden sie für alle, sobald er geht."
-    }
+    },
+    { "key": "settings.readouts.title", "value": "Anzeigen" },
+    { "key": "settings.readouts.open.tooltip", "value": "Auswählen, was hier angezeigt wird" },
+    { "key": "settings.readouts.needsServer", "value": "Braucht eine Serververbindung." },
+    { "key": "settings.readouts.time", "value": "Uhrzeit" },
+    { "key": "settings.readouts.time.tooltip", "value": "Die Uhrzeit dieses Geräts." },
+    { "key": "settings.readouts.roundTrip", "value": "Umlaufzeit (RTT)" },
+    { "key": "settings.readouts.roundTrip.tooltip", "value": "Wie lange eine Nachricht zum Server und zurück braucht, in Millisekunden. Die meisten Spiele nennen das Ping." },
+    { "key": "settings.readouts.oneWay", "value": "Einfache Laufzeit (STT)" },
+    { "key": "settings.readouts.oneWay.tooltip", "value": "Die halbe Umlaufzeit: etwa so lange braucht eine Nachricht bis zum Server, in Millisekunden. Auch Ping genannt." },
+    { "key": "settings.readouts.players", "value": "Spieler (CCU)" },
+    { "key": "settings.readouts.players.tooltip", "value": "Wie viele Spieler auf diesem Server sind und wie viele Platz haben." },
+    { "key": "settings.readouts.frameRate", "value": "Bilder pro Sekunde (FPS)" },
+    { "key": "settings.readouts.frameRate.tooltip", "value": "Wie viele Bilder pro Sekunde gezeichnet werden. Mehr ist flüssiger." },
+    { "key": "settings.readouts.frameTime", "value": "Bildzeit (MS)" },
+    { "key": "settings.readouts.frameTime.tooltip", "value": "Wie lange ein Bild braucht, in Millisekunden. Weniger ist flüssiger." }
   ]
 }

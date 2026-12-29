@@ -304,11 +304,8 @@ namespace Basis.BasisUI
                 BasisMenuPanel.PanelStyles.Page,
                 this);
 
-            TextMeshProUGUI TitleLabel = panel.Descriptor.TitleLabel;
-            BasisFrameRateVisualization FRV = TitleLabel.gameObject.AddComponent<BasisFrameRateVisualization>();
-            FRV.Title = Title;
-            FRV.TimeLabel = BasisLocalization.Get("settings.header.time");
-            FRV.fpsText = TitleLabel;
+            BasisFrameRateVisualization.Attach(panel);
+            panel.OnInstanceReleased += BasisReadoutWindow.Close;
 
             BoundButton?.BindActiveStateToAddressablesInstance(panel);
 
@@ -616,7 +613,7 @@ namespace Basis.BasisUI
         /// the control shows it next to the default it would go back to. Hidden and collapsed rows
         /// are included: a page reset puts those back too.
         /// </summary>
-        private static List<BasisMenuDialoguePanel.DetailRow> CollectChangedSettings(PanelTabPage page)
+        internal static List<BasisMenuDialoguePanel.DetailRow> CollectChangedSettings(PanelTabPage page)
         {
             if (page == null || page.IsReleased)
             {
@@ -719,13 +716,6 @@ namespace Basis.BasisUI
                     BasisMainMenu.Close();
                     OpenToTab("settings.tab.general");
                 };
-
-                // Frame time (ms) readout, appended to the Time/FPS line every menu panel shows in
-                // its header (BasisFrameRateVisualization)
-                PanelToggle toggleShowFrameTimeMs = PanelToggle.CreateNewEntry(container);
-                toggleShowFrameTimeMs.Descriptor.SetTitle(BasisLocalization.Get("settings.developer.showFrameTimeMs"));
-                toggleShowFrameTimeMs.Descriptor.SetTooltip(BasisLocalization.Get("settings.developer.showFrameTimeMs.tooltip"));
-                toggleShowFrameTimeMs.AssignBinding(BasisSettingsDefaults.ShowFrameTimeMs);
 
                 BuildIdentitySection(container);
 

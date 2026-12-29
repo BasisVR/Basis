@@ -2797,8 +2797,6 @@
     { "key": "settings.audio.title", "value": "Audio-instellingen" },
     { "key": "settings.microphone.title", "value": "Microfooninstellingen" },
     { "key": "settings.graphics.title", "value": "Grafische Instellingen" },
-    { "key": "settings.developer.showFrameTimeMs", "value": "Frametijd Tonen (ms)" },
-    { "key": "settings.developer.showFrameTimeMs.tooltip", "value": "Voegt de huidige frametijd in milliseconden toe naast FPS in de Tijd/FPS-regel die bovenaan elk menupaneel wordt getoond." },
 
     { "key": "settings.tab.general", "value": "Algemeen" },
     { "key": "settings.tab.audio", "value": "Audio" },
@@ -6639,6 +6637,21 @@
     {
       "key": "settings.admin.title.keepSharedMediaOnLeave.tooltip",
       "value": "Afbeeldingen en video- of audioclips blijven als de speler die ze deelde vertrekt, en een andere speler in de instantie neemt ze over. Als dit uit staat, verdwijnen ze voor iedereen zodra die speler vertrekt."
-    }
+    },
+    { "key": "settings.readouts.title", "value": "Meetwaarden" },
+    { "key": "settings.readouts.open.tooltip", "value": "Kies wat hier wordt getoond" },
+    { "key": "settings.readouts.needsServer", "value": "Heeft een serververbinding nodig." },
+    { "key": "settings.readouts.time", "value": "Tijd" },
+    { "key": "settings.readouts.time.tooltip", "value": "De tijd op dit apparaat." },
+    { "key": "settings.readouts.roundTrip", "value": "Heen-en-terugtijd (RTT)" },
+    { "key": "settings.readouts.roundTrip.tooltip", "value": "Hoe lang een bericht naar de server en terug onderweg is, in milliseconden. De meeste games noemen dit ping." },
+    { "key": "settings.readouts.oneWay", "value": "Heentijd (STT)" },
+    { "key": "settings.readouts.oneWay.tooltip", "value": "De helft van de heen-en-terugtijd: ongeveer hoe lang een bericht naar de server onderweg is, in milliseconden. Ook ping genoemd." },
+    { "key": "settings.readouts.players", "value": "Spelers (CCU)" },
+    { "key": "settings.readouts.players.tooltip", "value": "Hoeveel spelers er op deze server zijn en hoeveel er passen." },
+    { "key": "settings.readouts.frameRate", "value": "Beelden per seconde (FPS)" },
+    { "key": "settings.readouts.frameRate.tooltip", "value": "Hoeveel beelden er per seconde worden getekend. Meer is vloeiender." },
+    { "key": "settings.readouts.frameTime", "value": "Beeldtijd (MS)" },
+    { "key": "settings.readouts.frameTime.tooltip", "value": "Hoe lang één beeld duurt, in milliseconden. Minder is vloeiender." }
   ]
 }
