@@ -358,7 +358,7 @@ namespace Basis.Scripts.Rendering
         {
             return BasisLightingSolutions.UnityAmbientOcclusionRunning
                 || (BasisRTAOFeature.RuntimeEnabled
-                && AcceptsCamera(camera)
+                && BasisRTAOFeature.AcceptsCamera(camera)
                 && BasisRTAOFeature.HasIntensityOverride
                 && BasisRTAOFeature.IntensityOverride > 0f);
         }

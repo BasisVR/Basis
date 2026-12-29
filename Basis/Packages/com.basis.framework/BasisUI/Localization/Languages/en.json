@@ -20322,6 +20322,18 @@
       "value": "Shows the world's fog in this mirror, the same way you see it around you. Off saves some GPU time."
     },
     {
+      "key": "mirror.ambientOcclusion.description",
+      "value": "Draws ambient occlusion in this mirror, set up the way it is in Graphics. Nothing changes while it is off there. Off saves GPU time."
+    },
+    {
+      "key": "mirror.reflections.description",
+      "value": "Draws reflections on the surfaces you see in this mirror, set up the way they are in Graphics. Nothing changes while they are off there. Off saves GPU time."
+    },
+    {
+      "key": "mirror.rayTracing.description",
+      "value": "Lets the effects in this mirror use ray tracing when Graphics has them set to it. Off uses the faster Screen Space version here instead."
+    },
+    {
       "key": "mirror.fullRateDistance",
       "value": "Full Rate Distance"
     },
@@ -24542,6 +24554,7 @@
     { "key": "settings.slimevr.getTrackers.steamvr.tooltip", "value": "Only what SteamVR passes on" },
     { "key": "settings.slimevr.getTrackers.auto.tooltip", "value": "Directly, where SteamVR has none" },
     { "key": "settings.slimevr.getTrackers.direct.tooltip", "value": "Always, SteamVR copies are left out" },
+    { "key": "settings.slimevr.getTrackers.hint", "value": "For quicker legs, set the filter in SlimeVR to None. Trackers then tremble a little more at rest." },
     { "key": "settings.slimevr.now.steamvr", "value": "Right now: {0} through SteamVR" },
     { "key": "settings.slimevr.now.direct", "value": "Right now: {0} directly from SlimeVR" },
     { "key": "settings.slimevr.now.both", "value": "Right now: {0} directly, {1} through SteamVR" },

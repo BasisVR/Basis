@@ -2161,6 +2161,8 @@ namespace UnityEngine.Rendering.Universal
             cameraData.maxShadowDistance = Mathf.Min(settings.shadowDistance, camera.farClipPlane);
             cameraData.maxShadowDistance = (anyShadowsEnabled && cameraData.maxShadowDistance >= camera.nearClipPlane) ? cameraData.maxShadowDistance : 0.0f;
             cameraData.isMirrorReflectionCamera = additionalCameraData != null && additionalCameraData.isMirrorReflectionCamera;
+            cameraData.skipsAmbientOcclusion = cameraData.isMirrorReflectionCamera && !additionalCameraData.mirrorAmbientOcclusion;
+            cameraData.skipsReflections = cameraData.isMirrorReflectionCamera && !additionalCameraData.mirrorReflections;
 
             bool isSceneViewCamera = cameraData.isSceneViewCamera;
             if (isSceneViewCamera)

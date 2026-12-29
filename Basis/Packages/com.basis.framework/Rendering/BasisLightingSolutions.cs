@@ -69,6 +69,49 @@ namespace Basis.Scripts.Rendering
         public static bool HasUnityGlobalIllumination => false;
 #endif
 
+        /// <summary>Whether this device has any ambient occlusion to draw, Basis' own or the built-in one, whatever is chosen.</summary>
+        public static bool CanDrawAmbientOcclusion
+        {
+            get
+            {
+#if BASIS_HAS_RTAO && !UNITY_ANDROID && !UNITY_WEBGL
+                return true;
+#else
+                return HasUnityAmbientOcclusion;
+#endif
+            }
+        }
+
+        /// <summary>Whether this device has any screen space or ray traced reflections to draw, whatever is chosen.</summary>
+        public static bool CanDrawReflections
+        {
+            get
+            {
+#if BASIS_HAS_GI && !UNITY_ANDROID && !UNITY_WEBGL
+                if (SMModuleGlobalIlluminationURP.CanDrawReflections)
+                {
+                    return true;
+                }
+#endif
+                return HasUnityReflections;
+            }
+        }
+
+        /// <summary>Whether this graphics card and graphics API have ray tracing in hardware. Never on Direct3D 11.</summary>
+        public static bool CanTraceRays
+        {
+            get
+            {
+#if BASIS_HAS_RTAO && !UNITY_ANDROID && !UNITY_WEBGL
+                return BasisRTAOIntegration.HardwareSupportsTracing;
+#elif BASIS_HAS_GI && !UNITY_ANDROID && !UNITY_WEBGL
+                return BasisGlobalIlluminationRayContext.HardwareSupported;
+#else
+                return false;
+#endif
+            }
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Install()
         {

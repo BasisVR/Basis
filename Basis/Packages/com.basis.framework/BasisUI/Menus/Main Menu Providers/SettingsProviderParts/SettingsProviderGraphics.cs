@@ -659,8 +659,10 @@ namespace Basis.BasisUI
             }
             switch (BasisSettingsDefaults.GlobalIlluminationMode.RawValue)
             {
+#if BASIS_HAS_GI && !UNITY_ANDROID && !UNITY_WEBGL
                 case "Ray Traced" when SMModuleGlobalIlluminationURP.RayTracedModeOffered:
                     return BasisLocalization.Get(Gfx + "gi.mode.rayTraced");
+#endif
                 case "Path Traced (Baked)":
                     return BasisLocalization.Get(Gfx + "gi.mode.pathTracedBaked");
                 default:

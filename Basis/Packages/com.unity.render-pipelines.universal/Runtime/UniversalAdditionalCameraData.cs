@@ -513,6 +513,10 @@ namespace UnityEngine.Rendering.Universal
 
         [NonSerialized] Camera m_Camera;
         [NonSerialized] public bool isMirrorReflectionCamera;
+        // Basis: what one mirror leaves out. Only read while isMirrorReflectionCamera is set.
+        [NonSerialized] public bool mirrorAmbientOcclusion = true;
+        [NonSerialized] public bool mirrorReflections = true;
+        [NonSerialized] public bool mirrorRayTracing = true;
         // Deprecated:
         [FormerlySerializedAs("requiresDepthTexture"), SerializeField]
         bool m_RequiresDepthTexture = false;

@@ -1,6 +1,7 @@
 using Unity.Scripting.LifecycleManagement;
 using System.Collections.Generic;
 using Basis.BasisUI;
+using Basis.Scripts.Rendering;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -72,6 +73,9 @@ namespace Basis.BasisUI.Mirrors
         private PanelToggle _occlusionToggle;
         private PanelToggle _shadowsToggle;
         private PanelToggle _fogToggle;
+        private PanelToggle _aoToggle;
+        private PanelToggle _reflectionsToggle;
+        private PanelToggle _rayTracingToggle;
 
         private BasisSDKMirror _activeMirror;
         private readonly List<BasisSDKMirror> _entries = new List<BasisSDKMirror>();
@@ -340,6 +344,9 @@ namespace Basis.BasisUI.Mirrors
             _occlusionToggle = null;
             _shadowsToggle = null;
             _fogToggle = null;
+            _aoToggle = null;
+            _reflectionsToggle = null;
+            _rayTracingToggle = null;
             _activeMirror = null;
             _entries.Clear();
         }
@@ -646,6 +653,45 @@ namespace Basis.BasisUI.Mirrors
             };
 #endif
 
+            if (BasisLightingSolutions.CanDrawAmbientOcclusion)
+            {
+                _aoToggle = PanelToggle.CreateNewEntry(parent);
+                Name(_aoToggle, "settings.graphics.rtao.title", false);
+                _aoToggle.Descriptor.SetTooltip(BasisLocalization.Get("mirror.ambientOcclusion.description"));
+                _aoToggle.OnValueChanged = v =>
+                {
+                    if (_activeMirror == null) return;
+                    _activeMirror.RenderAmbientOcclusion = v;
+                    Persist();
+                };
+            }
+
+            if (BasisLightingSolutions.CanDrawReflections)
+            {
+                _reflectionsToggle = PanelToggle.CreateNewEntry(parent);
+                Name(_reflectionsToggle, "settings.graphics.reflections.title", false);
+                _reflectionsToggle.Descriptor.SetTooltip(BasisLocalization.Get("mirror.reflections.description"));
+                _reflectionsToggle.OnValueChanged = v =>
+                {
+                    if (_activeMirror == null) return;
+                    _activeMirror.RenderReflections = v;
+                    Persist();
+                };
+            }
+
+            if (BasisLightingSolutions.CanTraceRays)
+            {
+                _rayTracingToggle = PanelToggle.CreateNewEntry(parent);
+                Name(_rayTracingToggle, "settings.graphics.gi.mode.rayTraced", false);
+                _rayTracingToggle.Descriptor.SetTooltip(BasisLocalization.Get("mirror.rayTracing.description"));
+                _rayTracingToggle.OnValueChanged = v =>
+                {
+                    if (_activeMirror == null) return;
+                    _activeMirror.RenderRayTracing = v;
+                    Persist();
+                };
+            }
+
             _occlusionToggle = PanelToggle.CreateNewEntry(parent);
             Name(_occlusionToggle, "mirror.occlusionCulling", false);
             _occlusionToggle.OnValueChanged = v =>
@@ -763,6 +809,9 @@ namespace Basis.BasisUI.Mirrors
             _occlusionToggle?.SetValueWithoutNotify(_activeMirror.UseOcclusionCulling);
             _shadowsToggle?.SetValueWithoutNotify(_activeMirror.RenderShadows);
             _fogToggle?.SetValueWithoutNotify(_activeMirror.RenderVolumetricFog);
+            _aoToggle?.SetValueWithoutNotify(_activeMirror.RenderAmbientOcclusion);
+            _reflectionsToggle?.SetValueWithoutNotify(_activeMirror.RenderReflections);
+            _rayTracingToggle?.SetValueWithoutNotify(_activeMirror.RenderRayTracing);
 
             RefreshHeadings();
             RefreshStatus();

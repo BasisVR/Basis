@@ -57,6 +57,12 @@ public partial class BasisSDKMirror : MonoBehaviour
     public bool renderShadows = false;
     [Tooltip("Show the world's volumetric fog in the reflection.")]
     public bool renderVolumetricFog = true;
+    [Tooltip("Draw ambient occlusion in the reflection when the player's graphics settings have it on.")]
+    public bool renderAmbientOcclusion = true;
+    [Tooltip("Draw screen space or ray traced reflections in the reflection when the player's graphics settings have them on.")]
+    public bool renderReflections = true;
+    [Tooltip("Let the effects in the reflection use ray tracing when the player's graphics settings do. Off falls back to screen space.")]
+    public bool renderRayTracing = true;
 
     [Header("Update Rate")]
     [Tooltip("Render the reflection every Nth frame (1 = every frame). Cheap lever for heavy worlds.")]
@@ -226,6 +232,36 @@ public partial class BasisSDKMirror : MonoBehaviour
         set
         {
             renderVolumetricFog = value;
+            ApplyCameraOptions();
+        }
+    }
+
+    public bool RenderAmbientOcclusion
+    {
+        get => renderAmbientOcclusion;
+        set
+        {
+            renderAmbientOcclusion = value;
+            ApplyCameraOptions();
+        }
+    }
+
+    public bool RenderReflections
+    {
+        get => renderReflections;
+        set
+        {
+            renderReflections = value;
+            ApplyCameraOptions();
+        }
+    }
+
+    public bool RenderRayTracing
+    {
+        get => renderRayTracing;
+        set
+        {
+            renderRayTracing = value;
             ApplyCameraOptions();
         }
     }
@@ -640,6 +676,9 @@ public partial class BasisSDKMirror : MonoBehaviour
 #endif
         cameraData.renderPostProcessing = RenderPostProcessing;
         cameraData.renderShadows = renderShadows;
+        cameraData.mirrorAmbientOcclusion = renderAmbientOcclusion;
+        cameraData.mirrorReflections = renderReflections;
+        cameraData.mirrorRayTracing = renderRayTracing;
     }
 
     private void ApplyVolumetricFog(Camera camera)

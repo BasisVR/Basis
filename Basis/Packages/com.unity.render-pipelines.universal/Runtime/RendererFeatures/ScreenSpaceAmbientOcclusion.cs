@@ -238,6 +238,9 @@ namespace UnityEngine.Rendering.Universal
             if (m_AAOPass == null)
                 return;
 
+            if (renderingData.frameData.Get<UniversalCameraData>().skipsAmbientOcclusion)
+                return;
+
             bool usesDeferred = renderer is UniversalRenderer { usesDeferredLighting: true };
             bool shouldAdd;
             FeatureSettings resolvedSettings;

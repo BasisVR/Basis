@@ -270,6 +270,8 @@ namespace UnityEngine.Rendering.Universal
         /// </summary>
         public bool xrRendering;
         internal bool isMirrorReflectionCamera;
+        internal bool skipsAmbientOcclusion;
+        internal bool skipsReflections;
 
         // True if GPU occlusion culling should be used when rendering this camera.
         internal bool useGPUOcclusionCulling;
@@ -692,6 +694,8 @@ namespace UnityEngine.Rendering.Universal
             postProcessingRequiresDepthTexture = false;
             xrRendering = false;
             isMirrorReflectionCamera = false;
+            skipsAmbientOcclusion = false;
+            skipsReflections = false;
             useGPUOcclusionCulling = false;
             defaultOpaqueSortFlags = SortingCriteria.None;
             xr = default;
