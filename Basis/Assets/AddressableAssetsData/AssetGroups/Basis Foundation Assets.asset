@@ -297,6 +297,11 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 6431d755e1a9433989078cf7e8e42519
+    m_Address: Packages/com.basis.framework/MeshRegions/Runtime/Shaders/BasisMeshRegions.compute
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 668e6bea48f5b6f45b5a0d11084a099b
     m_Address: Packages/com.basis.sdk/Fonts/Inter_24pt-Black.ttf
     m_ReadOnly: 0

@@ -1,0 +1,59 @@
+#pragma kernel Apply
+
+// Hides or shows triangles of a mesh by rewriting the mesh's own GPU index buffer (see BasisMeshRegionSelector in the SDK, applied by BasisMeshRegionSystem).
+// Triangles[i] is a triangle that belongs to at least one region: its number in the index buffer, its original indices, and the mask of the regions
+// it belongs to. It is written as (0,0,0) (a degenerate triangle, nothing is drawn) while one of its regions is hidden, and as the original indices
+// otherwise. The index buffer holds every Mesh LOD level, and the list covers all of them. Only the listed triangles are ever written.
+// Any number of regions: Tri.mask is regions 0 to 31; regions 32 and up are in ExtraMasks, ExtraWords words per triangle
+// (triangle i, word w >= 1 at ExtraMasks[i * ExtraWords + w - 1]), compared with HiddenExtra (words 1 and up of the hidden mask).
+struct Tri
+{
+    uint number;
+    uint index0;
+    uint index1;
+    uint index2;
+    uint mask;
+};
+
+StructuredBuffer<Tri> Triangles;
+StructuredBuffer<uint> ExtraMasks;
+StructuredBuffer<uint> HiddenExtra;
+RWByteAddressBuffer Indices;
+uint TriangleCount;
+uint IndexCount;    // number of indices of the buffer: nothing is written past it, whatever the data says
+uint Is16Bit;
+uint HiddenMask;    // word 0 of the hidden mask (regions 0 to 31)
+uint ExtraWords;    // 0 when there are 32 regions or fewer, or to show everything
+
+void WriteIndex(uint index, uint value)
+{
+    if (index >= IndexCount) return;
+    if (Is16Bit != 0)
+    {
+        // Two 16-bit indices share a 32-bit word, and neighbouring triangles share words: change only our half, atomically.
+        uint address = (index >> 1) * 4;
+        uint shift = (index & 1) * 16;
+        uint previous;
+        Indices.InterlockedAnd(address, ~(0xFFFFu << shift), previous);
+        Indices.InterlockedOr(address, (value & 0xFFFFu) << shift, previous);
+    }
+    else
+    {
+        Indices.Store(index * 4, value);
+    }
+}
+
+[numthreads(64, 1, 1)]
+void Apply(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= TriangleCount) return;
+    Tri tri = Triangles[id.x];
+    bool hidden = (tri.mask & HiddenMask) != 0;
+    for (uint w = 0; !hidden && w < ExtraWords; w++)
+    {
+        hidden = (ExtraMasks[id.x * ExtraWords + w] & HiddenExtra[w]) != 0;
+    }
+    WriteIndex(tri.number * 3 + 0, hidden ? 0 : tri.index0);
+    WriteIndex(tri.number * 3 + 1, hidden ? 0 : tri.index1);
+    WriteIndex(tri.number * 3 + 2, hidden ? 0 : tri.index2);
+}
