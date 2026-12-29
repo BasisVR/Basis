@@ -176,7 +176,12 @@ namespace Basis.Scripts.Device_Management.Devices.Desktop
 
             if (HasRaycaster)
             {
-                BasisPointRaycaster.ScreenPoint = BasisLocalInputActions.Pointer;
+                // A locked cursor aims with the middle of the view. The last reported pointer position can be
+                // left over from before the lock or from another window.
+                Camera view = Cursor.lockState == CursorLockMode.Locked && BasisLocalCameraDriver.HasInstance ? BasisLocalCameraDriver.Instance.Camera : null;
+                BasisPointRaycaster.ScreenPoint = view != null
+                    ? new Vector2(view.pixelWidth, view.pixelHeight) * 0.5f
+                    : BasisLocalInputActions.Pointer;
             }
 
             if (!LookRotationVector.Equals(Vector2.zero))

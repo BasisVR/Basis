@@ -66,6 +66,8 @@ namespace Basis.Scripts.UI
         public bool HadRaycastUITarget = false;
         public bool HadUISurface = false;
         public bool WasCorrectLayer = false;
+        /// <summary>Whether the UI this pointer is on is a menu that draws over the world.</summary>
+        public bool HitIsOverlay => HitCollider != null && IsOverlayLayer(HitCollider.gameObject.layer);
         static readonly Vector3[] s_Corners = new Vector3[4];
         [SerializeField]
         public List<BasisRaycastUIHitData> SortedGraphics = new List<BasisRaycastUIHitData>();
@@ -281,11 +283,22 @@ namespace Basis.Scripts.UI
                 _uiHitOrder[insertIndex + 1] = currentIndex;
             }
 
+            BasisInteractableObject front = FindPickupInFront(hits, hitCount, out float frontDistance);
+
             for (int idx = 0; idx < orderCount; idx++)
             {
                 int hitIndex = _uiHitOrder[idx];
                 Transform candidateTransform = _hitTransforms[hitIndex];
                 if (candidateTransform == null)
+                {
+                    continue;
+                }
+
+                if (front != null
+                    && !IsOverlayLayer(_hitLayers[hitIndex])
+                    && hits[hitIndex].distance > frontDistance
+                    && !candidateTransform.IsChildOf(front.transform)
+                    && !front.transform.IsChildOf(candidateTransform))
                 {
                     continue;
                 }
@@ -332,6 +345,42 @@ namespace Basis.Scripts.UI
 
             // no collider with a hittable UI graphic this frame....
             HandleNoHit();
+        }
+
+        /// <summary>
+        /// The nearest pickup on the ray that this pointer could take right now. World UI behind it is
+        /// covered, so the press belongs to the pickup. A press already under way on UI is left alone.
+        /// </summary>
+        private BasisInteractableObject FindPickupInFront(RaycastHit[] hits, int hitCount, out float distance)
+        {
+            distance = float.MaxValue;
+            if (CurrentEventData != null && CurrentEventData.WasLastDown)
+            {
+                return null;
+            }
+
+            BasisInteractableObject front = null;
+            float reach = BasisPlayerInteract.AvatarScaledRange(BasisPlayerInteract.raycastDistance);
+            for (int i = 0; i < hitCount; i++)
+            {
+                float hitDistance = hits[i].distance;
+                if (hitDistance >= distance || hitDistance > reach)
+                {
+                    continue;
+                }
+                Collider collider = hits[i].collider;
+                if (collider == null || collider.isTrigger)
+                {
+                    continue;
+                }
+                if (BasisInteractableObject.OwnerOfCollider(collider) is BasisPickupInteractable pickup
+                    && (pickup.IsHoveredBy(BasisInput) || pickup.CanHover(BasisInput)))
+                {
+                    front = pickup;
+                    distance = hitDistance;
+                }
+            }
+            return front;
         }
 
         // Re-walks the canvas hierarchy at most every N frames, then re-filters to active canvases
@@ -637,7 +686,7 @@ namespace Basis.Scripts.UI
                 var input = BasisPointRaycaster.BasisInput;
                 Vector3 handWorld = input != null ? input.transform.position : Vector3.zero;
                 string interactLine = input != null && input.InteractionLineRenderer != null && input.InteractionLineRenderer.enabled
-                    ? $"interactLine {input.InteractionLineRenderer.GetPosition(0)}->{input.InteractionLineRenderer.GetPosition(1)}"
+                    ? $"interactLine {input.InteractionLineRenderer.GetPosition(0)}->{input.InteractionLineRenderer.GetPosition(input.InteractionLineRenderer.positionCount - 1)}"
                     : "interactLine off";
                 // bounds.center is where Unity is ACTUALLY rendering the line — if it disagrees with
                 // the midpoint of the written positions, the mismatch is in rendering space, and the

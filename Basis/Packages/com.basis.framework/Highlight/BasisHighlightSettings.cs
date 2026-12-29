@@ -40,12 +40,16 @@ namespace Basis.Scripts.BasisSdk.Highlight
         [Tooltip("Material backing the outline + glow composite shader.")]
         public Material compositeMaterial;
 
+        [Tooltip("Take the outline colour from the menu's accent colour instead of outlineColor.")]
+        public bool outlineFollowsAccent = true;
+
         public Color outlineColor = new Color(0f, 0.9f, 0.85f, 1f);
 
         [Tooltip("Outline thickness, measured in MASK pixels (not screen pixels). The mask is " +
                  "dilated by this many pixels per axis to form a constant-width ring that follows " +
                  "the silhouette exactly, including concave corners. Capped at 8 (shader-side " +
-                 "unroll limit). Apparent screen-pixel width = outlineWidth × maskDownsample.")]
+                 "unroll limit). Apparent screen-pixel width = outlineWidth × maskDownsample at a " +
+                 "1440-pixel-high target; taller targets widen it to match.")]
         [Range(1, 8)] public int outlineWidth = 2;
 
         [Tooltip("Mask render-target downsample factor relative to the camera. 1 = full resolution " +
@@ -92,6 +96,20 @@ namespace Basis.Scripts.BasisSdk.Highlight
 
         [Tooltip("Faint tint applied over the silhouette interior. 0 = pure outline only.")]
         [Range(0f, 1f)] public float interiorFill = 0f;
+
+        [Tooltip("Faint light on the surface around the point being aimed at. 0 = none.")]
+        [Range(0f, 1f)] public float contactLight = 0.12f;
+
+        [Tooltip("How much of the silhouette fills in at the peak of a grab pulse.")]
+        [Range(0f, 1f)] public float pulseFill = 0.22f;
+
+        [Tooltip("Darkens the background just outside the ring, so a bright outline still reads " +
+                 "against a bright scene. Invisible on dark backgrounds.")]
+        [Range(0f, 1f)] public float contrastShade = 0.3f;
+
+        [Tooltip("How much the highlight dims where something stands in front of the object. " +
+                 "Needs the pipeline's depth texture; without one the highlight is even throughout.")]
+        [Range(0f, 1f)] public float occludedDim = 0.65f;
 
         [Tooltip("When in the URP frame the highlight is drawn.")]
         public RenderPassEvent injectionPoint = RenderPassEvent.AfterRenderingTransparents;

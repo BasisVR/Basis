@@ -8415,6 +8415,122 @@
       "value": "Buzz the controller when you hover or press menu controls."
     },
     {
+      "key": "settings.general.grabbing.title",
+      "value": "Grabbing"
+    },
+    {
+      "key": "settings.general.grabOutlineSize",
+      "value": "Outline Size"
+    },
+    {
+      "key": "settings.general.grabOutlineSize.tooltip",
+      "value": "How thick the outline is around what you point at. 0 turns the outline off."
+    },
+    {
+      "key": "settings.general.grabGlowStrength",
+      "value": "Glow Strength"
+    },
+    {
+      "key": "settings.general.grabGlowStrength.tooltip",
+      "value": "How bright the glow around the outline is. 0 turns the glow off."
+    },
+    {
+      "key": "settings.general.grabGlowSize",
+      "value": "Glow Size"
+    },
+    {
+      "key": "settings.general.grabGlowSize.tooltip",
+      "value": "How far the glow spreads out from the outline."
+    },
+    {
+      "key": "settings.general.grabBeamSize",
+      "value": "Beam Size"
+    },
+    {
+      "key": "settings.general.grabBeamSize.tooltip",
+      "value": "How thick the beam from your hand to a pickup is."
+    },
+    {
+      "key": "settings.general.grabSpeed",
+      "value": "Grab Speed"
+    },
+    {
+      "key": "settings.general.grabSpeed.tooltip",
+      "value": "How fast a pickup flies to your hand. Higher is snappier."
+    },
+    {
+      "key": "settings.general.grabMomentum",
+      "value": "Grab Momentum"
+    },
+    {
+      "key": "settings.general.grabMomentum.tooltip",
+      "value": "How gently a pickup sets off before it speeds up. 0 keeps one speed the whole way."
+    },
+    {
+      "key": "settings.general.grabSwingTime",
+      "value": "Swing Air Time"
+    },
+    {
+      "key": "settings.general.grabSwingTime.tooltip",
+      "value": "How much longer a pickup stays in the air when you swing it. 0 adds no time."
+    },
+    {
+      "key": "settings.general.grabCurve",
+      "value": "Curve"
+    },
+    {
+      "key": "settings.general.grabCurve.tooltip",
+      "value": "How far the beam curves as you move, and how far a pickup swings out on its way to you. 0 keeps both straight."
+    },
+    {
+      "key": "settings.general.grabBeamDesktop",
+      "value": "Beam on Desktop"
+    },
+    {
+      "key": "settings.general.grabBeamDesktop.tooltip",
+      "value": "Draw the beam on desktop, from your avatar's hand."
+    },
+    {
+      "key": "settings.general.grabDotSize",
+      "value": "Dot Size"
+    },
+    {
+      "key": "settings.general.grabDotSize.tooltip",
+      "value": "How big the dot is where you will take hold. 0 turns the dot off."
+    },
+    {
+      "key": "settings.general.grabDotAlways",
+      "value": "Always Show Dot"
+    },
+    {
+      "key": "settings.general.grabDotAlways.tooltip",
+      "value": "Show the dot whenever something is lit up. When off, it hides on desktop while you aim straight at the object, and in VR while your hand is already at it."
+    },
+    {
+      "key": "settings.general.grabPointerOverlay",
+      "value": "Show Beam and Dot Through Objects"
+    },
+    {
+      "key": "settings.general.grabPointerOverlay.tooltip",
+      "value": "Draw the beam and the dot on top of everything, so nothing can cover them."
+    },
+    {
+      "key": "settings.general.interactionHaptics",
+      "value": "Grab Haptics"
+    },
+    {
+      "key": "settings.general.interactionHaptics.tooltip",
+      "value": "Tick the controller when something lights up and when you grab it."
+    },
+    {
+      "key": "settings.general.interactionMotion",
+      "value": "Grab Animations"
+    },
+    {
+      "key": "settings.general.interactionMotion.tooltip",
+      "value": "Draw the outline in, flash it on a grab and fly pickups to your hand. Turn this off for less motion."
+    },
+    {
       "key": "settings.general.hideRemoteCameras",
       "value": "Hide Remote Cameras"
     },

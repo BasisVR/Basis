@@ -61,6 +61,14 @@ Shader "Basis/Highlight/Blur"
         // have a single mip, so the result is identical.
         #define MAX_DILATE_TAPS 8
 
+        // G holds how much is dimmed. Spreading that by max would let one dimmed pixel darken the whole
+        // width of the ring, so what is lit (R - G) spreads instead and G is worked back out of it.
+        half4 SwapDimAndLit(half4 m)
+        {
+            m.g = m.r - m.g;
+            return m;
+        }
+
         half4 DilateAxis(Varyings input, float2 dir)
         {
             UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
@@ -69,22 +77,22 @@ Shader "Basis/Highlight/Blur"
 
             float radius = clamp(_BasisHighlightDilateRadius, 0.0, (float)MAX_DILATE_TAPS);
 
-            half m = SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv, 0).r;
+            half4 m = SwapDimAndLit(SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv, 0));
 
             UNITY_UNROLL
             for (int i = 1; i <= MAX_DILATE_TAPS; i++)
             {
                 UNITY_BRANCH
-                if ((float)i <= radius)
+                if ((float)i < radius + 1.0)
                 {
-                    float2 ofs = texelStep * (float)i;
-                    half a = SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv + ofs, 0).r;
-                    half b = SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv - ofs, 0).r;
-                    m = max(m, max(a, b));
+                    float2 ofs = texelStep * min((float)i, radius);
+                    half4 a = SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv + ofs, 0);
+                    half4 b = SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv - ofs, 0);
+                    m = max(m, max(SwapDimAndLit(a), SwapDimAndLit(b)));
                 }
             }
 
-            return half4(m, m, m, m);
+            return SwapDimAndLit(m);
         }
         ENDHLSL
 
@@ -125,6 +133,26 @@ Shader "Basis/Highlight/Blur"
             #pragma vertex Vert
             #pragma fragment Frag
             half4 Frag(Varyings IN) : SV_Target { return DilateAxis(IN, float2(0, 1)); }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DilateDiagonalA"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            half4 Frag(Varyings IN) : SV_Target { return DilateAxis(IN, float2(1, 1)); }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DilateDiagonalB"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            half4 Frag(Varyings IN) : SV_Target { return DilateAxis(IN, float2(1, -1)); }
             ENDHLSL
         }
     }

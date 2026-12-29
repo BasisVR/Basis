@@ -31,6 +31,14 @@ namespace Basis.Scripts.BasisSdk.Interactions
             BasisExternalLinks.Request(Url, gameObject, Resolve);
         }
 
+        protected internal override void OnAimedAt(Vector3 point)
+        {
+            if (UseHighlight && HighlightRenderer != null)
+            {
+                BasisHighlightManager.SetContact(HighlightRenderer, point, BasisHighlightManager.SpanFrom(HighlightRenderer, point));
+            }
+        }
+
         public override bool CanHover(BasisInput input)
         {
             return source.GetState() == BasisInteractInputState.NotAdded && InteractableEnabled && IsWithinRange(input.transform.position, InteractRange);

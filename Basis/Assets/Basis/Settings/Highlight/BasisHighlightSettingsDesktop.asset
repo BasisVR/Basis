@@ -16,15 +16,19 @@ MonoBehaviour:
   blurMaterial: {fileID: 2100000, guid: 208ac887fc657b54e870bb2507e87031, type: 2}
   compositeMaterial: {fileID: 2100000, guid: 44865722780e16b4bb2b7de1dfa10b68, type: 2}
   outlineColor: {r: 0, g: 1, b: 1, a: 1}
-  outlineWidth: 4
+  outlineWidth: 2
   maskDownsample: 2
   maskMsaa: 4
   ringSoftness: 0.15
   ringSoftenRadius: 1
   innerSoftenRadius: 0.5
-  glowIntensity: 0.6
-  glowRadius: 1.25
+  glowIntensity: 0.7
+  glowRadius: 2.2
   glowIterations: 2
   interiorFill: 0
+  contactLight: 0.12
+  pulseFill: 0.22
+  contrastShade: 0.3
+  occludedDim: 0.65
   injectionPoint: 550
   debugMode: 0

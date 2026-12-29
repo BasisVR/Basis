@@ -26,5 +26,9 @@ MonoBehaviour:
   glowRadius: 1.25
   glowIterations: 0
   interiorFill: 0
+  contactLight: 0.12
+  pulseFill: 0.22
+  contrastShade: 0.3
+  occludedDim: 0.65
   injectionPoint: 500
   debugMode: 0

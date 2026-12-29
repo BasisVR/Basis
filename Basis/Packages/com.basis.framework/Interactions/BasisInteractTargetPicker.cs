@@ -12,36 +12,58 @@ namespace Basis.Scripts.BasisSdk.Interactions
     /// • <b>InHand</b> — inside the object's own grab radius of the hand bone. Closing your hand on a
     ///   prop takes it no matter where you are pointing, in any direction.
     ///
-    /// • <b>Aimed</b> — inside a cone about the pointer ray that widens with distance, so aim tolerance
-    ///   stays roughly constant in screen terms rather than collapsing at arm's length. Scored by
-    ///   distance along the ray with off-axis distance as a light tiebreak, matching
-    ///   <see cref="BasisJiggleGrabPicker.TryScorePointing"/>.
+    /// • <b>Aimed</b> — inside a narrow cone about the pointer ray. Scored by how centred the candidate
+    ///   is in the cone, with depth only as a light tiebreak, so the prop being pointed at wins over a
+    ///   nearer one that merely sits close to the ray.
     ///
-    /// • <b>Nearby</b> — within reach but off-aim. Preserves loose bubble grabbing for props beside the
-    ///   hand while keeping them behind anything actually aimed at.
+    /// • <b>Nearby</b> — within reach, off-aim, and not behind the hand. Preserves loose bubble grabbing
+    ///   for props beside the hand while keeping them behind anything actually aimed at.
+    ///
+    /// Bands and scores describe a single frame. <see cref="BasisTargetFocus"/> turns them into a target
+    /// that stays put over time.
     /// </summary>
     public static class BasisInteractTargetPicker
     {
-        /// <summary>How much off-axis distance counts against an aimed candidate, relative to depth.</summary>
-        public const float OffAxisWeight = 0.5f;
-
         /// <summary>Half angle of the aim cone.</summary>
-        public const float AimConeHalfAngleDegrees = 18f;
+        public const float AimConeHalfAngleDegrees = 4.5f;
 
-        /// <summary>Floor on the aim cone radius so candidates right at the hand are still aimable.</summary>
-        public const float AimConeMinRadius = 0.03f;
+        /// <summary>
+        /// Floor on the aim cone radius as a share of the reach radius, so candidates right at the hand
+        /// are still aimable and the floor follows avatar scale.
+        /// </summary>
+        public const float AimConeMinReachShare = 0.1f;
+
+        /// <summary>How much depth in metres counts against an aimed candidate, relative to a full cone off centre.</summary>
+        public const float DepthWeight = 0.02f;
 
         /// <summary>How much wider the bands are for the target already held or hovered.</summary>
         public const float StickyScale = 1.4f;
 
-        /// <summary>How much better a challenger must score before it takes the target off the incumbent.</summary>
-        public const float SwitchMargin = 0.05f;
+        /// <summary>
+        /// How much wider the bands are for the target that was lit as the squeeze began. Closing the
+        /// hand swings the pointer by several degrees.
+        /// </summary>
+        public const float PressScale = 2f;
+
+        /// <summary>
+        /// Lowest cosine between the aim and an off-aim candidate for it to count as nearby. Slightly
+        /// below zero, so props level with the hand still qualify and props behind it do not.
+        /// </summary>
+        public const float NearbyMinFacing = -0.2f;
+
+        private const float InHandStrength = 4f;
+        private const float DirectStrength = 3f;
+        private const float AimedStrength = 2f;
+        private const float AimedStrengthSpan = 0.75f;
+        private const float NearbyStrength = 0.1f;
+
+        private static readonly float AimConeSlope = Mathf.Tan(AimConeHalfAngleDegrees * Mathf.Deg2Rad);
 
         /// <summary>Radius of the aim cone at a given depth along the ray.</summary>
-        public static float AimConeRadius(float distanceAlongAim, float scale)
+        public static float AimConeRadius(float distanceAlongAim, float reachRadius, float scale)
         {
-            float spread = distanceAlongAim > 0f ? distanceAlongAim * Mathf.Tan(AimConeHalfAngleDegrees * Mathf.Deg2Rad) : 0f;
-            return Mathf.Max(AimConeMinRadius, spread) * Mathf.Max(scale, 0f);
+            float spread = distanceAlongAim > 0f ? distanceAlongAim * AimConeSlope : 0f;
+            return Mathf.Max(reachRadius * AimConeMinReachShare, spread) * Mathf.Max(scale, 0f);
         }
 
         /// <summary>
@@ -73,45 +95,50 @@ namespace Basis.Scripts.BasisSdk.Interactions
             if (alongAim >= 0f)
             {
                 float offAxis = Vector3.Distance(toPoint, direction * alongAim);
-                if (offAxis <= AimConeRadius(alongAim, scale))
+                float radius = AimConeRadius(alongAim, reachRadius, 1f);
+                if (offAxis <= radius * scale)
                 {
-                    score = alongAim + offAxis * OffAxisWeight;
+                    score = (radius > 0f ? offAxis / radius : 0f) + alongAim * DepthWeight;
                     return BasisInteractReach.Aimed;
                 }
             }
 
             if (handDistance <= reachRadius * scale)
             {
-                score = handDistance;
-                return BasisInteractReach.Nearby;
+                float facing = Vector3.Dot(point - handPosition, direction) / handDistance;
+                if (facing >= NearbyMinFacing)
+                {
+                    score = handDistance * (1.5f - 0.5f * facing);
+                    return BasisInteractReach.Nearby;
+                }
             }
 
             return BasisInteractReach.None;
         }
 
         /// <summary>
-        /// Whether a challenger displaces the current best. A positive margin defends the holder.
+        /// Folds a band and its score into one number, higher being the stronger claim, so claims from
+        /// different bands can be compared and smoothed over time. The bands never overlap.
         /// </summary>
-        public static bool Beats(
-            BasisInteractReach challengerReach,
-            float challengerScore,
-            BasisInteractReach holderReach,
-            float holderScore,
-            float margin)
+        /// <param name="direct">Whether the pointer ray itself lands on the candidate.</param>
+        public static float Strength(BasisInteractReach reach, float score, float grabRadius, float reachRadius, bool direct)
         {
-            if (challengerReach == BasisInteractReach.None)
+            switch (reach)
             {
-                return false;
+                case BasisInteractReach.InHand:
+                    return InHandStrength + Closeness(score, grabRadius);
+                case BasisInteractReach.Aimed:
+                    return direct ? DirectStrength : AimedStrength + AimedStrengthSpan * Closeness(score, 1f);
+                case BasisInteractReach.Nearby:
+                    return NearbyStrength + Closeness(score, reachRadius * 1.6f);
+                default:
+                    return 0f;
             }
-            if (holderReach == BasisInteractReach.None)
-            {
-                return true;
-            }
-            if (challengerReach != holderReach)
-            {
-                return challengerReach < holderReach;
-            }
-            return challengerScore < holderScore - margin;
+        }
+
+        private static float Closeness(float score, float limit)
+        {
+            return limit > 0f ? 1f - Mathf.Clamp01(score / limit) : 0f;
         }
     }
 }

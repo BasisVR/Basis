@@ -1,5 +1,6 @@
 using Unity.Scripting.LifecycleManagement;
 using System.Collections.Generic;
+using Basis.BasisUI;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -50,6 +51,33 @@ namespace Basis.Scripts.BasisSdk.Highlight
 
         // Renderer => outline colour and width scale requested by the caller (subset of Active)
         protected readonly Dictionary<Renderer, (Color color, float widthScale)> ActiveColors = new();
+        /// <summary>
+        /// When a renderer lit up, let go and pulsed, and where the hand is aiming at it. The mask pass
+        /// turns this into the outline drawing itself in, fading out and flashing.
+        /// </summary>
+        private struct Look
+        {
+            public float LitTime;
+            public float EndTime;
+            public float PulseTime;
+            public Vector3 LocalContact;
+            public float Span;
+            public bool HasContact;
+        }
+
+        private const float RevealDuration = 0.24f;
+        private const float RevealSoftness = 0.3f;
+        private const float FadeInDuration = 0.08f;
+        private const float FadeOutDuration = 0.14f;
+        private const float PulseDuration = 0.32f;
+        private const float RestLevel = 0.95f;
+        private const float ContactLightSpan = 0.45f;
+
+        private static readonly int PropContact = Shader.PropertyToID("_BasisHighlightContact");
+        private static readonly int PropLook = Shader.PropertyToID("_BasisHighlightLook");
+
+        private readonly Dictionary<Renderer, Look> _looks = new();
+
         private Color _colorOverride;
         private float _widthScaleOverride = 1f;
 
@@ -91,6 +119,23 @@ namespace Basis.Scripts.BasisSdk.Highlight
 
         public static void SetHighlight(Renderer r, bool active) => Instance.SetHighlightImpl(r, active);
 
+        /// <summary>
+        /// Tells a highlighted renderer where the hand is aiming at it. The outline draws itself in from
+        /// that point and the surface around it is faintly lit.
+        /// </summary>
+        /// <param name="span">Distance in metres from the point to the far side of the whole object.</param>
+        public static void SetContact(Renderer r, Vector3 worldPoint, float span) => Instance.SetContactImpl(r, worldPoint, span);
+
+        /// <summary>Distance in metres that is sure to cover a renderer when measured from a point on it.</summary>
+        public static float SpanFrom(Renderer r, Vector3 worldPoint)
+        {
+            Bounds bounds = r.bounds;
+            return Vector3.Distance(bounds.center, worldPoint) + bounds.extents.magnitude;
+        }
+
+        /// <summary>One short flash of the outline, for the moment an object is taken. Needs no highlight to be on.</summary>
+        public static void Pulse(Renderer r) => Instance.PulseImpl(r);
+
         internal static void DrawAll(RasterCommandBuffer cmd, Material fallback)
             => Instance.DrawAllImpl(cmd, fallback);
 
@@ -119,6 +164,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
 
             Overrides.Remove(r);
             RemoveColor(r);
+            _looks.Remove(r);
             // If the renderer was being highlighted at the moment of teardown,
             // drop it from Active too. The pass would lazy-prune it next frame
             // anyway, but this keeps state consistent for ActiveCount.
@@ -134,7 +180,72 @@ namespace Basis.Scripts.BasisSdk.Highlight
                 return;
             }
 
+            PruneFaded();
             Active[r] = ResolveSubmeshCount(r);
+            if (!_looks.TryGetValue(r, out Look look) || !float.IsPositiveInfinity(look.EndTime))
+            {
+                _looks[r] = new Look { LitTime = Time.unscaledTime, EndTime = float.PositiveInfinity, PulseTime = float.NegativeInfinity };
+            }
+        }
+
+        protected virtual void SetContactImpl(Renderer r, Vector3 worldPoint, float span)
+        {
+            if (r == null || !_looks.TryGetValue(r, out Look look))
+            {
+                return;
+            }
+
+            look.LocalContact = r.transform.InverseTransformPoint(worldPoint);
+            look.Span = span;
+            look.HasContact = true;
+            _looks[r] = look;
+        }
+
+        protected virtual void PulseImpl(Renderer r)
+        {
+            if (r == null || !BasisSettingsDefaults.InteractionMotion.RawValue)
+            {
+                return;
+            }
+
+            float now = Time.unscaledTime;
+            if (!_looks.TryGetValue(r, out Look look))
+            {
+                Active[r] = ResolveSubmeshCount(r);
+                look = new Look { LitTime = float.NegativeInfinity, EndTime = float.NegativeInfinity };
+            }
+            look.PulseTime = now;
+            _looks[r] = look;
+        }
+
+        private static bool HasFaded(in Look look, float now)
+        {
+            return now >= look.EndTime + FadeOutDuration && now >= look.PulseTime + PulseDuration;
+        }
+
+        private void PruneFaded()
+        {
+            float now = Time.unscaledTime;
+            _pruneScratch.Clear();
+            foreach (KeyValuePair<Renderer, Look> kv in _looks)
+            {
+                if (kv.Key == null || HasFaded(kv.Value, now))
+                {
+                    _pruneScratch.Add(kv.Key);
+                }
+            }
+            DropPruned();
+        }
+
+        private void DropPruned()
+        {
+            for (int i = 0; i < _pruneScratch.Count; i++)
+            {
+                Active.Remove(_pruneScratch[i]);
+                _looks.Remove(_pruneScratch[i]);
+                RemoveColor(_pruneScratch[i]);
+            }
+            _pruneScratch.Clear();
         }
 
         protected virtual void HighlightImpl(Renderer r, Color color, float widthScale)
@@ -199,7 +310,21 @@ namespace Basis.Scripts.BasisSdk.Highlight
                 return;
             }
 
+            // A renderer in the default colour fades out; the pass drops it once it has. One with its
+            // own colour goes at once, or it would finish the fade in someone else's.
+            if (r != null && !ActiveColors.ContainsKey(r) && BasisSettingsDefaults.InteractionMotion.RawValue
+                && _looks.TryGetValue(r, out Look look))
+            {
+                if (float.IsPositiveInfinity(look.EndTime))
+                {
+                    look.EndTime = Time.unscaledTime;
+                    _looks[r] = look;
+                }
+                return;
+            }
+
             Active.Remove(r);
+            _looks.Remove(r);
             RemoveColor(r);
         }
 
@@ -234,11 +359,20 @@ namespace Basis.Scripts.BasisSdk.Highlight
                 return;
             }
 
+            float now = Time.unscaledTime;
+            bool motion = BasisSettingsDefaults.InteractionMotion.RawValue;
             _pruneScratch.Clear();
             foreach (KeyValuePair<Renderer, int> kv in Active)
             {
                 Renderer r = kv.Key;
                 if (r == null)
+                {
+                    _pruneScratch.Add(r);
+                    continue;
+                }
+
+                bool hasLook = _looks.TryGetValue(r, out Look look);
+                if (hasLook && HasFaded(look, now))
                 {
                     _pruneScratch.Add(r);
                     continue;
@@ -266,19 +400,58 @@ namespace Basis.Scripts.BasisSdk.Highlight
                     continue;
                 }
 
+                SetLook(cmd, r, hasLook, look, now, motion);
                 DrawSubmeshes(cmd, r, mat, kv.Value, 0);
             }
 
             if (_pruneScratch.Count > 0)
             {
-                foreach (Renderer r in _pruneScratch)
-                {
-                    Active.Remove(r);
-                    RemoveColor(r);
-                }
-
-                _pruneScratch.Clear();
+                DropPruned();
             }
+        }
+
+        // Look is (dim, pulse, contact light radius, reveal softness); contact is (world point, reveal
+        // radius). All zero is a plain, fully lit silhouette.
+        private static void SetLook(RasterCommandBuffer cmd, Renderer r, bool hasLook, in Look look, float now, bool motion)
+        {
+            if (!hasLook)
+            {
+                cmd.SetGlobalVector(PropContact, Vector4.zero);
+                cmd.SetGlobalVector(PropLook, Vector4.zero);
+                return;
+            }
+
+            float level = RestLevel;
+            float pulse = 0f;
+            float softness = 0f;
+            Vector4 contact = Vector4.zero;
+            if (look.HasContact)
+            {
+                contact = r.transform.TransformPoint(look.LocalContact);
+                contact.w = 0f;
+            }
+
+            if (motion)
+            {
+                float shown = now - look.LitTime;
+                level *= Mathf.Clamp01(shown / FadeInDuration);
+                if (look.HasContact && shown < RevealDuration)
+                {
+                    float left = 1f - shown / RevealDuration;
+                    softness = look.Span * RevealSoftness;
+                    contact.w = Mathf.Max((look.Span + softness) * (1f - left * left * left), 1e-4f);
+                }
+                if (now > look.EndTime)
+                {
+                    level *= 1f - Mathf.Clamp01((now - look.EndTime) / FadeOutDuration);
+                }
+                float flash = 1f - Mathf.Clamp01((now - look.PulseTime) / PulseDuration);
+                pulse = flash * flash;
+                level = Mathf.Max(level, pulse);
+            }
+
+            cmd.SetGlobalVector(PropContact, contact);
+            cmd.SetGlobalVector(PropLook, new Vector4(1f - level, pulse, look.HasContact ? look.Span * ContactLightSpan : 0f, softness));
         }
 
         protected static void DrawSubmeshes(RasterCommandBuffer cmd, Renderer r, Material mat, int submeshCount, int shaderPass)

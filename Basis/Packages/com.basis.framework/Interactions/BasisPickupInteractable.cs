@@ -158,14 +158,14 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
         /// <summary>
         /// Renderers to highlight when this object is hovered (if enabled).
-        /// It's populated from any MeshRenderers on the object, or <see cref="ColliderRef"/> no renderers are found.
+        /// It's populated from any mesh or skinned mesh renderers on the object, or <see cref="ColliderRef"/> no renderers are found.
         /// </summary>
-        internal MeshRenderer[] HighlightRenderers;
+        internal Renderer[] HighlightRenderers;
 
         /// <summary>
         /// Source collider each generated <see cref="HighlightClone"/> renderer was built from,
         /// index-matched to <see cref="HighlightRenderers"/>. Null when the highlight uses the
-        /// object's own MeshRenderers instead of generated collider meshes.
+        /// object's own renderers instead of generated collider meshes.
         /// </summary>
         private Collider[] _highlightCloneSources;
 
@@ -369,7 +369,20 @@ namespace Basis.Scripts.BasisSdk.Interactions
         public bool CanSelfStealResolved => CanSelfSteal && !BasisDeviceManagement.IsUserInDesktop();
 
         private const float lerpToHandDuration = 0.05f;
-        private float _lerpElapsed;
+        private const float FlightTimePerMetre = 0.045f;
+        private const float FlightMaxDuration = 0.24f;
+        private const float FlightSwingTimePerMetre = 0.09f;
+        private const float FlightMaxSwingTime = 0.24f;
+        private const float FlightNearDistance = 0.3f;
+        private float _flightDuration = lerpToHandDuration;
+        private bool _steeredFlight;
+        private bool _justLanded;
+        private Vector3 _flightSource;
+        private Vector3 _flightAim;
+        private BasisGrabCurve _flightCurve;
+        private Vector3 _flightBend;
+        private Vector3 _flightPlayerStart;
+        private float _flightProgress;
         private bool _lerping;
         private bool _weldedHold;
         private bool _gripAlignedHold;
@@ -493,9 +506,10 @@ namespace Basis.Scripts.BasisSdk.Interactions
         /// <param name="highlight">Whether to enable the highlight.</param>
         public void HighlightObject(bool highlight)
         {
-            if (HighlightClone != null)
+            // Left active afterwards so the outline can fade; its renderers are never enabled.
+            if (HighlightClone != null && highlight)
             {
-                HighlightClone.SetActive(highlight);
+                HighlightClone.SetActive(true);
             }
 
             if (HighlightRenderers == null || HighlightRenderers.Length == 0)
@@ -505,7 +519,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
             if (!highlight)
             {
-                foreach (MeshRenderer r in HighlightRenderers)
+                foreach (Renderer r in HighlightRenderers)
                 {
                     BasisHighlightManager.Unhighlight(r);
                 }
@@ -517,11 +531,49 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 SyncCloneActiveState();
             }
 
-            foreach (MeshRenderer r in HighlightRenderers)
+            foreach (Renderer r in HighlightRenderers)
             {
                 if (r != null && r.gameObject.activeInHierarchy)
                 {
                     BasisHighlightManager.Highlight(r);
+                }
+            }
+        }
+
+        /// <inheritdoc />
+        protected internal override void OnAimedAt(Vector3 point)
+        {
+            if (!ShowHighlightOnHover || HighlightRenderers == null)
+            {
+                return;
+            }
+
+            float span = 0f;
+            foreach (Renderer r in HighlightRenderers)
+            {
+                if (r != null && r.gameObject.activeInHierarchy)
+                {
+                    span = Mathf.Max(span, BasisHighlightManager.SpanFrom(r, point));
+                }
+            }
+            foreach (Renderer r in HighlightRenderers)
+            {
+                BasisHighlightManager.SetContact(r, point, span);
+            }
+        }
+
+        private void PulseHighlight()
+        {
+            if (!ShowHighlightOnHover || HighlightRenderers == null)
+            {
+                return;
+            }
+
+            foreach (Renderer r in HighlightRenderers)
+            {
+                if (r != null && r.gameObject.activeInHierarchy)
+                {
+                    BasisHighlightManager.Pulse(r);
                 }
             }
         }
@@ -534,7 +586,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             // NOTE: see CanInteract note
             return InteractableEnabled &&
                 (!Inputs.AnyInteracting() || CanSelfStealResolved) &&               // self-steal
-                !input.BasisUIRaycast.HadRaycastUITarget &&                 // didn't hit UI target this frame
+                !PointerClaimedByUI(input) &&                               // didn't hit UI target this frame
                 Inputs.IsInputAdded(input) &&                               // input exists
                 input.TryGetRole(out BasisBoneTrackedRole role) &&          // has role
                 Inputs.TryGetByRole(role, out BasisInputWrapper found) &&   // input exists within PlayerInteract system
@@ -552,13 +604,33 @@ namespace Basis.Scripts.BasisSdk.Interactions
             //       Important for net sync: pending steal requests shouldn't re-invoke with stale data.
             return InteractableEnabled &&
                 (!Inputs.AnyInteracting() || CanSelfStealResolved) &&               // self-steal
-                !input.BasisUIRaycast.HadRaycastUITarget &&                 // didn't hit UI target this frame
+                !PointerClaimedByUI(input) &&                               // didn't hit UI target this frame
                 Inputs.IsInputAdded(input) &&                               // input exists
                 input.TryGetRole(out BasisBoneTrackedRole role) &&          // has role
                 Inputs.TryGetByRole(role, out BasisInputWrapper found) &&   // input exists within PlayerInteract system
                 found.GetState() == BasisInteractInputState.Hovering &&     // only current hover can interact
                 IsWithinRange(found.BoneControl.OutgoingWorldData.position, InteractRange) && // within range
                 CanInteractInjected.AllTrue(input);                         // injected
+        }
+
+        /// <summary>
+        /// Grip never presses UI, so world UI behind a pickup that is already in the hand does not
+        /// keep the hand from closing on it. Menus still do.
+        /// </summary>
+        public override bool PointerClaimedByUI(BasisInput input)
+        {
+            return base.PointerClaimedByUI(input) && (input.BasisUIRaycast.HitIsOverlay || !IsInHandReach(input));
+        }
+
+        private bool IsInHandReach(BasisInput input)
+        {
+            if (BasisPlayerInteract.IsDesktopCenterEye(input) || !input.HasControl || input.Control == null)
+            {
+                return false;
+            }
+            Vector3 hand = input.Control.OutgoingWorldData.position;
+            float radius = BasisPlayerInteract.AvatarScaledRange(GrabRadius);
+            return (GetClosestPoint(hand) - hand).sqrMagnitude <= radius * radius;
         }
 
         /// <inheritdoc />
@@ -616,20 +688,6 @@ namespace Basis.Scripts.BasisSdk.Interactions
                     HighlightObject(false);
                 }
             }
-        }
-
-        /// <summary>
-        /// Returns whether any input other than <paramref name="excludeRole"/> is currently hovering this object.
-        /// Each role maps to a unique wrapper slot, so excluding by role safely ignores the calling input.
-        /// </summary>
-        private bool AnyOtherInputHovering(BasisBoneTrackedRole excludeRole)
-        {
-            return IsHoveringExcept(Inputs.desktopCenterEye)
-                || IsHoveringExcept(Inputs.leftHand)
-                || IsHoveringExcept(Inputs.rightHand);
-
-            bool IsHoveringExcept(BasisInputWrapper wrapper)
-                => wrapper.Role != excludeRole && wrapper.GetState() == BasisInteractInputState.Hovering;
         }
 
         /// <summary>
@@ -702,7 +760,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                     {
                         _gripAlignedHold = true;
                         InputConstraint.GlobalWeight = LerpToHandOnPickup ? 0f : 1f;
-                        _lerpElapsed = 0f;
+                        _flightProgress = 0f;
                         _lerping = LerpToHandOnPickup;
                     }
                     else
@@ -717,7 +775,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                             }
                             offsetPos = ComputeClosestBoundsOffset(lerpTarget, inRot, ActivePosition);
                             InputConstraint.GlobalWeight = 0f;
-                            _lerpElapsed = 0f;
+                            _flightProgress = 0f;
                             _lerping = true;
                         }
                         else
@@ -735,8 +793,10 @@ namespace Basis.Scripts.BasisSdk.Interactions
                         ? -(Quaternion.Inverse(offsetRot) * offsetPos)
                         : Quaternion.Inverse(ActiveRotation) * (GetClosestPoint(inPos) - ActivePosition);
                     _hingeHandAngle = CurrentHingeAngle();
+                    PlanFlight(input, ActivePosition, inPos + inRot * offsetPos);
 
                     InputConstraint.Enabled = true;
+                    PulseHighlight();
 
                     OnInteractStartEvent?.Invoke(input);
                 }
@@ -915,8 +975,10 @@ namespace Basis.Scripts.BasisSdk.Interactions
             _previousPosition = pos;
             _previousRotation = rot;
 
-            if (_lerping)
+            // The flight's own speed is not a throw, the step that lands it included.
+            if (_lerping || _justLanded)
             {
+                _justLanded = false;
                 return;
             }
 
@@ -1051,15 +1113,73 @@ namespace Basis.Scripts.BasisSdk.Interactions
             UpdateHeldPoseFromInput(interactingInput, true);
         }
 
+        /// <summary>
+        /// A pickup already at the hand snaps in at once. One taken from further off flies over
+        /// along the curve of the beam, and the hand swings it further out on the way. See <see cref="BasisGrabCurve"/>.
+        /// </summary>
+        private void PlanFlight(BasisInput input, Vector3 from, Vector3 to)
+        {
+            _flightDuration = lerpToHandDuration;
+            _steeredFlight = false;
+            _justLanded = false;
+
+            float away = Vector3.Distance(from, to) - BasisPlayerInteract.AvatarScaledRange(FlightNearDistance);
+            if (away <= 0f || !BasisSettingsDefaults.InteractionMotion.RawValue)
+            {
+                return;
+            }
+            _flightDuration = FlightDuration(BasisPlayerInteract.AvatarScaledRange(1f), away);
+            _steeredFlight = true;
+            _flightSource = from;
+            _flightPlayerStart = PlayerPosition();
+            _flightCurve = BasisPlayerInteract.CurveOf(input);
+            _flightBend = Vector3.zero;
+            if (_flightCurve != null)
+            {
+                _flightAim = _flightCurve.TrailAt(from);
+                _flightBend = _flightCurve.Bend(_flightAim, Vector3.Distance(from, to));
+            }
+        }
+
+        private static Vector3 PlayerPosition()
+        {
+            return BasisLocalPlayer.Instance != null ? BasisLocalPlayer.Instance.transform.position : Vector3.zero;
+        }
+
+        /// <summary>
+        /// Where this is while it is still on its way to the hand, and how the part of the curve between
+        /// there and the hand bends.
+        /// </summary>
+        internal bool TryGetFlight(out Vector3 position, out Vector3 bend)
+        {
+            float left = 1f - InputConstraint.GlobalWeight;
+            position = _previousPosition;
+            bend = _flightBend * (left * left);
+            return _lerping && _steeredFlight;
+        }
+
+        internal static float FlightDuration(float metre, float distance)
+        {
+            return Mathf.Min(lerpToHandDuration + distance / metre * FlightTimePerMetre, FlightMaxDuration);
+        }
+
         private void UpdateHeldPoseFromInput(BasisInputWrapper interactingInput, bool pollControls)
         {
             if (pollControls && _lerping)
             {
-                _lerpElapsed += Time.deltaTime;
-                float t = Mathf.Clamp01(_lerpElapsed / lerpToHandDuration);
-                InputConstraint.GlobalWeight = t * t;
+                // The further the hand swings it out, the longer it is in the air.
+                float swing = _steeredFlight ? _flightBend.magnitude / BasisPlayerInteract.AvatarScaledRange(1f) * FlightSwingTimePerMetre : 0f;
+                float duration = _flightDuration + Mathf.Min(swing, FlightMaxSwingTime) * BasisSettingsDefaults.GrabSwingTime.RawValue;
+                float speed = _steeredFlight ? BasisSettingsDefaults.GrabSpeed.RawValue : 1f;
+                _flightProgress += Time.deltaTime * speed / duration;
+                float t = Mathf.Clamp01(_flightProgress);
+                // Sets off gently and keeps gaining speed until the hand catches it.
+                InputConstraint.GlobalWeight = _steeredFlight ? Mathf.Pow(t, 1f + BasisSettingsDefaults.GrabMomentum.RawValue) : t * t;
                 if (t >= 1f)
+                {
                     _lerping = false;
+                    _justLanded = true;
+                }
             }
 
             Vector3 inPos;
@@ -1202,6 +1322,19 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 if (constrainToAxis != BasisAxisType.None)
                 {
                     pos = FollowGrabPoint(pos, transform.rotation * _grabPoint, inRot * Quaternion.Inverse(_grabSourceRotation), InputConstraint.GlobalWeight);
+                }
+
+                if (_lerping && _steeredFlight && !IsMotionLocked)
+                {
+                    float weight = InputConstraint.GlobalWeight;
+                    if (pollControls && _flightCurve != null)
+                    {
+                        // Walking carries the hand along too, which is not a swing.
+                        Vector3 aim = _flightAim + PlayerPosition() - _flightPlayerStart;
+                        Vector3 bend = _flightCurve.Bend(aim, Vector3.Distance(_flightSource, inPos));
+                        _flightBend = BasisGrabCurve.Follow(_flightBend, bend, Time.deltaTime);
+                    }
+                    pos += BasisGrabCurve.Offset(_flightBend, weight);
                 }
 
                 bool forceGridSnap = BasisSettingsDefaults.ForceGridSnap.RawValue;
@@ -1817,7 +1950,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             int count = Mathf.Min(HighlightRenderers.Length, _highlightCloneSources.Length);
             for (int i = 0; i < count; i++)
             {
-                MeshRenderer r = HighlightRenderers[i];
+                Renderer r = HighlightRenderers[i];
                 if (r == null)
                 {
                     continue;
@@ -1842,9 +1975,9 @@ namespace Basis.Scripts.BasisSdk.Interactions
             }
 
             _highlightCloneSources = null;
-            HighlightRenderers = this.GetComponentsInChildren<MeshRenderer>(true);
+            HighlightRenderers = System.Array.FindAll(GetComponentsInChildren<Renderer>(true), r => r is MeshRenderer || r is SkinnedMeshRenderer);
 
-            // If no MeshRenderer was found and GenerateColliderMesh is true
+            // If no mesh was found and GenerateColliderMesh is true
             if (GenerateColliderMesh && (HighlightRenderers == null || HighlightRenderers.Length == 0))
             {
                 Collider[] colliders = GetColliders();
@@ -1889,7 +2022,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
             if (HighlightRenderers == null || HighlightRenderers.Length == 0)
             {
-                BasisDebug.LogWarning("Pickup Interactable could not find or generate any MeshRenderer components. Highlights will be broken");
+                BasisDebug.LogWarning("Pickup Interactable could not find or generate any mesh renderers. Highlights will be broken");
             }
         }
 

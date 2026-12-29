@@ -71,6 +71,13 @@ namespace Basis.Scripts.BasisSdk.Interactions
         }
 
         [NoAutoStaticsCleanup] private static readonly Collider[] _grabHitBuffer = new Collider[32];
+        [NoAutoStaticsCleanup] private static readonly RaycastHit[] _sweepHitBuffer = new RaycastHit[64];
+        [NoAutoStaticsCleanup] private static readonly RaycastHit[] _sightHitBuffer = new RaycastHit[16];
+
+        /// <summary>Depth in metres past which the aim sweep stops widening.</summary>
+        private const float SweepConeDepth = 3f;
+        private const float SightSlack = 0.02f;
+        private const float SqueezeStartThreshold = 0.1f;
 
         [SerializeField]
         public BasisInteractInput[] InteractInputs = new BasisInteractInput[] { };
@@ -80,7 +87,6 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
         public static float interactLineWidth = 1f;
         public static bool renderInteractLines = true;
-        private static bool interactLinesActive = false;
 
         public static string LoadMaterialAddress = "Interactable/InteractLineMat.mat";
 
@@ -89,6 +95,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
         public static BasisPlayerInteract Instance;
 
         private BasisDirectTouch _directTouch;
+        private BasisInteractPointer.Shared _pointerAssets;
 
         private void Awake()
         {
@@ -112,6 +119,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             AsyncOperationHandle<Material> op = Addressables.LoadAssetAsync<Material>(LoadMaterialAddress);
             LineMaterial = op.WaitForCompletion();
             asyncOperationLineMaterial = op;
+            _pointerAssets = new BasisInteractPointer.Shared();
         }
 
         private void Start()
@@ -141,6 +149,13 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 asyncOperationLineMaterial.Release();
             }
 
+            for (int i = 0; i < InteractInputs.Length; i++)
+            {
+                InteractInputs[i].pointer?.Destroy();
+            }
+            _pointerAssets?.Release();
+            _pointerAssets = null;
+
             _directTouch?.Shutdown();
             _directTouch = null;
 
@@ -168,6 +183,11 @@ namespace Basis.Scripts.BasisSdk.Interactions
             {
                 input = input,
                 lastTarget = null,
+                focus = new BasisTargetFocus(),
+                pointer = new BasisInteractPointer(input, _pointerAssets),
+                squeezeTime = float.NegativeInfinity,
+                gripPressTime = float.NegativeInfinity,
+                triggerPressTime = float.NegativeInfinity,
             };
 
             var list = InteractInputs.ToList();
@@ -202,6 +222,8 @@ namespace Basis.Scripts.BasisSdk.Interactions
             UnityEngine.Profiling.Profiler.BeginSample("Interactable System");
 #endif
 
+            float now = Time.unscaledTime;
+
             for (int index = 0; index < interactInputsCount; index++)
             {
                 BasisInteractInput interactInput = InteractInputs[index];
@@ -219,6 +241,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 bool triggerPressedAgain = triggerDown && !interactInput.wasTriggerDown;
                 interactInput.wasTriggerDown = triggerDown;
                 bool desktopEye = IsDesktopCenterEye(interactInput.input);
+                TrackPresses(ref interactInput, gripPressedAgain, triggerPressedAgain, now);
 
                 if (BasisDeviceOffsetEditor.IsCapturing(interactInput.input) || !interactInput.input.PointerActive)
                 {
@@ -227,6 +250,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                     {
                         interactInput.lastTarget.OnHoverEnd(interactInput.input, false);
                     }
+                    interactInput.focus.Clear();
                     InteractInputs[index] = interactInput;
                     continue;
                 }
@@ -279,13 +303,13 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 hoverSphere.OnlySortClosest = OnlySortClosest;
                 hoverSphere.PollSystem(interactInput.input.RaycastCoord.position);
 
-                BasisInteractableObject hitInteractable = pickupBlocked ? null : SelectTarget(interactInput, hoverSphere);
+                BasisInteractableObject hitInteractable = pickupBlocked ? null : SelectTarget(ref interactInput, hoverSphere, desktopEye, now);
 
                 if (hitInteractable != null)
                 {
                     interactInput.HasvalidRay = true;
                     // NOTE: this will skip a frame of hover after stopping interact
-                    UpdatePickupState(hitInteractable, ref interactInput);
+                    UpdatePickupState(hitInteractable, ref interactInput, now);
                 }
                 // Direct grab detection: hand-proximity grab for VR hands
                 else if (!pickupBlocked && TryDetectDirectGrab(interactInput, gripPressedAgain, out BasisInteractableObject grabTarget))
@@ -320,6 +344,9 @@ namespace Basis.Scripts.BasisSdk.Interactions
                     }
                 }
 
+                bool lit = interactInput.lastTarget != null && interactInput.lastTarget.IsHoveredBy(interactInput.input);
+                interactInput.focus.NoteLit(lit ? interactInput.lastTarget : null, interactInput.targetReach, now);
+
                 // Write changes back
                 InteractInputs[index] = interactInput;
             }
@@ -349,90 +376,9 @@ namespace Basis.Scripts.BasisSdk.Interactions
             // Poll direct finger touch for VR UI
             _directTouch?.Poll(InteractInputs);
 
-            // Apply line renderer
-            if (renderInteractLines)
+            for (int index = 0; index < interactInputsCount; index++)
             {
-                interactLinesActive = true;
-
-                for (int index = 0; index < interactInputsCount; index++)
-                {
-                    var input = InteractInputs[index];
-
-                    // Hide interaction line when direct touch is active for this hand
-                    if (_directTouch != null && _directTouch.IsDeviceTouching(input.input))
-                    {
-                        if (input.input.InteractionLineRenderer)
-                            input.input.InteractionLineRenderer.enabled = false;
-                        continue;
-                    }
-
-                    if (input.lastTarget != null && input.lastTarget.IsHoveredBy(input.input))
-                    {
-                        Vector3 origin = input.input.RaycastCoord.position;
-                        Vector3 startPos, endPos;
-                        float dominantHandFactor = BasisDominantHand.IsLeftHanded ? -1f : 1f;
-
-                        // Desktop offset for center eye (a little to the bottom in the direction of the dominant hand)
-                        if (IsDesktopCenterEye(input.input))
-                        {
-                            Vector3 camDir = input.input.RaycastCoord.rotation * Vector3.right * dominantHandFactor;
-                            startPos =
-                                input.input.RaycastCoord.position +
-                                (input.input.RaycastCoord.rotation * Vector3.forward * AvatarScaledRange(0.1f)) +
-                                Vector3.down * AvatarScaledRange(0.1f) +
-                                (camDir * AvatarScaledRange(0.125f));
-                            // Move the line a bit further out of the way for desktop players by finding the closest
-                            // point to the line origin biased towards the edge of the object in the direction of
-                            // the dominant hand
-                            endPos = input.lastTarget.GetClosestPoint(startPos + camDir * 1000f);
-                        }
-                        else
-                        {
-                            startPos = origin;
-                            endPos = input.lastTarget.GetClosestPoint(startPos);
-                            startPos = RayVisualStart(origin, endPos);
-                        }
-
-                        if (input.input.InteractionLineRenderer != null)
-                        {
-                            LineRenderer line = input.input.InteractionLineRenderer;
-                            // Same defensive normalization as the UI line: immune to any scaled ancestor.
-                            Vector3 lineLossy = line.transform.lossyScale;
-                            if (Mathf.Abs(lineLossy.x - 1f) > 1e-3f || Mathf.Abs(lineLossy.y - 1f) > 1e-3f || Mathf.Abs(lineLossy.z - 1f) > 1e-3f)
-                            {
-                                Vector3 lineLocal = line.transform.localScale;
-                                line.transform.localScale = new Vector3(
-                                    lineLossy.x > 1e-6f ? lineLocal.x / lineLossy.x : 1f,
-                                    lineLossy.y > 1e-6f ? lineLocal.y / lineLossy.y : 1f,
-                                    lineLossy.z > 1e-6f ? lineLocal.z / lineLossy.z : 1f);
-                            }
-                            line.SetPosition(0, startPos);
-                            line.SetPosition(1, endPos);
-                            line.enabled = true;
-                        }
-                    }
-                    else
-                    {
-                        if (input.input.InteractionLineRenderer)
-                        {
-                            input.input.InteractionLineRenderer.enabled = false;
-                        }
-                    }
-                }
-            }
-            // Turn all the lines off
-            else if (interactLinesActive)
-            {
-                interactLinesActive = false;
-
-                for (int index = 0; index < interactInputsCount; index++)
-                {
-                    var input = InteractInputs[index];
-                    if (input.input.InteractionLineRenderer != null)
-                    {
-                        input.input.InteractionLineRenderer.enabled = false;
-                    }
-                }
+                DrawPointer(index);
             }
 
 #if UNITY_EDITOR
@@ -440,13 +386,109 @@ namespace Basis.Scripts.BasisSdk.Interactions
 #endif
         }
 
+        /// <summary>The curve this input's motion is putting in its beam, or null.</summary>
+        public static BasisGrabCurve CurveOf(BasisInput input)
+        {
+            if (Instance == null || input == null)
+            {
+                return null;
+            }
+            BasisInteractInput[] inputs = Instance.InteractInputs;
+            for (int index = 0; index < inputs.Length; index++)
+            {
+                if (ReferenceEquals(inputs[index].input, input))
+                {
+                    return inputs[index].pointer?.Curve;
+                }
+            }
+            return null;
+        }
+
+        private void DrawPointer(int index)
+        {
+            BasisInteractInput state = InteractInputs[index];
+            if (state.input == null || state.pointer == null)
+            {
+                return;
+            }
+
+            if (state.input.BasisPointRaycaster != null)
+            {
+                state.pointer.Curve.Track(state.input.BasisPointRaycaster.ray, Time.deltaTime);
+            }
+
+            BasisInteractableObject target = state.lastTarget;
+            if (target != null && target.IsHoveredBy(state.input))
+            {
+                target.OnAimedAt(state.targetPoint);
+            }
+
+            // Direct touch on this hand is about UI, not about what lies behind it
+            if (_directTouch != null && _directTouch.IsDeviceTouching(state.input))
+            {
+                state.pointer.Hide();
+                return;
+            }
+
+            state.pointer.Show(state, IsDesktopCenterEye(state.input), renderInteractLines);
+        }
+
         /// <summary>
-        /// Picks the interactable this input is asking for, out of everything the pointer ray hits and
-        /// everything inside the proximity bubble, using <see cref="BasisInteractTargetPicker"/>.
-        /// The bubble used to overwrite the ray outright, so a prop beside the hand — or behind it —
-        /// stole the grab from the prop being pointed at.
+        /// Keeps the timing of the grab buttons: when a squeeze began, well before it counts as a
+        /// press, and when each button last went down.
         /// </summary>
-        private BasisInteractableObject SelectTarget(BasisInteractInput interactInput, BasisHoverSphere hoverSphere)
+        private static void TrackPresses(ref BasisInteractInput interactInput, bool gripPressedAgain, bool triggerPressedAgain, float now)
+        {
+            BasisInputState state = interactInput.input.CurrentInputState;
+            bool pressedAgain = gripPressedAgain || triggerPressedAgain;
+            bool squeezing = state.GripButton || Mathf.Max(state.Trigger, state.SecondaryTrigger) > SqueezeStartThreshold;
+            if (squeezing && (!interactInput.wasSqueezing || (pressedAgain && now - interactInput.squeezeTime > BasisTargetFocus.SqueezeWindow)))
+            {
+                interactInput.squeezeTime = now;
+            }
+            interactInput.wasSqueezing = squeezing;
+
+            if (gripPressedAgain)
+            {
+                interactInput.gripPressTime = now;
+            }
+            if (triggerPressedAgain)
+            {
+                interactInput.triggerPressTime = now;
+            }
+            if (pressedAgain)
+            {
+                interactInput.pressSpent = false;
+            }
+        }
+
+        /// <summary>Where a hand is and where it points, for one selection.</summary>
+        private readonly struct AimQuery
+        {
+            public readonly Vector3 Origin;
+            public readonly Vector3 Direction;
+            public readonly Vector3 Hand;
+            public readonly float ReachRadius;
+            /// <summary>Only a tracked hand can ask for something by being near it. The desktop eye has to look at it.</summary>
+            public readonly bool AimOnly;
+
+            public AimQuery(Ray aim, Vector3 hand, float reachRadius, bool aimOnly)
+            {
+                Origin = aim.origin;
+                Direction = aim.direction;
+                Hand = hand;
+                ReachRadius = reachRadius;
+                AimOnly = aimOnly;
+            }
+        }
+
+        /// <summary>
+        /// Picks the interactable this input is asking for, out of everything the pointer ray hits,
+        /// everything close to the ray and everything inside the proximity bubble, using
+        /// <see cref="BasisInteractTargetPicker"/> for the rules and the hand's
+        /// <see cref="BasisTargetFocus"/> to keep the choice steady.
+        /// </summary>
+        private BasisInteractableObject SelectTarget(ref BasisInteractInput interactInput, BasisHoverSphere hoverSphere, bool desktopEye, float now)
         {
             BasisInput input = interactInput.input;
             BasisPointRaycaster caster = input.BasisPointRaycaster;
@@ -455,92 +497,241 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 return null;
             }
 
+            BasisInteractableObject incumbent = interactInput.lastTarget;
+            bool held = incumbent != null && incumbent.IsInteractingWith(input);
+            if (held && incumbent is BasisPickupInteractable)
+            {
+                return incumbent;
+            }
+
             Ray aim = caster.ray;
-            Vector3 aimOrigin = aim.origin;
-            Vector3 aimDirection = aim.direction;
             Vector3 handPosition = input.HasControl && input.Control != null
                 ? input.Control.OutgoingWorldData.position
-                : aimOrigin;
+                : aim.origin;
+            AimQuery query = new AimQuery(aim, handPosition, AvatarScaledRange(hoverRadius), desktopEye);
+            BasisTargetFocus focus = interactInput.focus;
 
-            float reachRadius = AvatarScaledRange(hoverRadius);
-            float margin = AvatarScaledRange(BasisInteractTargetPicker.SwitchMargin);
-            BasisInteractableObject incumbent = interactInput.lastTarget;
-
-            BasisInteractableObject best = null;
-            BasisInteractReach bestReach = BasisInteractReach.None;
-            float bestScore = float.MaxValue;
-            bool bestIsIncumbent = false;
-
-            if (TryFindRayTarget(interactInput, out BasisInteractableObject rayTarget, out Vector3 rayPoint))
+            if (!held && !desktopEye && TryKeepSqueezeTarget(ref interactInput, query, now, out BasisInteractableObject kept))
             {
-                Consider(rayTarget, rayPoint, input, aimOrigin, aimDirection, handPosition, reachRadius, margin, incumbent,
-                    ref best, ref bestReach, ref bestScore, ref bestIsIncumbent);
+                return kept;
             }
+
+            focus.Begin();
+
+            bool hasDirect = TryFindRayTarget(interactInput, out BasisInteractableObject rayTarget, out Collider rayCollider, out Vector3 rayPoint)
+                && Consider(focus, rayTarget, rayCollider, rayPoint, true, input, query, incumbent);
 
             int resultCount = hoverSphere.ResultCount;
             for (int index = 0; index < resultCount; index++)
             {
-                ref BasisHoverResult hit = ref hoverSphere.Results[index];
-                BasisInteractableObject owner = BasisInteractableObject.OwnerOfCollider(hit.collider);
-                if (owner == null)
+                Collider collider = hoverSphere.Results[index].collider;
+                BasisInteractableObject owner = BasisInteractableObject.OwnerOfCollider(collider);
+                if (owner == null || (hasDirect && ReferenceEquals(owner, rayTarget)))
                 {
                     continue;
                 }
-                Consider(owner, hit.closestPointToCenter, input, aimOrigin, aimDirection, handPosition, reachRadius, margin, incumbent,
-                    ref best, ref bestReach, ref bestScore, ref bestIsIncumbent);
+                Consider(focus, owner, collider, default, false, input, query, incumbent);
             }
 
-            return best;
+            if (!held && !hasDirect && CanSweep(input, caster))
+            {
+                SweepAim(focus, input, query, incumbent);
+            }
+
+            focus.Settle(Time.unscaledDeltaTime, desktopEye ? 0f : BasisTargetFocus.TrackedSettleTime);
+
+            while (focus.TryPick(incumbent, now, out BasisInteractableObject target, out BasisInteractReach reach, out Vector3 point, out Vector3 center))
+            {
+                if (reach == BasisInteractReach.InHand
+                    || (hasDirect && ReferenceEquals(target, rayTarget))
+                    || (held && ReferenceEquals(target, incumbent))
+                    || IsInSight(query.Origin, point)
+                    || IsInSight(query.Origin, center))
+                {
+                    interactInput.targetReach = reach;
+                    interactInput.targetPoint = point;
+                    return target;
+                }
+                focus.Reject(target);
+            }
+
+            return null;
         }
 
-        private static void Consider(
-            BasisInteractableObject candidate,
-            Vector3 point,
-            BasisInput input,
-            Vector3 aimOrigin,
-            Vector3 aimDirection,
-            Vector3 handPosition,
-            float reachRadius,
-            float margin,
-            BasisInteractableObject incumbent,
-            ref BasisInteractableObject best,
-            ref BasisInteractReach bestReach,
-            ref float bestScore,
-            ref bool bestIsIncumbent)
+        /// <summary>
+        /// Squeezing swings the pointer before the press registers, so for the length of a squeeze the
+        /// target that was steadily lit as it began stays the target, as long as the pointer is still
+        /// roughly on it.
+        /// </summary>
+        private static bool TryKeepSqueezeTarget(ref BasisInteractInput interactInput, in AimQuery query, float now, out BasisInteractableObject target)
         {
-            if (candidate == null)
+            target = null;
+            if (!interactInput.wasSqueezing || now - interactInput.squeezeTime > BasisTargetFocus.SqueezeWindow)
             {
-                return;
+                return false;
             }
 
-            bool isIncumbent = ReferenceEquals(candidate, incumbent);
-            float scale = isIncumbent ? BasisInteractTargetPicker.StickyScale : 1f;
+            BasisInteractableObject steady = interactInput.focus.SteadyBefore(interactInput.squeezeTime);
+            if (steady == null)
+            {
+                return false;
+            }
 
+            float grabRadius = AvatarScaledRange(steady.GrabRadius);
+            Vector3 point = steady.GetClosestPoint(query.Hand);
+            BasisInteractReach reach = BasisInteractTargetPicker.Classify(point, query.Origin, query.Direction, query.Hand,
+                grabRadius, query.ReachRadius, BasisInteractTargetPicker.PressScale, out _);
+            if (reach != BasisInteractReach.InHand)
+            {
+                Vector3 aimPoint = steady.GetClosestPoint(query.Origin);
+                for (int pass = 0; pass < AimPointPasses; pass++)
+                {
+                    aimPoint = steady.GetClosestPoint(NearestOnAim(aimPoint, query));
+                }
+                BasisInteractReach aimReach = BasisInteractTargetPicker.Classify(aimPoint, query.Origin, query.Direction, query.Hand,
+                    grabRadius, query.ReachRadius, BasisInteractTargetPicker.PressScale, out _);
+                if (aimReach <= reach)
+                {
+                    reach = aimReach;
+                    point = aimPoint;
+                }
+            }
+            if (reach == BasisInteractReach.None || !IsUsable(steady, interactInput.input, interactInput.lastTarget))
+            {
+                return false;
+            }
+
+            interactInput.targetReach = reach;
+            interactInput.targetPoint = point;
+            target = steady;
+            return true;
+        }
+
+        private const int AimPointPasses = 2;
+
+        private static Vector3 NearestOnAim(Vector3 point, in AimQuery query)
+        {
+            return query.Origin + query.Direction * Mathf.Max(0f, Vector3.Dot(point - query.Origin, query.Direction));
+        }
+
+        /// <summary>The point on a collider that lies closest to the aim, rather than closest to the hand.</summary>
+        private static Vector3 AimPoint(Collider collider, in AimQuery query)
+        {
+            Vector3 point = BasisInteractableObject.ClosestPointOn(collider, query.Origin);
+            for (int pass = 0; pass < AimPointPasses; pass++)
+            {
+                point = BasisInteractableObject.ClosestPointOn(collider, NearestOnAim(point, query));
+            }
+            return point;
+        }
+
+        private static bool Consider(
+            BasisTargetFocus focus,
+            BasisInteractableObject candidate,
+            Collider collider,
+            Vector3 rayPoint,
+            bool direct,
+            BasisInput input,
+            in AimQuery query,
+            BasisInteractableObject incumbent)
+        {
+            float scale = ReferenceEquals(candidate, incumbent) ? BasisInteractTargetPicker.StickyScale : 1f;
+            float grabRadius = AvatarScaledRange(candidate.GrabRadius);
+
+            Vector3 point = BasisInteractableObject.ClosestPointOn(collider, query.Hand);
             BasisInteractReach reach = BasisInteractTargetPicker.Classify(
-                point, aimOrigin, aimDirection, handPosition,
-                AvatarScaledRange(candidate.GrabRadius), reachRadius, scale, out float score);
-            if (reach == BasisInteractReach.None)
+                point, query.Origin, query.Direction, query.Hand, grabRadius, query.ReachRadius, scale, out float score);
+
+            if (reach != BasisInteractReach.InHand)
             {
-                return;
+                if (direct)
+                {
+                    reach = BasisInteractReach.Aimed;
+                    point = rayPoint;
+                }
+                else
+                {
+                    Vector3 aimPoint = AimPoint(collider, query);
+                    BasisInteractReach aimReach = BasisInteractTargetPicker.Classify(
+                        aimPoint, query.Origin, query.Direction, query.Hand, grabRadius, query.ReachRadius, scale, out float aimScore);
+                    if (aimReach < reach || (aimReach == reach && aimScore < score))
+                    {
+                        reach = aimReach;
+                        score = aimScore;
+                        point = aimPoint;
+                    }
+                }
             }
 
-            float appliedMargin = bestIsIncumbent ? margin : (isIncumbent ? -margin : 0f);
-            if (!BasisInteractTargetPicker.Beats(reach, score, bestReach, bestScore, appliedMargin))
+            if (query.AimOnly && reach == BasisInteractReach.Nearby)
             {
-                return;
+                return false;
             }
 
+            if (reach == BasisInteractReach.None || !IsUsable(candidate, input, incumbent))
+            {
+                return false;
+            }
+
+            focus.Offer(candidate, reach, BasisInteractTargetPicker.Strength(reach, score, grabRadius, query.ReachRadius, direct), point, collider.bounds.center);
+            return true;
+        }
+
+        private static bool IsUsable(BasisInteractableObject candidate, BasisInput input, BasisInteractableObject incumbent)
+        {
             // The held target is exempt: while interacting its state blocks both CanHover and CanInteract,
             // and dropping it from the candidates would strand the interaction state machine.
-            if (!isIncumbent && !candidate.IsInfluencable(input))
+            if (ReferenceEquals(candidate, incumbent)
+                && (candidate.IsInteractingWith(input) || (candidate.IsHoveredBy(input) && HoverStillValid(candidate, input))))
             {
-                return;
+                return true;
             }
+            return candidate.IsInfluencable(input);
+        }
 
-            best = candidate;
-            bestReach = reach;
-            bestScore = score;
-            bestIsIncumbent = isIncumbent;
+        private static bool CanSweep(BasisInput input, BasisPointRaycaster caster)
+        {
+            return !caster.BlocksOtherControl
+                && !BasisHandBlocks.IsBlocked(input, BasisHandBlockKind.Raycast)
+                && (input.BasisUIRaycast == null || !input.BasisUIRaycast.HadRaycastUITarget);
+        }
+
+        /// <summary>Offers what lies close to the pointer ray without being on it, past the proximity bubble.</summary>
+        private static void SweepAim(BasisTargetFocus focus, BasisInput input, in AimQuery query, BasisInteractableObject incumbent)
+        {
+            float maxDistance = AvatarScaledRange(raycastDistance);
+            float radius = BasisInteractTargetPicker.AimConeRadius(AvatarScaledRange(SweepConeDepth), query.ReachRadius, 1f);
+            int hitCount = Physics.SphereCastNonAlloc(query.Origin, radius, query.Direction, _sweepHitBuffer, maxDistance, Mask, TriggerInteraction);
+            for (int index = 0; index < hitCount; index++)
+            {
+                Collider collider = _sweepHitBuffer[index].collider;
+                BasisInteractableObject owner = BasisInteractableObject.OwnerOfCollider(collider);
+                if (owner != null && _sweepHitBuffer[index].distance <= owner.RayReach(maxDistance))
+                {
+                    Consider(focus, owner, collider, default, false, input, query, incumbent);
+                }
+            }
+        }
+
+        private static bool IsInSight(Vector3 from, Vector3 to)
+        {
+            Vector3 offset = to - from;
+            float distance = offset.magnitude;
+            float length = distance - AvatarScaledRange(SightSlack);
+            if (length <= 0f)
+            {
+                return true;
+            }
+            int hitCount = Physics.RaycastNonAlloc(from, offset / distance, _sightHitBuffer, length, Mask, TriggerInteraction);
+            for (int index = 0; index < hitCount; index++)
+            {
+                Collider collider = _sightHitBuffer[index].collider;
+                if (collider != null && IsRayBlocker(collider))
+                {
+                    return false;
+                }
+            }
+            return true;
         }
 
         /// <summary>
@@ -549,9 +740,10 @@ namespace Basis.Scripts.BasisSdk.Interactions
         /// front of a prop used to abort the search and make the prop ungrabbable. Solid non-interactable
         /// geometry and UI still block.
         /// </summary>
-        private bool TryFindRayTarget(BasisInteractInput interactInput, out BasisInteractableObject target, out Vector3 point)
+        private bool TryFindRayTarget(BasisInteractInput interactInput, out BasisInteractableObject target, out Collider targetCollider, out Vector3 point)
         {
             target = null;
+            targetCollider = null;
             point = Vector3.zero;
 
             BasisPointRaycaster caster = interactInput.input.BasisPointRaycaster;
@@ -568,6 +760,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 if (owner != null && first.distance <= owner.RayReach(maxDistance))
                 {
                     target = owner;
+                    targetCollider = first.collider;
                     point = first.point;
                     return true;
                 }
@@ -602,6 +795,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                     {
                         targetDistance = hit.distance;
                         target = owner;
+                        targetCollider = collider;
                         point = hit.point;
                     }
                     continue;
@@ -634,11 +828,38 @@ namespace Basis.Scripts.BasisSdk.Interactions
             }
             return !BasisInteractableObject.BelongsToInteractable(collider);
         }
-        private void UpdatePickupState(BasisInteractableObject hitInteractable, ref BasisInteractInput interactInput)
+        /// <summary>
+        /// Whether a press landed moments ago and has not been answered yet. Lets a grab that was a hair
+        /// early, or a flick onto a prop that is not lit yet, still take it.
+        /// </summary>
+        private static bool HasPressWaiting(in BasisInteractInput interactInput, float now)
+        {
+            float pressTime = interactInput.input.CurrentInputState.GripButton ? interactInput.gripPressTime : interactInput.triggerPressTime;
+            return !interactInput.pressSpent && now - pressTime <= BasisTargetFocus.EarlyPressWindow;
+        }
+
+        private void UpdatePickupState(BasisInteractableObject hitInteractable, ref BasisInteractInput interactInput, float now)
         {
             bool isSameTarget =
                 interactInput.lastTarget != null &&
                 interactInput.lastTarget.GetEntityId() == hitInteractable.GetEntityId();
+
+            if (HasPressWaiting(interactInput, now)
+                && hitInteractable.IsInteractTriggered(interactInput.input)
+                && !(interactInput.lastTarget != null && interactInput.lastTarget.IsInteractingWith(interactInput.input)))
+            {
+                if (!hitInteractable.IsHoveredBy(interactInput.input) && hitInteractable.CanHover(interactInput.input))
+                {
+                    if (!isSameTarget && interactInput.lastTarget != null && interactInput.lastTarget.IsHoveredBy(interactInput.input))
+                    {
+                        interactInput.lastTarget.OnHoverEnd(interactInput.input, false);
+                    }
+                    hitInteractable.OnHoverStart(interactInput.input);
+                    interactInput.lastTarget = hitInteractable;
+                    isSameTarget = true;
+                }
+                interactInput.pressSpent = hitInteractable.IsHoveredBy(interactInput.input);
+            }
 
             // -----------------------------
             // Different target than last time
@@ -836,6 +1057,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                         input.lastTarget.OnInteractEnd(input.input);
                     }
                 }
+                input.pointer?.Destroy();
                 // Manually resize the array
                 InteractInputs = InteractInputs
                     .Where(x => x.input.UniqueDeviceIdentifier != input.input.UniqueDeviceIdentifier)
@@ -925,6 +1147,9 @@ namespace Basis.Scripts.BasisSdk.Interactions
             target.OnInteractStart(input);
 
             interactInput.lastTarget = target;
+            interactInput.targetReach = BasisInteractReach.InHand;
+            interactInput.targetPoint = target.GetClosestPoint(input.HasControl && input.Control != null ? input.Control.OutgoingWorldData.position : input.RaycastCoord.position);
+            interactInput.pressSpent = true;
             interactInput.HasvalidRay = true;
         }
 
@@ -1003,15 +1228,15 @@ namespace Basis.Scripts.BasisSdk.Interactions
                     BasisGizmoManager.SetGizmoActive(g.ListLines[i], false);
                 }
 
-                if (Instance.ClosestInfluencableHover(input.hoverSphere, input, out BasisHoverResult result, out _))
+                if (device.lastTarget != null && device.lastTarget.IsHoveredBy(input))
                 {
                     if (g.TargetLine <= 0)
                     {
-                        BasisGizmoManager.CreateLineGizmo("HoverTarget", out g.TargetLine, origin, result.closestPointToCenter, HoverGizmoWidth, HoverTargetColor);
+                        BasisGizmoManager.CreateLineGizmo("HoverTarget", out g.TargetLine, origin, device.targetPoint, HoverGizmoWidth, HoverTargetColor);
                     }
                     else
                     {
-                        BasisGizmoManager.UpdateLineGizmo(g.TargetLine, origin, result.closestPointToCenter);
+                        BasisGizmoManager.UpdateLineGizmo(g.TargetLine, origin, device.targetPoint);
                         BasisGizmoManager.SetGizmoActive(g.TargetLine, true);
                     }
                 }
@@ -1226,38 +1451,6 @@ namespace Basis.Scripts.BasisSdk.Interactions
             return BasisDeviceManagement.IsUserInDesktop() &&
                    input.TryGetRole(out BasisBoneTrackedRole role) &&
                    role == BasisBoneTrackedRole.CenterEye;
-        }
-
-        /// <summary>
-        /// Gets the closest InteractableObject in the given HoverSphere where IsInfluencable is true for the given input.
-        /// </summary>
-        /// <param name="hoverSphere">The hover sphere containing hover results.</param>
-        /// <param name="input">The input used to check if the object is influencable.</param>
-        /// <param name="result">Closest hover result.</param>
-        /// <param name="interactable">Closest interactable.</param>
-        /// <returns>True if a valid influencable object was found.</returns>
-        private bool ClosestInfluencableHover(
-            BasisHoverSphere hoverSphere,
-            BasisInput input,
-            out BasisHoverResult result,
-            out BasisInteractableObject interactable)
-        {
-            for (int index = 0; index < hoverSphere.ResultCount; index++)
-            {
-                ref var hit = ref hoverSphere.Results[index];
-
-                BasisInteractableObject component = BasisInteractableObject.OwnerOfCollider(hit.collider);
-                if (component != null && component.IsInfluencable(input))
-                {
-                    result = hit;
-                    interactable = component;
-                    return true;
-                }
-            }
-
-            result = new BasisHoverResult();
-            interactable = null;
-            return false;
         }
     }
 }

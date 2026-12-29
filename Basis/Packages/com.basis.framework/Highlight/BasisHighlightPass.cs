@@ -1,3 +1,4 @@
+using Basis.BasisUI;
 using Unity.Scripting.LifecycleManagement;
 using System.Collections.Generic;
 using UnityEngine;
@@ -11,7 +12,10 @@ namespace Basis.Scripts.BasisSdk.Highlight
     /// <summary>
     /// RenderGraph pass implementation for BasisHighlight:
     ///   1. Mask     — draw every active renderer with its override material into
-    ///                 a half-res R8 silhouette texture.
+    ///                 a half-res texture: R is the silhouette, G how much it is
+    ///                 dimmed, B the grab pulse and A the light around the point
+    ///                 aimed at. A mask material that only writes R is therefore
+    ///                 simply lit in full.
     ///   2. Dilate   — separable H/V max filter that grows the silhouette by N
     ///                 pixels. (dilated − raw) is the outline ring; because max
     ///                 filtering produces a constant-thickness band, the ring
@@ -33,6 +37,16 @@ namespace Basis.Scripts.BasisSdk.Highlight
         private static readonly int PropInteriorFill = Shader.PropertyToID("_BasisHighlightInteriorFill");
         private static readonly int PropBlurRadius = Shader.PropertyToID("_BasisHighlightBlurRadius");
         private static readonly int PropDilateRadius = Shader.PropertyToID("_BasisHighlightDilateRadius");
+        private static readonly int PropContactLight = Shader.PropertyToID("_BasisHighlightContactLight");
+        private static readonly int PropPulseFill = Shader.PropertyToID("_BasisHighlightPulseFill");
+        private static readonly int PropShade = Shader.PropertyToID("_BasisHighlightShade");
+        private static readonly int PropOcclusion = Shader.PropertyToID("_BasisHighlightOcclusion");
+        private const string OcclusionKeyword = "_BASIS_HIGHLIGHT_OCCLUSION";
+        private const float WidthReferenceHeight = 1440f;
+        private const float MaxOutlineRadius = 19f;
+        private const float WideOutlineRadius = 4f;
+        private const float OctagonAxisShare = 0.4142f;
+        private const int MaxGlowIterations = 5;
         private static readonly int PropDebugMode = Shader.PropertyToID("_BasisHighlightDebugMode");
 
         // Pass indices in BasisHighlightBlur.shader
@@ -40,6 +54,8 @@ namespace Basis.Scripts.BasisSdk.Highlight
         private const int PassBlurV = 1;
         private const int PassDilateH = 2;
         private const int PassDilateV = 3;
+        private const int PassDilateDiagonalA = 4;
+        private const int PassDilateDiagonalB = 5;
 
         internal static readonly List<BasisHighlightPass> Live = new();
 
@@ -48,12 +64,11 @@ namespace Basis.Scripts.BasisSdk.Highlight
         public static void SetProfilingEnabled(bool enabled) => samplerHighlight.enableRecording = enabled;
 
         private readonly BasisHighlightSettings _settings;
-        private Color _outlineColor;
+        private Color? _outlineColor;
 
         public BasisHighlightPass(BasisHighlightSettings settings)
         {
             _settings = settings;
-            _outlineColor = settings.outlineColor;
             profilingSampler = samplerHighlight;
 
             // The composite hardware-blends a full-screen pass over the camera
@@ -76,7 +91,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
 
         internal void ResetOutlineColor()
         {
-            _outlineColor = _settings.outlineColor;
+            _outlineColor = null;
         }
 
         // ------------- Pass data records (per render-graph pass) -------------
@@ -84,6 +99,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
         private class MaskPassData
         {
             public Material fallbackMaterial;
+            public Vector4 occlusion;
         }
 
         private class FilterPassData
@@ -105,6 +121,9 @@ namespace Basis.Scripts.BasisSdk.Highlight
             public float softness;
             public float glowIntensity;
             public float interiorFill;
+            public float contactLight;
+            public float pulseFill;
+            public float shade;
             public int debugMode;
         }
 
@@ -130,7 +149,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
             int w = Mathf.Max(1, camDesc.width / downsample);
             int h = Mathf.Max(1, camDesc.height / downsample);
 
-            RenderTextureDescriptor maskDesc = new RenderTextureDescriptor(w, h, GraphicsFormat.R8_UNorm, GraphicsFormat.None, 0)
+            RenderTextureDescriptor maskDesc = new RenderTextureDescriptor(w, h, GraphicsFormat.R8G8B8A8_UNorm, GraphicsFormat.None, 0)
             {
                 msaaSamples = 1, // intermediates (dilate/soften/glow) stay 1x
                 useMipMap = false,
@@ -150,19 +169,36 @@ namespace Basis.Scripts.BasisSdk.Highlight
             // Clamp to what the platform actually supports for this format.
             maskDescMS.msaaSamples = SystemInfo.GetRenderTextureSupportedMSAASampleCount(maskDescMS);
 
-            TextureHandle rawMask = UniversalRenderer.CreateRenderGraphTexture(
-                renderGraph, maskDescMS, "_BasisHighlightMask", clear: true);
+            TextureHandle rawMask = renderGraph.CreateTexture(new TextureDesc(maskDescMS)
+            {
+                name = "_BasisHighlightMask",
+                clearBuffer = true,
+                clearColor = Color.clear, // every channel carries data, alpha included
+            });
+
+            TextureHandle sceneDepth = resourceData.cameraDepthTexture;
+            bool occlusion = _settings.occludedDim > 0f && sceneDepth.IsValid();
+            CoreUtils.SetKeyword(_settings.defaultMaskMaterial, OcclusionKeyword, occlusion);
 
             // --- 1. Mask pass ---
             using (IRasterRenderGraphBuilder builder = renderGraph.AddRasterRenderPass<MaskPassData>(
                        "BasisHighlight Mask", out MaskPassData data, profilingSampler))
             {
                 data.fallbackMaterial = _settings.defaultMaskMaterial;
+                data.occlusion = new Vector4(_settings.occludedDim, camDesc.width / (float)w, camDesc.height / (float)h, 0f);
+                if (occlusion)
+                {
+                    builder.UseTexture(sceneDepth, AccessFlags.Read);
+                }
                 builder.SetRenderAttachment(rawMask, 0, AccessFlags.Write);
                 builder.AllowPassCulling(false);
-                builder.AllowGlobalStateModification(false);
+                builder.AllowGlobalStateModification(true);
 
-                builder.SetRenderFunc((MaskPassData d, RasterGraphContext ctx) => { BasisHighlightManager.DrawAll(ctx.cmd, d.fallbackMaterial); });
+                builder.SetRenderFunc((MaskPassData d, RasterGraphContext ctx) =>
+                {
+                    ctx.cmd.SetGlobalVector(PropOcclusion, d.occlusion);
+                    BasisHighlightManager.DrawAll(ctx.cmd, d.fallbackMaterial);
+                });
             }
 
             // --- 2. Dilation (H then V) into dedicated buffers ---
@@ -174,16 +210,34 @@ namespace Basis.Scripts.BasisSdk.Highlight
             TextureHandle dilated = UniversalRenderer.CreateRenderGraphTexture(
                 renderGraph, maskDesc, "_BasisHighlightDilated", clear: false);
 
-            float dilateRadius = _settings.outlineWidth;
+            float dilateRadius = _settings.outlineWidth * BasisSettingsDefaults.GrabOutlineSize.RawValue;
             if (dilateRadius > 0f)
             {
-                dilateRadius = Mathf.Max(1f, Mathf.Round(dilateRadius * BasisHighlightManager.WidthScale));
+                float resolutionScale = Mathf.Max(1f, camDesc.height / WidthReferenceHeight);
+                dilateRadius = Mathf.Clamp(dilateRadius * BasisHighlightManager.WidthScale * resolutionScale, 1f, MaxOutlineRadius);
             }
-            dilateRadius = Mathf.Clamp(dilateRadius, 0, 8);
+
+            // A square grows visible corners as it gets bigger, so wide outlines share the radius
+            // between the axes and the diagonals, which grows an octagon.
+            bool wide = dilateRadius >= WideOutlineRadius;
+            float axisRadius = wide ? dilateRadius * OctagonAxisShare : dilateRadius;
             Blit1D(renderGraph, rawMask, dilateH, _settings.blurMaterial, PassDilateH,
-                blurRadius: 0f, dilateRadius: dilateRadius, "BasisHighlight DilateH");
+                blurRadius: 0f, dilateRadius: axisRadius, "BasisHighlight DilateH");
             Blit1D(renderGraph, dilateH, dilated, _settings.blurMaterial, PassDilateV,
-                blurRadius: 0f, dilateRadius: dilateRadius, "BasisHighlight DilateV");
+                blurRadius: 0f, dilateRadius: axisRadius, "BasisHighlight DilateV");
+            if (wide)
+            {
+                TextureHandle diagonalA = UniversalRenderer.CreateRenderGraphTexture(
+                    renderGraph, maskDesc, "_BasisHighlightDilateDiagonal", clear: false);
+                TextureHandle diagonalB = UniversalRenderer.CreateRenderGraphTexture(
+                    renderGraph, maskDesc, "_BasisHighlightDilatedWide", clear: false);
+                float diagonalRadius = (dilateRadius - axisRadius) * 0.5f;
+                Blit1D(renderGraph, dilated, diagonalA, _settings.blurMaterial, PassDilateDiagonalA,
+                    blurRadius: 0f, dilateRadius: diagonalRadius, "BasisHighlight DilateDiagonalA");
+                Blit1D(renderGraph, diagonalA, diagonalB, _settings.blurMaterial, PassDilateDiagonalB,
+                    blurRadius: 0f, dilateRadius: diagonalRadius, "BasisHighlight DilateDiagonalB");
+                dilated = diagonalB;
+            }
 
             // --- 2b. Ring-soften: small gaussian on the dilated mask so the
             // composite's smoothstep has a real 0..1 gradient to work with.
@@ -230,7 +284,8 @@ namespace Basis.Scripts.BasisSdk.Highlight
             // --- 3. Glow: gaussian on the dilated mask (optional) ---
             TextureHandle glow = dilated; // default: skip blur, use dilated as glow source
             int glowIterations = Mathf.Max(0, _settings.glowIterations);
-            if (glowIterations > 0 && _settings.glowIntensity > 0f)
+            float glowIntensity = _settings.glowIntensity * BasisSettingsDefaults.GrabGlowStrength.RawValue;
+            if (glowIterations > 0 && glowIntensity > 0f)
             {
                 TextureHandle bufA = UniversalRenderer.CreateRenderGraphTexture(
                     renderGraph, maskDesc, "_BasisHighlightBlurA", clear: false);
@@ -239,10 +294,18 @@ namespace Basis.Scripts.BasisSdk.Highlight
 
                 TextureHandle src = dilated;
                 TextureHandle dst = bufA;
-                float glowRadius = _settings.glowRadius;
 
-                for (int i = 0; i < glowIterations; i++)
+                // Blurs add up by their squares. Each pass may step as far as the ones before it have
+                // already smoothed, so a wide glow stays even without many passes.
+                float glowSize = BasisSettingsDefaults.GrabGlowSize.RawValue;
+                float wanted = glowIterations * _settings.glowRadius * _settings.glowRadius * glowSize * glowSize;
+                float done = 0f;
+
+                for (int i = 0; i < MaxGlowIterations && wanted - done > 1e-3f; i++)
                 {
+                    float reach = i == 0 ? _settings.glowRadius : 2f * Mathf.Sqrt(done);
+                    float glowRadius = Mathf.Min(reach, Mathf.Sqrt(wanted - done));
+                    done += glowRadius * glowRadius;
                     Blit1D(renderGraph, src, dst, _settings.blurMaterial, PassBlurH,
                         glowRadius, 0f, "BasisHighlight BlurH");
                     src = dst;
@@ -265,10 +328,15 @@ namespace Basis.Scripts.BasisSdk.Highlight
                 data.glow = glow;
                 data.dilated = dilatedSoft; // softened mask drives ring AA
                 data.rawMask = rawSoft; // inner-softened mask drives inner-edge AA
-                data.color = BasisHighlightManager.TryGetColorOverride(out Color colorOverride) ? colorOverride : _outlineColor;
+                data.color = BasisHighlightManager.TryGetColorOverride(out Color colorOverride)
+                    ? colorOverride
+                    : _outlineColor ?? (_settings.outlineFollowsAccent ? BasisHighlightAccent.Current : _settings.outlineColor);
                 data.softness = _settings.ringSoftness;
-                data.glowIntensity = _settings.glowIntensity;
+                data.glowIntensity = glowIntensity;
                 data.interiorFill = _settings.interiorFill;
+                data.contactLight = _settings.contactLight;
+                data.pulseFill = _settings.pulseFill;
+                data.shade = _settings.contrastShade;
                 data.debugMode = (int)_settings.debugMode;
 
                 builder.UseTexture(glow, AccessFlags.Read);
@@ -294,6 +362,9 @@ namespace Basis.Scripts.BasisSdk.Highlight
                     mat.SetFloat(PropSoftness, d.softness);
                     mat.SetFloat(PropGlow, d.glowIntensity);
                     mat.SetFloat(PropInteriorFill, d.interiorFill);
+                    mat.SetFloat(PropContactLight, d.contactLight);
+                    mat.SetFloat(PropPulseFill, d.pulseFill);
+                    mat.SetFloat(PropShade, d.shade);
                     mat.SetFloat(PropDebugMode, (float)d.debugMode);
 
                     // glow goes through _BlitTexture
