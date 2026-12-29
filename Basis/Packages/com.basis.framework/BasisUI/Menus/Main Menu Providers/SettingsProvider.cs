@@ -795,7 +795,7 @@ namespace Basis.BasisUI
                 PanelSlider sliderGrabCurve = PanelSlider.CreateEntryAndBind(
                     container,
                     PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.general.grabCurve"), 0f, 3f, false, 2, ValueDisplayMode.Raw),
-                    BasisSettingsDefaults.GrabCurve);
+                    BasisSettingsDefaults.ActiveGrabCurve);
                 sliderGrabCurve.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.grabCurve.tooltip"));
 
                 PanelToggle toggleGrabBeamDesktop = PanelToggle.CreateNewEntry(container);
@@ -3613,7 +3613,7 @@ namespace Basis.BasisUI
                 BasisLocalization.Get("settings.chat.uicolors.title"), () =>
             {
                 Color raycastColorInit = Basis.Scripts.UI.BasisRaycastLineCustomization.ParseColor(BasisSettingsDefaults.RaycastLineColor.RawValue)
-                    ?? new Color(0.3019608f, 0.09411766f, 0.2980392f);
+                    ?? Basis.Scripts.BasisSdk.Highlight.BasisHighlightAccent.For(Basis.Scripts.BasisSdk.Highlight.BasisTargetKind.Press);
                 SettingsProviderUIStyle.AddBindingColorPicker(content,
                     BasisLocalization.Get("settings.chat.raycast.color"),
                     BasisSettingsDefaults.RaycastLineColor, raycastColorInit,
@@ -3767,6 +3767,7 @@ namespace Basis.BasisUI
             BasisSettingsDefaults.GrabDotAlways.ResetToDefault();
             BasisSettingsDefaults.GrabBeamDesktop.ResetToDefault();
             BasisSettingsDefaults.GrabCurve.ResetToDefault();
+            BasisSettingsDefaults.GrabCurveDesktop.ResetToDefault();
             BasisSettingsDefaults.GrabSpeed.ResetToDefault();
             BasisSettingsDefaults.GrabMomentum.ResetToDefault();
             BasisSettingsDefaults.GrabSwingTime.ResetToDefault();

@@ -1,4 +1,5 @@
 using Basis.BasisUI;
+using Basis.Scripts.BasisSdk.Players;
 using UnityEngine;
 
 namespace Basis.Scripts.BasisSdk.Interactions
@@ -18,10 +19,18 @@ namespace Basis.Scripts.BasisSdk.Interactions
         private bool _tracking;
         private Ray _aim;
         private Ray _trail;
+        private Vector3 _player;
 
         /// <summary>Takes this frame's aim. Call once a frame, whether or not anything is pointed at.</summary>
         public void Track(Ray aim, float time)
         {
+            // Walking carries the hand along too, which is not a swing.
+            Vector3 player = BasisLocalPlayer.localToWorldMatrix.GetPosition();
+            Vector3 walked = player - _player;
+            _player = player;
+            _aim.origin += walked;
+            _trail.origin += walked;
+
             // A snap turn or a teleport is not a swing.
             float reach = BasisPlayerInteract.AvatarScaledRange(1f);
             if (!_tracking || Vector3.Angle(_aim.direction, aim.direction) > JumpDegrees || (_aim.origin - aim.origin).sqrMagnitude > reach * reach)
@@ -50,7 +59,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             }
 
             Vector3 moved = _aim.GetPoint(Depth(_aim, from)) - from;
-            Vector3 bend = moved * (Gain * BasisSettingsDefaults.GrabCurve.RawValue);
+            Vector3 bend = moved * (Gain * BasisSettingsDefaults.ActiveGrabCurve.RawValue);
 
             // Eases into its limit, so a wide sweep keeps answering instead of hitting a stop.
             return bend / (1f + bend.magnitude / (length * MaxShare));

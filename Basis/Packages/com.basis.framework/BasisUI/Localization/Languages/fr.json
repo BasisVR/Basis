@@ -2767,7 +2767,7 @@
     { "key": "settings.general.grabGlowSize", "value": "Taille de la lueur" },
     { "key": "settings.general.grabGlowSize.tooltip", "value": "Distance à laquelle la lueur s'étend depuis le contour." },
     { "key": "settings.general.grabBeamSize", "value": "Taille du faisceau" },
-    { "key": "settings.general.grabBeamSize.tooltip", "value": "Épaisseur du faisceau entre votre main et un objet." },
+    { "key": "settings.general.grabBeamSize.tooltip", "value": "Épaisseur du faisceau qui part de votre main." },
     { "key": "settings.general.grabSpeed", "value": "Vitesse de saisie" },
     { "key": "settings.general.grabSpeed.tooltip", "value": "Vitesse à laquelle un objet vole vers votre main. Plus c'est élevé, plus c'est vif." },
     { "key": "settings.general.grabMomentum", "value": "Élan de saisie" },

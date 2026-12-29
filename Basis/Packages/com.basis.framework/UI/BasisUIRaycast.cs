@@ -1,6 +1,7 @@
 using Unity.Scripting.LifecycleManagement;
 using Basis.BasisUI;
 using Basis.Scripts.BasisSdk.Helpers;
+using Basis.Scripts.BasisSdk.Highlight;
 using Basis.Scripts.BasisSdk.Interactions;
 using Basis.Scripts.BasisSdk.Players;
 using Basis.Scripts.Device_Management;
@@ -9,11 +10,8 @@ using Basis.Scripts.Drivers;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.AddressableAssets;
 using UnityEngine.EventSystems;
-using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UI;
-using static BasisHeightDriver;
 
 namespace Basis.Scripts.UI
 {
@@ -25,36 +23,13 @@ namespace Basis.Scripts.UI
         static LayerMask HandHeldCameraUI;
         static LayerMask UILayer;
         public static LayerMask UILayers;
-        public Material lineMaterial;
-        public float lineWidth = 0.01f;
         public LineRenderer LineRenderer;
-        public static string LoadMaterialAddress = "Assets/UI/Material/RayCastMaterial.mat";
-        public static string LoadUIRedicalAddress = "Assets/UI/Prefabs/highlightQuad.prefab";
-        public GameObject highlightQuadInstance;
-        private ActiveStateOfHightlight _highlightState;
-        public ActiveStateOfHightlight HighlightState
-        {
-            get => _highlightState;
-            set
-            {
-                if (_highlightState == value) return;
-                _highlightState = value;
-                highlightQuadInstance?.SetActive(value == ActiveStateOfHightlight.On);
-            }
-        }
-
-        public enum ActiveStateOfHightlight
-        {
-            On,
-            Off,
-            NA
-        }
+        public readonly BasisPointerVisual Visual = new BasisPointerVisual(true);
+        private const float PressedDotScale = 0.7f;
         public BasisInput BasisInput;
         private string DeviceName;
-        public bool HasLineRenderer = false;
-        public bool HasRedicalRenderer = false;
-
-        public bool CachedLinerRenderState = false;
+        private bool _desktopEye;
+        private bool _drawsBeam;
         private float _nextPointerDebugTime;
         public RaycastHit PhysicHit;
         public bool DidPhysicHit = false;
@@ -85,13 +60,7 @@ namespace Basis.Scripts.UI
         private readonly Dictionary<Transform, CanvasCacheEntry> _canvasCache = new Dictionary<Transform, CanvasCacheEntry>();
         private const int CanvasCacheRevalidateFrames = 30;
         public bool IgnoreReversedGraphics = true;
-        public Vector3 highlightQuadInitialSize;
-        public static float DesktopReticleScreenHeightFraction = 0.025f;
-        private Transform highlightQuadTransform;
-        private float highlightQuadUnitHeight = 1f;
-        public bool HasOnPlayersHeightChanged = false;
         public BasisCursorType ActiveCursorType = BasisCursorType.Default;
-        public Renderer ReticleRenderer;
 
         public BasisUIToolkitPanel HitToolkitPanel;
         public bool HadToolkitPanelTarget = false;
@@ -114,92 +83,18 @@ namespace Basis.Scripts.UI
             DeviceName = BasisInput.DeviceMatchSettings.DeviceID;
             ApplyStaticDataToRaycastResult();
 
-            HasLineRenderer = false;
-            HasRedicalRenderer = false;
-            BasisLocalPlayer.OnPlayersHeightChangedNextFrame += OnPlayersHeightChanged;
-            // Create the ray with the adjusted starting position and direction
-            if (basisInput.DeviceMatchSettings.HasRayCastVisual)
+            _desktopEye = BasisPlayerInteract.IsDesktopCenterEye(basisInput);
+            _drawsBeam = basisInput.DeviceMatchSettings.HasRayCastVisual;
+            if (_drawsBeam || _desktopEye)
             {
-                // Add a Line Renderer component to the GameObject
                 LineRenderer = BasisHelpers.GetOrAddComponent<LineRenderer>(BasisPointRaycaster.gameObject);
-                LineRenderer.enabled = false;
-                AsyncOperationHandle<Material> handle = Addressables.LoadAssetAsync<Material>(LoadMaterialAddress);
-                Material InMemory = handle.WaitForCompletion();
-
-                lineMaterial = InMemory;
-                // Set the Line Renderer properties
-                LineRenderer.material = lineMaterial;
-
-                HasOnPlayersHeightChanged = true;
-                // Set the number of points in the Line Renderer
-                LineRenderer.positionCount = 2;
-                HasLineRenderer = true;
-                LineRenderer.enabled = HasLineRenderer;
-                LineRenderer.numCapVertices = 32;
-                LineRenderer.numCornerVertices = 32;
-                LineRenderer.gameObject.layer = UILayer;
-
-                LineRenderer.useWorldSpace = true;
-                LineRenderer.textureMode = LineTextureMode.Tile;
-                LineRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                LineRenderer.startWidth = 0.1f;
-                LineRenderer.endWidth = 0.1f;
-                LineRenderer.useWorldSpace = true;
-                LineRenderer.textureMode = LineTextureMode.Tile;
-                LineRenderer.applyActiveColorSpace = false;
-                LineRenderer.sortingLayerID = 0;
-                LineRenderer.sortingOrder = short.MaxValue;
-                BasisRaycastLineCustomization.StyleUiLine(LineRenderer);
+                BasisPointerVisual.SetUpLine(LineRenderer);
             }
-            if (basisInput.DeviceMatchSettings.HasRayCastRadical)
-            {
-                AsyncOperationHandle<GameObject> handle = Addressables.LoadAssetAsync<GameObject>(LoadUIRedicalAddress);
-                GameObject InMemory = handle.WaitForCompletion();
-                GameObject gameObject = GameObject.Instantiate(InMemory);
-                gameObject.name = $"{DeviceName}_Redical";
-                gameObject.transform.SetParent(BasisLocalPlayer.Instance.transform);
-                highlightQuadInitialSize = gameObject.transform.localScale;
-                highlightQuadInstance = gameObject;
-                highlightQuadTransform = gameObject.transform;
-                highlightQuadUnitHeight = highlightQuadTransform is RectTransform highlightRect && highlightRect.rect.height > 0f ? highlightRect.rect.height : 1f;
-                if (highlightQuadInstance.TryGetComponent(out Canvas Canvas))
-                {
-                    Canvas.worldCamera = BasisLocalCameraDriver.Instance.Camera;
-                }
-                ReticleRenderer = highlightQuadInstance.GetComponentInChildren<Renderer>();
-                HighlightState = ActiveStateOfHightlight.NA;
-                HasRedicalRenderer = true;
-            }
-            OnPlayersHeightChanged();
-
-            CachedLinerRenderState = HasLineRenderer;
         }
 
         public void OnDeInitialize()
         {
-            if (HasOnPlayersHeightChanged)
-            {
-                BasisLocalPlayer.OnPlayersHeightChangedNextFrame -= OnPlayersHeightChanged;
-            }
-        }
-        public void OnPlayersHeightChanged()
-        {
-            OnPlayersHeightChanged(HeightModeChange.OnTpose);
-        }
-
-        public void OnPlayersHeightChanged(HeightModeChange Mode)
-        {
-            float uiScale = BasisHeightDriver.UserToDefaultRatioScaled;
-            if (LineRenderer != null)
-            {
-                float size = lineWidth * uiScale;
-                LineRenderer.startWidth = size;
-                LineRenderer.endWidth = size;
-            }
-            if (highlightQuadInstance != null)
-            {
-                highlightQuadInstance.transform.localScale = highlightQuadInitialSize * uiScale;
-            }
+            Visual.Destroy();
         }
 
         public void ApplyStaticDataToRaycastResult()
@@ -515,7 +410,7 @@ namespace Basis.Scripts.UI
         {
             if (!TryRenderCapturedDrag())
             {
-                ResetRenderers();
+                Visual.Hide();
             }
             ResetCursorType();
             RaycastResult = new RaycastResult();
@@ -542,35 +437,7 @@ namespace Basis.Scripts.UI
                 return false;
             }
 
-            Vector3 point = BasisPointRaycaster.ray.GetPoint(enter);
-            Vector3 normal = -planeTransform.forward;
-
-            if (HasLineRenderer)
-            {
-                if (!CachedLinerRenderState)
-                {
-                    LineRenderer.enabled = true;
-                    CachedLinerRenderState = true;
-                }
-                float endOffset = BasisPlayerInteract.AvatarScaledRange(0.01f);
-                Vector3 lineEnd = point + normal * endOffset;
-                SetLinePositions(BasisPlayerInteract.RayVisualStart(BasisPointRaycaster.ray.origin, lineEnd), lineEnd);
-            }
-
-            if (HasRedicalRenderer)
-            {
-                bool show = !(BasisDeviceManagement.IsUserInDesktop() && BasisCursorManagement.ActiveLockState() != CursorLockMode.Locked);
-                if (show)
-                {
-                    HighlightState = ActiveStateOfHightlight.On;
-                    PlaceReticle(point, normal);
-                }
-                else
-                {
-                    HighlightState = ActiveStateOfHightlight.Off;
-                }
-            }
-
+            DrawPointer(BasisPointRaycaster.ray.GetPoint(enter));
             return true;
         }
 
@@ -595,15 +462,15 @@ namespace Basis.Scripts.UI
             if (WasCorrectLayer)
             {
                 UpdateRayCastResult();   // sets all RaycastResult data
-                UpdateLineRenderer();    // updates the line renderer
-                UpdateReticleRenderer(); // moves the Reticle renderer
+                DrawPointer(GetVisualSurfacePoint());
+                LogPointerChain();
                 UpdateCursorType();      // detects cursor hints from hovered UI
             }
             else
             {
                 if (!TryRenderCapturedDrag())
                 {
-                    ResetRenderers();
+                    Visual.Hide();
                 }
                 ResetCursorType();
             }
@@ -632,55 +499,56 @@ namespace Basis.Scripts.UI
             RaycastResult.worldNormal = PhysicHit.normal;
         }
 
-        private void UpdateLineRenderer()
+        /// <summary>
+        /// Draws the beam onto a panel and the dot where it lands. While the pointer is smoothed the beam
+        /// leaves the hand along the controller's real aim and bends onto the smoothed hit, on top of the
+        /// bend the hand's motion puts in it.
+        /// </summary>
+        private void DrawPointer(Vector3 point)
         {
-            if (HasLineRenderer && !CachedLinerRenderState)
+            BasisPlayerInteract interact = BasisPlayerInteract.Instance;
+            // A free mouse on desktop has the system's cursor.
+            if (interact == null || interact.PointerAssets == null || LineRenderer == null
+                || !BasisLocalCameraDriver.HasInstance || BasisLocalCameraDriver.CameraInstance == null
+                || (_desktopEye && BasisCursorManagement.ActiveLockState() != CursorLockMode.Locked))
             {
-                LineRenderer.enabled = true;
-                CachedLinerRenderState = true;
-            }
-            else if (!HasLineRenderer && CachedLinerRenderState)
-            {
-                LineRenderer.enabled = false;
-                CachedLinerRenderState = false;
+                Visual.Hide();
+                return;
             }
 
-            if (HasLineRenderer)
+            Color color = BasisRaycastLineCustomization.UiLineColor ?? BasisHighlightAccent.For(BasisTargetKind.Press);
+            BasisLocalCameraDriver.CameraInstance.transform.GetPositionAndRotation(out Vector3 eye, out Quaternion eyeRotation);
+
+            if (_desktopEye ? BasisSettingsDefaults.GrabBeamDesktop.RawValue : _drawsBeam)
             {
-                // Defensive: the line must be immune to ANY transform in its hierarchy. useWorldSpace
-                // makes positions absolute, but normalize the renderer's lossyScale too (worlds/systems
-                // that scale the player hierarchy otherwise scale the rendered width/geometry) and
-                // re-assert world space in case anything flipped it.
-                if (LineRenderer.useWorldSpace == false)
+                Vector3 start = BasisPlayerInteract.RayVisualStart(BasisPointerVisual.BeamOrigin(BasisPointRaycaster.ray.origin, _desktopEye), point);
+                float length = Vector3.Distance(start, point);
+
+                BasisGrabCurve curve = BasisPlayerInteract.CurveOf(BasisInput);
+                Vector3 bend = curve != null ? curve.Bend(curve.TrailAt(point), length) : Vector3.zero;
+                if (BasisSettingsDefaults.PointerCurvedLine.RawValue && BasisPointRaycaster.IsSmoothing)
                 {
-                    LineRenderer.useWorldSpace = true;
+                    bend += (BasisPointRaycaster.RawDirection * length - (point - start)) * 0.5f;
                 }
-                Vector3 lossy = LineRenderer.transform.lossyScale;
-                if (Mathf.Abs(lossy.x - 1f) > 1e-3f || Mathf.Abs(lossy.y - 1f) > 1e-3f || Mathf.Abs(lossy.z - 1f) > 1e-3f)
-                {
-                    Vector3 local = LineRenderer.transform.localScale;
-                    LineRenderer.transform.localScale = new Vector3(
-                        lossy.x > 1e-6f ? local.x / lossy.x : 1f,
-                        lossy.y > 1e-6f ? local.y / lossy.y : 1f,
-                        lossy.z > 1e-6f ? local.z / lossy.z : 1f);
-                }
-
-                // World-space standoff so the line tip doesn't z-fight the panel — MUST scale with the
-                // avatar: a constant 0.01 m is a full body-relative metre of "line stops short of the
-                // canvas" at 0.01 avatar scale (field report: "the distance from the canvas").
-                float endOffset = BasisPlayerInteract.AvatarScaledRange(0.01f);
-
-                Vector3 end = GetVisualSurfacePoint() + PhysicHit.normal * endOffset;
-                Vector3 start = BasisPlayerInteract.RayVisualStart(BasisPointRaycaster.ray.origin, end);
-
-                SetLinePositions(start, end);
+                Visual.BendTowards(bend);
+                Visual.DrawLine(interact.PointerAssets, LineRenderer, start, point, eye, BasisRaycastLineCustomization.UiLineColor ?? BasisHighlightAccent.AtHand(BasisTargetKind.Press), color);
+            }
+            else
+            {
+                Visual.HideLine();
             }
 
+            bool pressed = CurrentEventData != null && CurrentEventData.WasLastDown;
+            Visual.DrawDot(interact.PointerAssets, point, BasisSettingsDefaults.GrabDotSize.RawValue * (pressed ? PressedDotScale : 1f), eye, eyeRotation, color);
+        }
+
+        private void LogPointerChain()
+        {
             // Pointer-chain diagnostic (tick EnableDebug on this hand's BasisPointRaycaster): one line
             // per second with every stage of the pointer, so a scale/alignment mismatch between what is
             // FELT (hand), COMPUTED (ray/hit) and DRAWN (line/reticle/interact line) reads directly off
             // the log. All values world-space.
-            if (BasisPointRaycaster.EnableDebug && Time.unscaledTime >= _nextPointerDebugTime)
+            if (BasisPointRaycaster.EnableDebug && LineRenderer != null && Time.unscaledTime >= _nextPointerDebugTime)
             {
                 _nextPointerDebugTime = Time.unscaledTime + 1f;
                 var input = BasisPointRaycaster.BasisInput;
@@ -701,45 +569,9 @@ namespace Basis.Scripts.UI
                     $"uiLine {lineFirst}->{lineLast} points={LineRenderer.positionCount} worldSpace={LineRenderer.useWorldSpace} " +
                     $"renderedCenter={LineRenderer.bounds.center} writtenMid={writtenMid} lineLossy={LineRenderer.transform.lossyScale} " +
                     $"playerLossy={(BasisLocalPlayer.Instance != null ? BasisLocalPlayer.Instance.transform.lossyScale.ToString() : "n/a")} " +
-                    $"reticle={(HasRedicalRenderer && highlightQuadInstance != null ? highlightQuadInstance.transform.position.ToString() : "n/a")} {interactLine}",
+                    interactLine,
                     BasisDebug.LogTag.Input);
             }
-        }
-
-        public const int CurvedLinePointCount = 16;
-        [NoAutoStaticsCleanup] private static readonly Vector3[] s_CurvedLinePoints = new Vector3[CurvedLinePointCount];
-
-        /// <summary>
-        /// Writes the pointer line. While the pointer is smoothed the line leaves the hand along the
-        /// controller's real aim and bends onto the smoothed hit, a quadratic curve whose control
-        /// point sits halfway out along the raw aim. With no lag the control point lands on the chord
-        /// and the curve is the old straight line.
-        /// </summary>
-        private void SetLinePositions(Vector3 start, Vector3 end)
-        {
-            if (!BasisSettingsDefaults.PointerCurvedLine.RawValue || !BasisPointRaycaster.IsSmoothing)
-            {
-                if (LineRenderer.positionCount != 2)
-                {
-                    LineRenderer.positionCount = 2;
-                }
-                LineRenderer.SetPosition(0, start);
-                LineRenderer.SetPosition(1, end);
-                return;
-            }
-
-            Vector3 control = start + BasisPointRaycaster.RawDirection * (Vector3.Distance(start, end) * 0.5f);
-            for (int Index = 0; Index < CurvedLinePointCount; Index++)
-            {
-                float t = Index / (float)(CurvedLinePointCount - 1);
-                float u = 1f - t;
-                s_CurvedLinePoints[Index] = (u * u) * start + (2f * u * t) * control + (t * t) * end;
-            }
-            if (LineRenderer.positionCount != CurvedLinePointCount)
-            {
-                LineRenderer.positionCount = CurvedLinePointCount;
-            }
-            LineRenderer.SetPositions(s_CurvedLinePoints);
         }
 
         /// <summary>
@@ -777,68 +609,6 @@ namespace Basis.Scripts.UI
             return point;
         }
 
-        private void UpdateReticleRenderer()
-        {
-            if (!HasRedicalRenderer)
-            {
-                return;
-            }
-
-            // Hide on desktop while the cursor is unlocked (free mouse uses the OS cursor, not this reticle).
-            bool show = DidPhysicHit && !(BasisDeviceManagement.IsUserInDesktop() && BasisCursorManagement.ActiveLockState() != CursorLockMode.Locked);
-
-            if (show)
-            {
-                HighlightState = ActiveStateOfHightlight.On;
-                PlaceReticle(GetVisualSurfacePoint(), PhysicHit.normal);
-            }
-            else
-            {
-                HighlightState = ActiveStateOfHightlight.Off;
-            }
-        }
-
-        private void PlaceReticle(Vector3 point, Vector3 normal)
-        {
-            highlightQuadTransform.SetPositionAndRotation(point, Quaternion.LookRotation(normal));
-            ApplyDesktopReticleScreenScale(point);
-        }
-
-        private void ApplyDesktopReticleScreenScale(Vector3 point)
-        {
-            if (highlightQuadUnitHeight <= 0f || !BasisLocalCameraDriver.HasInstance || !BasisDeviceManagement.IsUserInDesktop())
-            {
-                return;
-            }
-            Camera camera = BasisLocalCameraDriver.CameraInstance;
-            if (camera == null || camera.orthographic)
-            {
-                return;
-            }
-            Transform cameraTransform = camera.transform;
-            float depth = Vector3.Dot(point - cameraTransform.position, cameraTransform.forward);
-            if (depth < camera.nearClipPlane)
-            {
-                depth = camera.nearClipPlane;
-            }
-            float viewportWorldHeight = 2f * depth * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            Transform parent = highlightQuadTransform.parent;
-            float parentScale = parent != null ? Mathf.Abs(parent.lossyScale.y) : 1f;
-            if (parentScale < 1e-5f)
-            {
-                parentScale = 1f;
-            }
-            float scale = viewportWorldHeight * DesktopReticleScreenHeightFraction / (highlightQuadUnitHeight * parentScale);
-            if (scale <= 0f || float.IsNaN(scale) || float.IsInfinity(scale))
-            {
-                return;
-            }
-            highlightQuadTransform.localScale = new Vector3(scale, scale, scale);
-        }
-
-        private static readonly int ReticleColorID = Shader.PropertyToID("_Color");
-        private static readonly int ReticleMainTexID = Shader.PropertyToID("_MainTex");
-
         private void UpdateCursorType()
         {
             BasisCursorType newType = BasisCursorType.Default;
@@ -870,7 +640,6 @@ namespace Basis.Scripts.UI
             if (ActiveCursorType != newType)
             {
                 ActiveCursorType = newType;
-                ApplyCursorVisual(newType, customTex);
             }
 
             BasisCursorManagement.SetCursorType(newType, customTex);
@@ -881,67 +650,7 @@ namespace Basis.Scripts.UI
             if (ActiveCursorType != BasisCursorType.Default)
             {
                 ActiveCursorType = BasisCursorType.Default;
-                ApplyCursorVisual(BasisCursorType.Default);
                 BasisCursorManagement.SetCursorType(BasisCursorType.Default);
-            }
-        }
-
-        private void ApplyCursorVisual(BasisCursorType cursorType, Texture2D customTexture = null)
-        {
-            if (!HasRedicalRenderer || ReticleRenderer == null)
-            {
-                return;
-            }
-
-            Color color;
-            switch (cursorType)
-            {
-                case BasisCursorType.Pointer:
-                    color = new Color(0.3f, 0.6f, 1f, 0.8f);
-                    break;
-                case BasisCursorType.Text:
-                    color = new Color(1f, 1f, 1f, 0.9f);
-                    break;
-                case BasisCursorType.Grab:
-                    color = new Color(0.4f, 1f, 0.4f, 0.8f);
-                    break;
-                case BasisCursorType.Grabbing:
-                    color = new Color(1f, 0.8f, 0.2f, 0.9f);
-                    break;
-                case BasisCursorType.NotAllowed:
-                    color = new Color(1f, 0.3f, 0.3f, 0.9f);
-                    break;
-                case BasisCursorType.Move:
-                    color = new Color(0.6f, 0.8f, 1f, 0.8f);
-                    break;
-                default:
-                    color = Color.white;
-                    break;
-            }
-
-            MaterialPropertyBlock block = new MaterialPropertyBlock();
-            ReticleRenderer.GetPropertyBlock(block);
-            block.SetColor(ReticleColorID, color);
-
-            if (cursorType == BasisCursorType.Custom && customTexture != null)
-            {
-                block.SetTexture(ReticleMainTexID, customTexture);
-            }
-
-            ReticleRenderer.SetPropertyBlock(block);
-        }
-
-        private void ResetRenderers()
-        {
-            if (CachedLinerRenderState && HasLineRenderer)
-            {
-                LineRenderer.enabled = false;
-                CachedLinerRenderState = false;
-            }
-
-            if (HasRedicalRenderer)
-            {
-                HighlightState = ActiveStateOfHightlight.Off;
             }
         }
 

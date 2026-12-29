@@ -2767,7 +2767,7 @@
     { "key": "settings.general.grabGlowSize", "value": "Dimensione bagliore" },
     { "key": "settings.general.grabGlowSize.tooltip", "value": "Quanto si estende il bagliore dal contorno." },
     { "key": "settings.general.grabBeamSize", "value": "Dimensione raggio" },
-    { "key": "settings.general.grabBeamSize.tooltip", "value": "Spessore del raggio dalla tua mano a un oggetto." },
+    { "key": "settings.general.grabBeamSize.tooltip", "value": "Spessore del raggio che parte dalla tua mano." },
     { "key": "settings.general.grabSpeed", "value": "Velocità di presa" },
     { "key": "settings.general.grabSpeed.tooltip", "value": "Quanto velocemente un oggetto vola verso la tua mano. Più alto è più scattante." },
     { "key": "settings.general.grabMomentum", "value": "Slancio di presa" },

@@ -5,6 +5,7 @@ Shader "Basis/Interaction/Line"
     Properties
     {
         _BaseColor("Color", Color) = (0.86, 0.95, 1, 0.75)
+        _HandColor("Color at the Hand", Color) = (0.86, 0.95, 1, 1)
         _FadeIn("Fade In (share of the length)", Range(0, 1)) = 0.35
         [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest("Depth Test", Float) = 4
     }
@@ -45,6 +46,7 @@ Shader "Basis/Interaction/Line"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
+                half4 _HandColor;
                 half  _FadeIn;
             CBUFFER_END
 
@@ -64,7 +66,8 @@ Shader "Basis/Interaction/Line"
                 half across = 1.0h - abs((half)IN.uv.y * 2.0h - 1.0h);
                 half alpha = smoothstep(0.0h, 0.7h, across) * smoothstep(0.0h, max(_FadeIn, 1e-3h), (half)IN.uv.x);
                 alpha *= _BaseColor.a * IN.color.a;
-                return half4(_BaseColor.rgb * IN.color.rgb * alpha, alpha);
+                half3 color = lerp(_HandColor.rgb, _BaseColor.rgb, saturate((half)IN.uv.x));
+                return half4(color * IN.color.rgb * alpha, alpha);
             }
             ENDHLSL
         }

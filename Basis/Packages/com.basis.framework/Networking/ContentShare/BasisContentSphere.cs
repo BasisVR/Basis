@@ -592,6 +592,10 @@ public partial class BasisContentSphere : BasisInteractableObject
         }
     }
 
+    public override Basis.Scripts.BasisSdk.Highlight.BasisTargetKind Kind => WatchesPortalEntry
+        ? Basis.Scripts.BasisSdk.Highlight.BasisTargetKind.Go
+        : Basis.Scripts.BasisSdk.Highlight.BasisTargetKind.Press;
+
     protected override Renderer[] OutlineRenderers()
     {
         return Renderer != null && rift == null ? new[] { Renderer } : null;

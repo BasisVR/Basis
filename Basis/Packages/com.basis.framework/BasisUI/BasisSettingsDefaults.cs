@@ -1337,7 +1337,10 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<float> GrabSpeed = new("grabspeed", new BasisPlatformDefault<float>(1f));
         public static BasisSettingsBinding<float> GrabMomentum = new("grabmomentum", new BasisPlatformDefault<float>(0.5f));
         public static BasisSettingsBinding<float> GrabSwingTime = new("grabswingtime", new BasisPlatformDefault<float>(0.75f));
+        // A mouse sweeps in smaller, shorter motions than a hand, so desktop and VR each keep their own.
         public static BasisSettingsBinding<float> GrabCurve = new("grabcurve", new BasisPlatformDefault<float>(0.15f));
+        public static BasisSettingsBinding<float> GrabCurveDesktop = new("grabcurvedesktop", new BasisPlatformDefault<float>(0.5f));
+        public static BasisSettingsBinding<float> ActiveGrabCurve => Basis.Scripts.Device_Management.BasisDeviceManagement.IsUserInDesktop() ? GrabCurveDesktop : GrabCurve;
         public static BasisSettingsBinding<float> UIClickPressThreshold = new("uiclickpressthreshold", new BasisPlatformDefault<float>(0.5f));
         public static BasisSettingsBinding<float> UIClickReleaseThreshold = new("uiclickreleasethreshold", new BasisPlatformDefault<float>(0.4f));
 
@@ -2839,6 +2842,7 @@ namespace Basis.BasisUI
             GrabDotAlways.LoadBindingValue();
             GrabBeamDesktop.LoadBindingValue();
             GrabCurve.LoadBindingValue();
+            GrabCurveDesktop.LoadBindingValue();
             GrabSpeed.LoadBindingValue();
             GrabMomentum.LoadBindingValue();
             GrabSwingTime.LoadBindingValue();

@@ -2767,7 +2767,7 @@
     { "key": "settings.general.grabGlowSize", "value": "光晕大小" },
     { "key": "settings.general.grabGlowSize.tooltip", "value": "光晕从轮廓向外扩散的距离。" },
     { "key": "settings.general.grabBeamSize", "value": "光束粗细" },
-    { "key": "settings.general.grabBeamSize.tooltip", "value": "从你的手到物品的光束粗细。" },
+    { "key": "settings.general.grabBeamSize.tooltip", "value": "从你的手发出的光束有多粗。" },
     { "key": "settings.general.grabSpeed", "value": "抓取速度" },
     { "key": "settings.general.grabSpeed.tooltip", "value": "物品飞到你手中的速度。数值越高越利落。" },
     { "key": "settings.general.grabMomentum", "value": "抓取加速感" },

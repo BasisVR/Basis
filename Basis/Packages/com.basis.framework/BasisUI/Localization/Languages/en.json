@@ -8448,7 +8448,7 @@
     },
     {
       "key": "settings.general.grabBeamSize.tooltip",
-      "value": "How thick the beam from your hand to a pickup is."
+      "value": "How thick the beam from your hand is."
     },
     {
       "key": "settings.general.grabSpeed",

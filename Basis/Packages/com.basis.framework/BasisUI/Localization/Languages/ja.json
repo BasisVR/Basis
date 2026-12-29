@@ -2767,7 +2767,7 @@
     { "key": "settings.general.grabGlowSize", "value": "光の広がり" },
     { "key": "settings.general.grabGlowSize.tooltip", "value": "輪郭から光がどこまで広がるかです。" },
     { "key": "settings.general.grabBeamSize", "value": "ビームの太さ" },
-    { "key": "settings.general.grabBeamSize.tooltip", "value": "手からアイテムへ伸びるビームの太さです。" },
+    { "key": "settings.general.grabBeamSize.tooltip", "value": "手から出るビームの太さです。" },
     { "key": "settings.general.grabSpeed", "value": "つかむ速さ" },
     { "key": "settings.general.grabSpeed.tooltip", "value": "アイテムが手元へ飛んでくる速さです。大きいほど素早くなります。" },
     { "key": "settings.general.grabMomentum", "value": "つかむときの勢い" },

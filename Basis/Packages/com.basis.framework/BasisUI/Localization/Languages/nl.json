@@ -2767,7 +2767,7 @@
     { "key": "settings.general.grabGlowSize", "value": "Gloedgrootte" },
     { "key": "settings.general.grabGlowSize.tooltip", "value": "Hoe ver de gloed zich vanaf de omlijning verspreidt." },
     { "key": "settings.general.grabBeamSize", "value": "Straalgrootte" },
-    { "key": "settings.general.grabBeamSize.tooltip", "value": "Hoe dik de straal van je hand naar een voorwerp is." },
+    { "key": "settings.general.grabBeamSize.tooltip", "value": "Hoe dik de straal uit je hand is." },
     { "key": "settings.general.grabSpeed", "value": "Grijpsnelheid" },
     { "key": "settings.general.grabSpeed.tooltip", "value": "Hoe snel een voorwerp naar je hand vliegt. Hoger is vlotter." },
     { "key": "settings.general.grabMomentum", "value": "Grijpmomentum" },

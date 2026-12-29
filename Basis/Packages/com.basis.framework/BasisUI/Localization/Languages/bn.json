@@ -2767,7 +2767,7 @@
     { "key": "settings.general.grabGlowSize", "value": "আভার আকার" },
     { "key": "settings.general.grabGlowSize.tooltip", "value": "আউটলাইন থেকে আভা কতদূর ছড়ায়।" },
     { "key": "settings.general.grabBeamSize", "value": "রশ্মির আকার" },
-    { "key": "settings.general.grabBeamSize.tooltip", "value": "আপনার হাত থেকে বস্তু পর্যন্ত রশ্মি কতটা মোটা।" },
+    { "key": "settings.general.grabBeamSize.tooltip", "value": "আপনার হাত থেকে বেরোনো রশ্মি কতটা মোটা।" },
     { "key": "settings.general.grabSpeed", "value": "ধরার গতি" },
     { "key": "settings.general.grabSpeed.tooltip", "value": "বস্তু কত দ্রুত আপনার হাতে উড়ে আসে। বেশি মানে আরও চটপটে।" },
     { "key": "settings.general.grabMomentum", "value": "ধরার ভরবেগ" },

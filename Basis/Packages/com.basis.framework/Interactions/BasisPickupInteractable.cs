@@ -535,10 +535,13 @@ namespace Basis.Scripts.BasisSdk.Interactions
             {
                 if (r != null && r.gameObject.activeInHierarchy)
                 {
-                    BasisHighlightManager.Highlight(r);
+                    BasisHighlightManager.Highlight(r, Kind);
                 }
             }
         }
+
+        /// <inheritdoc />
+        public override BasisTargetKind Kind => BasisTargetKind.Take;
 
         /// <inheritdoc />
         protected internal override void OnAimedAt(Vector3 point)

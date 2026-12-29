@@ -2767,7 +2767,7 @@
     { "key": "settings.general.grabGlowSize", "value": "Размер свечения" },
     { "key": "settings.general.grabGlowSize.tooltip", "value": "Как далеко свечение расходится от контура." },
     { "key": "settings.general.grabBeamSize", "value": "Толщина луча" },
-    { "key": "settings.general.grabBeamSize.tooltip", "value": "Толщина луча от вашей руки к предмету." },
+    { "key": "settings.general.grabBeamSize.tooltip", "value": "Толщина луча, выходящего из вашей руки." },
     { "key": "settings.general.grabSpeed", "value": "Скорость захвата" },
     { "key": "settings.general.grabSpeed.tooltip", "value": "Как быстро предмет летит к вам в руку. Чем выше, тем резче." },
     { "key": "settings.general.grabMomentum", "value": "Разгон при захвате" },

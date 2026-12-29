@@ -2715,7 +2715,7 @@
     { "key": "settings.general.grabGlowSize", "value": "Tamanho do brilho" },
     { "key": "settings.general.grabGlowSize.tooltip", "value": "Até onde o brilho se espalha a partir do contorno." },
     { "key": "settings.general.grabBeamSize", "value": "Tamanho do feixe" },
-    { "key": "settings.general.grabBeamSize.tooltip", "value": "Espessura do feixe da sua mão até um objeto." },
+    { "key": "settings.general.grabBeamSize.tooltip", "value": "Espessura do feixe que sai da sua mão." },
     { "key": "settings.general.grabSpeed", "value": "Velocidade ao agarrar" },
     { "key": "settings.general.grabSpeed.tooltip", "value": "Rapidez com que um objeto voa até a sua mão. Mais alto é mais ágil." },
     { "key": "settings.general.grabMomentum", "value": "Impulso ao agarrar" },

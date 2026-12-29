@@ -2767,7 +2767,7 @@
     { "key": "settings.general.grabGlowSize", "value": "حجم التوهج" },
     { "key": "settings.general.grabGlowSize.tooltip", "value": "مدى انتشار التوهج من الإطار إلى الخارج." },
     { "key": "settings.general.grabBeamSize", "value": "حجم الشعاع" },
-    { "key": "settings.general.grabBeamSize.tooltip", "value": "سُمك الشعاع من يدك إلى الغرض." },
+    { "key": "settings.general.grabBeamSize.tooltip", "value": "سُمك الشعاع الخارج من يدك." },
     { "key": "settings.general.grabSpeed", "value": "سرعة الإمساك" },
     { "key": "settings.general.grabSpeed.tooltip", "value": "مدى سرعة طيران الغرض إلى يدك. القيمة الأعلى أسرع استجابة." },
     { "key": "settings.general.grabMomentum", "value": "زخم الإمساك" },

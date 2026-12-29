@@ -2715,7 +2715,7 @@
     { "key": "settings.general.grabGlowSize", "value": "Tamaño del brillo" },
     { "key": "settings.general.grabGlowSize.tooltip", "value": "Hasta dónde se extiende el resplandor desde el contorno." },
     { "key": "settings.general.grabBeamSize", "value": "Tamaño del haz" },
-    { "key": "settings.general.grabBeamSize.tooltip", "value": "Grosor del haz que va de tu mano a un objeto." },
+    { "key": "settings.general.grabBeamSize.tooltip", "value": "Grosor del haz que sale de tu mano." },
     { "key": "settings.general.grabSpeed", "value": "Velocidad de agarre" },
     { "key": "settings.general.grabSpeed.tooltip", "value": "Rapidez con la que un objeto vuela hasta tu mano. Más alto es más ágil." },
     { "key": "settings.general.grabMomentum", "value": "Impulso de agarre" },
