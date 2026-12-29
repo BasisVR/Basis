@@ -226,7 +226,8 @@ namespace Basis.Scripts.Drivers
             smoothed += (value - smoothed) * Smoothing;
         }
 
-        private static double ResolveTargetMs()
+        /// <summary>The time one frame has at the wanted rate, zero when nothing says how much.</summary>
+        internal static double ResolveTargetMs()
         {
             int targetFrameRate = Application.targetFrameRate;
             if (targetFrameRate > 0)

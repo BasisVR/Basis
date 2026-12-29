@@ -11,7 +11,13 @@ public enum BasisReadout
     Players = 1 << 3,
     FrameRate = 1 << 4,
     FrameTime = 1 << 5,
+    Session = 1 << 6,
+    LowHigh = 1 << 7,
+    HalfDayClock = 1 << 8,
+    Seconds = 1 << 9,
     NeedsServer = RoundTrip | OneWay | Players,
+    /// <summary>Only say how the time is written, and show nothing of their own.</summary>
+    ClockForm = HalfDayClock | Seconds,
 }
 
 public struct BasisReadings
@@ -19,56 +25,88 @@ public struct BasisReadings
     public int Hour, Minute, Second;
     public bool Connected;
     public int RoundTrip, OneWay, Players, PlayerLimit;
-    public float FrameRate;
+    public int SessionSeconds;
+    public float FrameRate, LowestRate, HighestRate;
 }
 
 /// <summary>Writes the readouts into a character buffer. Nothing is allocated after it is made.</summary>
 public sealed class BasisHeaderLine
 {
     public const int Capacity = 256;
+    private const int Items = 8;
 
     private char[] _text = new char[Capacity], _next = new char[Capacity];
-    private readonly string _timeLabel;
-    private int _index;
+    private readonly string _timeLabel, _sessionLabel;
+    private readonly int[] _ends = new int[Items];
+    private readonly BasisReadout[] _items = new BasisReadout[Items];
+    private int _index, _count;
 
     public char[] Text => _text;
     public int Length { get; private set; }
 
-    public BasisHeaderLine(string timeLabel)
+    public BasisHeaderLine(string timeLabel, string sessionLabel)
     {
+        _sessionLabel = sessionLabel ?? string.Empty;
         _timeLabel = timeLabel ?? string.Empty;
     }
 
     /// <summary>False when the line reads the same as before.</summary>
     public bool Write(BasisReadout shown, in BasisReadings readings)
     {
-        _index = 0;
+        _index = _count = 0;
         if (!readings.Connected)
         {
             shown &= ~BasisReadout.NeedsServer;
         }
         if ((shown & BasisReadout.Time) != 0)
         {
-            Begin(_timeLabel);
-            AppendTwoDigits(readings.Hour);
+            Begin(BasisReadout.Time, _timeLabel);
+            bool halfDay = (shown & BasisReadout.HalfDayClock) != 0;
+            if (halfDay)
+            {
+                Append((readings.Hour + 11) % 12 + 1);
+            }
+            else
+            {
+                AppendTwoDigits(readings.Hour);
+            }
             Append(':');
             AppendTwoDigits(readings.Minute);
+            if ((shown & BasisReadout.Seconds) != 0)
+            {
+                Append(':');
+                AppendTwoDigits(readings.Second);
+            }
+            if (halfDay)
+            {
+                Append('\u00A0');
+                Append(readings.Hour < 12 ? 'A' : 'P');
+                Append('M');
+            }
+        }
+        if ((shown & BasisReadout.Session) != 0)
+        {
+            Begin(BasisReadout.Session, _sessionLabel);
+            int minutes = readings.SessionSeconds / 60;
+            Append(minutes / 60);
             Append(':');
-            AppendTwoDigits(readings.Second);
+            AppendTwoDigits(minutes % 60);
+            Append(':');
+            AppendTwoDigits(readings.SessionSeconds % 60);
         }
         if ((shown & BasisReadout.RoundTrip) != 0)
         {
-            Begin("RTT:");
+            Begin(BasisReadout.RoundTrip, "RTT:");
             Append(readings.RoundTrip);
         }
         if ((shown & BasisReadout.OneWay) != 0)
         {
-            Begin("STT:");
+            Begin(BasisReadout.OneWay, "STT:");
             Append(readings.OneWay);
         }
         if ((shown & BasisReadout.Players) != 0)
         {
-            Begin("CCU:");
+            Begin(BasisReadout.Players, "CCU:");
             Append(readings.Players);
             if (readings.PlayerLimit > 0)
             {
@@ -78,15 +116,26 @@ public sealed class BasisHeaderLine
         }
         if ((shown & BasisReadout.FrameRate) != 0)
         {
-            Begin("FPS:");
+            Begin(BasisReadout.FrameRate, "FPS:");
             AppendHundredths(readings.FrameRate);
+        }
+        if ((shown & BasisReadout.LowHigh) != 0 && readings.LowestRate > 0f)
+        {
+            Begin(BasisReadout.LowHigh, "LOW:");
+            Append((int)(readings.LowestRate + 0.5f));
+            Append("\u00A0HIGH:");
+            Append((int)(readings.HighestRate + 0.5f));
         }
         if ((shown & BasisReadout.FrameTime) != 0)
         {
-            Begin("MS:");
+            Begin(BasisReadout.FrameTime, "MS:");
             AppendHundredths(readings.FrameRate > 0f ? 1000f / readings.FrameRate : 0f);
         }
 
+        if (_count > 0)
+        {
+            _ends[_count - 1] = _index;
+        }
         if (_index == Length && new ReadOnlySpan<char>(_next, 0, _index).SequenceEqual(new ReadOnlySpan<char>(_text, 0, Length)))
         {
             return false;
@@ -96,12 +145,32 @@ public sealed class BasisHeaderLine
         return true;
     }
 
-    private void Begin(string label)
+    /// <summary>What a character of the line belongs to.</summary>
+    public BasisReadout ItemAt(int character)
     {
-        if (_index > 0)
+        for (int Index = 0; Index < _count; Index++)
+        {
+            if (character < _ends[Index])
+            {
+                return _items[Index];
+            }
+        }
+        return BasisReadout.None;
+    }
+
+    private void Begin(BasisReadout item, string label)
+    {
+        if (_count > 0)
         {
             Append(' ');
+            _ends[_count - 1] = _index;
         }
+        _items[_count++] = item;
+        Append(label);
+    }
+
+    private void Append(string label)
+    {
         for (int Index = 0; Index < label.Length; Index++)
         {
             // A label of several words stays on one line.

@@ -24143,6 +24143,98 @@
     {
       "key": "settings.readouts.frameTime.tooltip",
       "value": "How long one picture takes, in milliseconds. Lower is smoother."
+    },
+    {
+      "key": "settings.readouts.halfDay",
+      "value": "12-Hour Clock"
+    },
+    {
+      "key": "settings.readouts.halfDay.tooltip",
+      "value": "Writes the time with AM and PM."
+    },
+    {
+      "key": "settings.readouts.seconds",
+      "value": "Seconds"
+    },
+    {
+      "key": "settings.readouts.seconds.tooltip",
+      "value": "Adds the seconds to the time."
+    },
+    {
+      "key": "settings.readouts.session",
+      "value": "Session Time"
+    },
+    {
+      "key": "settings.readouts.session.tooltip",
+      "value": "How long you have been on this server, or in Basis when you are not on one."
+    },
+    {
+      "key": "settings.readouts.sessionLabel",
+      "value": "Session:"
+    },
+    {
+      "key": "settings.readouts.lowHigh",
+      "value": "Low / High FPS"
+    },
+    {
+      "key": "settings.readouts.lowHigh.tooltip",
+      "value": "The slowest and the fastest second of the last minute. It counts only while Settings is open."
+    },
+    {
+      "key": "settings.readouts.style",
+      "value": "Style"
+    },
+    {
+      "key": "settings.readouts.style.tooltip",
+      "value": "How the line looks. Moving styles stand still with Reduced Motion."
+    },
+    {
+      "key": "settings.readouts.style.plain",
+      "value": "Plain"
+    },
+    {
+      "key": "settings.readouts.style.rainbow",
+      "value": "Rainbow"
+    },
+    {
+      "key": "settings.readouts.style.trafficlight",
+      "value": "Traffic Light"
+    },
+    {
+      "key": "settings.readouts.style.trafficlight.tooltip",
+      "value": "Green is good, yellow is fair and red is poor. Frame rate is judged by your headset or screen."
+    },
+    {
+      "key": "settings.readouts.style.pulse",
+      "value": "Pulse"
+    },
+    {
+      "key": "settings.readouts.style.wave",
+      "value": "Wave"
+    },
+    {
+      "key": "settings.readouts.style.sparkle",
+      "value": "Sparkle"
+    },
+    {
+      "key": "settings.readouts.style.retrogreen",
+      "value": "Retro Green"
+    },
+    {
+      "key": "settings.readouts.style.retroamber",
+      "value": "Retro Amber"
+    },
+    {
+      "key": "settings.readouts.speed",
+      "value": "Speed"
+    },
+    {
+      "key": "settings.readouts.speed.tooltip",
+      "value": "How fast the style moves."
+    },
+    {
+      "key": "settings.readouts.reducedMotion",
+      "value": "Reduced Motion is on, so the style stands still."
     }
   ]
 }

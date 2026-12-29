@@ -53,6 +53,9 @@ namespace Basis.BasisUI
             /// <summary>Pages a provider opens — Settings, Library, the player list.</summary>
             Provider = 0,
 
+            /// <summary>A small window that belongs to a page. The question it asks and the keyboard it calls lie over it.</summary>
+            Window = 50,
+
             /// <summary>Raised over a page and meant to cover it: keyboard, dialogues, prompts, search.</summary>
             Overlay = 100,
 

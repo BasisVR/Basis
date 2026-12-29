@@ -47,7 +47,7 @@ namespace Basis.BasisUI
             back.ApplyOrder();
             bool bar = panel.Layer == BasisMenuPanel.PanelLayer.MainMenu;
             back.title.fontSizeMax = bar ? BarFont : PageFont;
-            back.title.text = panel.Layer == BasisMenuPanel.PanelLayer.Overlay ? string.Empty : panel.Data.Title;
+            back.title.text = panel.Layer is BasisMenuPanel.PanelLayer.Window or BasisMenuPanel.PanelLayer.Overlay ? string.Empty : panel.Data.Title;
         }
 
         /// <summary>For a panel whose title is not its page's name, as a player's page.</summary>

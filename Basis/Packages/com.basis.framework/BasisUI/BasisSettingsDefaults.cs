@@ -66,6 +66,12 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<bool> ReadoutOneWay = new("readoutoneway", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> ReadoutPlayers = new("readoutplayers", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> ReadoutFrameRate = new("readoutframerate", new BasisPlatformDefault<bool>(false));
+        public static BasisSettingsBinding<bool> ReadoutHalfDay = new("readouthalfday", new BasisPlatformDefault<bool>(false));
+        public static BasisSettingsBinding<bool> ReadoutSeconds = new("readoutseconds", new BasisPlatformDefault<bool>(true));
+        public static BasisSettingsBinding<bool> ReadoutSession = new("readoutsession", new BasisPlatformDefault<bool>(false));
+        public static BasisSettingsBinding<bool> ReadoutLowHigh = new("readoutlowhigh", new BasisPlatformDefault<bool>(false));
+        public static BasisSettingsBinding<string> ReadoutStyle = new("readoutstyle", new BasisPlatformDefault<string>("plain"));
+        public static BasisSettingsBinding<float> ReadoutSpeed = new("readoutspeed", new BasisPlatformDefault<float>(1f));
         public static BasisSettingsBinding<bool> ShowFrameTimeMs = new("showframetimems", new BasisPlatformDefault<bool>(false));
 
         public static BasisSettingsBinding<bool> CustomScale = new("customscale", new BasisPlatformDefault<bool>(false));
@@ -2754,6 +2760,12 @@ namespace Basis.BasisUI
             ReadoutOneWay.LoadBindingValue();
             ReadoutPlayers.LoadBindingValue();
             ReadoutFrameRate.LoadBindingValue();
+            ReadoutHalfDay.LoadBindingValue();
+            ReadoutSeconds.LoadBindingValue();
+            ReadoutSession.LoadBindingValue();
+            ReadoutLowHigh.LoadBindingValue();
+            ReadoutStyle.LoadBindingValue();
+            ReadoutSpeed.LoadBindingValue();
             ShowFrameTimeMs.LoadBindingValue();
             AvatarPreview.LoadBindingValue();
             AvatarPreviewMirror.LoadBindingValue();
