@@ -2767,7 +2767,7 @@
     { "key": "settings.general.grabGlowSize", "value": "چمک کا سائز" },
     { "key": "settings.general.grabGlowSize.tooltip", "value": "چمک خاکے سے کتنی دور تک پھیلتی ہے۔" },
     { "key": "settings.general.grabBeamSize", "value": "شعاع کا سائز" },
-    { "key": "settings.general.grabBeamSize.tooltip", "value": "آپ کے ہاتھ سے چیز تک جانے والی شعاع کتنی موٹی ہے۔" },
+    { "key": "settings.general.grabBeamSize.tooltip", "value": "آپ کے ہاتھ سے نکلنے والی شعاع کتنی موٹی ہے۔" },
     { "key": "settings.general.grabSpeed", "value": "پکڑنے کی رفتار" },
     { "key": "settings.general.grabSpeed.tooltip", "value": "چیز کتنی تیزی سے اڑ کر آپ کے ہاتھ میں آتی ہے۔ زیادہ قدر پر پھرتی بڑھتی ہے۔" },
     { "key": "settings.general.grabMomentum", "value": "پکڑنے کا مومینٹم" },

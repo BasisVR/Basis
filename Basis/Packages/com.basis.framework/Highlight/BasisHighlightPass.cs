@@ -64,6 +64,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
         public static void SetProfilingEnabled(bool enabled) => samplerHighlight.enableRecording = enabled;
 
         private readonly BasisHighlightSettings _settings;
+        private readonly List<BasisHighlightManager.Style> _styles = new();
         private Color? _outlineColor;
 
         public BasisHighlightPass(BasisHighlightSettings settings)
@@ -100,6 +101,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
         {
             public Material fallbackMaterial;
             public Vector4 occlusion;
+            public int style;
         }
 
         private class FilterPassData
@@ -169,6 +171,25 @@ namespace Basis.Scripts.BasisSdk.Highlight
             // Clamp to what the platform actually supports for this format.
             maskDescMS.msaaSamples = SystemInfo.GetRenderTextureSupportedMSAASampleCount(maskDescMS);
 
+            TextureHandle sceneDepth = resourceData.cameraDepthTexture;
+            bool occlusion = _settings.occludedDim > 0f && sceneDepth.IsValid();
+            CoreUtils.SetKeyword(_settings.defaultMaskMaterial, OcclusionKeyword, occlusion);
+
+            BasisHighlightManager.CollectStyles(_styles, _outlineColor ?? (_settings.outlineFollowsAccent ? (Color?)null : _settings.outlineColor));
+            int styleCount = _styles.Count;
+            for (int style = 0; style < styleCount; style++)
+            {
+                RecordStyle(renderGraph, resourceData, cameraData, maskDesc, maskDescMS, sceneDepth, occlusion, style);
+            }
+        }
+
+        // One outline colour: its own mask, and everything grown from it.
+        private void RecordStyle(RenderGraph renderGraph, UniversalResourceData resourceData, UniversalCameraData cameraData,
+            RenderTextureDescriptor maskDesc, RenderTextureDescriptor maskDescMS, TextureHandle sceneDepth, bool occlusion, int style)
+        {
+            RenderTextureDescriptor camDesc = cameraData.cameraTargetDescriptor;
+            int w = maskDesc.width;
+            int h = maskDesc.height;
             TextureHandle rawMask = renderGraph.CreateTexture(new TextureDesc(maskDescMS)
             {
                 name = "_BasisHighlightMask",
@@ -176,15 +197,12 @@ namespace Basis.Scripts.BasisSdk.Highlight
                 clearColor = Color.clear, // every channel carries data, alpha included
             });
 
-            TextureHandle sceneDepth = resourceData.cameraDepthTexture;
-            bool occlusion = _settings.occludedDim > 0f && sceneDepth.IsValid();
-            CoreUtils.SetKeyword(_settings.defaultMaskMaterial, OcclusionKeyword, occlusion);
-
             // --- 1. Mask pass ---
             using (IRasterRenderGraphBuilder builder = renderGraph.AddRasterRenderPass<MaskPassData>(
                        "BasisHighlight Mask", out MaskPassData data, profilingSampler))
             {
                 data.fallbackMaterial = _settings.defaultMaskMaterial;
+                data.style = style;
                 data.occlusion = new Vector4(_settings.occludedDim, camDesc.width / (float)w, camDesc.height / (float)h, 0f);
                 if (occlusion)
                 {
@@ -197,7 +215,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
                 builder.SetRenderFunc((MaskPassData d, RasterGraphContext ctx) =>
                 {
                     ctx.cmd.SetGlobalVector(PropOcclusion, d.occlusion);
-                    BasisHighlightManager.DrawAll(ctx.cmd, d.fallbackMaterial);
+                    BasisHighlightManager.DrawAll(ctx.cmd, d.fallbackMaterial, d.style);
                 });
             }
 
@@ -214,7 +232,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
             if (dilateRadius > 0f)
             {
                 float resolutionScale = Mathf.Max(1f, camDesc.height / WidthReferenceHeight);
-                dilateRadius = Mathf.Clamp(dilateRadius * BasisHighlightManager.WidthScale * resolutionScale, 1f, MaxOutlineRadius);
+                dilateRadius = Mathf.Clamp(dilateRadius * _styles[style].WidthScale * resolutionScale, 1f, MaxOutlineRadius);
             }
 
             // A square grows visible corners as it gets bigger, so wide outlines share the radius
@@ -328,9 +346,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
                 data.glow = glow;
                 data.dilated = dilatedSoft; // softened mask drives ring AA
                 data.rawMask = rawSoft; // inner-softened mask drives inner-edge AA
-                data.color = BasisHighlightManager.TryGetColorOverride(out Color colorOverride)
-                    ? colorOverride
-                    : _outlineColor ?? (_settings.outlineFollowsAccent ? BasisHighlightAccent.Current : _settings.outlineColor);
+                data.color = _styles[style].Color;
                 data.softness = _settings.ringSoftness;
                 data.glowIntensity = glowIntensity;
                 data.interiorFill = _settings.interiorFill;
@@ -355,10 +371,12 @@ namespace Basis.Scripts.BasisSdk.Highlight
                 builder.SetRenderFunc((CompositePassData d, RasterGraphContext ctx) =>
                 {
                     Material mat = d.compositeMaterial;
-                    mat.SetTexture(PropMask, d.rawMask);
-                    mat.SetTexture(PropDilated, d.dilated);
 
-                    mat.SetColor(PropColor, d.color);
+                    // Differ between the styles that share this material, so they have to be queued with the draw.
+                    ctx.cmd.SetGlobalTexture(PropMask, d.rawMask);
+                    ctx.cmd.SetGlobalTexture(PropDilated, d.dilated);
+                    ctx.cmd.SetGlobalVector(PropColor, d.color.linear);
+
                     mat.SetFloat(PropSoftness, d.softness);
                     mat.SetFloat(PropGlow, d.glowIntensity);
                     mat.SetFloat(PropInteriorFill, d.interiorFill);

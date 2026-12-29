@@ -17,11 +17,6 @@ Shader "Basis/Highlight/Composite"
     // Every mask carries R coverage, G dimming, B pulse, A contact light. Filtering
     // scales all four alike, so dividing by R gives the value at the silhouette.
 
-    Properties
-    {
-        [HideInInspector] _BasisHighlightColor("Color", Color) = (1, 1, 1, 1)
-    }
-
     SubShader
     {
         Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" }

@@ -2767,7 +2767,7 @@
     { "key": "settings.general.grabGlowSize", "value": "Leuchtgröße" },
     { "key": "settings.general.grabGlowSize.tooltip", "value": "Wie weit sich das Leuchten vom Umriss ausbreitet." },
     { "key": "settings.general.grabBeamSize", "value": "Strahlgröße" },
-    { "key": "settings.general.grabBeamSize.tooltip", "value": "Wie dick der Strahl von deiner Hand zu einem Gegenstand ist." },
+    { "key": "settings.general.grabBeamSize.tooltip", "value": "Wie dick der Strahl aus deiner Hand ist." },
     { "key": "settings.general.grabSpeed", "value": "Greifgeschwindigkeit" },
     { "key": "settings.general.grabSpeed.tooltip", "value": "Wie schnell ein Gegenstand in deine Hand fliegt. Höher ist flotter." },
     { "key": "settings.general.grabMomentum", "value": "Greifschwung" },

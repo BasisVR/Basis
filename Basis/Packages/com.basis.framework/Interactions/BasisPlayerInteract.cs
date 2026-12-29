@@ -95,7 +95,8 @@ namespace Basis.Scripts.BasisSdk.Interactions
         public static BasisPlayerInteract Instance;
 
         private BasisDirectTouch _directTouch;
-        private BasisInteractPointer.Shared _pointerAssets;
+        /// <summary>What every beam and dot is drawn with, on menus too.</summary>
+        public BasisPointerVisual.Shared PointerAssets;
 
         private void Awake()
         {
@@ -119,7 +120,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             AsyncOperationHandle<Material> op = Addressables.LoadAssetAsync<Material>(LoadMaterialAddress);
             LineMaterial = op.WaitForCompletion();
             asyncOperationLineMaterial = op;
-            _pointerAssets = new BasisInteractPointer.Shared();
+            PointerAssets = new BasisPointerVisual.Shared();
         }
 
         private void Start()
@@ -153,8 +154,8 @@ namespace Basis.Scripts.BasisSdk.Interactions
             {
                 InteractInputs[i].pointer?.Destroy();
             }
-            _pointerAssets?.Release();
-            _pointerAssets = null;
+            PointerAssets?.Release();
+            PointerAssets = null;
 
             _directTouch?.Shutdown();
             _directTouch = null;
@@ -184,7 +185,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 input = input,
                 lastTarget = null,
                 focus = new BasisTargetFocus(),
-                pointer = new BasisInteractPointer(input, _pointerAssets),
+                pointer = new BasisInteractPointer(input, PointerAssets),
                 squeezeTime = float.NegativeInfinity,
                 gripPressTime = float.NegativeInfinity,
                 triggerPressTime = float.NegativeInfinity,

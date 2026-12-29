@@ -15,10 +15,9 @@ namespace Basis.Scripts.BasisSdk.Highlight
     ///  - <see cref="Active"/> records *state* (renderer is currently highlighted).
     ///    Driven by hover/interaction code via <see cref="Highlight(Renderer)"/> / <see cref="Unhighlight"/>.
     ///  - <see cref="ActiveColors"/> records an optional outline colour per active renderer,
-    ///    set via <see cref="Highlight(Renderer, Color)"/>. The composite draws one ring colour
-    ///    per frame, so while any coloured highlight is active the most recently coloured one
-    ///    wins for the whole mask (see <see cref="TryGetColorOverride"/>); otherwise the
-    ///    feature's configured colour is used.
+    ///    set via <see cref="Highlight(Renderer, Color, float)"/>. Otherwise the kind of target
+    ///    decides, unless the player has picked a colour. The pass draws once for each
+    ///    <see cref="Style"/> on screen, which is once in all but rare moments.
     ///
     /// The static methods are thin facades that delegate to <see cref="Instance"/>. An
     /// implementing application can replace <see cref="Instance"/> with a subclass during
@@ -51,6 +50,20 @@ namespace Basis.Scripts.BasisSdk.Highlight
 
         // Renderer => outline colour and width scale requested by the caller (subset of Active)
         protected readonly Dictionary<Renderer, (Color color, float widthScale)> ActiveColors = new();
+
+        /// <summary>One colour and width of outline. Everything that shares it is drawn together.</summary>
+        public readonly struct Style
+        {
+            public readonly Color Color;
+            public readonly float WidthScale;
+
+            public Style(Color color, float widthScale)
+            {
+                Color = color;
+                WidthScale = widthScale;
+            }
+        }
+
         /// <summary>
         /// When a renderer lit up, let go and pulsed, and where the hand is aiming at it. The mask pass
         /// turns this into the outline drawing itself in, fading out and flashing.
@@ -63,6 +76,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
             public Vector3 LocalContact;
             public float Span;
             public bool HasContact;
+            public BasisTargetKind Kind;
         }
 
         private const float RevealDuration = 0.24f;
@@ -78,8 +92,8 @@ namespace Basis.Scripts.BasisSdk.Highlight
 
         private readonly Dictionary<Renderer, Look> _looks = new();
 
-        private Color _colorOverride;
-        private float _widthScaleOverride = 1f;
+        private const int MaxStyles = 4;
+        private readonly Dictionary<Renderer, int> _styleOf = new();
 
         // Scratch list reused across DrawAll calls to drop fake-null entries
         // without allocating each frame.
@@ -96,24 +110,15 @@ namespace Basis.Scripts.BasisSdk.Highlight
 
         public static void Highlight(Renderer r) => Instance.HighlightImpl(r);
 
+        /// <summary>Highlight <paramref name="r"/> in the colour that goes with what using it does.</summary>
+        public static void Highlight(Renderer r, BasisTargetKind kind) => Instance.HighlightImpl(r, kind);
+
         /// <summary>
         /// Highlight <paramref name="r"/> with its own outline colour instead of the
         /// feature's configured one, and optionally a multiplier on the configured outline
         /// width (rounded to whole mask pixels, never below 1). Cleared by <see cref="Unhighlight"/>.
         /// </summary>
         public static void Highlight(Renderer r, Color color, float widthScale = 1f) => Instance.HighlightImpl(r, color, widthScale);
-
-        /// <summary>
-        /// The outline colour the composite should use this frame, if any active
-        /// highlight asked for one.
-        /// </summary>
-        public static bool TryGetColorOverride(out Color color) => Instance.TryGetColorOverrideImpl(out color);
-
-        /// <summary>
-        /// The multiplier on the configured outline width for this frame; 1 unless a
-        /// coloured highlight asked for another width (same winner as the colour).
-        /// </summary>
-        public static float WidthScale => Instance.WidthScaleImpl;
 
         public static void Unhighlight(Renderer r) => Instance.UnhighlightImpl(r);
 
@@ -136,8 +141,14 @@ namespace Basis.Scripts.BasisSdk.Highlight
         /// <summary>One short flash of the outline, for the moment an object is taken. Needs no highlight to be on.</summary>
         public static void Pulse(Renderer r) => Instance.PulseImpl(r);
 
-        internal static void DrawAll(RasterCommandBuffer cmd, Material fallback)
-            => Instance.DrawAllImpl(cmd, fallback);
+        /// <summary>
+        /// Sorts what is highlighted into the styles to draw it in. <paramref name="plain"/> is the
+        /// colour of whatever did not ask for its own; without one the kind of target decides.
+        /// </summary>
+        internal static void CollectStyles(List<Style> styles, Color? plain) => Instance.CollectStylesImpl(styles, plain);
+
+        internal static void DrawAll(RasterCommandBuffer cmd, Material fallback, int style)
+            => Instance.DrawAllImpl(cmd, fallback, style);
 
         // -------- Overridable implementations --------
 
@@ -163,7 +174,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
             }
 
             Overrides.Remove(r);
-            RemoveColor(r);
+            ActiveColors.Remove(r);
             _looks.Remove(r);
             // If the renderer was being highlighted at the moment of teardown,
             // drop it from Active too. The pass would lazy-prune it next frame
@@ -181,10 +192,26 @@ namespace Basis.Scripts.BasisSdk.Highlight
             }
 
             PruneFaded();
+            ActiveColors.Remove(r);
             Active[r] = ResolveSubmeshCount(r);
             if (!_looks.TryGetValue(r, out Look look) || !float.IsPositiveInfinity(look.EndTime))
             {
                 _looks[r] = new Look { LitTime = Time.unscaledTime, EndTime = float.PositiveInfinity, PulseTime = float.NegativeInfinity };
+            }
+        }
+
+        protected virtual void HighlightImpl(Renderer r, BasisTargetKind kind)
+        {
+            if (r == null)
+            {
+                return;
+            }
+
+            HighlightImpl(r);
+            if (_looks.TryGetValue(r, out Look look))
+            {
+                look.Kind = kind;
+                _looks[r] = look;
             }
         }
 
@@ -243,7 +270,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
             {
                 Active.Remove(_pruneScratch[i]);
                 _looks.Remove(_pruneScratch[i]);
-                RemoveColor(_pruneScratch[i]);
+                ActiveColors.Remove(_pruneScratch[i]);
             }
             _pruneScratch.Clear();
         }
@@ -257,32 +284,6 @@ namespace Basis.Scripts.BasisSdk.Highlight
 
             HighlightImpl(r);
             ActiveColors[r] = (color, widthScale);
-            _colorOverride = color;
-            _widthScaleOverride = widthScale;
-        }
-
-        protected virtual bool TryGetColorOverrideImpl(out Color color)
-        {
-            color = _colorOverride;
-            return ActiveColors.Count > 0;
-        }
-
-        protected virtual float WidthScaleImpl => ActiveColors.Count > 0 ? _widthScaleOverride : 1f;
-
-        private void RemoveColor(Renderer r)
-        {
-            if (!ActiveColors.Remove(r) || ActiveColors.Count == 0)
-            {
-                return;
-            }
-
-            // Fall back to any remaining coloured highlight. Struct enumerator, no allocation.
-            foreach (KeyValuePair<Renderer, (Color color, float widthScale)> kv in ActiveColors)
-            {
-                _colorOverride = kv.Value.color;
-                _widthScaleOverride = kv.Value.widthScale;
-                break;
-            }
         }
 
         // Resolve the draw-index bound (submesh count) once at registration
@@ -310,9 +311,8 @@ namespace Basis.Scripts.BasisSdk.Highlight
                 return;
             }
 
-            // A renderer in the default colour fades out; the pass drops it once it has. One with its
-            // own colour goes at once, or it would finish the fade in someone else's.
-            if (r != null && !ActiveColors.ContainsKey(r) && BasisSettingsDefaults.InteractionMotion.RawValue
+            // Fades out first; the pass drops it once it has.
+            if (r != null && BasisSettingsDefaults.InteractionMotion.RawValue
                 && _looks.TryGetValue(r, out Look look))
             {
                 if (float.IsPositiveInfinity(look.EndTime))
@@ -325,7 +325,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
 
             Active.Remove(r);
             _looks.Remove(r);
-            RemoveColor(r);
+            ActiveColors.Remove(r);
         }
 
         protected virtual void SetHighlightImpl(Renderer r, bool active)
@@ -347,12 +347,56 @@ namespace Basis.Scripts.BasisSdk.Highlight
 
         // -------- Used by the render pass --------
 
+        protected virtual void CollectStylesImpl(List<Style> styles, Color? plain)
+        {
+            styles.Clear();
+            _styleOf.Clear();
+            foreach (KeyValuePair<Renderer, int> kv in Active)
+            {
+                Renderer r = kv.Key;
+                Color color;
+                float widthScale = 1f;
+                if (ActiveColors.TryGetValue(r, out (Color color, float widthScale) own))
+                {
+                    color = own.color;
+                    widthScale = own.widthScale;
+                }
+                else if (plain.HasValue)
+                {
+                    color = plain.Value;
+                }
+                else
+                {
+                    color = BasisHighlightAccent.For(_looks.TryGetValue(r, out Look look) ? look.Kind : BasisTargetKind.Take);
+                }
+
+                int count = styles.Count;
+                int index = 0;
+                while (index < count && (styles[index].Color != color || styles[index].WidthScale != widthScale))
+                {
+                    index++;
+                }
+                if (index == count)
+                {
+                    if (count < MaxStyles)
+                    {
+                        styles.Add(new Style(color, widthScale));
+                    }
+                    else
+                    {
+                        index = count - 1;
+                    }
+                }
+                _styleOf[r] = index;
+            }
+        }
+
         /// <summary>
-        /// Iterate the active set and draw each renderer using its override
+        /// Iterate the active set and draw each renderer of one style using its override
         /// material (or <paramref name="fallback"/> if none registered). Lazy-prunes
         /// destroyed renderers caught via Unity's fake-null check.
         /// </summary>
-        protected virtual void DrawAllImpl(RasterCommandBuffer cmd, Material fallback)
+        protected virtual void DrawAllImpl(RasterCommandBuffer cmd, Material fallback, int style)
         {
             if (Active.Count == 0)
             {
@@ -378,7 +422,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
                     continue;
                 }
 
-                if (!r.gameObject.activeInHierarchy)
+                if (!_styleOf.TryGetValue(r, out int own) || own != style || !r.gameObject.activeInHierarchy)
                 {
                     continue;
                 }

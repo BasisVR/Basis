@@ -613,6 +613,8 @@ namespace Basis.Scripts.BasisSdk.Interactions
             return Mathf.Min(alignedOffset * Mathf.Sin(angle * Mathf.Deg2Rad), limit);
         }
 
+        public override Highlight.BasisTargetKind Kind => Highlight.BasisTargetKind.Go;
+
         protected override Renderer[] OutlineRenderers()
         {
             return _seatHighlightRenderer != null && highlightMode != ShowSeatHighlightMode.Never ? new[] { _seatHighlightRenderer } : null;

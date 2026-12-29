@@ -1148,19 +1148,8 @@ namespace Basis.Scripts.Device_Management.Devices
                 // deskies can't hover grab :)
                 hoverSphere = new BasisHoverSphere(input.RaycastCoord.position, BasisPlayerInteract.hoverRadius, BasisPlayerInteract.k_MaxPhysicHitCount, BasisPlayerInteract.Mask, !BasisPlayerInteract.IsDesktopCenterEye(input), BasisPlayerInteract.OnlySortClosest);
                 LineRenderer.transform.SetParent(BasisLocalPlayer.Instance.transform);
-                LineRenderer.layer = LayerMask.NameToLayer("UI"); // like the pointer's line: cameras leave it out unless asked
                 LineRenderer.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-                InteractionLineRenderer.enabled = false;
-                InteractionLineRenderer.material = BasisPlayerInteract.LineMaterial;
-                InteractionLineRenderer.useWorldSpace = true;
-                InteractionLineRenderer.textureMode = LineTextureMode.Stretch;
-                InteractionLineRenderer.positionCount = BasisInteractPointer.LinePoints;
-                InteractionLineRenderer.numCapVertices = 4;
-                InteractionLineRenderer.numCornerVertices = 4;
-                InteractionLineRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                InteractionLineRenderer.widthMultiplier = 1;
-                InteractionLineRenderer.applyActiveColorSpace = false;
-                Basis.Scripts.UI.BasisRaycastLineCustomization.StyleInteractionLine(InteractionLineRenderer);
+                BasisPointerVisual.SetUpLine(InteractionLineRenderer);
             }
             HasRaycaster = true;
         }
@@ -1245,10 +1234,6 @@ namespace Basis.Scripts.Device_Management.Devices
             if (BasisUIRaycast != null)
             {
                 BasisUIRaycast.OnDeInitialize();
-                if (BasisUIRaycast.highlightQuadInstance != null)
-                {
-                    GameObject.Destroy(BasisUIRaycast.highlightQuadInstance.gameObject);
-                }
             }
             if (BasisPointRaycaster != null)
             {

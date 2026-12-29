@@ -783,6 +783,9 @@ namespace Basis.Scripts.BasisSdk.Interactions
             }
         }
 
+        /// <summary>What using this does. Colours the beam, the dot and the outline.</summary>
+        public virtual BasisTargetKind Kind => BasisTargetKind.Press;
+
         private Renderer[] _outlined;
 
         /// <summary>What <see cref="ShowOutline"/> outlines. Asked for each time a hover starts.</summary>
@@ -799,7 +802,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             {
                 if (outlined != null && outlined.gameObject.activeInHierarchy)
                 {
-                    BasisHighlightManager.Highlight(outlined);
+                    BasisHighlightManager.Highlight(outlined, Kind);
                 }
             }
         }

@@ -2767,7 +2767,7 @@
     { "key": "settings.general.grabGlowSize", "value": "चमक का आकार" },
     { "key": "settings.general.grabGlowSize.tooltip", "value": "चमक आउटलाइन से कितनी दूर तक फैलती है।" },
     { "key": "settings.general.grabBeamSize", "value": "बीम का आकार" },
-    { "key": "settings.general.grabBeamSize.tooltip", "value": "आपके हाथ से वस्तु तक जाने वाली बीम कितनी मोटी है।" },
+    { "key": "settings.general.grabBeamSize.tooltip", "value": "आपके हाथ से निकलने वाली बीम कितनी मोटी है।" },
     { "key": "settings.general.grabSpeed", "value": "पकड़ने की गति" },
     { "key": "settings.general.grabSpeed.tooltip", "value": "वस्तु कितनी तेज़ी से आपके हाथ में आती है। ज़्यादा मान पर फुर्ती बढ़ती है।" },
     { "key": "settings.general.grabMomentum", "value": "पकड़ने का मोमेंटम" },

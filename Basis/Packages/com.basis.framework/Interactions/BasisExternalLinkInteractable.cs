@@ -123,7 +123,9 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
         private void SetHighlight(bool on)
         {
-            if (UseHighlight && HighlightRenderer != null) BasisHighlightManager.SetHighlight(HighlightRenderer, on);
+            if (!UseHighlight || HighlightRenderer == null) return;
+            if (on) BasisHighlightManager.Highlight(HighlightRenderer, Kind);
+            else BasisHighlightManager.Unhighlight(HighlightRenderer);
         }
     }
 }
