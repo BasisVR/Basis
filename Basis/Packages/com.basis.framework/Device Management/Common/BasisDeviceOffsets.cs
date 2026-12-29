@@ -43,6 +43,15 @@ namespace Basis.Scripts.Device_Management
             return true;
         }
 
+        /// <summary>
+        /// Where the avatar's hand sits on its controller, kept beside the controller's own offset. Null for anything but a
+        /// controller: calibration already works out how a tracker sits on its body part.
+        /// </summary>
+        public static string HandKey(BasisInput input, string deviceKey)
+        {
+            return deviceKey != null && input is BasisInputController ? deviceKey + "|AvatarHand" : null;
+        }
+
         public static bool TryGet(string key, out Vector3 position, out Quaternion rotation)
         {
             position = Vector3.zero;
@@ -126,6 +135,7 @@ namespace Basis.Scripts.Device_Management
                     if (input != null)
                     {
                         input.SetDeviceOffset(Vector3.zero, Quaternion.identity);
+                        input.SetHandOffset(Vector3.zero, Quaternion.identity);
                     }
                 }
             }
@@ -166,6 +176,10 @@ namespace Basis.Scripts.Device_Management
                 if (input != null && input.DeviceOffsetKey == key)
                 {
                     input.SetDeviceOffset(position, rotation);
+                }
+                else if (input != null && input.HandOffsetKey == key)
+                {
+                    input.SetHandOffset(position, rotation);
                 }
             }
         }

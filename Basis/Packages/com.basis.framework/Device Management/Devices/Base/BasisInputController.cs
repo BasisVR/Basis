@@ -84,7 +84,19 @@ public abstract class BasisInputController : BasisInput
     {
         if (hasRoleAssigned && !IgnoresPose && Control.HasTracked != BasisHasTracked.HasNoTracker)
         {
+            ApplyHandOffset(ref Position, ref Rotation);
             Control.SetIncoming(Position, Rotation);
+        }
+    }
+
+    /// <summary>Whether the player's own hand offset counts right now.</summary>
+    public virtual bool UsesHandOffset => HasHandOffset;
+
+    private void ApplyHandOffset(ref Vector3 position, ref Quaternion rotation)
+    {
+        if (UsesHandOffset)
+        {
+            BasisDeviceOffsetMath.ApplyScaled(ref position, ref rotation, HandOffsetPosition, HandOffsetRotation, BasisHeightDriver.DeviceScale);
         }
     }
 
@@ -114,7 +126,10 @@ public abstract class BasisInputController : BasisInput
             {
                 return UnscaledDeviceCoord.position;
             }
-            return (Quaternion.Inverse(OffsetCoords.rotation) * (HandFinal.position - OffsetCoords.position)) / scale;
+            Vector3 position = HandFinal.position;
+            Quaternion rotation = HandFinal.rotation;
+            ApplyHandOffset(ref position, ref rotation);
+            return (Quaternion.Inverse(OffsetCoords.rotation) * (position - OffsetCoords.position)) / scale;
         }
     }
 

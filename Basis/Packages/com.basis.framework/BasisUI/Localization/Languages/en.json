@@ -3957,8 +3957,13 @@
     { "key": "trackerLinking.devices.pairWith.nothing", "value": "Nothing" },
     { "key": "trackerLinking.devices.lightUp", "value": "Light Up" },
     { "key": "trackerLinking.devices.ignore.description", "value": "Not used for anything, but stays in this list" },
-    { "key": "trackerLinking.devices.ignoreOnly", "value": "Ignore Only" },
-    { "key": "trackerLinking.devices.offset", "value": "Offset" },
+    { "key": "trackerLinking.devices.offset", "value": "Device Offset" },
+    { "key": "trackerLinking.devices.handOffset", "value": "Hand Offset" },
+    { "key": "trackerLinking.devices.handOffset.tooltip", "value": "Moves and turns only your avatar's hand. The controller and its pointer stay where they are." },
+    { "key": "trackerLinking.devices.handOffset.position.tooltip", "value": "Moves the hand along its own axes, in real-world meters." },
+    { "key": "trackerLinking.devices.handOffset.rotation.tooltip", "value": "Turns the hand around its own axes: X tilts it up and down, Y turns it left and right, Z rolls it." },
+    { "key": "trackerLinking.devices.ignoreWhole", "value": "Whole Device" },
+    { "key": "trackerLinking.devices.use", "value": "Use This Device For" },
     { "key": "trackerLinking.devices.offset.none", "value": "None" },
     { "key": "trackerLinking.devices.offset.changed", "value": "Changed" },
     { "key": "trackerLinking.trustSteamVRRoles.description", "value": "Use the body part set for a tracker in SteamVR" },
@@ -13685,7 +13690,7 @@
     },
     {
       "key": "trackerLinking.group.trackersDevices",
-      "value": "Trackers & Devices"
+      "value": "Trackers & Controllers"
     },
     {
       "key": "trackerLinking.group.calibrationDebug",
@@ -22102,20 +22107,12 @@
       "value": "Ignore Parts"
     },
     {
-      "key": "trackerLinking.deviceOverrides.parts.description",
-      "value": "Keep the device but drop the highlighted parts of it."
-    },
-    {
-      "key": "trackerLinking.deviceOverrides.parts.tooltip",
-      "value": "Red parts are ignored. Pose: position and rotation. Buttons: triggers, grips and face buttons. Sticks: thumbsticks and trackpads. Fingers: finger tracking. Pointer: the laser used for menus and grabbing."
-    },
-    {
       "key": "trackerLinking.deviceOverrides.parts.pose",
       "value": "Pose"
     },
     {
       "key": "trackerLinking.deviceOverrides.parts.pose.tooltip",
-      "value": "Stop this device from moving its body part. Its buttons, sticks and pointer keep working, so another device can supply the position instead."
+      "value": "Lets this device move its body part. Turn it off to let another device supply the position; the rest keeps working."
     },
     {
       "key": "trackerLinking.deviceOverrides.parts.buttons",
@@ -22123,7 +22120,7 @@
     },
     {
       "key": "trackerLinking.deviceOverrides.parts.buttons.tooltip",
-      "value": "Ignore the triggers, grips and face buttons on this device. Useful for a controller with a stuck or broken button."
+      "value": "Lets the triggers, grips and face buttons of this device work. Turn it off for a stuck or broken button."
     },
     {
       "key": "trackerLinking.deviceOverrides.parts.sticks",
@@ -22131,7 +22128,7 @@
     },
     {
       "key": "trackerLinking.deviceOverrides.parts.sticks.tooltip",
-      "value": "Ignore the thumbsticks and trackpads on this device. Useful for a controller with stick drift."
+      "value": "Lets the thumbsticks and trackpads of this device work. Turn it off for stick drift."
     },
     {
       "key": "trackerLinking.deviceOverrides.parts.fingers",
@@ -22139,7 +22136,7 @@
     },
     {
       "key": "trackerLinking.deviceOverrides.parts.fingers.tooltip",
-      "value": "Ignore finger tracking from this device, so another device can supply the finger poses."
+      "value": "Lets this device move the fingers. Turn it off to let another device supply the finger poses."
     },
     {
       "key": "trackerLinking.deviceOverrides.parts.pointer",
@@ -22147,7 +22144,7 @@
     },
     {
       "key": "trackerLinking.deviceOverrides.parts.pointer.tooltip",
-      "value": "Hide this device's laser and stop it from clicking menus or grabbing objects."
+      "value": "Shows this device's laser, for clicking menus and grabbing objects."
     },
     {
       "key": "trackerLinking.deviceOverrides.status.ignored",

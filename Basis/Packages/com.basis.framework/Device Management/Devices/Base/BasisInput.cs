@@ -379,6 +379,14 @@ namespace Basis.Scripts.Device_Management.Devices
         public Vector3 DeviceOffsetPosition;
         [System.NonSerialized]
         public Quaternion DeviceOffsetRotation = Quaternion.identity;
+        [System.NonSerialized]
+        public string HandOffsetKey;
+        [System.NonSerialized]
+        public bool HasHandOffset;
+        [System.NonSerialized]
+        public Vector3 HandOffsetPosition;
+        [System.NonSerialized]
+        public Quaternion HandOffsetRotation = Quaternion.identity;
         public virtual bool AppliesDeviceOffsetAtSource => false;
         public bool SupportsDeviceOffset => AppliesDeviceOffsetAtSource || !(this is BasisInputController);
         public void RefreshDeviceOffset()
@@ -391,6 +399,16 @@ namespace Basis.Scripts.Device_Management.Devices
             DeviceOffsetKey = key;
             BasisDeviceOffsets.TryGet(key, out Vector3 position, out Quaternion rotation);
             SetDeviceOffset(position, rotation);
+            HandOffsetKey = BasisDeviceOffsets.HandKey(this, key);
+            BasisDeviceOffsets.TryGet(HandOffsetKey, out position, out rotation);
+            SetHandOffset(position, rotation);
+        }
+        /// <summary>Where the avatar's hand sits on this controller. The controller, its model and its pointer stay where they are.</summary>
+        public void SetHandOffset(Vector3 position, Quaternion rotation)
+        {
+            HandOffsetPosition = position;
+            HandOffsetRotation = rotation;
+            HasHandOffset = !BasisDeviceOffsetMath.IsIdentity(position, rotation);
         }
         public void SetDeviceOffset(Vector3 position, Quaternion rotation)
         {
@@ -401,7 +419,9 @@ namespace Basis.Scripts.Device_Management.Devices
         public void ClearDeviceOffset()
         {
             DeviceOffsetKey = null;
+            HandOffsetKey = null;
             SetDeviceOffset(Vector3.zero, Quaternion.identity);
+            SetHandOffset(Vector3.zero, Quaternion.identity);
         }
         public void ResolveUnscaledFromPhysical(bool applyDeviceOffset)
         {

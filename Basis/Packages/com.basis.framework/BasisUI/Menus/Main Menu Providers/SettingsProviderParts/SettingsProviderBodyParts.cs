@@ -126,13 +126,14 @@ namespace Basis.BasisUI
                 _onChanged = onChanged;
                 _group = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, parent);
                 _group.SetBackgroundVisible(false);
+                SettingsProviderDeviceList.HideHeader(_group);
                 if (!named)
                 {
-                    SettingsProviderDeviceList.HideHeader(_group);
+                    _calibration = PanelToggle.CreateNewEntry(_group.ContentParent);
+                    _calibration.Descriptor.SetTitle(BasisLocalization.Get("settings.ik.title.useForCalibration"));
+                    _calibration.Descriptor.SetTooltip(BasisLocalization.Get(IsHand(role) ? "trackerLinking.parts.calibration.hand" : "trackerLinking.parts.calibration.tooltip"));
+                    _calibration.OnValueChanged += _ => Changed();
                 }
-                _calibration = PanelToggle.CreateNewEntry(_group.ContentParent);
-                _calibration.Descriptor.SetTitle(BasisLocalization.Get("settings.ik.title.useForCalibration"));
-                _calibration.OnValueChanged += _ => Changed();
                 _smoothing = new SettingsProviderSmoothing.PartControls(_group.ContentParent, page, role, driver, onChanged);
                 if (!named)
                 {
@@ -147,10 +148,9 @@ namespace Basis.BasisUI
                     BuildFilters(_group.ContentParent);
                     return;
                 }
-                _group.SetDescription(BasisLocalization.Get("trackerLinking.parts.stays"));
                 _fine = PanelSectionToggle.CreateNewEntry(_group.ContentParent);
                 _fine.SetTitle(BasisLocalization.Get("settings.smoothing.fine"));
-                _fine.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.parts.fine.tooltip"));
+                _fine.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.parts.fine.tooltip") + "\n" + BasisLocalization.Get("trackerLinking.parts.stays"));
                 _fineState = SettingsProviderDeviceList.CreateState(_fine.Descriptor);
                 _fineBody = SettingsProviderDeviceList.CreateBody(_fine, _group.ContentParent, false, BuildFilters,
                     expanded => PanelElementDescriptor.RebuildLayoutChain(expanded ? _fineBody.ContentParent : _group.ContentParent, _page));
@@ -165,13 +165,8 @@ namespace Basis.BasisUI
                 }
                 _role = role.Value;
                 Bindings part = Find(_role);
-                if (_fine != null)
-                {
-                    _group.SetTitle(SettingsProviderTrackerSettings.FormatRole(_role));
-                }
                 _showing = true;
-                _calibration.AssignBinding(part.Calibration);
-                _calibration.Descriptor.SetTooltip(BasisLocalization.Get(IsHand(_role) ? "trackerLinking.parts.calibration.hand" : "trackerLinking.parts.calibration.tooltip"));
+                _calibration?.AssignBinding(part.Calibration);
                 _smoothing.Show(_role);
                 ShowFilters();
                 _showing = false;

@@ -24,7 +24,7 @@ namespace Basis.BasisUI
     public static partial class SettingsProviderDeviceList
     {
         private const string NothingEntry = "(unlinked)";
-        private const float IdentifyRowHeight = 80f;
+        private const float IdentifyWidth = 150f, IdentifyHeight = 48f;
         private const float BarWidth = 10f, BarHeight = 52f;
         private const float ArrowRoom = 140f, StateOverhang = 60f, StateSize = 20f;
 
@@ -68,17 +68,23 @@ namespace Basis.BasisUI
             public PanelDropdown Role;
             public PanelDropdown Partner;
             public string PartnerSignature;
-            public PanelButton IdentifyA;
-            public PanelButton IdentifyB;
+            public PanelButton Identify;
             public PanelButton Unlink;
             public SettingsProviderDeviceOverrides.Controls PartsA;
             public SettingsProviderDeviceOverrides.Controls PartsB;
             public SettingsProviderSmoothing.DeviceControls Smoothing;
-            public PanelSectionToggle OffsetHeader;
-            public TextMeshProUGUI OffsetState;
-            public PanelElementDescriptor OffsetBody;
-            public SettingsProviderDeviceOffsets.Controls Offset;
+            public OffsetSection[] Offsets;
             public SettingsProviderBodyParts.Controls Part;
+        }
+
+        /// <summary>One of the two offsets of a row: where the device sits, or where the avatar's hand sits on it.</summary>
+        private sealed class OffsetSection
+        {
+            public bool Hand;
+            public PanelSectionToggle Header;
+            public TextMeshProUGUI State;
+            public PanelElementDescriptor Body;
+            public SettingsProviderDeviceOffsets.Controls Controls;
         }
 
         /// <summary>A body part no device drives.</summary>
@@ -233,13 +239,17 @@ namespace Basis.BasisUI
                 for (int Index = 0; Index < _rows.Count; Index++)
                 {
                     Row row = _rows[Index];
-                    string rowKey = OffsetKey(row);
-                    if (rowKey == null || (key != null && key != rowKey))
+                    for (int Part = 0; row.Offsets != null && Part < row.Offsets.Length; Part++)
                     {
-                        continue;
+                        OffsetSection offset = row.Offsets[Part];
+                        string rowKey = OffsetKey(row, offset.Hand);
+                        if (rowKey == null || (key != null && key != rowKey))
+                        {
+                            continue;
+                        }
+                        ShowOffsetState(offset, rowKey);
+                        offset.Controls?.HandleOffsetChanged(source);
                     }
-                    ShowOffsetState(row, rowKey);
-                    row.Offset?.HandleOffsetChanged(source);
                 }
             }
 
@@ -247,7 +257,11 @@ namespace Basis.BasisUI
             {
                 for (int Index = 0; Index < _rows.Count; Index++)
                 {
-                    _rows[Index].Offset?.Refresh();
+                    OffsetSection[] offsets = _rows[Index].Offsets;
+                    for (int Part = 0; offsets != null && Part < offsets.Length; Part++)
+                    {
+                        offsets[Part].Controls?.Refresh();
+                    }
                 }
             }
 
@@ -551,10 +565,16 @@ namespace Basis.BasisUI
                 for (int Index = 0; Index < _rows.Count; Index++)
                 {
                     Row row = _rows[Index];
-                    if (row.OffsetBody != null && row.OffsetHeader.Expanded)
+                    for (int Part = 0; row.Offsets != null && Part < row.Offsets.Length; Part++)
                     {
-                        PanelElementDescriptor.RebuildLayoutChain(row.OffsetBody.ContentParent, row.Body.ContentParent);
+                        OffsetSection offset = row.Offsets[Part];
+                        if (offset.Header.Expanded)
+                        {
+                            PanelElementDescriptor.RebuildLayoutChain(offset.Body.ContentParent, row.Body.ContentParent);
+                        }
                     }
+                    row.PartsA?.Settle(row.Body.ContentParent);
+                    row.PartsB?.Settle(row.Body.ContentParent);
                     PanelElementDescriptor.RebuildLayoutChain(row.Header.Expanded ? row.Body.ContentParent : row.Card.ContentParent, _parent);
                 }
                 for (int Index = 0; Index < _partRows.Count; Index++)
@@ -709,6 +729,7 @@ namespace Basis.BasisUI
                 row.Header.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.devices.row.tooltip"));
                 row.State = CreateState(row.Header.Descriptor);
                 CreateBars(row);
+                row.Identify = CreateIdentifyButton(row);
 
                 bool open = _openDevices.Contains(device.A.UniqueDeviceIdentifier) || (device.IsPair && _openDevices.Contains(device.B.UniqueDeviceIdentifier));
                 row.Body = CreateBody(row.Header, row.Card.ContentParent, open, content => BuildBody(row, content), expanded =>
@@ -753,6 +774,7 @@ namespace Basis.BasisUI
                 {
                     row.BarB.color = BasisTrackerIdentifyGizmos.ColorFor(device.B);
                 }
+                ApplyIdentify(row);
                 ApplyBody(row);
             }
 
@@ -777,37 +799,15 @@ namespace Basis.BasisUI
                         row.Partner = CreatePartnerDropdown(content, idA);
                     }
                 }
-                if (device.IsPair)
-                {
-                    PanelTabGroup identifyRow = PanelTabGroup.CreateNew(content, LayoutDirection.HorizontalNoBackground);
-                    identifyRow.Descriptor.SetHeight(IdentifyRowHeight);
-                    row.IdentifyA = CreateIdentifyButton(identifyRow.TabButtonParent, PanelButton.ButtonStyles.StandardButton, device.A);
-                    row.IdentifyB = CreateIdentifyButton(identifyRow.TabButtonParent, PanelButton.ButtonStyles.StandardButton, device.B);
-                }
-                else
-                {
-                    row.IdentifyA = CreateIdentifyButton(content, PanelButton.ButtonStyles.Default, device.A);
-                }
-
                 row.Smoothing = new SettingsProviderSmoothing.DeviceControls(content, _page, () => row.Device.Driver);
                 row.Part = new SettingsProviderBodyParts.Controls(content, _page, TryGetPart(device, out BasisBoneTrackedRole part) ? part : BasisBoneTrackedRole.Hips, () => row.Device.Driver, null);
-                row.PartsA = new SettingsProviderDeviceOverrides.Controls(content, device.A, device.IsPair);
+                row.PartsA = new SettingsProviderDeviceOverrides.Controls(content, _page, device.A, device.IsPair);
                 if (device.IsPair)
                 {
-                    row.PartsB = new SettingsProviderDeviceOverrides.Controls(content, device.B, true);
+                    row.PartsB = new SettingsProviderDeviceOverrides.Controls(content, _page, device.B, true);
                 }
 
-                row.OffsetHeader = PanelSectionToggle.CreateNewEntry(content);
-                row.OffsetHeader.SetTitle(BasisLocalization.Get("trackerLinking.devices.offset"));
-                row.OffsetHeader.Descriptor.SetTooltip(WithOldName("trackerLinking.deviceOffsets.tooltip", "trackerLinking.deviceOffsets"));
-                row.OffsetState = CreateState(row.OffsetHeader.Descriptor);
-                row.OffsetBody = CreateBody(row.OffsetHeader, content, false,
-                    offsetContent => row.Offset = new SettingsProviderDeviceOffsets.Controls(offsetContent, () => OffsetKey(row)),
-                    expanded =>
-                    {
-                        row.Offset?.Refresh();
-                        PanelElementDescriptor.RebuildLayoutChain(expanded ? row.OffsetBody.ContentParent : row.Body.ContentParent, _page);
-                    });
+                row.Offsets = new[] { CreateOffset(row, content, false), CreateOffset(row, content, true) };
 
                 if (canTrack)
                 {
@@ -849,35 +849,54 @@ namespace Basis.BasisUI
                         row.Partner.SetValueWithoutNotify(NothingEntry);
                     }
                 }
-                SettingsProviderTrackerSettings.ApplyIdentifyVisual(row.IdentifyA, device.A, device.IsPair);
-                SettingsProviderTrackerSettings.ApplyIdentifyVisual(row.IdentifyB, device.B, device.IsPair);
                 row.Smoothing.Apply();
                 row.Part.Show(TryGetPart(device, out BasisBoneTrackedRole part) ? part : (BasisBoneTrackedRole?)null);
+                row.PartsA.Part = TryGetPart(device, out part) ? part : (BasisBoneTrackedRole?)null;
                 row.PartsA.Apply();
                 row.PartsB?.Apply();
 
-                string offsetKey = OffsetKey(row);
-                row.OffsetHeader.gameObject.SetActive(offsetKey != null);
-                row.OffsetBody.SetActive(offsetKey != null && row.OffsetHeader.Expanded);
-                ShowOffsetState(row, offsetKey);
-                row.Offset?.Refresh();
+                for (int Part = 0; Part < row.Offsets.Length; Part++)
+                {
+                    OffsetSection offset = row.Offsets[Part];
+                    string offsetKey = OffsetKey(row, offset.Hand);
+                    offset.Header.gameObject.SetActive(offsetKey != null);
+                    offset.Body.SetActive(offsetKey != null && offset.Header.Expanded);
+                    ShowOffsetState(offset, offsetKey);
+                    offset.Controls?.Refresh();
+                }
                 _syncing = wasSyncing;
             }
 
-            private static string OffsetKey(Row row)
+            private OffsetSection CreateOffset(Row row, RectTransform content, bool hand)
             {
-                BasisInput driver = row.Device.Driver;
-                return driver != null && !string.IsNullOrEmpty(driver.DeviceOffsetKey) && driver.TryGetRole(out _) ? driver.DeviceOffsetKey : null;
+                OffsetSection offset = new OffsetSection { Hand = hand, Header = PanelSectionToggle.CreateNewEntry(content) };
+                offset.Header.SetTitle(BasisLocalization.Get(hand ? "trackerLinking.devices.handOffset" : "trackerLinking.devices.offset"));
+                offset.Header.Descriptor.SetTooltip(hand
+                    ? BasisLocalization.Get("trackerLinking.devices.handOffset.tooltip")
+                    : WithOldName("trackerLinking.deviceOffsets.tooltip", "trackerLinking.deviceOffsets"));
+                offset.State = CreateState(offset.Header.Descriptor);
+                offset.Body = CreateBody(offset.Header, content, false,
+                    offsetContent => offset.Controls = new SettingsProviderDeviceOffsets.Controls(offsetContent, () => OffsetKey(row, hand), hand),
+                    expanded =>
+                    {
+                        offset.Controls?.Refresh();
+                        PanelElementDescriptor.RebuildLayoutChain(expanded ? offset.Body.ContentParent : row.Body.ContentParent, _page);
+                    });
+                return offset;
             }
 
-            private static void ShowOffsetState(Row row, string key)
+            private static string OffsetKey(Row row, bool hand)
             {
-                if (row.OffsetState != null)
-                {
-                    SetLabel(row.OffsetState, BasisLocalization.Get(SettingsProviderDeviceOffsets.HasOffset(key)
-                        ? "trackerLinking.devices.offset.changed"
-                        : "trackerLinking.devices.offset.none"));
-                }
+                BasisInput driver = row.Device.Driver;
+                string key = driver == null || !driver.TryGetRole(out _) ? null : hand ? driver.HandOffsetKey : driver.DeviceOffsetKey;
+                return string.IsNullOrEmpty(key) ? null : key;
+            }
+
+            private static void ShowOffsetState(OffsetSection offset, string key)
+            {
+                SetLabel(offset.State, BasisLocalization.Get(SettingsProviderDeviceOffsets.HasOffset(key)
+                    ? "trackerLinking.devices.offset.changed"
+                    : "trackerLinking.devices.offset.none"));
             }
 
             private PanelDropdown CreateRoleDropdown(RectTransform parent, string idA, string idB)
@@ -1087,17 +1106,69 @@ namespace Basis.BasisUI
             return BasisLocalization.Get(tooltipKey) + "\n" + BasisLocalization.Get("trackerLinking.alsoCalled", BasisLocalization.Get(oldNameKey));
         }
 
-        private static PanelButton CreateIdentifyButton(Component parent, string style, BasisInput input)
+        /// <summary>Sits in the row's heading, left of its state, so a device can be found without opening its row. For a pair it lights up both halves.</summary>
+        private static PanelButton CreateIdentifyButton(Row row)
         {
-            PanelButton button = PanelButton.CreateNew(style, parent);
+            PanelElementDescriptor header = row.Header.Descriptor;
+            Transform titles = header.TitleLabel.transform.parent;
+            GameObject place = new GameObject("Light Up", typeof(RectTransform)) { layer = header.gameObject.layer };
+            place.transform.SetParent(titles.parent, false);
+            place.transform.SetSiblingIndex(titles.GetSiblingIndex() + 1);
+            LayoutElement layout = place.AddComponent<LayoutElement>();
+            layout.minWidth = layout.preferredWidth = IdentifyWidth + StateOverhang;
+            layout.flexibleWidth = 0f;
+            // The state reaches into this place now and no longer into the title.
+            Vector4 margin = header.TitleLabel.margin;
+            margin.z = 12f;
+            header.TitleLabel.margin = margin;
+
+            PanelButton button = PanelButton.CreateNew(PanelButton.ButtonStyles.StandardButton, place.transform);
+            RectTransform rect = button.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
+            rect.sizeDelta = new Vector2(IdentifyWidth, IdentifyHeight);
+            rect.anchoredPosition = new Vector2(IdentifyWidth * rect.pivot.x, IdentifyHeight * (rect.pivot.y - 0.5f));
             button.Descriptor.SetTooltip(WithOldName("trackerLinking.identifyLabel.tooltip", "trackerLinking.identifyLabel"));
-            button.OnClicked += () => BasisTrackerIdentifyGizmos.Toggle(input);
+            TextMeshProUGUI label = button.Descriptor.TitleLabel;
+            if (label != null)
+            {
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                label.overflowMode = TextOverflowModes.Ellipsis;
+                label.enableAutoSizing = true;
+                label.fontSizeMin = StateSize * 0.6f;
+                label.fontSizeMax = StateSize * 1.1f;
+                label.margin = new Vector4(8f, 0f, 8f, 0f);
+            }
+            button.OnClicked += () =>
+            {
+                Device device = row.Device;
+                bool show = !IsLitUp(device);
+                LightUp(device.A, show);
+                LightUp(device.B, show);
+            };
             if (button.ButtonStyling != null)
             {
                 // The usual mark fills the whole button and hides the text, which has the tracker's colour.
                 button.ButtonStyling.SetIndicatorStyle(Basis.BasisUI.Styling.UiStyleButton.SpawnedIndicatorStyle);
             }
             return button;
+        }
+
+        private static bool IsLitUp(Device device)
+        {
+            return BasisTrackerIdentifyGizmos.IsShowing(device.A) && (device.B == null || BasisTrackerIdentifyGizmos.IsShowing(device.B));
+        }
+
+        private static void LightUp(BasisInput input, bool show)
+        {
+            if (input != null && BasisTrackerIdentifyGizmos.IsShowing(input) != show)
+            {
+                BasisTrackerIdentifyGizmos.Toggle(input);
+            }
+        }
+
+        private static void ApplyIdentify(Row row)
+        {
+            SettingsProviderTrackerSettings.ApplyIdentifyVisual(row.Identify, row.Device.A, IsLitUp(row.Device));
         }
 
         internal static void HideHeader(PanelElementDescriptor group)

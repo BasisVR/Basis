@@ -70,25 +70,16 @@ namespace Basis.BasisUI
             return tabPage;
         }
 
-        internal static void ApplyIdentifyVisual(PanelButton button, BasisInput input, bool named)
+        internal static void ApplyIdentifyVisual(PanelButton button, BasisInput input, bool showing)
         {
             if (button == null || button.IsReleased || input == null) return;
             PanelElementDescriptor descriptor = button.Descriptor;
             if (descriptor == null || !descriptor.HasTitle) return;
 
-            bool showing = BasisTrackerIdentifyGizmos.IsShowing(input);
             Color color = TextColorFor(input);
             string text = BasisLocalization.Get(showing
                 ? "trackerLinking.identifyShowing"
                 : "trackerLinking.devices.lightUp");
-
-            // On a pair row there are two of these side by side, so the label has to
-            // name which half it lights up — the swatch alone is no help to anyone who
-            // can't separate the two colours.
-            if (named)
-            {
-                text = $"{text} {NoParse(BuildTrackerLabel(input))}";
-            }
 
             descriptor.SetTitle($"<b>{Tint(color, text)}</b>");
             if (button.ButtonStyling != null)
