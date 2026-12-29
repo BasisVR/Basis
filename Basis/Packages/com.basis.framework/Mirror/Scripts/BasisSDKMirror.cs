@@ -1316,6 +1316,7 @@ public partial class BasisSDKMirror : MonoBehaviour
 
         updateCameraClearFlags(portalCamera, sourceCamera);
         UpdateAttachmentRequirement(portalCameraData, destination.antiAliasing);
+        ApplyViewerVolumes(portalCameraData, sourceCamera);
 
         // --- Eye pose/projection from source camera ---
         Vector3 eyeOriginWS;
@@ -1387,6 +1388,30 @@ public partial class BasisSDKMirror : MonoBehaviour
         portalCamera.projectionMatrix = xFlip * proj * xFlip;
 
         SubmitRenderRequest(portalCamera, destination);
+    }
+
+    /// <summary>
+    /// Has the mirror use the volumes the player's own view uses, so fog comes out the same in both. Left alone
+    /// it would pick local volumes from the reflected pose, which lies behind the wall.
+    /// </summary>
+    private static void ApplyViewerVolumes(UniversalAdditionalCameraData portalCameraData, Camera sourceCamera)
+    {
+        if (portalCameraData == null) return;
+
+        Transform trigger = sourceCamera.transform;
+        if (BasisLocalCameraDriver.HasInstance)
+        {
+            UniversalAdditionalCameraData player = BasisLocalCameraDriver.Instance.CameraData;
+            if (player != null)
+            {
+                portalCameraData.volumeLayerMask = player.volumeLayerMask;
+                if (player.volumeTrigger != null)
+                {
+                    trigger = player.volumeTrigger;
+                }
+            }
+        }
+        portalCameraData.volumeTrigger = trigger;
     }
 
     private void GetClipRange(out float near, out float far)
