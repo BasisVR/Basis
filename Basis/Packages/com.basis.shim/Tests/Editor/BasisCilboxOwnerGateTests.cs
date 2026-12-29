@@ -5,7 +5,12 @@ using System.Reflection;
 using System.Runtime.Serialization;
 using Basis.BasisUI;
 using Basis.Scripts.BasisSdk;
+using Basis.Scripts.BasisSdk.Interactions;
 using Basis.Scripts.BasisSdk.Players;
+using Basis.Scripts.Device_Management;
+using Basis.Scripts.Device_Management.Devices;
+using Basis.Scripts.Device_Management.Devices.Simulation;
+using Basis.Scripts.TransformBinders.BoneControl;
 using Basis.Scripts.Networking;
 using Basis.Scripts.Networking.Transmitters;
 using Basis.Shims;
@@ -112,6 +117,56 @@ namespace Basis.Tests.Sync
                 script.box.interpreterAccountingDepth = 0;
             }
             return (int)typeof(CilboxBasisCommon).GetField("hapticWindowPulses", Internal).GetValue(script.box);
+        }
+
+        [TestCase(true, BasisBoneTrackedRole.LeftHand, BasisGrabShim.Left)]
+        [TestCase(false, BasisBoneTrackedRole.RightHand, BasisGrabShim.Right)]
+        [TestCase(false, BasisBoneTrackedRole.CenterEye, BasisGrabShim.Right)]
+        public void PickupHand_UsesTheCurrentCallbackOnItsOwnProp(bool spawnedHere, BasisBoneTrackedRole role, int hand)
+        {
+            GameObject root = Prop(spawnedHere);
+            root.SetActive(false);
+            CilboxProxy script = Script(typeof(CilboxPropBasis), root);
+            CilboxProxy other = Script(typeof(CilboxPropBasis), Prop(true));
+            var pickup = root.AddComponent<BasisPickupInteractable>();
+            var input = root.AddComponent<BasisInputXRSimulate>();
+            typeof(BasisInput).GetField("trackedRole", Internal).SetValue(input, role);
+            input.hasRoleAssigned = true;
+            object wrapper = new BasisInputWrapper { Source = input, Role = role };
+            typeof(BasisInputWrapper).GetField("State", Internal).SetValue(wrapper, BasisInteractInputState.Interacting);
+            if (role == BasisBoneTrackedRole.CenterEye) pickup.Inputs.desktopCenterEye = (BasisInputWrapper)wrapper;
+            else if (role == BasisBoneTrackedRole.LeftHand) pickup.Inputs.leftHand = (BasisInputWrapper)wrapper;
+            else pickup.Inputs.rightHand = (BasisInputWrapper)wrapper;
+
+            Assert.AreEqual(-1, BasisGrabShim.GetPickupHand(script, pickup, input), "outside the interpreter");
+            var manager = BasisDeviceManagement.Instance;
+            script.box.interpreterAccountingDepth = other.box.interpreterAccountingDepth = 1;
+            try
+            {
+                if (role == BasisBoneTrackedRole.CenterEye)
+                {
+                    BasisDeviceManagement.Instance = root.AddComponent<BasisDeviceManagement>();
+                    BasisDeviceManagement.StaticCurrentMode = BasisConstants.Desktop;
+                    hand = BasisDominantHand.IsLeftHanded ? BasisGrabShim.Left : BasisGrabShim.Right;
+                }
+                int observed = -1;
+                pickup.OnInteractStartEvent.AddListener(source => observed = BasisGrabShim.GetPickupHand(script, pickup, source));
+                pickup.OnInteractStartEvent.Invoke(input);
+                Assert.AreEqual(hand, observed, "no lastTarget yet");
+                Assert.AreEqual(-1, BasisGrabShim.GetPickupHand(other, pickup, input), "different prop");
+                Assert.AreEqual(-1, BasisGrabShim.GetPickupHand(script, pickup, null));
+                var stale = root.AddComponent<BasisInputXRSimulate>();
+                typeof(BasisInput).GetField("trackedRole", Internal).SetValue(stale, role);
+                stale.hasRoleAssigned = true;
+                Assert.AreEqual(-1, BasisGrabShim.GetPickupHand(script, pickup, stale), "wrong source, same role");
+                pickup.Inputs.ChangeStateByRole(role, BasisInteractInputState.Hovering);
+                Assert.AreEqual(-1, BasisGrabShim.GetPickupHand(script, pickup, input), "released");
+            }
+            finally
+            {
+                BasisDeviceManagement.Instance = manager;
+                script.box.interpreterAccountingDepth = other.box.interpreterAccountingDepth = 0;
+            }
         }
 
         [Test]

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Basis.Scripts.BasisSdk;
 using Basis.Scripts.BasisSdk.Interactions;
 using Basis.Scripts.BasisSdk.Players;
+using Basis.Scripts.Device_Management.Devices;
 using Basis.Scripts.Networking;
 using Basis.Scripts.TransformBinders.BoneControl;
 using Cilbox;
@@ -29,6 +30,15 @@ namespace Basis.Shims
 		public static bool ReleaseJiggle(object self, int hand) => CilboxGrabs.Caller(self, out _, out _) && CilboxGrabs.ValidHand(hand) && BasisJiggleGrabDriver.ReleaseLocalGrab((byte)hand);
 		public static bool BlockJiggle(object self, int hand, bool blocked) => CilboxGrabs.Block(self, hand, blocked);
 		public static bool IsJiggleBlocked(object self, int hand) => CilboxGrabs.IsBlocked(self, hand);
+
+		/// <summary>
+		/// Call from pickup.OnInteractStartEvent with the event's input. Returns Left or Right
+		/// (the dominant hand on desktop), or -1 unless that input is holding this content's pickup.
+		/// Works for a borrowed prop without granting access to other pickups.
+		/// </summary>
+		public static int GetPickupHand(object self, BasisPickupInteractable pickup, BasisInput input)
+			=> CilboxGrabs.PickupHand(self, pickup, input);
+
 		public static bool IsHoldingPickup(object self, int hand) => CilboxGrabs.Pickup(self, hand) != null;
 		public static bool IsHolding(object self, int hand, GameObject target)
 		{
@@ -68,13 +78,14 @@ namespace Cilbox
 		[NoAutoStaticsCleanup] private static readonly Transform[] humanBones = new Transform[(int)HumanBodyBones.LastBone];
 		[NoAutoStaticsCleanup] private static readonly System.Func<byte, bool> blockedCheck = Blocked;
 		internal static bool ValidHand(int hand) => hand == Basis.Shims.BasisGrabShim.Left || hand == Basis.Shims.BasisGrabShim.Right;
-		internal static bool Caller(object self, out CilboxProxy proxy, out CilboxBasisCommon box)
+		private static bool Running(object self, out CilboxProxy proxy, out CilboxBasisCommon box)
 		{
 			proxy = self as CilboxProxy;
 			box = proxy != null ? proxy.box as CilboxBasisCommon : null;
-			if (proxy == null || proxy.disabled || box == null || box.disabled || box.interpreterAccountingDepth == 0) return false;
-			return CilboxBasisConsent.ForLocalPlayer(box, proxy.gameObject);
+			return proxy != null && !proxy.disabled && box != null && !box.disabled && box.interpreterAccountingDepth != 0;
 		}
+		internal static bool Caller(object self, out CilboxProxy proxy, out CilboxBasisCommon box)
+			=> Running(self, out proxy, out box) && CilboxBasisConsent.ForLocalPlayer(box, proxy.gameObject);
 		internal static bool Jiggle(object self, int hand, out ushort target, out Transform rig, out Transform bone)
 		{
 			target = 0;
@@ -115,7 +126,7 @@ namespace Cilbox
 			BasisInteractInput[] inputs = interact.InteractInputs;
 			for (int i = 0; i < inputs.Length; i++)
 			{
-				Basis.Scripts.Device_Management.Devices.BasisInput input = inputs[i].input;
+				BasisInput input = inputs[i].input;
 				if (input == null || !(inputs[i].lastTarget is BasisPickupInteractable pickup) || pickup == null || HandOf(input) != hand || !pickup.IsInteractingWith(input)) continue;
 				return pickup;
 			}
@@ -125,11 +136,27 @@ namespace Cilbox
 		{
 			BasisPickupInteractable held = Pickup(self, hand);
 			if (held == null || !Caller(self, out CilboxProxy proxy, out CilboxBasisCommon box)) return null;
-			bool resolved = BasisContent.TryResolve(held.gameObject, out BasisContentBase content);
-			if (box is CilboxSceneBasis) return (!resolved && held.gameObject.scene == proxy.gameObject.scene) || content is BasisScene ? held.gameObject : null;
-			return resolved && CilboxBasisConsent.TryOwner(box, proxy.gameObject, out BasisContentBase owner) && ReferenceEquals(owner, content) ? held.gameObject : null;
+			return OwnsPickup(proxy, box, held) ? held.gameObject : null;
 		}
-		private static int HandOf(Basis.Scripts.Device_Management.Devices.BasisInput input)
+		private static bool OwnsPickup(CilboxProxy proxy, CilboxBasisCommon box, BasisPickupInteractable held)
+		{
+			bool resolved = BasisContent.TryResolve(held.gameObject, out BasisContentBase content);
+			if (box is CilboxSceneBasis) return (!resolved && held.gameObject.scene == proxy.gameObject.scene) || content is BasisScene;
+			return resolved && CilboxBasisConsent.TryOwner(box, proxy.gameObject, out BasisContentBase owner) && ReferenceEquals(owner, content);
+		}
+		internal static int PickupHand(object self, BasisPickupInteractable pickup, BasisInput input)
+		{
+			if (pickup == null || input == null || !Running(self, out CilboxProxy proxy, out CilboxBasisCommon box)) return -1;
+			if (!CilboxBasisConsent.ForInput(box, proxy.gameObject) || !OwnsPickup(proxy, box, pickup)) return -1;
+
+			// OnInteractStartEvent fires after the pickup commits its input but before
+			// BasisPlayerInteract assigns lastTarget. Match the exact source, including on a re-grab.
+			if (!input.TryGetRole(out BasisBoneTrackedRole role) || !BasisInputSources.IsInteractionRole(role) ||
+				!pickup.Inputs.TryGetByRole(role, out BasisInputWrapper active) || active.Source != input ||
+				active.GetState() != BasisInteractInputState.Interacting) return -1;
+			return HandOf(input);
+		}
+		private static int HandOf(BasisInput input)
 		{
 			if (!input.TryGetRole(out BasisBoneTrackedRole role)) return -1;
 			if (role == BasisBoneTrackedRole.LeftHand) return Basis.Shims.BasisGrabShim.Left;
