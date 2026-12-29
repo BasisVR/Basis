@@ -64,6 +64,8 @@ namespace Basis.BasisUI
             Button.OnClicked += OnCalibrateButtonClicked;
             Button.Descriptor.SetTitle(BasisLocalization.Get("calibration.calibrate"));
             Button.Descriptor.SetTooltip(BasisLocalization.Get("calibration.calibrate.tooltip"));
+            Button.Descriptor.Layout.minHeight = CalibrateButtonHeight;
+            Button.ButtonStyling.SetStyle("Button Standard");
 
             // Sizing no longer needs the T-pose ritual — that is for assigning full-body trackers and
             // capturing their offsets. Measuring the player only needs them to stand tall and reach out
@@ -74,11 +76,15 @@ namespace Basis.BasisUI
             measureButton.Descriptor.SetTitle(BasisLocalization.Get("calibration.measureMe"));
             measureButton.Descriptor.SetTooltip(BasisLocalization.Get("calibration.measureMe.tooltip"));
 
+            RectTransform page = container;
+            container = AddCard(page);
+
             // The single most reliable measurement available, and the only one a permanently-seated
             // player has: their own answer.
             var heightField = PanelTextField.CreateNewEntry(container);
             heightField.Descriptor.SetTitle(BasisLocalization.Get("settings.calibration.yourHeight"));
             heightField.Descriptor.SetTooltip(BasisLocalization.Get("settings.calibration.yourHeight.tooltip"));
+            heightField.SetPlaceholder(BasisLocalization.Get("settings.calibration.yourHeight.placeholder"));
             heightField.SetValueWithoutNotify(BasisStatedHeight.FormatCompact(BasisStatedHeight.Meters));
             heightField.OnValueChanged += text => OnStatedHeightEntered(heightField, text);
 
@@ -113,6 +119,8 @@ namespace Basis.BasisUI
                     mirrorToggle.SetValueWithoutNotify(mirror.IsUp);
                 };
             }
+
+            container = AddCard(page);
 
             // Seated/standing stays out front: it is the one mode that changes what every other
             // control below is even doing.
@@ -152,7 +160,7 @@ namespace Basis.BasisUI
             scalingModeDropdown.AssignBinding(BasisSettingsDefaults.IKMode);
             NarrowDropdownForPanel(scalingModeDropdown);
 
-            PanelSlider armRatioSlider = SettingsProviderIK.CreateArmRatioSlider(container);
+            PanelSlider armRatioSlider = SettingsProviderIK.CreateArmRatioSlider(container, true);
 
             // The mode is moot in seated mode (a fixed height is used). The arm ratio only matters
             // when arms take part in the sizing, so it hides when Eye Height alone is chosen.
@@ -170,7 +178,7 @@ namespace Basis.BasisUI
             void UpdateScalingControlsAndLayout()
             {
                 UpdateScalingControls();
-                layout.ForceRebuild();
+                PanelElementDescriptor.RebuildLayoutChain(container, page);
             }
             seatedModeDropdown.OnValueChanged += _ => UpdateScalingControlsAndLayout();
             scalingModeDropdown.OnValueChanged += _ => UpdateScalingControlsAndLayout();
@@ -181,12 +189,29 @@ namespace Basis.BasisUI
             // The report lives in there, so drop the previous panel's reference whether or not the
             // section rebuilds it.
             _reportGroup = null;
-            PanelSectionToggleHelpers.CreateCollapsibleFlatSection(
-                container,
-                BasisLocalization.Get("ui.advanced"),
-                () => BuildAdvancedSection(container),
-                false,
-                _ => layout.ForceRebuild());
+            PanelSectionToggle advanced = SettingsProviderGraphicsRows.AddGroup(page, page, "ui.advanced", BuildAdvancedSection);
+            void ShowSaved() => advanced.SetState(BasisAvatarIKStageCalibration.Persistence.HasSaved ? null : BasisLocalization.Get("settings.bodyTracking.rememberCalibration.forget.none"));
+            BasisAvatarIKStageCalibration.Persistence.OnChanged += ShowSaved;
+            advanced.OnInstanceReleased += () => BasisAvatarIKStageCalibration.Persistence.OnChanged -= ShowSaved;
+            ShowSaved();
+        }
+
+        private const float CalibrateButtonHeight = 88f;
+        private const int CardPadding = 8;
+
+        /// <summary>A card without a heading. Its edge is thin because the window is narrow.</summary>
+        private static RectTransform AddCard(RectTransform page)
+        {
+            PanelElementDescriptor card = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, page);
+            if (card.Header != null)
+            {
+                card.Header.gameObject.SetActive(false);
+            }
+            if (card.rectTransform.TryGetComponent(out UnityEngine.UI.HorizontalOrVerticalLayoutGroup rows))
+            {
+                rows.padding = new RectOffset(CardPadding, CardPadding, CardPadding, CardPadding);
+            }
+            return card.ContentParent;
         }
 
         private const string SpineLock_Hips = "hips";
@@ -205,7 +230,7 @@ namespace Basis.BasisUI
             }
 
             SettingsProviderIK.CreateRememberCalibrationControls(container);
-            SettingsProviderIK.CreateCalibrationToleranceSlider(container);
+            SettingsProviderIK.CreateCalibrationToleranceSlider(container, true);
 
             // Lock-in guides toggle (shrinking spheres + foot-forward guide while calibrating).
             if (BasisSettingsDefaults.DevShowCalibrationDebug.RawValue)

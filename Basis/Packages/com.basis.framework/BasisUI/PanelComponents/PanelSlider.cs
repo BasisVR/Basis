@@ -196,6 +196,44 @@ namespace Basis.BasisUI
         public static PanelSlider CreateNew(string style, Component parent)
             => CreateNew<PanelSlider>(style, parent);
 
+        private const float StackedHeaderHeight = 44f, StackedValueWidth = 150f;
+
+        /// <summary>
+        /// Name and value on one line, the bar below them at full width, for a panel too narrow to put them side by side.
+        /// Only for the <see cref="SliderStyles.Default"/> style, and before the page is laid out.
+        /// </summary>
+        public void UseStackedLayout()
+        {
+            Descriptor.SetBackgroundVisible(false);
+            if (Descriptor.rectTransform.TryGetComponent(out HorizontalOrVerticalLayoutGroup rows))
+            {
+                rows.padding = new RectOffset(16, 16, 2, 10);
+                rows.spacing = 2f;
+            }
+            LimitHeight(Descriptor.Header);
+            Transform slot = Descriptor.Header != null ? Descriptor.Header.Find("Title/Element") : null;
+            LimitHeight(slot);
+            if (slot != null && slot.TryGetComponent(out LayoutElement value))
+            {
+                // The rest of the line is for the name.
+                value.minWidth = StackedValueWidth;
+                value.preferredWidth = StackedValueWidth;
+            }
+            if (MinValueLabel != null)
+            {
+                MinValueLabel.transform.parent.gameObject.SetActive(false);
+            }
+        }
+
+        private static void LimitHeight(Transform part)
+        {
+            if (part != null && part.TryGetComponent(out LayoutElement layout))
+            {
+                layout.minHeight = StackedHeaderHeight;
+                layout.preferredHeight = StackedHeaderHeight;
+            }
+        }
+
 
         public override void OnCreateEvent()
         {

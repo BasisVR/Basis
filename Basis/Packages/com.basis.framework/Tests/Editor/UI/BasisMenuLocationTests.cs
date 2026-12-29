@@ -146,6 +146,45 @@ namespace Basis.Tests.UI
         }
 
         [Test]
+        public void ALinkToATabThatIsGoneLeadsToThePageItsRowsWentTo()
+        {
+            PanelTabGroup group = PanelTabGroup.CreateNew(_content, LayoutDirection.Vertical);
+            PanelTabPage only = PanelTabPage.CreateVertical(group.Descriptor.ContentParent);
+            group.AddTab(string.Empty, () => { }, only);
+            PanelToggle row = Toggle(only.Descriptor.ContentParent, BasisLocalization.Get(RowKey));
+
+            Assert.That(BasisMenuLocation.SelectTabs(_content, "mirror.size"), Is.SameAs(only.Descriptor.ContentParent));
+            Assert.That(BasisMenuLocation.SelectTabs(_content, "no.such.tab.zz"), Is.Null);
+            List<string> titles = new List<string> { "Menu" };
+            Assert.That(BasisMenuLocation.DescribeTabs(row.transform, _content, titles), Is.EqualTo("0"));
+            Assert.That(titles, Is.EqualTo(new[] { "Menu" }), "a page without a name does not show up in the path");
+        }
+
+        [Test]
+        public void TheMirrorHeadingSaysHowOftenAndHowFar()
+        {
+            Assert.That(Basis.BasisUI.Mirrors.BasisMirrorPanelProvider.PerformanceState(1, 25f), Is.EqualTo("Every frame, up to 25 m"));
+            Assert.That(Basis.BasisUI.Mirrors.BasisMirrorPanelProvider.PerformanceState(3, 7.5f), Is.EqualTo("Every 3 frames, up to 7.5 m"));
+            Basis.BasisUI.Mirrors.BasisMirrorPanelProvider.CountLayers(0, out int none, out int all);
+            Basis.BasisUI.Mirrors.BasisMirrorPanelProvider.CountLayers(~0, out int every, out _);
+            Assert.That(none, Is.Zero);
+            Assert.That(every, Is.EqualTo(all));
+        }
+
+        [Test]
+        public void AStackedSliderIsLowerThanTheOldOneAndKeepsItsBar()
+        {
+            PanelSlider slider = PanelSlider.CreateNew(_content);
+            slider.UseStackedLayout();
+            Assert.That(slider.MinValueLabel.gameObject.activeInHierarchy, Is.False);
+            Assert.That(slider.MaxValueLabel.gameObject.activeInHierarchy, Is.False);
+            Assert.That(slider.CurrentValueLabel.gameObject.activeInHierarchy, Is.True);
+            Assert.That(slider.SliderComponent.GetComponent<UnityEngine.UI.LayoutElement>().minHeight, Is.EqualTo(40f));
+            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(slider.rectTransform);
+            Assert.That(UnityEngine.UI.LayoutUtility.GetPreferredHeight(slider.rectTransform), Is.LessThan(120f));
+        }
+
+        [Test]
         public void AnUntranslatedTabIsRecordedByItsPlaceAndAHiddenTabIsNotOpened()
         {
             PanelTabGroup group = PanelTabGroup.CreateNew(_content, LayoutDirection.Vertical);

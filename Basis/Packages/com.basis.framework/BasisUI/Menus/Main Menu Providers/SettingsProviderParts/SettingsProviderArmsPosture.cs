@@ -372,7 +372,8 @@ namespace Basis.BasisUI
 
         private static PanelSlider AddSlider(RectTransform parent, string key, string oldTitleKey, float min, float max, int decimals, ValueDisplayMode mode, BasisSettingsBinding<float> binding)
         {
-            PanelSlider slider = PanelSlider.CreateAndBind(parent, PanelSlider.SliderSettings.Advanced(BasisLocalization.Get(Key + key), min, max, false, decimals, mode), binding);
+            PanelSlider slider = PanelSlider.CreateEntryAndBind(parent, PanelSlider.SliderSettings.Advanced(BasisLocalization.Get(Key + key), min, max, false, decimals, mode), binding);
+            SettingsProviderGraphicsRows.WidenTitle(slider);
             slider.Descriptor.SetDescription(BasisLocalization.Get(Key + key + ".description"));
             if (oldTitleKey != null)
             {

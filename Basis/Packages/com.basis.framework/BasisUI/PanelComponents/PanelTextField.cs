@@ -73,6 +73,16 @@ namespace Basis.BasisUI
         public static PanelTextField CreateNew(string style, Component parent)
             => CreateNew<PanelTextField>(style, parent);
 
+        /// <summary>The dim example shown while the field is empty.</summary>
+        public void SetPlaceholder(string text)
+        {
+            _placeholderText = text;
+            if (_placeholderLabel != null)
+            {
+                _placeholderLabel.text = text;
+            }
+        }
+
         /// <summary>
         /// Never prints what a password field holds, and keeps long free text (URLs, MOTDs) from
         /// swallowing the reset dialogue's change list.

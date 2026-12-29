@@ -307,7 +307,8 @@ namespace Basis.BasisUI
             {
                 if (buttons[i] != null && TitleOf(buttons[i]) == title) return i;
             }
-            return -1;
+            // A link from when this page still had tabs. Its rows are all on the one that is left.
+            return buttons.Count == 1 && string.IsNullOrEmpty(TitleOf(buttons[0])) ? 0 : -1;
         }
 
         private static bool TryGetTab(PanelTabPage page, out PanelTabGroup group, out int index)

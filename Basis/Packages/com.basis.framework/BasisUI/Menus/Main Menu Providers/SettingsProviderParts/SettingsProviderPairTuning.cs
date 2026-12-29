@@ -222,13 +222,14 @@ namespace Basis.BasisUI
             {
                 Tuning tuning = group[Index];
                 string key = "trackerLinking.tuning." + tuning.Key;
-                PanelSlider slider = PanelSlider.CreateAndBind(parent,
+                PanelSlider slider = PanelSlider.CreateEntryAndBind(parent,
                     PanelSlider.SliderSettings.Advanced(BasisLocalization.Get(key), tuning.Min, tuning.Max, false, tuning.Decimals, tuning.Mode),
                     tuning.Binding);
                 if (slider == null)
                 {
                     continue;
                 }
+                SettingsProviderGraphicsRows.WidenTitle(slider);
                 string oldKey = "trackerLinking.tuning." + tuning.OldKey;
                 slider.Descriptor.SetTooltip(BasisLocalization.Get(key + ".description") + "\n" + SettingsProviderDeviceList.WithOldName(oldKey + ".tooltip", oldKey));
                 if (groupKey != null)

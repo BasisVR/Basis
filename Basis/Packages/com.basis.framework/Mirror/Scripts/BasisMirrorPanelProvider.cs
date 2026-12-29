@@ -4,6 +4,8 @@ using Basis.BasisUI;
 using UnityEngine;
 using UnityEngine.UI;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Basis.Framework.UI.Tests")]
+
 namespace Basis.BasisUI.Mirrors
 {
     [AutoStaticsCleanup]
@@ -29,8 +31,10 @@ namespace Basis.BasisUI.Mirrors
         private PanelTabGroup _tabGroup;
         private RectTransform _navColumn;
         private RectTransform _tabColumn;
-        private readonly List<RectTransform> _pageContents = new List<RectTransform>();
-        private static int _lastTabIndex;
+        private RectTransform _page;
+        private PanelSectionToggle _layersSection;
+        private PanelSectionToggle _backgroundSection;
+        private PanelSectionToggle _performanceSection;
 
         private PanelDropdown _selector;
         private PanelElementDescriptor _emptyState;
@@ -39,7 +43,6 @@ namespace Basis.BasisUI.Mirrors
         private PanelDropdown _presetDropdown;
         private PanelSlider _widthSlider;
         private PanelSlider _heightSlider;
-        private PanelElementDescriptor _placementGroup;
         private PanelToggle _grabbableToggle;
         private PanelToggle _moveWithPlayspaceToggle;
         private PanelDropdown _msaaDropdown;
@@ -51,12 +54,10 @@ namespace Basis.BasisUI.Mirrors
         private PanelSlider _clipOffsetSlider;
 
         private readonly Dictionary<int, PanelToggle> _layerToggles = new Dictionary<int, PanelToggle>();
-        private PanelElementDescriptor _layerGroup;
 
         private PanelToggle _cutoutToggle;
         private bool _cutoutUnavailable;
         private PanelDropdown _clearFlagsDropdown;
-        private PanelElementDescriptor _clearColorGroup;
         private PanelImage _clearColorPreview;
         private PanelTextField _clearColorHex;
         private PanelSlider _clearColorRed;
@@ -161,7 +162,6 @@ namespace Basis.BasisUI.Mirrors
             _tabGroup = PanelTabGroup.CreateNew(panel.Descriptor.ContentParent, LayoutDirection.Vertical);
             _navColumn = _tabGroup.ExtrasContainer;
             _tabColumn = _navColumn.parent as RectTransform;
-            _pageContents.Clear();
 
             _selector = PanelDropdown.CreateNew(PanelDropdown.DropdownStyles.EntryNoLabel, PickerColumn);
             _selector.ShareTitleKey = "mirror.selector";
@@ -184,38 +184,77 @@ namespace Basis.BasisUI.Mirrors
             _statusGroup.SetTitle(BasisLocalization.Get("mirror.status"));
             FitToNavColumn(_statusGroup, releaseControlSlot: true);
 
-            AddTab("mirror.size", BuildSizeTab);
-            AddTab("mirror.resolution", BuildResolutionTab);
-            AddTab("mirror.clipping", BuildClippingTab);
-            AddTab("mirror.layers", BuildLayersTab);
-            AddTab("mirror.background", BuildBackgroundTab);
-            AddTab("mirror.performance", BuildPerformanceTab);
-
-            RebuildSelector();
-
-            if (_lastTabIndex > 0 && _lastTabIndex < _tabGroup.SelectionButtons.Count &&
-                _tabGroup.SelectionButtons[_lastTabIndex] != null &&
-                _tabGroup.SelectionButtons[_lastTabIndex].gameObject.activeSelf)
+            PanelButton reset = PanelButton.CreateNew(_navColumn);
+            Basis.Scripts.UI.BasisExactClick.Mark(reset);
+            reset.Descriptor.SetTitle(BasisLocalization.Get("mirror.reset"));
+            // The column is narrow and this is a long line in some languages.
+            if (reset.Descriptor.TitleLabel != null)
             {
-                _tabGroup.SelectionButtons[_lastTabIndex].OnClicked?.Invoke();
+                reset.Descriptor.TitleLabel.fontSizeMax = reset.Descriptor.TitleLabel.fontSize;
+                reset.Descriptor.TitleLabel.fontSizeMin = 16f;
+                reset.Descriptor.TitleLabel.enableAutoSizing = true;
+            }
+            reset.OnClicked += () =>
+            {
+                if (_activeMirror == null)
+                {
+                    return;
+                }
+                BasisMirrorSettingsStore.ResetToDefaults(_activeMirror);
+                ApplyActiveMirrorToControls();
+            };
+
+            BuildPage();
+            RebuildSelector();
+        }
+
+        /// <summary>
+        /// One page beside the column with the picker. It is the only tab of its group and has no name, therefore the tab
+        /// buttons stay away and a link to one of the tabs there were before still leads here.
+        /// </summary>
+        private void BuildPage()
+        {
+            PanelTabPage tab = PanelTabPage.CreateVertical(_tabGroup.Descriptor.ContentParent);
+            _page = tab.Descriptor.ContentParent;
+            ClampScrollViewport(_page);
+            PanelScrollMemory.Attach(_page, "mirror");
+            _tabGroup.AddTab(string.Empty, () => { }, tab);
+            _tabGroup.TabButtonParent.gameObject.SetActive(false);
+
+            BuildMainRows(_page);
+            _layersSection = AddSection("mirror.layers", BuildLayerRows);
+            _backgroundSection = AddSection("mirror.background", BuildBackgroundRows);
+            _performanceSection = AddSection("mirror.performance", BuildPerformanceRows);
+            PanelSectionToggle advanced = SettingsProviderGraphicsRows.AddGroup(_page, _page, "ui.advanced", BuildAdvancedRows);
+            advanced.Descriptor.SetTooltip(BasisLocalization.Get("mirror.clipping.description"));
+            advanced.Descriptor.AddOldTitles("mirror.clipping");
+        }
+
+        private PanelSectionToggle AddSection(string titleKey, System.Action<RectTransform> rows)
+        {
+            PanelSectionToggle section = SettingsProviderGraphicsRows.AddGroup(_page, _page, titleKey, rows);
+            section.Descriptor.SetTooltip(BasisLocalization.Get(titleKey + ".description"));
+            return section;
+        }
+
+        /// <summary>A named row. What it does is told when it is pointed at.</summary>
+        private static void Name(PanelComponent row, string titleKey, bool explained)
+        {
+            row.Descriptor.SetTitle(BasisLocalization.Get(titleKey));
+            if (explained)
+            {
+                row.Descriptor.SetTooltip(BasisLocalization.Get(titleKey + ".description"));
             }
         }
 
-        private int AddTab(string tabKey, System.Action<RectTransform> build)
+        private static PanelSlider AddSlider(RectTransform parent, string titleKey, float min, float max, bool whole, int decimals, ValueDisplayMode mode, float fallback, bool explained)
         {
-            PanelTabPage page = PanelTabPage.CreateVertical(_tabGroup.Descriptor.ContentParent);
-            PanelElementDescriptor descriptor = page.Descriptor;
-            descriptor.SetIcon(AddressableAssets.Sprites.Mirror);
-            descriptor.SetTitle(BasisLocalization.Get(tabKey));
-
-            ClampScrollViewport(descriptor.ContentParent);
-            build(descriptor.ContentParent);
-            _pageContents.Add(descriptor.ContentParent);
-
-            int index = _tabGroup.Pages.Count;
-            PanelScrollMemory.Attach(descriptor.ContentParent, "mirror/" + tabKey);
-            _tabGroup.AddTab(BasisLocalization.Get(tabKey), () => _lastTabIndex = index, page);
-            return index;
+            PanelSlider slider = PanelSlider.CreateNew(PanelSlider.SliderStyles.Entry, parent);
+            slider.SetSliderSettings(PanelSlider.SliderSettings.Advanced(BasisLocalization.Get(titleKey), min, max, whole, decimals, mode));
+            SettingsProviderGraphicsRows.WidenTitle(slider);
+            slider.SetResetDefault(fallback);
+            Name(slider, titleKey, explained);
+            return slider;
         }
 
         private static void ClampScrollViewport(RectTransform content)
@@ -249,18 +288,6 @@ namespace Basis.BasisUI.Mirrors
 
         private RectTransform PickerColumn => _tabColumn != null ? _tabColumn : _navColumn;
 
-        private RectTransform ActivePageContent()
-        {
-            if (_tabGroup == null || _pageContents.Count == 0) return null;
-            return _pageContents[Mathf.Clamp(_tabGroup.Value, 0, _pageContents.Count - 1)];
-        }
-
-        private void RebuildPage(PanelElementDescriptor group)
-        {
-            if (group == null) return;
-            PanelElementDescriptor.RebuildLayoutChain(group.ContentParent, ActivePageContent());
-        }
-
         private void RebuildNavColumn()
         {
             if (_navColumn == null) return;
@@ -277,14 +304,16 @@ namespace Basis.BasisUI.Mirrors
             _tabGroup = null;
             _navColumn = null;
             _tabColumn = null;
-            _pageContents.Clear();
+            _page = null;
+            _layersSection = null;
+            _backgroundSection = null;
+            _performanceSection = null;
             _selector = null;
             _emptyState = null;
             _statusGroup = null;
             _presetDropdown = null;
             _widthSlider = null;
             _heightSlider = null;
-            _placementGroup = null;
             _grabbableToggle = null;
             _moveWithPlayspaceToggle = null;
             _msaaDropdown = null;
@@ -294,11 +323,9 @@ namespace Basis.BasisUI.Mirrors
             _farClipSlider = null;
             _clipOffsetSlider = null;
             _layerToggles.Clear();
-            _layerGroup = null;
             _cutoutToggle = null;
             _cutoutUnavailable = false;
             _clearFlagsDropdown = null;
-            _clearColorGroup = null;
             _clearColorPreview = null;
             _clearColorHex = null;
             _clearColorRed = null;
@@ -317,19 +344,18 @@ namespace Basis.BasisUI.Mirrors
 
         public override void OnReleaseEvent() => OnPanelClosed();
 
-        private void BuildSizeTab(RectTransform parent)
+        private void BuildMainRows(RectTransform page)
         {
-            PanelElementDescriptor group = PanelElementDescriptor.CreateNew(
-                PanelElementDescriptor.ElementStyles.Group, parent);
-            group.SetTitle(BasisLocalization.Get("mirror.size"));
-            group.SetDescription(BasisLocalization.Get("mirror.size.description"));
-            RectTransform content = group.ContentParent;
+            PanelElementDescriptor card = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, page);
+            if (card.Header != null)
+            {
+                card.Header.gameObject.SetActive(false);
+            }
+            RectTransform parent = card.ContentParent;
 
-            _widthSlider = PanelSlider.CreateNew(content);
-            _widthSlider.SetSliderSettings(PanelSlider.SliderSettings.Advanced(
-                BasisLocalization.Get("mirror.width"),
-                BasisSDKMirror.MinSurfaceSize, BasisSDKMirror.MaxSurfaceSize, false, 2, ValueDisplayMode.Meters));
-            _widthSlider.SetResetDefault(1f);
+            _widthSlider = AddSlider(parent, "mirror.width", BasisSDKMirror.MinSurfaceSize, BasisSDKMirror.MaxSurfaceSize, false, 2, ValueDisplayMode.Meters, 1f, false);
+            _widthSlider.Descriptor.SetTooltip(BasisLocalization.Get("mirror.size.description"));
+            _widthSlider.Descriptor.AddOldTitles("mirror.size");
             _widthSlider.OnValueChanged = v =>
             {
                 if (_activeMirror == null) return;
@@ -338,11 +364,8 @@ namespace Basis.BasisUI.Mirrors
                 RefreshSizeReadouts();
             };
 
-            _heightSlider = PanelSlider.CreateNew(content);
-            _heightSlider.SetSliderSettings(PanelSlider.SliderSettings.Advanced(
-                BasisLocalization.Get("mirror.height"),
-                BasisSDKMirror.MinSurfaceSize, BasisSDKMirror.MaxSurfaceSize, false, 2, ValueDisplayMode.Meters));
-            _heightSlider.SetResetDefault(1f);
+            _heightSlider = AddSlider(parent, "mirror.height", BasisSDKMirror.MinSurfaceSize, BasisSDKMirror.MaxSurfaceSize, false, 2, ValueDisplayMode.Meters, 1f, false);
+            _heightSlider.Descriptor.SetTooltip(BasisLocalization.Get("mirror.size.description"));
             _heightSlider.OnValueChanged = v =>
             {
                 if (_activeMirror == null) return;
@@ -351,47 +374,10 @@ namespace Basis.BasisUI.Mirrors
                 RefreshSizeReadouts();
             };
 
-            _placementGroup = PanelElementDescriptor.CreateNew(
-                PanelElementDescriptor.ElementStyles.Group, parent);
-            _placementGroup.SetTitle(BasisLocalization.Get("mirror.placement"));
-            _placementGroup.SetDescription(BasisLocalization.Get("mirror.placement.description"));
-            RectTransform placementContent = _placementGroup.ContentParent;
-
-            _grabbableToggle = PanelToggle.CreateNewEntry(placementContent);
-            _grabbableToggle.LiveFavouriteKey = GrabbableFavourite;
-            _grabbableToggle.Descriptor.SetTitle(BasisLocalization.Get("mirror.grabbable"));
-            _grabbableToggle.Descriptor.SetDescription(BasisLocalization.Get("mirror.grabbable.description"));
-            _grabbableToggle.OnValueChanged = v =>
-            {
-                if (_activeMirror == null) return;
-                BasisMirrorSettingsStore.SetPersonalMirrorGrabbable(_activeMirror, v);
-                Persist();
-            };
-
-            _moveWithPlayspaceToggle = PanelToggle.CreateNewEntry(placementContent);
-            _moveWithPlayspaceToggle.LiveFavouriteKey = MoveWithPlayspaceFavourite;
-            _moveWithPlayspaceToggle.Descriptor.SetTitle(BasisLocalization.Get("mirror.moveWithPlayspace"));
-            _moveWithPlayspaceToggle.Descriptor.SetDescription(BasisLocalization.Get("mirror.moveWithPlayspace.description"));
-            _moveWithPlayspaceToggle.OnValueChanged = v =>
-            {
-                if (_activeMirror == null) return;
-                BasisMirrorSettingsStore.SetPersonalMirrorMovesWithPlayspace(_activeMirror, v);
-                Persist();
-            };
-        }
-
-        private void BuildResolutionTab(RectTransform parent)
-        {
-            PanelElementDescriptor group = PanelElementDescriptor.CreateNew(
-                PanelElementDescriptor.ElementStyles.Group, parent);
-            group.SetTitle(BasisLocalization.Get("mirror.resolution"));
-            group.SetDescription(BasisLocalization.Get("mirror.resolution.description"));
-            RectTransform content = group.ContentParent;
-
-            _presetDropdown = PanelDropdown.CreateNewEntry(content);
-            _presetDropdown.Descriptor.SetTitle(BasisLocalization.Get("mirror.preset"));
-            _presetDropdown.Descriptor.SetDescription(BasisLocalization.Get("mirror.preset.description"));
+            _presetDropdown = PanelDropdown.CreateNewEntry(parent);
+            Name(_presetDropdown, "mirror.resolution", true);
             _presetDropdown.AssignEntries(BuildPresetLabels());
+            _presetDropdown.Descriptor.AddOldTitles("mirror.preset");
             _presetDropdown.OnValueChanged = _ =>
             {
                 if (_activeMirror == null || _presetDropdown == null) return;
@@ -405,9 +391,31 @@ namespace Basis.BasisUI.Mirrors
                 ApplyActiveMirrorToControls();
             };
 
-            _msaaDropdown = PanelDropdown.CreateNewEntry(content);
-            _msaaDropdown.Descriptor.SetTitle(BasisLocalization.Get("mirror.msaa"));
-            _msaaDropdown.Descriptor.SetDescription(BasisLocalization.Get("mirror.msaa.description"));
+            _grabbableToggle = PanelToggle.CreateNewEntry(parent);
+            Name(_grabbableToggle, "mirror.grabbable", true);
+            _grabbableToggle.LiveFavouriteKey = GrabbableFavourite;
+            _grabbableToggle.OnValueChanged = v =>
+            {
+                if (_activeMirror == null) return;
+                BasisMirrorSettingsStore.SetPersonalMirrorGrabbable(_activeMirror, v);
+                Persist();
+            };
+
+            _moveWithPlayspaceToggle = PanelToggle.CreateNewEntry(parent);
+            Name(_moveWithPlayspaceToggle, "mirror.moveWithPlayspace", true);
+            _moveWithPlayspaceToggle.LiveFavouriteKey = MoveWithPlayspaceFavourite;
+            _moveWithPlayspaceToggle.OnValueChanged = v =>
+            {
+                if (_activeMirror == null) return;
+                BasisMirrorSettingsStore.SetPersonalMirrorMovesWithPlayspace(_activeMirror, v);
+                Persist();
+            };
+        }
+
+        private void BuildAdvancedRows(RectTransform parent)
+        {
+            _msaaDropdown = PanelDropdown.CreateNewEntry(parent);
+            Name(_msaaDropdown, "mirror.msaa", true);
             _msaaDropdown.AssignEntries(BuildMsaaLabels());
             _msaaDropdown.OnValueChanged = _ =>
             {
@@ -419,9 +427,8 @@ namespace Basis.BasisUI.Mirrors
                 RefreshStatus();
             };
 
-            _depthDropdown = PanelDropdown.CreateNewEntry(content);
-            _depthDropdown.Descriptor.SetTitle(BasisLocalization.Get("mirror.depthBits"));
-            _depthDropdown.Descriptor.SetDescription(BasisLocalization.Get("mirror.depthBits.description"));
+            _depthDropdown = PanelDropdown.CreateNewEntry(parent);
+            Name(_depthDropdown, "mirror.depthBits", true);
             _depthDropdown.AssignEntries(BuildDepthLabels());
             _depthDropdown.OnValueChanged = _ =>
             {
@@ -432,33 +439,15 @@ namespace Basis.BasisUI.Mirrors
                 Persist();
             };
 
-            _viewerCapSlider = PanelSlider.CreateNew(content);
-            _viewerCapSlider.SetSliderSettings(PanelSlider.SliderSettings.Advanced(
-                BasisLocalization.Get("mirror.secondaryViewerCap"),
-                BasisSDKMirror.MinResolution, BasisSDKMirror.MaxResolution, true, 0, ValueDisplayMode.Raw));
-            _viewerCapSlider.Descriptor.SetDescription(BasisLocalization.Get("mirror.secondaryViewerCap.description"));
-            _viewerCapSlider.SetResetDefault(1024f);
+            _viewerCapSlider = AddSlider(parent, "mirror.secondaryViewerCap", BasisSDKMirror.MinResolution, BasisSDKMirror.MaxResolution, true, 0, ValueDisplayMode.Raw, 1024f, true);
             _viewerCapSlider.OnValueChanged = v =>
             {
                 if (_activeMirror == null) return;
                 _activeMirror.SecondaryViewerResolutionCap = Mathf.RoundToInt(v);
                 Persist();
             };
-        }
 
-        private void BuildClippingTab(RectTransform parent)
-        {
-            PanelElementDescriptor group = PanelElementDescriptor.CreateNew(
-                PanelElementDescriptor.ElementStyles.Group, parent);
-            group.SetTitle(BasisLocalization.Get("mirror.clipping"));
-            group.SetDescription(BasisLocalization.Get("mirror.clipping.description"));
-            RectTransform content = group.ContentParent;
-
-            _nearClipSlider = PanelSlider.CreateNew(content);
-            _nearClipSlider.SetSliderSettings(PanelSlider.SliderSettings.Advanced(
-                BasisLocalization.Get("mirror.nearClip"),
-                BasisSDKMirror.MinNearClip, BasisSDKMirror.MaxNearClip, false, 3, ValueDisplayMode.Meters));
-            _nearClipSlider.SetResetDefault(0.01f);
+            _nearClipSlider = AddSlider(parent, "mirror.nearClip", BasisSDKMirror.MinNearClip, BasisSDKMirror.MaxNearClip, false, 3, ValueDisplayMode.Meters, 0.01f, false);
             _nearClipSlider.OnValueChanged = v =>
             {
                 if (_activeMirror == null) return;
@@ -466,11 +455,7 @@ namespace Basis.BasisUI.Mirrors
                 Persist();
             };
 
-            _farClipSlider = PanelSlider.CreateNew(content);
-            _farClipSlider.SetSliderSettings(PanelSlider.SliderSettings.Advanced(
-                BasisLocalization.Get("mirror.farClip"),
-                BasisSDKMirror.MinFarClip, BasisSDKMirror.MaxFarClip, false, 1, ValueDisplayMode.Meters));
-            _farClipSlider.SetResetDefault(25f);
+            _farClipSlider = AddSlider(parent, "mirror.farClip", BasisSDKMirror.MinFarClip, BasisSDKMirror.MaxFarClip, false, 1, ValueDisplayMode.Meters, 25f, false);
             _farClipSlider.OnValueChanged = v =>
             {
                 if (_activeMirror == null) return;
@@ -478,28 +463,19 @@ namespace Basis.BasisUI.Mirrors
                 Persist();
             };
 
-            _clipOffsetSlider = PanelSlider.CreateNew(content);
-            _clipOffsetSlider.SetSliderSettings(PanelSlider.SliderSettings.Advanced(
-                BasisLocalization.Get("mirror.clipPlaneOffset"),
-                BasisSDKMirror.MinClipPlaneOffset, BasisSDKMirror.MaxClipPlaneOffset, false, 3, ValueDisplayMode.Meters));
-            _clipOffsetSlider.Descriptor.SetDescription(BasisLocalization.Get("mirror.clipPlaneOffset.description"));
-            _clipOffsetSlider.SetResetDefault(0.05f);
+            _clipOffsetSlider = AddSlider(parent, "mirror.clipPlaneOffset", BasisSDKMirror.MinClipPlaneOffset, BasisSDKMirror.MaxClipPlaneOffset, false, 3, ValueDisplayMode.Meters, 0.05f, true);
             _clipOffsetSlider.OnValueChanged = v =>
             {
                 if (_activeMirror == null) return;
                 _activeMirror.SurfaceClipOffset = v;
                 Persist();
             };
+
+            ApplyActiveMirrorToControls();
         }
 
-        private void BuildLayersTab(RectTransform parent)
+        private void BuildLayerRows(RectTransform parent)
         {
-            _layerGroup = PanelElementDescriptor.CreateNew(
-                PanelElementDescriptor.ElementStyles.Group, parent);
-            _layerGroup.SetTitle(BasisLocalization.Get("mirror.layers"));
-            _layerGroup.SetDescription(BasisLocalization.Get("mirror.layers.description"));
-            RectTransform content = _layerGroup.ContentParent;
-
             _layerToggles.Clear();
             for (int Layer = 0; Layer < 32; Layer++)
             {
@@ -507,7 +483,7 @@ namespace Basis.BasisUI.Mirrors
                 if (string.IsNullOrEmpty(layerName)) continue;
 
                 int captured = Layer;
-                PanelToggle toggle = PanelToggle.CreateNewEntry(content);
+                PanelToggle toggle = PanelToggle.CreateNewEntry(parent);
                 toggle.Descriptor.SetTitle(BasisLocalization.GetLayerName(Layer));
                 toggle.OnValueChanged = v =>
                 {
@@ -519,19 +495,14 @@ namespace Basis.BasisUI.Mirrors
                 };
                 _layerToggles.Add(captured, toggle);
             }
+
+            ApplyActiveMirrorToControls();
         }
 
-        private void BuildBackgroundTab(RectTransform parent)
+        private void BuildBackgroundRows(RectTransform parent)
         {
-            PanelElementDescriptor group = PanelElementDescriptor.CreateNew(
-                PanelElementDescriptor.ElementStyles.Group, parent);
-            group.SetTitle(BasisLocalization.Get("mirror.background"));
-            group.SetDescription(BasisLocalization.Get("mirror.background.description"));
-            RectTransform content = group.ContentParent;
-
-            _cutoutToggle = PanelToggle.CreateNewEntry(content);
-            _cutoutToggle.Descriptor.SetTitle(BasisLocalization.Get("mirror.cutout"));
-            _cutoutToggle.Descriptor.SetDescription(BasisLocalization.Get("mirror.cutout.description"));
+            _cutoutToggle = PanelToggle.CreateNewEntry(parent);
+            Name(_cutoutToggle, "mirror.cutout", true);
             _cutoutToggle.OnValueChanged = v =>
             {
                 if (_activeMirror == null) return;
@@ -546,8 +517,8 @@ namespace Basis.BasisUI.Mirrors
                 RefreshStatus();
             };
 
-            _clearFlagsDropdown = PanelDropdown.CreateNewEntry(content);
-            _clearFlagsDropdown.Descriptor.SetTitle(BasisLocalization.Get("mirror.clearFlags"));
+            _clearFlagsDropdown = PanelDropdown.CreateNewEntry(parent);
+            Name(_clearFlagsDropdown, "mirror.clearFlags", false);
             _clearFlagsDropdown.AssignLocalizedEntries(ClearFlagEntries(), ClearFlagKeys());
             _clearFlagsDropdown.OnValueChanged = _ =>
             {
@@ -559,16 +530,10 @@ namespace Basis.BasisUI.Mirrors
                 ApplyClearControlsVisibility();
             };
 
-            _clearColorGroup = PanelElementDescriptor.CreateNew(
-                PanelElementDescriptor.ElementStyles.Group, parent);
-            _clearColorGroup.SetTitle(BasisLocalization.Get("mirror.clearColor"));
-            RectTransform colorContent = _clearColorGroup.ContentParent;
-
-            _clearColorPreview = PanelImage.CreateNew(colorContent);
-            _clearColorPreview.SetSize(new Vector2(200, 30));
-
-            _clearColorHex = PanelTextField.CreateNewEntry(colorContent);
-            _clearColorHex.Descriptor.SetTitle(BasisLocalization.Get("mirror.clearColor.hex"));
+            _clearColorHex = PanelTextField.CreateNewEntry(parent);
+            Name(_clearColorHex, "mirror.clearColor.hex", false);
+            _clearColorHex.Descriptor.AddOldTitles("mirror.clearColor");
+            _clearColorHex.Descriptor.SearchStandIn = _clearFlagsDropdown.Descriptor;
             _clearColorHex.OnValueChanged = hex =>
             {
                 if (_activeMirror == null) return;
@@ -578,17 +543,29 @@ namespace Basis.BasisUI.Mirrors
                 RefreshClearColorControls();
             };
 
-            _clearColorRed = CreateChannelSlider(colorContent, "mirror.clearColor.red", 0);
-            _clearColorGreen = CreateChannelSlider(colorContent, "mirror.clearColor.green", 1);
-            _clearColorBlue = CreateChannelSlider(colorContent, "mirror.clearColor.blue", 2);
+            Transform slot = _clearColorHex.Descriptor.Header != null ? _clearColorHex.Descriptor.Header.Find("Title/Element") : null;
+            _clearColorPreview = PanelImage.CreateNew(slot != null ? slot.parent : parent);
+            _clearColorPreview.SetSize(new Vector2(58, 58));
+            if (slot != null)
+            {
+                _clearColorPreview.transform.SetSiblingIndex(slot.GetSiblingIndex());
+                if (slot.parent.TryGetComponent(out HorizontalOrVerticalLayoutGroup line))
+                {
+                    line.spacing = 12f;
+                }
+            }
+
+            _clearColorRed = CreateChannelSlider(parent, "mirror.clearColor.red", 0);
+            _clearColorGreen = CreateChannelSlider(parent, "mirror.clearColor.green", 1);
+            _clearColorBlue = CreateChannelSlider(parent, "mirror.clearColor.blue", 2);
+
+            ApplyActiveMirrorToControls();
         }
 
         private PanelSlider CreateChannelSlider(RectTransform parent, string titleKey, int channel)
         {
-            PanelSlider slider = PanelSlider.CreateNew(parent);
-            slider.SetSliderSettings(PanelSlider.SliderSettings.Advanced(
-                BasisLocalization.Get(titleKey), 0f, 255f, true, 0, ValueDisplayMode.Raw));
-            slider.SetResetDefault(0f);
+            PanelSlider slider = AddSlider(parent, titleKey, 0f, 255f, true, 0, ValueDisplayMode.Raw, 0f, false);
+            slider.Descriptor.SearchStandIn = _clearFlagsDropdown.Descriptor;
             slider.OnValueChanged = v =>
             {
                 if (_activeMirror == null) return;
@@ -601,20 +578,9 @@ namespace Basis.BasisUI.Mirrors
             return slider;
         }
 
-        private void BuildPerformanceTab(RectTransform parent)
+        private void BuildPerformanceRows(RectTransform parent)
         {
-            PanelElementDescriptor group = PanelElementDescriptor.CreateNew(
-                PanelElementDescriptor.ElementStyles.Group, parent);
-            group.SetTitle(BasisLocalization.Get("mirror.performance"));
-            group.SetDescription(BasisLocalization.Get("mirror.performance.description"));
-            RectTransform content = group.ContentParent;
-
-            _updateIntervalSlider = PanelSlider.CreateNew(content);
-            _updateIntervalSlider.SetSliderSettings(PanelSlider.SliderSettings.Advanced(
-                BasisLocalization.Get("mirror.updateInterval"),
-                BasisSDKMirror.MinUpdateInterval, BasisSDKMirror.MaxUpdateInterval, true, 0, ValueDisplayMode.Raw));
-            _updateIntervalSlider.Descriptor.SetDescription(BasisLocalization.Get("mirror.updateInterval.description"));
-            _updateIntervalSlider.SetResetDefault(1f);
+            _updateIntervalSlider = AddSlider(parent, "mirror.updateInterval", BasisSDKMirror.MinUpdateInterval, BasisSDKMirror.MaxUpdateInterval, true, 0, ValueDisplayMode.Raw, 1f, true);
             _updateIntervalSlider.OnValueChanged = v =>
             {
                 if (_activeMirror == null) return;
@@ -622,12 +588,7 @@ namespace Basis.BasisUI.Mirrors
                 Persist();
             };
 
-            _cullDistanceSlider = PanelSlider.CreateNew(content);
-            _cullDistanceSlider.SetSliderSettings(PanelSlider.SliderSettings.Advanced(
-                BasisLocalization.Get("mirror.cullDistance"),
-                0f, BasisSDKMirror.MaxRateDistance, false, 1, ValueDisplayMode.Meters));
-            _cullDistanceSlider.Descriptor.SetDescription(BasisLocalization.Get("mirror.cullDistance.description"));
-            _cullDistanceSlider.SetResetDefault(25f);
+            _cullDistanceSlider = AddSlider(parent, "mirror.cullDistance", 0f, BasisSDKMirror.MaxRateDistance, false, 1, ValueDisplayMode.Meters, 25f, true);
             _cullDistanceSlider.OnValueChanged = v =>
             {
                 if (_activeMirror == null) return;
@@ -635,12 +596,7 @@ namespace Basis.BasisUI.Mirrors
                 Persist();
             };
 
-            _fullRateSlider = PanelSlider.CreateNew(content);
-            _fullRateSlider.SetSliderSettings(PanelSlider.SliderSettings.Advanced(
-                BasisLocalization.Get("mirror.fullRateDistance"),
-                0f, BasisSDKMirror.MaxRateDistance, false, 1, ValueDisplayMode.Meters));
-            _fullRateSlider.Descriptor.SetDescription(BasisLocalization.Get("mirror.fullRateDistance.description"));
-            _fullRateSlider.SetResetDefault(4f);
+            _fullRateSlider = AddSlider(parent, "mirror.fullRateDistance", 0f, BasisSDKMirror.MaxRateDistance, false, 1, ValueDisplayMode.Meters, 4f, true);
             _fullRateSlider.OnValueChanged = v =>
             {
                 if (_activeMirror == null) return;
@@ -648,11 +604,7 @@ namespace Basis.BasisUI.Mirrors
                 Persist();
             };
 
-            _halfRateSlider = PanelSlider.CreateNew(content);
-            _halfRateSlider.SetSliderSettings(PanelSlider.SliderSettings.Advanced(
-                BasisLocalization.Get("mirror.halfRateDistance"),
-                0f, BasisSDKMirror.MaxRateDistance, false, 1, ValueDisplayMode.Meters));
-            _halfRateSlider.SetResetDefault(10f);
+            _halfRateSlider = AddSlider(parent, "mirror.halfRateDistance", 0f, BasisSDKMirror.MaxRateDistance, false, 1, ValueDisplayMode.Meters, 10f, false);
             _halfRateSlider.OnValueChanged = v =>
             {
                 if (_activeMirror == null) return;
@@ -671,17 +623,8 @@ namespace Basis.BasisUI.Mirrors
             //     Persist();
             // };
 
-            _occlusionToggle = PanelToggle.CreateNewEntry(content);
-            _occlusionToggle.Descriptor.SetTitle(BasisLocalization.Get("mirror.occlusionCulling"));
-            _occlusionToggle.OnValueChanged = v =>
-            {
-                if (_activeMirror == null) return;
-                _activeMirror.UseOcclusionCulling = v;
-                Persist();
-            };
-
-            _shadowsToggle = PanelToggle.CreateNewEntry(content);
-            _shadowsToggle.Descriptor.SetTitle(BasisLocalization.Get("mirror.shadows"));
+            _shadowsToggle = PanelToggle.CreateNewEntry(parent);
+            Name(_shadowsToggle, "mirror.shadows", false);
             _shadowsToggle.OnValueChanged = v =>
             {
                 if (_activeMirror == null) return;
@@ -689,16 +632,16 @@ namespace Basis.BasisUI.Mirrors
                 Persist();
             };
 
-            RectTransform actions = PanelElementDescriptor.BuildActionRow(content, "MirrorActions");
-            PanelButton reset = PanelButton.CreateNew(actions);
-            Basis.Scripts.UI.BasisExactClick.Mark(reset);
-            reset.Descriptor.SetTitle(BasisLocalization.Get("mirror.reset"));
-            reset.OnClicked += () =>
+            _occlusionToggle = PanelToggle.CreateNewEntry(parent);
+            Name(_occlusionToggle, "mirror.occlusionCulling", false);
+            _occlusionToggle.OnValueChanged = v =>
             {
                 if (_activeMirror == null) return;
-                BasisMirrorSettingsStore.ResetToDefaults(_activeMirror);
-                ApplyActiveMirrorToControls();
+                _activeMirror.UseOcclusionCulling = v;
+                Persist();
             };
+
+            ApplyActiveMirrorToControls();
         }
 
         private void RebuildSelector()
@@ -764,7 +707,12 @@ namespace Basis.BasisUI.Mirrors
             }
 
             bool personalMirror = BasisMirrorSettingsStore.IsPersonalMirror(_activeMirror);
-            _placementGroup?.SetActive(personalMirror);
+            bool moved = ShowRow(_grabbableToggle, personalMirror);
+            moved |= ShowRow(_moveWithPlayspaceToggle, personalMirror);
+            if (moved)
+            {
+                SettingsProviderGraphicsRows.Relayout(_grabbableToggle.transform.parent, _page);
+            }
             if (personalMirror)
             {
                 _grabbableToggle?.SetValueWithoutNotify(BasisMirrorSettingsStore.PersonalMirrorGrabbable(_activeMirror));
@@ -801,6 +749,7 @@ namespace Basis.BasisUI.Mirrors
             _occlusionToggle?.SetValueWithoutNotify(_activeMirror.UseOcclusionCulling);
             _shadowsToggle?.SetValueWithoutNotify(_activeMirror.RenderShadows);
 
+            RefreshHeadings();
             RefreshStatus();
         }
 
@@ -853,19 +802,63 @@ namespace Basis.BasisUI.Mirrors
             bool showColor = !cutout &&
                 _activeMirror.ConfiguredClearFlags == BasisSDKMirror.MirrorClearFlags.Color;
 
-            bool changed = false;
-            if (_clearFlagsDropdown != null && _clearFlagsDropdown.gameObject.activeSelf == cutout)
+            bool changed = ShowRow(_clearFlagsDropdown, !cutout);
+            changed |= ShowRow(_clearColorHex, showColor);
+            changed |= ShowRow(_clearColorRed, showColor);
+            changed |= ShowRow(_clearColorGreen, showColor);
+            changed |= ShowRow(_clearColorBlue, showColor);
+            if (changed)
             {
-                _clearFlagsDropdown.gameObject.SetActive(!cutout);
-                changed = true;
+                SettingsProviderGraphicsRows.Relayout(_clearColorHex.transform.parent, _page);
             }
-            if (_clearColorGroup != null && _clearColorGroup.gameObject.activeSelf != showColor)
-            {
-                _clearColorGroup.SetActive(showColor);
-                changed = true;
-            }
+        }
 
-            if (changed) RebuildPage(_clearColorGroup);
+        private static bool ShowRow(PanelComponent row, bool value)
+        {
+            if (row == null || row.gameObject.activeSelf == value)
+            {
+                return false;
+            }
+            row.gameObject.SetActive(value);
+            return true;
+        }
+
+        // ---- Headings ------------------------------------------------------------------------------
+
+        private void RefreshHeadings()
+        {
+            if (_activeMirror == null || _page == null)
+            {
+                return;
+            }
+            CountLayers(_activeMirror.ReflectionLayers.value, out int on, out int all);
+            _layersSection.SetState(BasisLocalization.Get("settings.graphics.state.of", on, all));
+            _backgroundSection.SetState(BasisLocalization.Get(_activeMirror.CutoutEnabled
+                ? "mirror.cutout"
+                : ClearFlagKeys()[Mathf.Clamp((int)_activeMirror.ConfiguredClearFlags, 0, ClearFlagKeys().Count - 1)]));
+            _performanceSection.SetState(PerformanceState(_activeMirror.UpdateInterval, _activeMirror.CullRange));
+        }
+
+        /// <summary>How many of the layers that have a name, and therefore a row, are set in <paramref name="mask"/>.</summary>
+        internal static void CountLayers(int mask, out int on, out int all)
+        {
+            on = 0;
+            all = 0;
+            for (int Layer = 0; Layer < 32; Layer++)
+            {
+                if (string.IsNullOrEmpty(LayerMask.LayerToName(Layer)))
+                {
+                    continue;
+                }
+                all++;
+                on += (mask & (1 << Layer)) != 0 ? 1 : 0;
+            }
+        }
+
+        internal static string PerformanceState(int interval, float range)
+        {
+            string rate = interval <= 1 ? BasisLocalization.Get("mirror.state.everyFrame") : BasisLocalization.Get("mirror.state.everyNth", interval);
+            return BasisLocalization.Get("mirror.state.upTo", rate, range.ToString("0.#"));
         }
 
         private void RefreshStatus()
@@ -904,6 +897,7 @@ namespace Basis.BasisUI.Mirrors
         private void Persist()
         {
             BasisMirrorSettingsStore.CaptureFrom(_activeMirror);
+            RefreshHeadings();
         }
 
         private static bool TryParseColor(string hex, out Color color)

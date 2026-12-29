@@ -5,5 +5,6 @@
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Basis.Framework.Calibration.Tests")]
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Basis.Framework.Sync.Tests")]
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Basis.Framework.UI.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("BasisExamples")]
 // The Cilbox shim tests moved to com.basis.shim/Tests; they still reach the same internals.
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Basis.Shims.Tests")]

@@ -170,12 +170,13 @@ public static partial class SettingsProviderIK
                 "settings.bodyTracking.bodyFit.enabled.title",
                 "settings.bodyTracking.bodyFit.enabled.description");
 
-            var maxDeviation = PanelSlider.CreateAndBind(
+            var maxDeviation = PanelSlider.CreateEntryAndBind(
                 fitParent,
                 PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.bodyFit.maxDeviation.title"), 0f, Basis.IK.BasisBodyFitCore.MaxDeviationCeiling, false, 2, ValueDisplayMode.Raw),
                 BasisSettingsDefaults.FBIKBodyFitMaxDeviation);
             if (maxDeviation != null)
             {
+                SettingsProviderGraphicsRows.WidenTitle(maxDeviation);
                 maxDeviation.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.bodyFit.maxDeviation.tooltip"));
             }
 
@@ -355,7 +356,7 @@ public static partial class SettingsProviderIK
                 solveGizmoLabels.AssignBinding(Basis.Scripts.Debugging.BasisIKSolveGizmoStages.Labels);
                 gated.Add(solveGizmoLabels.Descriptor);
 
-                var solveGizmoScale = PanelSlider.CreateAndBind(
+                var solveGizmoScale = PanelSlider.CreateEntryAndBind(
                     gizmoParent,
                     PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.ikGizmos.scale"),
                         Basis.Scripts.Debugging.BasisIKSolveGizmoStages.ScaleMin,
@@ -363,6 +364,7 @@ public static partial class SettingsProviderIK
                     Basis.Scripts.Debugging.BasisIKSolveGizmoStages.Scale);
                 if (solveGizmoScale != null)
                 {
+                    SettingsProviderGraphicsRows.WidenTitle(solveGizmoScale);
                     solveGizmoScale.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.ikGizmos.scale.tooltip"));
                     gated.Add(solveGizmoScale.Descriptor);
                 }
@@ -434,10 +436,25 @@ public static partial class SettingsProviderIK
         forgetButton.OnInstanceReleased += () => Basis.Scripts.Avatar.BasisAvatarIKStageCalibration.Persistence.OnChanged -= Refresh;
     }
 
-    /// <summary>Widens the area in which calibration accepts a tracker for a body part, for one that will not bind.</summary>
-    public static PanelSlider CreateCalibrationToleranceSlider(Component parent)
+    /// <summary>A row of a settings page, or stacked for the narrow calibration window.</summary>
+    private static PanelSlider CreateSlider(Component parent, bool stacked, PanelSlider.SliderSettings settings, BasisSettingsBinding<float> binding)
     {
-        PanelSlider slider = PanelSlider.CreateAndBind(parent,
+        PanelSlider slider = stacked ? PanelSlider.CreateAndBind(parent, settings, binding) : PanelSlider.CreateEntryAndBind(parent, settings, binding);
+        if (stacked)
+        {
+            slider.UseStackedLayout();
+        }
+        else
+        {
+            SettingsProviderGraphicsRows.WidenTitle(slider);
+        }
+        return slider;
+    }
+
+    /// <summary>Widens the area in which calibration accepts a tracker for a body part, for one that will not bind.</summary>
+    public static PanelSlider CreateCalibrationToleranceSlider(Component parent, bool stacked = false)
+    {
+        PanelSlider slider = CreateSlider(parent, stacked,
             PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("trackerLinking.tuning.calibrationTolerance"), 1f, 3f, false, 2, ValueDisplayMode.Raw),
             BasisSettingsDefaults.CalibrationTolerance);
         slider?.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.tuning.calibrationTolerance.tooltip"));
@@ -449,10 +466,11 @@ public static partial class SettingsProviderIK
     /// smaller relative to the avatar. Only affects Arm Distance mode, Auto when it picks arms, Best Fit
     /// and the arm-to-height blend.
     /// </summary>
-    public static PanelSlider CreateArmRatioSlider(Component parent)
+    public static PanelSlider CreateArmRatioSlider(Component parent, bool stacked = false)
     {
-        var slider = PanelSlider.CreateAndBind(
+        var slider = CreateSlider(
             parent,
+            stacked,
             PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.armRatio"),
                 BasisCalibrationMath.ArmRatioMin, BasisCalibrationMath.ArmRatioMax, false, 4, ValueDisplayMode.PercentageFromZeroTwoDecimals),
             BasisSettingsDefaults.ArmRatio);

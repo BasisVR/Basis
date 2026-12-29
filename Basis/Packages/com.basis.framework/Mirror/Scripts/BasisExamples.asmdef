@@ -16,7 +16,8 @@
         "Unity.Mathematics",
         "BasisNetworkCore",
         "BasisCommon",
-        "BasisGizmos"
+        "BasisGizmos",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

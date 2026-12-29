@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "Basis Framework",
+        "BasisExamples",
         "BasisSDK",
         "BasisCommon",
         "BasisNetworkCore",

@@ -126,8 +126,9 @@ namespace Basis.BasisUI
 
         private static PanelSlider Add(RectTransform parent, string title, string tooltip, float min, float max, int decimals, ValueDisplayMode display, PanelElementDescriptor standIn, string oldNameKey)
         {
-            PanelSlider slider = PanelSlider.CreateNew(parent);
+            PanelSlider slider = PanelSlider.CreateNew(PanelSlider.SliderStyles.Entry, parent);
             slider.SetSliderSettings(PanelSlider.SliderSettings.Advanced(title, min, max, false, decimals, display));
+            SettingsProviderGraphicsRows.WidenTitle(slider);
             slider.Descriptor.SetTooltip(tooltip);
             slider.Descriptor.SearchStandIn = standIn;
             if (oldNameKey != null)

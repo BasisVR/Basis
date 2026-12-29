@@ -20442,6 +20442,18 @@
       "value": "Changes here last for this session only."
     },
     {
+      "key": "mirror.state.everyFrame",
+      "value": "Every frame"
+    },
+    {
+      "key": "mirror.state.everyNth",
+      "value": "Every {0} frames"
+    },
+    {
+      "key": "mirror.state.upTo",
+      "value": "{0}, up to {1} m"
+    },
+    {
       "key": "mirror.updateInterval",
       "value": "Update Interval"
     },

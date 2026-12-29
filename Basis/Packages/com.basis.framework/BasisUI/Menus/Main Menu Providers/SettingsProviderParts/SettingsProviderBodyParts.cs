@@ -140,7 +140,8 @@ namespace Basis.BasisUI
                     BasisSettingsBinding<float> settle = Find(role).ElbowSettle;
                     if (settle != null)
                     {
-                        PanelSlider elbow = PanelSlider.CreateAndBind(_group.ContentParent, PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.smoothing.elbow"), 0f, 0.3f, false, 3, ValueDisplayMode.Raw), settle);
+                        PanelSlider elbow = PanelSlider.CreateEntryAndBind(_group.ContentParent, PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.smoothing.elbow"), 0f, 0.3f, false, 3, ValueDisplayMode.Raw), settle);
+                        SettingsProviderGraphicsRows.WidenTitle(elbow);
                         elbow.Descriptor.SetTooltip(BasisLocalization.Get("settings.smoothing.elbow.tooltip"));
                         elbow.Descriptor.AddSearchWords("settings.bodyTracking.armSwivelSmoothTime.title");
                         elbow.OnValueChanged += _ => _onChanged?.Invoke();
@@ -182,7 +183,8 @@ namespace Basis.BasisUI
                 _adaptiveRotation = AddFilter(content, "trackerLinking.parts.adaptiveRotation", "trackerLinking.parts.adaptive.tooltip", "settings.ik.title.euroFilteringRotation");
                 if (BasisSettingsDefaults.ShowDeveloperTab.RawValue)
                 {
-                    _regionScale = PanelSlider.CreateAndBind(content, PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.calibSphereScale"), 0.1f, 5f, false, 2, ValueDisplayMode.Raw), Find(_role).RegionScale);
+                    _regionScale = PanelSlider.CreateEntryAndBind(content, PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.calibSphereScale"), 0.1f, 5f, false, 2, ValueDisplayMode.Raw), Find(_role).RegionScale);
+                    SettingsProviderGraphicsRows.WidenTitle(_regionScale);
                     _regionScale.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.calibSphereScale.tooltip"));
                 }
                 _adaptivePosition.Descriptor.SearchStandIn = _smoothPosition.Descriptor;
