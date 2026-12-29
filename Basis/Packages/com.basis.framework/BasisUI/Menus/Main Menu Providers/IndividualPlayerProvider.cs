@@ -739,7 +739,8 @@ namespace Basis.BasisUI
             // ---- Loudness normalisation (receive-side, per player) ----
             PanelToggle normalizeToggle = PanelToggle.CreateNewEntry(audioGroup.ContentParent);
             normalizeToggle.Descriptor.SetTitle(BasisLocalization.Get("menu.individualPlayer.normalizeLoudness"));
-            normalizeToggle.Descriptor.SetDescription(BasisLocalization.Get("menu.individualPlayer.normalizeLoudness.description"));
+            normalizeToggle.Descriptor.SetDescription(string.Empty);
+            normalizeToggle.Descriptor.SetTooltip(BasisLocalization.Get("menu.individualPlayer.normalizeLoudness.description"));
             normalizeToggle.SetValueWithoutNotify(settings.NormalizeLoudness);
 
             normalizeToggle.OnValueChanged += async enabled =>
@@ -840,7 +841,8 @@ namespace Basis.BasisUI
             {
                 PanelDropdown recordPolicy = PanelDropdown.CreateNewEntry(voiceRecGroup.ContentParent);
                 recordPolicy.Descriptor.SetTitle(BasisLocalization.Get("menu.individualPlayer.voiceRecording.policy"));
-                recordPolicy.Descriptor.SetDescription(BasisLocalization.Get("menu.individualPlayer.voiceRecording.policy.description"));
+                recordPolicy.Descriptor.SetDescription(string.Empty);
+                recordPolicy.Descriptor.SetTooltip(BasisLocalization.Get("menu.individualPlayer.voiceRecording.policy.description"));
 
                 // Order must match BasisRecordingConsentPolicy (Ask, AlwaysAllow, AlwaysDeny).
                 List<string> recordPolicyOptions = new List<string>
@@ -1104,7 +1106,8 @@ namespace Basis.BasisUI
             {
                 PanelDropdown directConnPolicy = PanelDropdown.CreateNewEntry(p2pGroup.ContentParent);
                 directConnPolicy.Descriptor.SetTitle(BasisLocalization.Get("menu.individualPlayer.directConnection.policy"));
-                directConnPolicy.Descriptor.SetDescription(BasisLocalization.Get("menu.individualPlayer.directConnection.policy.description"));
+                directConnPolicy.Descriptor.SetDescription(string.Empty);
+                directConnPolicy.Descriptor.SetTooltip(BasisLocalization.Get("menu.individualPlayer.directConnection.policy.description"));
 
                 // Order must match BasisDirectConnectionPolicy (Ask, AlwaysAccept, AlwaysDecline).
                 List<string> policyOptions = new List<string>
@@ -1598,7 +1601,8 @@ namespace Basis.BasisUI
 
             PanelToggle audioDebugToggle = PanelToggle.CreateNewEntry(audioDebugGroup.ContentParent);
             audioDebugToggle.Descriptor.SetTitle(BasisLocalization.Get("menu.individualPlayer.showAudioDebug"));
-            audioDebugToggle.Descriptor.SetDescription(BasisLocalization.Get("menu.individualPlayer.showAudioDebug.description"));
+            audioDebugToggle.Descriptor.SetDescription(string.Empty);
+            audioDebugToggle.Descriptor.SetTooltip(BasisLocalization.Get("menu.individualPlayer.showAudioDebug.description"));
             audioDebugToggle.AssignBinding(BasisSettingsDefaults.AudioDebugEnabled);
 
             PanelToggle[] audioSections =
@@ -1654,7 +1658,8 @@ namespace Basis.BasisUI
 
             PanelToggle avatarDataDebugToggle = PanelToggle.CreateNewEntry(avatarDataDebugGroup.ContentParent);
             avatarDataDebugToggle.Descriptor.SetTitle(BasisLocalization.Get("menu.individualPlayer.showAvatarDataDebug"));
-            avatarDataDebugToggle.Descriptor.SetDescription(BasisLocalization.Get("menu.individualPlayer.showAvatarDataDebug.description"));
+            avatarDataDebugToggle.Descriptor.SetDescription(string.Empty);
+            avatarDataDebugToggle.Descriptor.SetTooltip(BasisLocalization.Get("menu.individualPlayer.showAvatarDataDebug.description"));
             avatarDataDebugToggle.AssignBinding(BasisSettingsDefaults.AvatarDataDebugEnabled);
 
             PanelToggle[] avatarDataSections =

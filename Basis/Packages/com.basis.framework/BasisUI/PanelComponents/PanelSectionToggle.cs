@@ -37,6 +37,7 @@ namespace Basis.BasisUI
         private GameObject _generatedArrowObject;
         private TextMeshProUGUI _stateLabel;
         private LayoutElement _stateLayout;
+        private Color _stateColor;
         private GameObject _stateObject;
         private string _title = string.Empty;
         private PanelSectionToggleMarker _marker;
@@ -193,9 +194,9 @@ namespace Basis.BasisUI
         /// <summary>
         /// A few dim words between the title and the arrow that say how the section is set, so it need not be opened to
         /// see that. They take their width from the title and are no part of it: search, shares and the remembered open
-        /// state go by the title alone. Empty takes them away.
+        /// state go by the title alone. Empty takes them away. <paramref name="color"/> is for a state that needs attention.
         /// </summary>
-        public void SetState(string text)
+        public void SetState(string text, Color? color = null)
         {
             bool shown = !string.IsNullOrEmpty(text);
             if (_stateLabel == null && (!shown || !CreateStateLabel()))
@@ -204,6 +205,7 @@ namespace Basis.BasisUI
             }
 
             _stateObject.SetActive(shown);
+            _stateLabel.color = color ?? _stateColor;
             if (!shown || string.Equals(_stateLabel.text, text))
             {
                 return;
@@ -247,7 +249,7 @@ namespace Basis.BasisUI
             _stateLabel.fontSize = title.fontSize * StateTextScale;
             Color color = title.color;
             color.a *= 0.7f;
-            _stateLabel.color = color;
+            _stateColor = color;
 
             _stateLayout = _stateObject.AddComponent<LayoutElement>();
             return true;

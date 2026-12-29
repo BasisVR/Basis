@@ -10,7 +10,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 45187570358127941, guid: 39635a6f162161b4886f452055cf7169, type: 3}
       propertyPath: m_PreferredHeight
-      value: 0
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 113480404192910959, guid: 39635a6f162161b4886f452055cf7169, type: 3}
       propertyPath: <Header>k__BackingField
