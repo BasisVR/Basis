@@ -17,6 +17,12 @@
       "address": "FallbackSphere",
       "group": "Basis Foundation Assets",
       "labels": []
+    },
+    {
+      "path": "MeshRegions/Runtime/Shaders/BasisMeshRegions.compute",
+      "address": "Packages/com.basis.framework/MeshRegions/Runtime/Shaders/BasisMeshRegions.compute",
+      "group": "Basis Foundation Assets",
+      "labels": []
     }
   ]
 }

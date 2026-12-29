@@ -55,6 +55,7 @@ MonoBehaviour:
   - Basis.Scripts.BasisSdk.Constraints.BasisTwistCorrection
   - Basis.Scripts.BasisSdk.Constraints.BasisTwoBoneIK
   - Basis.Scripts.BasisSdk.Constraints.BasisChainIK
+  - Basis.Scripts.BasisSdk.MeshRegions.BasisMeshRegionSelector
   - BasisPickupSyncNetworking
   - BasisObjectSyncNetworking
   - Basis.Scripts.Networking.Sync.BasisSyncedObject
@@ -172,6 +173,7 @@ MonoBehaviour:
   - HVR.Vixxy.HVRVixxyMenuItem
   - HVR.Vixxy.HVRVixxyAggregator
   - HVR.Basis.Comms.HVRMeasure
+  - HVR.Basis.Comms.HVRComponentCondition
   - Basis.Shims.BasisPermissionEventShim
   - BasisPlatformSwitch
   - Basis.Shims.BasisPlatformEventShim
