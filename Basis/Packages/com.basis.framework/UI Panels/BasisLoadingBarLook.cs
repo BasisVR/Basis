@@ -54,7 +54,7 @@ namespace Basis.Scripts.UI.UI_Panels
         {
             if (_material == null)
             {
-                Shader shader = Resources.Load<Shader>("BasisMenuShape");
+                Shader shader = UiShape.MenuShader;
                 if (shader == null)
                 {
                     return null;

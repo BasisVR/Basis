@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
 
@@ -16,7 +17,7 @@ namespace Basis.BasisUI.Styling
     public partial class UiShape : MonoBehaviour, IMeshModifier, IMaterialModifier
     {
         public const AdditionalCanvasShaderChannels Channels = AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.TexCoord2;
-        private const string ShaderPath = "BasisMenuShape";
+        private const string ShaderAddress = "BasisMenuShape";
         private const float EdgeRoom = 3f, OutlineShare = 72f / 256f, OutlineFill = 55f / 255f;
 
         public enum Finish
@@ -74,6 +75,7 @@ namespace Basis.BasisUI.Styling
         [NoAutoStaticsCleanup] private static readonly Dictionary<Shader, bool> KnownShaders = new Dictionary<Shader, bool>();
         [NoAutoStaticsCleanup] private static readonly List<Image> Found = new List<Image>();
         [NoAutoStaticsCleanup] private static Shader _shader;
+        private static bool _sought;
 
         [SerializeField, HideInInspector] private Finish _finish;
         [SerializeField, HideInInspector] private float _radius;
@@ -142,11 +144,21 @@ namespace Basis.BasisUI.Styling
         }
         private static bool Ready()
         {
-            if (_shader == null)
+            Shader shader = MenuShader;
+            return shader != null && shader.isSupported;
+        }
+        /// <summary>What the shapes are drawn with, none when it could not be loaded.</summary>
+        public static Shader MenuShader
+        {
+            get
             {
-                _shader = Resources.Load<Shader>(ShaderPath);
+                if (_shader == null && !_sought)
+                {
+                    _sought = true;
+                    _shader = Addressables.LoadAssetAsync<Shader>(ShaderAddress).WaitForCompletion();
+                }
+                return _shader;
             }
-            return _shader != null && _shader.isSupported;
         }
         private static Finish FinishOf(Image image)
         {
