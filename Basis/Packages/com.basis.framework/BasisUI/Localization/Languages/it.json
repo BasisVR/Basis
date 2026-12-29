@@ -19,22 +19,6 @@
       "value": "Altri {0} sono usciti"
     },
     {
-      "key": "settings.chat.menuStyle",
-      "value": "Stile del menu"
-    },
-    {
-      "key": "settings.chat.menuStyle.tooltip",
-      "value": "Come viene disegnato e si muove il menu."
-    },
-    {
-      "key": "settings.chat.menuStyle.modern",
-      "value": "Moderno"
-    },
-    {
-      "key": "settings.chat.menuStyle.classic",
-      "value": "Classico"
-    },
-    {
       "key": "settings.chat.reducedMotion",
       "value": "Movimento ridotto"
     },
@@ -1029,8 +1013,12 @@
     { "key": "trackerLinking.alsoCalled", "value": "Chiamato anche: {0}" },
     { "key": "trackerLinking.devices.attention", "value": "Richiede attenzione" },
     { "key": "trackerLinking.devices.controllers", "value": "Controller" },
-    { "key": "trackerLinking.devices.trackers", "value": "Tracker" },
-    { "key": "trackerLinking.devices.all", "value": "Per tutti i dispositivi" },
+    { "key": "trackerLinking.devices.lowerArms", "value": "Avambracci" },
+    { "key": "trackerLinking.devices.hands", "value": "Mani" },
+    { "key": "trackerLinking.devices.lowerLegs", "value": "Stinchi" },
+    { "key": "trackerLinking.devices.feet", "value": "Piedi" },
+    { "key": "trackerLinking.devices.trackers", "value": "Altri tracker" },
+    { "key": "trackerLinking.devices.all", "value": "Rilevamento dispositivi" },
     { "key": "trackerLinking.devices.none.description", "value": "Accendine uno e apparirà qui. Il visore non va configurato." },
     { "key": "trackerLinking.devices.row.tooltip", "value": "Premi per aprire tutto ciò che si può impostare per questo dispositivo." },
     { "key": "trackerLinking.devices.drives", "value": "Muove {0}" },
@@ -1056,6 +1044,10 @@
     { "key": "trackerLinking.devices.handOffset.tooltip", "value": "Sposta e ruota solo la mano del tuo avatar. Il controller e il suo puntatore restano dove sono." },
     { "key": "trackerLinking.devices.handOffset.position.tooltip", "value": "Sposta la mano lungo i suoi assi, in metri reali." },
     { "key": "trackerLinking.devices.handOffset.rotation.tooltip", "value": "Ruota la mano attorno ai suoi assi: X la inclina su e giù, Y la gira a sinistra e a destra, Z la fa rollare." },
+    { "key": "trackerLinking.devices.pointerOffset", "value": "Scostamento del puntatore" },
+    { "key": "trackerLinking.devices.pointerOffset.tooltip", "value": "Sposta e ruota solo il laser di questo controller. Il controller e la mano del tuo avatar restano dove sono." },
+    { "key": "trackerLinking.devices.pointerOffset.position.tooltip", "value": "Sposta il punto in cui parte il laser lungo i suoi assi, in metri reali." },
+    { "key": "trackerLinking.devices.pointerOffset.rotation.tooltip", "value": "Ruota il laser: X punta su e giù, Y a sinistra e a destra. Z lo gira solo su se stesso." },
     { "key": "trackerLinking.devices.ignoreWhole", "value": "Intero dispositivo" },
     { "key": "trackerLinking.devices.use", "value": "Usa questo dispositivo per" },
     { "key": "trackerLinking.devices.offset.none", "value": "Nessuno" },
@@ -6630,10 +6622,6 @@
     {
       "key": "loading.stage.ready",
       "value": "Pronto"
-    },
-    {
-      "key": "loading.bar.seconds",
-      "value": "{0} s"
     },
     {
       "key": "settings.bodyTracking.elbowReachSoftness.title",

@@ -19,22 +19,6 @@
       "value": "{0} autres ont quitté"
     },
     {
-      "key": "settings.chat.menuStyle",
-      "value": "Style du menu"
-    },
-    {
-      "key": "settings.chat.menuStyle.tooltip",
-      "value": "Apparence et mouvements du menu."
-    },
-    {
-      "key": "settings.chat.menuStyle.modern",
-      "value": "Moderne"
-    },
-    {
-      "key": "settings.chat.menuStyle.classic",
-      "value": "Classique"
-    },
-    {
       "key": "settings.chat.reducedMotion",
       "value": "Animations réduites"
     },
@@ -1029,8 +1013,12 @@
     { "key": "trackerLinking.alsoCalled", "value": "Aussi appelé : {0}" },
     { "key": "trackerLinking.devices.attention", "value": "À vérifier" },
     { "key": "trackerLinking.devices.controllers", "value": "Manettes" },
-    { "key": "trackerLinking.devices.trackers", "value": "Trackers" },
-    { "key": "trackerLinking.devices.all", "value": "Pour tous les appareils" },
+    { "key": "trackerLinking.devices.lowerArms", "value": "Avant-bras" },
+    { "key": "trackerLinking.devices.hands", "value": "Mains" },
+    { "key": "trackerLinking.devices.lowerLegs", "value": "Tibias" },
+    { "key": "trackerLinking.devices.feet", "value": "Pieds" },
+    { "key": "trackerLinking.devices.trackers", "value": "Autres trackers" },
+    { "key": "trackerLinking.devices.all", "value": "Détection des appareils" },
     { "key": "trackerLinking.devices.none.description", "value": "Allumez-en un et il apparaît ici. Le casque lui-même n'a rien à régler." },
     { "key": "trackerLinking.devices.row.tooltip", "value": "Appuyez pour ouvrir tout ce qui peut être réglé pour cet appareil." },
     { "key": "trackerLinking.devices.drives", "value": "Pilote {0}" },
@@ -1056,6 +1044,10 @@
     { "key": "trackerLinking.devices.handOffset.tooltip", "value": "Déplace et tourne uniquement la main de votre avatar. La manette et son pointeur restent en place." },
     { "key": "trackerLinking.devices.handOffset.position.tooltip", "value": "Déplace la main le long de ses propres axes, en mètres réels." },
     { "key": "trackerLinking.devices.handOffset.rotation.tooltip", "value": "Tourne la main autour de ses propres axes : X l'incline de haut en bas, Y la tourne de gauche à droite, Z la fait rouler." },
+    { "key": "trackerLinking.devices.pointerOffset", "value": "Décalage du pointeur" },
+    { "key": "trackerLinking.devices.pointerOffset.tooltip", "value": "Déplace et tourne uniquement le laser de cette manette. La manette et la main de votre avatar restent en place." },
+    { "key": "trackerLinking.devices.pointerOffset.position.tooltip", "value": "Déplace le point de départ du laser le long de ses propres axes, en mètres réels." },
+    { "key": "trackerLinking.devices.pointerOffset.rotation.tooltip", "value": "Tourne le laser : X vise en haut et en bas, Y à gauche et à droite. Z le tourne seulement sur lui-même." },
     { "key": "trackerLinking.devices.ignoreWhole", "value": "Appareil entier" },
     { "key": "trackerLinking.devices.use", "value": "Utiliser cet appareil pour" },
     { "key": "trackerLinking.devices.offset.none", "value": "Aucun" },
@@ -6630,10 +6622,6 @@
     {
       "key": "loading.stage.ready",
       "value": "Prêt"
-    },
-    {
-      "key": "loading.bar.seconds",
-      "value": "{0} s"
     },
     {
       "key": "settings.bodyTracking.elbowReachSoftness.title",

@@ -19,22 +19,6 @@
       "value": "另有 {0} 人離開"
     },
     {
-      "key": "settings.chat.menuStyle",
-      "value": "選單樣式"
-    },
-    {
-      "key": "settings.chat.menuStyle.tooltip",
-      "value": "選單的外觀與動畫方式。"
-    },
-    {
-      "key": "settings.chat.menuStyle.modern",
-      "value": "現代"
-    },
-    {
-      "key": "settings.chat.menuStyle.classic",
-      "value": "經典"
-    },
-    {
       "key": "settings.chat.reducedMotion",
       "value": "減少動態效果"
     },
@@ -1029,8 +1013,12 @@
     { "key": "trackerLinking.alsoCalled", "value": "也叫：{0}" },
     { "key": "trackerLinking.devices.attention", "value": "需要處理" },
     { "key": "trackerLinking.devices.controllers", "value": "控制器" },
-    { "key": "trackerLinking.devices.trackers", "value": "追蹤器" },
-    { "key": "trackerLinking.devices.all", "value": "適用於所有裝置" },
+    { "key": "trackerLinking.devices.lowerArms", "value": "前臂" },
+    { "key": "trackerLinking.devices.hands", "value": "手" },
+    { "key": "trackerLinking.devices.lowerLegs", "value": "小腿" },
+    { "key": "trackerLinking.devices.feet", "value": "腳" },
+    { "key": "trackerLinking.devices.trackers", "value": "其他追蹤器" },
+    { "key": "trackerLinking.devices.all", "value": "裝置識別" },
     { "key": "trackerLinking.devices.none.description", "value": "開啟一個裝置，它就會出現在這裡。頭戴裝置本身不需設定。" },
     { "key": "trackerLinking.devices.row.tooltip", "value": "按下可開啟此裝置的所有設定。" },
     { "key": "trackerLinking.devices.drives", "value": "驅動{0}" },
@@ -1056,6 +1044,10 @@
     { "key": "trackerLinking.devices.handOffset.tooltip", "value": "只移動和轉動虛擬化身的手。控制器及其指標保持不動。" },
     { "key": "trackerLinking.devices.handOffset.position.tooltip", "value": "沿手自身的軸移動，單位為現實中的公尺。" },
     { "key": "trackerLinking.devices.handOffset.rotation.tooltip", "value": "繞手自身的軸轉動：X 上下傾斜，Y 左右轉動，Z 翻滾。" },
+    { "key": "trackerLinking.devices.pointerOffset", "value": "指標偏移" },
+    { "key": "trackerLinking.devices.pointerOffset.tooltip", "value": "只移動和轉動此控制器的雷射。控制器和虛擬化身的手保持不動。" },
+    { "key": "trackerLinking.devices.pointerOffset.position.tooltip", "value": "沿雷射自身的軸移動其起點，單位為現實中的公尺。" },
+    { "key": "trackerLinking.devices.pointerOffset.rotation.tooltip", "value": "轉動雷射：X 上下瞄準，Y 左右瞄準。Z 只繞自身旋轉。" },
     { "key": "trackerLinking.devices.ignoreWhole", "value": "整個裝置" },
     { "key": "trackerLinking.devices.use", "value": "此裝置用於" },
     { "key": "trackerLinking.devices.offset.none", "value": "無" },
@@ -6630,10 +6622,6 @@
     {
       "key": "loading.stage.ready",
       "value": "就緒"
-    },
-    {
-      "key": "loading.bar.seconds",
-      "value": "{0} 秒"
     },
     {
       "key": "settings.bodyTracking.elbowReachSoftness.title",

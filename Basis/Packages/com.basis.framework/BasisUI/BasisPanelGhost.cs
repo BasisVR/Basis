@@ -77,7 +77,7 @@ namespace Basis.BasisUI
         }
         private static void Create(BasisMenuPanel panel, Transform parent)
         {
-            UiStylePalette palette = UiLook.IsNew && Application.isPlaying && panel.isActiveAndEnabled ? UiStyleSettings.GetActivePalette() : null;
+            UiStylePalette palette = Application.isPlaying && panel.isActiveAndEnabled ? UiStyleSettings.GetActivePalette() : null;
             if (palette == null)
             {
                 return;

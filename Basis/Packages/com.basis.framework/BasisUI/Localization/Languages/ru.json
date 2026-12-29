@@ -19,22 +19,6 @@
       "value": "Вышли ещё: {0}"
     },
     {
-      "key": "settings.chat.menuStyle",
-      "value": "Стиль меню"
-    },
-    {
-      "key": "settings.chat.menuStyle.tooltip",
-      "value": "Как выглядит и движется меню."
-    },
-    {
-      "key": "settings.chat.menuStyle.modern",
-      "value": "Современный"
-    },
-    {
-      "key": "settings.chat.menuStyle.classic",
-      "value": "Классический"
-    },
-    {
       "key": "settings.chat.reducedMotion",
       "value": "Меньше движения"
     },
@@ -1029,8 +1013,12 @@
     { "key": "trackerLinking.alsoCalled", "value": "Также называется: {0}" },
     { "key": "trackerLinking.devices.attention", "value": "Требует внимания" },
     { "key": "trackerLinking.devices.controllers", "value": "Контроллеры" },
-    { "key": "trackerLinking.devices.trackers", "value": "Трекеры" },
-    { "key": "trackerLinking.devices.all", "value": "Для всех устройств" },
+    { "key": "trackerLinking.devices.lowerArms", "value": "Предплечья" },
+    { "key": "trackerLinking.devices.hands", "value": "Руки" },
+    { "key": "trackerLinking.devices.lowerLegs", "value": "Голени" },
+    { "key": "trackerLinking.devices.feet", "value": "Стопы" },
+    { "key": "trackerLinking.devices.trackers", "value": "Другие трекеры" },
+    { "key": "trackerLinking.devices.all", "value": "Распознавание устройств" },
     { "key": "trackerLinking.devices.none.description", "value": "Включите устройство, и оно появится здесь. Сам шлем настраивать не нужно." },
     { "key": "trackerLinking.devices.row.tooltip", "value": "Нажмите, чтобы открыть всё, что можно настроить для этого устройства." },
     { "key": "trackerLinking.devices.drives", "value": "Управляет: {0}" },
@@ -1056,6 +1044,10 @@
     { "key": "trackerLinking.devices.handOffset.tooltip", "value": "Сдвигает и поворачивает только руку аватара. Контроллер и его указатель остаются на месте." },
     { "key": "trackerLinking.devices.handOffset.position.tooltip", "value": "Сдвигает руку вдоль её собственных осей, в реальных метрах." },
     { "key": "trackerLinking.devices.handOffset.rotation.tooltip", "value": "Поворачивает руку вокруг её осей: X наклоняет вверх и вниз, Y поворачивает влево и вправо, Z вращает набок." },
+    { "key": "trackerLinking.devices.pointerOffset", "value": "Смещение указателя" },
+    { "key": "trackerLinking.devices.pointerOffset.tooltip", "value": "Сдвигает и поворачивает только лазер этого контроллера. Контроллер и рука аватара остаются на месте." },
+    { "key": "trackerLinking.devices.pointerOffset.position.tooltip", "value": "Сдвигает начало лазера вдоль его собственных осей, в реальных метрах." },
+    { "key": "trackerLinking.devices.pointerOffset.rotation.tooltip", "value": "Поворачивает лазер: X направляет вверх и вниз, Y влево и вправо. Z лишь вращает его вокруг себя." },
     { "key": "trackerLinking.devices.ignoreWhole", "value": "Всё устройство" },
     { "key": "trackerLinking.devices.use", "value": "Использовать устройство для" },
     { "key": "trackerLinking.devices.offset.none", "value": "Нет" },
@@ -6630,10 +6622,6 @@
     {
       "key": "loading.stage.ready",
       "value": "Готово"
-    },
-    {
-      "key": "loading.bar.seconds",
-      "value": "{0} с"
     },
     {
       "key": "settings.bodyTracking.elbowReachSoftness.title",

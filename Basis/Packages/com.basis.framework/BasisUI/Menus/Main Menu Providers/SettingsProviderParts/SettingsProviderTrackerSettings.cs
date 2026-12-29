@@ -54,6 +54,7 @@ namespace Basis.BasisUI
             RectTransform tabRoot = tabDesc.ContentParent;
 
             BuildDevicesSection(tabRoot);
+            BuildDetectionSection(tabRoot);
             BuildEyeFaceSection(tabRoot);
             // Webcam and other tracking added by packages (e.g. MediaPipe).
             SettingsProvider.TrackerSettingsExtraBuilder?.Invoke(tabRoot);
@@ -70,22 +71,28 @@ namespace Basis.BasisUI
             return tabPage;
         }
 
-        internal static void ApplyIdentifyVisual(PanelButton button, BasisInput input, bool showing)
+        internal static void ApplyIdentifyVisual(PanelButton button, UnityEngine.UI.Image fill, BasisInput input, bool showing)
         {
             if (button == null || button.IsReleased || input == null) return;
             PanelElementDescriptor descriptor = button.Descriptor;
             if (descriptor == null || !descriptor.HasTitle) return;
 
-            Color color = TextColorFor(input);
+            Color bright = Brightest(BasisTrackerIdentifyGizmos.ColorFor(input));
+            fill.enabled = showing;
+            fill.color = bright;
+            Color color = showing ? ReadableOn(bright, bright) : TextColorFor(input);
             string text = BasisLocalization.Get(showing
                 ? "trackerLinking.identifyShowing"
                 : "trackerLinking.devices.lightUp");
 
             descriptor.SetTitle($"<b>{Tint(color, text)}</b>");
-            if (button.ButtonStyling != null)
-            {
-                button.ButtonStyling.ShowIndicator(showing);
-            }
+        }
+
+        /// <summary>The same colour with nothing dark left in it.</summary>
+        private static Color Brightest(Color color)
+        {
+            float most = Mathf.Max(color.r, color.g, color.b);
+            return most > 0f ? new Color(color.r / most, color.g / most, color.b / most, 1f) : Color.white;
         }
 
         internal static readonly Color MutedFallback = new Color(0.65f, 0.67f, 0.69f);
@@ -213,29 +220,35 @@ namespace Basis.BasisUI
                 BasisLocalization.Get("trackerLinking.group.trackersDevices"), () =>
             {
                 SettingsProviderDeviceList.Build(container, container);
+            }, true, _ => PanelSectionToggleHelpers.RebuildSectionLayout(section, container));
+            section.Descriptor.AddSearchWords("settings.bodyTracking.section.filter", "settings.bodyTracking.section.smoothing.title");
+        }
 
-                PanelElementDescriptor all = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, container);
-                all.SetTitle(BasisLocalization.Get("trackerLinking.devices.all"));
-                RectTransform rows = all.ContentParent;
+        /// <summary>Which devices are taken, and what for, whichever they are.</summary>
+        private static void BuildDetectionSection(RectTransform container)
+        {
+            PanelSectionToggle section = null;
+            section = PanelSectionToggleHelpers.CreateCollapsibleBoxedSection(container,
+                BasisLocalization.Get("trackerLinking.devices.all"), () =>
+            {
                 // Off by default, since most setups leave the roles set in SteamVR empty or out of date.
-                PanelToggle trustSteamVRToggle = PanelToggle.CreateNewEntry(rows);
+                PanelToggle trustSteamVRToggle = PanelToggle.CreateNewEntry(container);
                 trustSteamVRToggle.Descriptor.SetTitle(BasisLocalization.Get("trackerLinking.trustSteamVRRoles"));
                 trustSteamVRToggle.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.trustSteamVRRoles.tooltip"));
                 trustSteamVRToggle.Descriptor.AddSearchWords("trackerLinking.trustSteamVRRoles.description");
                 trustSteamVRToggle.AssignBinding(BasisSettingsDefaults.TrustSteamVRRoles);
 
                 // Off by default, since it goes by the device's name only and a real tracker can report the same one.
-                PanelToggle ignoreHandTrackingToggle = PanelToggle.CreateNewEntry(rows);
+                PanelToggle ignoreHandTrackingToggle = PanelToggle.CreateNewEntry(container);
                 ignoreHandTrackingToggle.Descriptor.SetTitle(BasisLocalization.Get("trackerLinking.ignoreHandTracking"));
                 ignoreHandTrackingToggle.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.ignoreHandTracking.tooltip"));
                 ignoreHandTrackingToggle.Descriptor.AddSearchWords("trackerLinking.ignoreHandTracking.description");
                 ignoreHandTrackingToggle.AssignBinding(BasisSettingsDefaults.IgnoreHandTrackingDevices);
 
-                SettingsProvider.AddDeveloperGizmoToggle(rows, "settings.developer.trackerGizmos", BasisSettingsDefaults.TrackerGizmos);
-                SettingsProvider.AddDeveloperGizmoToggle(rows, "settings.developer.linkedTrackerLines", BasisSettingsDefaults.LinkedTrackerLines);
-                SettingsProvider.AddDeveloperGizmoToggle(rows, "settings.developer.calibrationSpheres", BasisSettingsDefaults.GizmoCalibrationSpheres);
-            }, true, _ => PanelSectionToggleHelpers.RebuildSectionLayout(section, container));
-            section.Descriptor.AddSearchWords("settings.bodyTracking.section.filter", "settings.bodyTracking.section.smoothing.title");
+                SettingsProvider.AddDeveloperGizmoToggle(container, "settings.developer.trackerGizmos", BasisSettingsDefaults.TrackerGizmos);
+                SettingsProvider.AddDeveloperGizmoToggle(container, "settings.developer.linkedTrackerLines", BasisSettingsDefaults.LinkedTrackerLines);
+                SettingsProvider.AddDeveloperGizmoToggle(container, "settings.developer.calibrationSpheres", BasisSettingsDefaults.GizmoCalibrationSpheres);
+            }, false, _ => PanelSectionToggleHelpers.RebuildSectionLayout(section, container));
         }
 
         private static void BuildTuningSection(RectTransform container)

@@ -26,12 +26,7 @@ namespace Basis.BasisUI
 
         [Header("Tween Settings")]
         [Min(0)] public float TweenDuration = 0.2f;
-        public Color OffColor = new Color(0.4f, 0.4f, 0.4f, 1f);
-        public Color OnColor = new Color(0.2f, 0.8f, 0.4f, 1f);
-        private TweenAnchorPosition _toggleTween;
         private TweenGraphicColor _backgroundTween;
-        private TweenScale _knobScaleTween;
-        private TweenScale _knobSquishTween;
 
         private bool _initialized;
 
@@ -54,10 +49,10 @@ namespace Basis.BasisUI
             {
                 return UiColors.Or(slot, default);
             }
-            UiStylePalette palette = UiLook.IsNew ? UiStyleSettings.GetActivePalette() : null;
+            UiStylePalette palette = UiStyleSettings.GetActivePalette();
             if (palette == null)
             {
-                return on ? OnColor : OffColor;
+                return Color.white;
             }
             Color color = on ? palette.AccentColor : palette.BlackColor;
             color.a = on ? 1f : UiLook.TrackAlpha;
@@ -121,33 +116,9 @@ namespace Basis.BasisUI
                 return;
             }
 
-            if (ToggleVisual && UiLook.IsNew)
+            if (ToggleVisual)
             {
                 UiMotion.Glide(ToggleVisual, new Vector2(targetX, 0f));
-            }
-            else if (ToggleVisual)
-            {
-                // Kill active tweens
-                if (_toggleTween && _toggleTween.Active && _toggleTween.Target == ToggleVisual) _toggleTween.Reset();
-                if (_knobScaleTween && _knobScaleTween.Active && _knobScaleTween.Target == ToggleVisual) _knobScaleTween.Reset();
-                if (_knobSquishTween && _knobSquishTween.Active && _knobSquishTween.Target == ToggleVisual) _knobSquishTween.Reset();
-
-                // Slide the knob with a springy overshoot
-                _toggleTween = ToggleVisual.TweenAnchorPosition(TweenDuration, new Vector2(targetX, 0))
-                    .SetEase(Easing.OutBack);
-
-                // Squish the knob horizontally during travel, then snap back
-                Vector3 squished = new Vector3(0.8f, 1.15f, 1f);
-                _knobSquishTween = ToggleVisual.TweenScale(TweenDuration * 0.5f, Vector3.one, squished)
-                    .SetEase(Easing.OutCubic)
-                    .AddCallback(() =>
-                    {
-                        if (ToggleVisual != null)
-                        {
-                            _knobScaleTween = ToggleVisual.TweenScale(TweenDuration * 0.6f, squished, Vector3.one)
-                                .SetEase(Easing.OutBack);
-                        }
-                    });
             }
 
             if (Background)

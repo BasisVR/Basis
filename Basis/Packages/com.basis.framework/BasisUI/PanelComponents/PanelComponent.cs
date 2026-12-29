@@ -208,7 +208,7 @@ namespace Basis.BasisUI
             get
             {
                 string text = TooltipText;
-                if (UiLook.IsNew && IsWritten(text))
+                if (IsWritten(text))
                 {
                     // Beside the control its own words say nothing new.
                     text = null;
@@ -228,8 +228,7 @@ namespace Basis.BasisUI
                 {
                     return hint;
                 }
-                // The bar of the old look has room for one line only.
-                return text + (UiLook.IsNew ? "\n" : "  ") + hint;
+                return text + "\n" + hint;
             }
         }
 

@@ -2151,8 +2151,6 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<string> UIColorNoOne = new("ui_color_noone", new BasisPlatformDefault<string>(""));
         public static BasisSettingsBinding<string> UIColorRecent = new("ui_color_recent", new BasisPlatformDefault<string>(""));
         public static BasisSettingsBinding<bool> MenuEdgeWhite = new("menu_edge_white", new BasisPlatformDefault<bool>(false));
-        public const string MenuStyleModern = "modern", MenuStyleClassic = "classic";
-        public static BasisSettingsBinding<string> MenuStyle = new("menu_style", new BasisPlatformDefault<string>(MenuStyleModern));
         public static BasisSettingsBinding<bool> MenuReducedMotion = new("menu_reduced_motion", new BasisPlatformDefault<bool>(false));
 
         // ---------------- MENU BACKGROUND ----------------
@@ -3150,7 +3148,6 @@ namespace Basis.BasisUI
             UIColorNoOne.LoadBindingValue();
             UIColorRecent.LoadBindingValue();
             MenuEdgeWhite.LoadBindingValue();
-            MenuStyle.LoadBindingValue();
             MenuReducedMotion.LoadBindingValue();
 
             // Menu Background

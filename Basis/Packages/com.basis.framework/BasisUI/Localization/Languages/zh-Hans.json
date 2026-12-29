@@ -19,22 +19,6 @@
       "value": "另有 {0} 人离开"
     },
     {
-      "key": "settings.chat.menuStyle",
-      "value": "菜单样式"
-    },
-    {
-      "key": "settings.chat.menuStyle.tooltip",
-      "value": "菜单的外观和动画方式。"
-    },
-    {
-      "key": "settings.chat.menuStyle.modern",
-      "value": "现代"
-    },
-    {
-      "key": "settings.chat.menuStyle.classic",
-      "value": "经典"
-    },
-    {
       "key": "settings.chat.reducedMotion",
       "value": "减少动态效果"
     },
@@ -1029,8 +1013,12 @@
     { "key": "trackerLinking.alsoCalled", "value": "也叫：{0}" },
     { "key": "trackerLinking.devices.attention", "value": "需要处理" },
     { "key": "trackerLinking.devices.controllers", "value": "控制器" },
-    { "key": "trackerLinking.devices.trackers", "value": "追踪器" },
-    { "key": "trackerLinking.devices.all", "value": "适用于所有设备" },
+    { "key": "trackerLinking.devices.lowerArms", "value": "前臂" },
+    { "key": "trackerLinking.devices.hands", "value": "手" },
+    { "key": "trackerLinking.devices.lowerLegs", "value": "小腿" },
+    { "key": "trackerLinking.devices.feet", "value": "脚" },
+    { "key": "trackerLinking.devices.trackers", "value": "其他追踪器" },
+    { "key": "trackerLinking.devices.all", "value": "设备识别" },
     { "key": "trackerLinking.devices.none.description", "value": "打开一个设备，它就会出现在这里。头显本身无需设置。" },
     { "key": "trackerLinking.devices.row.tooltip", "value": "按下可打开此设备的所有设置。" },
     { "key": "trackerLinking.devices.drives", "value": "驱动{0}" },
@@ -1056,6 +1044,10 @@
     { "key": "trackerLinking.devices.handOffset.tooltip", "value": "只移动和转动虚拟形象的手。控制器及其指针保持不动。" },
     { "key": "trackerLinking.devices.handOffset.position.tooltip", "value": "沿手自身的轴移动，单位为现实中的米。" },
     { "key": "trackerLinking.devices.handOffset.rotation.tooltip", "value": "绕手自身的轴转动：X 上下倾斜，Y 左右转动，Z 翻滚。" },
+    { "key": "trackerLinking.devices.pointerOffset", "value": "指针偏移" },
+    { "key": "trackerLinking.devices.pointerOffset.tooltip", "value": "只移动和转动此控制器的激光。控制器和虚拟形象的手保持不动。" },
+    { "key": "trackerLinking.devices.pointerOffset.position.tooltip", "value": "沿激光自身的轴移动其起点，单位为现实中的米。" },
+    { "key": "trackerLinking.devices.pointerOffset.rotation.tooltip", "value": "转动激光：X 上下瞄准，Y 左右瞄准。Z 只绕自身旋转。" },
     { "key": "trackerLinking.devices.ignoreWhole", "value": "整个设备" },
     { "key": "trackerLinking.devices.use", "value": "此设备用于" },
     { "key": "trackerLinking.devices.offset.none", "value": "无" },
@@ -6630,10 +6622,6 @@
     {
       "key": "loading.stage.ready",
       "value": "就绪"
-    },
-    {
-      "key": "loading.bar.seconds",
-      "value": "{0} 秒"
     },
     {
       "key": "settings.bodyTracking.elbowReachSoftness.title",

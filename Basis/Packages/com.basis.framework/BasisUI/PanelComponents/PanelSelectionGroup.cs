@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Basis.BTween;
 using Basis.BasisUI.Styling;
 using UnityEngine;
 
@@ -13,7 +12,6 @@ namespace Basis.BasisUI
         public List<PanelButton> SelectionButtons = new();
 
         private int _previousValue = -1;
-        private TweenScale _tabPunchTween;
 
         protected override void ApplyValue()
         {
@@ -41,24 +39,7 @@ namespace Basis.BasisUI
             PanelButton selected = SelectionButtons[Value];
             if (selected == null) return;
 
-            if (UiLook.IsNew)
-            {
-                if (previous < SelectionButtons.Count && SelectionButtons[previous] != null) PanelMarker.Slide(SelectionButtons[previous], selected);
-                return;
-            }
-
-            // Scale emphasis on the newly selected tab
-            if (_tabPunchTween != null && _tabPunchTween.Active && _tabPunchTween.Target == selected.transform) _tabPunchTween.Reset();
-            _tabPunchTween = selected.transform.TweenScale(0.1f, selected.transform.localScale, Vector3.one * 1.08f)
-                .SetEase(Easing.OutCubic)
-                .AddCallback(() =>
-                {
-                    if (selected != null)
-                    {
-                        selected.transform.TweenScale(0.15f, Vector3.one * 1.08f, Vector3.one)
-                            .SetEase(Easing.OutBack);
-                    }
-                });
+            if (previous < SelectionButtons.Count && SelectionButtons[previous] != null) PanelMarker.Slide(SelectionButtons[previous], selected);
         }
 
         public void AddTab(string tabName, Action onSelected)

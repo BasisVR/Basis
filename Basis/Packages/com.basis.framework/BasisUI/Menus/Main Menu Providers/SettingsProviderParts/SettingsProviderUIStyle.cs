@@ -123,7 +123,6 @@ public static class SettingsProviderUIStyle
         {
             BasisUiColors.ResetAll();
             BasisSettingsDefaults.MenuEdgeWhite.ResetToDefault();
-            BasisSettingsDefaults.MenuStyle.ResetToDefault();
             BasisSettingsDefaults.MenuReducedMotion.ResetToDefault();
         }
         BasisUiColors.Sync();

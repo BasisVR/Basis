@@ -19,22 +19,6 @@
       "value": "{0} और चले गए"
     },
     {
-      "key": "settings.chat.menuStyle",
-      "value": "मेनू शैली"
-    },
-    {
-      "key": "settings.chat.menuStyle.tooltip",
-      "value": "मेनू कैसा दिखता है और कैसे चलता है।"
-    },
-    {
-      "key": "settings.chat.menuStyle.modern",
-      "value": "आधुनिक"
-    },
-    {
-      "key": "settings.chat.menuStyle.classic",
-      "value": "क्लासिक"
-    },
-    {
       "key": "settings.chat.reducedMotion",
       "value": "कम गति"
     },
@@ -1029,8 +1013,12 @@
     { "key": "trackerLinking.alsoCalled", "value": "दूसरा नाम: {0}" },
     { "key": "trackerLinking.devices.attention", "value": "ध्यान चाहिए" },
     { "key": "trackerLinking.devices.controllers", "value": "कंट्रोलर" },
-    { "key": "trackerLinking.devices.trackers", "value": "ट्रैकर" },
-    { "key": "trackerLinking.devices.all", "value": "सभी डिवाइस के लिए" },
+    { "key": "trackerLinking.devices.lowerArms", "value": "अग्रबाहु" },
+    { "key": "trackerLinking.devices.hands", "value": "हाथ" },
+    { "key": "trackerLinking.devices.lowerLegs", "value": "पिंडलियाँ" },
+    { "key": "trackerLinking.devices.feet", "value": "पैर" },
+    { "key": "trackerLinking.devices.trackers", "value": "अन्य ट्रैकर" },
+    { "key": "trackerLinking.devices.all", "value": "डिवाइस पहचान" },
     { "key": "trackerLinking.devices.none.description", "value": "कोई डिवाइस चालू करें और वह यहाँ दिखेगा। हेडसेट को किसी सेटिंग की ज़रूरत नहीं।" },
     { "key": "trackerLinking.devices.row.tooltip", "value": "इस डिवाइस की सभी सेटिंग खोलने के लिए दबाएँ।" },
     { "key": "trackerLinking.devices.drives", "value": "{0} चलाता है" },
@@ -1056,6 +1044,10 @@
     { "key": "trackerLinking.devices.handOffset.tooltip", "value": "केवल आपके अवतार का हाथ खिसकाता और घुमाता है। कंट्रोलर और उसका पॉइंटर अपनी जगह रहते हैं।" },
     { "key": "trackerLinking.devices.handOffset.position.tooltip", "value": "हाथ को उसके अपने अक्षों पर खिसकाता है, असली मीटर में।" },
     { "key": "trackerLinking.devices.handOffset.rotation.tooltip", "value": "हाथ को उसके अपने अक्षों पर घुमाता है: X ऊपर-नीचे, Y बाएँ-दाएँ, Z तिरछा।" },
+    { "key": "trackerLinking.devices.pointerOffset", "value": "पॉइंटर ऑफ़सेट" },
+    { "key": "trackerLinking.devices.pointerOffset.tooltip", "value": "केवल इस कंट्रोलर का लेज़र खिसकाता और घुमाता है। कंट्रोलर और अवतार का हाथ अपनी जगह रहते हैं।" },
+    { "key": "trackerLinking.devices.pointerOffset.position.tooltip", "value": "लेज़र जहाँ से शुरू होता है उसे उसके अपने अक्षों पर खिसकाता है, असली मीटर में।" },
+    { "key": "trackerLinking.devices.pointerOffset.rotation.tooltip", "value": "लेज़र घुमाता है: X ऊपर-नीचे, Y बाएँ-दाएँ। Z उसे केवल अपने ही चारों ओर घुमाता है।" },
     { "key": "trackerLinking.devices.ignoreWhole", "value": "पूरा डिवाइस" },
     { "key": "trackerLinking.devices.use", "value": "इस डिवाइस का उपयोग" },
     { "key": "trackerLinking.devices.offset.none", "value": "कोई नहीं" },
@@ -6630,10 +6622,6 @@
     {
       "key": "loading.stage.ready",
       "value": "तैयार"
-    },
-    {
-      "key": "loading.bar.seconds",
-      "value": "{0} से"
     },
     {
       "key": "settings.bodyTracking.elbowReachSoftness.title",

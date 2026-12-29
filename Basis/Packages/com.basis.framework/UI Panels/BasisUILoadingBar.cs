@@ -1,13 +1,11 @@
 
 using Unity.Scripting.LifecycleManagement;
-using Basis.BasisUI.Styling;
 using Basis.Scripts.BasisSdk.Players;
 using Basis.Scripts.Device_Management;
 using Basis.Scripts.Drivers;
 using System;
 using System.Collections.Generic;
 using System.Collections.Concurrent;
-using System.Globalization;
 using TMPro;
 using UnityEngine;
 
@@ -20,7 +18,6 @@ namespace Basis.Scripts.UI.UI_Panels
         public float Percentage;
         public string Display;
         public float ExpiresAt;
-        [NonSerialized] public double StartedAt;
         [NonSerialized] public float Furthest;
         [NonSerialized] public bool Unknown;
 
@@ -42,7 +39,6 @@ namespace Basis.Scripts.UI.UI_Panels
     public partial class BasisUILoadingBar : BasisUIBase
     {
         public TextMeshPro TextMeshPro;
-        public SpriteRenderer Renderer;
         public static BasisUILoadingBar Instance;
         public const string LoadingBar = "Packages/com.basis.sdk/Prefabs/UI/Loading Bar.prefab";
 
@@ -57,7 +53,6 @@ namespace Basis.Scripts.UI.UI_Panels
         public static string CurrentDisplay { get; private set; } = string.Empty;
         public static float CurrentPercentage { get; private set; }
         public static bool HasDisplay { get; private set; }
-        public static string CurrentText { get; private set; } = string.Empty;
         /// <summary>What is shown does not know how far it is.</summary>
         internal static bool CurrentUnknown => HasDisplay && GetDisplayedOperation() is { Unknown: true };
 
@@ -68,7 +63,6 @@ namespace Basis.Scripts.UI.UI_Panels
         private static bool IsRoutedElsewhere => hudSuppressed && OnDisplayChanged != null;
 
         public const float StaleOperationTimeout = 30f;
-        private const string Separator = " \u00B7 ";
         private static Coroutine expirySweepCoroutine;
         private static MonoBehaviour expirySweepHost;
         [NoAutoStaticsCleanup] private static readonly WaitForSeconds expirySweepInterval = new WaitForSeconds(0.25f);
@@ -101,10 +95,10 @@ namespace Basis.Scripts.UI.UI_Panels
             BasisDeviceManagement.EnqueueOnMainThread(_processPendingReports);
         }
 
-        /// <summary>For work without a known percentage. The classic bar draws <paramref name="classicProgress"/> instead.</summary>
-        public static void ProgressReportUnknown(string UniqueID, float classicProgress, string info, float lifetimeSeconds)
+        /// <summary>For work without a known percentage. <paramref name="reported"/> only goes to those that ask for one.</summary>
+        public static void ProgressReportUnknown(string UniqueID, float reported, string info, float lifetimeSeconds)
         {
-            _pendingReports.Enqueue((UniqueID, classicProgress, info, lifetimeSeconds, true));
+            _pendingReports.Enqueue((UniqueID, reported, info, lifetimeSeconds, true));
             BasisDeviceManagement.EnqueueOnMainThread(_processPendingReports);
         }
 
@@ -213,7 +207,7 @@ namespace Basis.Scripts.UI.UI_Panels
             bool changed;
             if (operation == null)
             {
-                operation = new LoadingOperationData(key, percentage, display) { StartedAt = Time.realtimeSinceStartupAsDouble };
+                operation = new LoadingOperationData(key, percentage, display);
                 loadingOperations.Add(operation);
                 changed = true;
             }
@@ -283,7 +277,7 @@ namespace Basis.Scripts.UI.UI_Panels
                 BasisUIBase.OpenMenuNow(LoadingBar);
             }
 
-            SetDisplayState(operation.Display, UiLook.IsNew ? operation.Furthest : operation.Percentage, true);
+            SetDisplayState(operation.Display, operation.Furthest, true);
         }
 
         private static LoadingOperationData GetDisplayedOperation()
@@ -297,7 +291,6 @@ namespace Basis.Scripts.UI.UI_Panels
             CurrentDisplay = display ?? string.Empty;
             CurrentPercentage = percentage;
             HasDisplay = active;
-            CurrentText = BuildCurrentText();
             PublishDisplay();
         }
 
@@ -305,39 +298,10 @@ namespace Basis.Scripts.UI.UI_Panels
         {
             if (HasDisplay && Instance != null)
             {
-                Instance.UpdateDisplay(CurrentPercentage, CurrentText);
+                Instance.UpdateDisplay(CurrentPercentage);
             }
 
             OnDisplayChanged?.Invoke(CurrentDisplay, CurrentPercentage, HasDisplay);
-        }
-
-        private static string BuildCurrentText()
-        {
-            LoadingOperationData operation = HasDisplay ? GetDisplayedOperation() : null;
-            if (operation == null)
-            {
-                return string.Empty;
-            }
-            if (UiLook.IsNew)
-            {
-                return operation.Unknown && CurrentDisplay.Length > 0 ? CurrentDisplay : FormatDisplay(CurrentPercentage, CurrentDisplay);
-            }
-            return FormatDisplay(CurrentPercentage, CurrentDisplay, Time.realtimeSinceStartupAsDouble - operation.StartedAt);
-        }
-
-        private static void RefreshCurrentText()
-        {
-            if (!HasDisplay)
-            {
-                return;
-            }
-            string text = BuildCurrentText();
-            if (string.Equals(text, CurrentText, StringComparison.Ordinal))
-            {
-                return;
-            }
-            CurrentText = text;
-            PublishDisplay();
         }
 
         private static void DestroyHud()
@@ -349,50 +313,13 @@ namespace Basis.Scripts.UI.UI_Panels
             }
         }
 
-        private void UpdateDisplay(float percentage, string text)
+        private void UpdateDisplay(float percentage)
         {
-            if (TextMeshPro == null || Renderer == null)
-            {
-                return;
-            }
             if (look != null)
             {
                 LoadingOperationData operation = GetDisplayedOperation();
                 look.Show(operation?.Key, CurrentDisplay, percentage, operation != null && operation.Unknown);
-                return;
             }
-            TextMeshPro.text = text;
-            float value = percentage / 4f;
-            Renderer.size = new Vector2(value, 2);
-        }
-
-        public static string FormatDisplay(float percentage, string display)
-        {
-            return FormatDisplay(percentage, display, -1d);
-        }
-
-        public static string FormatDisplay(float percentage, string display, double elapsedSeconds)
-        {
-            string text = Mathf.RoundToInt(percentage).ToString(CultureInfo.InvariantCulture) + "%";
-            if (!string.IsNullOrEmpty(display))
-            {
-                text = display + Separator + text;
-            }
-            if (elapsedSeconds >= 1d)
-            {
-                text += Separator + FormatDuration(elapsedSeconds);
-            }
-            return text;
-        }
-
-        public static string FormatDuration(double seconds)
-        {
-            long whole = (long)Math.Max(0d, Math.Floor(seconds));
-            if (whole < 60L)
-            {
-                return BasisLoadStage.Format(BasisLoadStage.SecondsKey, BasisLoadStage.SecondsText, whole.ToString(CultureInfo.InvariantCulture));
-            }
-            return (whole / 60L).ToString(CultureInfo.InvariantCulture) + ":" + (whole % 60L).ToString("00", CultureInfo.InvariantCulture);
         }
 
         public override void InitializeEvent()
@@ -403,14 +330,14 @@ namespace Basis.Scripts.UI.UI_Panels
                 InstanceExists();
             }
             BasisLocalCameraDriver.InstanceExists += InstanceExists;
-            if (UiLook.IsNew && TextMeshPro != null && Renderer != null)
+            if (TextMeshPro != null)
             {
                 look = BasisLoadingBarLook.Create(this);
             }
 
             if (HasDisplay)
             {
-                UpdateDisplay(CurrentPercentage, CurrentText);
+                UpdateDisplay(CurrentPercentage);
             }
         }
 
@@ -483,7 +410,6 @@ namespace Basis.Scripts.UI.UI_Panels
                 }
                 if (!removed)
                 {
-                    RefreshCurrentText();
                     continue;
                 }
                 if (loadingOperations.Count > 0)

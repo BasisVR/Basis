@@ -124,14 +124,5 @@ namespace Basis.Tests.UI
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
-
-        [Test]
-        public void TheClassicSwitchIsShownInThePickerAsItsPrefabHasIt()
-        {
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PanelToggle.Styles.Entry);
-            PanelToggle toggle = prefab.GetComponent<PanelToggle>();
-            Assert.IsTrue(UiColorMath.Same(toggle.OnColor, BasisUiColors.ClassicSwitchOn));
-            Assert.IsTrue(UiColorMath.Same(toggle.OffColor, BasisUiColors.ClassicSwitchOff));
-        }
     }
 }

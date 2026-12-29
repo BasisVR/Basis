@@ -4,17 +4,27 @@ using UnityEngine;
 
 namespace Basis.BasisUI
 {
-    /// <summary>Where a device sits compared to the real one, or the avatar's hand compared to its controller. One part of a row of <see cref="SettingsProviderDeviceList"/>.</summary>
+    /// <summary>Where a device sits compared to the real one, or the avatar's hand or the laser compared to its controller. One part of a row of <see cref="SettingsProviderDeviceList"/>.</summary>
     public static class SettingsProviderDeviceOffsets
     {
         private const string PositionTooltip = "trackerLinking.deviceOffsets.position.tooltip";
         private const string RotationTooltip = "trackerLinking.deviceOffsets.rotation.tooltip";
-        private const string HandPositionTooltip = "trackerLinking.devices.handOffset.position.tooltip";
-        private const string HandRotationTooltip = "trackerLinking.devices.handOffset.rotation.tooltip";
         private const float AxisRowHeight = 80f;
         private static readonly string[] AxisNames = { "X", "Y", "Z" };
         private static readonly BasisDeviceOffsetAxes[] PositionAxes = { BasisDeviceOffsetAxes.PositionX, BasisDeviceOffsetAxes.PositionY, BasisDeviceOffsetAxes.PositionZ };
         private static readonly BasisDeviceOffsetAxes[] RotationAxes = { BasisDeviceOffsetAxes.RotationX, BasisDeviceOffsetAxes.RotationY, BasisDeviceOffsetAxes.RotationZ };
+
+        internal enum Kind
+        {
+            Device,
+            Hand,
+            Pointer
+        }
+
+        internal static string TitleKey(Kind kind)
+        {
+            return kind == Kind.Hand ? "trackerLinking.devices.handOffset" : kind == Kind.Pointer ? "trackerLinking.devices.pointerOffset" : "trackerLinking.devices.offset";
+        }
 
         internal static bool HasOffset(string key)
         {
@@ -24,7 +34,8 @@ namespace Basis.BasisUI
         internal sealed class Controls
         {
             private readonly Func<string> _currentKey;
-            private readonly bool _hand;
+            // Only the device itself is something to grab in the world.
+            private readonly bool _grabs;
             private readonly PanelSlider[] _position;
             private readonly PanelSlider[] _rotation;
             private readonly PanelButton[] _positionGrab;
@@ -34,12 +45,11 @@ namespace Basis.BasisUI
             private bool _driven;
 
             /// <param name="currentKey">The offset this row edits, or null while the device has none. It changes with the body part the device drives.</param>
-            /// <param name="hand">The offset of the avatar's hand, which has nothing to grab in the world.</param>
-            public Controls(RectTransform parent, Func<string> currentKey, bool hand)
+            public Controls(RectTransform parent, Func<string> currentKey, Kind kind)
             {
                 _currentKey = currentKey;
-                _hand = hand;
-                string positionTooltip = hand ? HandPositionTooltip : PositionTooltip, rotationTooltip = hand ? HandRotationTooltip : RotationTooltip;
+                _grabs = kind == Kind.Device;
+                string positionTooltip = _grabs ? PositionTooltip : TitleKey(kind) + ".position.tooltip", rotationTooltip = _grabs ? RotationTooltip : TitleKey(kind) + ".rotation.tooltip";
                 float limit = BasisDeviceOffsetMath.PositionLimit;
                 _position = new[]
                 {
@@ -47,7 +57,7 @@ namespace Basis.BasisUI
                     CreateSlider(parent, "trackerLinking.deviceOffsets.positionY", positionTooltip, -limit, limit, 3, ValueDisplayMode.Meters),
                     CreateSlider(parent, "trackerLinking.deviceOffsets.positionZ", positionTooltip, -limit, limit, 3, ValueDisplayMode.Meters),
                 };
-                _positionGrab = hand ? null : CreateAxisRow(parent, "trackerLinking.deviceOffsets.grabPosition", "trackerLinking.deviceOffsets.grabPosition.description");
+                _positionGrab = _grabs ? CreateAxisRow(parent, "trackerLinking.deviceOffsets.grabPosition", "trackerLinking.deviceOffsets.grabPosition.description") : null;
 
                 float pitch = BasisDeviceOffsetMath.PitchLimit;
                 _rotation = new[]
@@ -56,7 +66,7 @@ namespace Basis.BasisUI
                     CreateSlider(parent, "trackerLinking.deviceOffsets.rotationY", rotationTooltip, -180f, 180f, 1, ValueDisplayMode.Degrees),
                     CreateSlider(parent, "trackerLinking.deviceOffsets.rotationZ", rotationTooltip, -180f, 180f, 1, ValueDisplayMode.Degrees),
                 };
-                _rotationGrab = hand ? null : CreateAxisRow(parent, "trackerLinking.deviceOffsets.grabRotation", "trackerLinking.deviceOffsets.grabRotation.description");
+                _rotationGrab = _grabs ? CreateAxisRow(parent, "trackerLinking.deviceOffsets.grabRotation", "trackerLinking.deviceOffsets.grabRotation.description") : null;
 
                 _reset = PanelButton.CreateNew(parent);
                 Basis.Scripts.UI.BasisExactClick.Mark(_reset);
@@ -75,7 +85,7 @@ namespace Basis.BasisUI
                 {
                     WireSlider(_position[axis]);
                     WireSlider(_rotation[axis]);
-                    if (!hand)
+                    if (_grabs)
                     {
                         WireAxis(_positionGrab[axis], PositionAxes[axis]);
                         WireAxis(_rotationGrab[axis], RotationAxes[axis]);
@@ -99,7 +109,7 @@ namespace Basis.BasisUI
                 {
                     _position[axis].SetInteractable(key != null);
                     _rotation[axis].SetInteractable(key != null);
-                    if (!_hand)
+                    if (_grabs)
                     {
                         ShowAxis(_positionGrab[axis], PositionAxes[axis], selected, canGrab, unavailable);
                         ShowAxis(_rotationGrab[axis], RotationAxes[axis], selected, canGrab, unavailable);

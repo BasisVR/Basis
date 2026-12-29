@@ -3626,15 +3626,6 @@ namespace Basis.BasisUI
             PanelSectionToggleHelpers.CreateDeferredBoxedSection(container,
                 BasisLocalization.Get("settings.chat.menuStyles.title"), content =>
             {
-                PanelDropdown menuStyle = PanelDropdown.CreateNewEntry(content);
-                menuStyle.Descriptor.SetTitle(BasisLocalization.Get("settings.chat.menuStyle"));
-                menuStyle.Descriptor.SetTooltip(BasisLocalization.Get("settings.chat.menuStyle.tooltip"));
-                menuStyle.AssignLocalizedEntries(
-                    new List<string> { BasisSettingsDefaults.MenuStyleModern, BasisSettingsDefaults.MenuStyleClassic },
-                    new List<string> { "settings.chat.menuStyle.modern", "settings.chat.menuStyle.classic" });
-                menuStyle.AssignBinding(BasisSettingsDefaults.MenuStyle);
-                menuStyle.OnValueChanged += _ => BasisUiColors.Sync();
-
                 PanelToggle reducedMotion = PanelToggle.CreateNewEntry(content);
                 reducedMotion.Descriptor.SetTitle(BasisLocalization.Get("settings.chat.reducedMotion"));
                 reducedMotion.Descriptor.SetTooltip(BasisLocalization.Get("settings.chat.reducedMotion.tooltip"));

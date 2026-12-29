@@ -30,7 +30,7 @@ namespace Basis.BasisUI
         internal static void Slide(PanelButton from, PanelButton to)
         {
             RectTransform mark = to.ButtonStyling != null ? to.ButtonStyling.IndicatorRect : null;
-            if (!UiLook.IsNew || mark == null || !to.isActiveAndEnabled)
+            if (mark == null || !to.isActiveAndEnabled)
             {
                 return;
             }

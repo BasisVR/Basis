@@ -319,7 +319,7 @@ namespace Basis.BasisUI
             rect.localPosition = new Vector3(x, Row, 0f);
             rect.sizeDelta = new Vector2(width, Height);
             BasisGraphicUIRayCaster.SetBoxColliderToRectTransform(plate.Panel.gameObject);
-            if (!plate.IsNew && UiLook.IsNew)
+            if (!plate.IsNew)
             {
                 // The panel is there at once, with its collider. What is seen of it follows.
                 foreach (Transform part in rect)
@@ -330,7 +330,7 @@ namespace Basis.BasisUI
                     }
                 }
             }
-            else if (plate.IsNew && UiLook.IsNew)
+            else
             {
                 UIAnimations.PageIn(plate.Panel);
             }

@@ -4,7 +4,6 @@ using Basis.BasisUI.Styling;
 using Basis.BTween;
 using Basis.Scripts.Drivers;
 using Basis.Scripts.UI.UI_Panels;
-using TMPro;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UI;
@@ -35,20 +34,8 @@ namespace Basis.BasisUI
         public BasisMenuPanel HotbarMenu;
         public PanelElementDescriptor HorizontalLayout;
 
-        private TextMeshProUGUI _tooltipLabel;
-        private CanvasGroup _tooltipCanvasGroup;
-        private Image _tooltipEdge;
-        private Color _tooltipEdgeColor;
-        private UiStyleImage _tooltipBackgroundStyle;
-        private TweenCanvasGroupAlpha _tooltipTween;
-        private const float TooltipFadeDuration = 0.15f;
-
-        private RectTransform _tooltipProgressFill;
-        private const float TooltipProgressHeight = 8f;
-
         private string _hoverTooltipText;
         private RectTransform _hoverAnchor;
-        private string _progressText = string.Empty;
         private float _progressPercentage;
         private bool _progressActive;
 
@@ -58,13 +45,9 @@ namespace Basis.BasisUI
         private BasisMenuPlates _plates;
         private RectTransform _exitSpot;
 
-        /// <summary>
-        /// The classic look has one bar for everything. The other one keeps the bar for what is always there, with the way out
-        /// always at its right end, and the rest on plates below.
-        /// </summary>
-        private static bool Grouped => UiLook.IsNew;
-        private static BasisMenuGroup GroupOf(BasisMenuActionProvider<BasisMainMenu> provider) => Grouped ? provider.MenuGroup : BasisMenuGroup.Core;
-        private static bool IsExit(BasisMenuActionProvider<BasisMainMenu> provider) => Grouped && provider is ExitProvider;
+        /// <summary>The bar is for what is always there, with the way out always at its right end. The rest is on plates below.</summary>
+        private static BasisMenuGroup GroupOf(BasisMenuActionProvider<BasisMainMenu> provider) => provider.MenuGroup;
+        private static bool IsExit(BasisMenuActionProvider<BasisMainMenu> provider) => provider is ExitProvider;
 
         /// <summary>The right end of the bar. The other buttons scroll beside it.</summary>
         private Component ExitSpot()
@@ -88,43 +71,6 @@ namespace Basis.BasisUI
                 HotbarMenu.Descriptor.ContentParent.offsetMax += new Vector2(ExitWidth, 0f);
                 UnityEngine.Object.Destroy(_exitSpot.gameObject);
                 _exitSpot = null;
-            }
-        }
-
-        /// <summary>The menu's look was changed while it is open: the buttons move to where the other one has them.</summary>
-        private void Regroup()
-        {
-            if (!HotbarMenu || !HorizontalLayout)
-            {
-                return;
-            }
-            foreach (BoundButton bound in BoundButtons)
-            {
-                if (bound.Button)
-                {
-                    bound.Button.ReleaseInstance();
-                }
-            }
-            BoundButtons.Clear();
-            BindProvidersToButtons();
-            _chips?.Release();
-            _chips = null;
-            if (_tooltipCanvasGroup != null)
-            {
-                KillTooltipTween();
-                UnityEngine.Object.Destroy(_tooltipCanvasGroup.gameObject);
-                _tooltipCanvasGroup = null;
-                _tooltipLabel = null;
-            }
-            if (!Grouped)
-            {
-                CreateTooltipArea();
-            }
-            RefreshTooltip();
-            PanelButton active = ActiveMenu ? ActivePanelProvider?.BoundButton : null;
-            if (active != null && !active.IsReleased)
-            {
-                active.BindActiveStateToAddressablesInstance(ActiveMenu);
             }
         }
 
@@ -180,10 +126,6 @@ namespace Basis.BasisUI
         /// <summary>The bar's own buttons share its width. They only change places when one of them comes or goes.</summary>
         internal void FitBar()
         {
-            if (!Grouped)
-            {
-                return;
-            }
             float room = HotbarMenu.Data.PanelSize.x + HotbarMenu.Descriptor.ContentParent.sizeDelta.x, needed = 0f;
             foreach (BoundButton bound in BoundButtons)
             {
@@ -245,12 +187,7 @@ namespace Basis.BasisUI
                 BasisDebug.LogError("Unable to find Horizontal Spacing!");
             }
             BindProvidersToButtons();
-            if (!Grouped)
-            {
-                CreateTooltipArea();
-            }
             BasisUILoadingBar.OnDisplayChanged += OnLoadingProgressChanged;
-            UiLook.Changed += Regroup;
             OnLoadingProgressChanged(BasisUILoadingBar.CurrentDisplay, BasisUILoadingBar.CurrentPercentage, BasisUILoadingBar.HasDisplay);
             AnimateMenuEntrance();
         }
@@ -258,22 +195,16 @@ namespace Basis.BasisUI
         public override void Release()
         {
             BasisUILoadingBar.OnDisplayChanged -= OnLoadingProgressChanged;
-            UiLook.Changed -= Regroup;
             _chips?.Release();
             base.Release();
         }
 
         private void AnimateMenuEntrance()
         {
-            if (UiLook.IsNew)
-            {
-                UIAnimations.PanelIn(HotbarMenu);
-            }
+            UIAnimations.PanelIn(HotbarMenu);
             _plates?.Entrance();
-            // Fade in the hotbar panel
-           // UIAnimations.FadeIn(HotbarMenu, 0.2f, 0f, Easing.OutCubic);
 
-            // Stagger the hotbar buttons with fade + slide up. SlideIn captures each button's
+            // Stagger the hotbar buttons with a slide up. SlideIn captures each button's
             // CURRENT anchoredPosition as its destination, and the buttons were created this
             // frame — the layout group has not placed them yet, so without settling the layout
             // first every destination is the prefab default and the bar animates into a stack.
@@ -288,207 +219,12 @@ namespace Basis.BasisUI
                         buttonTransforms.Add(button.rectTransform);
                     }
                 }
-                UIAnimations.StaggerEntrance(buttonTransforms.ToArray(), 0.04f, 0.2f, -15f);
+                UIAnimations.StaggerEntrance(buttonTransforms.ToArray());
             }
         }
 
         /// <summary>
-        /// Builds the hover tooltip bar directly below the hotbar button bar. It stays hidden
-        /// until a setting is hovered (see ShowTooltip), then fades in. Raise AreaHeight to grow it.
-        /// </summary>
-        private void CreateTooltipArea()
-        {
-            if (!HotbarMenu)
-            {
-                return;
-            }
-
-            // Panel-local units (panels run at localScale 1, so these are 1:1 with the bar).
-            float barWidth = HotbarMenu.Data.PanelSize.x;
-            const float AreaHeight = 50f;
-
-            RectTransform barRect = (RectTransform)HotbarMenu.transform;
-
-            // Source the live Edge / material / sprite / style off the hotbar's own panel so the
-            // section matches the active theme instead of hard-coding asset references.
-            Transform sourceEdge = HotbarMenu.transform.Find("Edge");
-            UiStyleImage sourceStyle = HotbarMenu.GetComponentInChildren<UiStyleImage>(true);
-            BasisImageBackground sourceBackgroundImage = HotbarMenu.GetComponentInChildren<BasisImageBackground>(true);
-
-            // Container, parented to the bar so it shares the bar's canvas and is released with the
-            // menu. Sits below the bar, never over the buttons.
-            GameObject areaObject = new GameObject("Tooltip Area", typeof(RectTransform));
-            areaObject.layer = HotbarMenu.gameObject.layer;
-
-            RectTransform areaRect = (RectTransform)areaObject.transform;
-            areaRect.SetParent(barRect, false);
-            areaRect.localScale = Vector3.one;
-            areaRect.localRotation = Quaternion.identity;
-            areaRect.anchorMin = new Vector2(0.5f, 0.5f);
-            areaRect.anchorMax = new Vector2(0.5f, 0.5f);
-            areaRect.pivot = new Vector2(0.5f, 1f); // top-center: grows downward from the anchored position
-            areaRect.sizeDelta = new Vector2(barWidth, AreaHeight);
-            areaRect.anchoredPosition = new Vector2(0f, -120f);
-
-            // Fades in/out as a hover tooltip; starts hidden and never intercepts input.
-            _tooltipCanvasGroup = areaObject.AddComponent<CanvasGroup>();
-            _tooltipCanvasGroup.alpha = 0f;
-            _tooltipCanvasGroup.interactable = false;
-            _tooltipCanvasGroup.blocksRaycasts = false;
-
-            // Edge: faint Circle 512 border that peeks out behind the panel, exactly like the Main Menu.
-            if (sourceEdge && sourceEdge.TryGetComponent(out Image sourceEdgeImage))
-            {
-                GameObject edgeObject = new GameObject("Edge", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-                edgeObject.layer = areaObject.layer;
-
-                RectTransform edgeRect = (RectTransform)edgeObject.transform;
-                edgeRect.SetParent(areaRect, false);
-                edgeRect.localScale = Vector3.one;
-                edgeRect.localRotation = Quaternion.identity;
-                edgeRect.anchorMin = Vector2.zero;
-                edgeRect.anchorMax = Vector2.one;
-                edgeRect.pivot = new Vector2(0.5f, 0.5f);
-                edgeRect.sizeDelta = ((RectTransform)sourceEdge).sizeDelta; // bleeds a few px past the panel
-                edgeRect.anchoredPosition = Vector2.zero;
-
-                Image edge = edgeObject.GetComponent<Image>();
-                edge.material = sourceEdgeImage.material;
-                edge.sprite = sourceEdgeImage.sprite;
-                edge.color = sourceEdgeImage.color;
-                edge.type = sourceEdgeImage.type;
-                edge.fillCenter = sourceEdgeImage.fillCenter;
-                edge.pixelsPerUnitMultiplier = sourceEdgeImage.pixelsPerUnitMultiplier;
-                edge.raycastTarget = false;
-                _tooltipEdge = edge;
-                _tooltipEdgeColor = edge.color;
-            }
-
-            // Background: solid themed panel, drawn over the Edge so the Edge rims it. Uses the menu
-            // Background's image settings + material plus a Ui Style Image for theme colouring.
-            GameObject backgroundObject = new GameObject("Background", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            backgroundObject.layer = areaObject.layer;
-
-            RectTransform backgroundRect = (RectTransform)backgroundObject.transform;
-            backgroundRect.SetParent(areaRect, false);
-            backgroundRect.localScale = Vector3.one;
-            backgroundRect.localRotation = Quaternion.identity;
-            backgroundRect.anchorMin = Vector2.zero;
-            backgroundRect.anchorMax = Vector2.one;
-            backgroundRect.offsetMin = Vector2.zero;
-            backgroundRect.offsetMax = Vector2.zero;
-
-            Image background = backgroundObject.GetComponent<Image>();
-            background.raycastTarget = false;
-            if (sourceStyle && sourceStyle.Image)
-            {
-                Image source = sourceStyle.Image;
-                background.material = source.material;
-                background.sprite = source.sprite;
-                background.color = source.color;
-                background.type = source.type;
-                background.pixelsPerUnitMultiplier = UiRoundMask.SizeOf(source);
-            }
-
-            // Ui Style Image keeps the panel coloured by the active theme.
-            UiStyleImage backgroundStyle = backgroundObject.AddComponent<UiStyleImage>();
-            backgroundStyle.SetStyle(sourceStyle ? sourceStyle.ColorStyle : "Background");
-            _tooltipBackgroundStyle = backgroundStyle;
-
-            // Mask children (overlay + text) to the rounded panel shape, like the menu Background.
-            Mask backgroundMask = backgroundObject.AddComponent<Mask>();
-            backgroundMask.showMaskGraphic = true;
-
-            // "Background Image" overlay (BasisImageBackground), layered behind the text.
-            if (sourceBackgroundImage)
-            {
-                GameObject backgroundImageObject = new GameObject("Background Image", typeof(RectTransform), typeof(CanvasRenderer), typeof(BasisImageBackground));
-                backgroundImageObject.layer = areaObject.layer;
-
-                RectTransform backgroundImageRect = (RectTransform)backgroundImageObject.transform;
-                backgroundImageRect.SetParent(backgroundRect, false);
-                backgroundImageRect.localScale = Vector3.one;
-                backgroundImageRect.localRotation = Quaternion.identity;
-                backgroundImageRect.anchorMin = Vector2.zero;
-                backgroundImageRect.anchorMax = Vector2.one;
-                backgroundImageRect.offsetMin = Vector2.zero;
-                backgroundImageRect.offsetMax = Vector2.zero;
-
-                BasisImageBackground backgroundImage = backgroundImageObject.GetComponent<BasisImageBackground>();
-                backgroundImage.material = sourceBackgroundImage.material;
-                backgroundImage.sprite = sourceBackgroundImage.sprite;
-                backgroundImage.color = sourceBackgroundImage.color;
-                backgroundImage.type = sourceBackgroundImage.type;
-                backgroundImage.preserveAspect = sourceBackgroundImage.preserveAspect;
-                backgroundImage.raycastTarget = false;
-            }
-
-            // Loading progress fill, hidden unless the loading bar is reporting into this area.
-            // Created before Content so the label always draws over it.
-            GameObject progressObject = new GameObject("Progress Fill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            progressObject.layer = areaObject.layer;
-
-            RectTransform progressRect = (RectTransform)progressObject.transform;
-            progressRect.SetParent(backgroundRect, false);
-            progressRect.localScale = Vector3.one;
-            progressRect.localRotation = Quaternion.identity;
-            progressRect.anchorMin = Vector2.zero;
-            progressRect.anchorMax = Vector2.zero;
-            progressRect.pivot = Vector2.zero;
-            progressRect.sizeDelta = new Vector2(0f, TooltipProgressHeight);
-            progressRect.anchoredPosition = Vector2.zero;
-
-            Image progressImage = progressObject.GetComponent<Image>();
-            progressImage.raycastTarget = false;
-            progressObject.AddComponent<UiStyleImage>().SetStyle("Menu Element");
-
-            _tooltipProgressFill = progressRect;
-            progressObject.SetActive(false);
-
-            // Content holder inside the masked Background, padded like the menu panels.
-            GameObject contentObject = new GameObject("Content", typeof(RectTransform));
-            contentObject.layer = areaObject.layer;
-
-            RectTransform contentRect = (RectTransform)contentObject.transform;
-            contentRect.SetParent(backgroundRect, false);
-            contentRect.localScale = Vector3.one;
-            contentRect.localRotation = Quaternion.identity;
-            contentRect.anchorMin = Vector2.zero;
-            contentRect.anchorMax = Vector2.one;
-            contentRect.pivot = new Vector2(0.5f, 0.5f);
-            contentRect.sizeDelta = new Vector2(-32f, -32f);
-            contentRect.anchoredPosition = Vector2.zero;
-
-            // Centered tooltip label inside Content, masked to the rounded panel like menu content.
-            GameObject labelObject = new GameObject("Tooltip Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-            labelObject.layer = areaObject.layer;
-
-            RectTransform labelRect = (RectTransform)labelObject.transform;
-            labelRect.SetParent(contentRect, false);
-            labelRect.localScale = Vector3.one;
-            labelRect.localRotation = Quaternion.identity;
-            labelRect.anchorMin = Vector2.zero;
-            labelRect.anchorMax = Vector2.one;
-            labelRect.offsetMin = Vector2.zero;
-            labelRect.offsetMax = Vector2.zero;
-
-            _tooltipLabel = labelObject.GetComponent<TextMeshProUGUI>();
-            _tooltipLabel.text = string.Empty;
-            _tooltipLabel.color = Color.white;
-            _tooltipLabel.alignment = TextAlignmentOptions.Center;
-            _tooltipLabel.enableAutoSizing = false;
-            _tooltipLabel.fontSize = 18f;
-            _tooltipLabel.raycastTarget = false;
-
-            UiShape.Dress(areaObject);
-
-            // Start fully hidden (inactive) so the masked background never lingers as white.
-            areaObject.SetActive(false);
-        }
-
-        /// <summary>
-        /// Show the hover tooltip bar with the given text, fading it in. Empty text fades it out.
-        /// A hovered tooltip always outranks the loading progress that otherwise occupies the bar.
+        /// Show a hint with the given text. Empty text takes it away.
         /// </summary>
         public static void ShowTooltip(string text) => ShowTooltip(text, null);
 
@@ -499,17 +235,11 @@ namespace Basis.BasisUI
             BasisMainMenu menu = (BasisMainMenu)Instance;
             menu._hoverTooltipText = string.IsNullOrEmpty(text) ? null : text;
             menu._hoverAnchor = anchor;
-            if (Grouped)
-            {
-                menu.ShowHoverChip();
-                return;
-            }
-            menu.RefreshTooltip();
+            menu.ShowHoverChip();
         }
 
         /// <summary>
-        /// Clear the hovered tooltip. The bar falls back to loading progress if something is
-        /// still loading, otherwise it fades back out.
+        /// Take the hint away.
         /// </summary>
         public static void HideTooltip()
         {
@@ -517,20 +247,14 @@ namespace Basis.BasisUI
             BasisMainMenu menu = (BasisMainMenu)Instance;
             menu._hoverTooltipText = null;
             menu._hoverAnchor = null;
-            if (Grouped)
-            {
-                menu._chips?.Hide();
-                return;
-            }
-            menu.RefreshTooltip();
+            menu._chips?.Hide();
         }
 
         private void OnLoadingProgressChanged(string display, float percentage, bool active)
         {
-            _progressText = BasisUILoadingBar.CurrentText;
             _progressPercentage = percentage;
             _progressActive = active;
-            RefreshTooltip();
+            ShowLoading();
         }
 
         private void ShowHoverChip()
@@ -541,108 +265,13 @@ namespace Basis.BasisUI
             }
         }
 
-        private void RefreshTooltip()
+        private void ShowLoading()
         {
-            if (Grouped)
+            // Only what is loading: a text that went away with its control must not come back with the next step of a load.
+            if (_chips != null || _progressActive)
             {
-                // Only what is loading: a text that went away with its control must not come back with the next step of a load.
-                if (_chips != null || _progressActive)
-                {
-                    Chips.ShowLoading(BasisUILoadingBar.CurrentDisplay, _progressPercentage, BasisUILoadingBar.CurrentUnknown, _progressActive);
-                }
-                return;
+                Chips.ShowLoading(BasisUILoadingBar.CurrentDisplay, _progressPercentage, BasisUILoadingBar.CurrentUnknown, _progressActive);
             }
-            if (!string.IsNullOrEmpty(_hoverTooltipText))
-            {
-                ApplyTooltip(_hoverTooltipText, -1f);
-            }
-            else if (_progressActive)
-            {
-                ApplyTooltip(_progressText, _progressPercentage);
-            }
-            else
-            {
-                FadeTooltipOut();
-            }
-        }
-
-        private void ApplyTooltip(string text, float progressPercentage)
-        {
-            if (_tooltipLabel == null || _tooltipCanvasGroup == null)
-            {
-                return;
-            }
-
-            KillTooltipTween();
-            if (UiLook.IsNew && !_tooltipCanvasGroup.gameObject.activeSelf)
-            {
-                UiMotion.SlideIn((RectTransform)_tooltipCanvasGroup.transform, new Vector2(0f, UiLook.TooltipSlide));
-            }
-            _tooltipCanvasGroup.gameObject.SetActive(true);
-            if (_tooltipEdge != null) _tooltipEdge.color = _tooltipEdgeColor;
-            if (_tooltipBackgroundStyle != null) _tooltipBackgroundStyle.ApplyActiveStyle();
-            _tooltipLabel.enabled = true;
-            _tooltipLabel.text = text;
-            SetTooltipProgressFill(progressPercentage);
-            _tooltipTween = _tooltipCanvasGroup
-                .TweenAlpha(TooltipFadeDuration, _tooltipCanvasGroup.alpha, 1f)
-                .SetEase(Easing.OutCubic);
-        }
-
-        private void SetTooltipProgressFill(float progressPercentage)
-        {
-            if (_tooltipProgressFill == null)
-            {
-                return;
-            }
-
-            if (progressPercentage < 0f)
-            {
-                _tooltipProgressFill.gameObject.SetActive(false);
-                return;
-            }
-
-            _tooltipProgressFill.gameObject.SetActive(true);
-            _tooltipProgressFill.anchorMax = new Vector2(Mathf.Clamp01(progressPercentage / 100f), 0f);
-        }
-
-        private void FadeTooltipOut()
-        {
-            if (_tooltipCanvasGroup == null || !_tooltipCanvasGroup.gameObject.activeSelf)
-            {
-                return;
-            }
-
-            KillTooltipTween();
-            SetTooltipProgressFill(-1f);
-            if (_tooltipEdge != null) _tooltipEdge.color = new Color(0f, 0f, 0f, _tooltipEdgeColor.a);
-            if (_tooltipBackgroundStyle != null && _tooltipBackgroundStyle.Image != null)
-            {
-                _tooltipBackgroundStyle.Image.color = Color.black;
-            }
-            if (_tooltipLabel != null) _tooltipLabel.enabled = false;
-            CanvasGroup tooltipGroup = _tooltipCanvasGroup;
-            _tooltipTween = tooltipGroup
-                .TweenAlpha(TooltipFadeDuration, tooltipGroup.alpha, 0f)
-                .SetEase(Easing.OutCubic)
-                .AddCallback(() =>
-                {
-                    // Once fully faded out, deactivate so the masked background doesn't linger.
-                    tooltipGroup.gameObject.SetActive(false);
-                });
-        }
-
-        /// <summary>
-        /// Stops the current tooltip fade (and its pending deactivate callback) so a new fade
-        /// can take over cleanly — e.g. re-showing while a fade-out is still mid-flight.
-        /// </summary>
-        private void KillTooltipTween()
-        {
-            if (_tooltipTween != null && _tooltipTween.Active && _tooltipTween.Target == _tooltipCanvasGroup)
-            {
-                _tooltipTween.Reset();
-            }
-            _tooltipTween = null;
         }
 
         public static bool Enabled => Basis.Scripts.Common.BasisAppConfig.Feature(Basis.Scripts.Common.BasisAppConfig.MainMenu);
@@ -860,7 +489,7 @@ namespace Basis.BasisUI
             BasisPanelMoveHandle.Attach(Instance.ActiveMenu, SharedPanelOffsetKey);
 
             // A page that takes another one's place is simply there: fading it in would leave a gap between the two.
-            if (!replaces || !UiLook.IsNew)
+            if (!replaces)
             {
                 UIAnimations.PageIn(Instance.ActiveMenu);
             }

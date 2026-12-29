@@ -41,22 +41,8 @@ namespace Basis.BasisUI.Styling
             return color;
         }
 
-        private static bool _present, _reducedMotion;
+        private static bool _reducedMotion;
 
-        /// <summary>Off draws and moves the menu the way it was before this look.</summary>
-        public static bool IsNew
-        {
-            get => !_present;
-            set
-            {
-                if (_present == !value)
-                {
-                    return;
-                }
-                _present = !value;
-                Changed?.Invoke();
-            }
-        }
         /// <summary>Things go straight to where they belong. Short fades stay.</summary>
         public static bool ReducedMotion
         {
@@ -71,7 +57,6 @@ namespace Basis.BasisUI.Styling
                 MotionChanged?.Invoke();
             }
         }
-        public static event Action Changed;
         public static event Action MotionChanged;
     }
 }

@@ -22,7 +22,6 @@ public static class BasisLoadStage
     public const string Shaders = "Compiling shaders";
     public const string Activating = "Activating";
     public const string Ready = "Ready";
-    public const string SecondsKey = "loading.bar.seconds", SecondsText = "{0} s";
 
     private static readonly Dictionary<string, string> keys = new Dictionary<string, string>(StringComparer.Ordinal)
     {
@@ -55,12 +54,11 @@ public static class BasisLoadStage
             translations = null;
             return;
         }
-        Dictionary<string, string> table = new Dictionary<string, string>(keys.Count + 1, StringComparer.Ordinal);
+        Dictionary<string, string> table = new Dictionary<string, string>(keys.Count, StringComparer.Ordinal);
         foreach (string key in keys.Values)
         {
             Add(table, key, lookup);
         }
-        Add(table, SecondsKey, lookup);
         translations = table;
     }
 
@@ -92,11 +90,5 @@ public static class BasisLoadStage
     {
         Dictionary<string, string> table = translations;
         return table != null && table.TryGetValue(key, out string text) ? text : fallback;
-    }
-
-    public static string Format(string key, string fallback, string argument)
-    {
-        string template = Get(key, fallback);
-        return (template.Contains("{0}") ? template : fallback).Replace("{0}", argument);
     }
 }

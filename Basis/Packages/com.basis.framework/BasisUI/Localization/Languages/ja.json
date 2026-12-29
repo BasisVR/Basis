@@ -19,22 +19,6 @@
       "value": "ほか {0} 人が退出しました"
     },
     {
-      "key": "settings.chat.menuStyle",
-      "value": "メニュースタイル"
-    },
-    {
-      "key": "settings.chat.menuStyle.tooltip",
-      "value": "メニューの見た目と動き方です。"
-    },
-    {
-      "key": "settings.chat.menuStyle.modern",
-      "value": "モダン"
-    },
-    {
-      "key": "settings.chat.menuStyle.classic",
-      "value": "クラシック"
-    },
-    {
       "key": "settings.chat.reducedMotion",
       "value": "動きを減らす"
     },
@@ -1029,8 +1013,12 @@
     { "key": "trackerLinking.alsoCalled", "value": "別名: {0}" },
     { "key": "trackerLinking.devices.attention", "value": "確認が必要" },
     { "key": "trackerLinking.devices.controllers", "value": "コントローラー" },
-    { "key": "trackerLinking.devices.trackers", "value": "トラッカー" },
-    { "key": "trackerLinking.devices.all", "value": "すべてのデバイス" },
+    { "key": "trackerLinking.devices.lowerArms", "value": "前腕" },
+    { "key": "trackerLinking.devices.hands", "value": "手" },
+    { "key": "trackerLinking.devices.lowerLegs", "value": "すね" },
+    { "key": "trackerLinking.devices.feet", "value": "足" },
+    { "key": "trackerLinking.devices.trackers", "value": "その他のトラッカー" },
+    { "key": "trackerLinking.devices.all", "value": "デバイスの検出" },
     { "key": "trackerLinking.devices.none.description", "value": "電源を入れるとここに表示されます。ヘッドセット自体の設定は不要です。" },
     { "key": "trackerLinking.devices.row.tooltip", "value": "押すと、このデバイスで設定できるものがすべて開きます。" },
     { "key": "trackerLinking.devices.drives", "value": "{0}を動かしています" },
@@ -1056,6 +1044,10 @@
     { "key": "trackerLinking.devices.handOffset.tooltip", "value": "アバターの手だけを動かして回します。コントローラーとポインターはそのままです。" },
     { "key": "trackerLinking.devices.handOffset.position.tooltip", "value": "手をその軸に沿って動かします（現実のメートル単位）。" },
     { "key": "trackerLinking.devices.handOffset.rotation.tooltip", "value": "手をその軸で回します。Xは上下、Yは左右、Zはひねりです。" },
+    { "key": "trackerLinking.devices.pointerOffset", "value": "ポインターのオフセット" },
+    { "key": "trackerLinking.devices.pointerOffset.tooltip", "value": "このコントローラーのレーザーだけを動かして回します。コントローラーとアバターの手はそのままです。" },
+    { "key": "trackerLinking.devices.pointerOffset.position.tooltip", "value": "レーザーの始点をその軸に沿って動かします（現実のメートル単位）。" },
+    { "key": "trackerLinking.devices.pointerOffset.rotation.tooltip", "value": "レーザーを回します。Xは上下、Yは左右です。Zはその場で回るだけです。" },
     { "key": "trackerLinking.devices.ignoreWhole", "value": "デバイス全体" },
     { "key": "trackerLinking.devices.use", "value": "このデバイスの用途" },
     { "key": "trackerLinking.devices.offset.none", "value": "なし" },
@@ -6630,10 +6622,6 @@
     {
       "key": "loading.stage.ready",
       "value": "準備完了"
-    },
-    {
-      "key": "loading.bar.seconds",
-      "value": "{0}秒"
     },
     {
       "key": "settings.bodyTracking.elbowReachSoftness.title",

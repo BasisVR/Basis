@@ -387,6 +387,16 @@ namespace Basis.Scripts.Device_Management.Devices
         public Vector3 HandOffsetPosition;
         [System.NonSerialized]
         public Quaternion HandOffsetRotation = Quaternion.identity;
+        [System.NonSerialized]
+        public string PointerOffsetKey;
+        [System.NonSerialized]
+        public bool HasPointerOffset;
+        [System.NonSerialized]
+        public Vector3 PointerOffsetPosition;
+        [System.NonSerialized]
+        public Quaternion PointerOffsetRotation = Quaternion.identity;
+        /// <summary>Whether the player's own pointer offset counts right now.</summary>
+        public virtual bool UsesPointerOffset => HasPointerOffset;
         public virtual bool AppliesDeviceOffsetAtSource => false;
         public bool SupportsDeviceOffset => AppliesDeviceOffsetAtSource || !(this is BasisInputController);
         public void RefreshDeviceOffset()
@@ -402,6 +412,16 @@ namespace Basis.Scripts.Device_Management.Devices
             HandOffsetKey = BasisDeviceOffsets.HandKey(this, key);
             BasisDeviceOffsets.TryGet(HandOffsetKey, out position, out rotation);
             SetHandOffset(position, rotation);
+            PointerOffsetKey = BasisDeviceOffsets.PointerKey(this, key);
+            BasisDeviceOffsets.TryGet(PointerOffsetKey, out position, out rotation);
+            SetPointerOffset(position, rotation);
+        }
+        /// <summary>Where this controller's laser starts and points. The controller, its model and the avatar's hand stay where they are.</summary>
+        public void SetPointerOffset(Vector3 position, Quaternion rotation)
+        {
+            PointerOffsetPosition = position;
+            PointerOffsetRotation = rotation;
+            HasPointerOffset = !BasisDeviceOffsetMath.IsIdentity(position, rotation);
         }
         /// <summary>Where the avatar's hand sits on this controller. The controller, its model and its pointer stay where they are.</summary>
         public void SetHandOffset(Vector3 position, Quaternion rotation)
@@ -420,8 +440,10 @@ namespace Basis.Scripts.Device_Management.Devices
         {
             DeviceOffsetKey = null;
             HandOffsetKey = null;
+            PointerOffsetKey = null;
             SetDeviceOffset(Vector3.zero, Quaternion.identity);
             SetHandOffset(Vector3.zero, Quaternion.identity);
+            SetPointerOffset(Vector3.zero, Quaternion.identity);
         }
         public void ResolveUnscaledFromPhysical(bool applyDeviceOffset)
         {
@@ -509,6 +531,10 @@ namespace Basis.Scripts.Device_Management.Devices
         {
             Matrix4x4 parentMatrix = BasisLocalPlayer.localToWorldMatrix;
             Quaternion OutGoingRotation = rotation * ActiveRaycastOffset;//HandFinal.rotation
+            if (UsesPointerOffset)
+            {
+                BasisDeviceOffsetMath.ApplyScaled(ref Position, ref OutGoingRotation, PointerOffsetPosition, PointerOffsetRotation, BasisHeightDriver.DeviceScale);
+            }
             // The ray starts at the shown device. Its direction stays raw, the pointer has a smoothing of its own.
             Quaternion attachedRotation = rotation;
             CarryToSmoothedPose(ref Position, ref attachedRotation);

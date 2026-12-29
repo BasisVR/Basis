@@ -19,22 +19,6 @@
       "value": "غادر {0} آخرون"
     },
     {
-      "key": "settings.chat.menuStyle",
-      "value": "نمط القائمة"
-    },
-    {
-      "key": "settings.chat.menuStyle.tooltip",
-      "value": "شكل القائمة وطريقة حركتها."
-    },
-    {
-      "key": "settings.chat.menuStyle.modern",
-      "value": "حديث"
-    },
-    {
-      "key": "settings.chat.menuStyle.classic",
-      "value": "كلاسيكي"
-    },
-    {
       "key": "settings.chat.reducedMotion",
       "value": "تقليل الحركة"
     },
@@ -1029,8 +1013,12 @@
     { "key": "trackerLinking.alsoCalled", "value": "يسمى أيضًا: {0}" },
     { "key": "trackerLinking.devices.attention", "value": "يحتاج إلى انتباه" },
     { "key": "trackerLinking.devices.controllers", "value": "وحدات التحكم" },
-    { "key": "trackerLinking.devices.trackers", "value": "أجهزة التتبع" },
-    { "key": "trackerLinking.devices.all", "value": "لجميع الأجهزة" },
+    { "key": "trackerLinking.devices.lowerArms", "value": "الساعدان" },
+    { "key": "trackerLinking.devices.hands", "value": "اليدان" },
+    { "key": "trackerLinking.devices.lowerLegs", "value": "الساقان" },
+    { "key": "trackerLinking.devices.feet", "value": "القدمان" },
+    { "key": "trackerLinking.devices.trackers", "value": "أجهزة تتبع أخرى" },
+    { "key": "trackerLinking.devices.all", "value": "اكتشاف الأجهزة" },
     { "key": "trackerLinking.devices.none.description", "value": "شغّل جهازًا وسيظهر هنا. النظارة نفسها لا تحتاج إلى إعداد." },
     { "key": "trackerLinking.devices.row.tooltip", "value": "اضغط لفتح كل ما يمكن ضبطه لهذا الجهاز." },
     { "key": "trackerLinking.devices.drives", "value": "يحرّك {0}" },
@@ -1056,6 +1044,10 @@
     { "key": "trackerLinking.devices.handOffset.tooltip", "value": "يحرّك ويدير يد الأفاتار فقط. تبقى وحدة التحكم ومؤشرها في مكانهما." },
     { "key": "trackerLinking.devices.handOffset.position.tooltip", "value": "يحرّك اليد على محاورها الخاصة بالأمتار الحقيقية." },
     { "key": "trackerLinking.devices.handOffset.rotation.tooltip", "value": "يدير اليد حول محاورها الخاصة: X للأعلى والأسفل، وY لليسار واليمين، وZ للإمالة الجانبية." },
+    { "key": "trackerLinking.devices.pointerOffset", "value": "إزاحة المؤشر" },
+    { "key": "trackerLinking.devices.pointerOffset.tooltip", "value": "يحرّك ويدير ليزر وحدة التحكم هذه فقط. تبقى وحدة التحكم ويد الأفاتار في مكانهما." },
+    { "key": "trackerLinking.devices.pointerOffset.position.tooltip", "value": "يحرّك نقطة بداية الليزر على محاوره الخاصة بالأمتار الحقيقية." },
+    { "key": "trackerLinking.devices.pointerOffset.rotation.tooltip", "value": "يدير الليزر: X للأعلى والأسفل، وY لليسار واليمين. أما Z فيديره حول نفسه فقط." },
     { "key": "trackerLinking.devices.ignoreWhole", "value": "الجهاز بأكمله" },
     { "key": "trackerLinking.devices.use", "value": "استخدام هذا الجهاز لـ" },
     { "key": "trackerLinking.devices.offset.none", "value": "لا يوجد" },
@@ -6630,10 +6622,6 @@
     {
       "key": "loading.stage.ready",
       "value": "جاهز"
-    },
-    {
-      "key": "loading.bar.seconds",
-      "value": "{0} ث"
     },
     {
       "key": "settings.bodyTracking.elbowReachSoftness.title",

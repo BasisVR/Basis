@@ -315,6 +315,7 @@ public class BasisOpenXRHandInput : BasisInputController
         UpdateInputEvents();
     }
     public override bool AppliesDeviceOffsetAtSource => true;
+    public override bool UsesPointerOffset => HasPointerOffset && TrackingHardware != BasisTrackingHardware.Optical;
     public override bool UsesHandOffset => HasHandOffset && TrackingHardware != BasisTrackingHardware.Optical;
     private bool DeviceOffsetActive => HasDeviceOffset && TrackingHardware != BasisTrackingHardware.Optical;
     private void PollPose()

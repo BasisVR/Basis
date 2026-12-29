@@ -173,8 +173,6 @@ namespace Basis.Scripts.UI.NamePlate
             BasisNetworkModeration.OnGlobalSafeDisplayNamesForcedChanged -= OnSafeDisplayNamesForcedChanged;
             BasisNetworkModeration.OnGlobalSafeDisplayNamesForcedChanged += OnSafeDisplayNamesForcedChanged;
 
-            UiLook.Changed -= OnLookChanged;
-            UiLook.Changed += OnLookChanged;
             UiLook.MotionChanged -= ApplyLitLook;
             UiLook.MotionChanged += ApplyLitLook;
             UiStyleSettings.Updated -= OnMenuColorsChanged;
@@ -387,7 +385,7 @@ namespace Basis.Scripts.UI.NamePlate
             UpdateCachedColors(NamePlateTransparency);
             if (before != VoiceColorsHash())
             {
-                OnLookChanged();
+                RecolorPlates();
             }
         }
 
@@ -440,7 +438,7 @@ namespace Basis.Scripts.UI.NamePlate
             Shader.SetGlobalFloat(DriftId, UiLook.ReducedMotion ? 0f : 1f);
         }
 
-        private static void OnLookChanged()
+        private static void RecolorPlates()
         {
             FlushPendingStructuralChanges();
             for (int i = 0; i < count; i++)
@@ -456,7 +454,7 @@ namespace Basis.Scripts.UI.NamePlate
         internal static Color GetModeLitColor(BasisTalkMode mode)
         {
             Color color = GetModeTalkColor(mode);
-            if (UseGlobalNamePlateMesh && UiLook.IsNew)
+            if (UseGlobalNamePlateMesh)
             {
                 color.a += LitStep;
             }
@@ -1036,7 +1034,6 @@ namespace Basis.Scripts.UI.NamePlate
             pulseComputed = false;
 
             BasisNetworkModeration.OnGlobalSafeDisplayNamesForcedChanged -= OnSafeDisplayNamesForcedChanged;
-            UiLook.Changed -= OnLookChanged;
             UiLook.MotionChanged -= ApplyLitLook;
             UiStyleSettings.Updated -= OnMenuColorsChanged;
 

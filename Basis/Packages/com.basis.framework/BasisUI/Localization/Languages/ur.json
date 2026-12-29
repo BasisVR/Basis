@@ -19,22 +19,6 @@
       "value": "مزید {0} چلے گئے"
     },
     {
-      "key": "settings.chat.menuStyle",
-      "value": "مینو کا انداز"
-    },
-    {
-      "key": "settings.chat.menuStyle.tooltip",
-      "value": "مینو کیسا دکھتا ہے اور کیسے حرکت کرتا ہے۔"
-    },
-    {
-      "key": "settings.chat.menuStyle.modern",
-      "value": "جدید"
-    },
-    {
-      "key": "settings.chat.menuStyle.classic",
-      "value": "کلاسک"
-    },
-    {
       "key": "settings.chat.reducedMotion",
       "value": "کم حرکت"
     },
@@ -1029,8 +1013,12 @@
     { "key": "trackerLinking.alsoCalled", "value": "دوسرا نام: {0}" },
     { "key": "trackerLinking.devices.attention", "value": "توجہ درکار ہے" },
     { "key": "trackerLinking.devices.controllers", "value": "کنٹرولرز" },
-    { "key": "trackerLinking.devices.trackers", "value": "ٹریکرز" },
-    { "key": "trackerLinking.devices.all", "value": "تمام آلات کے لیے" },
+    { "key": "trackerLinking.devices.lowerArms", "value": "پیش بازو" },
+    { "key": "trackerLinking.devices.hands", "value": "ہاتھ" },
+    { "key": "trackerLinking.devices.lowerLegs", "value": "پنڈلیاں" },
+    { "key": "trackerLinking.devices.feet", "value": "پاؤں" },
+    { "key": "trackerLinking.devices.trackers", "value": "دیگر ٹریکرز" },
+    { "key": "trackerLinking.devices.all", "value": "ڈیوائس کی شناخت" },
     { "key": "trackerLinking.devices.none.description", "value": "کوئی آلہ آن کریں تو وہ یہاں نظر آئے گا۔ ہیڈسیٹ کو خود کسی ترتیب کی ضرورت نہیں۔" },
     { "key": "trackerLinking.devices.row.tooltip", "value": "اس آلے کی تمام ترتیبات کھولنے کے لیے دبائیں۔" },
     { "key": "trackerLinking.devices.drives", "value": "{0} کو چلاتا ہے" },
@@ -1056,6 +1044,10 @@
     { "key": "trackerLinking.devices.handOffset.tooltip", "value": "صرف آپ کے اوتار کا ہاتھ ہلاتا اور گھماتا ہے۔ کنٹرولر اور اس کا پوائنٹر اپنی جگہ رہتے ہیں۔" },
     { "key": "trackerLinking.devices.handOffset.position.tooltip", "value": "ہاتھ کو اس کے اپنے محوروں پر حقیقی میٹروں میں ہلاتا ہے۔" },
     { "key": "trackerLinking.devices.handOffset.rotation.tooltip", "value": "ہاتھ کو اس کے اپنے محوروں پر گھماتا ہے: X اوپر نیچے، Y بائیں دائیں، Z ترچھا۔" },
+    { "key": "trackerLinking.devices.pointerOffset", "value": "پوائنٹر آفسیٹ" },
+    { "key": "trackerLinking.devices.pointerOffset.tooltip", "value": "صرف اس کنٹرولر کا لیزر ہلاتا اور گھماتا ہے۔ کنٹرولر اور آپ کے اوتار کا ہاتھ اپنی جگہ رہتے ہیں۔" },
+    { "key": "trackerLinking.devices.pointerOffset.position.tooltip", "value": "لیزر کے شروع ہونے کی جگہ کو اس کے اپنے محوروں پر حقیقی میٹروں میں ہلاتا ہے۔" },
+    { "key": "trackerLinking.devices.pointerOffset.rotation.tooltip", "value": "لیزر گھماتا ہے: X اوپر نیچے، Y بائیں دائیں۔ Z اسے صرف اپنے گرد گھماتا ہے۔" },
     { "key": "trackerLinking.devices.ignoreWhole", "value": "پورا ڈیوائس" },
     { "key": "trackerLinking.devices.use", "value": "اس ڈیوائس کا استعمال" },
     { "key": "trackerLinking.devices.offset.none", "value": "کوئی نہیں" },
@@ -6630,10 +6622,6 @@
     {
       "key": "loading.stage.ready",
       "value": "تیار"
-    },
-    {
-      "key": "loading.bar.seconds",
-      "value": "{0} سیکنڈ"
     },
     {
       "key": "settings.bodyTracking.elbowReachSoftness.title",

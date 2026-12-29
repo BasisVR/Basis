@@ -32,8 +32,33 @@ namespace Basis.BasisUI
         {
             Attention,
             Controllers,
+            // Trackers by the body part they drive, from the top down.
+            Shoulders,
+            Chest,
+            LowerArms,
+            Hands,
+            Hips,
+            LowerLegs,
+            Feet,
+            Toes,
             Trackers
         }
+
+        /// <summary>The caption above each <see cref="Place"/>.</summary>
+        private static readonly string[] PlaceKeys =
+        {
+            "trackerLinking.devices.attention",
+            "trackerLinking.devices.controllers",
+            "settings.bodyTracking.section.shoulders.title",
+            "ui.bodyRole.chest",
+            "trackerLinking.devices.lowerArms",
+            "trackerLinking.devices.hands",
+            "ui.bodyRole.hips",
+            "trackerLinking.devices.lowerLegs",
+            "trackerLinking.devices.feet",
+            "settings.bodyTracking.ikGizmos.toes",
+            "trackerLinking.devices.trackers",
+        };
 
         /// <summary>What the device list says about a row, worked out anew on every change.</summary>
         private struct Device
@@ -69,6 +94,7 @@ namespace Basis.BasisUI
             public PanelDropdown Partner;
             public string PartnerSignature;
             public PanelButton Identify;
+            public Image IdentifyFill;
             public PanelButton Unlink;
             public SettingsProviderDeviceOverrides.Controls PartsA;
             public SettingsProviderDeviceOverrides.Controls PartsB;
@@ -77,10 +103,10 @@ namespace Basis.BasisUI
             public SettingsProviderBodyParts.Controls Part;
         }
 
-        /// <summary>One of the two offsets of a row: where the device sits, or where the avatar's hand sits on it.</summary>
+        /// <summary>One of the offsets of a row.</summary>
         private sealed class OffsetSection
         {
-            public bool Hand;
+            public SettingsProviderDeviceOffsets.Kind Kind;
             public PanelSectionToggle Header;
             public TextMeshProUGUI State;
             public PanelElementDescriptor Body;
@@ -140,7 +166,7 @@ namespace Basis.BasisUI
             private readonly List<Row> _rows = new List<Row>();
             private readonly List<Device> _devices = new List<Device>();
             private readonly HashSet<string> _taken = new HashSet<string>();
-            private readonly TextMeshProUGUI[] _captions = new TextMeshProUGUI[3];
+            private readonly TextMeshProUGUI[] _captions = new TextMeshProUGUI[PlaceKeys.Length];
             private readonly PanelElementDescriptor _empty;
             private SettingsProviderBodyFigure _figure;
             private readonly HashSet<BasisBoneTrackedRole> _driven = new HashSet<BasisBoneTrackedRole>();
@@ -169,9 +195,11 @@ namespace Basis.BasisUI
                 _empty.SetDescription(BasisLocalization.Get("trackerLinking.devices.none.description"));
 
                 Color caution = SettingsProviderTrackerSettings.PaletteColor(p => p.CautionColor, CautionFallback);
-                _captions[(int)Place.Attention] = CreateCaption(_root, _parent, SettingsProviderTrackerSettings.Tint(caution, BasisLocalization.Get("trackerLinking.devices.attention")));
-                _captions[(int)Place.Controllers] = CreateCaption(_root, _parent, BasisLocalization.Get("trackerLinking.devices.controllers"));
-                _captions[(int)Place.Trackers] = CreateCaption(_root, _parent, BasisLocalization.Get("trackerLinking.devices.trackers"));
+                for (int PlaceIndex = 0; PlaceIndex < _captions.Length; PlaceIndex++)
+                {
+                    string caption = BasisLocalization.Get(PlaceKeys[PlaceIndex]);
+                    _captions[PlaceIndex] = CreateCaption(_root, _parent, PlaceIndex == (int)Place.Attention ? SettingsProviderTrackerSettings.Tint(caution, caption) : caption);
+                }
 
                 _deviceList = BasisDeviceManagement.Instance != null ? BasisDeviceManagement.Instance.AllInputDevices : null;
             }
@@ -242,7 +270,7 @@ namespace Basis.BasisUI
                     for (int Part = 0; row.Offsets != null && Part < row.Offsets.Length; Part++)
                     {
                         OffsetSection offset = row.Offsets[Part];
-                        string rowKey = OffsetKey(row, offset.Hand);
+                        string rowKey = OffsetKey(row, offset.Kind);
                         if (rowKey == null || (key != null && key != rowKey))
                         {
                             continue;
@@ -389,7 +417,7 @@ namespace Basis.BasisUI
             // ---- Body parts ----------------------------------------------------------------------
 
             /// <summary>The part a device drives, or the one that is picked for it.</summary>
-            private static bool TryGetPart(Device device, out BasisBoneTrackedRole role)
+            internal static bool TryGetPart(Device device, out BasisBoneTrackedRole role)
             {
                 if (device.Driver != null && !device.Driver.IgnoresDevice && device.Driver.TryGetRole(out role) && SettingsProviderBodyParts.IsPart(role))
                 {
@@ -807,7 +835,12 @@ namespace Basis.BasisUI
                     row.PartsB = new SettingsProviderDeviceOverrides.Controls(content, _page, device.B, true);
                 }
 
-                row.Offsets = new[] { CreateOffset(row, content, false), CreateOffset(row, content, true) };
+                row.Offsets = new[]
+                {
+                    CreateOffset(row, content, SettingsProviderDeviceOffsets.Kind.Device),
+                    CreateOffset(row, content, SettingsProviderDeviceOffsets.Kind.Hand),
+                    CreateOffset(row, content, SettingsProviderDeviceOffsets.Kind.Pointer),
+                };
 
                 if (canTrack)
                 {
@@ -858,7 +891,7 @@ namespace Basis.BasisUI
                 for (int Part = 0; Part < row.Offsets.Length; Part++)
                 {
                     OffsetSection offset = row.Offsets[Part];
-                    string offsetKey = OffsetKey(row, offset.Hand);
+                    string offsetKey = OffsetKey(row, offset.Kind);
                     offset.Header.gameObject.SetActive(offsetKey != null);
                     offset.Body.SetActive(offsetKey != null && offset.Header.Expanded);
                     ShowOffsetState(offset, offsetKey);
@@ -867,16 +900,16 @@ namespace Basis.BasisUI
                 _syncing = wasSyncing;
             }
 
-            private OffsetSection CreateOffset(Row row, RectTransform content, bool hand)
+            private OffsetSection CreateOffset(Row row, RectTransform content, SettingsProviderDeviceOffsets.Kind kind)
             {
-                OffsetSection offset = new OffsetSection { Hand = hand, Header = PanelSectionToggle.CreateNewEntry(content) };
-                offset.Header.SetTitle(BasisLocalization.Get(hand ? "trackerLinking.devices.handOffset" : "trackerLinking.devices.offset"));
-                offset.Header.Descriptor.SetTooltip(hand
-                    ? BasisLocalization.Get("trackerLinking.devices.handOffset.tooltip")
-                    : WithOldName("trackerLinking.deviceOffsets.tooltip", "trackerLinking.deviceOffsets"));
+                OffsetSection offset = new OffsetSection { Kind = kind, Header = PanelSectionToggle.CreateNewEntry(content) };
+                offset.Header.SetTitle(BasisLocalization.Get(SettingsProviderDeviceOffsets.TitleKey(kind)));
+                offset.Header.Descriptor.SetTooltip(kind == SettingsProviderDeviceOffsets.Kind.Device
+                    ? WithOldName("trackerLinking.deviceOffsets.tooltip", "trackerLinking.deviceOffsets")
+                    : BasisLocalization.Get(SettingsProviderDeviceOffsets.TitleKey(kind) + ".tooltip"));
                 offset.State = CreateState(offset.Header.Descriptor);
                 offset.Body = CreateBody(offset.Header, content, false,
-                    offsetContent => offset.Controls = new SettingsProviderDeviceOffsets.Controls(offsetContent, () => OffsetKey(row, hand), hand),
+                    offsetContent => offset.Controls = new SettingsProviderDeviceOffsets.Controls(offsetContent, () => OffsetKey(row, kind), kind),
                     expanded =>
                     {
                         offset.Controls?.Refresh();
@@ -885,10 +918,13 @@ namespace Basis.BasisUI
                 return offset;
             }
 
-            private static string OffsetKey(Row row, bool hand)
+            private static string OffsetKey(Row row, SettingsProviderDeviceOffsets.Kind kind)
             {
                 BasisInput driver = row.Device.Driver;
-                string key = driver == null || !driver.TryGetRole(out _) ? null : hand ? driver.HandOffsetKey : driver.DeviceOffsetKey;
+                string key = driver == null || !driver.TryGetRole(out _) ? null
+                    : kind == SettingsProviderDeviceOffsets.Kind.Hand ? driver.HandOffsetKey
+                    : kind == SettingsProviderDeviceOffsets.Kind.Pointer ? driver.PointerOffsetKey
+                    : driver.DeviceOffsetKey;
                 return string.IsNullOrEmpty(key) ? null : key;
             }
 
@@ -1057,7 +1093,42 @@ namespace Basis.BasisUI
             {
                 return Place.Attention;
             }
-            return !device.IsPair && device.A.IsHandDevice ? Place.Controllers : Place.Trackers;
+            if (!device.IsPair && device.A.IsHandDevice)
+            {
+                return Place.Controllers;
+            }
+            return View.TryGetPart(device, out BasisBoneTrackedRole part) ? PlaceOf(part) : Place.Trackers;
+        }
+
+        private static Place PlaceOf(BasisBoneTrackedRole part)
+        {
+            switch (part)
+            {
+                case BasisBoneTrackedRole.LeftShoulder:
+                case BasisBoneTrackedRole.RightShoulder:
+                    return Place.Shoulders;
+                case BasisBoneTrackedRole.Chest:
+                    return Place.Chest;
+                case BasisBoneTrackedRole.LeftLowerArm:
+                case BasisBoneTrackedRole.RightLowerArm:
+                    return Place.LowerArms;
+                case BasisBoneTrackedRole.LeftHand:
+                case BasisBoneTrackedRole.RightHand:
+                    return Place.Hands;
+                case BasisBoneTrackedRole.Hips:
+                    return Place.Hips;
+                case BasisBoneTrackedRole.LeftLowerLeg:
+                case BasisBoneTrackedRole.RightLowerLeg:
+                    return Place.LowerLegs;
+                case BasisBoneTrackedRole.LeftFoot:
+                case BasisBoneTrackedRole.RightFoot:
+                    return Place.Feet;
+                case BasisBoneTrackedRole.LeftToes:
+                case BasisBoneTrackedRole.RightToes:
+                    return Place.Toes;
+                default:
+                    return Place.Trackers;
+            }
         }
 
         /// <summary>A new merged device starts out as the eyes for want of a role, so only a body part counts.</summary>
@@ -1145,12 +1216,33 @@ namespace Basis.BasisUI
                 LightUp(device.A, show);
                 LightUp(device.B, show);
             };
-            if (button.ButtonStyling != null)
-            {
-                // The usual mark fills the whole button and hides the text, which has the tracker's colour.
-                button.ButtonStyling.SetIndicatorStyle(Basis.BasisUI.Styling.UiStyleButton.SpawnedIndicatorStyle);
-            }
+            row.IdentifyFill = CreateFill(button);
             return button;
+        }
+
+        /// <summary>Lies over the button's own background and under its text, in the colour the device lights up in.</summary>
+        private static Image CreateFill(PanelButton button)
+        {
+            GameObject fillObject = new GameObject("Lit", typeof(RectTransform)) { layer = button.gameObject.layer };
+            fillObject.transform.SetParent(button.transform, false);
+            fillObject.transform.SetAsFirstSibling();
+            fillObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            RectTransform rect = (RectTransform)fillObject.transform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            Image fill = fillObject.AddComponent<Image>();
+            fill.raycastTarget = false;
+            fill.enabled = false;
+            Image shape = button.ButtonComponent != null ? button.ButtonComponent.image : null;
+            if (shape != null)
+            {
+                fill.material = shape.material;
+                fill.sprite = shape.sprite;
+                fill.type = shape.type;
+                fill.pixelsPerUnitMultiplier = shape.pixelsPerUnitMultiplier;
+            }
+            return fill;
         }
 
         private static bool IsLitUp(Device device)
@@ -1168,7 +1260,7 @@ namespace Basis.BasisUI
 
         private static void ApplyIdentify(Row row)
         {
-            SettingsProviderTrackerSettings.ApplyIdentifyVisual(row.Identify, row.Device.A, IsLitUp(row.Device));
+            SettingsProviderTrackerSettings.ApplyIdentifyVisual(row.Identify, row.IdentifyFill, row.Device.A, IsLitUp(row.Device));
         }
 
         internal static void HideHeader(PanelElementDescriptor group)

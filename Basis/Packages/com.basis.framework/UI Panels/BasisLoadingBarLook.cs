@@ -67,11 +67,6 @@ namespace Basis.Scripts.UI.UI_Panels
         private BasisLoadingBarLook(BasisUILoadingBar owner)
         {
             _owner = owner;
-            foreach (SpriteRenderer sprite in owner.GetComponentsInChildren<SpriteRenderer>(true))
-            {
-                sprite.enabled = false;
-            }
-
             GameObject shape = new GameObject("Look", typeof(MeshFilter), typeof(MeshRenderer)) { layer = owner.gameObject.layer };
             Vector3 scale = owner.Scale;
             _millimetre = 0.1f / scale.x;

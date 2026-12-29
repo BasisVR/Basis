@@ -52,6 +52,12 @@ namespace Basis.Scripts.Device_Management
             return deviceKey != null && input is BasisInputController ? deviceKey + "|AvatarHand" : null;
         }
 
+        /// <summary>Where the laser of a controller starts and points, compared to where the controller has it. Null for anything but a controller.</summary>
+        public static string PointerKey(BasisInput input, string deviceKey)
+        {
+            return deviceKey != null && input is BasisInputController ? deviceKey + "|Pointer" : null;
+        }
+
         public static bool TryGet(string key, out Vector3 position, out Quaternion rotation)
         {
             position = Vector3.zero;
@@ -136,6 +142,7 @@ namespace Basis.Scripts.Device_Management
                     {
                         input.SetDeviceOffset(Vector3.zero, Quaternion.identity);
                         input.SetHandOffset(Vector3.zero, Quaternion.identity);
+                        input.SetPointerOffset(Vector3.zero, Quaternion.identity);
                     }
                 }
             }
@@ -180,6 +187,10 @@ namespace Basis.Scripts.Device_Management
                 else if (input != null && input.HandOffsetKey == key)
                 {
                     input.SetHandOffset(position, rotation);
+                }
+                else if (input != null && input.PointerOffsetKey == key)
+                {
+                    input.SetPointerOffset(position, rotation);
                 }
             }
         }

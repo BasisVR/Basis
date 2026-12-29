@@ -25,7 +25,6 @@ namespace Basis.BasisUI
         protected override bool SupportsResetGesture => true;
 
         private int _previousIndex = -1;
-        private TweenScale _selectionPunchTween;
         private TweenCanvasGroupAlpha _listFadeTween;
         private Transform _dropdownList;
         private List<string> _optionTooltips;
@@ -281,25 +280,7 @@ namespace Basis.BasisUI
             if (currentIndex == _previousIndex) return;
             _previousIndex = currentIndex;
 
-            if (UiLook.IsNew)
-            {
-                UiMotion.Kick(transform, UiLook.PressDepth / Mathf.Max(rectTransform.rect.width, UiLook.PressDepth));
-                return;
-            }
-
-            // Punch the dropdown itself to give selection feedback
-            if (_selectionPunchTween != null && _selectionPunchTween.Active && _selectionPunchTween.Target == transform) _selectionPunchTween.Reset();
-
-            _selectionPunchTween = transform.TweenScale(0.06f, transform.localScale, Vector3.one * 0.96f)
-                .SetEase(Easing.OutCubic)
-                .AddCallback(() =>
-                {
-                    if (this != null)
-                    {
-                        transform.TweenScale(0.14f, Vector3.one * 0.96f, Vector3.one)
-                            .SetEase(Easing.OutBack);
-                    }
-                });
+            UiMotion.Kick(transform, UiLook.PressDepth / Mathf.Max(rectTransform.rect.width, UiLook.PressDepth));
         }
 
         private void OnTransformChildrenChanged()
@@ -338,16 +319,7 @@ namespace Basis.BasisUI
             cg.alpha = 0f;
             _listFadeTween = cg.TweenAlpha(0.15f, 0f, 1f).SetEase(Easing.OutCubic);
 
-            if (UiLook.IsNew)
-            {
-                UiMotion.Open(_dropdownList);
-                return;
-            }
-
-            // Scale pop from slightly smaller
-            _dropdownList.localScale = new Vector3(1f, 0.9f, 1f);
-            _dropdownList.TweenScale(0.2f, new Vector3(1f, 0.9f, 1f), Vector3.one)
-                .SetEase(Easing.OutCubic);
+            UiMotion.Open(_dropdownList);
         }
 
         public int StringValueToIndex(string Active)

@@ -19,22 +19,6 @@
       "value": "Mais {0} saíram"
     },
     {
-      "key": "settings.chat.menuStyle",
-      "value": "Estilo do menu"
-    },
-    {
-      "key": "settings.chat.menuStyle.tooltip",
-      "value": "Como o menu é desenhado e se move."
-    },
-    {
-      "key": "settings.chat.menuStyle.modern",
-      "value": "Moderno"
-    },
-    {
-      "key": "settings.chat.menuStyle.classic",
-      "value": "Clássico"
-    },
-    {
       "key": "settings.chat.reducedMotion",
       "value": "Movimento reduzido"
     },
@@ -1029,8 +1013,12 @@
     { "key": "trackerLinking.alsoCalled", "value": "Também chamado: {0}" },
     { "key": "trackerLinking.devices.attention", "value": "Precisa de atenção" },
     { "key": "trackerLinking.devices.controllers", "value": "Controles" },
-    { "key": "trackerLinking.devices.trackers", "value": "Trackers" },
-    { "key": "trackerLinking.devices.all", "value": "Para todos os dispositivos" },
+    { "key": "trackerLinking.devices.lowerArms", "value": "Antebraços" },
+    { "key": "trackerLinking.devices.hands", "value": "Mãos" },
+    { "key": "trackerLinking.devices.lowerLegs", "value": "Canelas" },
+    { "key": "trackerLinking.devices.feet", "value": "Pés" },
+    { "key": "trackerLinking.devices.trackers", "value": "Outros trackers" },
+    { "key": "trackerLinking.devices.all", "value": "Detecção de dispositivos" },
     { "key": "trackerLinking.devices.none.description", "value": "Ligue um e ele aparece aqui. O headset em si não precisa de ajuste." },
     { "key": "trackerLinking.devices.row.tooltip", "value": "Pressione para abrir tudo o que pode ser ajustado neste dispositivo." },
     { "key": "trackerLinking.devices.drives", "value": "Move {0}" },
@@ -1056,6 +1044,10 @@
     { "key": "trackerLinking.devices.handOffset.tooltip", "value": "Move e gira apenas a mão do seu avatar. O controle e o ponteiro ficam onde estão." },
     { "key": "trackerLinking.devices.handOffset.position.tooltip", "value": "Move a mão ao longo dos próprios eixos, em metros reais." },
     { "key": "trackerLinking.devices.handOffset.rotation.tooltip", "value": "Gira a mão em torno dos próprios eixos: X inclina para cima e para baixo, Y vira para a esquerda e a direita, Z rola." },
+    { "key": "trackerLinking.devices.pointerOffset", "value": "Deslocamento do ponteiro" },
+    { "key": "trackerLinking.devices.pointerOffset.tooltip", "value": "Move e gira apenas o laser deste controle. O controle e a mão do seu avatar ficam onde estão." },
+    { "key": "trackerLinking.devices.pointerOffset.position.tooltip", "value": "Move o ponto onde o laser começa ao longo dos próprios eixos, em metros reais." },
+    { "key": "trackerLinking.devices.pointerOffset.rotation.tooltip", "value": "Gira o laser: X mira para cima e para baixo, Y para a esquerda e a direita. Z só o gira em torno de si." },
     { "key": "trackerLinking.devices.ignoreWhole", "value": "Dispositivo inteiro" },
     { "key": "trackerLinking.devices.use", "value": "Usar este dispositivo para" },
     { "key": "trackerLinking.devices.offset.none", "value": "Nenhum" },
@@ -6519,10 +6511,6 @@
     {
       "key": "loading.stage.ready",
       "value": "Pronto"
-    },
-    {
-      "key": "loading.bar.seconds",
-      "value": "{0} s"
     },
     {
       "key": "settings.bodyTracking.elbowReachSoftness.title",

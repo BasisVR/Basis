@@ -19,22 +19,6 @@
       "value": "Nog {0} zijn weggegaan"
     },
     {
-      "key": "settings.chat.menuStyle",
-      "value": "Menustijl"
-    },
-    {
-      "key": "settings.chat.menuStyle.tooltip",
-      "value": "Hoe het menu eruitziet en beweegt."
-    },
-    {
-      "key": "settings.chat.menuStyle.modern",
-      "value": "Modern"
-    },
-    {
-      "key": "settings.chat.menuStyle.classic",
-      "value": "Klassiek"
-    },
-    {
       "key": "settings.chat.reducedMotion",
       "value": "Minder beweging"
     },
@@ -1029,8 +1013,12 @@
     { "key": "trackerLinking.alsoCalled", "value": "Heet ook: {0}" },
     { "key": "trackerLinking.devices.attention", "value": "Heeft aandacht nodig" },
     { "key": "trackerLinking.devices.controllers", "value": "Controllers" },
-    { "key": "trackerLinking.devices.trackers", "value": "Trackers" },
-    { "key": "trackerLinking.devices.all", "value": "Voor alle apparaten" },
+    { "key": "trackerLinking.devices.lowerArms", "value": "Onderarmen" },
+    { "key": "trackerLinking.devices.hands", "value": "Handen" },
+    { "key": "trackerLinking.devices.lowerLegs", "value": "Onderbenen" },
+    { "key": "trackerLinking.devices.feet", "value": "Voeten" },
+    { "key": "trackerLinking.devices.trackers", "value": "Andere trackers" },
+    { "key": "trackerLinking.devices.all", "value": "Apparaatherkenning" },
     { "key": "trackerLinking.devices.none.description", "value": "Zet er een aan en hij verschijnt hier. De headset zelf hoeft niet ingesteld te worden." },
     { "key": "trackerLinking.devices.row.tooltip", "value": "Druk om alles te openen wat je voor dit apparaat kunt instellen." },
     { "key": "trackerLinking.devices.drives", "value": "Stuurt {0}" },
@@ -1056,6 +1044,10 @@
     { "key": "trackerLinking.devices.handOffset.tooltip", "value": "Verplaatst en draait alleen de hand van je avatar. De controller en de aanwijzer blijven waar ze zijn." },
     { "key": "trackerLinking.devices.handOffset.position.tooltip", "value": "Verplaatst de hand langs de eigen assen, in echte meters." },
     { "key": "trackerLinking.devices.handOffset.rotation.tooltip", "value": "Draait de hand om de eigen assen: X kantelt omhoog en omlaag, Y draait naar links en rechts, Z rolt." },
+    { "key": "trackerLinking.devices.pointerOffset", "value": "Aanwijzerverschuiving" },
+    { "key": "trackerLinking.devices.pointerOffset.tooltip", "value": "Verplaatst en draait alleen de laser van deze controller. De controller en de hand van je avatar blijven waar ze zijn." },
+    { "key": "trackerLinking.devices.pointerOffset.position.tooltip", "value": "Verplaatst het beginpunt van de laser langs de eigen assen, in echte meters." },
+    { "key": "trackerLinking.devices.pointerOffset.rotation.tooltip", "value": "Draait de laser: X richt omhoog en omlaag, Y naar links en rechts. Z draait hem alleen om zichzelf." },
     { "key": "trackerLinking.devices.ignoreWhole", "value": "Hele apparaat" },
     { "key": "trackerLinking.devices.use", "value": "Dit apparaat gebruiken voor" },
     { "key": "trackerLinking.devices.offset.none", "value": "Geen" },
@@ -6630,10 +6622,6 @@
     {
       "key": "loading.stage.ready",
       "value": "Gereed"
-    },
-    {
-      "key": "loading.bar.seconds",
-      "value": "{0} s"
     },
     {
       "key": "settings.bodyTracking.elbowReachSoftness.title",

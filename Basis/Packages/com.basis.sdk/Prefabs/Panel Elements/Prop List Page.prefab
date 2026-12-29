@@ -3371,8 +3371,6 @@ MonoBehaviour:
   Background: {fileID: 4055163631272023904}
   ToggleVisualOffset: 35
   TweenDuration: 0.2
-  OffColor: {r: 0.4, g: 0.4, b: 0.4, a: 1}
-  OnColor: {r: 0.5377359, g: 0.5377359, b: 0.7169812, a: 1}
 --- !u!1 &1477497904480962552
 GameObject:
   m_ObjectHideFlags: 0

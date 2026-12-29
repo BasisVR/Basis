@@ -127,7 +127,7 @@ namespace Basis.BasisUI
 
         public override void SetValue(bool value)
         {
-            bool opens = value && !Value, animate = UiLook.IsNew && value != Value && isActiveAndEnabled && !BasisMenuStateMemory.SuppressSectionWrites;
+            bool opens = value && !Value, animate = value != Value && isActiveAndEnabled && !BasisMenuStateMemory.SuppressSectionWrites;
             _animateArrow = animate;
             ToggleComponent?.SetIsOnWithoutNotify(value);
             base.SetValue(value);

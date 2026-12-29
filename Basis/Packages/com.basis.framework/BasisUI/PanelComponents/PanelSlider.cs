@@ -157,9 +157,7 @@ namespace Basis.BasisUI
 
         private RectTransform _handleRect;
         private Graphic _roundedFrontGraphic;
-        private TweenScale _handleScaleTween;
         private TweenGraphicColor _fillColorTween;
-        private TweenScale _labelPunchTween;
         private bool _isDragging;
         private bool _fillPainted, _recoloring;
         private bool _previewed;
@@ -305,14 +303,7 @@ namespace Basis.BasisUI
             }
             if (_handleRect != null)
             {
-                if (UiLook.IsNew)
-                {
-                    UiMotion.Scale(_handleRect, UiLook.GrabScale);
-                    return;
-                }
-                if (_handleScaleTween != null && _handleScaleTween.Active && _handleScaleTween.Target == _handleRect) _handleScaleTween.Reset();
-                _handleScaleTween = _handleRect.TweenScale(0.12f, _handleRect.localScale, Vector3.one * 1.25f)
-                    .SetEase(Easing.OutBack);
+                UiMotion.Scale(_handleRect, UiLook.GrabScale);
             }
         }
 
@@ -322,14 +313,7 @@ namespace Basis.BasisUI
             _isDragging = false;
             if (_handleRect != null)
             {
-                if (UiLook.IsNew)
-                {
-                    UiMotion.Scale(_handleRect, 1f);
-                    return;
-                }
-                if (_handleScaleTween != null && _handleScaleTween.Active && _handleScaleTween.Target == _handleRect) _handleScaleTween.Reset();
-                _handleScaleTween = _handleRect.TweenScale(0.2f, _handleRect.localScale, Vector3.one)
-                    .SetEase(Easing.OutBack);
+                UiMotion.Scale(_handleRect, 1f);
             }
         }
 
@@ -443,23 +427,7 @@ namespace Basis.BasisUI
             // Punch the value label when user confirms
             if (Application.isPlaying && CurrentValueLabel != null)
             {
-                if (UiLook.IsNew)
-                {
-                    UiMotion.Kick(CurrentValueLabel.transform);
-                    return;
-                }
-                if (_labelPunchTween != null && _labelPunchTween.Active && _labelPunchTween.Target == CurrentValueLabel.transform) _labelPunchTween.Reset();
-                Transform labelTransform = CurrentValueLabel.transform;
-                _labelPunchTween = labelTransform.TweenScale(0.06f, labelTransform.localScale, Vector3.one * 1.15f)
-                    .SetEase(Easing.OutCubic)
-                    .AddCallback(() =>
-                    {
-                        if (labelTransform != null)
-                        {
-                            labelTransform.TweenScale(0.15f, Vector3.one * 1.15f, Vector3.one)
-                                .SetEase(Easing.OutBack);
-                        }
-                    });
+                UiMotion.Kick(CurrentValueLabel.transform);
             }
         }
 

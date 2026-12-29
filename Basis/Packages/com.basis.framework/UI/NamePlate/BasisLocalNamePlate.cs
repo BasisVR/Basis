@@ -269,7 +269,7 @@ namespace Basis.Scripts.UI.NamePlate
             Color rest = BasisLocalMicrophoneDriver.isPaused ? BasisRemoteNamePlateDriver.StaticMutedColor : BasisRemoteNamePlateDriver.GetModeRestingColor(mode);
             float fade = Mathf.Clamp01((float)(now - lastTalk - BasisRemoteNamePlateDriver.returnDelay) / BasisRemoteNamePlateDriver.transitionDuration);
             Color color = Color.Lerp(BasisRemoteNamePlateDriver.GetModeTalkColor(mode), rest, fade);
-            float lit = Basis.BasisUI.Styling.UiLook.IsNew ? 1f - fade : 0f;
+            float lit = 1f - fade;
             if (color == shownColor && lit == shownLit)
             {
                 return;

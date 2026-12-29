@@ -42,7 +42,7 @@ namespace Basis.BasisUI
         public bool HasOpacity { get; private set; }
         public BasisUiColorSight Sight { get; private set; }
 
-        /// <summary>The colour the menu draws here while none is chosen, in the look that is on.</summary>
+        /// <summary>The colour the menu draws here while none is chosen.</summary>
         public Func<Color> Standard { get; private set; }
 
         internal UiPaletteStyle? Style { get; private set; }
@@ -86,9 +86,6 @@ namespace Basis.BasisUI
     {
         public static readonly Color EdgeColorBlack = new Color(0f, 0f, 0f, 0.14901961f);
         public static readonly Color EdgeColorWhite = new Color(1f, 1f, 1f, 0.14901961f);
-
-        /// <summary>The switch as its prefab colours it, which the Classic look shows.</summary>
-        internal static readonly Color ClassicSwitchOn = new Color(0.55f, 0.45f, 1f, 1f), ClassicSwitchOff = new Color(0.27f, 0.27f, 0.32f, 1f);
 
         [NoAutoStaticsCleanup] public static readonly BasisUiColor[] All = Build();
         [NoAutoStaticsCleanup] public static readonly BasisUiColorSet[] Sets = BasisUiColorSet.All();
@@ -179,25 +176,14 @@ namespace Basis.BasisUI
         /// <summary>Brings the menu in line with the settings. Does nothing when it already is.</summary>
         public static void Sync()
         {
-            bool isNew = BasisSettingsDefaults.MenuStyle.RawValue != BasisSettingsDefaults.MenuStyleClassic;
-            bool restyle = UiLook.IsNew != isNew;
             UiLook.ReducedMotion = BasisSettingsDefaults.MenuReducedMotion.RawValue;
-            if (!restyle && _appliedOnce && !IsStale())
+            if (_appliedOnce && !IsStale())
             {
                 return;
             }
-            UiLook.IsNew = isNew;
             Remember();
             ApplyColors();
-            if (restyle)
-            {
-                UiStyleSettings.UpdateAllStyleComponents();
-                Dress();
-            }
-            else
-            {
-                UiStyleSettings.Recolor(FindParts());
-            }
+            UiStyleSettings.Recolor(FindParts());
         }
 
         private static bool IsStale()
@@ -223,18 +209,6 @@ namespace Basis.BasisUI
             for (int Index = 0; Index < All.Length; Index++)
             {
                 _applied[Index] = All[Index].Binding.RawValue;
-            }
-        }
-
-        private static void Dress()
-        {
-            if (!UiLook.IsNew)
-            {
-                return;
-            }
-            foreach (UiStyleImage image in UnityEngine.Object.FindObjectsByType<UiStyleImage>(FindObjectsInactive.Include))
-            {
-                UiShape.Dress(image.gameObject);
             }
         }
 
@@ -273,10 +247,6 @@ namespace Basis.BasisUI
 
         private static Color StandardSwitch(bool on)
         {
-            if (!UiLook.IsNew)
-            {
-                return on ? ClassicSwitchOn : ClassicSwitchOff;
-            }
             Color color = UiStylePalette.GetCurrentColor(on ? UiPaletteStyle.AccentColor : UiPaletteStyle.BlackColor);
             color.a = on ? 1f : UiLook.TrackAlpha;
             return color;

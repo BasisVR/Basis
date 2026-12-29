@@ -3935,8 +3935,12 @@
     { "key": "trackerLinking.alsoCalled", "value": "Also called: {0}" },
     { "key": "trackerLinking.devices.attention", "value": "Needs attention" },
     { "key": "trackerLinking.devices.controllers", "value": "Controllers" },
-    { "key": "trackerLinking.devices.trackers", "value": "Trackers" },
-    { "key": "trackerLinking.devices.all", "value": "For all devices" },
+    { "key": "trackerLinking.devices.lowerArms", "value": "Lower Arms" },
+    { "key": "trackerLinking.devices.hands", "value": "Hands" },
+    { "key": "trackerLinking.devices.lowerLegs", "value": "Lower Legs" },
+    { "key": "trackerLinking.devices.feet", "value": "Feet" },
+    { "key": "trackerLinking.devices.trackers", "value": "Other Trackers" },
+    { "key": "trackerLinking.devices.all", "value": "Device Detection" },
     { "key": "trackerLinking.devices.none.description", "value": "Turn one on and it appears here. The headset itself needs no setting up." },
     { "key": "trackerLinking.devices.row.tooltip", "value": "Press to open everything that can be set for this device." },
     { "key": "trackerLinking.devices.drives", "value": "Drives {0}" },
@@ -3962,6 +3966,10 @@
     { "key": "trackerLinking.devices.handOffset.tooltip", "value": "Moves and turns only your avatar's hand. The controller and its pointer stay where they are." },
     { "key": "trackerLinking.devices.handOffset.position.tooltip", "value": "Moves the hand along its own axes, in real-world meters." },
     { "key": "trackerLinking.devices.handOffset.rotation.tooltip", "value": "Turns the hand around its own axes: X tilts it up and down, Y turns it left and right, Z rolls it." },
+    { "key": "trackerLinking.devices.pointerOffset", "value": "Pointer Offset" },
+    { "key": "trackerLinking.devices.pointerOffset.tooltip", "value": "Moves and turns only the laser of this controller. The controller and your avatar's hand stay where they are." },
+    { "key": "trackerLinking.devices.pointerOffset.position.tooltip", "value": "Moves where the laser starts, along its own axes, in real-world meters." },
+    { "key": "trackerLinking.devices.pointerOffset.rotation.tooltip", "value": "Turns the laser: X aims it up and down, Y aims it left and right. Z only turns it around itself." },
     { "key": "trackerLinking.devices.ignoreWhole", "value": "Whole Device" },
     { "key": "trackerLinking.devices.use", "value": "Use This Device For" },
     { "key": "trackerLinking.devices.offset.none", "value": "None" },
@@ -11483,22 +11491,6 @@
     {
       "key": "settings.chat.menuBackground.grainScale.tooltip",
       "value": "Size of the grain. Match this to the panel's on-screen pixel width."
-    },
-    {
-      "key": "settings.chat.menuStyle",
-      "value": "Menu Style"
-    },
-    {
-      "key": "settings.chat.menuStyle.tooltip",
-      "value": "How the menu is drawn and how it moves."
-    },
-    {
-      "key": "settings.chat.menuStyle.modern",
-      "value": "Modern"
-    },
-    {
-      "key": "settings.chat.menuStyle.classic",
-      "value": "Classic"
     },
     {
       "key": "settings.chat.reducedMotion",
@@ -23997,10 +23989,6 @@
     {
       "key": "loading.stage.ready",
       "value": "Ready"
-    },
-    {
-      "key": "loading.bar.seconds",
-      "value": "{0} s"
     },
     {
       "key": "settings.readouts.title",

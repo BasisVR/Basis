@@ -1,13 +1,9 @@
-using Basis.BTween;
-using Basis.BasisUI.Styling;
 using UnityEngine;
 
 namespace Basis.BasisUI
 {
     public class PanelTabPage : PanelComponent
     {
-        private const float FadeDuration = 0.15f;
-
         public static class TabPageStyles
         {
             public static string Default =>
@@ -15,7 +11,6 @@ namespace Basis.BasisUI
         }
 
         private CanvasGroup _canvasGroup;
-        private TweenCanvasGroupAlpha _fadeTween;
 
         public static PanelTabPage CreateNew(Component parent) =>
             CreateNew<PanelTabPage>(TabPageStyles.Default, parent);
@@ -83,7 +78,6 @@ namespace Basis.BasisUI
         public void HideImmediate()
         {
             CanvasGroup cg = GetCanvasGroup();
-            if (_fadeTween != null && _fadeTween.Active && _fadeTween.Target == cg) _fadeTween.Reset();
 
             cg.alpha = 0f;
             cg.interactable = false;
@@ -98,7 +92,6 @@ namespace Basis.BasisUI
         internal void StandBy()
         {
             CanvasGroup cg = GetCanvasGroup();
-            if (_fadeTween != null && _fadeTween.Active && _fadeTween.Target == cg) _fadeTween.Reset();
 
             cg.alpha = 0f;
             cg.interactable = false;
@@ -110,13 +103,6 @@ namespace Basis.BasisUI
         /// One page takes the other's place within the frame. A page has no ground of its own, so with a fade the bare panel would
         /// light up between the two.
         /// </summary>
-        private void ShowInNewLook(bool value, CanvasGroup group)
-        {
-            group.interactable = group.blocksRaycasts = value;
-            group.alpha = value ? 1f : 0f;
-            gameObject.SetActive(value);
-        }
-
         public void ShowPage(bool value)
         {
             if (!Application.isPlaying)
@@ -126,35 +112,9 @@ namespace Basis.BasisUI
             }
 
             CanvasGroup cg = GetCanvasGroup();
-
-            // Cancel any active tween without completing it
-            if (_fadeTween != null && _fadeTween.Active && _fadeTween.Target == cg) _fadeTween.Reset();
-
-            if (UiLook.IsNew)
-            {
-                ShowInNewLook(value, cg);
-                return;
-            }
-
-            if (value)
-            {
-                gameObject.SetActive(true);
-                cg.alpha = 0f;
-                cg.interactable = true;
-                cg.blocksRaycasts = true;
-                _fadeTween = cg.TweenAlpha(FadeDuration, 0f, 1f).SetEase(Easing.OutCubic);
-            }
-            else
-            {
-                cg.interactable = false;
-                cg.blocksRaycasts = false;
-                _fadeTween = cg.TweenAlpha(FadeDuration, cg.alpha, 0f)
-                    .SetEase(Easing.OutCubic)
-                    .AddCallback(() =>
-                    {
-                        if (this != null) gameObject.SetActive(false);
-                    });
-            }
+            cg.interactable = cg.blocksRaycasts = value;
+            cg.alpha = value ? 1f : 0f;
+            gameObject.SetActive(value);
         }
     }
 }

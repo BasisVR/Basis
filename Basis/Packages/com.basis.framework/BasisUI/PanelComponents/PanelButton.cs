@@ -18,14 +18,7 @@ namespace Basis.BasisUI
             base.OnPointerEnter(eventData);
             if (_isHovered) return;
             _isHovered = true;
-            if (UiLook.IsNew)
-            {
-                Resize();
-            }
-            else
-            {
-                UIAnimations.HoverLift(transform);
-            }
+            Resize();
             _iconHover?.SetHovered(true);
         }
 
@@ -34,14 +27,7 @@ namespace Basis.BasisUI
             base.OnPointerExit(eventData);
             if (!_isHovered) return;
             _isHovered = false;
-            if (UiLook.IsNew)
-            {
-                Resize();
-            }
-            else
-            {
-                UIAnimations.HoverReset(transform);
-            }
+            Resize();
             _iconHover?.SetHovered(false);
         }
 
@@ -207,12 +193,9 @@ namespace Basis.BasisUI
         public virtual void OnPointerDown(PointerEventData eventData)
         {
             if (!IsInteractable) return;
-            if (UiLook.IsNew)
-            {
-                SetPressed(true);
-                _wasPressed = true;
-                Resize();
-            }
+            SetPressed(true);
+            _wasPressed = true;
+            Resize();
             OnPressed?.Invoke();
         }
 

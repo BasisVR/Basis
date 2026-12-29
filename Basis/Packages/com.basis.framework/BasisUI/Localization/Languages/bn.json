@@ -19,22 +19,6 @@
       "value": "আরও {0} জন চলে গেছেন"
     },
     {
-      "key": "settings.chat.menuStyle",
-      "value": "মেনু শৈলী"
-    },
-    {
-      "key": "settings.chat.menuStyle.tooltip",
-      "value": "মেনু কেমন দেখায় এবং কীভাবে নড়ে।"
-    },
-    {
-      "key": "settings.chat.menuStyle.modern",
-      "value": "আধুনিক"
-    },
-    {
-      "key": "settings.chat.menuStyle.classic",
-      "value": "ক্লাসিক"
-    },
-    {
       "key": "settings.chat.reducedMotion",
       "value": "কম গতি"
     },
@@ -1029,8 +1013,12 @@
     { "key": "trackerLinking.alsoCalled", "value": "অন্য নাম: {0}" },
     { "key": "trackerLinking.devices.attention", "value": "মনোযোগ দরকার" },
     { "key": "trackerLinking.devices.controllers", "value": "কন্ট্রোলার" },
-    { "key": "trackerLinking.devices.trackers", "value": "ট্র্যাকার" },
-    { "key": "trackerLinking.devices.all", "value": "সব ডিভাইসের জন্য" },
+    { "key": "trackerLinking.devices.lowerArms", "value": "অগ্রবাহু" },
+    { "key": "trackerLinking.devices.hands", "value": "হাত" },
+    { "key": "trackerLinking.devices.lowerLegs", "value": "নিম্ন পা" },
+    { "key": "trackerLinking.devices.feet", "value": "পায়ের পাতা" },
+    { "key": "trackerLinking.devices.trackers", "value": "অন্যান্য ট্র্যাকার" },
+    { "key": "trackerLinking.devices.all", "value": "ডিভাইস শনাক্তকরণ" },
     { "key": "trackerLinking.devices.none.description", "value": "একটি চালু করলে সেটি এখানে দেখা যাবে। হেডসেটের নিজের কোনো সেটিং লাগে না।" },
     { "key": "trackerLinking.devices.row.tooltip", "value": "এই ডিভাইসের সব সেটিং খুলতে চাপুন।" },
     { "key": "trackerLinking.devices.drives", "value": "{0} চালায়" },
@@ -1056,6 +1044,10 @@
     { "key": "trackerLinking.devices.handOffset.tooltip", "value": "শুধু আপনার অ্যাভাটারের হাত সরায় ও ঘোরায়। কন্ট্রোলার ও তার পয়েন্টার আগের জায়গায় থাকে।" },
     { "key": "trackerLinking.devices.handOffset.position.tooltip", "value": "হাতকে তার নিজের অক্ষ বরাবর সরায়, বাস্তব মিটারে।" },
     { "key": "trackerLinking.devices.handOffset.rotation.tooltip", "value": "হাতকে তার নিজের অক্ষে ঘোরায়: X উপরে-নিচে, Y বাঁয়ে-ডানে, Z কাত করে।" },
+    { "key": "trackerLinking.devices.pointerOffset", "value": "পয়েন্টার অফসেট" },
+    { "key": "trackerLinking.devices.pointerOffset.tooltip", "value": "শুধু এই কন্ট্রোলারের লেজার সরায় ও ঘোরায়। কন্ট্রোলার ও অ্যাভাটারের হাত আগের জায়গায় থাকে।" },
+    { "key": "trackerLinking.devices.pointerOffset.position.tooltip", "value": "লেজার যেখান থেকে শুরু হয় তা তার নিজের অক্ষ বরাবর সরায়, বাস্তব মিটারে।" },
+    { "key": "trackerLinking.devices.pointerOffset.rotation.tooltip", "value": "লেজার ঘোরায়: X উপরে-নিচে, Y বাঁয়ে-ডানে। Z শুধু নিজের চারপাশে ঘোরায়।" },
     { "key": "trackerLinking.devices.ignoreWhole", "value": "পুরো ডিভাইস" },
     { "key": "trackerLinking.devices.use", "value": "এই ডিভাইস যে কাজে ব্যবহার হবে" },
     { "key": "trackerLinking.devices.offset.none", "value": "নেই" },
@@ -6630,10 +6622,6 @@
     {
       "key": "loading.stage.ready",
       "value": "প্রস্তুত"
-    },
-    {
-      "key": "loading.bar.seconds",
-      "value": "{0} সে"
     },
     {
       "key": "settings.bodyTracking.elbowReachSoftness.title",

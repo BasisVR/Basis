@@ -83,10 +83,10 @@ namespace Basis.BasisUI.Styling
 
         private Image _image => _found != null ? _found : _found = GetComponent<Image>();
 
-        /// <summary>Gives every round picture under <paramref name="root"/> its shape. Does nothing in the present look.</summary>
+        /// <summary>Gives every round picture under <paramref name="root"/> its shape.</summary>
         public static void Dress(GameObject root)
         {
-            if (!UiLook.IsNew || !Application.isPlaying || root == null || !Ready())
+            if (!Application.isPlaying || root == null || !Ready())
             {
                 return;
             }
@@ -100,7 +100,7 @@ namespace Basis.BasisUI.Styling
         /// <summary>The same for one Image, as when it is made or styled in code.</summary>
         public static void Dress(Image image)
         {
-            if (!UiLook.IsNew || !Application.isPlaying || image == null || OutlineOf(image.sprite) == Outline.None || image.TryGetComponent(out UiShape _) || image.TryGetComponent(out UiRoundMask _) || !Ready() || KeepsPicture(image))
+            if (!Application.isPlaying || image == null || OutlineOf(image.sprite) == Outline.None || image.TryGetComponent(out UiShape _) || image.TryGetComponent(out UiRoundMask _) || !Ready() || KeepsPicture(image))
             {
                 return;
             }
@@ -111,7 +111,7 @@ namespace Basis.BasisUI.Styling
             }
             Attach(image, FinishOf(image));
         }
-        /// <summary>Buttons and dropdowns are drawn with their pictures in both looks.</summary>
+        /// <summary>Buttons and dropdowns are drawn with their pictures.</summary>
         private static bool KeepsPicture(Image image)
         {
             return image.GetComponentInParent<Button>(true) != null || image.GetComponentInParent<UiStyleDropdown>(true) != null;
@@ -119,7 +119,7 @@ namespace Basis.BasisUI.Styling
         /// <summary>Gives one Image a shape, or changes the finish of the one it has.</summary>
         public static void Attach(Graphic graphic, Finish finish)
         {
-            if (!UiLook.IsNew || !Application.isPlaying || graphic is not Image image || !Ready())
+            if (!Application.isPlaying || graphic is not Image image || !Ready())
             {
                 return;
             }
@@ -208,30 +208,6 @@ namespace Basis.BasisUI.Styling
             return known;
         }
 
-        // One listener for all of them: a look changes once in a while, shapes come and go by the hundred.
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        private static void Listen()
-        {
-            UiLook.Changed -= RefreshAll;
-            UiLook.Changed += RefreshAll;
-        }
-        private static void RefreshAll()
-        {
-            foreach (UiShape shape in FindObjectsByType<UiShape>(FindObjectsInactive.Exclude))
-            {
-                if (shape.enabled)
-                {
-                    shape.Refresh();
-                }
-            }
-            foreach (UiRoundMask mask in FindObjectsByType<UiRoundMask>(FindObjectsInactive.Exclude))
-            {
-                if (mask.enabled)
-                {
-                    mask.Apply();
-                }
-            }
-        }
         private void OnEnable()
         {
             Refresh();
@@ -258,7 +234,7 @@ namespace Basis.BasisUI.Styling
                 canvas.additionalShaderChannels |= Channels;
             }
         }
-        private bool Draws => isActiveAndEnabled && UiLook.IsNew && _shader != null && IsRound && _image.material != null && IsKnown(_image.material.shader);
+        private bool Draws => isActiveAndEnabled && _shader != null && IsRound && _image.material != null && IsKnown(_image.material.shader);
         private bool IsRound => _radius > 0f ? _image.overrideSprite == null : _image.type == Image.Type.Sliced && OutlineOf(_image.overrideSprite) != Outline.None;
 
         public Material GetModifiedMaterial(Material baseMaterial)
@@ -353,7 +329,7 @@ namespace Basis.BasisUI.Styling
             {
                 _own = _image.pixelsPerUnitMultiplier;
             }
-            _set = UiLook.IsNew ? _own / UiLook.RadiusScale : _own;
+            _set = _own / UiLook.RadiusScale;
             _image.pixelsPerUnitMultiplier = _set;
         }
     }
