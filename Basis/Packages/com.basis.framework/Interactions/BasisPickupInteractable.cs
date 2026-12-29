@@ -1534,7 +1534,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
         ///
         /// False for desktop (center-eye) holds, for an avatar the rig has no hand bone for, and before the first solve.
         /// </summary>
-        private void RebaseHoldOntoSource(Vector3 sourcePos, Quaternion sourceRot)
+        protected void RebaseHoldOntoSource(Vector3 sourcePos, Quaternion sourceRot)
         {
             transform.GetPositionAndRotation(out Vector3 position, out Quaternion rotation);
             Quaternion inverseSource = Quaternion.Inverse(sourceRot);
@@ -1547,7 +1547,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             _grabPoint = Quaternion.Inverse(rotation) * (GetClosestPoint(sourcePos) - position);
         }
 
-        private bool TryGetWeldHandPose(BasisInputWrapper wrapper, out Vector3 position, out Quaternion rotation)
+        protected bool TryGetWeldHandPose(BasisInputWrapper wrapper, out Vector3 position, out Quaternion rotation)
         {
             position = default;
             rotation = default;
