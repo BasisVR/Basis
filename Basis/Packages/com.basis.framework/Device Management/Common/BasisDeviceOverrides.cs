@@ -20,6 +20,19 @@ namespace Basis.Scripts.Device_Management
         Pointer = 16,
         Device = 32,
     }
+    /// <summary>What a player chose for the layer in front of the body of one device.</summary>
+    public sealed class BasisDeviceSmoothing
+    {
+        [NoAutoStaticsCleanup] public static readonly BasisDeviceSmoothing Auto = new BasisDeviceSmoothing(BasisSmoothingProfiles.PresetAuto, BasisSmoothingValues.Default);
+        public readonly string Preset;
+        public readonly BasisSmoothingValues Values;
+        public BasisDeviceSmoothing(string preset, in BasisSmoothingValues values)
+        {
+            Preset = Array.IndexOf(BasisSmoothingProfiles.PresetOrder, preset) >= 0 ? preset : BasisSmoothingProfiles.PresetAuto;
+            Values = values;
+        }
+        public bool IsDefault => BasisSmoothingProfiles.IsAuto(Preset) && Values.IsDefault;
+    }
     [AutoStaticsCleanup]
     public static partial class BasisDeviceOverrides
     {
@@ -31,9 +44,12 @@ namespace Basis.Scripts.Device_Management
             public bool HasHand;
             public BasisBoneTrackedRole Hand;
             public BasisDeviceIgnore Ignore;
-            public string TrackerSmoothing;
+            public BasisDeviceSmoothing Smoothing;
+            // From when a device could have a choice for the body part it drives. It waits here until the part is known.
             public string BodySmoothing;
-            public bool IsEmpty => !HasHand && Ignore == BasisDeviceIgnore.None && TrackerSmoothing == null && BodySmoothing == null;
+            // What used to count for all devices was copied to this one.
+            public bool TakenOver;
+            public bool IsEmpty => !HasHand && Ignore == BasisDeviceIgnore.None && Smoothing == null && BodySmoothing == null && !TakenOver;
         }
         private static readonly Dictionary<string, Entry> entries = new Dictionary<string, Entry>();
         private static bool loaded;
@@ -117,42 +133,88 @@ namespace Basis.Scripts.Device_Management
             BasisDeviceIgnore current = GetIgnore(key);
             SetIgnore(key, ignored ? current | part : current & ~part);
         }
-        /// <summary>A device's own smoothing, null while it has the same as all others.</summary>
-        public static string GetSmoothing(string key, bool body)
+        /// <summary>A device's own smoothing, null while everything about it is automatic.</summary>
+        public static BasisDeviceSmoothing GetSmoothing(string key)
         {
             EnsureLoaded();
-            return !string.IsNullOrEmpty(key) && entries.TryGetValue(key, out Entry entry) ? body ? entry.BodySmoothing : entry.TrackerSmoothing : null;
+            return !string.IsNullOrEmpty(key) && entries.TryGetValue(key, out Entry entry) ? entry.Smoothing : null;
         }
-        /// <param name="preset">Off, Light, Heavy or Optical. Anything else gives the device the same as all others.</param>
-        public static void SetSmoothing(string key, bool body, string preset)
+        public static void SetSmoothing(string key, BasisDeviceSmoothing smoothing)
         {
-            preset = SmoothingOrNull(preset);
-            if (string.IsNullOrEmpty(key) || GetSmoothing(key, body) == preset)
+            if (string.IsNullOrEmpty(key))
             {
                 return;
             }
+            EnsureLoaded();
             Entry entry = GetOrCreate(key);
-            if (body)
-            {
-                entry.BodySmoothing = preset;
-            }
-            else
-            {
-                entry.TrackerSmoothing = preset;
-            }
+            entry.Smoothing = smoothing == null || smoothing.IsDefault ? null : smoothing;
+            // The player decided, so nothing from the old settings may replace it.
+            entry.TakenOver = true;
             Prune(key, entry);
             Changed();
         }
-        private static string SmoothingOrNull(string preset)
+        /// <summary>Copies what used to count for all devices to one that was not there yet. False when that was done before.</summary>
+        internal static bool TakeOver(string key, Func<string, BasisDeviceSmoothing> choose)
         {
-            return BasisSmoothingProfiles.IsOff(preset) || BasisSmoothingProfiles.TryGetPreset(preset, out _) ? preset : null;
+            EnsureLoaded();
+            if (string.IsNullOrEmpty(key) || (entries.TryGetValue(key, out Entry entry) && entry.TakenOver))
+            {
+                return false;
+            }
+            BasisDeviceSmoothing taken = choose(entry?.Smoothing?.Preset);
+            if (taken == null || taken.IsDefault)
+            {
+                return false;
+            }
+            entry = GetOrCreate(key);
+            entry.Smoothing = taken;
+            entry.TakenOver = true;
+            FindSmoothing();
+            Save();
+            return true;
+        }
+        /// <summary>Takes an old choice for the body part out of the device's entry.</summary>
+        internal static bool TakeBodySmoothing(string key, out string preset)
+        {
+            EnsureLoaded();
+            preset = !string.IsNullOrEmpty(key) && entries.TryGetValue(key, out Entry entry) ? entry.BodySmoothing : null;
+            if (preset == null)
+            {
+                return false;
+            }
+            entry = entries[key];
+            entry.BodySmoothing = null;
+            Prune(key, entry);
+            Save();
+            return true;
+        }
+        private static string PresetOrNull(string preset) => BasisSmoothingProfiles.IsOff(preset) || BasisSmoothingProfiles.TryGetPreset(preset, out _) ? preset : null;
+        // An older build saved the choice alone, without values.
+        private static BasisDeviceSmoothing ReadSmoothing(OverrideEntry stored)
+        {
+            BasisSmoothingValues values = BasisSmoothingValues.Default;
+            if (stored.smoothingValues != null && stored.smoothingValues.Length == 6)
+            {
+                values = new BasisSmoothingValues { Amount = stored.smoothingValues[0], MinCutoff = stored.smoothingValues[1], Beta = stored.smoothingValues[2], DerivativeCutoff = stored.smoothingValues[3], PositionHz = stored.smoothingValues[4], RotationHz = stored.smoothingValues[5] };
+            }
+            BasisDeviceSmoothing smoothing = new BasisDeviceSmoothing(stored.trackerSmoothing, values);
+            return smoothing.IsDefault ? null : smoothing;
+        }
+        private static float[] WriteValues(BasisDeviceSmoothing smoothing)
+        {
+            if (smoothing == null || smoothing.Values.IsDefault)
+            {
+                return null;
+            }
+            BasisSmoothingValues values = smoothing.Values;
+            return new[] { values.Amount, values.MinCutoff, values.Beta, values.DerivativeCutoff, values.PositionHz, values.RotationHz };
         }
         private static void FindSmoothing()
         {
             AnySmoothing = false;
             foreach (Entry entry in entries.Values)
             {
-                AnySmoothing |= entry.TrackerSmoothing != null || entry.BodySmoothing != null;
+                AnySmoothing |= entry.Smoothing != null;
             }
         }
         public static void ClearAll()
@@ -220,6 +282,8 @@ namespace Basis.Scripts.Device_Management
             public int hand = -1;
             public int ignore;
             public string trackerSmoothing;
+            public float[] smoothingValues;
+            public bool smoothingTakenOver;
             public string bodySmoothing;
         }
         [Serializable]
@@ -257,7 +321,7 @@ namespace Basis.Scripts.Device_Management
                     {
                         continue;
                     }
-                    Entry entry = new Entry { Ignore = (BasisDeviceIgnore)stored.ignore, TrackerSmoothing = SmoothingOrNull(stored.trackerSmoothing), BodySmoothing = SmoothingOrNull(stored.bodySmoothing) };
+                    Entry entry = new Entry { Ignore = (BasisDeviceIgnore)stored.ignore, Smoothing = ReadSmoothing(stored), TakenOver = stored.smoothingTakenOver, BodySmoothing = PresetOrNull(stored.bodySmoothing) };
                     if (stored.hand >= 0 && Enum.IsDefined(typeof(BasisBoneTrackedRole), stored.hand) && IsHandRole((BasisBoneTrackedRole)stored.hand))
                     {
                         entry.HasHand = true;
@@ -282,7 +346,7 @@ namespace Basis.Scripts.Device_Management
                 OverridesFile data = new OverridesFile();
                 foreach (KeyValuePair<string, Entry> pair in entries)
                 {
-                    data.entries.Add(new OverrideEntry { key = pair.Key, hand = pair.Value.HasHand ? (int)pair.Value.Hand : -1, ignore = (int)pair.Value.Ignore, trackerSmoothing = pair.Value.TrackerSmoothing, bodySmoothing = pair.Value.BodySmoothing });
+                    data.entries.Add(new OverrideEntry { key = pair.Key, hand = pair.Value.HasHand ? (int)pair.Value.Hand : -1, ignore = (int)pair.Value.Ignore, trackerSmoothing = pair.Value.Smoothing?.Preset, smoothingValues = WriteValues(pair.Value.Smoothing), smoothingTakenOver = pair.Value.TakenOver, bodySmoothing = pair.Value.BodySmoothing });
                 }
                 File.WriteAllText(FilePath, JsonUtility.ToJson(data, true));
             }

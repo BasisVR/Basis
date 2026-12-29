@@ -18,9 +18,17 @@ namespace Basis.Scripts.Drivers
             HandPositionTrail = HandRotationTrail = float2.zero;
         }
     }
+    /// <summary>The values behind Custom. The amount also counts with the other profiles.</summary>
+    [System.Serializable]
+    public struct BasisSmoothingValues
+    {
+        public float Amount, MinCutoff, Beta, DerivativeCutoff, PositionHz, RotationHz;
+        public static readonly BasisSmoothingValues Default = new() { Amount = 2.5f, MinCutoff = 5.5f, Beta = 3.25f, DerivativeCutoff = 3f, PositionHz = 20f, RotationHz = 25f };
+        public readonly BasisSmoothingProfile Profile => new(MinCutoff, Beta, DerivativeCutoff, PositionHz, RotationHz);
+        public readonly bool IsDefault => Amount == Default.Amount && MinCutoff == Default.MinCutoff && Beta == Default.Beta && DerivativeCutoff == Default.DerivativeCutoff && PositionHz == Default.PositionHz && RotationHz == Default.RotationHz;
+    }
     public static class BasisSmoothingProfiles
     {
-        public const int GroupCount = 8;
         private const float SmoothingReferenceFps = 90f;
         public static float FramerateIndependentAlpha(float speed, float dt)
         {
@@ -33,6 +41,7 @@ namespace Basis.Scripts.Drivers
         }
         public const string PresetOff = "Off";
         public const string PresetLight = "Light";
+        /// <summary>What Auto gives a kind of device nothing is known about. It used to be a choice as well.</summary>
         public const string PresetStandard = "Standard";
         public const string PresetHeavy = "Heavy";
         public const string PresetOptical = "Optical";
@@ -43,20 +52,9 @@ namespace Basis.Scripts.Drivers
             PresetAuto,
             PresetOff,
             PresetLight,
-            PresetStandard,
             PresetHeavy,
             PresetOptical,
             PresetCustom,
-        };
-        public static readonly string[] PresetLocalizationKeys =
-        {
-            "settings.bodyTracking.smoothing.preset.auto",
-            "settings.bodyTracking.smoothing.preset.off",
-            "settings.bodyTracking.smoothing.preset.light",
-            "settings.bodyTracking.smoothing.preset.standard",
-            "settings.bodyTracking.smoothing.preset.heavy",
-            "settings.bodyTracking.smoothing.preset.optical",
-            "settings.bodyTracking.smoothing.preset.custom",
         };
         // Up to about 0.1 m/s and 25 degrees a second the trail stays inside x, so a still or aiming hand is filtered exactly as without the limit.
         private static readonly BasisSmoothingProfile Light = new(8f, 2f, 3f, 30f, 35f)
@@ -80,43 +78,7 @@ namespace Basis.Scripts.Drivers
                 default: return PresetStandard;
             }
         }
-        /// <summary>
-        /// What a body part gets: its own choice, else the profile of the body, else what its hardware calls for.
-        /// The head and the hands have no part in the profile.
-        /// </summary>
-        public static string Resolve(int group, string preset, string profile, BasisTrackingHardware hardware)
-        {
-            if (IsAuto(preset) && group > (int)BasisSmoothingGroup.Hands)
-            {
-                // A body part's Custom has values of its own, the profile's are the ones Standard uses.
-                preset = IsCustom(profile) ? PresetStandard : profile;
-            }
-            return IsAuto(preset) ? PresetForHardware(hardware) : preset;
-        }
-        public static bool TryGetGroupForRole(BasisBoneTrackedRole role, out int group)
-        {
-            switch (role)
-            {
-                case BasisBoneTrackedRole.CenterEye: case BasisBoneTrackedRole.Head: group = (int)BasisSmoothingGroup.Head;
-                    return true;
-                case BasisBoneTrackedRole.LeftHand: case BasisBoneTrackedRole.RightHand: group = (int)BasisSmoothingGroup.Hands;
-                    return true;
-                case BasisBoneTrackedRole.LeftShoulder: case BasisBoneTrackedRole.RightShoulder: group = (int)BasisSmoothingGroup.Shoulders;
-                    return true;
-                case BasisBoneTrackedRole.LeftLowerArm: case BasisBoneTrackedRole.RightLowerArm: group = (int)BasisSmoothingGroup.Elbows;
-                    return true;
-                case BasisBoneTrackedRole.Chest: group = (int)BasisSmoothingGroup.Chest;
-                    return true;
-                case BasisBoneTrackedRole.Hips: group = (int)BasisSmoothingGroup.Hips;
-                    return true;
-                case BasisBoneTrackedRole.LeftLowerLeg: case BasisBoneTrackedRole.RightLowerLeg: group = (int)BasisSmoothingGroup.Knees;
-                    return true;
-                case BasisBoneTrackedRole.LeftFoot: case BasisBoneTrackedRole.RightFoot: case BasisBoneTrackedRole.LeftToes: case BasisBoneTrackedRole.RightToes: group = (int)BasisSmoothingGroup.Feet;
-                    return true;
-                default: group = -1;
-                    return false;
-            }
-        }
+        public static string Resolve(string preset, BasisTrackingHardware hardware) => IsAuto(preset) ? PresetForHardware(hardware) : preset;
         public static bool TryGetPreset(string preset, out BasisSmoothingProfile profile)
         {
             switch (preset)
@@ -130,27 +92,6 @@ namespace Basis.Scripts.Drivers
                 default: profile = default;
                     return false;
             }
-        }
-        public static readonly byte[] SlotGroup = BuildSlotGroups();
-        private static byte[] BuildSlotGroups()
-        {
-            byte[] map = new byte[BasisLocalRigDriver.SlotCount];
-            map[BasisLocalRigDriver.sHead] = (byte)BasisSmoothingGroup.Head;
-            map[BasisLocalRigDriver.sLeftHand] = (byte)BasisSmoothingGroup.Hands;
-            map[BasisLocalRigDriver.sRightHand] = (byte)BasisSmoothingGroup.Hands;
-            map[BasisLocalRigDriver.sLeftShoulder] = (byte)BasisSmoothingGroup.Shoulders;
-            map[BasisLocalRigDriver.sRightShoulder] = (byte)BasisSmoothingGroup.Shoulders;
-            map[BasisLocalRigDriver.sLeftLowerArm] = (byte)BasisSmoothingGroup.Elbows;
-            map[BasisLocalRigDriver.sRightLowerArm] = (byte)BasisSmoothingGroup.Elbows;
-            map[BasisLocalRigDriver.sChest] = (byte)BasisSmoothingGroup.Chest;
-            map[BasisLocalRigDriver.sHips] = (byte)BasisSmoothingGroup.Hips;
-            map[BasisLocalRigDriver.sLeftLowerLeg] = (byte)BasisSmoothingGroup.Knees;
-            map[BasisLocalRigDriver.sRightLowerLeg] = (byte)BasisSmoothingGroup.Knees;
-            map[BasisLocalRigDriver.sLeftFoot] = (byte)BasisSmoothingGroup.Feet;
-            map[BasisLocalRigDriver.sRightFoot] = (byte)BasisSmoothingGroup.Feet;
-            map[BasisLocalRigDriver.sLeftToe] = (byte)BasisSmoothingGroup.Feet;
-            map[BasisLocalRigDriver.sRightToe] = (byte)BasisSmoothingGroup.Feet;
-            return map;
         }
     }
 }

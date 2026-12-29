@@ -1130,6 +1130,7 @@
     { "key": "editor.eyePipeline.oscSuppressed", "value": "OSC-এ দৃষ্টি আছে কিন্তু HMD পছন্দের, তাই OSC-এর দিক দমন করা হয়েছে।" },
     { "key": "editor.eyePipeline.hmdSuppressed", "value": "HMD-তে দৃষ্টি আছে কিন্তু OSC পছন্দের, তাই HMD-র দিক দমন করা হয়েছে।" },
     { "key": "editor.eyePipeline.opennessFromOsc", "value": "খোলার মাত্রার উৎস: OSC" },
+    { "key": "editor.eyePipeline.opennessFromHmd", "value": "খোলার মাত্রার উৎস: HMD" },
     { "key": "editor.eyePipeline.opennessFromNone", "value": "খোলার মাত্রার উৎস: কোনোটিই না" },
     { "key": "editor.eyePipeline.output", "value": "আউটপুট: সম্মিলিত (বর্তমান)" },
     { "key": "editor.eyePipeline.consumers", "value": "কনজিউমার" },

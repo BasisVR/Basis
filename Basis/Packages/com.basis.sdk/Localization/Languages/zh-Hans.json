@@ -1130,6 +1130,7 @@
     { "key": "editor.eyePipeline.oscSuppressed", "value": "OSC 提供了注视，但首选 HMD，OSC 方向已被抑制。" },
     { "key": "editor.eyePipeline.hmdSuppressed", "value": "HMD 提供了注视，但首选 OSC，HMD 方向已被抑制。" },
     { "key": "editor.eyePipeline.opennessFromOsc", "value": "睁眼程度来源：OSC" },
+    { "key": "editor.eyePipeline.opennessFromHmd", "value": "睁眼程度来源：HMD" },
     { "key": "editor.eyePipeline.opennessFromNone", "value": "睁眼程度来源：无" },
     { "key": "editor.eyePipeline.output", "value": "输出：合并（当前）" },
     { "key": "editor.eyePipeline.consumers", "value": "使用方" },

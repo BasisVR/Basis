@@ -1130,6 +1130,7 @@
     { "key": "editor.eyePipeline.oscSuppressed", "value": "Le regard est fourni par OSC mais le HMD est préféré : direction OSC supprimée." },
     { "key": "editor.eyePipeline.hmdSuppressed", "value": "Le regard est fourni par le HMD mais OSC est préféré : direction HMD supprimée." },
     { "key": "editor.eyePipeline.opennessFromOsc", "value": "Ouverture issue de : OSC" },
+    { "key": "editor.eyePipeline.opennessFromHmd", "value": "Ouverture issue de : HMD" },
     { "key": "editor.eyePipeline.opennessFromNone", "value": "Ouverture issue de : aucun" },
     { "key": "editor.eyePipeline.output", "value": "Sortie : combinée (actuelle)" },
     { "key": "editor.eyePipeline.consumers", "value": "Consommateurs" },

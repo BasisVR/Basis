@@ -7,8 +7,6 @@ namespace Basis.Scripts.Drivers
 {
     public partial class BasisLocalRigDriver
     {
-        /// <summary>The amount of the layer in front of the body, for the hands and the trackers.</summary>
-        private static float TrackerStrength => Mathf.Max(0f, Basis.BasisUI.BasisSettingsDefaults.TrackerSmoothingAmount.RawValue);
         /// <summary>Whether the layer in front of the body can reach a device: one that is in use, not the headset and not a pointer the software aims.</summary>
         public static bool HasTrackerLayer(BasisInput device)
         {
@@ -16,61 +14,30 @@ namespace Basis.Scripts.Drivers
         }
         public static bool DrivesHand(BasisInput device) => device != null && device.TryGetRole(out BasisBoneTrackedRole role) && IsHandSlot(SlotForRole(role));
         /// <summary>The body part a device drives, false for the head, the hands and a device without a part.</summary>
-        public static bool TryGetBodyGroup(BasisInput device, out int group)
+        public static bool TryGetBodyPart(BasisInput device, out BasisBoneTrackedRole role)
         {
-            group = -1;
-            return device != null && !device.IgnoresPose && device.TryGetRole(out BasisBoneTrackedRole role) && BasisSmoothingProfiles.TryGetGroupForRole(role, out group) && group > (int)BasisSmoothingGroup.Hands;
-        }
-        /// <summary>What a body part's choice comes to with the devices there are now, false while no device drives it.</summary>
-        public static bool TryGetGroupPreset(int group, out string preset)
-        {
-            ResolveGroupHardware();
-            preset = BasisSmoothingProfiles.Resolve(group, Basis.BasisUI.BasisSettingsDefaults.FBIKSmoothingGroups[group].Preset.RawValue, Basis.BasisUI.BasisSettingsDefaults.BodySmoothingProfile.RawValue, groupHardware[group]);
-            return groupHasDevice[group];
-        }
-        /// <summary>Whether a bone of this group is set to the plain filter, the only one that uses the two Hz values.</summary>
-        public static bool UsesPlainFilter(int group)
-        {
-            for (int slot = 0; slot < SlotCount; slot++)
+            role = default;
+            if (device == null || device.IgnoresPose || !device.TryGetRole(out role))
             {
-                if (BasisSmoothingProfiles.SlotGroup[slot] == group && ((SmoothPos[slot] && !EuroPos[slot] && slot != sLeftShoulder && slot != sRightShoulder) || (SmoothRot[slot] && !EuroRot[slot])))
-                {
-                    return true;
-                }
+                return false;
             }
-            return false;
+            int slot = SlotForRole(role);
+            return slot >= 0 && slot != sHead && !IsHandSlot(slot);
         }
-        // A device's own choice takes the place of what its body part would get.
-        private static void ApplyDeviceSmoothing(float deltaTime)
+        /// <summary>The kind of device that drives a body part now, false while none does.</summary>
+        public static bool TryGetHardware(BasisBoneTrackedRole role, out BasisTrackingHardware hardware)
         {
-            BasisDeviceManagement manager = BasisDeviceManagement.Instance;
-            if (manager == null)
-            {
-                return;
-            }
-            var devices = manager.AllInputDevices;
-            int count = devices.Count;
-            for (int Index = 0; Index < count; Index++)
-            {
-                BasisInput device = devices[Index];
-                if (device == null || device.IgnoresPose || (device.TrackerSmoothing == null && device.BodySmoothing == null) || !device.TryGetRole(out BasisBoneTrackedRole role))
-                {
-                    continue;
-                }
-                int slot = SlotForRole(role);
-                bool hand = IsHandSlot(slot);
-                string preset = hand ? device.TrackerSmoothing : device.BodySmoothing;
-                if (preset == null || slot < 0 || slot == sHead || !device.IsPoseDriving)
-                {
-                    continue;
-                }
-                slotOff[slot] = !TryGetPresetTuning(preset, device.TrackingHardware, hand ? TrackerStrength : SmoothingStrength, deltaTime, out slotPosTuning[slot], out slotRotTuning[slot], out BasisSmoothingProfile profile);
-                if (hand)
-                {
-                    slotPosTrail[slot] = profile.HandPositionTrail * BasisHeightDriver.DeviceScale;
-                    slotRotTrail[slot] = profile.HandRotationTrail;
-                }
-            }
+            FindSlotDevices();
+            int slot = SlotForRole(role);
+            hardware = slot >= 0 ? slotHardware[slot] : BasisTrackingHardware.Unknown;
+            return slot >= 0 && slotHasDevice[slot];
+        }
+        /// <summary>Whether a body part is set to the plain filter, the only one that uses the two Hz values.</summary>
+        public static bool UsesPlainFilter(BasisBoneTrackedRole role)
+        {
+            int slot = SlotForRole(role);
+            bool turnOnly = slot == sLeftShoulder || slot == sRightShoulder || slot == sLeftToe || slot == sRightToe;
+            return slot >= 0 && ((SmoothPos[slot] && !EuroPos[slot] && !turnOnly) || (SmoothRot[slot] && !EuroRot[slot]));
         }
         private void FeedMeters(float deltaTime)
         {
@@ -168,8 +135,7 @@ namespace Basis.Scripts.Drivers
             {
                 return;
             }
-            string layerPreset = Basis.BasisUI.BasisSettingsDefaults.TrackerSmoothingPreset.RawValue;
-            bool trackers = BasisDeviceOverrides.AnySmoothing || !BasisSmoothingProfiles.IsOff(layerPreset);
+            bool trackers = BasisDeviceOverrides.AnySmoothing;
             BasisDeviceManagement manager = BasisDeviceManagement.Instance;
             if (manager == null || (!trackers && !SlotFilters(sLeftHand) && !SlotFilters(sRightHand)))
             {
@@ -198,7 +164,9 @@ namespace Basis.Scripts.Drivers
                     }
                     continue;
                 }
-                if (!trackers || !TryGetPresetTuning(device.TrackerSmoothing ?? layerPreset, device.TrackingHardware, TrackerStrength, deltaTime, out float4 positionTuning, out float4 rotationTuning, out _))
+                // Auto leaves a tracker as it is, so its model never shows late.
+                BasisDeviceSmoothing own = device.TrackerSmoothing;
+                if (!trackers || own == null || BasisSmoothingProfiles.IsAuto(own.Preset) || !BasisTrackerSmoothing.TryGetTuning(own.Preset, device.TrackingHardware, in own.Values, deltaTime, out float4 positionTuning, out float4 rotationTuning, out _))
                 {
                     continue;
                 }
@@ -215,24 +183,6 @@ namespace Basis.Scripts.Drivers
         private bool SlotFiltersLike(int slot, float4 positionTuning, float4 rotationTuning)
         {
             return posModeNative[slot] == (byte)BasisFilterMode.Euro && rotModeNative[slot] == (byte)BasisFilterMode.Euro && math.all(posTuning[slot] == positionTuning) && math.all(rotTuning[slot] == rotationTuning);
-        }
-        private static bool TryGetPresetTuning(string preset, BasisTrackingHardware hardware, float strength, float deltaTime, out float4 positionTuning, out float4 rotationTuning, out BasisSmoothingProfile profile)
-        {
-            if (BasisSmoothingProfiles.IsAuto(preset))
-            {
-                preset = BasisSmoothingProfiles.PresetForHardware(hardware);
-            }
-            positionTuning = rotationTuning = default;
-            profile = default;
-            if (BasisSmoothingProfiles.IsOff(preset))
-            {
-                return false;
-            }
-            if (!BasisSmoothingProfiles.TryGetPreset(preset, out profile))
-            {
-                profile = new BasisSmoothingProfile(MinCutoff, Beta, DerivativeCutoff, PositionSmoothingHz, RotationSmoothingHz);
-            }
-            return BasisTrackerSmoothing.TryGetTuning(in profile, Mathf.Max(0f, strength), deltaTime, out positionTuning, out rotationTuning);
         }
     }
 }

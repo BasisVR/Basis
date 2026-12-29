@@ -43,14 +43,6 @@ public partial class SMModuleCalibration : BasisSettingsBase
     private static string K_FBIK_BODY_FIT_MAX_DEVIATION => BasisSettingsDefaults.FBIKBodyFitMaxDeviation.BindingKey; // "fbikbodyfitmaxdeviation"
     private static string K_ARM_SPAN_ESTIMATE_RATIO => BasisSettingsDefaults.ArmRatio.BindingKey;       // "armratio"
 
-    // One Euro globals
-    private static string K_FBIK_MINCUTOFF => BasisSettingsDefaults.FBIKMinCutoff.BindingKey;                 // "fbikmincutoff"
-    private static string K_FBIK_BETA => BasisSettingsDefaults.FBIKBeta.BindingKey;                           // "fbikbeta"
-    private static string K_FBIK_DERIV_CUTOFF => BasisSettingsDefaults.FBIKDerivativeCutoff.BindingKey;       // "fbikderivativecutoff"
-    private static string K_FBIK_POS_SMOOTH_HZ => BasisSettingsDefaults.FBIKPositionSmoothingHz.BindingKey;   // "fbikpositionsmoothinghz"
-    private static string K_FBIK_ROT_SMOOTH_HZ => BasisSettingsDefaults.FBIKRotationSmoothingHz.BindingKey;   // "fbikrotationsmoothinghz"
-    private static string K_FBIK_SMOOTHING_STRENGTH => BasisSettingsDefaults.FBIKSmoothingStrength.BindingKey; // "fbiksmoothingstrength"
-
     // Hips
     private static string K_HIPS_SMOOTH_POS => BasisSettingsDefaults.FBIKHipsSmoothPos.BindingKey; // "fbikhipssmoothpos"
     private static string K_HIPS_SMOOTH_ROT => BasisSettingsDefaults.FBIKHipsSmoothRot.BindingKey; // "fbikhipssmoothrot"
@@ -292,31 +284,6 @@ public partial class SMModuleCalibration : BasisSettingsBase
                 if (_lastArmRatio != null && optionValue == _lastArmRatio) break;
                 _pendingArmRatio = optionValue;
                 _armRatioPending = true;
-                break;
-
-            // ---------- GLOBAL ONE EURO PARAMS ----------
-            case var s when s == K_FBIK_MINCUTOFF:
-                if (SliderReadOption(optionValue, out var f0)) BasisLocalRigDriver.MinCutoff = f0;
-                break;
-
-            case var s when s == K_FBIK_BETA:
-                if (SliderReadOption(optionValue, out var f1)) BasisLocalRigDriver.Beta = f1;
-                break;
-
-            case var s when s == K_FBIK_DERIV_CUTOFF:
-                if (SliderReadOption(optionValue, out var f2)) BasisLocalRigDriver.DerivativeCutoff = f2;
-                break;
-
-            case var s when s == K_FBIK_POS_SMOOTH_HZ:
-                if (SliderReadOption(optionValue, out var f3)) BasisLocalRigDriver.PositionSmoothingHz = f3;
-                break;
-
-            case var s when s == K_FBIK_ROT_SMOOTH_HZ:
-                if (SliderReadOption(optionValue, out var f4)) BasisLocalRigDriver.RotationSmoothingHz = f4;
-                break;
-
-            case var s when s == K_FBIK_SMOOTHING_STRENGTH:
-                if (SliderReadOption(optionValue, out var f5)) BasisLocalRigDriver.SmoothingStrength = Mathf.Max(0f, f5);
                 break;
 
             // ---------- HIPS ----------

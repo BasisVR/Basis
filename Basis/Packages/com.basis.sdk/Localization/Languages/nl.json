@@ -1130,6 +1130,7 @@
     { "key": "editor.eyePipeline.oscSuppressed", "value": "OSC levert blik maar HMD heeft de voorkeur: OSC-richting onderdrukt." },
     { "key": "editor.eyePipeline.hmdSuppressed", "value": "HMD levert blik maar OSC heeft de voorkeur: HMD-richting onderdrukt." },
     { "key": "editor.eyePipeline.opennessFromOsc", "value": "Oogopening van: OSC" },
+    { "key": "editor.eyePipeline.opennessFromHmd", "value": "Oogopening van: HMD" },
     { "key": "editor.eyePipeline.opennessFromNone", "value": "Oogopening van: geen" },
     { "key": "editor.eyePipeline.output", "value": "Uitvoer: gecombineerd (huidig)" },
     { "key": "editor.eyePipeline.consumers", "value": "Consumenten" },

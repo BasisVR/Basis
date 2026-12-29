@@ -26,6 +26,11 @@ namespace Basis.Scripts.UI
         private static readonly int CursorGlowColorID = Shader.PropertyToID("_CursorGlowColor");
         private static readonly int CursorGlowID = Shader.PropertyToID("_CursorGlow");
         private static readonly int CursorGlowRadiusID = Shader.PropertyToID("_CursorGlowRadius");
+        private static readonly int GroundColorID = Shader.PropertyToID("_GroundColor");
+        private static readonly int[] GlowColorIDs =
+        {
+            Shader.PropertyToID("_GlowColor1"), Shader.PropertyToID("_GlowColor2"), Shader.PropertyToID("_GlowColor3"), Shader.PropertyToID("_GlowColor4"),
+        };
         private static readonly int VignetteID = Shader.PropertyToID("_Vignette");
         private static readonly int ExposureID = Shader.PropertyToID("_Exposure");
         private static readonly int GrainID = Shader.PropertyToID("_Grain");
@@ -168,6 +173,12 @@ namespace Basis.Scripts.UI
             Color? glow = ParseColor(BasisSettingsDefaults.MenuBGCursorGlowColor.RawValue);
             material.SetColor(CursorGlowColorID, glow ?? _defaultCursorGlowColor);
 
+            material.SetColor(GroundColorID, ParseColor(BasisSettingsDefaults.MenuBGColor.RawValue) ?? Color.clear);
+            for (int Index = 0; Index < GlowColorIDs.Length; Index++)
+            {
+                material.SetColor(GlowColorIDs[Index], ParseColor(BasisSettingsDefaults.MenuBGGlowColors[Index].RawValue) ?? StandardGlows[Index]);
+            }
+
             ApplyQualityTier(material);
         }
 
@@ -241,6 +252,22 @@ namespace Basis.Scripts.UI
         {
             SetColorEverywhere(CursorGlowColorID, color ?? _defaultCursorGlowColor);
         }
+
+        /// <summary>No colour shows the picture the background comes with.</summary>
+        public static void PreviewGroundColor(Color? color) => SetColorEverywhere(GroundColorID, color ?? Color.clear);
+
+        public static void PreviewGlowColor(int index, Color? color) => SetColorEverywhere(GlowColorIDs[index], color ?? StandardGlows[index]);
+
+        /// <summary>The colours the glow wanders through, the same as in the shader.</summary>
+        private static readonly Color[] StandardGlows =
+        {
+            new Color(0.9389f, 0.03824f, 0.20392f, 1f), new Color(0.58137f, 0.18628f, 0.92039f, 1f), new Color(0.22054f, 0.51422f, 0.96608f, 1f), new Color(0.95834f, 0.23783f, 0.36801f, 1f),
+        };
+
+        public static Color StandardGlow(int index) => StandardGlows[index];
+
+        /// <summary>The picture's colour on average.</summary>
+        public static readonly Color StandardGround = new Color(0.195f, 0.135f, 0.299f, 1f);
 
         public static readonly Color DefaultCursorGlowSwatch = new Color(0.62f, 0.216f, 0.341f, 1f);
 

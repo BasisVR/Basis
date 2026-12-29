@@ -1130,6 +1130,7 @@
     { "key": "editor.eyePipeline.oscSuppressed", "value": "OSC 有視線，但偏好 HMD：已抑制 OSC 方向。" },
     { "key": "editor.eyePipeline.hmdSuppressed", "value": "HMD 有視線，但偏好 OSC：已抑制 HMD 方向。" },
     { "key": "editor.eyePipeline.opennessFromOsc", "value": "睜開程度來源：OSC" },
+    { "key": "editor.eyePipeline.opennessFromHmd", "value": "睜開程度來源：HMD" },
     { "key": "editor.eyePipeline.opennessFromNone", "value": "睜開程度來源：無" },
     { "key": "editor.eyePipeline.output", "value": "輸出：合併（目前）" },
     { "key": "editor.eyePipeline.consumers", "value": "使用端" },

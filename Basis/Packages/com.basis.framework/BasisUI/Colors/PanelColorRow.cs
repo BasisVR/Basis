@@ -8,7 +8,7 @@ namespace Basis.BasisUI
     [DisallowMultipleComponent]
     public sealed class PanelColorRow : PanelDataComponent<string>
     {
-        private const float SwatchWidth = 150f, SwatchHeight = 44f, SwatchInset = 16f;
+        private const float SwatchWidth = 110f, SwatchHeight = 40f, SwatchInset = 16f;
 
         private BasisUiColor _color;
         private BasisColorSwatch _swatch;

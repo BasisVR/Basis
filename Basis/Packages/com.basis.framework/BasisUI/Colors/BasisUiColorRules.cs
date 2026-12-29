@@ -44,7 +44,7 @@ namespace Basis.BasisUI
             return ink;
         }
 
-        /// <summary>The moving background is dark whatever the palette says, its tint can only darken it.</summary>
+        /// <summary>The tint can only darken the moving background. Its glows are faint enough to be left out.</summary>
         public static Color Ground(BasisMenuInk ink, Color standardGround)
         {
             Color ground = standardGround * ink.Tint;

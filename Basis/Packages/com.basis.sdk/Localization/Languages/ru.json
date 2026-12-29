@@ -1130,6 +1130,7 @@
     { "key": "editor.eyePipeline.oscSuppressed", "value": "У OSC есть взгляд, но предпочтение отдано HMD: направление OSC подавлено." },
     { "key": "editor.eyePipeline.hmdSuppressed", "value": "У HMD есть взгляд, но предпочтение отдано OSC: направление HMD подавлено." },
     { "key": "editor.eyePipeline.opennessFromOsc", "value": "Открытость от: OSC" },
+    { "key": "editor.eyePipeline.opennessFromHmd", "value": "Открытость от: HMD" },
     { "key": "editor.eyePipeline.opennessFromNone", "value": "Открытость от: нет" },
     { "key": "editor.eyePipeline.output", "value": "Вывод: объединённый (текущий)" },
     { "key": "editor.eyePipeline.consumers", "value": "Потребители" },

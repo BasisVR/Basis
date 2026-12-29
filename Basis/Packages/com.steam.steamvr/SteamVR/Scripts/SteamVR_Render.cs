@@ -149,13 +149,13 @@ namespace Valve.VR
 
                     switch ((EVREventType)vrEvent.eventType)
                     {
-                        case EVREventType.VREvent_InputFocusCaptured: // another app has taken focus (likely dashboard)
+                        case EVREventType.VREvent_VRInputFocusCaptured_DEPRECATED: // another app has taken focus (likely dashboard)
                             if (vrEvent.data.process.oldPid == 0)
                             {
                                 SteamVR_Events.InputFocus.Send(false);
                             }
                             break;
-                        case EVREventType.VREvent_InputFocusReleased: // that app has released input focus
+                        case EVREventType.VREvent_VRInputFocusReleased_DEPRECATED: // that app has released input focus
                             if (vrEvent.data.process.pid == 0)
                             {
                                 SteamVR_Events.InputFocus.Send(true);

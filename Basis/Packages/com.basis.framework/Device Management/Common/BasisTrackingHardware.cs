@@ -10,7 +10,7 @@ namespace Basis.Scripts.Device_Management
     /// "filter this like anything else".
     ///
     /// Order is load-bearing. Values ascend by how much filtering the technology needs, so a body
-    /// group fed by mixed hardware can take the highest and be filtered for its noisiest contributor.
+    /// part fed by two linked devices can take the highest and be filtered for its noisiest contributor.
     /// Unknown sits at 0 so it loses that comparison to any device that actually identified itself.
     /// </summary>
     public enum BasisTrackingHardware : byte
@@ -64,7 +64,8 @@ namespace Basis.Scripts.Device_Management
                 return BasisTrackingHardware.Estimated;
             }
 
-            if (isCameraTracked)
+            // Hands a camera sees, that another program hands on as trackers.
+            if (isCameraTracked || Basis.Scripts.Avatar.BasisIgnoredCalibrationTrackers.MatchesIgnoredName(deviceSerial, commonDeviceIdentifier, null))
             {
                 return BasisTrackingHardware.Optical;
             }

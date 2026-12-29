@@ -152,7 +152,7 @@ namespace Basis.Scripts.Device_Management.EyeTracking.Editor
                 BasisEditorUI.Note(BasisEditorLocalization.Get("editor.eyePipeline.hmdSuppressed"));
             }
 
-            Dot(BasisEditorLocalization.Get(a.OpennessFromOsc ? "editor.eyePipeline.opennessFromOsc" : "editor.eyePipeline.opennessFromNone"), a.OpennessFromOsc);
+            Dot(BasisEditorLocalization.Get(a.OpennessFromOsc ? "editor.eyePipeline.opennessFromOsc" : a.OpennessFromHmd ? "editor.eyePipeline.opennessFromHmd" : "editor.eyePipeline.opennessFromNone"), a.OpennessFromOsc || a.OpennessFromHmd);
         }
 
         private void DrawOutput()

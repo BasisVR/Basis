@@ -42,6 +42,12 @@ public struct IVRSystem
 	internal _ComputeDistortion ComputeDistortion;
 
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
+	[return: MarshalAs(UnmanagedType.I1)]
+	internal delegate bool _ComputeDistortionSet(EVREye eEye, EVRDistortionChannel eChannel, [MarshalAs(UnmanagedType.I1)] bool bAsNormalizedDeviceCoordinates, uint nNumCoordinates, ref DistortionCoordinate_t pInput, ref DistortionCoordinate_t pOutput);
+	[MarshalAs(UnmanagedType.FunctionPtr)]
+	internal _ComputeDistortionSet ComputeDistortionSet;
+
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	internal delegate HmdMatrix34_t _GetEyeToHeadTransform(EVREye eEye);
 	[MarshalAs(UnmanagedType.FunctionPtr)]
 	internal _GetEyeToHeadTransform GetEyeToHeadTransform;
@@ -201,6 +207,18 @@ public struct IVRSystem
 
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	[return: MarshalAs(UnmanagedType.I1)]
+	internal delegate bool _GetEyeTrackedFoveationCenter(ref HmdVector2_t pNdcLeft, ref HmdVector2_t pNdcRight);
+	[MarshalAs(UnmanagedType.FunctionPtr)]
+	internal _GetEyeTrackedFoveationCenter GetEyeTrackedFoveationCenter;
+
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
+	[return: MarshalAs(UnmanagedType.I1)]
+	internal delegate bool _GetEyeTrackedFoveationCenterForProjection(ref HmdMatrix44_t pProjMat, ref HmdVector2_t pNdc);
+	[MarshalAs(UnmanagedType.FunctionPtr)]
+	internal _GetEyeTrackedFoveationCenterForProjection GetEyeTrackedFoveationCenterForProjection;
+
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
+	[return: MarshalAs(UnmanagedType.I1)]
 	internal delegate bool _GetControllerState(uint unControllerDeviceIndex, ref VRControllerState_t pControllerState, uint unControllerStateSize);
 	[MarshalAs(UnmanagedType.FunctionPtr)]
 	internal _GetControllerState GetControllerState;
@@ -269,6 +287,11 @@ public struct IVRSystem
 	internal delegate IntPtr _GetRuntimeVersion();
 	[MarshalAs(UnmanagedType.FunctionPtr)]
 	internal _GetRuntimeVersion GetRuntimeVersion;
+
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
+	internal delegate EVRInitError _SetSDKVersion(uint nVersionMajor, uint nVersionMinor, uint nVersionBuild);
+	[MarshalAs(UnmanagedType.FunctionPtr)]
+	internal _SetSDKVersion SetSDKVersion;
 
 }
 
@@ -522,6 +545,11 @@ public struct IVRApplications
 	internal _LaunchInternalProcess LaunchInternalProcess;
 
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
+	internal delegate EVRApplicationError _RegisterSubprocess(uint nPid);
+	[MarshalAs(UnmanagedType.FunctionPtr)]
+	internal _RegisterSubprocess RegisterSubprocess;
+
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	internal delegate uint _GetCurrentSceneProcessId();
 	[MarshalAs(UnmanagedType.FunctionPtr)]
 	internal _GetCurrentSceneProcessId GetCurrentSceneProcessId;
@@ -586,7 +614,7 @@ public struct IVRChaperoneSetup
 {
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	[return: MarshalAs(UnmanagedType.I1)]
-	internal delegate bool _CommitWorkingCopy(EChaperoneConfigFile configFile);
+	internal delegate bool _CommitWorkingCopy(EChaperoneConfigFile configFile, [MarshalAs(UnmanagedType.I1)] bool bSaveSetupStandingUsingStanding);
 	[MarshalAs(UnmanagedType.FunctionPtr)]
 	internal _CommitWorkingCopy CommitWorkingCopy;
 
@@ -657,6 +685,11 @@ public struct IVRChaperoneSetup
 	internal _SetWorkingStandingZeroPoseToRawTrackingPose SetWorkingStandingZeroPoseToRawTrackingPose;
 
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
+	internal delegate void _SetWorkingSetupStandingZeroPoseToRawTrackingPose(ref HmdMatrix34_t pMatSetupStandingZeroPoseToRawTrackingPose);
+	[MarshalAs(UnmanagedType.FunctionPtr)]
+	internal _SetWorkingSetupStandingZeroPoseToRawTrackingPose SetWorkingSetupStandingZeroPoseToRawTrackingPose;
+
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	internal delegate void _ReloadFromDisk(EChaperoneConfigFile configFile);
 	[MarshalAs(UnmanagedType.FunctionPtr)]
 	internal _ReloadFromDisk ReloadFromDisk;
@@ -669,7 +702,7 @@ public struct IVRChaperoneSetup
 
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	[return: MarshalAs(UnmanagedType.I1)]
-	internal delegate bool _ExportLiveToBuffer(System.Text.StringBuilder pBuffer, ref uint pnBufferLength);
+	internal delegate bool _ExportLiveToBuffer(System.Text.StringBuilder pBuffer, ref uint pnBufferLength, [MarshalAs(UnmanagedType.I1)] bool bSaveSetupStandingUsingStanding);
 	[MarshalAs(UnmanagedType.FunctionPtr)]
 	internal _ExportLiveToBuffer ExportLiveToBuffer;
 
@@ -1221,6 +1254,11 @@ public struct IVROverlay
 	internal _WaitFrameSync WaitFrameSync;
 
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
+	internal delegate EVROverlayError _WaitLatchSync(uint nTimeoutMs);
+	[MarshalAs(UnmanagedType.FunctionPtr)]
+	internal _WaitLatchSync WaitLatchSync;
+
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	[return: MarshalAs(UnmanagedType.I1)]
 	internal delegate bool _PollNextOverlayEvent(ulong ulOverlayHandle, ref VREvent_t pEvent, uint uncbVREvent);
 	[MarshalAs(UnmanagedType.FunctionPtr)]
@@ -1317,6 +1355,11 @@ public struct IVROverlay
 	internal delegate EVROverlayError _GetOverlayTextureSize(ulong ulOverlayHandle, ref uint pWidth, ref uint pHeight);
 	[MarshalAs(UnmanagedType.FunctionPtr)]
 	internal _GetOverlayTextureSize GetOverlayTextureSize;
+
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
+	internal delegate EVROverlayError _GetOverlayLatchedTexture(ulong ulOverlayHandle, ref ulong pSharedHandle);
+	[MarshalAs(UnmanagedType.FunctionPtr)]
+	internal _GetOverlayLatchedTexture GetOverlayLatchedTexture;
 
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	internal delegate EVROverlayError _CreateDashboardOverlay(IntPtr pchOverlayKey, IntPtr pchOverlayFriendlyName, ref ulong pMainHandle, ref ulong pThumbnailHandle);
@@ -1798,6 +1841,16 @@ public struct IVRInput
 	internal _SetDominantHand SetDominantHand;
 
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
+	internal delegate EVRInputError _GetEyeTrackingDataRelativeToNow(ulong action, ETrackingUniverseOrigin eOrigin, float fPredictedSecondsFromNow, ref VREyeTrackingData_t pEyeTrackingData, uint ulEyeTrackingDataSize);
+	[MarshalAs(UnmanagedType.FunctionPtr)]
+	internal _GetEyeTrackingDataRelativeToNow GetEyeTrackingDataRelativeToNow;
+
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
+	internal delegate EVRInputError _GetEyeTrackingDataForNextFrame(ulong action, ETrackingUniverseOrigin eOrigin, ref VREyeTrackingData_t pEyeTrackingData, uint ulEyeTrackingDataSize);
+	[MarshalAs(UnmanagedType.FunctionPtr)]
+	internal _GetEyeTrackingDataForNextFrame GetEyeTrackingDataForNextFrame;
+
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	internal delegate EVRInputError _GetBoneCount(ulong action, ref uint pBoneCount);
 	[MarshalAs(UnmanagedType.FunctionPtr)]
 	internal _GetBoneCount GetBoneCount;
@@ -1991,7 +2044,7 @@ public struct IVRIPCResourceManagerClient
 {
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	[return: MarshalAs(UnmanagedType.I1)]
-	internal delegate bool _NewSharedVulkanImage(uint nImageFormat, uint nWidth, uint nHeight, [MarshalAs(UnmanagedType.I1)] bool bRenderable, [MarshalAs(UnmanagedType.I1)] bool bMappable, [MarshalAs(UnmanagedType.I1)] bool bComputeAccess, uint unMipLevels, uint unArrayLayerCount, ref ulong pSharedHandle);
+	internal delegate bool _NewSharedVulkanImage(uint nImageFormat, uint nWidth, uint nHeight, [MarshalAs(UnmanagedType.I1)] bool bRenderable, [MarshalAs(UnmanagedType.I1)] bool bMappable, [MarshalAs(UnmanagedType.I1)] bool bDepthStencil, [MarshalAs(UnmanagedType.I1)] bool bComputeAccess, [MarshalAs(UnmanagedType.I1)] bool bMutable, uint unMipLevels, uint unArrayLayerCount, uint unAdditionalVkCreateFlags, uint unAdditionalVkUsageFlags, ref ulong pSharedHandle);
 	[MarshalAs(UnmanagedType.FunctionPtr)]
 	internal _NewSharedVulkanImage NewSharedVulkanImage;
 
@@ -2047,6 +2100,23 @@ public struct IVRIPCResourceManagerClient
 	internal delegate void _DestructIVRIPCResourceManagerClient();
 	[MarshalAs(UnmanagedType.FunctionPtr)]
 	internal _DestructIVRIPCResourceManagerClient DestructIVRIPCResourceManagerClient;
+
+}
+
+[StructLayout(LayoutKind.Sequential)]
+public struct IVRRuntimeInformation
+{
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
+	[return: MarshalAs(UnmanagedType.I1)]
+	internal delegate bool _GetRequestedVulkanInstanceExtensions(EVRVulkanInstanceRequirementType type, uint unBufferSize, string pchValue, ref uint unRequiredSize);
+	[MarshalAs(UnmanagedType.FunctionPtr)]
+	internal _GetRequestedVulkanInstanceExtensions GetRequestedVulkanInstanceExtensions;
+
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
+	[return: MarshalAs(UnmanagedType.I1)]
+	internal delegate bool _GetRequestedVulkanDeviceExtensions(EVRVulkanDeviceRequirementType type, uint unBufferSize, string pchValue, ref uint unRequiredSize);
+	[MarshalAs(UnmanagedType.FunctionPtr)]
+	internal _GetRequestedVulkanDeviceExtensions GetRequestedVulkanDeviceExtensions;
 
 }
 
@@ -2151,7 +2221,6 @@ public struct IVRBlockQueue
 }
 
 
-[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public class Utils
 {
 	public static IntPtr ToUtf8(string managedString)
@@ -2201,6 +2270,11 @@ public class CVRSystem
 	public bool ComputeDistortion(EVREye eEye,float fU,float fV,ref DistortionCoordinates_t pDistortionCoordinates)
 	{
 		bool result = FnTable.ComputeDistortion(eEye,fU,fV,ref pDistortionCoordinates);
+		return result;
+	}
+	public bool ComputeDistortionSet(EVREye eEye,EVRDistortionChannel eChannel,bool bAsNormalizedDeviceCoordinates,uint nNumCoordinates,ref DistortionCoordinate_t pInput,ref DistortionCoordinate_t pOutput)
+	{
+		bool result = FnTable.ComputeDistortionSet(eEye,eChannel,bAsNormalizedDeviceCoordinates,nNumCoordinates,ref pInput,ref pOutput);
 		return result;
 	}
 	public HmdMatrix34_t GetEyeToHeadTransform(EVREye eEye)
@@ -2406,6 +2480,16 @@ public class CVRSystem
 		HiddenAreaMesh_t result = FnTable.GetHiddenAreaMesh(eEye,type);
 		return result;
 	}
+	public bool GetEyeTrackedFoveationCenter(ref HmdVector2_t pNdcLeft,ref HmdVector2_t pNdcRight)
+	{
+		bool result = FnTable.GetEyeTrackedFoveationCenter(ref pNdcLeft,ref pNdcRight);
+		return result;
+	}
+	public bool GetEyeTrackedFoveationCenterForProjection(ref HmdMatrix44_t pProjMat,ref HmdVector2_t pNdc)
+	{
+		bool result = FnTable.GetEyeTrackedFoveationCenterForProjection(ref pProjMat,ref pNdc);
+		return result;
+	}
 // This is a terrible hack to workaround the fact that VRControllerState_t and VREvent_t were
 // originally mis-compiled with the wrong packing for Linux and OSX.
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
@@ -2520,6 +2604,11 @@ public class CVRSystem
 	{
 		IntPtr result = FnTable.GetRuntimeVersion();
 		return Marshal.PtrToStringAnsi(result);
+	}
+	public EVRInitError SetSDKVersion(uint nVersionMajor,uint nVersionMinor,uint nVersionBuild)
+	{
+		EVRInitError result = FnTable.SetSDKVersion(nVersionMajor,nVersionMinor,nVersionBuild);
+		return result;
 	}
 }
 
@@ -2847,6 +2936,11 @@ public class CVRApplications
 		Marshal.FreeHGlobal(pchWorkingDirectoryUtf8);
 		return result;
 	}
+	public EVRApplicationError RegisterSubprocess(uint nPid)
+	{
+		EVRApplicationError result = FnTable.RegisterSubprocess(nPid);
+		return result;
+	}
 	public uint GetCurrentSceneProcessId()
 	{
 		uint result = FnTable.GetCurrentSceneProcessId();
@@ -2914,9 +3008,9 @@ public class CVRChaperoneSetup
 	{
 		FnTable = (IVRChaperoneSetup)Marshal.PtrToStructure(pInterface, typeof(IVRChaperoneSetup));
 	}
-	public bool CommitWorkingCopy(EChaperoneConfigFile configFile)
+	public bool CommitWorkingCopy(EChaperoneConfigFile configFile,bool bSaveSetupStandingUsingStanding)
 	{
-		bool result = FnTable.CommitWorkingCopy(configFile);
+		bool result = FnTable.CommitWorkingCopy(configFile,bSaveSetupStandingUsingStanding);
 		return result;
 	}
 	public void RevertWorkingCopy()
@@ -2981,6 +3075,10 @@ public class CVRChaperoneSetup
 	{
 		FnTable.SetWorkingStandingZeroPoseToRawTrackingPose(ref pMatStandingZeroPoseToRawTrackingPose);
 	}
+	public void SetWorkingSetupStandingZeroPoseToRawTrackingPose(ref HmdMatrix34_t pMatSetupStandingZeroPoseToRawTrackingPose)
+	{
+		FnTable.SetWorkingSetupStandingZeroPoseToRawTrackingPose(ref pMatSetupStandingZeroPoseToRawTrackingPose);
+	}
 	public void ReloadFromDisk(EChaperoneConfigFile configFile)
 	{
 		FnTable.ReloadFromDisk(configFile);
@@ -2990,10 +3088,10 @@ public class CVRChaperoneSetup
 		bool result = FnTable.GetLiveSeatedZeroPoseToRawTrackingPose(ref pmatSeatedZeroPoseToRawTrackingPose);
 		return result;
 	}
-	public bool ExportLiveToBuffer(System.Text.StringBuilder pBuffer,ref uint pnBufferLength)
+	public bool ExportLiveToBuffer(System.Text.StringBuilder pBuffer,ref uint pnBufferLength,bool bSaveSetupStandingUsingStanding)
 	{
 		pnBufferLength = 0;
-		bool result = FnTable.ExportLiveToBuffer(pBuffer,ref pnBufferLength);
+		bool result = FnTable.ExportLiveToBuffer(pBuffer,ref pnBufferLength,bSaveSetupStandingUsingStanding);
 		return result;
 	}
 	public bool ImportFromBufferToWorking(string pBuffer,uint nImportFlags)
@@ -3557,6 +3655,11 @@ public class CVROverlay
 		EVROverlayError result = FnTable.WaitFrameSync(nTimeoutMs);
 		return result;
 	}
+	public EVROverlayError WaitLatchSync(uint nTimeoutMs)
+	{
+		EVROverlayError result = FnTable.WaitLatchSync(nTimeoutMs);
+		return result;
+	}
 // This is a terrible hack to workaround the fact that VRControllerState_t and VREvent_t were
 // originally mis-compiled with the wrong packing for Linux and OSX.
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
@@ -3683,6 +3786,12 @@ public class CVROverlay
 		pWidth = 0;
 		pHeight = 0;
 		EVROverlayError result = FnTable.GetOverlayTextureSize(ulOverlayHandle,ref pWidth,ref pHeight);
+		return result;
+	}
+	public EVROverlayError GetOverlayLatchedTexture(ulong ulOverlayHandle,ref ulong pSharedHandle)
+	{
+		pSharedHandle = 0;
+		EVROverlayError result = FnTable.GetOverlayLatchedTexture(ulOverlayHandle,ref pSharedHandle);
 		return result;
 	}
 	public EVROverlayError CreateDashboardOverlay(string pchOverlayKey,string pchOverlayFriendlyName,ref ulong pMainHandle,ref ulong pThumbnailHandle)
@@ -4343,6 +4452,16 @@ public class CVRInput
 		EVRInputError result = FnTable.SetDominantHand(eDominantHand);
 		return result;
 	}
+	public EVRInputError GetEyeTrackingDataRelativeToNow(ulong action,ETrackingUniverseOrigin eOrigin,float fPredictedSecondsFromNow,ref VREyeTrackingData_t pEyeTrackingData,uint ulEyeTrackingDataSize)
+	{
+		EVRInputError result = FnTable.GetEyeTrackingDataRelativeToNow(action,eOrigin,fPredictedSecondsFromNow,ref pEyeTrackingData,ulEyeTrackingDataSize);
+		return result;
+	}
+	public EVRInputError GetEyeTrackingDataForNextFrame(ulong action,ETrackingUniverseOrigin eOrigin,ref VREyeTrackingData_t pEyeTrackingData,uint ulEyeTrackingDataSize)
+	{
+		EVRInputError result = FnTable.GetEyeTrackingDataForNextFrame(action,eOrigin,ref pEyeTrackingData,ulEyeTrackingDataSize);
+		return result;
+	}
 	public EVRInputError GetBoneCount(ulong action,ref uint pBoneCount)
 	{
 		pBoneCount = 0;
@@ -4578,10 +4697,10 @@ public class CVRIPCResourceManagerClient
 	{
 		FnTable = (IVRIPCResourceManagerClient)Marshal.PtrToStructure(pInterface, typeof(IVRIPCResourceManagerClient));
 	}
-	public bool NewSharedVulkanImage(uint nImageFormat,uint nWidth,uint nHeight,bool bRenderable,bool bMappable,bool bComputeAccess,uint unMipLevels,uint unArrayLayerCount,ref ulong pSharedHandle)
+	public bool NewSharedVulkanImage(uint nImageFormat,uint nWidth,uint nHeight,bool bRenderable,bool bMappable,bool bDepthStencil,bool bComputeAccess,bool bMutable,uint unMipLevels,uint unArrayLayerCount,uint unAdditionalVkCreateFlags,uint unAdditionalVkUsageFlags,ref ulong pSharedHandle)
 	{
 		pSharedHandle = 0;
-		bool result = FnTable.NewSharedVulkanImage(nImageFormat,nWidth,nHeight,bRenderable,bMappable,bComputeAccess,unMipLevels,unArrayLayerCount,ref pSharedHandle);
+		bool result = FnTable.NewSharedVulkanImage(nImageFormat,nWidth,nHeight,bRenderable,bMappable,bDepthStencil,bComputeAccess,bMutable,unMipLevels,unArrayLayerCount,unAdditionalVkCreateFlags,unAdditionalVkUsageFlags,ref pSharedHandle);
 		return result;
 	}
 	public bool NewSharedVulkanBuffer(uint nSize,uint nUsageFlags,ref ulong pSharedHandle)
@@ -4636,6 +4755,28 @@ public class CVRIPCResourceManagerClient
 	public void DestructIVRIPCResourceManagerClient()
 	{
 		FnTable.DestructIVRIPCResourceManagerClient();
+	}
+}
+
+
+public class CVRRuntimeInformation
+{
+	IVRRuntimeInformation FnTable;
+	internal CVRRuntimeInformation(IntPtr pInterface)
+	{
+		FnTable = (IVRRuntimeInformation)Marshal.PtrToStructure(pInterface, typeof(IVRRuntimeInformation));
+	}
+	public bool GetRequestedVulkanInstanceExtensions(EVRVulkanInstanceRequirementType type,uint unBufferSize,string pchValue,ref uint unRequiredSize)
+	{
+		unRequiredSize = 0;
+		bool result = FnTable.GetRequestedVulkanInstanceExtensions(type,unBufferSize,pchValue,ref unRequiredSize);
+		return result;
+	}
+	public bool GetRequestedVulkanDeviceExtensions(EVRVulkanDeviceRequirementType type,uint unBufferSize,string pchValue,ref uint unRequiredSize)
+	{
+		unRequiredSize = 0;
+		bool result = FnTable.GetRequestedVulkanDeviceExtensions(type,unBufferSize,pchValue,ref unRequiredSize);
+		return result;
 	}
 }
 
@@ -4769,6 +4910,7 @@ public class CVRBlockQueue
 }
 
 
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public class OpenVRInterop
 {
 	[DllImportAttribute("openvr_api", EntryPoint = "VR_InitInternal", CallingConvention = CallingConvention.Cdecl)]
@@ -4924,12 +5066,16 @@ public enum ETrackedDeviceProperty
 	Prop_AllowLightSourceFrequency_Bool = 1056,
 	Prop_SteamRemoteClientID_Uint64 = 1057,
 	Prop_Reserved_1058 = 1058,
+	Prop_Reserved_1059 = 1059,
+	Prop_Reserved_1060 = 1060,
+	Prop_Reserved_1061 = 1061,
+	Prop_Reserved_1062 = 1062,
 	Prop_ReportsTimeSinceVSync_Bool = 2000,
 	Prop_SecondsFromVsyncToPhotons_Float = 2001,
 	Prop_DisplayFrequency_Float = 2002,
 	Prop_UserIpdMeters_Float = 2003,
 	Prop_CurrentUniverseId_Uint64 = 2004,
-	Prop_PreviousUniverseId_Uint64 = 2005,
+	Prop_PreviousUniverseId_Uint64_deprecated = 0,
 	Prop_DisplayFirmwareVersion_Uint64 = 2006,
 	Prop_IsOnDesktop_Bool = 2007,
 	Prop_DisplayMCType_Int32 = 2008,
@@ -5018,6 +5164,7 @@ public enum ETrackedDeviceProperty
 	Prop_ForceSystemLayerUseAppPoses_Bool = 2096,
 	Prop_DashboardLinkSupport_Int32 = 2097,
 	Prop_DisplayMinUIAnalogGain_Float = 2098,
+	Prop_Hmd_BlankOnFramerateChange_Bool = 2099,
 	Prop_IpdUIRangeMinMeters_Float = 2100,
 	Prop_IpdUIRangeMaxMeters_Float = 2101,
 	Prop_Hmd_SupportsHDCP14LegacyCompat_Bool = 2102,
@@ -5035,6 +5182,12 @@ public enum ETrackedDeviceProperty
 	Prop_Hmd_AllowSupersampleFiltering_Bool = 2115,
 	Prop_Hmd_AllowsClientToControlTextureIndex = 2116,
 	Prop_Reserved_2117 = 2117,
+	Prop_Hmd_RecommendedResolutionPixelsSteps_Int32 = 2118,
+	Prop_Reserved_2119 = 2119,
+	Prop_Hmd_AppPreferencesSectionName_String = 2120,
+	Prop_Hmd_RecommendedResolutionIsPerApp_Bool = 2121,
+	Prop_Hmd_CameraSettingsModel_Int32 = 2122,
+	Prop_Hmd_MaxRefreshRateForAppRenderModels_Float = 2123,
 	Prop_DriverRequestedMuraCorrectionMode_Int32 = 2200,
 	Prop_DriverRequestedMuraFeather_InnerLeft_Int32 = 2201,
 	Prop_DriverRequestedMuraFeather_InnerRight_Int32 = 2202,
@@ -5056,6 +5209,8 @@ public enum ETrackedDeviceProperty
 	Prop_Audio_DriverRecordingMute_Bool = 2309,
 	Prop_Audio_PipewirePlaybackNode_Int32 = 2400,
 	Prop_Audio_PipewireRecordingNode_Int32 = 2401,
+	Prop_Hmd_ForceRoomViewOutsideChaperone_Bool = 2500,
+	Prop_Hmd_AllowHeadCenterOffset_Bool = 2501,
 	Prop_AttachedDeviceId_String = 3000,
 	Prop_SupportedButtons_Uint64 = 3001,
 	Prop_Axis0Type_Int32 = 3002,
@@ -5064,6 +5219,7 @@ public enum ETrackedDeviceProperty
 	Prop_Axis3Type_Int32 = 3005,
 	Prop_Axis4Type_Int32 = 3006,
 	Prop_ControllerRoleHint_Int32 = 3007,
+	Prop_Reserved_3008 = 3008,
 	Prop_FieldOfViewLeftDegrees_Float = 4000,
 	Prop_FieldOfViewRightDegrees_Float = 4001,
 	Prop_FieldOfViewTopDegrees_Float = 4002,
@@ -5099,6 +5255,7 @@ public enum ETrackedDeviceProperty
 	Prop_SupportsXrEyeGazeInteraction_Bool = 6009,
 	Prop_DeviceHasNoIMU_Bool = 6010,
 	Prop_UseAdvancedPrediction_Bool = 6011,
+	Prop_Reserved_6012 = 6012,
 	Prop_ControllerType_String = 7000,
 	Prop_ControllerHandSelectionPriority_Int32 = 7002,
 	Prop_VendorSpecific_Reserved_Start = 10000,
@@ -5136,6 +5293,11 @@ public enum EHmdTrackingStyle
 	OutsideInCameras = 2,
 	InsideOutCameras = 3,
 }
+public enum ECameraSettingsModel
+{
+	Default = 0,
+	SteamFrame = 1,
+}
 public enum EVRSubmitFlags
 {
 	Submit_Default = 0,
@@ -5144,14 +5306,19 @@ public enum EVRSubmitFlags
 	Submit_Reserved = 4,
 	Submit_TextureWithPose = 8,
 	Submit_TextureWithDepth = 16,
+	Submit_TextureWithPoseAndDepth = 24,
 	Submit_FrameDiscontinuity = 32,
 	Submit_VulkanTextureWithArrayData = 64,
 	Submit_GlArrayTexture = 128,
 	Submit_IsEgl = 256,
+	Submit_TextureWithMotion = 536,
 	Submit_Reserved2 = 32768,
 	Submit_Reserved3 = 65536,
 	Submit_Reserved4 = 131072,
 	Submit_Reserved5 = 262144,
+	Submit_Reserved6 = 524288,
+	Submit_Reserved7 = 1048576,
+	Submit_Reserved8 = 2097152,
 }
 public enum EVRState
 {
@@ -5192,19 +5359,19 @@ public enum EVREventType
 	VREvent_MouseMove = 300,
 	VREvent_MouseButtonDown = 301,
 	VREvent_MouseButtonUp = 302,
-	VREvent_FocusEnter = 303,
-	VREvent_FocusLeave = 304,
+	VREvent_MouseEnter = 303,
+	VREvent_MouseLeave = 304,
 	VREvent_ScrollDiscrete = 305,
 	VREvent_TouchPadMove = 306,
-	VREvent_OverlayFocusChanged = 307,
+	VREvent_OverlayMouseFocusChanged = 307,
 	VREvent_ReloadOverlays = 308,
 	VREvent_ScrollSmooth = 309,
 	VREvent_LockMousePosition = 310,
 	VREvent_UnlockMousePosition = 311,
-	VREvent_InputFocusCaptured = 400,
-	VREvent_InputFocusReleased = 401,
+	VREvent_VRInputFocusCaptured_DEPRECATED = 400,
+	VREvent_VRInputFocusReleased_DEPRECATED = 401,
 	VREvent_SceneApplicationChanged = 404,
-	VREvent_InputFocusChanged = 406,
+	VREvent_VRInputFocusChanged = 406,
 	VREvent_SceneApplicationUsingWrongGraphicsAdapter = 408,
 	VREvent_ActionBindingReloaded = 409,
 	VREvent_HideRenderModels = 410,
@@ -5221,13 +5388,10 @@ public enum EVREventType
 	VREvent_ImageLoaded = 508,
 	VREvent_ShowKeyboard = 509,
 	VREvent_HideKeyboard = 510,
-	VREvent_OverlayGamepadFocusGained = 511,
-	VREvent_OverlayGamepadFocusLost = 512,
 	VREvent_OverlaySharedTextureChanged = 513,
 	VREvent_ScreenshotTriggered = 516,
 	VREvent_ImageFailed = 517,
 	VREvent_DashboardOverlayCreated = 518,
-	VREvent_SwitchGamepadFocus = 519,
 	VREvent_RequestScreenshot = 520,
 	VREvent_ScreenshotTaken = 521,
 	VREvent_ScreenshotFailed = 522,
@@ -5246,16 +5410,16 @@ public enum EVREventType
 	VREvent_DashboardThumbChanged = 535,
 	VREvent_DesktopMightBeVisible = 536,
 	VREvent_DesktopMightBeHidden = 537,
-	VREvent_MutualSteamCapabilitiesChanged = 538,
+	VREvent_CapabilitiesChanged = 538,
 	VREvent_OverlayCreated = 539,
 	VREvent_OverlayDestroyed = 540,
+	VREvent_OverlayNameChanged = 544,
 	VREvent_TrackingRecordingStarted = 541,
 	VREvent_TrackingRecordingStopped = 542,
 	VREvent_SetTrackingRecordingPath = 543,
-	VREvent_Reserved_0560 = 560,
-	VREvent_Reserved_0561 = 561,
 	VREvent_Reserved_0562 = 562,
 	VREvent_Reserved_0563 = 563,
+	VREvent_Reserved_0564 = 564,
 	VREvent_Notification_Shown = 600,
 	VREvent_Notification_Hidden = 601,
 	VREvent_Notification_BeginInteraction = 602,
@@ -5267,6 +5431,7 @@ public enum EVREventType
 	VREvent_RestartRequested = 705,
 	VREvent_InvalidateSwapTextureSets = 706,
 	VREvent_RequestDisconnectWirelessHMD = 707,
+	VREvent_ReloadShaders = 708,
 	VREvent_ChaperoneDataHasChanged = 800,
 	VREvent_ChaperoneUniverseHasChanged = 801,
 	VREvent_ChaperoneTempDataHasChanged = 802,
@@ -5279,7 +5444,15 @@ public enum EVREventType
 	VREvent_Reserved_0809 = 809,
 	VREvent_Reserved_0810 = 810,
 	VREvent_Reserved_0811 = 811,
+	VREvent_Reserved_0812 = 812,
+	VREvent_Reserved_0813 = 813,
+	VREvent_Reserved_0814 = 814,
+	VREvent_Reserved_0815 = 815,
+	VREvent_Reserved_0816 = 816,
 	VREvent_AudioSettingsHaveChanged = 820,
+	VREvent_Reserved_0825 = 825,
+	VREvent_Reserved_0830 = 830,
+	VREvent_Reserved_0831 = 831,
 	VREvent_BackgroundSettingHasChanged = 850,
 	VREvent_CameraSettingsHaveChanged = 851,
 	VREvent_ReprojectionSettingHasChanged = 852,
@@ -5303,6 +5476,8 @@ public enum EVREventType
 	VREvent_WindowsMRSectionSettingChanged = 870,
 	VREvent_OtherSectionSettingChanged = 871,
 	VREvent_AnyDriverSettingsChanged = 872,
+	VREvent_Reserved_0873 = 873,
+	VREvent_Reserved_0874 = 874,
 	VREvent_StatusUpdate = 900,
 	VREvent_WebInterface_InstallDriverCompleted = 950,
 	VREvent_MCImageUpdated = 1000,
@@ -5328,6 +5503,7 @@ public enum EVREventType
 	VREvent_Compositor_DisplayModeNotSupported = 1418,
 	VREvent_Compositor_StageOverrideReady = 1419,
 	VREvent_Compositor_RequestDisconnectReconnect = 1420,
+	VREvent_Compositor_StageOverrideCleared = 1421,
 	VREvent_TrackedCamera_StartVideoStream = 1500,
 	VREvent_TrackedCamera_StopVideoStream = 1501,
 	VREvent_TrackedCamera_PauseVideoStream = 1502,
@@ -5543,7 +5719,15 @@ public enum EVRApplicationType
 	VRApplication_OpenXROverlay = 11,
 	VRApplication_Prism = 12,
 	VRApplication_RoomView = 13,
-	VRApplication_Max = 14,
+	VRApplication_RuntimeInformation = 14,
+	VRApplication_Max = 15,
+}
+public enum EVRPlatformFamily
+{
+	VRPlatform_Unknown = 0,
+	VRPlatform_Windows = 1,
+	VRPlatform_Linux = 2,
+	VRPlatform_Android = 3,
 }
 public enum EVRFirmwareError
 {
@@ -5645,6 +5829,9 @@ public enum EVRInitError
 	Init_VRDashboardTokenFailure = 165,
 	Init_VRDashboardEnvironmentFailure = 166,
 	Init_VRDashboardPathFailure = 167,
+	Init_InstallationTooOld = 168,
+	Init_ClientVersionAlreadyProvided = 169,
+	Init_NotAvailableToRuntimeInformationApps = 171,
 	Driver_Failed = 200,
 	Driver_Unknown = 201,
 	Driver_HmdUnknown = 202,
@@ -5660,6 +5847,7 @@ public enum EVRInitError
 	Driver_HmdDisplayNotFoundLaptop = 213,
 	Driver_PeerDriverNotInstalled = 214,
 	Driver_WirelessHmdNotConnected = 215,
+	Driver_WirelessHmdNotConnectedAndNoSteam = 216,
 	IPC_ServerInitFailed = 300,
 	IPC_ConnectFailed = 301,
 	IPC_SharedStateInitFailed = 302,
@@ -5790,6 +5978,12 @@ public enum EVRInitError
 	VendorSpecific_HmdFound_ConfigFailedSanityCheck = 1113,
 	VendorSpecific_OculusRuntimeBadInstall = 1114,
 	VendorSpecific_HmdFound_UnexpectedConfiguration_1 = 1115,
+	VendorSpecific_Oasis_UnlockRequired = 1150,
+	VendorSpecific_VRLink_OutdatedDriverMESA = 1200,
+	VendorSpecific_VRLink_OutdatedDriverNVIDIA = 1201,
+	VendorSpecific_VRLink_NoVideoSupport = 1202,
+	VendorSpecific_VRLink_NoAdapterFound = 1203,
+	VendorSpecific_VRLink_NoEncoderSupport = 1204,
 	Steam_SteamInstallationNotFound = 2000,
 	LastError = 2001,
 }
@@ -5868,6 +6062,16 @@ public enum Imu_OffScaleFlags
 	OffScale_GyroY = 16,
 	OffScale_GyroZ = 32,
 }
+public enum EVRDistortionChannel
+{
+	Red = 0,
+	Green = 1,
+	Blue = 2,
+	InverseRed = 3,
+	InverseGreen = 4,
+	InverseBlue = 5,
+	Count = 6,
+}
 public enum EVRApplicationError
 {
 	None = 0,
@@ -5887,6 +6091,7 @@ public enum EVRApplicationError
 	TransitionAborted = 113,
 	IsTemplate = 114,
 	SteamVRIsExiting = 115,
+	WaitingForChaperone = 116,
 	BufferTooSmall = 200,
 	PropertyNotSet = 201,
 	UnknownProperty = 202,
@@ -5914,6 +6119,7 @@ public enum EVRApplicationProperty
 	WantsCompositorPauseInStandby_Bool = 64,
 	IsHidden_Bool = 65,
 	LastLaunchTime_Uint64 = 70,
+	PlatformFamily_Uint64 = 71,
 }
 public enum EVRSceneApplicationState
 {
@@ -5994,6 +6200,7 @@ public enum VROverlayTransformType
 public enum VROverlayFlags
 {
 	NoDashboardTab = 8,
+	Reserved_4 = 16,
 	SendVRDiscreteScrollEvents = 64,
 	SendVRTouchpadEvents = 128,
 	ShowTouchPadScrollWheel = 256,
@@ -6017,6 +6224,8 @@ public enum VROverlayFlags
 	MinimalControlBar = 67108864,
 	EnableClickStabilization = 134217728,
 	MultiCursor = 268435456,
+	NoBackside = 536870912,
+	Reserved_30 = 1073741824,
 }
 public enum VRMessageOverlayResponse
 {
@@ -6188,6 +6397,16 @@ public enum EVRDebugError
 	Success = 0,
 	BadParameter = 1,
 }
+public enum EVRVulkanInstanceRequirementType
+{
+	VulkanInstanceRequirementType_Required = 0,
+	VulkanInstanceRequirementType_RequiredIfAvailable = 1,
+}
+public enum EVRVulkanDeviceRequirementType
+{
+	VulkanDeviceRequirementType_Required = 0,
+	VulkanDeviceRequirementType_RequiredIfAvailable = 1,
+}
 public enum EPropertyWriteType
 {
 	PropertyWrite_Set = 0,
@@ -6234,6 +6453,7 @@ public enum EBlockQueueCreationFlag
 	[FieldOffset(0)] public VREvent_PerformanceTest_t performanceTest;
 	[FieldOffset(0)] public VREvent_TouchPadMove_t touchPadMove;
 	[FieldOffset(0)] public VREvent_SeatedZeroPoseReset_t seatedZeroPoseReset;
+	[FieldOffset(0)] public VREvent_StandingZeroPoseReset_t standingZeroPoseReset;
 	[FieldOffset(0)] public VREvent_Screenshot_t screenshot;
 	[FieldOffset(0)] public VREvent_ScreenshotProgress_t screenshotProgress;
 	[FieldOffset(0)] public VREvent_ApplicationLaunch_t applicationLaunch;
@@ -6415,6 +6635,10 @@ public enum EBlockQueueCreationFlag
 	public bool bTracked;
 	public HmdVector3_t vGazeOrigin;
 	public HmdVector3_t vGazeTarget;
+	public float flEyeOpenness0; //float[2]
+	public float flEyeOpenness1;
+	[MarshalAs(UnmanagedType.I1)]
+	public bool bEyeOpennessValid;
 }
 [StructLayout(LayoutKind.Sequential)] public struct DistortionCoordinates_t
 {
@@ -6465,6 +6689,15 @@ public enum EBlockQueueCreationFlag
 	public EColorSpace eColorSpace;
 	public HmdMatrix34_t mDeviceToAbsoluteTracking;
 	public VRTextureDepthInfo_t depth;
+}
+[StructLayout(LayoutKind.Sequential)] public struct VRTextureMotionInfo_t
+{
+	public IntPtr handle; // void *
+	public HmdMatrix34_t mDeltaPose;
+}
+[StructLayout(LayoutKind.Sequential)] public struct VRTextureWithMotion_t
+{
+	public VRTextureMotionInfo_t motion;
 }
 [StructLayout(LayoutKind.Sequential)] public struct DmabufPlane_t
 {
@@ -6606,7 +6839,7 @@ public enum EBlockQueueCreationFlag
 }
 [StructLayout(LayoutKind.Sequential)] public struct VREvent_Chaperone_t
 {
-	public ulong m_nPreviousUniverse;
+	public ulong m_nPreviousUniverse_deprecated;
 	public ulong m_nCurrentUniverse;
 }
 [StructLayout(LayoutKind.Sequential)] public struct VREvent_Reserved_t
@@ -6626,6 +6859,13 @@ public enum EBlockQueueCreationFlag
 {
 	[MarshalAs(UnmanagedType.I1)]
 	public bool bResetBySystemMenu;
+	[MarshalAs(UnmanagedType.I1)]
+	public bool bResetManually;
+}
+[StructLayout(LayoutKind.Sequential)] public struct VREvent_StandingZeroPoseReset_t
+{
+	[MarshalAs(UnmanagedType.I1)]
+	public bool bResetManually;
 }
 [StructLayout(LayoutKind.Sequential)] public struct VREvent_Screenshot_t
 {
@@ -6714,6 +6954,13 @@ public enum EBlockQueueCreationFlag
 {
 	[MarshalAs(UnmanagedType.I1)]
 	public bool bMute;
+}
+[StructLayout(LayoutKind.Sequential)] public struct VREvent_Capabilities_t
+{
+	[MarshalAs(UnmanagedType.I1)]
+	public bool bLocalChanged;
+	[MarshalAs(UnmanagedType.I1)]
+	public bool bRemoteChanged;
 }
 [StructLayout(LayoutKind.Sequential)] public struct VREvent_t
 {
@@ -6864,6 +7111,11 @@ public enum EBlockQueueCreationFlag
 	public HmdVector3d_t vAccel;
 	public HmdVector3d_t vGyro;
 	public uint unOffScaleFlags;
+}
+[StructLayout(LayoutKind.Sequential)] public struct DistortionCoordinate_t
+{
+	public float u;
+	public float v;
 }
 [StructLayout(LayoutKind.Sequential)] public struct AppOverrideKeys_t
 {
@@ -7873,6 +8125,7 @@ public enum EBlockQueueCreationFlag
 	public IntPtr m_pVRDebug; // class vr::IVRDebug *
 	public IntPtr m_pVRNotifications; // class vr::IVRNotifications *
 	public IntPtr m_pVRIPCResourceManagerClient; // class vr::IVRIPCResourceManagerClient *
+	public IntPtr m_pVRRuntimeInformation; // class vr::IVRRuntimeInformation *
 }
 [StructLayout(LayoutKind.Sequential)] public struct PropertyWrite_t
 {
@@ -7897,6 +8150,11 @@ public enum EBlockQueueCreationFlag
 {
 	public IntPtr m_pProperties; // class vr::IVRProperties *
 }
+[StructLayout(LayoutKind.Sequential)] public struct PathWriteOptions_t
+{
+	[MarshalAs(UnmanagedType.I1)]
+	public bool bPostEvents;
+}
 [StructLayout(LayoutKind.Sequential)] public struct PathWrite_t
 {
 	public ulong ulPath;
@@ -7907,6 +8165,10 @@ public enum EBlockQueueCreationFlag
 	public uint unTag;
 	public ETrackedPropertyError eError;
 	public IntPtr pszPath; // const char *
+	[MarshalAs(UnmanagedType.I1)]
+	public bool bPostEvents;
+	[MarshalAs(UnmanagedType.I1)]
+	public bool bValueChanged;
 }
 [StructLayout(LayoutKind.Sequential)] public struct PathRead_t
 {
@@ -8032,21 +8294,21 @@ public partial class OpenVR
 	public const ulong k_ulOverlayHandleInvalid = 0;
 	public const uint k_unMaxDistortionFunctionParameters = 8;
 	public const uint k_unScreenshotHandleInvalid = 0;
-	public const string IVRSystem_Version = "IVRSystem_023";
+	public const string IVRSystem_Version = "IVRSystem_026";
 	public const string IVRExtendedDisplay_Version = "IVRExtendedDisplay_001";
 	public const string IVRTrackedCamera_Version = "IVRTrackedCamera_006";
 	public const uint k_unMaxApplicationKeyLength = 128;
 	public const string k_pch_MimeType_HomeApp = "vr/home";
 	public const string k_pch_MimeType_GameTheater = "vr/game_theater";
-	public const string IVRApplications_Version = "IVRApplications_007";
+	public const string IVRApplications_Version = "IVRApplications_008";
 	public const string IVRChaperone_Version = "IVRChaperone_004";
-	public const string IVRChaperoneSetup_Version = "IVRChaperoneSetup_006";
+	public const string IVRChaperoneSetup_Version = "IVRChaperoneSetup_007";
 	public const string IVRCompositor_Version = "IVRCompositor_029";
 	public const uint k_unVROverlayMaxKeyLength = 128;
 	public const uint k_unVROverlayMaxNameLength = 128;
 	public const uint k_unMaxOverlayCount = 128;
 	public const uint k_unMaxOverlayIntersectionMaskPrimitivesCount = 32;
-	public const string IVROverlay_Version = "IVROverlay_028";
+	public const string IVROverlay_Version = "IVROverlay_029";
 	public const string IVROverlayView_Version = "IVROverlayView_003";
 	public const uint k_unHeadsetViewMaxWidth = 3840;
 	public const uint k_unHeadsetViewMaxHeight = 2160;
@@ -8066,6 +8328,7 @@ public partial class OpenVR
 	public const uint k_unMaxSettingsKeyLength = 128;
 	public const string IVRSettings_Version = "IVRSettings_003";
 	public const string k_pch_SteamVR_Section = "steamvr";
+	public const string k_pch_SteamVR_Contrast_Float = "contrast";
 	public const string k_pch_SteamVR_RequireHmd_String = "requireHmd";
 	public const string k_pch_SteamVR_ForcedDriverKey_String = "forcedDriver";
 	public const string k_pch_SteamVR_ForcedHmdKey_String = "forcedHmd";
@@ -8076,6 +8339,7 @@ public partial class OpenVR
 	public const string k_pch_SteamVR_SendSystemButtonToAllApps_Bool = "sendSystemButtonToAllApps";
 	public const string k_pch_SteamVR_LogLevel_Int32 = "loglevel";
 	public const string k_pch_SteamVR_IPD_Float = "ipd";
+	public const string k_pch_SteamVR_DominantEye_Int32 = "dominantEye";
 	public const string k_pch_SteamVR_Background_String = "background";
 	public const string k_pch_SteamVR_BackgroundUseDomeProjection_Bool = "backgroundUseDomeProjection";
 	public const string k_pch_SteamVR_BackgroundCameraHeight_Float = "backgroundCameraHeight";
@@ -8083,6 +8347,7 @@ public partial class OpenVR
 	public const string k_pch_SteamVR_GridColor_String = "gridColor";
 	public const string k_pch_SteamVR_PlayAreaColor_String = "playAreaColor";
 	public const string k_pch_SteamVR_TrackingLossColor_String = "trackingLossColor";
+	public const string k_pch_SteamVR_StartColor_String = "startColor";
 	public const string k_pch_SteamVR_ShowStage_Bool = "showStage";
 	public const string k_pch_SteamVR_DrawTrackingReferences_Bool = "drawTrackingReferences";
 	public const string k_pch_SteamVR_ActivateMultipleDrivers_Bool = "activateMultipleDrivers";
@@ -8095,6 +8360,18 @@ public partial class OpenVR
 	public const string k_pch_SteamVR_MaxRecommendedResolution_Int32 = "maxRecommendedResolution";
 	public const string k_pch_SteamVR_MotionSmoothing_Bool = "motionSmoothing";
 	public const string k_pch_SteamVR_MotionSmoothingOverride_Int32 = "motionSmoothingOverride";
+	public const string k_pch_SteamVR_DepthReprojection_Bool = "depthReprojection";
+	public const string k_pch_SteamVR_DepthReprojectionOverride_Int32 = "depthReprojectionOverride";
+	public const string k_pch_SteamVR_DepthReprojectionMesh_Bool = "depthReprojectionMesh";
+	public const string k_pch_SteamVR_DepthReprojectionMeshScale_Float = "depthReprojectionMeshScale";
+	public const string k_pch_SteamVR_DepthReprojectionMeshGridResolution_Int32 = "depthReprojectionMeshGridResolution";
+	public const string k_pch_SteamVR_DepthReprojectionMeshIgnoreMotionVectors_Bool = "depthReprojectionMeshIgnoreMotionVectors";
+	public const string k_pch_SteamVR_WarpMeshWireframe_Bool = "warpMeshWireframe";
+	public const string k_pch_SteamVR_DisableMotionSmoothingReferenceAlign_Bool = "disableMotionSmoothingReferenceAlign";
+	public const string k_pch_SteamVR_SceneRotationOnlyReprojection_Bool = "sceneRotationOnlyReprojection";
+	public const string k_pch_SteamVR_AppMotionVectors_Bool = "appMotionVectors";
+	public const string k_pch_SteamVR_FoveatedSharpening_Bool = "sharpening";
+	public const string k_pch_SteamVR_FoveatedSharpeningOverride_Int32 = "sharpeningOverride";
 	public const string k_pch_SteamVR_FramesToThrottle_Int32 = "framesToThrottle";
 	public const string k_pch_SteamVR_AdditionalFramesToPredict_Int32 = "additionalFramesToPredict";
 	public const string k_pch_SteamVR_WorldScale_Float = "worldScale";
@@ -8132,6 +8409,8 @@ public partial class OpenVR
 	public const string k_pch_SteamVR_EnableSharedResourceJournaling = "enableSharedResourceJournaling";
 	public const string k_pch_SteamVR_EnableSafeMode = "enableSafeMode";
 	public const string k_pch_SteamVR_PreferredRefreshRate = "preferredRefreshRate";
+	public const string k_pch_SteamVR_DefaultPerAppRefreshRate = "defaultPerAppRefreshRate";
+	public const string k_pch_SteamVR_UnifiedPerAppRefreshRateAndThrottling = "unifiedPerAppRefreshRateAndThrottling";
 	public const string k_pch_SteamVR_LastVersionNotice = "lastVersionNotice";
 	public const string k_pch_SteamVR_LastVersionNoticeDate = "lastVersionNoticeDate";
 	public const string k_pch_SteamVR_HmdDisplayColorGainR_Float = "hmdDisplayColorGainR";
@@ -8149,6 +8428,11 @@ public partial class OpenVR
 	public const string k_pch_SteamVR_UsePrism_Bool = "usePrism";
 	public const string k_pch_SteamVR_AllowFallbackMirrorWindowLinux_Bool = "allowFallbackMirrorWindowLinux";
 	public const string k_pch_SteamVR_DisableKeyboardPrivacy_Bool = "disableKeyboardPrivacy";
+	public const string k_pch_SteamVR_EnvironmentMode_Int = "environmentMode";
+	public const string k_pch_SteamVR_PerformanceProfile_String = "performanceProfile";
+	public const string k_pch_SteamVR_LinuxPipewireForceRouting_Bool = "linuxPipewireForceRouting";
+	public const string k_pch_SteamVR_DisableLinuxWaitForPresent_Bool = "disableLinuxWaitForPresent";
+	public const string k_pch_SteamVR_ForceDisableLinuxVulkanAsync_Bool = "forceDisableLinuxVulkanAsync";
 	public const string k_pch_OpenXR_Section = "openxr";
 	public const string k_pch_OpenXR_MetaUnityPluginCompatibility_Int32 = "metaUnityPluginCompatibility";
 	public const string k_pch_DirectMode_Section = "direct_mode";
@@ -8205,6 +8489,8 @@ public partial class OpenVR
 	public const string k_pch_Perf_TestData_Float = "perfTestData";
 	public const string k_pch_Perf_GPUProfiling_Bool = "GPUProfiling";
 	public const string k_pch_Perf_GpuBusMonitoring_Bool = "gpuBusMonitoring";
+	public const string k_pch_Perf_DrawPerfCriteriaOverlay_Bool = "drawPerfCriteriaOverlay";
+	public const string k_pch_Perf_DrawPerfCriteriaGameTextures_Int = "drawPerfCriteriaGameTextures";
 	public const string k_pch_CollisionBounds_Section = "collisionBounds";
 	public const string k_pch_CollisionBounds_Style_Int32 = "CollisionBoundsStyle";
 	public const string k_pch_CollisionBounds_GroundPerimeterOn_Bool = "CollisionBoundsGroundPerimeterOn";
@@ -8228,6 +8514,7 @@ public partial class OpenVR
 	public const string k_pch_Camera_BoundsColorGammaA_Int32 = "cameraBoundsColorGammaA";
 	public const string k_pch_Camera_BoundsStrength_Int32 = "cameraBoundsStrength";
 	public const string k_pch_Camera_RoomViewStyle_Int32 = "roomViewStyle";
+	public const string k_pch_Camera_AllowBubbleInImmersiveApps = "AllowBubbleInImmersiveApps";
 	public const string k_pch_audio_Section = "audio";
 	public const string k_pch_audio_SetOsDefaultPlaybackDevice_Bool = "setOsDefaultPlaybackDevice";
 	public const string k_pch_audio_EnablePlaybackDeviceOverride_Bool = "enablePlaybackDeviceOverride";
@@ -8247,6 +8534,9 @@ public partial class OpenVR
 	public const string k_pch_audio_VIVEHDMIGain = "viveHDMIGain";
 	public const string k_pch_audio_DualSpeakerAndJackOutput_Bool = "dualSpeakerAndJackOutput";
 	public const string k_pch_audio_MuteMicMonitor_Bool = "muteMicMonitor";
+	public const string k_pch_audio_SpatializeApp_Bool = "enableSpatialize";
+	public const string k_pch_audio_Spatialize_Bool = "enableSpatializeGlobal";
+	public const string k_pch_audio_SpatializeSurround_Bool = "enableSpatializeSurround";
 	public const string k_pch_Power_Section = "power";
 	public const string k_pch_Power_PowerOffOnExit_Bool = "powerOffOnExit";
 	public const string k_pch_Power_TurnOffScreensTimeout_Float = "turnOffScreensTimeout";
@@ -8254,18 +8544,18 @@ public partial class OpenVR
 	public const string k_pch_Power_ReturnToWatchdogTimeout_Float = "returnToWatchdogTimeout";
 	public const string k_pch_Power_AutoLaunchSteamVROnButtonPress = "autoLaunchSteamVROnButtonPress";
 	public const string k_pch_Power_PauseCompositorOnStandby_Bool = "pauseCompositorOnStandby";
+	public const string k_pch_Power_OverrideWindowsPowerScheme_Bool = "overrideWindowsPowerScheme";
 	public const string k_pch_Dashboard_Section = "dashboard";
 	public const string k_pch_Dashboard_EnableDashboard_Bool = "enableDashboard";
 	public const string k_pch_Dashboard_ArcadeMode_Bool = "arcadeMode";
 	public const string k_pch_Dashboard_Position = "position";
-	public const string k_pch_Dashboard_DesktopScale = "desktopScale";
 	public const string k_pch_Dashboard_DashboardScale = "dashboardScale";
 	public const string k_pch_Dashboard_UseStandaloneSystemLayer = "standaloneSystemLayer";
 	public const string k_pch_Dashboard_AllowSteamOverlays_Bool = "allowSteamOverlays";
 	public const string k_pch_Dashboard_AllowVRGamepadUI_Bool = "allowVRGamepadUI";
-	public const string k_pch_Dashboard_AllowVRGamepadUIViaGamescope_Bool = "allowVRGamepadUIViaGamescope";
 	public const string k_pch_Dashboard_SteamMatchesHMDFramerate = "steamMatchesHMDFramerate";
 	public const string k_pch_Dashboard_GrabHandleAcceleration = "grabHandleAcceleration";
+	public const string k_pch_Dashboard_OverlayBacksideColor_String = "overlayBacksideColor";
 	public const string k_pch_modelskin_Section = "modelskins";
 	public const string k_pch_Driver_Enable_Bool = "enable";
 	public const string k_pch_Driver_BlockedBySafemode_Bool = "blocked_by_safe_mode";
@@ -8286,6 +8576,7 @@ public partial class OpenVR
 	public const string k_pch_App_NeedToUpdateAutosaveSuffix_Bool = "NeedToUpdateAutosave";
 	public const string k_pch_App_DominantHand_Int32 = "DominantHand";
 	public const string k_pch_App_BlockOculusSDK_Bool = "blockOculusSDK";
+	public const string k_pch_App_DisableStageRecentering1_0_Bool = "disableStageRecentering1_0";
 	public const string k_pch_Trackers_Section = "trackers";
 	public const string k_pch_DesktopUI_Section = "DesktopUI";
 	public const string k_pch_LastKnown_Section = "LastKnown";
@@ -8301,6 +8592,7 @@ public partial class OpenVR
 	public const string k_pch_Input_ThumbstickDeadzone_Float = "thumbstickDeadzone";
 	public const string k_pch_GpuSpeed_Section = "GpuSpeed";
 	public const string k_pch_XRRenderModelCache_Section = "XRRenderModelUuidCache";
+	public const string k_pch_XRStationaryReferenceCache_Section = "XRStationaryReferenceCache";
 	public const string IVRScreenshots_Version = "IVRScreenshots_001";
 	public const string IVRResources_Version = "IVRResources_001";
 	public const string IVRDriverManager_Version = "IVRDriverManager_001";
@@ -8311,13 +8603,17 @@ public partial class OpenVR
 	public const int k_nActionSetOverlayGlobalPriorityMin = 16777216;
 	public const int k_nActionSetOverlayGlobalPriorityMax = 33554431;
 	public const int k_nActionSetPriorityReservedMin = 33554432;
-	public const string IVRInput_Version = "IVRInput_010";
+	public const string IVRInput_Version = "IVRInput_012";
 	public const ulong k_ulInvalidIOBufferHandle = 0;
 	public const string IVRIOBuffer_Version = "IVRIOBuffer_002";
 	public const uint k_ulInvalidSpatialAnchorHandle = 0;
 	public const string IVRSpatialAnchors_Version = "IVRSpatialAnchors_001";
 	public const string IVRDebug_Version = "IVRDebug_001";
-	public const string IVRIPCResourceManagerClient_Version = "IVRIPCResourceManagerClient_002";
+	public const string IVRIPCResourceManagerClient_Version = "IVRIPCResourceManagerClient_004";
+	public const string IVRRuntimeInformation_Version = "IVRRuntimeInformation_001";
+	public const uint k_nSteamVRVersionMajor = 2;
+	public const uint k_nSteamVRVersionMinor = 18;
+	public const uint k_nSteamVRVersionBuild = 4;
 	public const ulong k_ulDisplayRedirectContainer = 25769803779;
 	public const string IVRProperties_Version = "IVRProperties_001";
 	public const string k_pchPathUserHandRight = "/user/hand/right";
@@ -8363,7 +8659,7 @@ public partial class OpenVR
 	public const string k_pchPathUserKeyboard = "/user/keyboard";
 	public const string k_pchPathClientAppKey = "/client_info/app_key";
 	public const ulong k_ulInvalidPathHandle = 0;
-	public const string IVRPaths_Version = "IVRPaths_001";
+	public const string IVRPaths_Version = "IVRPaths_002";
 	public const string IVRBlockQueue_Version = "IVRBlockQueue_005";
 
 	static uint VRToken { get; set; }
@@ -8384,6 +8680,7 @@ public partial class OpenVR
 			m_pVROverlay = null;
 			m_pVROverlayView = null;
 			m_pVRRenderModels = null;
+			m_pVRResources = null;
 			m_pVRExtendedDisplay = null;
 			m_pVRSettings = null;
 			m_pVRApplications = null;
@@ -8410,10 +8707,7 @@ public partial class OpenVR
 			CheckClear();
 			if (m_pVRSystem == null)
 			{
-				var eError = EVRInitError.None;
-				var pInterface = OpenVRInterop.GetGenericInterface(FnTable_Prefix+IVRSystem_Version, ref eError);
-				if (pInterface != IntPtr.Zero && eError == EVRInitError.None)
-					m_pVRSystem = new CVRSystem(pInterface);
+				m_pVRSystem = LoadSystem();
 			}
 			return m_pVRSystem;
 		}
@@ -8475,10 +8769,7 @@ public partial class OpenVR
 			CheckClear();
 			if (m_pVROverlay == null)
 			{
-				var eError = EVRInitError.None;
-				var pInterface = OpenVRInterop.GetGenericInterface(FnTable_Prefix+IVROverlay_Version, ref eError);
-				if (pInterface != IntPtr.Zero && eError == EVRInitError.None)
-					m_pVROverlay = new CVROverlay(pInterface);
+				m_pVROverlay = LoadOverlay();
 			}
 			return m_pVROverlay;
 		}
@@ -8507,6 +8798,19 @@ public partial class OpenVR
 					m_pVRRenderModels = new CVRRenderModels(pInterface);
 			}
 			return m_pVRRenderModels;
+		}
+
+		public CVRResources VRResources()
+		{
+			CheckClear();
+			if (m_pVRResources == null)
+			{
+				var eError = EVRInitError.None;
+				var pInterface = OpenVRInterop.GetGenericInterface(FnTable_Prefix+IVRResources_Version, ref eError);
+				if (pInterface != IntPtr.Zero && eError == EVRInitError.None)
+					m_pVRResources = new CVRResources(pInterface);
+			}
+			return m_pVRResources;
 		}
 
 		public CVRExtendedDisplay VRExtendedDisplay()
@@ -8540,10 +8844,7 @@ public partial class OpenVR
 			CheckClear();
 			if (m_pVRApplications == null)
 			{
-				var eError = EVRInitError.None;
-				var pInterface = OpenVRInterop.GetGenericInterface(FnTable_Prefix+IVRApplications_Version, ref eError);
-				if (pInterface != IntPtr.Zero && eError == EVRInitError.None)
-					m_pVRApplications = new CVRApplications(pInterface);
+				m_pVRApplications = LoadApplications();
 			}
 			return m_pVRApplications;
 		}
@@ -8579,10 +8880,7 @@ public partial class OpenVR
 			CheckClear();
 			if (m_pVRInput == null)
 			{
-				var eError = EVRInitError.None;
-				var pInterface = OpenVRInterop.GetGenericInterface(FnTable_Prefix+IVRInput_Version, ref eError);
-				if (pInterface != IntPtr.Zero && eError == EVRInitError.None)
-					m_pVRInput = new CVRInput(pInterface);
+				m_pVRInput = LoadInput();
 			}
 			return m_pVRInput;
 		}
@@ -8647,6 +8945,7 @@ public partial class OpenVR
 		private CVROverlay m_pVROverlay;
 		private CVROverlayView m_pVROverlayView;
 		private CVRRenderModels m_pVRRenderModels;
+		private CVRResources m_pVRResources;
 		private CVRExtendedDisplay m_pVRExtendedDisplay;
 		private CVRSettings m_pVRSettings;
 		private CVRApplications m_pVRApplications;
@@ -8678,6 +8977,7 @@ public partial class OpenVR
 	public static CVROverlay Overlay { get { return OpenVRInternal_ModuleContext.VROverlay(); } }
 	public static CVROverlayView OverlayView { get { return OpenVRInternal_ModuleContext.VROverlayView(); } }
 	public static CVRRenderModels RenderModels { get { return OpenVRInternal_ModuleContext.VRRenderModels(); } }
+	public static CVRResources Resources { get { return OpenVRInternal_ModuleContext.VRResources(); } }
 	public static CVRExtendedDisplay ExtendedDisplay { get { return OpenVRInternal_ModuleContext.VRExtendedDisplay(); } }
 	public static CVRSettings Settings { get { return OpenVRInternal_ModuleContext.VRSettings(); } }
 	public static CVRApplications Applications { get { return OpenVRInternal_ModuleContext.VRApplications(); } }
@@ -8693,6 +8993,8 @@ public partial class OpenVR
 	/** Finds the active installation of vrclient.dll and initializes it */
 	public static CVRSystem Init(ref EVRInitError peError, EVRApplicationType eApplicationType = EVRApplicationType.VRApplication_Scene, string pchStartupInfo= "")
 	{
+		CVRSystem pSystem = null;
+
 		try
 		{
 			VRToken = InitInternal2(ref peError, eApplicationType, pchStartupInfo);
@@ -8704,18 +9006,31 @@ public partial class OpenVR
 
 		OpenVRInternal_ModuleContext.Clear();
 
-		if (peError != EVRInitError.None)
-			return null;
-
-		bool bInterfaceValid = IsInterfaceVersionValid(IVRSystem_Version);
-		if (!bInterfaceValid)
+		if (peError == EVRInitError.None)
 		{
-			ShutdownInternal();
-			peError = EVRInitError.Init_InterfaceNotFound;
-			return null;
+			pSystem = OpenVR.System;
+			if (pSystem == null)
+			{
+				peError = EVRInitError.Init_InterfaceNotFound;
+			}
+			else if (servedSystemVersion == IVRSystem_Version)
+			{
+				peError = pSystem.SetSDKVersion(k_nSteamVRVersionMajor, k_nSteamVRVersionMinor, k_nSteamVRVersionBuild);
+				// Another library in this process may have told the runtime its version first.
+				if (peError == EVRInitError.Init_ClientVersionAlreadyProvided)
+				{
+					peError = EVRInitError.None;
+				}
+			}
 		}
 
-		return OpenVR.System;
+		if (peError != EVRInitError.None)
+		{
+			pSystem = null;
+			ShutdownInternal();
+		}
+
+		return pSystem;
 	}
 
 	/** unloads vrclient.dll. Any interface pointers from the interface are

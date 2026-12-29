@@ -120,6 +120,7 @@ public static partial class BasisContentShareSetting
     public static void Show(ContentShareSetting.Contents setting)
     {
         if (setting == null) return;
+        BasisMovedSettings.Follow(setting);
         BasisMenuLocation.Reveal(setting.Menu, setting.Tab, Matcher(setting), (control, path) =>
         {
             if (setting.HasItems) OfferSection(control, path, setting);

@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "BasisOpenVR",
+        "Unity.XR.OpenVR",
         "Basis Framework",
         "Basis.Framework.Sync.Tests",
         "Unity.Mathematics",

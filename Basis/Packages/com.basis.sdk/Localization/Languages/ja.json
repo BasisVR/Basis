@@ -1130,6 +1130,7 @@
     { "key": "editor.eyePipeline.oscSuppressed", "value": "OSC に視線がありますが、HMD が優先されるため、OSC の方向は抑制されています。" },
     { "key": "editor.eyePipeline.hmdSuppressed", "value": "HMD に視線がありますが、OSC が優先されるため、HMD の方向は抑制されています。" },
     { "key": "editor.eyePipeline.opennessFromOsc", "value": "開き具合の取得元: OSC" },
+    { "key": "editor.eyePipeline.opennessFromHmd", "value": "開き具合の取得元: HMD" },
     { "key": "editor.eyePipeline.opennessFromNone", "value": "開き具合の取得元: なし" },
     { "key": "editor.eyePipeline.output", "value": "出力: 統合結果（現在）" },
     { "key": "editor.eyePipeline.consumers", "value": "利用側" },

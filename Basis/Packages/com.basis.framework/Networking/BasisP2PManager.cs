@@ -1118,10 +1118,17 @@ namespace Basis.Scripts.Networking
                 }
                 // Outbound: the exact peer our Connect() returned. Matching by address alone pairs
                 // the wrong session when two people share a public IP or one PC runs several clients.
-                if (s.P2PPeer == null &&
-                    s.State == P2PSessionState.Punching &&
-                    s.PendingPeer != null &&
-                    s.PendingPeer.Equals(peer))
+                if (s.P2PPeer != null || s.State != P2PSessionState.Punching)
+                {
+                    continue;
+                }
+                // Connect() runs under this lock, and the accept can be here before it has returned.
+                NetPeer pending;
+                lock (s.ConnectLock)
+                {
+                    pending = s.PendingPeer;
+                }
+                if (s.P2PPeer == null && pending != null && pending.Equals(peer))
                 {
                     s.P2PPeer = peer;
                     matched = s;

@@ -15,6 +15,11 @@ Shader "Basis/UI/Background"
         _GradientCycle("Brand Gradient Seconds", Range(2, 60)) = 15
         _TimeScale("Time Scale", Range(0, 4)) = 1
         _SheenStrength("Sheen", Range(0, 1)) = 0.135
+        _GroundColor("Ground Color (Alpha Covers Base Layer)", Color) = (0, 0, 0, 0)
+        _GlowColor1("Glow Color 1", Color) = (0.9389, 0.03824, 0.20392, 1)
+        _GlowColor2("Glow Color 2", Color) = (0.58137, 0.18628, 0.92039, 1)
+        _GlowColor3("Glow Color 3", Color) = (0.22054, 0.51422, 0.96608, 1)
+        _GlowColor4("Glow Color 4", Color) = (0.95834, 0.23783, 0.36801, 1)
         _CursorGlowColor("Cursor Glow Color", Color) = (0.62, 0.22, 0.34, 1)
         _CursorGlow("Cursor Glow", Range(0, 2)) = 0.18
         _CursorGlowRadius("Cursor Glow Radius", Range(0.02, 2)) = 0.3
@@ -276,6 +281,11 @@ Shader "Basis/UI/Background"
         float _GradientCycle;
         float _TimeScale;
         float _SheenStrength;
+        float4 _GroundColor;
+        float4 _GlowColor1;
+        float4 _GlowColor2;
+        float4 _GlowColor3;
+        float4 _GlowColor4;
         float4 _CursorGlowColor;
         float _CursorGlow;
         float _CursorGlowRadius;
@@ -317,16 +327,10 @@ Shader "Basis/UI/Background"
 
         float3 BasisBrandRamp(float t)
         {
-            const float3 kBrandRed = float3(0.86660, 0.00296, 0.03434);
-            const float3 kBrandPurple = float3(0.29723, 0.02899, 0.82836);
-            const float3 kBrandBlue = float3(0.03987, 0.22744, 0.92457);
-            const float3 kBrandPink = float3(0.90784, 0.04614, 0.11154);
-
             float s = saturate(t) * 3.0;
-            float3 c = lerp(kBrandRed, kBrandPurple, saturate(s));
-            c = lerp(c, kBrandBlue, saturate(s - 1.0));
-            c = lerp(c, kBrandPink, saturate(s - 2.0));
-            return IsGammaSpace() ? LinearToSRGB(c) : c;
+            float3 c = lerp(_GlowColor1.rgb, _GlowColor2.rgb, saturate(s));
+            c = lerp(c, _GlowColor3.rgb, saturate(s - 1.0));
+            return lerp(c, _GlowColor4.rgb, saturate(s - 2.0));
         }
 
         float BasisTriangle(float x)
@@ -375,6 +379,7 @@ Shader "Basis/UI/Background"
 
             UnityTexture2D baseTex = UnityBuildTexture2DStruct(_BaseTex);
             float3 bed = SAMPLE_TEXTURE2D(baseTex.tex, baseTex.samplerstate, baseTex.GetTransformedUV(uv)).rgb;
+            bed = lerp(bed, _GroundColor.rgb, _GroundColor.a);
 
             float sweep = 0.5 - 0.5 * cos(time * TWO_PI / max(_GradientCycle, 0.01));
             float axis = saturate((uv.x + uv.y) * 0.5);

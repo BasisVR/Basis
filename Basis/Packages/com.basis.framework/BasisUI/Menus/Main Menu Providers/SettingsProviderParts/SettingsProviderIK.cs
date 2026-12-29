@@ -8,7 +8,6 @@ using Basis.Scripts.Drivers;
 using Basis.Scripts.TransformBinders.BoneControl;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 [AutoStaticsCleanup]
@@ -86,31 +85,6 @@ public static partial class SettingsProviderIK
         dropdown.AssignEntries(new List<string>(PlayspaceMoverInputValues), labels, anyTooltip ? tooltips : null);
     }
 
-    private static PanelDropdown _boneDropdown;
-
-    private static PanelToggle _uiUseCalibration;
-    private static PanelToggle _uiSmoothPos;
-    private static PanelToggle _uiSmoothRot;
-    private static PanelToggle _uiEuroPos;
-    private static PanelToggle _uiEuroRot;
-    private static PanelSlider _uiCalibSphereScale;
-    private static PanelToggle _uiSpheres;
-    private static RectTransform _boneRows;
-    private static PanelElementDescriptor _boneTab;
-
-    private struct BoneBindings
-    {
-        public string Name;
-        public BasisSettingsBinding<bool> UseCalibration;
-        public BasisSettingsBinding<bool> SmoothPos;
-        public BasisSettingsBinding<bool> SmoothRot;
-        public BasisSettingsBinding<bool> EuroPos;
-        public BasisSettingsBinding<bool> EuroRot;
-        public BasisSettingsBinding<float> CalibSphereScale;
-    }
-
-    private static readonly List<BoneBindings> _bones = new();
-
     // ------------------
     // IK & Input
     // ------------------
@@ -186,7 +160,6 @@ public static partial class SettingsProviderIK
             BasisLocalization.Get("settings.bodyTracking.section.bodyFit.description"), false, fitParent =>
         {
             CreateRememberCalibrationControls(fitParent);
-            CreateCalibrationToleranceSlider(fitParent);
 
             var heightGuessToggle = PanelToggle.CreateNewEntry(fitParent);
             heightGuessToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.heightGuess"));
@@ -339,31 +312,6 @@ public static partial class SettingsProviderIK
         });
 
         CreateCollapsibleSection(tabDesc, tabDesc,
-            BasisLocalization.Get("settings.bodyTracking.section.filter"),
-            BasisLocalization.Get("settings.smoothing.body.tooltip"), false,
-            content => SettingsProviderSmoothing.BuildBodySection(content, tabDesc.ContentParent),
-            "settings.smoothing.body", "settings.bodyTracking.section.smoothing.title");
-
-        var advancedToggle = PanelSectionToggle.CreateNewEntry(tabDesc.ContentParent);
-        advancedToggle.SetTitle(BasisLocalization.Get("ui.advanced"));
-        advancedToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.advanced.tooltip"));
-        advancedToggle.Descriptor.AddSearchWords("settings.bodyTracking.advanced", "settings.bodyTracking.colliders.title");
-        advancedToggle.BindToToggle(BasisSettingsDefaults.FBIKAdvancedVisible);
-
-        var advancedGroup = PanelElementDescriptor.CreateNew(
-            PanelElementDescriptor.ElementStyles.Group,
-            tabDesc.ContentParent);
-        advancedGroup.Header.gameObject.SetActive(false);
-        advancedGroup.SetBackgroundVisible(false);
-        advancedToggle.RegisterContentContainer(advancedGroup);
-
-        CreateCollapsibleSection(tabDesc, advancedGroup,
-            BasisLocalization.Get("settings.bodyTracking.section.perBone.title"),
-            BasisLocalization.Get("settings.bodyTracking.section.perBone.description"), false,
-            content => AddFBIKTogglesCompact(content, tabDesc),
-            "settings.ik.title.perBoneSettings", "settings.ik.title.calibrationSmoothing");
-
-        CreateCollapsibleSection(tabDesc, advancedGroup,
             BasisLocalization.Get("settings.bodyTracking.section.limbs"),
             BasisLocalization.Get("settings.bodyTracking.section.armSolver.description"), false, limbParent =>
         {
@@ -406,9 +354,9 @@ public static partial class SettingsProviderIK
             elbowHintRotationOnlyToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.elbowHintRotationOnly.title"));
             elbowHintRotationOnlyToggle.AssignBinding(BasisSettingsDefaults.FBIKElbowHintRotationOnly);
             elbowHintRotationOnlyToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.elbowHintRotationOnly.title.tooltip"));
-        }, "settings.bodyTracking.section.shoulders.title", "settings.bodyTracking.section.armSolver.title");
+        }, "settings.bodyTracking.section.shoulders.title", "settings.bodyTracking.section.armSolver.title", "settings.bodyTracking.advanced", "settings.bodyTracking.colliders.title");
 
-        CreateCollapsibleSection(tabDesc, advancedGroup,
+        CreateCollapsibleSection(tabDesc, tabDesc,
             BasisLocalization.Get("settings.bodyTracking.section.posture"),
             BasisLocalization.Get("settings.bodyTracking.section.virtualSpine.description"), false, postureParent =>
         {
@@ -471,7 +419,7 @@ public static partial class SettingsProviderIK
 
         if (BasisSettingsDefaults.ShowDeveloperTab.RawValue)
         {
-            CreateCollapsibleSection(tabDesc, advancedGroup,
+            CreateCollapsibleSection(tabDesc, tabDesc,
                 BasisLocalization.Get("settings.bodyTracking.section.solveGizmos.title"),
                 BasisLocalization.Get("settings.bodyTracking.section.solveGizmos.description"), false, gizmoParent =>
             {
@@ -532,14 +480,6 @@ public static partial class SettingsProviderIK
                 SettingsProvider.AddDeveloperGizmoToggle(gizmoParent, "settings.developer.seatTargets", BasisSettingsDefaults.GizmoSeatTargets);
             });
         }
-
-        advancedGroup.gameObject.SetActive(BasisSettingsDefaults.FBIKAdvancedVisible.RawValue);
-        advancedToggle.OnExpandedChanged += visible =>
-        {
-            advancedGroup.gameObject.SetActive(visible);
-            RebuildLayout(advancedGroup);
-            RebuildLayout(tabDesc);
-        };
 
         // ------------------
         // Debug Section
@@ -880,7 +820,6 @@ public static partial class SettingsProviderIK
         BasisSettingsDefaults.TrackerVisuals.ResetToDefault();
         BasisSettingsDefaults.IKMode.ResetToDefault();
         BasisSettingsDefaults.CalibrationMirror.ResetToDefault();
-        BasisSettingsDefaults.CalibrationTolerance.ResetToDefault();
         BasisSettingsDefaults.AutoScaleEstimateEnabled.ResetToDefault();
 
         // Playspace Mover
@@ -901,15 +840,8 @@ public static partial class SettingsProviderIK
         BasisSettingsDefaults.PlayspaceGizmoHands.ResetToDefault();
         BasisSettingsDefaults.PlayspaceGizmoReadouts.ResetToDefault();
 
-        SettingsProviderSmoothing.ResetBody();
-
-        // Bone selection UI state (optional, but usually desired)
-        BasisSettingsDefaults.SelectedBone.ResetToDefault();
-
         // IK Collider & Tuning
-        BasisSettingsDefaults.FBIKAdvancedVisible.ResetToDefault();
         Basis.Scripts.Debugging.BasisIKSolveGizmoStages.ResetToDefaults();
-        BasisSettingsDefaults.GizmoCalibrationSpheres.ResetToDefault();
         BasisSettingsDefaults.GizmoEyeGaze.ResetToDefault();
         BasisSettingsDefaults.GizmoMouthEye.ResetToDefault();
         BasisSettingsDefaults.GizmoFootPlacement.ResetToDefault();
@@ -924,7 +856,6 @@ public static partial class SettingsProviderIK
         BasisSettingsDefaults.FBIKShoulderElevation.ResetToDefault();
         BasisSettingsDefaults.FBIKShoulderProtraction.ResetToDefault();
         BasisSettingsDefaults.FBIKShoulderTrackerBlend.ResetToDefault();
-        BasisSettingsDefaults.FBIKArmSwivelSmoothTime.ResetToDefault();
         BasisSettingsDefaults.FBIKArmSwivelMaxRate.ResetToDefault();
         BasisSettingsDefaults.FBIKElbowReachSoftness.ResetToDefault();
         BasisSettingsDefaults.FBIKKneeReachSoftness.ResetToDefault();
@@ -954,163 +885,6 @@ public static partial class SettingsProviderIK
         BasisSettingsDefaults.FBIKBodyFitMaxDeviation.ResetToDefault();
         BasisSettingsDefaults.DesktopHeadSwingEnabled.ResetToDefault();
         BasisSettingsDefaults.DesktopHeadSwingStrength.ResetToDefault();
-
-        // Per-bone toggles and calibration sphere scale
-        foreach (var b in _bones)
-        {
-            b.UseCalibration?.ResetToDefault();
-            b.SmoothPos.ResetToDefault();
-            b.SmoothRot.ResetToDefault();
-            b.EuroPos.ResetToDefault();
-            b.EuroRot.ResetToDefault();
-            b.CalibSphereScale?.ResetToDefault();
-        }
-
-        // Refresh the editor bindings
-        RebindBoneEditor();
-    }
-
-    private static void AddFBIKTogglesCompact(RectTransform parent, PanelElementDescriptor tabDesc)
-    {
-        var blocks = new (string name,
-            BasisSettingsBinding<bool> useCalibration,
-            BasisSettingsBinding<bool> smoothPos,
-            BasisSettingsBinding<bool> smoothRot,
-            BasisSettingsBinding<bool> euroPos,
-            BasisSettingsBinding<bool> euroRot,
-            BasisSettingsBinding<float> calibSphereScale)[]
-        {
-            ("Hips", BasisSettingsDefaults.FBIKHipsUseCalibration, BasisSettingsDefaults.FBIKHipsSmoothPos, BasisSettingsDefaults.FBIKHipsSmoothRot, BasisSettingsDefaults.FBIKHipsEuroPos, BasisSettingsDefaults.FBIKHipsEuroRot, BasisSettingsDefaults.CalibSphereScaleHips),
-            ("Head", BasisSettingsDefaults.FBIKHeadUseCalibration, BasisSettingsDefaults.FBIKHeadSmoothPos, BasisSettingsDefaults.FBIKHeadSmoothRot, BasisSettingsDefaults.FBIKHeadEuroPos, BasisSettingsDefaults.FBIKHeadEuroRot, null),
-            ("Left Foot", BasisSettingsDefaults.FBIKLeftFootUseCalibration, BasisSettingsDefaults.FBIKLeftFootSmoothPos, BasisSettingsDefaults.FBIKLeftFootSmoothRot, BasisSettingsDefaults.FBIKLeftFootEuroPos, BasisSettingsDefaults.FBIKLeftFootEuroRot, BasisSettingsDefaults.CalibSphereScaleLeftFoot),
-            ("Right Foot", BasisSettingsDefaults.FBIKRightFootUseCalibration, BasisSettingsDefaults.FBIKRightFootSmoothPos, BasisSettingsDefaults.FBIKRightFootSmoothRot, BasisSettingsDefaults.FBIKRightFootEuroPos, BasisSettingsDefaults.FBIKRightFootEuroRot, BasisSettingsDefaults.CalibSphereScaleRightFoot),
-            ("Chest", BasisSettingsDefaults.FBIKChestUseCalibration, BasisSettingsDefaults.FBIKChestSmoothPos, BasisSettingsDefaults.FBIKChestSmoothRot, BasisSettingsDefaults.FBIKChestEuroPos, BasisSettingsDefaults.FBIKChestEuroRot, BasisSettingsDefaults.CalibSphereScaleChest),
-            ("Left Lower Leg", BasisSettingsDefaults.FBIKLeftLowerLegUseCalibration, BasisSettingsDefaults.FBIKLeftLowerLegSmoothPos, BasisSettingsDefaults.FBIKLeftLowerLegSmoothRot, BasisSettingsDefaults.FBIKLeftLowerLegEuroPos, BasisSettingsDefaults.FBIKLeftLowerLegEuroRot, BasisSettingsDefaults.CalibSphereScaleLeftLowerLeg),
-            ("Right Lower Leg", BasisSettingsDefaults.FBIKRightLowerLegUseCalibration, BasisSettingsDefaults.FBIKRightLowerLegSmoothPos, BasisSettingsDefaults.FBIKRightLowerLegSmoothRot, BasisSettingsDefaults.FBIKRightLowerLegEuroPos, BasisSettingsDefaults.FBIKRightLowerLegEuroRot, BasisSettingsDefaults.CalibSphereScaleRightLowerLeg),
-            ("Left Hand", BasisSettingsDefaults.FBIKLeftHandUseCalibration, BasisSettingsDefaults.FBIKLeftHandSmoothPos, BasisSettingsDefaults.FBIKLeftHandSmoothRot, BasisSettingsDefaults.FBIKLeftHandEuroPos, BasisSettingsDefaults.FBIKLeftHandEuroRot, BasisSettingsDefaults.CalibSphereScaleLeftHand),
-            ("Right Hand", BasisSettingsDefaults.FBIKRightHandUseCalibration, BasisSettingsDefaults.FBIKRightHandSmoothPos, BasisSettingsDefaults.FBIKRightHandSmoothRot, BasisSettingsDefaults.FBIKRightHandEuroPos, BasisSettingsDefaults.FBIKRightHandEuroRot, BasisSettingsDefaults.CalibSphereScaleRightHand),
-            ("Left Lower Arm", BasisSettingsDefaults.FBIKLeftLowerArmUseCalibration, BasisSettingsDefaults.FBIKLeftLowerArmSmoothPos, BasisSettingsDefaults.FBIKLeftLowerArmSmoothRot, BasisSettingsDefaults.FBIKLeftLowerArmEuroPos, BasisSettingsDefaults.FBIKLeftLowerArmEuroRot, BasisSettingsDefaults.CalibSphereScaleLeftLowerArm),
-            ("Right Lower Arm", BasisSettingsDefaults.FBIKRightLowerArmUseCalibration, BasisSettingsDefaults.FBIKRightLowerArmSmoothPos, BasisSettingsDefaults.FBIKRightLowerArmSmoothRot, BasisSettingsDefaults.FBIKRightLowerArmEuroPos, BasisSettingsDefaults.FBIKRightLowerArmEuroRot, BasisSettingsDefaults.CalibSphereScaleRightLowerArm),
-            ("Left Toe", BasisSettingsDefaults.FBIKLeftToeUseCalibration, BasisSettingsDefaults.FBIKLeftToeSmoothPos, BasisSettingsDefaults.FBIKLeftToeSmoothRot, BasisSettingsDefaults.FBIKLeftToeEuroPos, BasisSettingsDefaults.FBIKLeftToeEuroRot, BasisSettingsDefaults.CalibSphereScaleLeftToes),
-            ("Right Toe", BasisSettingsDefaults.FBIKRightToeUseCalibration, BasisSettingsDefaults.FBIKRightToeSmoothPos, BasisSettingsDefaults.FBIKRightToeSmoothRot, BasisSettingsDefaults.FBIKRightToeEuroPos, BasisSettingsDefaults.FBIKRightToeEuroRot, BasisSettingsDefaults.CalibSphereScaleRightToes),
-            ("Left Shoulder", BasisSettingsDefaults.FBIKLeftShoulderUseCalibration, BasisSettingsDefaults.FBIKLeftShoulderSmoothPos, BasisSettingsDefaults.FBIKLeftShoulderSmoothRot, BasisSettingsDefaults.FBIKLeftShoulderEuroPos, BasisSettingsDefaults.FBIKLeftShoulderEuroRot, BasisSettingsDefaults.CalibSphereScaleLeftShoulder),
-            ("Right Shoulder", BasisSettingsDefaults.FBIKRightShoulderUseCalibration, BasisSettingsDefaults.FBIKRightShoulderSmoothPos, BasisSettingsDefaults.FBIKRightShoulderSmoothRot, BasisSettingsDefaults.FBIKRightShoulderEuroPos, BasisSettingsDefaults.FBIKRightShoulderEuroRot, BasisSettingsDefaults.CalibSphereScaleRightShoulder),
-        };
-
-        _bones.Clear();
-        foreach (var b in blocks)
-        {
-            _bones.Add(new BoneBindings
-            {
-                Name = b.name,
-                UseCalibration = b.useCalibration,
-                SmoothPos = b.smoothPos,
-                SmoothRot = b.smoothRot,
-                EuroPos = b.euroPos,
-                EuroRot = b.euroRot,
-                CalibSphereScale = b.calibSphereScale
-            });
-        }
-
-        var boneNames = _bones.Select(b => b.Name).ToList();
-        _boneDropdown = PanelDropdown.CreateNewEntry(parent);
-        _boneDropdown.Descriptor.SetTitle(BasisLocalization.Get("settings.ik.title.bone"));
-        _boneDropdown.AssignLocalizedEntries(boneNames, boneNames.Select(name =>
-        {
-            string compact = name.Replace(" ", string.Empty);
-            return "ui.bodyRole." + char.ToLowerInvariant(compact[0]) + compact.Substring(1);
-        }).ToList());
-        _boneDropdown.AssignBinding(BasisSettingsDefaults.SelectedBone);
-        _boneDropdown.Descriptor.SetTooltip(BasisLocalization.Get("settings.ik.title.bone.tooltip"));
-        _boneDropdown.OnValueChanged += _ => RebindBoneEditor();
-
-        _boneRows = parent;
-        _boneTab = tabDesc;
-
-        _uiUseCalibration = PanelToggle.CreateNewEntry(parent);
-        _uiUseCalibration.Descriptor.SetTitle(BasisLocalization.Get("settings.ik.title.useForCalibration"));
-        _uiUseCalibration.Descriptor.SetTooltip(BasisLocalization.Get("settings.ik.title.useForCalibration.tooltip"));
-
-        _uiSmoothPos = PanelToggle.CreateNewEntry(parent);
-        _uiSmoothPos.Descriptor.SetTitle(BasisLocalization.Get("settings.ik.title.smoothPosition"));
-        _uiSmoothPos.Descriptor.SetTooltip(BasisLocalization.Get("settings.ik.title.smoothPosition.tooltip"));
-
-        _uiEuroPos = PanelToggle.CreateNewEntry(parent);
-        _uiEuroPos.Descriptor.SetTitle(BasisLocalization.Get("settings.ik.title.euroFilteringPosition"));
-        _uiEuroPos.Descriptor.SetTooltip(BasisLocalization.Get("settings.ik.title.euroFilteringPosition.tooltip"));
-
-        _uiSmoothRot = PanelToggle.CreateNewEntry(parent);
-        _uiSmoothRot.Descriptor.SetTitle(BasisLocalization.Get("settings.ik.title.smoothRotation"));
-        _uiSmoothRot.Descriptor.SetTooltip(BasisLocalization.Get("settings.ik.title.smoothRotation.tooltip"));
-
-        _uiEuroRot = PanelToggle.CreateNewEntry(parent);
-        _uiEuroRot.Descriptor.SetTitle(BasisLocalization.Get("settings.ik.title.euroFilteringRotation"));
-        _uiEuroRot.Descriptor.SetTooltip(BasisLocalization.Get("settings.ik.title.euroFilteringRotation.tooltip"));
-
-        _uiSpheres = SettingsProvider.AddDeveloperGizmoToggle(parent, "settings.developer.calibrationSpheres", BasisSettingsDefaults.GizmoCalibrationSpheres);
-        _uiCalibSphereScale = PanelSlider.CreateAndBind(
-            parent,
-            PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.calibSphereScale"), 0.1f, 5f, false, 2, ValueDisplayMode.Raw),
-            BasisSettingsDefaults.CalibSphereScaleHips);
-
-        if (_uiCalibSphereScale != null)
-        {
-            _uiCalibSphereScale.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.calibSphereScale.tooltip"));
-        }
-
-        RebindBoneEditor();
-        _uiSmoothPos.OnValueChanged += _ => ShowBoneRows();
-        _uiSmoothRot.OnValueChanged += _ => ShowBoneRows();
-        if (_uiSpheres != null)
-        {
-            _uiSpheres.OnValueChanged += _ => ShowBoneRows();
-        }
-    }
-
-    private static void RebindBoneEditor()
-    {
-        if (_boneDropdown == null || _bones.Count == 0)
-            return;
-
-        int index = Mathf.Clamp(_boneDropdown.DropdownComponent.value, 0, _bones.Count - 1);
-        var bone = _bones[index];
-
-        if (_uiUseCalibration != null && bone.UseCalibration != null)
-        {
-            _uiUseCalibration.AssignBinding(bone.UseCalibration);
-        }
-
-        _uiSmoothPos.AssignBinding(bone.SmoothPos);
-        _uiSmoothRot.AssignBinding(bone.SmoothRot);
-        _uiEuroPos.AssignBinding(bone.EuroPos);
-        _uiEuroRot.AssignBinding(bone.EuroRot);
-
-        if (_uiCalibSphereScale != null && bone.CalibSphereScale != null)
-        {
-            _uiCalibSphereScale.AssignBinding(bone.CalibSphereScale);
-        }
-
-        ShowBoneRows();
-    }
-
-    // The filter kind only counts while its smoothing is on, the head is never smoothed, a shoulder and a toe not in
-    // position, and the sphere scale only changes the size of the drawn regions.
-    private static void ShowBoneRows()
-    {
-        if (_boneDropdown == null || _bones.Count == 0)
-        {
-            return;
-        }
-        BoneBindings bone = _bones[Mathf.Clamp(_boneDropdown.DropdownComponent.value, 0, _bones.Count - 1)];
-        bool rotation = bone.SmoothPos != BasisSettingsDefaults.FBIKHeadSmoothPos;
-        bool position = rotation && bone.SmoothPos != BasisSettingsDefaults.FBIKLeftShoulderSmoothPos && bone.SmoothPos != BasisSettingsDefaults.FBIKRightShoulderSmoothPos
-            && bone.SmoothPos != BasisSettingsDefaults.FBIKLeftToeSmoothPos && bone.SmoothPos != BasisSettingsDefaults.FBIKRightToeSmoothPos;
-        _uiSmoothPos.Descriptor.SetActive(position);
-        _uiEuroPos.Descriptor.SetActive(position && _uiSmoothPos.Value);
-        _uiSmoothRot.Descriptor.SetActive(rotation);
-        _uiEuroRot.Descriptor.SetActive(rotation && _uiSmoothRot.Value);
-        _uiCalibSphereScale?.Descriptor.SetActive(bone.CalibSphereScale != null && _uiSpheres != null && _uiSpheres.Value);
-        RebuildLayoutChain(_boneRows, _boneTab);
     }
 
     private static PanelToggle AddAnatomyToggle(RectTransform parent, BasisSettingsBinding<bool> binding, string titleKey, string descriptionKey)

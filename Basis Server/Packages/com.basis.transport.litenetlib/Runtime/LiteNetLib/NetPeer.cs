@@ -677,9 +677,6 @@ namespace LiteNetLib
             _connectRequestPacket = NetConnectRequestPacket.Make(connectData, remoteEndPoint.Serialize(), _connectTime, id);
             _connectRequestPacket.ConnectionNumber = connectNum;
 
-            //Send request
-            NetManager.SendRaw(_connectRequestPacket, this);
-
             //  //NetDebug.Write(NetLogLevel.Trace, $"[CC] ConnectId: {_connectTime}, ConnectNum: {connectNum}");
         }
         //"Connect to" constructor
@@ -694,11 +691,22 @@ namespace LiteNetLib
             _connectRequestPacket = NetConnectRequestPacket.Make(connectData, remoteEndPoint.Serialize(), _connectTime, id);
             _connectRequestPacket.ConnectionNumber = connectNum;
 
-            //Send request
-            NetManager.SendRaw(_connectRequestPacket, this);
-
             // //NetDebug.Write(NetLogLevel.Trace, $"[CC] ConnectId: {_connectTime}, ConnectNum: {connectNum}");
         }
+
+        /// <summary>
+        /// Sends the first connection request. Called once the peer is registered: an accept that arrives
+        /// before that finds no peer, is dropped, and the connection waits for the next retry.
+        /// </summary>
+        internal void SendConnectRequest()
+        {
+            if (_connectionState != ConnectionState.Outgoing)
+            {
+                return;
+            }
+            NetManager.SendRaw(_connectRequestPacket, this);
+        }
+
         //"Accept" incoming constructor
         internal NetPeer(NetManager netManager, ConnectionRequest request, int id)
             : this(netManager, request.RemoteEndPoint, id)

@@ -1130,6 +1130,7 @@
     { "key": "editor.eyePipeline.oscSuppressed", "value": "OSC के पास गेज़ है लेकिन HMD को प्राथमिकता है: OSC की दिशा दबा दी गई।" },
     { "key": "editor.eyePipeline.hmdSuppressed", "value": "HMD के पास गेज़ है लेकिन OSC को प्राथमिकता है: HMD की दिशा दबा दी गई।" },
     { "key": "editor.eyePipeline.opennessFromOsc", "value": "खुलापन का स्रोत: OSC" },
+    { "key": "editor.eyePipeline.opennessFromHmd", "value": "खुलापन का स्रोत: HMD" },
     { "key": "editor.eyePipeline.opennessFromNone", "value": "खुलापन का स्रोत: कोई नहीं" },
     { "key": "editor.eyePipeline.output", "value": "आउटपुट: संयुक्त (वर्तमान)" },
     { "key": "editor.eyePipeline.consumers", "value": "कंज़्यूमर" },

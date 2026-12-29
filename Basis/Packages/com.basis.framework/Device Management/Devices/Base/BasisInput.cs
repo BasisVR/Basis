@@ -303,9 +303,8 @@ namespace Basis.Scripts.Device_Management.Devices
         public bool HasRayCastOverrideSupport;
         [System.NonSerialized] public string OverrideKey;
         [System.NonSerialized] public BasisDeviceIgnore IgnoredParts;
-        /// <summary>This device's own smoothing in front of the body and of the body part it drives, null for the same as all others.</summary>
-        public string TrackerSmoothing { get; private set; }
-        public string BodySmoothing { get; private set; }
+        /// <summary>This device's own smoothing in front of the body, null while everything about it is automatic.</summary>
+        public BasisDeviceSmoothing TrackerSmoothing { get; private set; }
         [System.NonSerialized] public bool HasNaturalRole;
         [System.NonSerialized] public BasisBoneTrackedRole NaturalRole;
         private bool roleFromOverride, pointerWasActive;
@@ -348,8 +347,8 @@ namespace Basis.Scripts.Device_Management.Devices
             NaturalRole = DeviceMatchSettings.TrackedRole;
             OverrideKey = BasisDeviceOverrides.KeyFor(this);
             IgnoredParts = BasisDeviceOverrides.GetIgnore(OverrideKey);
-            TrackerSmoothing = BasisDeviceOverrides.GetSmoothing(OverrideKey, false);
-            BodySmoothing = BasisDeviceOverrides.GetSmoothing(OverrideKey, true);
+            Basis.BasisUI.BasisSmoothingTakeover.ForDevice(this);
+            TrackerSmoothing = BasisDeviceOverrides.GetSmoothing(OverrideKey);
             ResolveRole();
 
             // Initialize raycasting helpers if supported
@@ -566,8 +565,7 @@ namespace Basis.Scripts.Device_Management.Devices
         public void RefreshOverrides()
         {
             IgnoredParts = BasisDeviceOverrides.GetIgnore(OverrideKey);
-            TrackerSmoothing = BasisDeviceOverrides.GetSmoothing(OverrideKey, false);
-            BodySmoothing = BasisDeviceOverrides.GetSmoothing(OverrideKey, true);
+            TrackerSmoothing = BasisDeviceOverrides.GetSmoothing(OverrideKey);
             ResolveRole();
             if (!IgnoresDevice && !hasRoleAssigned && BasisDeviceManagement.Instance != null)
             {
@@ -688,6 +686,7 @@ namespace Basis.Scripts.Device_Management.Devices
                     CalculateOffset();
                 }
                 SetRealTrackers(BasisHasTracked.HasTracker, BasisHasRigLayer.HasRigLayer,UniqueDeviceIdentifier);
+                Basis.BasisUI.BasisSmoothingTakeover.ForPart(OverrideKey, trackedRole);
             }
             else
             {

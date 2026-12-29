@@ -78,10 +78,43 @@ namespace Basis.BasisUI
             public TextMeshProUGUI OffsetState;
             public PanelElementDescriptor OffsetBody;
             public SettingsProviderDeviceOffsets.Controls Offset;
+            public SettingsProviderBodyParts.Controls Part;
         }
 
-        // Rows the player left open, by device, so a list that is made again opens the same ones.
+        /// <summary>A body part no device drives.</summary>
+        private sealed class PartRow
+        {
+            public BasisBoneTrackedRole Role;
+            public PanelElementDescriptor Card;
+            public PanelSectionToggle Header;
+            public PanelElementDescriptor Body;
+            public TextMeshProUGUI State;
+            public SettingsProviderBodyParts.Controls Controls;
+        }
+
+        // What the group of parts without a tracker, and each part in it, is remembered as. No device is called that.
+        private const string PartsKey = "\nparts";
+
+        // Rows the player left open, by device or body part, so a list that is made again opens the same ones.
         private static readonly HashSet<string> _openDevices = new HashSet<string>();
+
+        internal static bool IsRememberedOpen(string key) => _openDevices.Contains(key);
+
+        internal static void RememberOpen(string key, bool open)
+        {
+            if (BasisMenuStateMemory.SuppressSectionWrites)
+            {
+                return;
+            }
+            if (open)
+            {
+                _openDevices.Add(key);
+            }
+            else
+            {
+                _openDevices.Remove(key);
+            }
+        }
 
         public static void Build(RectTransform container, RectTransform page)
         {
@@ -104,6 +137,12 @@ namespace Basis.BasisUI
             private readonly TextMeshProUGUI[] _captions = new TextMeshProUGUI[3];
             private readonly PanelElementDescriptor _empty;
             private SettingsProviderBodyFigure _figure;
+            private readonly HashSet<BasisBoneTrackedRole> _driven = new HashSet<BasisBoneTrackedRole>();
+            private readonly List<PartRow> _partRows = new List<PartRow>();
+            private PanelElementDescriptor _partsCard;
+            private PanelSectionToggle _partsHeader;
+            private TextMeshProUGUI _partsState;
+            private RectTransform _partsContent;
             private readonly BasisObservableList<BasisInput> _deviceList;
             private bool _syncing;
             private bool _subscribed;
@@ -268,6 +307,7 @@ namespace Basis.BasisUI
                         ApplyRow(row);
                     }
                     ShowFigure();
+                    ShowParts();
                     Arrange();
                     Settle();
                     if (anchorId != null)
@@ -283,7 +323,7 @@ namespace Basis.BasisUI
 
             private void ShowFigure()
             {
-                _figure ??= new SettingsProviderBodyFigure(_parent);
+                _figure ??= new SettingsProviderBodyFigure(_parent, OpenPart);
                 _figure.Clear();
                 Color head = SettingsProviderTrackerSettings.PaletteColor(p => p.SuccessColor, SuccessFallback);
                 int count = _deviceList != null ? _deviceList.Count : 0;
@@ -292,7 +332,7 @@ namespace Basis.BasisUI
                     if (_deviceList[Index] != null && !_deviceList[Index].IgnoresPose && _deviceList[Index].TryGetRole(out BasisBoneTrackedRole role) && role == BasisBoneTrackedRole.CenterEye
                         && !(_deviceList[Index] is BasisVirtualMidpointInput))
                     {
-                        _figure.Mark(BasisBoneTrackedRole.Head, head);
+                        _figure.Mark(BasisBoneTrackedRole.Head, head, BasisLocalization.Get("trackerLinking.devices.state.driving"));
                     }
                 }
                 for (int Index = 0; Index < _devices.Count; Index++)
@@ -300,7 +340,7 @@ namespace Basis.BasisUI
                     BasisInput driver = _devices[Index].Driver;
                     if (driver != null && !driver.IgnoresPose && driver.TryGetRole(out BasisBoneTrackedRole role))
                     {
-                        _figure.Mark(role, BasisTrackerIdentifyGizmos.ColorFor(_devices[Index].A));
+                        _figure.Mark(role, BasisTrackerIdentifyGizmos.ColorFor(_devices[Index].A), NameOf(_devices[Index]));
                     }
                 }
                 _figure.Show();
@@ -329,6 +369,177 @@ namespace Basis.BasisUI
                     }
                     caption.gameObject.SetActive(any);
                 }
+                _partsCard.transform.SetSiblingIndex(sibling);
+            }
+
+            // ---- Body parts ----------------------------------------------------------------------
+
+            /// <summary>The part a device drives, or the one that is picked for it.</summary>
+            private static bool TryGetPart(Device device, out BasisBoneTrackedRole role)
+            {
+                if (device.Driver != null && !device.Driver.IgnoresDevice && device.Driver.TryGetRole(out role) && SettingsProviderBodyParts.IsPart(role))
+                {
+                    return true;
+                }
+                role = default;
+                return !device.A.IgnoresDevice && (BasisTrackerRoleOverride.TryGetOverride(device.A.UniqueDeviceIdentifier, out role)
+                    || (device.IsPair && BasisTrackerRoleOverride.TryGetOverride(device.B.UniqueDeviceIdentifier, out role))) && SettingsProviderBodyParts.IsPart(role);
+            }
+
+            private void ShowParts()
+            {
+                _driven.Clear();
+                for (int Index = 0; Index < _devices.Count; Index++)
+                {
+                    if (TryGetPart(_devices[Index], out BasisBoneTrackedRole role))
+                    {
+                        _driven.Add(role);
+                    }
+                }
+                if (_partsCard == null)
+                {
+                    CreateParts();
+                }
+                int free = 0;
+                for (int Index = 0; Index < SettingsProviderBodyParts.All.Length; Index++)
+                {
+                    free += _driven.Contains(SettingsProviderBodyParts.All[Index]) ? 0 : 1;
+                }
+                SetLabel(_partsState, free.ToString());
+                _partsCard.SetActive(free > 0);
+                ShowPartRows();
+            }
+
+            private void CreateParts()
+            {
+                _partsCard = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, _parent);
+                HideHeader(_partsCard);
+                _partsHeader = PanelSectionToggle.CreateNewEntry(_partsCard.ContentParent);
+                _partsHeader.SetTitle(BasisLocalization.Get("trackerLinking.parts.title"));
+                _partsHeader.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.parts.tooltip"));
+                _partsHeader.Descriptor.AddSearchWords("settings.bodyTracking.section.perBone.title", "settings.ik.title.perBoneSettings", "settings.ik.title.calibrationSmoothing", "settings.ik.title.bone");
+                _partsState = CreateState(_partsHeader.Descriptor);
+                CreateBody(_partsHeader, _partsCard.ContentParent, _openDevices.Contains(PartsKey), content =>
+                {
+                    _partsContent = content;
+                    ShowPartRows();
+                }, expanded =>
+                {
+                    SettingsProviderDeviceList.RememberOpen(PartsKey, expanded);
+                    PanelElementDescriptor.RebuildLayoutChain(expanded ? _partsContent : _partsCard.ContentParent, _page);
+                });
+            }
+
+            private PartRow FindPartRow(BasisBoneTrackedRole role)
+            {
+                for (int Index = 0; Index < _partRows.Count; Index++)
+                {
+                    if (_partRows[Index].Role == role)
+                    {
+                        return _partRows[Index];
+                    }
+                }
+                return null;
+            }
+
+            // A part has its rows in one place at a time, with its device or here, so that a share or a search finds the right one.
+            private void ShowPartRows()
+            {
+                if (_partsContent == null)
+                {
+                    return;
+                }
+                int sibling = 0;
+                for (int Index = 0; Index < SettingsProviderBodyParts.All.Length; Index++)
+                {
+                    BasisBoneTrackedRole role = SettingsProviderBodyParts.All[Index];
+                    PartRow row = FindPartRow(role);
+                    if (_driven.Contains(role))
+                    {
+                        if (row != null)
+                        {
+                            _partRows.Remove(row);
+                            row.Card.ReleaseInstance();
+                        }
+                        continue;
+                    }
+                    if (row == null)
+                    {
+                        row = CreatePartRow(role);
+                        _partRows.Add(row);
+                    }
+                    row.Card.transform.SetSiblingIndex(sibling++);
+                    ShowPartState(row);
+                    row.Controls?.Show(role);
+                }
+            }
+
+            private PartRow CreatePartRow(BasisBoneTrackedRole role)
+            {
+                PartRow row = new PartRow { Role = role };
+                string key = PartsKey + role;
+                row.Card = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, _partsContent);
+                HideHeader(row.Card);
+                row.Header = PanelSectionToggle.CreateNewEntry(row.Card.ContentParent);
+                row.Header.SetTitle(SettingsProviderTrackerSettings.FormatRole(role));
+                row.Header.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.parts.tooltip"));
+                if (role == BasisBoneTrackedRole.LeftLowerArm || role == BasisBoneTrackedRole.RightLowerArm)
+                {
+                    row.Header.Descriptor.AddSearchWords("settings.bodyTracking.smoothing.group.elbows");
+                }
+                else if (role == BasisBoneTrackedRole.LeftLowerLeg || role == BasisBoneTrackedRole.RightLowerLeg)
+                {
+                    row.Header.Descriptor.AddSearchWords("settings.bodyTracking.smoothing.group.knees");
+                }
+                row.State = CreateState(row.Header.Descriptor);
+                row.Body = CreateBody(row.Header, row.Card.ContentParent, _openDevices.Contains(key), content =>
+                {
+                    row.Controls = new SettingsProviderBodyParts.Controls(content, _page, role, null, () => ShowPartState(row));
+                    row.Controls.Show(role);
+                }, expanded =>
+                {
+                    SettingsProviderDeviceList.RememberOpen(key, expanded);
+                    PanelElementDescriptor.RebuildLayoutChain(expanded ? row.Body.ContentParent : row.Card.ContentParent, _page);
+                });
+                return row;
+            }
+
+            private static void ShowPartState(PartRow row)
+            {
+                SettingsProviderBodyParts.Bindings part = SettingsProviderBodyParts.Find(row.Role);
+                // A hand that is no body tracker is how it should be, so only the other parts say so.
+                SetLabel(row.State, !part.Calibration.RawValue && !SettingsProviderBodyParts.IsHand(row.Role) ? BasisLocalization.Get("trackerLinking.parts.keptFree")
+                    : part.FiltersChanged || SettingsProviderSmoothing.HasChoice(row.Role) || (part.ElbowSettle != null && part.ElbowSettle.RawValue != part.ElbowSettle.DefaultValue.GetDefault()) ? BasisLocalization.Get("trackerLinking.devices.offset.changed")
+                    : string.Empty);
+            }
+
+            private void OpenPart(BasisBoneTrackedRole role)
+            {
+                for (int Index = 0; Index < _rows.Count; Index++)
+                {
+                    if (TryGetPart(_rows[Index].Device, out BasisBoneTrackedRole driven) && driven == role)
+                    {
+                        Open(_rows[Index].Header);
+                        return;
+                    }
+                }
+                if (!_partsHeader.Expanded)
+                {
+                    _partsHeader.SetExpanded(true);
+                }
+                if (FindPartRow(role) is PartRow row)
+                {
+                    Open(row.Header);
+                }
+            }
+
+            private static void Open(PanelSectionToggle row)
+            {
+                if (!row.Expanded)
+                {
+                    row.SetExpanded(true);
+                }
+                _ = BasisMenuLocation.ShowControl(row);
             }
 
             private void Settle()
@@ -346,6 +557,12 @@ namespace Basis.BasisUI
                     }
                     PanelElementDescriptor.RebuildLayoutChain(row.Header.Expanded ? row.Body.ContentParent : row.Card.ContentParent, _parent);
                 }
+                for (int Index = 0; Index < _partRows.Count; Index++)
+                {
+                    PartRow row = _partRows[Index];
+                    PanelElementDescriptor.RebuildLayoutChain(row.Header.Expanded ? row.Body.ContentParent : row.Card.ContentParent, _partsContent);
+                }
+                PanelElementDescriptor.RebuildLayoutChain(_partsHeader.Expanded && _partsContent != null ? _partsContent : _partsCard.ContentParent, _parent);
                 PanelElementDescriptor.RebuildLayoutChain(_parent, _page);
             }
 
@@ -526,12 +743,7 @@ namespace Basis.BasisUI
             {
                 Device device = row.Device;
                 Describe(device, out string drives, out string state, out Color color);
-                string title = SettingsProviderTrackerSettings.BuildTrackerLabel(device.A);
-                if (device.IsPair)
-                {
-                    title += "  +  " + SettingsProviderTrackerSettings.BuildTrackerLabel(device.B);
-                }
-                row.Header.SetTitle(title);
+                row.Header.SetTitle(NameOf(device));
                 row.Header.Descriptor.SetDescription(drives);
                 row.State.color = color;
                 SetLabel(row.State, state);
@@ -542,6 +754,12 @@ namespace Basis.BasisUI
                     row.BarB.color = BasisTrackerIdentifyGizmos.ColorFor(device.B);
                 }
                 ApplyBody(row);
+            }
+
+            private static string NameOf(Device device)
+            {
+                string name = SettingsProviderTrackerSettings.BuildTrackerLabel(device.A);
+                return device.IsPair ? name + "  +  " + SettingsProviderTrackerSettings.BuildTrackerLabel(device.B) : name;
             }
 
             private void BuildBody(Row row, RectTransform content)
@@ -572,6 +790,7 @@ namespace Basis.BasisUI
                 }
 
                 row.Smoothing = new SettingsProviderSmoothing.DeviceControls(content, _page, () => row.Device.Driver);
+                row.Part = new SettingsProviderBodyParts.Controls(content, _page, TryGetPart(device, out BasisBoneTrackedRole part) ? part : BasisBoneTrackedRole.Hips, () => row.Device.Driver, null);
                 row.PartsA = new SettingsProviderDeviceOverrides.Controls(content, device.A, device.IsPair);
                 if (device.IsPair)
                 {
@@ -633,6 +852,7 @@ namespace Basis.BasisUI
                 SettingsProviderTrackerSettings.ApplyIdentifyVisual(row.IdentifyA, device.A, device.IsPair);
                 SettingsProviderTrackerSettings.ApplyIdentifyVisual(row.IdentifyB, device.B, device.IsPair);
                 row.Smoothing.Apply();
+                row.Part.Show(TryGetPart(device, out BasisBoneTrackedRole part) ? part : (BasisBoneTrackedRole?)null);
                 row.PartsA.Apply();
                 row.PartsB?.Apply();
 
@@ -677,6 +897,7 @@ namespace Basis.BasisUI
                     // the other keeps a stale one from outliving a switch back to Automatic.
                     if (SettingsProviderTrackerSettings.TryParseOverrideRole(value, out BasisBoneTrackedRole role))
                     {
+                        SettingsProviderBodyParts.AllowAtCalibration(role);
                         BasisTrackerRoleOverride.SetOverride(idA, role);
                     }
                     else
@@ -793,7 +1014,7 @@ namespace Basis.BasisUI
             if (BasisTrackerRoleOverride.TryGetOverride(input.UniqueDeviceIdentifier, out BasisBoneTrackedRole chosen))
             {
                 drives = BasisLocalization.Get("trackerLinking.devices.drives.chosen", SettingsProviderTrackerSettings.FormatRole(chosen));
-                state = BasisLocalization.Get("trackerLinking.devices.state.waiting");
+                state = BasisLocalization.Get(BasisSettingsDefaults.IsRoleEnabledForCalibration(chosen) ? "trackerLinking.devices.state.waiting" : "trackerLinking.parts.keptFree");
                 color = caution;
                 return;
             }
@@ -871,10 +1092,15 @@ namespace Basis.BasisUI
             PanelButton button = PanelButton.CreateNew(style, parent);
             button.Descriptor.SetTooltip(WithOldName("trackerLinking.identifyLabel.tooltip", "trackerLinking.identifyLabel"));
             button.OnClicked += () => BasisTrackerIdentifyGizmos.Toggle(input);
+            if (button.ButtonStyling != null)
+            {
+                // The usual mark fills the whole button and hides the text, which has the tracker's colour.
+                button.ButtonStyling.SetIndicatorStyle(Basis.BasisUI.Styling.UiStyleButton.SpawnedIndicatorStyle);
+            }
             return button;
         }
 
-        private static void HideHeader(PanelElementDescriptor group)
+        internal static void HideHeader(PanelElementDescriptor group)
         {
             if (group.Header != null)
             {
@@ -886,7 +1112,7 @@ namespace Basis.BasisUI
         /// The part of a row that opens. Whether it is open is kept by device and not under the row's title, which is
         /// what the page's own sections do, since the title is the name of a device that comes and goes.
         /// </summary>
-        private static PanelElementDescriptor CreateBody(PanelSectionToggle header, RectTransform parent, bool open, Action<RectTransform> build, Action<bool> onExpanded)
+        internal static PanelElementDescriptor CreateBody(PanelSectionToggle header, RectTransform parent, bool open, Action<RectTransform> build, Action<bool> onExpanded)
         {
             PanelElementDescriptor body = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, parent);
             body.SetBackgroundVisible(false);
@@ -995,9 +1221,13 @@ namespace Basis.BasisUI
                 image.material = shape.material;
                 image.sprite = shape.sprite;
                 image.type = Image.Type.Sliced;
+                image.pixelsPerUnitMultiplier = SquareCorners(2f);
             }
             return image;
         }
+
+        /// <summary>The menu's round picture has corners of 50 units. This makes them as small as <paramref name="radius"/>.</summary>
+        internal static float SquareCorners(float radius) => 50f / radius;
     }
 
     /// <summary>Switched on while its list is hidden and out of date; brings it up to date once when it is seen, then switches itself off.</summary>

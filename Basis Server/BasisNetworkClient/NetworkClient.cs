@@ -1,3 +1,4 @@
+using System;
 using Basis.Network.Core;
 
 using static Basis.Network.Core.Serializable.SerializableBasis;
@@ -20,11 +21,23 @@ public class NetworkClient
     /// <param name="IP"></param>
     /// <param name="port"></param>
     /// <param name="ReadyMessage"></param>
-    public NetPeer StartClient(string IP, int port, ReadyMessage ReadyMessage, byte[] AuthenticationMessage, string CompanyName, string ProductName, Configuration Configuration, bool manualMode = false, ushort protocolVersion = 0)
+    /// <param name="attachHandlers">
+    /// Called with the new listener before anything is sent. A transport that raises its events from its
+    /// own thread can deliver the server's login challenge before this method returns, and an event
+    /// without a handler is lost, so the handlers belong here.
+    /// </param>
+    public NetPeer StartClient(string IP, int port, ReadyMessage ReadyMessage, byte[] AuthenticationMessage, string CompanyName, string ProductName, Configuration Configuration, bool manualMode = false, ushort protocolVersion = 0, Action<EventBasedNetListener> attachHandlers = null)
     {
         if (IsInUse == false)
         {
             listener = new EventBasedNetListener();
+            // The challenge is answered through this peer, possibly before Connect has returned it.
+            listener.PeerConnectedEvent += connected =>
+            {
+                peer = connected;
+                connected.ExpectSealedOutbound();
+            };
+            attachHandlers?.Invoke(listener);
             client = BasisNetworkStackRegistry.Create(Configuration.NetworkStackId, listener, Configuration);
             if (manualMode)
                 client.StartManual();
@@ -43,9 +56,17 @@ public class NetworkClient
             ReadyMessage.Serialize(Writer);
             Writer.Put(BasisNetworkVersion.ClientCapabilities);
             ConnectionPayloadHash = BasisDidLoginTranscript.HashConnectionPayload(Writer.Data, PayloadStart, Writer.Length - PayloadStart);
-            peer = client.Connect(IP, port, Writer);
-            peer?.ExpectSealedOutbound();
+            // Set first: a refusal can already have been handled, and cleared it, before Connect returns.
             IsInUse = true;
+            try
+            {
+                peer = client.Connect(IP, port, Writer);
+            }
+            catch
+            {
+                IsInUse = false;
+                throw;
+            }
             return peer;
         }
         else

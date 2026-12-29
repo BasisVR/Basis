@@ -24,7 +24,6 @@ namespace Basis.Scripts.Drivers
     [Serializable]
     public partial class BasisLocalRigDriver
     {
-        public static float MinCutoff = 5.5f, Beta = 3.25f, DerivativeCutoff = 3f, SmoothingStrength = 1f;
         [System.NonSerialized] public PlayableGraph PlayableGraph;
         [System.NonSerialized] public readonly BasisPoseSkeleton PoseSkeleton = new BasisPoseSkeleton();
         [System.NonSerialized] public readonly BasisLocomotionPoseSystem LocomotionPose = new BasisLocomotionPoseSystem();
@@ -145,8 +144,6 @@ namespace Basis.Scripts.Drivers
         }
         public static bool[] SmoothPos = new bool[SlotCount], SmoothRot = new bool[SlotCount];
         public static bool[] EuroPos = new bool[SlotCount], EuroRot = new bool[SlotCount];
-        [Range(0.01f, 60f)] public static float PositionSmoothingHz = 20f;
-        [Range(0.01f, 60f)] public static float RotationSmoothingHz = 25f;
         public double timeAccumulator;
         public static Vector3 sPosHips, sPosHead, sPosLeftFoot, sPosRightFoot, sPosChest, sPosLeftLowerLeg;
         public static Vector3 sPosRightLowerLeg, sPosLeftHand, sPosRightHand, sPosLeftLowerArm, sPosRightLowerArm;
@@ -388,19 +385,19 @@ namespace Basis.Scripts.Drivers
                 default: return false;
             }
         }
-        [NoAutoStaticsCleanup] private static readonly float4[] groupPosTuning = new float4[BasisSmoothingProfiles.GroupCount], groupRotTuning = new float4[BasisSmoothingProfiles.GroupCount];
-        [NoAutoStaticsCleanup] private static readonly bool[] groupOff = new bool[BasisSmoothingProfiles.GroupCount];
-        [NoAutoStaticsCleanup] private static readonly BasisTrackingHardware[] groupHardware = new BasisTrackingHardware[BasisSmoothingProfiles.GroupCount];
-        [NoAutoStaticsCleanup] private static readonly bool[] groupHasDevice = new bool[BasisSmoothingProfiles.GroupCount];
+        [NoAutoStaticsCleanup] private static readonly BasisTrackingHardware[] slotHardware = new BasisTrackingHardware[SlotCount];
+        [NoAutoStaticsCleanup] private static readonly BasisDeviceSmoothing[] slotOwn = new BasisDeviceSmoothing[SlotCount];
+        [NoAutoStaticsCleanup] private static readonly bool[] slotHasDevice = new bool[SlotCount];
         [NoAutoStaticsCleanup] private static readonly float4[] slotPosTuning = new float4[SlotCount], slotRotTuning = new float4[SlotCount];
         [NoAutoStaticsCleanup] private static readonly float2[] slotPosTrail = new float2[SlotCount], slotRotTrail = new float2[SlotCount];
         [NoAutoStaticsCleanup] private static readonly bool[] slotOff = new bool[SlotCount];
-        private static void ResolveGroupHardware()
+        private static void FindSlotDevices()
         {
-            for (int Index = 0; Index < groupHardware.Length; Index++)
+            for (int Index = 0; Index < SlotCount; Index++)
             {
-                groupHardware[Index] = BasisTrackingHardware.Unknown;
-                groupHasDevice[Index] = false;
+                slotHardware[Index] = BasisTrackingHardware.Unknown;
+                slotOwn[Index] = null;
+                slotHasDevice[Index] = false;
             }
             BasisDeviceManagement manager = BasisDeviceManagement.Instance;
             if (manager == null)
@@ -408,92 +405,64 @@ namespace Basis.Scripts.Drivers
                 return;
             }
             var devices = manager.AllInputDevices;
-            for (int Index = 0; Index < devices.Count; Index++)
+            int count = devices.Count;
+            for (int Index = 0; Index < count; Index++)
             {
                 BasisInput device = devices[Index];
-
-                if (device == null || device.IsLinked)
+                if (device == null || device.IsLinked || device.IgnoresPose || !device.TryGetRole(out BasisBoneTrackedRole role))
                 {
                     continue;
                 }
-                if (!device.TryGetRole(out BasisBoneTrackedRole role) || !BasisSmoothingProfiles.TryGetGroupForRole(role, out int group))
+                int slot = SlotForRole(role);
+                if (slot < 0 || (slotHasDevice[slot] && (byte)device.TrackingHardware <= (byte)slotHardware[slot]))
                 {
                     continue;
                 }
-                groupHasDevice[group] = true;
-                if ((byte)device.TrackingHardware > (byte)groupHardware[group])
-                {
-                    groupHardware[group] = device.TrackingHardware;
-                }
+                slotHasDevice[slot] = true;
+                slotHardware[slot] = device.TrackingHardware;
+                slotOwn[slot] = device.TrackerSmoothing;
             }
-            // The shoulders used to be part of the hands, and Auto still goes by the noisier of the two.
-            BasisTrackingHardware hands = groupHardware[(int)BasisSmoothingGroup.Hands], shoulders = groupHardware[(int)BasisSmoothingGroup.Shoulders];
-            groupHardware[(int)BasisSmoothingGroup.Hands] = groupHardware[(int)BasisSmoothingGroup.Shoulders] = (byte)hands > (byte)shoulders ? hands : shoulders;
         }
-        private static bool AnyGroupIsAuto(Basis.BasisUI.BasisSettingsDefaults.SmoothingGroupBindings[] groups)
+        private static void ResolveSmoothing(float deltaTime)
         {
-            for (int Index = 0; Index < BasisSmoothingProfiles.GroupCount; Index++)
+            FindSlotDevices();
+            slotOff[sHead] = true;
+            ResolveHand(sLeftHand, deltaTime);
+            ResolveHand(sRightHand, deltaTime);
+            var parts = Basis.BasisUI.BasisSettingsDefaults.BodySmoothing;
+            int same = -1;
+            string samePreset = null;
+            float sameAmount = 0f;
+            for (int Index = 0; Index < parts.Length; Index++)
             {
-                if (BasisSmoothingProfiles.IsAuto(groups[Index].Preset.RawValue))
+                ref readonly var part = ref parts[Index];
+                int slot = SlotForRole(part.Role);
+                string preset = BasisSmoothingProfiles.Resolve(part.Preset.RawValue, slotHardware[slot]);
+                float amount = part.Amount.RawValue;
+                // Most parts come to the same, which then is worked out once.
+                if (same >= 0 && amount == sameAmount && preset == samePreset)
                 {
-                    return true;
+                    slotOff[slot] = slotOff[same];
+                    slotPosTuning[slot] = slotPosTuning[same];
+                    slotRotTuning[slot] = slotRotTuning[same];
+                    continue;
+                }
+                slotOff[slot] = !BasisTrackerSmoothing.TryGetTuning(preset, slotHardware[slot], part.Values, deltaTime, out slotPosTuning[slot], out slotRotTuning[slot], out _);
+                if (!BasisSmoothingProfiles.IsCustom(preset))
+                {
+                    same = slot;
+                    samePreset = preset;
+                    sameAmount = amount;
                 }
             }
-            return false;
         }
-        private static void ResolveSmoothingGroups(float deltaTime)
+        private static void ResolveHand(int slot, float deltaTime)
         {
-            var groups = Basis.BasisUI.BasisSettingsDefaults.FBIKSmoothingGroups;
-            if (AnyGroupIsAuto(groups))
-            {
-                ResolveGroupHardware();
-            }
-            string bodyProfile = Basis.BasisUI.BasisSettingsDefaults.BodySmoothingProfile.RawValue;
-            float2 handPosTrail = float2.zero, handRotTrail = float2.zero;
-            for (int Index = 0; Index < BasisSmoothingProfiles.GroupCount; Index++)
-            {
-                var bindings = groups[Index];
-                string preset = BasisSmoothingProfiles.Resolve(Index, bindings.Preset.RawValue, bodyProfile, groupHardware[Index]);
-                groupOff[Index] = BasisSmoothingProfiles.IsOff(preset);
-                BasisSmoothingProfile profile;
-                float strength;
-                if (BasisSmoothingProfiles.IsCustom(preset))
-                {
-                    profile = new BasisSmoothingProfile( bindings.MinCutoff.RawValue, bindings.Beta.RawValue, DerivativeCutoff, bindings.PositionHz.RawValue, bindings.RotationHz.RawValue);
-                    strength = Mathf.Max(0f, bindings.Strength.RawValue);
-                }
-                else
-                {
-                    if (!BasisSmoothingProfiles.TryGetPreset(preset, out profile))
-                    {
-                        profile = new BasisSmoothingProfile(MinCutoff, Beta, DerivativeCutoff, PositionSmoothingHz, RotationSmoothingHz);
-                    }
-                    strength = Index == (int)BasisSmoothingGroup.Hands ? TrackerStrength : Mathf.Max(0f, SmoothingStrength);
-                }
-                if (!BasisTrackerSmoothing.TryGetTuning(in profile, strength, deltaTime, out groupPosTuning[Index], out groupRotTuning[Index]))
-                {
-                    groupOff[Index] = true;
-                }
-                if (Index == (int)BasisSmoothingGroup.Hands)
-                {
-                    // The poses come scaled by the device scale, so the distance a hand may trail is too.
-                    handPosTrail = profile.HandPositionTrail * BasisHeightDriver.DeviceScale;
-                    handRotTrail = profile.HandRotationTrail;
-                }
-            }
-            for (int Index = 0; Index < SlotCount; Index++)
-            {
-                byte group = BasisSmoothingProfiles.SlotGroup[Index];
-                slotPosTuning[Index] = groupPosTuning[group];
-                slotRotTuning[Index] = groupRotTuning[group];
-                slotOff[Index] = groupOff[group];
-            }
-            slotPosTrail[sLeftHand] = slotPosTrail[sRightHand] = handPosTrail;
-            slotRotTrail[sLeftHand] = slotRotTrail[sRightHand] = handRotTrail;
-            if (BasisDeviceOverrides.AnySmoothing)
-            {
-                ApplyDeviceSmoothing(deltaTime);
-            }
+            BasisDeviceSmoothing own = slotOwn[slot] ?? BasisDeviceSmoothing.Auto;
+            slotOff[slot] = !BasisTrackerSmoothing.TryGetTuning(own.Preset, slotHardware[slot], in own.Values, deltaTime, out slotPosTuning[slot], out slotRotTuning[slot], out BasisSmoothingProfile profile);
+            // The poses come scaled by the device scale, so the distance a hand may trail is too.
+            slotPosTrail[slot] = profile.HandPositionTrail * BasisHeightDriver.DeviceScale;
+            slotRotTrail[slot] = profile.HandRotationTrail;
         }
         public void OnTPose() => OnTPose(BasisLocalAvatarDriver.CurrentlyTposing);
         public void OnTPose(bool currentlyTposing)
@@ -732,7 +701,8 @@ namespace Basis.Scripts.Drivers
             data.shoulderElevationFactor = Basis.BasisUI.BasisSettingsDefaults.FBIKShoulderElevation.RawValue;
             data.shoulderProtractionFactor = Basis.BasisUI.BasisSettingsDefaults.FBIKShoulderProtraction.RawValue;
             data.shoulderTrackerBlendTime = Basis.BasisUI.BasisSettingsDefaults.FBIKShoulderTrackerBlend.RawValue;
-            data.armSwivelSmoothTime = Basis.BasisUI.BasisSettingsDefaults.FBIKArmSwivelSmoothTime.RawValue;
+            data.armSwivelSmoothTimeLeft = Basis.BasisUI.BasisSettingsDefaults.FBIKLeftArmSwivelSmoothTime.RawValue;
+            data.armSwivelSmoothTimeRight = Basis.BasisUI.BasisSettingsDefaults.FBIKRightArmSwivelSmoothTime.RawValue;
             data.armSwivelMaxRateDeg = Basis.BasisUI.BasisSettingsDefaults.FBIKArmSwivelMaxRate.RawValue;
             data.elbowReachSoftness = Basis.BasisUI.BasisSettingsDefaults.FBIKElbowReachSoftness.RawValue;
             data.kneeReachSoftness = Basis.BasisUI.BasisSettingsDefaults.FBIKKneeReachSoftness.RawValue;
@@ -1035,7 +1005,7 @@ namespace Basis.Scripts.Drivers
         {
             BasisLocalPlayerMarkers.IKDestPrep.Begin();
             EnsureFilterArrays();
-            ResolveSmoothingGroups(deltaTime);
+            ResolveSmoothing(deltaTime);
             BasisLocalPlayerMarkers.IKDestPrep.End();
         }
         void Step02FootIK(float deltaTime)

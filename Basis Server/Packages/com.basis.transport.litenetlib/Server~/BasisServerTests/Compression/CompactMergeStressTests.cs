@@ -542,6 +542,16 @@ public class CompactMergeSoakTests
         public void Dispose() => Manager.Stop();
     }
 
+    /// <summary>
+    /// The server counts a peer when it accepts it, before the client has the accept. Until then the
+    /// client drops unreliable traffic both ways, so a test that expects every message waits for this too.
+    /// </summary>
+    private static void AssertClientsConnected(List<Node> clients)
+    {
+        Assert.True(WaitFor(() => clients.All(c => c.Manager.FirstPeer is { ConnectionState: ConnectionState.Connected }), 20000),
+            $"only {clients.Count(c => c.Manager.FirstPeer is { ConnectionState: ConnectionState.Connected })}/{clients.Count} clients connected");
+    }
+
     private static byte[] Message(int seed, int length)
     {
         byte[] data = new byte[length];
@@ -622,8 +632,7 @@ public class CompactMergeSoakTests
             Assert.True(WaitFor(() => server.Manager.ConnectedPeersCount == clientCount, 20000),
                 $"only {server.Manager.ConnectedPeersCount}/{clientCount} connected");
 
-            foreach (Node client in clients)
-                Assert.True(WaitFor(() => client.Manager.FirstPeer.CompactMergeActive, 10000));
+            AssertClientsConnected(clients);
 
             var serverPeers = new List<NetPeer>();
             server.Manager.GetPeersNonAlloc(serverPeers, ConnectionState.Connected);
@@ -712,8 +721,8 @@ public class CompactMergeSoakTests
             var serverPeers = new List<NetPeer>();
             server.Manager.GetPeersNonAlloc(serverPeers, ConnectionState.Connected);
             Assert.Equal(clientCount, serverPeers.Count);
-            foreach (NetPeer p in serverPeers)
-                Assert.True(WaitFor(() => p.CompactMergeActive, 20000));
+            Assert.All(serverPeers, p => Assert.True(p.CompactMergeActive));
+            AssertClientsConnected(clients);
 
             // Server fans out to every peer, which is the shape the reduction system produces.
             var rng = new Random(555);

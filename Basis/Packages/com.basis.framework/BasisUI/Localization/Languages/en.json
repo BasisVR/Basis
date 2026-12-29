@@ -3859,14 +3859,6 @@
       "value": "Update the displayed tracking measurements with the latest values."
     },
     {
-      "key": "settings.ik.title.bone.tooltip",
-      "value": "Pick which bone's smoothing and calibration settings to edit below."
-    },
-    {
-      "key": "settings.ik.title.useForCalibration.tooltip",
-      "value": "Allow trackers to be assigned to this bone during full-body calibration."
-    },
-    {
       "key": "settings.ik.title.smoothPosition.tooltip",
       "value": "Smooth this bone's position over time to reduce jitter."
     },
@@ -3875,16 +3867,8 @@
       "value": "Smooth this bone's rotation over time to reduce wobble."
     },
     {
-      "key": "settings.ik.title.euroFilteringPosition.tooltip",
-      "value": "Keep this bone's position steady at rest with little lag in motion."
-    },
-    {
-      "key": "settings.ik.title.euroFilteringRotation.tooltip",
-      "value": "Reduce this bone's rotation wobble while staying responsive."
-    },
-    {
       "key": "settings.bodyTracking.calibSphereScale.tooltip",
-      "value": "Resize this bone's calibration sphere so trackers attach more easily."
+      "value": "Size of the drawn calibration region. It only changes the drawing, not the calibration."
     },
     {
       "key": "trackerLinking.advanced.tooltip",
@@ -3947,7 +3931,7 @@
       "value": "Widen every tracker's calibration accept zone. Raise this if a tracker won't bind during full-body calibration."
     },
     { "key": "trackerLinking.figure.count", "value": "{0} of {1} body parts covered" },
-    { "key": "trackerLinking.figure.description", "value": "A coloured part is driven by the device of that colour below." },
+    { "key": "trackerLinking.figure.description", "value": "A coloured part is driven by the device of that colour below. Press a part to open its settings." },
     { "key": "trackerLinking.alsoCalled", "value": "Also called: {0}" },
     { "key": "trackerLinking.devices.attention", "value": "Needs attention" },
     { "key": "trackerLinking.devices.controllers", "value": "Controllers" },
@@ -3993,6 +3977,7 @@
     { "key": "trackerLinking.eyeFace.mouth.description", "value": "Players with face tracking show their own mouth, without lip sync from sound" },
     { "key": "trackerLinking.tuning.notPaired", "value": "No trackers are paired, so nothing here has an effect right now." },
     { "key": "trackerLinking.tuning.feel", "value": "Feel" },
+    { "key": "trackerLinking.pairs", "value": "Tracker Pairs" },
     { "key": "trackerLinking.tuning.feel.description", "value": "How two paired trackers act as one" },
     { "key": "trackerLinking.tuning.feel.tooltip", "value": "Sets all the sliders below at once. Moving one of them makes this Custom." },
     { "key": "trackerLinking.tuning.feel.steady", "value": "Steady" },
@@ -5081,50 +5066,6 @@
     {
       "key": "trackerLinking.trustSteamVRRoles.tooltip",
       "value": "Use the body role SteamVR reports for a tracker instead of working it out during calibration."
-    },
-    {
-      "key": "settings.tracker.steamvr.title",
-      "value": "SteamVR"
-    },
-    {
-      "key": "settings.tracker.steamvr.newestSdk",
-      "value": "Use Newest SteamVR SDK"
-    },
-    {
-      "key": "settings.tracker.steamvr.newestSdk.restart",
-      "value": "Use Newest SteamVR SDK (restart to apply)"
-    },
-    {
-      "key": "settings.tracker.steamvr.newestSdk.tooltip",
-      "value": "Adds the newest SteamVR eye tracking, for headsets like Steam Frame. Needs SteamVR 2.18 or newer, and Proton 11 or newer on Linux. Leave this off if your controllers or hands stop working."
-    },
-    {
-      "key": "settings.tracker.steamvr.newestSdk.restart.title",
-      "value": "Restart Basis?"
-    },
-    {
-      "key": "settings.tracker.steamvr.newestSdk.restart.prompt",
-      "value": "The SteamVR SDK change applies after a restart. Restart now?"
-    },
-    {
-      "key": "settings.tracker.steamvr.newestSdk.restart.now",
-      "value": "Restart Now"
-    },
-    {
-      "key": "settings.tracker.steamvr.newestSdk.restart.later",
-      "value": "Later"
-    },
-    {
-      "key": "settings.tracker.steamvr.eyeGazePrompt.title",
-      "value": "Turn On Eye Tracking?"
-    },
-    {
-      "key": "settings.tracker.steamvr.eyeGazePrompt.detected",
-      "value": "{0} has eye tracking."
-    },
-    {
-      "key": "settings.tracker.steamvr.eyeGazePrompt.body",
-      "value": "Basis reads it through the newest SteamVR SDK, which is off right now. Turn it on? It applies after a restart. If your controllers or hands stop working afterwards, turn off Use Newest SteamVR SDK in Settings under SteamVR."
     },
     {
       "key": "trackerLinking.ignoreHandTracking",
@@ -12523,10 +12464,6 @@
       "value": "Smoothing"
     },
     {
-      "key": "settings.bodyTracking.section.perBone.description",
-      "value": "Calibration assignments and per-bone smoothing for each tracker role."
-    },
-    {
       "key": "settings.bodyTracking.debug.playerMetrics",
       "value": "Player Metrics"
     },
@@ -12867,36 +12804,16 @@
       "value": "Controls how much motion speed affects smoothing behavior. Lower values are steadier; higher values feel more responsive but noisier."
     },
     {
-      "key": "settings.bodyTracking.smoothing.group.head",
-      "value": "Head"
-    },
-    {
-      "key": "settings.bodyTracking.smoothing.group.hands",
-      "value": "Hands"
-    },
-    {
       "key": "settings.bodyTracking.smoothing.group.elbows",
       "value": "Elbows"
-    },
-    {
-      "key": "settings.bodyTracking.smoothing.group.chest",
-      "value": "Chest"
-    },
-    {
-      "key": "settings.bodyTracking.smoothing.group.hips",
-      "value": "Hips"
     },
     {
       "key": "settings.bodyTracking.smoothing.group.knees",
       "value": "Knees"
     },
     {
-      "key": "settings.bodyTracking.smoothing.group.feet",
-      "value": "Feet"
-    },
-    {
       "key": "settings.bodyTracking.smoothing.preset.auto",
-      "value": "Auto"
+      "value": "Automatic"
     },
     {
       "key": "settings.bodyTracking.smoothing.preset.off",
@@ -12927,40 +12844,8 @@
       "value": "Tracker Smoothing"
     },
     {
-      "key": "settings.smoothing.tracker.tooltip",
-      "value": "Calms the hands, what they hold and the models of the controllers. The body has its own smoothing on the Body Tracking page. Both start from the raw device, so their delays never add up."
-    },
-    {
       "key": "settings.smoothing.body",
       "value": "Body Smoothing"
-    },
-    {
-      "key": "settings.smoothing.body.tooltip",
-      "value": "Calms shoulders, elbows, chest, hips, knees and feet. Hands and controllers have their own smoothing on the Tracker Settings page. Both start from the raw device, so their delays never add up."
-    },
-    {
-      "key": "settings.smoothing.device",
-      "value": "Device"
-    },
-    {
-      "key": "settings.smoothing.handsPropsModels",
-      "value": "Hands, props, models"
-    },
-    {
-      "key": "settings.smoothing.bodyResult",
-      "value": "Body"
-    },
-    {
-      "key": "settings.smoothing.thisPage",
-      "value": "this page"
-    },
-    {
-      "key": "settings.smoothing.controllers.tooltip",
-      "value": "Calms your hands, the controller models and whatever you hold. The hand and its controller always move together."
-    },
-    {
-      "key": "settings.smoothing.trackers.tooltip",
-      "value": "Calms the models of all other trackers and what is attached to them, not your body. With this on, a model shows a little later than the tracker moves."
     },
     {
       "key": "settings.smoothing.amount",
@@ -12983,22 +12868,6 @@
       "value": "Shaking: {0}, delay: {1}"
     },
     {
-      "key": "settings.smoothing.sameAsAll",
-      "value": "Same as all"
-    },
-    {
-      "key": "settings.smoothing.sameAsPart",
-      "value": "Same as body part"
-    },
-    {
-      "key": "settings.smoothing.profile",
-      "value": "Profile"
-    },
-    {
-      "key": "settings.smoothing.profile.tooltip",
-      "value": "Counts for every body part that has no choice of its own. Auto picks what suits each kind of tracker."
-    },
-    {
       "key": "settings.smoothing.elbow",
       "value": "Elbow Without a Tracker"
     },
@@ -13007,16 +12876,12 @@
       "value": "Seconds an elbow takes to settle while no tracker is on it. The hand always stays on the controller."
     },
     {
-      "key": "settings.smoothing.parts",
-      "value": "Body Parts"
-    },
-    {
       "key": "settings.smoothing.fine",
       "value": "Fine Tuning"
     },
     {
       "key": "settings.smoothing.fine.tooltip",
-      "value": "The values behind the profile Custom and the choice Standard."
+      "value": "The finer values of Custom."
     },
     {
       "key": "settings.smoothing.rest",
@@ -13035,17 +12900,21 @@
       "value": "How quickly the smoothing lets go as you move faster. Higher means less delay and more shaking on the move."
     },
     {
-      "key": "settings.smoothing.shoulders",
-      "value": "Shoulders"
-    },
-    {
       "key": "settings.smoothing.device.tracker.tooltip",
-      "value": "Only for this device: its hand or its model, and what is attached to it."
+      "value": "Only for this device: its hand or its model, and what is attached to it. Automatic smooths hands. It leaves other trackers as they are, so their models never show late."
     },
-    {
-      "key": "settings.smoothing.device.body.tooltip",
-      "value": "Only for the body part this device drives."
-    },
+    { "key": "settings.smoothing.part.tooltip", "value": "Counts for this body part only, whichever tracker drives it." },
+    { "key": "trackerLinking.parts.title", "value": "Body Parts Without a Tracker" },
+    { "key": "trackerLinking.parts.tooltip", "value": "What counts for this body part as soon as a tracker drives it." },
+    { "key": "trackerLinking.parts.stays", "value": "These settings belong to the body part and stay with it when you change the tracker." },
+    { "key": "trackerLinking.parts.calibration.tooltip", "value": "Calibration may put a tracker here. Choosing this body part for a tracker switches it on." },
+    { "key": "trackerLinking.parts.calibration.hand", "value": "Lets calibration use the controller of this hand as a body tracker. Off for normal play." },
+    { "key": "trackerLinking.parts.keptFree", "value": "Kept free" },
+    { "key": "trackerLinking.parts.fine.tooltip", "value": "Which filters this body part uses, and the finer values of Custom. All filters are normally on." },
+    { "key": "trackerLinking.parts.free", "value": "no tracker" },
+    { "key": "trackerLinking.parts.adaptivePosition", "value": "Adaptive Position" },
+    { "key": "trackerLinking.parts.adaptiveRotation", "value": "Adaptive Rotation" },
+    { "key": "trackerLinking.parts.adaptive.tooltip", "value": "On: calm at rest and quick when you move. Off: the same delay at every speed." },
     {
       "key": "settings.nameplates.title",
       "value": "Nameplates"
@@ -17745,6 +17614,10 @@
       "value": "Audio Modes"
     },
     {
+      "key": "settings.audio.announceShout",
+      "value": "Announce & Shout"
+    },
+    {
       "key": "settings.admin.title.showAnnounceOnMenuBar",
       "value": "Show Announce On Menu Bar"
     },
@@ -20967,10 +20840,6 @@
     {
       "key": "settings.bodyTracking.smoothing.preset.light.tooltip",
       "value": "A little smoothing. Keeps motion responsive while taking the edge off jitter."
-    },
-    {
-      "key": "settings.bodyTracking.smoothing.preset.standard.tooltip",
-      "value": "Uses the values from Fine Tuning on the Body Tracking page. Auto takes these for hardware it does not know."
     },
     {
       "key": "settings.bodyTracking.smoothing.preset.heavy.tooltip",
@@ -24355,6 +24224,26 @@
     {
       "key": "settings.uiColors.tint",
       "value": "Menu Tint"
+    },
+    {
+      "key": "settings.uiColors.background",
+      "value": "Background"
+    },
+    {
+      "key": "settings.uiColors.glow1",
+      "value": "Background Glow 1"
+    },
+    {
+      "key": "settings.uiColors.glow2",
+      "value": "Background Glow 2"
+    },
+    {
+      "key": "settings.uiColors.glow3",
+      "value": "Background Glow 3"
+    },
+    {
+      "key": "settings.uiColors.glow4",
+      "value": "Background Glow 4"
     },
     {
       "key": "settings.uiColors.cards",

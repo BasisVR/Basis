@@ -160,7 +160,10 @@ namespace Valve.VR
                     return null;
                 }
 
-                OpenVR.GetGenericInterface(OpenVR.IVROverlay_Version, ref error);
+                if (OpenVR.Overlay == null)
+                {
+                    error = EVRInitError.Init_InterfaceNotFound;
+                }
                 if (error != EVRInitError.None)
                 {
                     initializedState = InitializedStates.InitializeFailure;
@@ -169,7 +172,10 @@ namespace Valve.VR
                     return null;
                 }
 
-                OpenVR.GetGenericInterface(OpenVR.IVRInput_Version, ref error);
+                if (OpenVR.Input == null)
+                {
+                    error = EVRInitError.Init_InterfaceNotFound;
+                }
                 if (error != EVRInitError.None)
                 {
                     initializedState = InitializedStates.InitializeFailure;

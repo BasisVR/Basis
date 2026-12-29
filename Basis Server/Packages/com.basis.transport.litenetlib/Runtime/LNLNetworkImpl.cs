@@ -22,7 +22,7 @@ namespace Basis.Network.Core
 
         void LiteNetLib.INetEventListener.OnPeerDisconnected(LiteNetLib.NetPeer peer, LiteNetLib.DisconnectInfo disconnectInfo)
         {
-            PeerDisconnectedEvent?.Invoke(peer.BasisPeer, new DisconnectInfo(disconnectInfo));
+            PeerDisconnectedEvent?.Invoke(peer?.BasisPeer, new DisconnectInfo(disconnectInfo));
         }
 
         void LiteNetLib.INetEventListener.OnPeerConnected(LiteNetLib.NetPeer peer)

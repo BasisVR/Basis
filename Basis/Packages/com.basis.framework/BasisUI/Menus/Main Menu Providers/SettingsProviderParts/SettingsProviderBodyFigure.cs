@@ -1,17 +1,20 @@
+using System;
+using Basis.BTween;
 using Basis.Scripts.TransformBinders.BoneControl;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Basis.BasisUI
 {
     /// <summary>
     /// A small body above the device list that shows which parts are driven, each in the colour of its device's row.
-    /// Seen from behind, so left is left. Only drawn anew when the list changes.
+    /// Seen from behind, so left is left. Only drawn anew when the list changes. Pressing a part opens what can be set for it.
     /// </summary>
     internal sealed class SettingsProviderBodyFigure
     {
         private const float Height = 236f;
-        private const float Idle = 0.45f;
+        private const float Idle = 0.45f, Rest = 0.85f;
 
         private readonly struct Part
         {
@@ -51,6 +54,9 @@ namespace Basis.BasisUI
 
         private readonly PanelElementDescriptor _card;
         private readonly Image[] _images = new Image[Parts.Length];
+        private readonly Button[] _buttons = new Button[Parts.Length];
+        private readonly BodyFigurePart[] _hovers = new BodyFigurePart[Parts.Length];
+        private readonly string[] _names = new string[Parts.Length];
         private readonly Color[] _colors = new Color[Parts.Length];
         private readonly bool[] _driven = new bool[Parts.Length];
         private readonly Color _idle;
@@ -60,12 +66,11 @@ namespace Basis.BasisUI
 
         public RectTransform Content => _card.ContentParent;
 
-        public SettingsProviderBodyFigure(RectTransform parent)
+        public SettingsProviderBodyFigure(RectTransform parent, Action<BasisBoneTrackedRole> onPressed)
         {
             _card = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, parent);
             _card.SetDescription(BasisLocalization.Get("trackerLinking.figure.description"));
             _idle = SettingsProviderTrackerSettings.PaletteColor(p => p.FontColor2, SettingsProviderTrackerSettings.MutedFallback);
-            _idle.a = Idle;
 
             GameObject figure = new GameObject("Body", typeof(RectTransform)) { layer = parent.gameObject.layer };
             figure.transform.SetParent(_card.ContentParent, false);
@@ -75,20 +80,28 @@ namespace Basis.BasisUI
             ((RectTransform)figure.transform).sizeDelta = new Vector2(0f, Height);
             for (int Index = 0; Index < Joints.Length; Index++)
             {
-                CreateShape(figure.transform, Joints[Index]).color = _idle;
+                CreateShape(figure.transform, Joints[Index]).color = new Color(_idle.r, _idle.g, _idle.b, Idle);
             }
             for (int Index = 0; Index < Parts.Length; Index++)
             {
-                _images[Index] = CreateShape(figure.transform, Parts[Index].Shape);
+                BasisBoneTrackedRole role = Parts[Index].Role;
+                Image image = _images[Index] = CreateShape(figure.transform, Parts[Index].Shape);
+                image.raycastTarget = true;
+                Button button = _buttons[Index] = image.gameObject.AddComponent<Button>();
+                button.targetGraphic = image;
+                // The headset has nothing to set.
+                button.interactable = SettingsProviderBodyParts.IsPart(role);
+                button.onClick.AddListener(() => onPressed(role));
+                _hovers[Index] = image.gameObject.AddComponent<BodyFigurePart>();
             }
         }
 
         public void Clear()
         {
-            System.Array.Clear(_driven, 0, _driven.Length);
+            Array.Clear(_driven, 0, _driven.Length);
         }
 
-        public void Mark(BasisBoneTrackedRole role, Color color)
+        public void Mark(BasisBoneTrackedRole role, Color color, string device)
         {
             for (int Index = 0; Index < Parts.Length; Index++)
             {
@@ -96,6 +109,7 @@ namespace Basis.BasisUI
                 {
                     _driven[Index] = true;
                     _colors[Index] = color;
+                    _names[Index] = device;
                     return;
                 }
             }
@@ -108,6 +122,11 @@ namespace Basis.BasisUI
             {
                 count += _driven[Index] ? 1 : 0;
                 _images[Index].color = _driven[Index] ? _colors[Index] : _idle;
+                ColorBlock colors = _buttons[Index].colors;
+                colors.normalColor = colors.disabledColor = new Color(1f, 1f, 1f, _driven[Index] ? Rest : Idle);
+                colors.highlightedColor = colors.selectedColor = colors.pressedColor = Color.white;
+                _buttons[Index].colors = colors;
+                _hovers[Index].Text = $"{SettingsProviderTrackerSettings.FormatRole(Parts[Index].Role)}: {(_driven[Index] ? _names[Index] : BasisLocalization.Get("trackerLinking.parts.free"))}";
             }
             if (count != _shownCount)
             {
@@ -133,8 +152,47 @@ namespace Basis.BasisUI
                 image.material = back.material;
                 image.sprite = back.sprite;
                 image.type = Image.Type.Sliced;
+                image.pixelsPerUnitMultiplier = SettingsProviderDeviceList.SquareCorners(4f);
             }
             return image;
+        }
+    }
+
+    /// <summary>Says which part it is and what drives it while the pointer or the selection is on it.</summary>
+    internal sealed class BodyFigurePart : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler
+    {
+        private const float Lift = 1.12f;
+
+        public string Text;
+
+        private bool _shown;
+
+        public void OnPointerEnter(PointerEventData eventData) => Show();
+        public void OnPointerExit(PointerEventData eventData) => Hide();
+        public void OnSelect(BaseEventData eventData) => Show();
+        public void OnDeselect(BaseEventData eventData) => Hide();
+        private void OnDisable() => Hide();
+
+        private void Show()
+        {
+            if (_shown)
+            {
+                return;
+            }
+            _shown = true;
+            UIAnimations.HoverLift(transform, Lift);
+            BasisMainMenu.ShowTooltip(Text, (RectTransform)transform);
+        }
+
+        private void Hide()
+        {
+            if (!_shown)
+            {
+                return;
+            }
+            _shown = false;
+            UIAnimations.HoverReset(transform);
+            BasisMainMenu.HideTooltip();
         }
     }
 }

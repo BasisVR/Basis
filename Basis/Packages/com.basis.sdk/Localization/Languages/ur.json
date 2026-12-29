@@ -1130,6 +1130,7 @@
     { "key": "editor.eyePipeline.oscSuppressed", "value": "OSC میں نظر موجود ہے مگر HMD کو ترجیح حاصل ہے: OSC کی سمت دبا دی گئی۔" },
     { "key": "editor.eyePipeline.hmdSuppressed", "value": "HMD میں نظر موجود ہے مگر OSC کو ترجیح حاصل ہے: HMD کی سمت دبا دی گئی۔" },
     { "key": "editor.eyePipeline.opennessFromOsc", "value": "کھلا پن کا ماخذ: OSC" },
+    { "key": "editor.eyePipeline.opennessFromHmd", "value": "کھلا پن کا ماخذ: HMD" },
     { "key": "editor.eyePipeline.opennessFromNone", "value": "کھلا پن کا ماخذ: کوئی نہیں" },
     { "key": "editor.eyePipeline.output", "value": "آؤٹ پٹ: مشترکہ (موجودہ)" },
     { "key": "editor.eyePipeline.consumers", "value": "استعمال کرنے والے" },

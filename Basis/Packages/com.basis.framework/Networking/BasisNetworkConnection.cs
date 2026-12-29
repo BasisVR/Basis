@@ -158,15 +158,8 @@ namespace Basis.Scripts.Networking
                     // Pass the token into anything that supports cancellation
                     LocalPlayerPeer = NetworkClient.StartClient(
                         ipString, port, readyMessage,
-                        Encoding.UTF8.GetBytes(primitivePassword), companyName, productName, serverConfig, protocolVersion: protocolVersion);
-
-                    NetworkClient.listener.PeerConnectedEvent -= PeerConnectedEvent;
-                    NetworkClient.listener.PeerConnectedEvent += PeerConnectedEvent;
-                    NetworkClient.listener.PeerDisconnectedEvent -= BasisNetworkConnection.HandleDisconnection;
-                    NetworkClient.listener.PeerDisconnectedEvent += BasisNetworkConnection.HandleDisconnection;
-                    BasisNetworkEvents.EnsureInitialized();
-                    NetworkClient.listener.NetworkReceiveEvent -= BasisNetworkEvents.NetworkReceiveEvent;
-                    NetworkClient.listener.NetworkReceiveEvent += BasisNetworkEvents.NetworkReceiveEvent;
+                        Encoding.UTF8.GetBytes(primitivePassword), companyName, productName, serverConfig, protocolVersion: protocolVersion,
+                        attachHandlers: AttachHandlers);
 
                     if (LocalPlayerPeer != null)
                     {
@@ -203,6 +196,20 @@ namespace Basis.Scripts.Networking
         public static void OnDestroy()
         {
             BasisNetworkAvatarCompressor.Dispose();
+        }
+        private static void AttachHandlers(EventBasedNetListener listener)
+        {
+            BasisNetworkEvents.EnsureInitialized();
+            listener.PeerConnectedEvent += PeerConnectedEvent;
+            listener.PeerDisconnectedEvent += (peer, info) =>
+            {
+                // Without a peer no connection was started; whoever called StartClient reports that.
+                if (peer != null)
+                {
+                    HandleDisconnection(peer, info);
+                }
+            };
+            listener.NetworkReceiveEvent += BasisNetworkEvents.NetworkReceiveEvent;
         }
         private static void PeerConnectedEvent(NetPeer peer)
         {

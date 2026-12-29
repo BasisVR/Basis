@@ -29,11 +29,15 @@ namespace Basis.BasisUI
         }
 
         /// <summary>
-        /// The microphone modes only admins may put on their menu bar. Nobody else sees them, and an admin gets or loses them
+        /// The microphone modes only admins may put on their menu bar. Nobody else sees the section, and an admin gets or loses it
         /// while the page is open.
         /// </summary>
-        private static void AddAdminModes(PanelElementDescriptor group, Action rebuildLayout)
+        private static void AddAdminModes(RectTransform container, Action rebuildLayout)
         {
+            PanelSectionToggle section = PanelSectionToggle.CreateNewEntry(container);
+            PanelElementDescriptor group = PanelSectionToggleHelpers.CreateCollapsibleContentGroup(
+                section, container, BasisLocalization.Get("settings.audio.announceShout"), showGroupTitle: false);
+
             PanelToggle announceToggle = PanelToggle.CreateNewEntry(group);
             announceToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.admin.title.showAnnounceOnMenuBar"));
             announceToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.admin.title.showAnnounceOnMenuBar.tooltip"));
@@ -48,13 +52,16 @@ namespace Basis.BasisUI
 
             void ShowForAdmins()
             {
-                announceToggle.Descriptor.SetActive(BasisTalkModeManager.LocalCanAnnounce());
-                shoutToggle.Descriptor.SetActive(BasisTalkModeManager.LocalCanShout());
+                bool announce = BasisTalkModeManager.LocalCanAnnounce(), shout = BasisTalkModeManager.LocalCanShout();
+                announceToggle.Descriptor.SetActive(announce);
+                shoutToggle.Descriptor.SetActive(shout);
+                PanelSectionToggleHelpers.SetSectionVisible(section, group, announce || shout);
                 rebuildLayout();
             }
 
             BasisNetworkManagement.OnlocalPermissionsChanged += ShowForAdmins;
             announceToggle.OnInstanceReleased += () => BasisNetworkManagement.OnlocalPermissionsChanged -= ShowForAdmins;
+            PanelSectionToggleHelpers.FinalizeCollapsibleGroup(section, group, true, _ => rebuildLayout());
             ShowForAdmins();
         }
 
@@ -129,14 +136,14 @@ namespace Basis.BasisUI
                 RebuildLayout();
             };
 
-            AddAdminModes(listenerDampenGroup, RebuildLayout);
-
             SettingsProvider.AddDeveloperGizmoToggle(listenerDampenGroup, "settings.developer.audioRanges", BasisSettingsDefaults.GizmoAudioRanges);
             SettingsProvider.AddDeveloperGizmoToggle(listenerDampenGroup, "settings.developer.audioListenerCone", BasisSettingsDefaults.GizmoAudioListenerCone);
             SettingsProvider.AddDeveloperGizmoToggle(listenerDampenGroup, "settings.developer.audioLevels", BasisSettingsDefaults.GizmoAudioLevels);
 
             PanelSectionToggleHelpers.FinalizeCollapsibleGroup(remotePlayersToggle, listenerDampenGroup, true,
                 _ => RebuildLayout());
+
+            AddAdminModes(container, RebuildLayout);
 
             // ─────────────── ADVANCED ───────────────
             PanelSectionToggle advancedToggle = PanelSectionToggle.CreateNewEntry(container);

@@ -2302,6 +2302,7 @@
     { "key": "editor.eyePipeline.oscSuppressed", "value": "OSC has gaze but HMD is preferred — OSC direction suppressed." },
     { "key": "editor.eyePipeline.hmdSuppressed", "value": "HMD has gaze but OSC is preferred — HMD direction suppressed." },
     { "key": "editor.eyePipeline.opennessFromOsc", "value": "Openness from: OSC" },
+    { "key": "editor.eyePipeline.opennessFromHmd", "value": "Openness from: HMD" },
     { "key": "editor.eyePipeline.opennessFromNone", "value": "Openness from: none" },
     { "key": "editor.eyePipeline.output", "value": "Output — Combined (Current)" },
     { "key": "editor.eyePipeline.consumers", "value": "Consumers" },

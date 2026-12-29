@@ -17,6 +17,22 @@ namespace Basis.Scripts.Drivers
     public static class BasisTrackerSmoothing
     {
         public const float MinStrength = 0.001f;
+        /// <summary>What a choice comes to on this kind of device. False when it means no filter.</summary>
+        public static bool TryGetTuning(string preset, BasisTrackingHardware hardware, in BasisSmoothingValues values, float deltaTime, out float4 positionTuning, out float4 rotationTuning, out BasisSmoothingProfile profile)
+        {
+            preset = BasisSmoothingProfiles.Resolve(preset, hardware);
+            positionTuning = rotationTuning = default;
+            profile = default;
+            if (BasisSmoothingProfiles.IsOff(preset))
+            {
+                return false;
+            }
+            if (!BasisSmoothingProfiles.TryGetPreset(preset, out profile))
+            {
+                profile = BasisSmoothingProfiles.IsCustom(preset) ? values.Profile : BasisSmoothingValues.Default.Profile;
+            }
+            return TryGetTuning(in profile, Mathf.Max(0f, values.Amount), deltaTime, out positionTuning, out rotationTuning);
+        }
         /// <summary>Strength 0 turns smoothing off; between 0 and 1 the cutoffs rise and it fades toward pass-through.</summary>
         public static bool TryGetTuning(in BasisSmoothingProfile profile, float strength, float deltaTime, out float4 positionTuning, out float4 rotationTuning)
         {

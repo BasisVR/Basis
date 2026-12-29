@@ -1,5 +1,6 @@
 using Basis.Scripts.BasisSdk;
 using Basis.Scripts.BasisSdk.Players;
+using Basis.Scripts.Device_Management.EyeTracking;
 using System;
 using System.Collections.Generic;
 using Unity.Mathematics;
@@ -107,6 +108,8 @@ namespace Basis.Scripts.Drivers
         /// </summary>
         public double OpenStartTime;
 
+        private bool _headsetLids;
+
         /// <summary>
         /// Initializes the blink driver with player and avatar data and wires face visibility callbacks.
         /// </summary>
@@ -129,6 +132,7 @@ namespace Basis.Scripts.Drivers
             meshBlendShapeCount = 0;
             meshRenderer = null;
             IsEnabled = false;
+            _headsetLids = false;
 
             if (avatar == null || avatar.FaceBlinkMesh == null || avatar.BlinkViseme == null)
             {
@@ -184,6 +188,17 @@ namespace Basis.Scripts.Drivers
             if (meshRenderer == null)
             {
                 return;
+            }
+            if (BasisEyeTrackingManager.Arbitration.OpennessFromHmd)
+            {
+                SimulateHeadsetLids();
+                return;
+            }
+            if (_headsetLids)
+            {
+                _headsetLids = false;
+                WriteWeight(0f);
+                SetNextBlinkTime(time);
             }
             // Start a blink if scheduled
             if (!IsClosingBlink && !IsOpeningBlink && time >= NextBlinkTime)
@@ -241,6 +256,31 @@ namespace Basis.Scripts.Drivers
                 {
                     IsOpeningBlink = false;
                 }
+            }
+        }
+
+        /// <summary>
+        /// The blink shapes follow the headset's eye openness. They close both eyes at once, so the wider open eye counts.
+        /// </summary>
+        private void SimulateHeadsetLids()
+        {
+            float openness = math.max(BasisEyeTrackingManager.Current.LeftOpenness, BasisEyeTrackingManager.Current.RightOpenness);
+            float weight = 100f * (1f - math.saturate(openness));
+            if (_headsetLids && weight == CurrentWeight)
+            {
+                return;
+            }
+            _headsetLids = true;
+            IsClosingBlink = false;
+            IsOpeningBlink = false;
+            WriteWeight(weight);
+        }
+
+        private void WriteWeight(float weight)
+        {
+            for (int i = 0; i < blendShapeCount; i++)
+            {
+                SafeSetBlendShape(blendShapeIndices[i], weight);
             }
         }
 

@@ -974,7 +974,6 @@ namespace Basis.BasisUI
         // before anything is observed, and to reject readings anatomy cannot produce. See BasisStatedHeight.
         public static BasisSettingsBinding<float> StatedBodyHeight = new("statedbodyheight", new BasisPlatformDefault<float>(0f));
 
-        public static BasisSettingsBinding<string> SelectedBone = new("selectedbone", new BasisPlatformDefault<string>("selectedbone"));
 
         public static BasisSettingsBinding<float> FoveatedRendering = new("foveatedrendering", new BasisPlatformDefault<float>
         {
@@ -1456,22 +1455,6 @@ namespace Basis.BasisUI
         public const float POINTER_SMOOTHING_MAX_LAG_MIN = 1f;
         public const float POINTER_SMOOTHING_MAX_LAG_MAX = 30f;
 
-        // ---------------- GLOBAL ONE EURO PARAMS ----------------
-        public static BasisSettingsBinding<float> FBIKMinCutoff = new("fbikmincutoff", new BasisPlatformDefault<float>(5.5f));
-
-        public static BasisSettingsBinding<float> FBIKBeta = new("fbikbeta", new BasisPlatformDefault<float>(3.25f));
-
-        public static BasisSettingsBinding<float> FBIKDerivativeCutoff = new("fbikderivativecutoff", new BasisPlatformDefault<float>(3f));
-
-        public static BasisSettingsBinding<float> FBIKPositionSmoothingHz =
-            new("fbikpositionsmoothinghz", new BasisPlatformDefault<float>(20f));
-
-        public static BasisSettingsBinding<float> FBIKRotationSmoothingHz =
-            new("fbikrotationsmoothinghz", new BasisPlatformDefault<float>(25f));
-
-        public static BasisSettingsBinding<float> FBIKSmoothingStrength =
-            new("fbiksmoothingstrength", new BasisPlatformDefault<float>(2.5f));
-
         // Before the bindings below: loading one stores its default, and the takeover only fills in what is missing.
         internal static readonly bool SmoothingTakenOver = TakeOverSmoothing();
         private static bool TakeOverSmoothing()
@@ -1487,97 +1470,39 @@ namespace Basis.BasisUI
             return true;
         }
 
-        // ---------------- THE LAYER IN FRONT OF THE BODY ----------------
-        // The hands have their preset with the groups below, this one is for the models of all other trackers and what is attached to them.
-        public static BasisSettingsBinding<string> TrackerSmoothingPreset = new("trackersmoothingpreset", new BasisPlatformDefault<string>(Basis.Scripts.Drivers.BasisSmoothingProfiles.PresetOff));
-        public static BasisSettingsBinding<float> TrackerSmoothingAmount = new("trackersmoothingamount", FBIKSmoothingStrength.DefaultValue);
-        // What every body part on Auto follows.
-        public static BasisSettingsBinding<string> BodySmoothingProfile = new("bodysmoothingprofile", new BasisPlatformDefault<string>(Basis.Scripts.Drivers.BasisSmoothingProfiles.PresetAuto));
-
-        // ---------------- PER-GROUP SMOOTHING PROFILES ----------------
-        // One profile per tracker group so hardware with different noise characteristics can be tuned
-        // independently. Preset picks a tuning curve, or "Custom" to use the five sliders below instead.
-        public struct SmoothingGroupBindings
+        // ---------------- BODY SMOOTHING ----------------
+        /// <summary>How one body part is smoothed. The layer in front of the body is a choice of the device, see BasisDeviceOverrides.</summary>
+        public struct BodySmoothingBindings
         {
-            public string NameKey;
+            public BasisBoneTrackedRole Role;
             public BasisSettingsBinding<string> Preset;
-            public BasisSettingsBinding<float> MinCutoff;
-            public BasisSettingsBinding<float> Beta;
-            public BasisSettingsBinding<float> Strength;
-            public BasisSettingsBinding<float> PositionHz;
-            public BasisSettingsBinding<float> RotationHz;
+            public BasisSettingsBinding<float> Amount, MinCutoff, Beta, DerivativeCutoff, PositionHz, RotationHz;
+
+            public readonly BasisSmoothingValues Values => new BasisSmoothingValues { Amount = Amount.RawValue, MinCutoff = MinCutoff.RawValue, Beta = Beta.RawValue, DerivativeCutoff = DerivativeCutoff.RawValue, PositionHz = PositionHz.RawValue, RotationHz = RotationHz.RawValue };
+            public readonly bool IsDefault => BasisSmoothingProfiles.IsAuto(Preset.RawValue) && Values.IsDefault;
         }
 
-        private const string SmoothingPresetDefault = Basis.Scripts.Drivers.BasisSmoothingProfiles.PresetAuto;
-
-        public static BasisSettingsBinding<string> FBIKSmoothPresetHead = new("fbiksmoothpresethead_v2", new BasisPlatformDefault<string>(SmoothingPresetDefault));
-        public static BasisSettingsBinding<float> FBIKSmoothMinCutoffHead = new("fbiksmoothmincutoffhead", new BasisPlatformDefault<float>(5.5f));
-        public static BasisSettingsBinding<float> FBIKSmoothBetaHead = new("fbiksmoothbetahead", new BasisPlatformDefault<float>(3.25f));
-        public static BasisSettingsBinding<float> FBIKSmoothStrengthHead = new("fbiksmoothstrengthhead", new BasisPlatformDefault<float>(2.5f));
-        public static BasisSettingsBinding<float> FBIKSmoothPosHzHead = new("fbiksmoothposhzhead", new BasisPlatformDefault<float>(20f));
-        public static BasisSettingsBinding<float> FBIKSmoothRotHzHead = new("fbiksmoothrothzhead", new BasisPlatformDefault<float>(25f));
-
-        public static BasisSettingsBinding<string> FBIKSmoothPresetHands = new("fbiksmoothpresethands_v2", new BasisPlatformDefault<string>(SmoothingPresetDefault));
-        public static BasisSettingsBinding<float> FBIKSmoothMinCutoffHands = new("fbiksmoothmincutoffhands", new BasisPlatformDefault<float>(5.5f));
-        public static BasisSettingsBinding<float> FBIKSmoothBetaHands = new("fbiksmoothbetahands", new BasisPlatformDefault<float>(3.25f));
-        public static BasisSettingsBinding<float> FBIKSmoothStrengthHands = new("fbiksmoothstrengthhands", new BasisPlatformDefault<float>(2.5f));
-        public static BasisSettingsBinding<float> FBIKSmoothPosHzHands = new("fbiksmoothposhzhands", new BasisPlatformDefault<float>(20f));
-        public static BasisSettingsBinding<float> FBIKSmoothRotHzHands = new("fbiksmoothrothzhands", new BasisPlatformDefault<float>(25f));
-
-        public static BasisSettingsBinding<string> FBIKSmoothPresetElbows = new("fbiksmoothpresetelbows_v2", new BasisPlatformDefault<string>(SmoothingPresetDefault));
-        public static BasisSettingsBinding<float> FBIKSmoothMinCutoffElbows = new("fbiksmoothmincutoffelbows", new BasisPlatformDefault<float>(5.5f));
-        public static BasisSettingsBinding<float> FBIKSmoothBetaElbows = new("fbiksmoothbetaelbows", new BasisPlatformDefault<float>(3.25f));
-        public static BasisSettingsBinding<float> FBIKSmoothStrengthElbows = new("fbiksmoothstrengthelbows", new BasisPlatformDefault<float>(2.5f));
-        public static BasisSettingsBinding<float> FBIKSmoothPosHzElbows = new("fbiksmoothposhzelbows", new BasisPlatformDefault<float>(20f));
-        public static BasisSettingsBinding<float> FBIKSmoothRotHzElbows = new("fbiksmoothrothzelbows", new BasisPlatformDefault<float>(25f));
-
-        public static BasisSettingsBinding<string> FBIKSmoothPresetChest = new("fbiksmoothpresetchest_v2", new BasisPlatformDefault<string>(SmoothingPresetDefault));
-        public static BasisSettingsBinding<float> FBIKSmoothMinCutoffChest = new("fbiksmoothmincutoffchest", new BasisPlatformDefault<float>(5.5f));
-        public static BasisSettingsBinding<float> FBIKSmoothBetaChest = new("fbiksmoothbetachest", new BasisPlatformDefault<float>(3.25f));
-        public static BasisSettingsBinding<float> FBIKSmoothStrengthChest = new("fbiksmoothstrengthchest", new BasisPlatformDefault<float>(2.5f));
-        public static BasisSettingsBinding<float> FBIKSmoothPosHzChest = new("fbiksmoothposhzchest", new BasisPlatformDefault<float>(20f));
-        public static BasisSettingsBinding<float> FBIKSmoothRotHzChest = new("fbiksmoothrothzchest", new BasisPlatformDefault<float>(25f));
-
-        public static BasisSettingsBinding<string> FBIKSmoothPresetHips = new("fbiksmoothpresethips_v2", new BasisPlatformDefault<string>(SmoothingPresetDefault));
-        public static BasisSettingsBinding<float> FBIKSmoothMinCutoffHips = new("fbiksmoothmincutoffhips", new BasisPlatformDefault<float>(5.5f));
-        public static BasisSettingsBinding<float> FBIKSmoothBetaHips = new("fbiksmoothbetahips", new BasisPlatformDefault<float>(3.25f));
-        public static BasisSettingsBinding<float> FBIKSmoothStrengthHips = new("fbiksmoothstrengthhips", new BasisPlatformDefault<float>(2.5f));
-        public static BasisSettingsBinding<float> FBIKSmoothPosHzHips = new("fbiksmoothposhzhips", new BasisPlatformDefault<float>(20f));
-        public static BasisSettingsBinding<float> FBIKSmoothRotHzHips = new("fbiksmoothrothzhips", new BasisPlatformDefault<float>(25f));
-
-        public static BasisSettingsBinding<string> FBIKSmoothPresetKnees = new("fbiksmoothpresetknees_v2", new BasisPlatformDefault<string>(SmoothingPresetDefault));
-        public static BasisSettingsBinding<float> FBIKSmoothMinCutoffKnees = new("fbiksmoothmincutoffknees", new BasisPlatformDefault<float>(5.5f));
-        public static BasisSettingsBinding<float> FBIKSmoothBetaKnees = new("fbiksmoothbetaknees", new BasisPlatformDefault<float>(3.25f));
-        public static BasisSettingsBinding<float> FBIKSmoothStrengthKnees = new("fbiksmoothstrengthknees", new BasisPlatformDefault<float>(2.5f));
-        public static BasisSettingsBinding<float> FBIKSmoothPosHzKnees = new("fbiksmoothposhzknees", new BasisPlatformDefault<float>(20f));
-        public static BasisSettingsBinding<float> FBIKSmoothRotHzKnees = new("fbiksmoothrothzknees", new BasisPlatformDefault<float>(25f));
-
-        public static BasisSettingsBinding<string> FBIKSmoothPresetFeet = new("fbiksmoothpresetfeet_v2", new BasisPlatformDefault<string>(SmoothingPresetDefault));
-        public static BasisSettingsBinding<float> FBIKSmoothMinCutoffFeet = new("fbiksmoothmincutofffeet", new BasisPlatformDefault<float>(5.5f));
-        public static BasisSettingsBinding<float> FBIKSmoothBetaFeet = new("fbiksmoothbetafeet", new BasisPlatformDefault<float>(3.25f));
-        public static BasisSettingsBinding<float> FBIKSmoothStrengthFeet = new("fbiksmoothstrengthfeet", new BasisPlatformDefault<float>(2.5f));
-        public static BasisSettingsBinding<float> FBIKSmoothPosHzFeet = new("fbiksmoothposhzfeet", new BasisPlatformDefault<float>(20f));
-        public static BasisSettingsBinding<float> FBIKSmoothRotHzFeet = new("fbiksmoothrothzfeet", new BasisPlatformDefault<float>(25f));
-
-        public static BasisSettingsBinding<string> FBIKSmoothPresetShoulders = new("fbiksmoothpresetshoulders", FBIKSmoothPresetHands.DefaultValue);
-        public static BasisSettingsBinding<float> FBIKSmoothMinCutoffShoulders = new("fbiksmoothmincutoffshoulders", FBIKSmoothMinCutoffHands.DefaultValue);
-        public static BasisSettingsBinding<float> FBIKSmoothBetaShoulders = new("fbiksmoothbetashoulders", FBIKSmoothBetaHands.DefaultValue);
-        public static BasisSettingsBinding<float> FBIKSmoothStrengthShoulders = new("fbiksmoothstrengthshoulders", FBIKSmoothStrengthHands.DefaultValue);
-        public static BasisSettingsBinding<float> FBIKSmoothPosHzShoulders = new("fbiksmoothposhzshoulders", FBIKSmoothPosHzHands.DefaultValue);
-        public static BasisSettingsBinding<float> FBIKSmoothRotHzShoulders = new("fbiksmoothrothzshoulders", FBIKSmoothRotHzHands.DefaultValue);
-
-        // Order MUST match Basis.Scripts.Drivers.BasisSmoothingGroup.
-        public static readonly SmoothingGroupBindings[] FBIKSmoothingGroups =
+        public static readonly BodySmoothingBindings[] BodySmoothing = Array.ConvertAll(BasisSmoothingTakeover.Parts, part => new BodySmoothingBindings
         {
-            new() { NameKey = "settings.bodyTracking.smoothing.group.head", Preset = FBIKSmoothPresetHead, MinCutoff = FBIKSmoothMinCutoffHead, Beta = FBIKSmoothBetaHead, Strength = FBIKSmoothStrengthHead, PositionHz = FBIKSmoothPosHzHead, RotationHz = FBIKSmoothRotHzHead },
-            new() { NameKey = "settings.bodyTracking.smoothing.group.hands", Preset = FBIKSmoothPresetHands, MinCutoff = FBIKSmoothMinCutoffHands, Beta = FBIKSmoothBetaHands, Strength = FBIKSmoothStrengthHands, PositionHz = FBIKSmoothPosHzHands, RotationHz = FBIKSmoothRotHzHands },
-            new() { NameKey = "settings.bodyTracking.smoothing.group.elbows", Preset = FBIKSmoothPresetElbows, MinCutoff = FBIKSmoothMinCutoffElbows, Beta = FBIKSmoothBetaElbows, Strength = FBIKSmoothStrengthElbows, PositionHz = FBIKSmoothPosHzElbows, RotationHz = FBIKSmoothRotHzElbows },
-            new() { NameKey = "settings.bodyTracking.smoothing.group.chest", Preset = FBIKSmoothPresetChest, MinCutoff = FBIKSmoothMinCutoffChest, Beta = FBIKSmoothBetaChest, Strength = FBIKSmoothStrengthChest, PositionHz = FBIKSmoothPosHzChest, RotationHz = FBIKSmoothRotHzChest },
-            new() { NameKey = "settings.bodyTracking.smoothing.group.hips", Preset = FBIKSmoothPresetHips, MinCutoff = FBIKSmoothMinCutoffHips, Beta = FBIKSmoothBetaHips, Strength = FBIKSmoothStrengthHips, PositionHz = FBIKSmoothPosHzHips, RotationHz = FBIKSmoothRotHzHips },
-            new() { NameKey = "settings.bodyTracking.smoothing.group.knees", Preset = FBIKSmoothPresetKnees, MinCutoff = FBIKSmoothMinCutoffKnees, Beta = FBIKSmoothBetaKnees, Strength = FBIKSmoothStrengthKnees, PositionHz = FBIKSmoothPosHzKnees, RotationHz = FBIKSmoothRotHzKnees },
-            new() { NameKey = "settings.bodyTracking.smoothing.group.feet", Preset = FBIKSmoothPresetFeet, MinCutoff = FBIKSmoothMinCutoffFeet, Beta = FBIKSmoothBetaFeet, Strength = FBIKSmoothStrengthFeet, PositionHz = FBIKSmoothPosHzFeet, RotationHz = FBIKSmoothRotHzFeet },
-            new() { NameKey = "settings.smoothing.shoulders", Preset = FBIKSmoothPresetShoulders, MinCutoff = FBIKSmoothMinCutoffShoulders, Beta = FBIKSmoothBetaShoulders, Strength = FBIKSmoothStrengthShoulders, PositionHz = FBIKSmoothPosHzShoulders, RotationHz = FBIKSmoothRotHzShoulders },
-        };
+            Role = part.Role,
+            Preset = new(SmoothingKey("preset", part.Role), new BasisPlatformDefault<string>(BasisSmoothingProfiles.PresetAuto)),
+            Amount = new(SmoothingKey("amount", part.Role), new BasisPlatformDefault<float>(BasisSmoothingValues.Default.Amount)),
+            MinCutoff = new(SmoothingKey("mincutoff", part.Role), new BasisPlatformDefault<float>(BasisSmoothingValues.Default.MinCutoff)),
+            Beta = new(SmoothingKey("beta", part.Role), new BasisPlatformDefault<float>(BasisSmoothingValues.Default.Beta)),
+            DerivativeCutoff = new(SmoothingKey("derivativecutoff", part.Role), new BasisPlatformDefault<float>(BasisSmoothingValues.Default.DerivativeCutoff)),
+            PositionHz = new(SmoothingKey("poshz", part.Role), new BasisPlatformDefault<float>(BasisSmoothingValues.Default.PositionHz)),
+            RotationHz = new(SmoothingKey("rothz", part.Role), new BasisPlatformDefault<float>(BasisSmoothingValues.Default.RotationHz)),
+        });
+
+        internal static string SmoothingKey(string value, BasisBoneTrackedRole role) => "bodysmooth" + value + role.ToString().ToLowerInvariant();
+
+        /// <summary>False for a part without a smoothing of its own, like a hand.</summary>
+        public static bool TryGetBodySmoothing(BasisBoneTrackedRole role, out BodySmoothingBindings smoothing)
+        {
+            int index = Array.FindIndex(BasisSmoothingTakeover.Parts, part => part.Role == role);
+            smoothing = index >= 0 ? BodySmoothing[index] : default;
+            return index >= 0;
+        }
 
         // ---------------- HIPS ----------------
         public static BasisSettingsBinding<bool> FBIKHipsSmoothPos =
@@ -1961,7 +1886,6 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<float> CalibSphereScaleRightShoulder = new("calibspherescalerightshoulder", new BasisPlatformDefault<float>(1f));
 
         // ---------------- IK TUNING ----------------
-        public static BasisSettingsBinding<bool> FBIKAdvancedVisible = new("fbikadvancedvisible", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> FBIKElbowHintRotationOnly = new("fbikelbowhintrotationonly", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> FBIKLockHips = new("fbiklockhips", new BasisPlatformDefault<bool>(true));
         public static BasisSettingsBinding<bool> FBIKLockBoth = new("fbiklockboth", new BasisPlatformDefault<bool>(false));
@@ -1969,7 +1893,8 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<float> FBIKShoulderElevation = new("fbikshoulderelevation_v2", new BasisPlatformDefault<float>(1f));
         public static BasisSettingsBinding<float> FBIKShoulderProtraction = new("fbikshoulderprotraction_v2", new BasisPlatformDefault<float>(1f));
         public static BasisSettingsBinding<float> FBIKShoulderTrackerBlend = new("fbikshouldertrackerblend", new BasisPlatformDefault<float>(0.25f));
-        public static BasisSettingsBinding<float> FBIKArmSwivelSmoothTime = new("fbikarmswivelsmoothtime", new BasisPlatformDefault<float>(0.08f));
+        public static BasisSettingsBinding<float> FBIKLeftArmSwivelSmoothTime = new(BasisSmoothingTakeover.LeftElbow, new BasisPlatformDefault<float>(0.08f));
+        public static BasisSettingsBinding<float> FBIKRightArmSwivelSmoothTime = new(BasisSmoothingTakeover.RightElbow, new BasisPlatformDefault<float>(0.08f));
         public static BasisSettingsBinding<float> FBIKArmSwivelMaxRate = new("fbikarmswivelmaxrate", new BasisPlatformDefault<float>(720f));
 
         public static BasisSettingsBinding<float> FBIKElbowReachSoftness = new("fbikelbowreachsoftness", new BasisPlatformDefault<float>(0.2f));
@@ -2108,7 +2033,6 @@ namespace Basis.BasisUI
         // ("vive_tracker_waist", ...). Off by default: most people never set those roles (or
         // leave stale ones), and a wrong announced role is forced with no geometric check.
         public static BasisSettingsBinding<bool> TrustSteamVRRoles = new("trackerlinking_truststeamvrroles", new BasisPlatformDefault<bool>(false));
-        public static BasisSettingsBinding<bool> SteamVRNewestSdk = new("steamvr_newestsdk", new BasisPlatformDefault<bool>(false));
         // Drop the trackers hand-tracking software publishes (HANDL, VRLINKQ_Hand_Left, ...) from
         // full-body calibration — see BasisIgnoredCalibrationTrackers. Off by default: the match is
         // on device name alone, so a real body tracker that happens to share one of those names
@@ -2239,6 +2163,14 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<float> MenuBGGradientCycle = new("menubg_gradientcycle", new BasisPlatformDefault<float>(15f));
         public static BasisSettingsBinding<float> MenuBGAnimationSpeed = new("menubg_animationspeed", new BasisPlatformDefault<float>(1f));
         public static BasisSettingsBinding<float> MenuBGSheen = new("menubg_sheen", new BasisPlatformDefault<float>(0.135f));
+        public static BasisSettingsBinding<string> MenuBGColor = new("menubg_color", new BasisPlatformDefault<string>(""));
+        public static BasisSettingsBinding<string>[] MenuBGGlowColors =
+        {
+            new("menubg_glowcolor1", new BasisPlatformDefault<string>("")),
+            new("menubg_glowcolor2", new BasisPlatformDefault<string>("")),
+            new("menubg_glowcolor3", new BasisPlatformDefault<string>("")),
+            new("menubg_glowcolor4", new BasisPlatformDefault<string>("")),
+        };
         public static BasisSettingsBinding<string> MenuBGCursorGlowColor = new("menubg_cursorglowcolor", new BasisPlatformDefault<string>(""));
         public static BasisSettingsBinding<float> MenuBGCursorGlow = new("menubg_cursorglow", new BasisPlatformDefault<float>(0.18f));
         public static BasisSettingsBinding<float> MenuBGCursorGlowRadius = new("menubg_cursorglowradius", new BasisPlatformDefault<float>(0.3f));
@@ -2443,7 +2375,6 @@ namespace Basis.BasisUI
             UseOpenLipSyncLimit.LoadBindingValue();
             OpenLipSyncMaxSlots.LoadBindingValue();
             PoseLOD.LoadBindingValue();
-            SelectedBone.LoadBindingValue();
             IKMode.LoadBindingValue();
             CalibrationMirror.LoadBindingValue();
             SavedPlayerEyeHeight.LoadBindingValue();
@@ -2937,28 +2868,18 @@ namespace Basis.BasisUI
             ForceRotationSnap.LoadBindingValue();
             RotationSnapDegrees.LoadBindingValue();
 
-            // Global FBIK parameters
             TakeOverSmoothing();
-            TrackerSmoothingPreset.LoadBindingValue();
-            TrackerSmoothingAmount.LoadBindingValue();
-            BodySmoothingProfile.LoadBindingValue();
-            FBIKMinCutoff.LoadBindingValue();
-            FBIKBeta.LoadBindingValue();
-            FBIKDerivativeCutoff.LoadBindingValue();
-            FBIKPositionSmoothingHz.LoadBindingValue();
-            FBIKRotationSmoothingHz.LoadBindingValue();
-
-            for (int Index = 0; Index < FBIKSmoothingGroups.Length; Index++)
+            for (int Index = 0; Index < BodySmoothing.Length; Index++)
             {
-                SmoothingGroupBindings group = FBIKSmoothingGroups[Index];
-                group.Preset.LoadBindingValue();
-                group.MinCutoff.LoadBindingValue();
-                group.Beta.LoadBindingValue();
-                group.Strength.LoadBindingValue();
-                group.PositionHz.LoadBindingValue();
-                group.RotationHz.LoadBindingValue();
+                BodySmoothingBindings part = BodySmoothing[Index];
+                part.Preset.LoadBindingValue();
+                part.Amount.LoadBindingValue();
+                part.MinCutoff.LoadBindingValue();
+                part.Beta.LoadBindingValue();
+                part.DerivativeCutoff.LoadBindingValue();
+                part.PositionHz.LoadBindingValue();
+                part.RotationHz.LoadBindingValue();
             }
-            FBIKSmoothingStrength.LoadBindingValue();
 
             // Hips
             FBIKHipsSmoothPos.LoadBindingValue();
@@ -3083,7 +3004,6 @@ namespace Basis.BasisUI
             CalibSphereScaleRightShoulder.LoadBindingValue();
 
             // IK Collider & Tuning
-            FBIKAdvancedVisible.LoadBindingValue();
             FBIKElbowHintRotationOnly.LoadBindingValue();
             FBIKLockHips.LoadBindingValue();
             FBIKLockBoth.LoadBindingValue();
@@ -3091,7 +3011,8 @@ namespace Basis.BasisUI
             FBIKShoulderElevation.LoadBindingValue();
             FBIKShoulderProtraction.LoadBindingValue();
             FBIKShoulderTrackerBlend.LoadBindingValue();
-            FBIKArmSwivelSmoothTime.LoadBindingValue();
+            FBIKLeftArmSwivelSmoothTime.LoadBindingValue();
+            FBIKRightArmSwivelSmoothTime.LoadBindingValue();
             FBIKArmSwivelMaxRate.LoadBindingValue();
             FBIKElbowReachSoftness.LoadBindingValue();
             FBIKKneeReachSoftness.LoadBindingValue();
@@ -3127,7 +3048,6 @@ namespace Basis.BasisUI
             TrackerLinkingAdvancedVisible.LoadBindingValue();
             TrackerLinkingConnectorVisible.LoadBindingValue();
             TrustSteamVRRoles.LoadBindingValue();
-            SteamVRNewestSdk.LoadBindingValue();
             IgnoreHandTrackingDevices.LoadBindingValue();
             PairingSurprisePenalty.LoadBindingValue();
             PairingSurpriseClamp.LoadBindingValue();
@@ -3241,6 +3161,11 @@ namespace Basis.BasisUI
             MenuBGGradientCycle.LoadBindingValue();
             MenuBGAnimationSpeed.LoadBindingValue();
             MenuBGSheen.LoadBindingValue();
+            MenuBGColor.LoadBindingValue();
+            foreach (BasisSettingsBinding<string> glow in MenuBGGlowColors)
+            {
+                glow.LoadBindingValue();
+            }
             MenuBGCursorGlowColor.LoadBindingValue();
             MenuBGCursorGlow.LoadBindingValue();
             MenuBGCursorGlowRadius.LoadBindingValue();
@@ -3263,54 +3188,6 @@ namespace Basis.BasisUI
             PerformanceBarDetailed.LoadBindingValue();
             GraphicsApi.LoadBindingValue();
             QuestControllerFix.LoadBindingValue();
-            FBIKSmoothPresetHead.LoadBindingValue();
-            FBIKSmoothMinCutoffHead.LoadBindingValue();
-            FBIKSmoothBetaHead.LoadBindingValue();
-            FBIKSmoothStrengthHead.LoadBindingValue();
-            FBIKSmoothPosHzHead.LoadBindingValue();
-            FBIKSmoothRotHzHead.LoadBindingValue();
-            FBIKSmoothPresetHands.LoadBindingValue();
-            FBIKSmoothMinCutoffHands.LoadBindingValue();
-            FBIKSmoothBetaHands.LoadBindingValue();
-            FBIKSmoothStrengthHands.LoadBindingValue();
-            FBIKSmoothPosHzHands.LoadBindingValue();
-            FBIKSmoothRotHzHands.LoadBindingValue();
-            FBIKSmoothPresetElbows.LoadBindingValue();
-            FBIKSmoothMinCutoffElbows.LoadBindingValue();
-            FBIKSmoothBetaElbows.LoadBindingValue();
-            FBIKSmoothStrengthElbows.LoadBindingValue();
-            FBIKSmoothPosHzElbows.LoadBindingValue();
-            FBIKSmoothRotHzElbows.LoadBindingValue();
-            FBIKSmoothPresetChest.LoadBindingValue();
-            FBIKSmoothMinCutoffChest.LoadBindingValue();
-            FBIKSmoothBetaChest.LoadBindingValue();
-            FBIKSmoothStrengthChest.LoadBindingValue();
-            FBIKSmoothPosHzChest.LoadBindingValue();
-            FBIKSmoothRotHzChest.LoadBindingValue();
-            FBIKSmoothPresetHips.LoadBindingValue();
-            FBIKSmoothMinCutoffHips.LoadBindingValue();
-            FBIKSmoothBetaHips.LoadBindingValue();
-            FBIKSmoothStrengthHips.LoadBindingValue();
-            FBIKSmoothPosHzHips.LoadBindingValue();
-            FBIKSmoothRotHzHips.LoadBindingValue();
-            FBIKSmoothPresetKnees.LoadBindingValue();
-            FBIKSmoothMinCutoffKnees.LoadBindingValue();
-            FBIKSmoothBetaKnees.LoadBindingValue();
-            FBIKSmoothStrengthKnees.LoadBindingValue();
-            FBIKSmoothPosHzKnees.LoadBindingValue();
-            FBIKSmoothRotHzKnees.LoadBindingValue();
-            FBIKSmoothPresetFeet.LoadBindingValue();
-            FBIKSmoothMinCutoffFeet.LoadBindingValue();
-            FBIKSmoothBetaFeet.LoadBindingValue();
-            FBIKSmoothStrengthFeet.LoadBindingValue();
-            FBIKSmoothPosHzFeet.LoadBindingValue();
-            FBIKSmoothRotHzFeet.LoadBindingValue();
-            FBIKSmoothPresetShoulders.LoadBindingValue();
-            FBIKSmoothMinCutoffShoulders.LoadBindingValue();
-            FBIKSmoothBetaShoulders.LoadBindingValue();
-            FBIKSmoothStrengthShoulders.LoadBindingValue();
-            FBIKSmoothPosHzShoulders.LoadBindingValue();
-            FBIKSmoothRotHzShoulders.LoadBindingValue();
 
             // Holds its binding privately (JSON blob, not a plain primitive) — reload
             // through its own accessor so a pre-load touch can't pin the default blocklist.

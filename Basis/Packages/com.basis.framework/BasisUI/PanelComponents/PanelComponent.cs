@@ -223,7 +223,13 @@ namespace Basis.BasisUI
                     hint = BasisPanelResetGesture.Hint(this is PanelButton);
                 }
                 if (string.IsNullOrEmpty(hint)) return text;
-                return string.IsNullOrEmpty(text) ? hint : $"{text} — {hint}";
+                hint = $"<b>{hint}</b>";
+                if (string.IsNullOrEmpty(text))
+                {
+                    return hint;
+                }
+                // The bar of the old look has room for one line only.
+                return text + (UiLook.IsNew ? "\n" : "  ") + hint;
             }
         }
 

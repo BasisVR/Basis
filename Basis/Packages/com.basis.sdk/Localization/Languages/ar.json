@@ -1130,6 +1130,7 @@
     { "key": "editor.eyePipeline.oscSuppressed", "value": "لدى OSC نظرة لكن HMD هو المفضّل: تم كبح اتجاه OSC." },
     { "key": "editor.eyePipeline.hmdSuppressed", "value": "لدى HMD نظرة لكن OSC هو المفضّل: تم كبح اتجاه HMD." },
     { "key": "editor.eyePipeline.opennessFromOsc", "value": "الانفتاح من: OSC" },
+    { "key": "editor.eyePipeline.opennessFromHmd", "value": "الانفتاح من: HMD" },
     { "key": "editor.eyePipeline.opennessFromNone", "value": "الانفتاح من: لا شيء" },
     { "key": "editor.eyePipeline.output", "value": "الخرج: المدمج (الحالي)" },
     { "key": "editor.eyePipeline.consumers", "value": "المستهلكون" },

@@ -71,7 +71,7 @@ namespace Basis.IK
         public bool shoulderSolveEnabled;
         public float shoulderElevationFactor, shoulderProtractionFactor, shoulderTrackerBlendTime;
         public bool elbowHintRotationOnly, lockHips, lockBoth;
-        public float armSwivelSmoothTime, armSwivelMaxRateDeg;
+        public float armSwivelSmoothTimeLeft, armSwivelSmoothTimeRight, armSwivelMaxRateDeg;
         public float elbowReachSoftness, kneeReachSoftness;
         public NativeArray<BasisArmState> armState;
         public NativeArray<BasisLegSlotState> legState;

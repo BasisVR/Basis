@@ -75,19 +75,24 @@ public class LiteNetLibDidLoginTests
         int answered = 0;
         try
         {
+            void Attach(EventBasedNetListener listener)
+            {
+                listener.NetworkReceiveEvent += (peer, reader, channel, method) =>
+                {
+                    if (channel == BasisNetworkCommons.AuthIdentityChannel &&
+                        BasisDIDAuthIdentityClient.RespondToChallenge(client, playerKey, player.V, reader, out NetDataWriter writer))
+                    {
+                        Interlocked.Increment(ref answered);
+                        peer.Send(writer, BasisNetworkCommons.AuthIdentityChannel, DeliveryMethod.ReliableOrdered);
+                    }
+                    reader.Recycle();
+                };
+            }
+
             NetPeer clientPeer = client.StartClient("127.0.0.1", port, LifecycleSupport.MakeReady(player.V, "Connie"), new byte[] { 1 },
                 BasisNetworkApplication.DefaultCompanyName, BasisNetworkApplication.DefaultProductName,
-                new Configuration { NetworkStackId = BasisNetworkStackRegistry.LiteNetLibId, HasFileSupport = false });
-            client.listener.NetworkReceiveEvent += (peer, reader, channel, method) =>
-            {
-                if (channel == BasisNetworkCommons.AuthIdentityChannel &&
-                    BasisDIDAuthIdentityClient.RespondToChallenge(client, playerKey, player.V, reader, out NetDataWriter writer))
-                {
-                    Interlocked.Increment(ref answered);
-                    peer.Send(writer, BasisNetworkCommons.AuthIdentityChannel, DeliveryMethod.ReliableOrdered);
-                }
-                reader.Recycle();
-            };
+                new Configuration { NetworkStackId = BasisNetworkStackRegistry.LiteNetLibId, HasFileSupport = false },
+                attachHandlers: Attach);
 
             Assert.True(WaitFor(() => identity.UUIDToNetID(player.V, out _)));
             Assert.Equal(1, Volatile.Read(ref answered));

@@ -8,7 +8,7 @@ namespace Basis.BasisUI
     [DisallowMultipleComponent]
     public sealed class BasisColorSwatch : MonoBehaviour
     {
-        private const float FrameWidth = 2f;
+        private const float FrameWidth = 2f, Corner = 10f;
 
         public Image Frame { get; private set; }
         public Image Fill { get; private set; }
@@ -26,12 +26,12 @@ namespace Basis.BasisUI
             GameObject made = new GameObject(name, typeof(RectTransform)) { layer = parent.gameObject.layer };
             made.transform.SetParent(parent, false);
             BasisColorSwatch swatch = made.AddComponent<BasisColorSwatch>();
-            swatch.Frame = Dress(Add<Image>(made));
+            swatch.Frame = Dress(Add<Image>(made), Corner);
             GameObject inside = new GameObject("Colour", typeof(RectTransform)) { layer = made.layer };
             RectTransform rect = (RectTransform)inside.transform;
             rect.SetParent(made.transform, false);
             Stretch(rect, FrameWidth);
-            swatch.Fill = Dress(Add<Image>(inside));
+            swatch.Fill = Dress(Add<Image>(inside), Corner - FrameWidth);
             swatch.Fill.raycastTarget = false;
             return swatch;
         }
@@ -64,11 +64,11 @@ namespace Basis.BasisUI
             return graphic;
         }
 
-        private static Image Dress(Image image)
+        private static Image Dress(Image image, float corner)
         {
             image.sprite = BasisWorldPanelKit.RoundedSprite;
             image.type = Image.Type.Sliced;
-            image.pixelsPerUnitMultiplier = 1.6f;
+            image.pixelsPerUnitMultiplier = SettingsProviderDeviceList.SquareCorners(corner);
             return image;
         }
 

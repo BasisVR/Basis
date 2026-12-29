@@ -1130,6 +1130,7 @@
     { "key": "editor.eyePipeline.oscSuppressed", "value": "OSC fornisce lo sguardo ma è preferito l'HMD: direzione OSC soppressa." },
     { "key": "editor.eyePipeline.hmdSuppressed", "value": "L'HMD fornisce lo sguardo ma è preferito OSC: direzione HMD soppressa." },
     { "key": "editor.eyePipeline.opennessFromOsc", "value": "Apertura da: OSC" },
+    { "key": "editor.eyePipeline.opennessFromHmd", "value": "Apertura da: HMD" },
     { "key": "editor.eyePipeline.opennessFromNone", "value": "Apertura da: nessuno" },
     { "key": "editor.eyePipeline.output", "value": "Output: combinato (attuale)" },
     { "key": "editor.eyePipeline.consumers", "value": "Consumatori" },

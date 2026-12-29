@@ -9,14 +9,13 @@ using Basis.Scripts.Drivers;
 using Basis.Scripts.TransformBinders.BoneControl;
 using System;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 
 namespace Basis.BasisUI
 {
     /// <summary>
     /// Tracker Settings page, top to bottom: every controller and tracker with all that can be set for it
-    /// (<see cref="SettingsProviderDeviceList"/>) and the switches that count for all of them, eye and face tracking,
+    /// (<see cref="SettingsProviderDeviceList"/>), the body parts and the switches that count for all of them, eye and face tracking,
     /// the sections of other packages, how two paired trackers act as one, then the developer-only tools.
     /// </summary>
     public static class SettingsProviderTrackerSettings
@@ -55,7 +54,6 @@ namespace Basis.BasisUI
             RectTransform tabRoot = tabDesc.ContentParent;
 
             BuildDevicesSection(tabRoot);
-            SettingsProviderSmoothing.BuildTrackerSection(tabRoot);
             BuildEyeFaceSection(tabRoot);
             // Webcam and other tracking added by packages (e.g. MediaPipe).
             SettingsProvider.TrackerSettingsExtraBuilder?.Invoke(tabRoot);
@@ -182,21 +180,7 @@ namespace Basis.BasisUI
             dropdown.AssignEntries(entries, labels);
         }
 
-        internal static string FormatRole(BasisBoneTrackedRole role)
-        {
-            string raw = role.ToString();
-            StringBuilder sb = new StringBuilder(raw.Length + 4);
-            for (int i = 0; i < raw.Length; i++)
-            {
-                char c = raw[i];
-                if (i > 0 && char.IsUpper(c) && char.IsLower(raw[i - 1]))
-                {
-                    sb.Append(' ');
-                }
-                sb.Append(c);
-            }
-            return sb.ToString();
-        }
+        internal static string FormatRole(BasisBoneTrackedRole role) => SettingsProviderControllerConfig.BodyRoleLabel(role);
 
         internal static string BuildTrackerLabel(BasisInput input)
         {
@@ -242,7 +226,6 @@ namespace Basis.BasisUI
                 PanelElementDescriptor all = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, container);
                 all.SetTitle(BasisLocalization.Get("trackerLinking.devices.all"));
                 RectTransform rows = all.ContentParent;
-
                 // Off by default, since most setups leave the roles set in SteamVR empty or out of date.
                 PanelToggle trustSteamVRToggle = PanelToggle.CreateNewEntry(rows);
                 trustSteamVRToggle.Descriptor.SetTitle(BasisLocalization.Get("trackerLinking.trustSteamVRRoles"));
@@ -259,19 +242,17 @@ namespace Basis.BasisUI
 
                 SettingsProvider.AddDeveloperGizmoToggle(rows, "settings.developer.trackerGizmos", BasisSettingsDefaults.TrackerGizmos);
                 SettingsProvider.AddDeveloperGizmoToggle(rows, "settings.developer.linkedTrackerLines", BasisSettingsDefaults.LinkedTrackerLines);
+                SettingsProvider.AddDeveloperGizmoToggle(rows, "settings.developer.calibrationSpheres", BasisSettingsDefaults.GizmoCalibrationSpheres);
             }, true, _ => PanelSectionToggleHelpers.RebuildSectionLayout(section, container));
+            section.Descriptor.AddSearchWords("settings.bodyTracking.section.filter", "settings.bodyTracking.section.smoothing.title");
         }
-
-        private static bool SteamVRSupportedPlatform =>
-            Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor ||
-            Application.platform == RuntimePlatform.LinuxPlayer || Application.platform == RuntimePlatform.LinuxEditor;
 
         private static void BuildTuningSection(RectTransform container)
         {
             PanelSectionToggle section = PanelSectionToggle.CreateNewEntry(container);
-            section.SetTitle(BasisLocalization.Get("ui.advanced"));
-            section.Descriptor.AddSearchWords("trackerLinking.advanced");
-            section.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.advanced.tooltip"));
+            section.SetTitle(BasisLocalization.Get("trackerLinking.pairs"));
+            section.Descriptor.AddSearchWords("trackerLinking.advanced", "ui.advanced");
+            section.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.tuning.feel.description"));
             section.BindToToggle(BasisSettingsDefaults.TrackerLinkingAdvancedVisible);
 
             PanelElementDescriptor group = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, container);
@@ -325,34 +306,9 @@ namespace Basis.BasisUI
             CreateRenamedToggle(container, "trackerLinking.eyeFace.preferOsc", "trackerLinking.eyeTracking.preferOsc", BasisSettingsDefaults.EyeTrackingPreferOsc);
             CreateRenamedToggle(container, "trackerLinking.eyeFace.foveation", "trackerLinking.eyeTracking.autoFoveation", BasisSettingsDefaults.EyeFoveationAutoManage);
             CreateRenamedToggle(container, "trackerLinking.eyeFace.mouth", "settings.main.title.disableLipSyncForFaceTrackedPlayers", BasisSettingsDefaults.DisableLipSyncForFaceTracking);
-            if (SteamVRSupportedPlatform)
-            {
-                CreateNewestSdkToggle(container);
-            }
 
             PanelSectionToggleHelpers.FinalizeBoxedSectionFromIndex(section, container, start, false,
                 _ => PanelSectionToggleHelpers.RebuildSectionLayout(section, container));
-        }
-
-        private static void CreateNewestSdkToggle(RectTransform container)
-        {
-            PanelToggle newestSdkToggle = PanelToggle.CreateNewEntry(container);
-            newestSdkToggle.Descriptor.AddSearchWords("settings.tracker.steamvr.title");
-            newestSdkToggle.AssignBinding(BasisSettingsDefaults.SteamVRNewestSdk);
-            newestSdkToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.tracker.steamvr.newestSdk.tooltip"));
-
-            void SyncRestartNotice(bool _)
-            {
-                newestSdkToggle.Descriptor.SetTitle(BasisSteamVRSdkSetting.NeedsRestart
-                    ? BasisLocalization.Get("settings.tracker.steamvr.newestSdk.restart")
-                    : BasisLocalization.Get("settings.tracker.steamvr.newestSdk"));
-            }
-
-            SyncRestartNotice(false);
-            BasisSettingsDefaults.SteamVRNewestSdk.OnChanged += SyncRestartNotice;
-            newestSdkToggle.OnInstanceReleased += () => BasisSettingsDefaults.SteamVRNewestSdk.OnChanged -= SyncRestartNotice;
-
-            newestSdkToggle.OnValueChanged += _ => BasisSteamVRSdkSetting.OfferRestart();
         }
 
         private static void CreateRenamedToggle(RectTransform parent, string key, string oldKey, BasisSettingsBinding<bool> binding)
@@ -428,12 +384,13 @@ namespace Basis.BasisUI
         {
             BasisSettingsDefaults.TrackerLinkingAdvancedVisible.ResetToDefault();
             BasisSettingsDefaults.TrustSteamVRRoles.ResetToDefault();
-            BasisSettingsDefaults.SteamVRNewestSdk.ResetToDefault();
             BasisSettingsDefaults.IgnoreHandTrackingDevices.ResetToDefault();
             BasisSettingsDefaults.TrackerGizmos.ResetToDefault();
             BasisSettingsDefaults.LinkedTrackerLines.ResetToDefault();
+            BasisSettingsDefaults.GizmoCalibrationSpheres.ResetToDefault();
+            SettingsProviderBodyParts.ResetToDefaults();
             SettingsProviderPairTuning.ResetToDefaults();
-            SettingsProviderSmoothing.ResetTracker();
+            SettingsProviderSmoothing.ResetToDefaults();
             BasisSettingsDefaults.EyeTrackingPreferOsc.ResetToDefault();
             BasisSettingsDefaults.EyeFoveationAutoManage.ResetToDefault();
             BasisSettingsDefaults.DisableLipSyncForFaceTracking.ResetToDefault();
@@ -444,6 +401,7 @@ namespace Basis.BasisUI
             BasisTrackerPairing.ClearAll();
             BasisTrackerIdentifyGizmos.ClearAll();
             BasisDeviceOverrides.ClearAll();
+            BasisSmoothingTakeover.Forget();
             BasisDeviceOffsets.ClearAll(null);
         }
     }

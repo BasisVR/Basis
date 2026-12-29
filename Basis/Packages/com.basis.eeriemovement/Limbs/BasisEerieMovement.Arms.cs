@@ -141,7 +141,7 @@ namespace Basis.IK
             input.HintRotationOnly = elbowHintRotationOnly;
             input.HintRotation = isLeft ? hintRotationLeftHand : hintRotationRightHand;
             input.Dt = poseStream.deltaTime;
-            input.SmoothTime = armSwivelSmoothTime;
+            input.SmoothTime = isLeft ? armSwivelSmoothTimeLeft : armSwivelSmoothTimeRight;
             input.MaxRateDeg = armSwivelMaxRateDeg;
             input.ReachSoftness = elbowReachSoftness;
             BasisArmState scratch = default;

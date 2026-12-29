@@ -69,8 +69,12 @@ namespace Basis.BasisUI
             Func<Color> standard, BasisUiColorSight sight = BasisUiColorSight.Free, bool opacity = false) =>
             new BasisUiColor(group, titleKey, binding) { Slot = slot, Sight = sight, HasOpacity = opacity, Standard = standard };
 
-        internal static BasisUiColor Of(string titleKey, BasisSettingsBinding<string> binding, Func<Color> standard, Action<Color?> preview) =>
-            new BasisUiColor(BasisUiColorGroup.Pointer, titleKey, binding) { Standard = standard, Preview = preview };
+        internal static BasisUiColor Of(BasisUiColorGroup group, string titleKey, BasisSettingsBinding<string> binding, Func<Color> standard,
+            Action<Color?> preview, BasisUiColorSight sight = BasisUiColorSight.Free) =>
+            new BasisUiColor(group, titleKey, binding) { Standard = standard, Preview = preview, Sight = sight };
+
+        /// <summary>Shown by its preview alone, and nothing else in the menu goes by it.</summary>
+        internal bool StandsAlone => Preview != null && Sight == BasisUiColorSight.Free;
     }
 
     /// <summary>
@@ -103,6 +107,11 @@ namespace Basis.BasisUI
             const BasisUiColorSight onGround = BasisUiColorSight.OnGround, underText = BasisUiColorSight.UnderText;
             return new[]
             {
+                BasisUiColor.Of(BasisUiColorGroup.Backgrounds, "settings.uiColors.background", BasisSettingsDefaults.MenuBGColor, () => BasisUIBackgroundCustomization.StandardGround, BasisUIBackgroundCustomization.PreviewGroundColor, underText),
+                BasisUiColor.Of(BasisUiColorGroup.Backgrounds, "settings.uiColors.glow1", BasisSettingsDefaults.MenuBGGlowColors[0], () => BasisUIBackgroundCustomization.StandardGlow(0), color => BasisUIBackgroundCustomization.PreviewGlowColor(0, color)),
+                BasisUiColor.Of(BasisUiColorGroup.Backgrounds, "settings.uiColors.glow2", BasisSettingsDefaults.MenuBGGlowColors[1], () => BasisUIBackgroundCustomization.StandardGlow(1), color => BasisUIBackgroundCustomization.PreviewGlowColor(1, color)),
+                BasisUiColor.Of(BasisUiColorGroup.Backgrounds, "settings.uiColors.glow3", BasisSettingsDefaults.MenuBGGlowColors[2], () => BasisUIBackgroundCustomization.StandardGlow(2), color => BasisUIBackgroundCustomization.PreviewGlowColor(2, color)),
+                BasisUiColor.Of(BasisUiColorGroup.Backgrounds, "settings.uiColors.glow4", BasisSettingsDefaults.MenuBGGlowColors[3], () => BasisUIBackgroundCustomization.StandardGlow(3), color => BasisUIBackgroundCustomization.PreviewGlowColor(3, color)),
                 BasisUiColor.Of(BasisUiColorGroup.Backgrounds, "settings.uiColors.tint", BasisSettingsDefaults.UIPaletteBG1, UiPaletteStyle.BackgroundColor1, oldTitle: "settings.uiStyle.background1"),
                 BasisUiColor.Of(BasisUiColorGroup.Backgrounds, "settings.uiColors.cards", BasisSettingsDefaults.UIPaletteBG3, UiPaletteStyle.BackgroundColor3, underText, true, "settings.uiStyle.background3"),
                 BasisUiColor.Of(BasisUiColorGroup.Backgrounds, "settings.uiColors.dark", BasisSettingsDefaults.UIPaletteBlack, UiPaletteStyle.BlackColor, underText, false, "settings.uiStyle.black"),
@@ -137,10 +146,10 @@ namespace Basis.BasisUI
                 BasisUiColor.Of(BasisUiColorGroup.Voice, "menu.provider.micmode.shout", BasisSettingsDefaults.UIColorShout, UiColorSlot.Shout, () => BasisVoiceColors.Shout, onGround),
                 BasisUiColor.Of(BasisUiColorGroup.Voice, "menu.provider.micmode.noone", BasisSettingsDefaults.UIColorNoOne, UiColorSlot.NoOne, () => BasisVoiceColors.NoOne, onGround),
 
-                BasisUiColor.Of("settings.chat.raycast.color", BasisSettingsDefaults.RaycastLineColor, () => BasisHighlightAccent.For(BasisTargetKind.Press), BasisRaycastLineCustomization.PreviewUiLineColor),
-                BasisUiColor.Of("settings.chat.pickup.highlightColor", BasisSettingsDefaults.HighlightColor, () => BasisHighlightAccent.Current, BasisHighlightConfigOverride.PreviewColor),
-                BasisUiColor.Of("settings.chat.pickup.lineColor", BasisSettingsDefaults.PickupLineColor, () => BasisHighlightAccent.Current, BasisRaycastLineCustomization.PreviewInteractionLineColor),
-                BasisUiColor.Of("settings.chat.menuBackground.cursorGlowColor", BasisSettingsDefaults.MenuBGCursorGlowColor, () => BasisUIBackgroundCustomization.DefaultCursorGlowSwatch, BasisUIBackgroundCustomization.PreviewCursorGlowColor),
+                BasisUiColor.Of(BasisUiColorGroup.Pointer, "settings.chat.raycast.color", BasisSettingsDefaults.RaycastLineColor, () => BasisHighlightAccent.For(BasisTargetKind.Press), BasisRaycastLineCustomization.PreviewUiLineColor),
+                BasisUiColor.Of(BasisUiColorGroup.Pointer, "settings.chat.pickup.highlightColor", BasisSettingsDefaults.HighlightColor, () => BasisHighlightAccent.Current, BasisHighlightConfigOverride.PreviewColor),
+                BasisUiColor.Of(BasisUiColorGroup.Pointer, "settings.chat.pickup.lineColor", BasisSettingsDefaults.PickupLineColor, () => BasisHighlightAccent.Current, BasisRaycastLineCustomization.PreviewInteractionLineColor),
+                BasisUiColor.Of(BasisUiColorGroup.Pointer, "settings.chat.menuBackground.cursorGlowColor", BasisSettingsDefaults.MenuBGCursorGlowColor, () => BasisUIBackgroundCustomization.DefaultCursorGlowSwatch, BasisUIBackgroundCustomization.PreviewCursorGlowColor),
 
                 BasisUiColor.Of(BasisUiColorGroup.None, "settings.uiStyle.background2", BasisSettingsDefaults.UIPaletteBG2, UiPaletteStyle.BackgroundColor2, BasisUiColorSight.Free, true),
                 BasisUiColor.Of(BasisUiColorGroup.None, "settings.uiStyle.layer", BasisSettingsDefaults.UIPaletteLayer, UiPaletteStyle.LayerColor, BasisUiColorSight.Free, true),
@@ -308,7 +317,7 @@ namespace Basis.BasisUI
                     }
                 }
             }
-            if (UiColors.PaletteChanged)
+            if (UiColors.PaletteChanged || TryGetGround(out _))
             {
                 KeepReadable();
             }
@@ -345,8 +354,16 @@ namespace Basis.BasisUI
             };
         }
 
+        private static bool TryGetGround(out Color ground) =>
+            TryGetChosen(Array.FindIndex(All, color => color.Binding == BasisSettingsDefaults.MenuBGColor), out ground);
+
+        /// <summary>What the menu's writing stands on before the tint: the player's own background, or the one it comes with.</summary>
         private static Color StandardGround()
         {
+            if (TryGetGround(out Color own))
+            {
+                return own;
+            }
             Color ground = Color.Lerp(PaletteStandard(UiPaletteStyle.BlackColor), PaletteStandard(UiPaletteStyle.InputFieldColor), UiLook.PanelShade);
             ground.a = 1f;
             return ground;
@@ -386,6 +403,9 @@ namespace Basis.BasisUI
             {
                 color.Preview(value);
                 Previewed?.Invoke();
+            }
+            if (color.StandsAlone)
+            {
                 return;
             }
             ApplyColors();
@@ -398,12 +418,12 @@ namespace Basis.BasisUI
             bool shown = color == _live && UiColorMath.TryParse(saved, out Color value) && UiColorMath.Same(value, _liveColor);
             bool tried = _live != null;
             _live = null;
-            if (shown && color.Preview == null)
+            if (shown && !color.StandsAlone)
             {
                 // Everything has this colour from the dragging already.
                 _applied[Array.IndexOf(All, color)] = saved;
             }
-            else if (tried && color.Preview == null)
+            else if (tried && !color.StandsAlone)
             {
                 _appliedOnce = false;
             }
@@ -418,7 +438,7 @@ namespace Basis.BasisUI
 
         // ---- Sets ----
 
-        private static bool InSets(BasisUiColor color) => color.Preview == null;
+        private static bool InSets(BasisUiColor color) => color.Group != BasisUiColorGroup.Pointer;
 
         /// <summary>The set that is on, null for colours of the player's own.</summary>
         public static BasisUiColorSet CurrentSet()

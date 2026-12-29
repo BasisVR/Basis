@@ -2296,6 +2296,7 @@ namespace LiteNetLib
                     return null;
                 peer = new NetPeer(this, target, outgoingId, connectionNumber, connectionData);
                 AddPeer(peer);
+                peer.SendConnectRequest();
                 return peer;
             }
         }
@@ -2338,6 +2339,7 @@ namespace LiteNetLib
                     return null;
                 peer = new NetPeer(this, target, outgoingId, connectionNumber, connectionData);
                 AddPeer(peer);
+                peer.SendConnectRequest();
                 return peer;
             }
         }

@@ -21,7 +21,7 @@ namespace Basis.BasisUI
         /// <summary>In front of the page and behind the questions, which are at -5.</summary>
         private const float Depth = -3f;
         private const string PlaceKey = "ColorPicker";
-        private const float Width = 860f, WidthWithOpacity = 940f, Height = 740f, Margin = 32f, Gap = 20f;
+        private const float Width = 860f, WidthWithOpacity = 940f, Height = 620f, Margin = 32f, Gap = 20f;
         private const float SquareSize = 400f, StripWidth = 56f, ButtonHeight = 62f;
         private const int SquareTexels = 64, StripTexels = 128;
 
@@ -47,7 +47,7 @@ namespace Basis.BasisUI
         private BasisColorSwatch _swatchNow;
         private readonly List<BasisColorSwatch> _recent = new List<BasisColorSwatch>();
         private PanelTextField _hex;
-        private GameObject _warning;
+        private GameObject _warning, _recentArea;
         private Color _better;
 
         private Texture2D _squareTexture, _hueTexture, _opacityTexture;
@@ -148,7 +148,7 @@ namespace Basis.BasisUI
                 x += StripWidth + Gap;
             }
 
-            float right = _panel.Data.PanelSize.x - Margin * 2f, width = right - x, half = (width - 8f) * 0.5f;
+            float right = _panel.Data.PanelSize.x - Margin, width = right - x, half = (width - 8f) * 0.5f;
             CreateLabel("settings.uiColors.before", new Rect(x, 0f, half, 30f));
             CreateLabel("settings.uiColors.now", new Rect(x + half + 8f, 0f, half, 30f));
             BasisColorSwatch old = CreateSwatch("Before", new Rect(x, 34f, half, 76f));
@@ -164,15 +164,15 @@ namespace Basis.BasisUI
             _hex.ExcludeFromShare = true;
             if (_hex._inputField != null)
             {
+                ShowFieldOnly(_hex);
                 _hex._inputField.characterLimit = 9;
             }
             _hex.OnValueChanged += TakeTyped;
 
-            CreateLabel("settings.uiColors.recent", new Rect(x, 228f, width, 30f));
-            BuildRecent(new Rect(x, 262f, width, SquareSize - 262f));
-
-            BuildWarning(new Rect(Margin, SquareSize + 16f, right - Margin, ButtonHeight));
-            BuildButtons(new Rect(Margin, SquareSize + 16f + ButtonHeight + 14f, right - Margin, ButtonHeight));
+            Rect lower = new Rect(x, 228f, width, SquareSize - 228f);
+            BuildRecent(lower);
+            BuildWarning(lower);
+            BuildButtons(new Rect(Margin, SquareSize + Gap, right - Margin, ButtonHeight));
 
             foreach (BasisColorField field in new[] { _square, _hue, _opacity })
             {
@@ -185,17 +185,52 @@ namespace Basis.BasisUI
             ShowNow();
         }
 
-        private void BuildRecent(Rect area)
+        /// <summary>The text field without the card and the title line it comes in.</summary>
+        private static void ShowFieldOnly(PanelTextField field)
+        {
+            Transform root = field.transform;
+            RectTransform input = (RectTransform)field._inputField.transform;
+            input.SetParent(root, false);
+            foreach (Transform part in root)
+            {
+                part.gameObject.SetActive(part == input);
+            }
+            foreach (Behaviour part in root.GetComponents<Behaviour>())
+            {
+                if (part is Graphic || part is ILayoutController)
+                {
+                    part.enabled = false;
+                }
+            }
+            BasisColorSwatch.Stretch(input, 0f);
+        }
+
+        private GameObject CreateArea(string name, Rect place)
+        {
+            GameObject made = new GameObject(name, typeof(RectTransform)) { layer = gameObject.layer };
+            made.transform.SetParent(_content, false);
+            Place((RectTransform)made.transform, place);
+            return made;
+        }
+
+        private void BuildRecent(Rect place)
         {
             const float gap = 8f;
             const int columns = 4, rows = BasisUiColorRules.RecentCount / columns;
             List<Color> colors = BasisUiColorRules.ReadRecent(BasisSettingsDefaults.UIColorRecent.RawValue);
+            _recentArea = CreateArea("Recent", place);
+            if (colors.Count == 0)
+            {
+                return;
+            }
+            CreateLabel("settings.uiColors.recent", new Rect(0f, 0f, place.width, 30f), _recentArea.transform);
+            Rect area = new Rect(0f, 34f, place.width, place.height - 34f);
             float width = (area.width - gap * (columns - 1)) / columns, height = (area.height - gap * (rows - 1)) / rows;
             for (int Index = 0; Index < colors.Count; Index++)
             {
                 Color color = colors[Index];
-                Rect place = new Rect(area.x + Index % columns * (width + gap), area.y + Index / columns * (height + gap), width, height);
-                BasisColorSwatch swatch = CreateSwatch("Recent " + (Index + 1), place);
+                Rect spot = new Rect(area.x + Index % columns * (width + gap), area.y + Index / columns * (height + gap), width, height);
+                BasisColorSwatch swatch = CreateSwatch("Recent " + (Index + 1), spot, _recentArea.transform);
                 swatch.Color = color;
                 swatch.MakeButton(swatch.gameObject, () => Take(color));
                 _recent.Add(swatch);
@@ -204,13 +239,11 @@ namespace Basis.BasisUI
 
         private void BuildWarning(Rect area)
         {
-            _warning = new GameObject("Hard To Read", typeof(RectTransform)) { layer = gameObject.layer };
-            _warning.transform.SetParent(_content, false);
-            Place((RectTransform)_warning.transform, area);
-            const float buttonWidth = 260f;
-            TextMeshProUGUI text = CreateLabel("settings.uiColors.warning", new Rect(0f, 0f, area.width - buttonWidth - Gap, area.height), _warning.transform);
+            _warning = CreateArea("Hard To Read", area);
+            float textHeight = area.height - ButtonHeight - 10f;
+            TextMeshProUGUI text = CreateLabel("settings.uiColors.warning", new Rect(0f, 0f, area.width, textHeight), _warning.transform);
             text.textWrappingMode = TextWrappingModes.Normal;
-            CreateButton("settings.uiColors.warning.fix", new Rect(area.width - buttonWidth, 0f, buttonWidth, area.height), PanelButton.ButtonStyles.Default, () => Take(_better), _warning.transform);
+            CreateButton("settings.uiColors.warning.fix", new Rect(0f, textHeight + 10f, area.width, ButtonHeight), PanelButton.ButtonStyles.Default, () => Take(_better), _warning.transform);
         }
 
         private void BuildButtons(Rect area)
@@ -248,9 +281,9 @@ namespace Basis.BasisUI
             return label;
         }
 
-        private BasisColorSwatch CreateSwatch(string name, Rect place)
+        private BasisColorSwatch CreateSwatch(string name, Rect place, Transform parent = null)
         {
-            BasisColorSwatch swatch = BasisColorSwatch.Create(_content, name);
+            BasisColorSwatch swatch = BasisColorSwatch.Create(parent != null ? parent : _content, name);
             Place(swatch.Rect, place);
             return swatch;
         }
@@ -435,6 +468,7 @@ namespace Basis.BasisUI
             }
         }
 
+        /// <summary>The warning takes the place of the recent colours, so that nothing moves under the pointer.</summary>
         private void ShowWarning()
         {
             if (_warning == null)
@@ -445,6 +479,10 @@ namespace Basis.BasisUI
             if (_warning.activeSelf != poor)
             {
                 _warning.SetActive(poor);
+            }
+            if (_recentArea.activeSelf == poor)
+            {
+                _recentArea.SetActive(!poor);
             }
         }
 

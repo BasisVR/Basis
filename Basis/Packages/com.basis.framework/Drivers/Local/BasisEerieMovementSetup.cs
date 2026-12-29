@@ -44,7 +44,8 @@ namespace Basis.Scripts.Drivers
             job.shoulderElevationFactor = Basis.BasisUI.BasisSettingsDefaults.FBIKShoulderElevation.RawValue;
             job.shoulderProtractionFactor = Basis.BasisUI.BasisSettingsDefaults.FBIKShoulderProtraction.RawValue;
             job.shoulderTrackerBlendTime = Basis.BasisUI.BasisSettingsDefaults.FBIKShoulderTrackerBlend.RawValue;
-            job.armSwivelSmoothTime = Basis.BasisUI.BasisSettingsDefaults.FBIKArmSwivelSmoothTime.RawValue;
+            job.armSwivelSmoothTimeLeft = Basis.BasisUI.BasisSettingsDefaults.FBIKLeftArmSwivelSmoothTime.RawValue;
+            job.armSwivelSmoothTimeRight = Basis.BasisUI.BasisSettingsDefaults.FBIKRightArmSwivelSmoothTime.RawValue;
             job.armSwivelMaxRateDeg = Basis.BasisUI.BasisSettingsDefaults.FBIKArmSwivelMaxRate.RawValue;
             job.elbowReachSoftness = Basis.BasisUI.BasisSettingsDefaults.FBIKElbowReachSoftness.RawValue;
             job.kneeReachSoftness = Basis.BasisUI.BasisSettingsDefaults.FBIKKneeReachSoftness.RawValue;

@@ -4,481 +4,142 @@ using Basis.Scripts.Device_Management;
 using Basis.Scripts.Device_Management.Devices;
 using Basis.Scripts.Drivers;
 using Basis.Scripts.TransformBinders.BoneControl;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Basis.BasisUI
 {
     /// <summary>
-    /// The two layers of smoothing: the one in front of the body on the Tracker Settings page and with each device,
-    /// the one of the body on the Body Tracking page. Both show the same small picture of what goes where.
+    /// The two layers of smoothing: one for a device and what is on it, one for the body part it drives. Both are chosen in the
+    /// rows of <see cref="SettingsProviderDeviceList"/>, and both go by the kind of device until the player says otherwise.
     /// </summary>
     internal static class SettingsProviderSmoothing
     {
         private const string Key = "settings.smoothing.", PresetKey = "settings.bodyTracking.smoothing.preset.";
+        private const string PositionHzTitle = "settings.bodyTracking.posSmoothingHz.title", RotationHzTitle = "settings.bodyTracking.rotSmoothingHz.title", DerivativeTitle = "settings.bodyTracking.derivativeCutoff.title";
         private const float AmountMax = 10f, CutoffMin = 0.1f, CutoffMax = 10f;
-        private const float PictureRowHeight = 52f, PictureArrowWidth = 26f;
-        private static readonly string[] AllPresets = BasisSmoothingProfiles.PresetOrder;
-        private static readonly string[] ProfilePresets = { BasisSmoothingProfiles.PresetAuto, BasisSmoothingProfiles.PresetOff, BasisSmoothingProfiles.PresetLight, BasisSmoothingProfiles.PresetHeavy, BasisSmoothingProfiles.PresetOptical, BasisSmoothingProfiles.PresetCustom };
-        private static readonly string[] TrackerPresets = { BasisSmoothingProfiles.PresetOff, BasisSmoothingProfiles.PresetAuto, BasisSmoothingProfiles.PresetLight, BasisSmoothingProfiles.PresetHeavy, BasisSmoothingProfiles.PresetOptical };
-        // The first stands for no choice of its own.
-        private static readonly string[] DevicePresets = { BasisSmoothingProfiles.PresetAuto, BasisSmoothingProfiles.PresetOff, BasisSmoothingProfiles.PresetLight, BasisSmoothingProfiles.PresetHeavy, BasisSmoothingProfiles.PresetOptical };
-        private static readonly BasisSmoothingGroup[] BodyParts = { BasisSmoothingGroup.Shoulders, BasisSmoothingGroup.Elbows, BasisSmoothingGroup.Chest, BasisSmoothingGroup.Hips, BasisSmoothingGroup.Knees, BasisSmoothingGroup.Feet };
 
         private static string Get(string name) => BasisLocalization.Get(Key + name);
         private static string PresetName(string preset) => BasisLocalization.Get(PresetKey + preset.ToLowerInvariant());
-        private static string With(string text, string preset) => preset == null ? text : $"{text} ({PresetName(preset)})";
+        private static string AutoLabel(string preset) => preset == null ? PresetName(BasisSmoothingProfiles.PresetAuto) : $"{PresetName(BasisSmoothingProfiles.PresetAuto)} ({PresetName(preset)})";
 
-        // ---- The pages ---------------------------------------------------------------------------
-
-        public static void BuildTrackerSection(RectTransform container)
+        public static void ResetToDefaults()
         {
-            PanelSectionToggle section = null;
-            section = PanelSectionToggleHelpers.CreateCollapsibleBoxedSection(container, BasisLocalization.Get("settings.bodyTracking.section.filter"), () =>
+            for (int Index = 0; Index < BasisSettingsDefaults.BodySmoothing.Length; Index++)
             {
-                AddPicture(container, true);
-                PresetRow controllers = AddGroup(container, container, BasisSmoothingGroup.Hands, BasisLocalization.Get("trackerLinking.devices.controllers"), "controllers.tooltip", ControllersLabel);
-                controllers.Dropdown.Descriptor.AddSearchWords("settings.bodyTracking.smoothing.group.hands");
-                PresetRow trackers = new PresetRow(container, BasisLocalization.Get("trackerLinking.devices.trackers"), "trackers.tooltip", TrackerPresets, TrackersLabel);
-                trackers.Dropdown.AssignBinding(BasisSettingsDefaults.TrackerSmoothingPreset);
-                AddAmount(container, Get("amount"), BasisSettingsDefaults.TrackerSmoothingAmount);
-                AddReadouts(container, () =>
-                {
-                    controllers.Refresh();
-                    trackers.Refresh();
-                });
-            }, false, _ => PanelSectionToggleHelpers.RebuildSectionLayout(section, container));
-            section.Descriptor.SetTooltip(Get("tracker.tooltip"));
-            section.Descriptor.AddSearchWords(Key + "tracker", "settings.bodyTracking.section.smoothing.title");
-        }
-
-        public static void ResetTracker()
-        {
-            BasisSettingsDefaults.TrackerSmoothingPreset.ResetToDefault();
-            BasisSettingsDefaults.TrackerSmoothingAmount.ResetToDefault();
-            ResetGroup(BasisSmoothingGroup.Hands);
-        }
-
-        public static void BuildBodySection(RectTransform content, RectTransform page)
-        {
-            PanelElementDescriptor picture = AddPicture(content, false);
-            PresetRow profile = new PresetRow(content, Get("profile"), "profile.tooltip", ProfilePresets, ProfileLabel);
-            profile.Dropdown.AssignBinding(BasisSettingsDefaults.BodySmoothingProfile);
-            AddAmount(content, Get("amount"), BasisSettingsDefaults.FBIKSmoothingStrength);
-
-            PanelSlider elbow = PanelSlider.CreateAndBind(content, PanelSlider.SliderSettings.Advanced(Get("elbow"), 0f, 0.3f, false, 3, ValueDisplayMode.Raw), BasisSettingsDefaults.FBIKArmSwivelSmoothTime);
-            elbow.Descriptor.SetTooltip(Get("elbow.tooltip"));
-            elbow.Descriptor.AddSearchWords("settings.bodyTracking.armSwivelSmoothTime.title");
-
-            List<PresetRow> parts = new List<PresetRow>(BodyParts.Length);
-            PanelSectionToggle partsSection = null;
-            partsSection = PanelSectionToggleHelpers.CreateCollapsibleBoxedSection(content, Get("parts"), () =>
-            {
-                for (int Index = 0; Index < BodyParts.Length; Index++)
-                {
-                    BasisSmoothingGroup part = BodyParts[Index];
-                    parts.Add(AddGroup(content, page, part, BasisLocalization.Get(BasisSettingsDefaults.FBIKSmoothingGroups[(int)part].NameKey), "profile.tooltip", () => PartLabel(part)));
-                }
-            }, false, _ => PanelSectionToggleHelpers.RebuildSectionLayout(partsSection, page));
-
-            PanelSlider positionHz = null, rotationHz = null;
-            PanelSectionToggle fine = PanelSectionToggle.CreateNewEntry(content);
-            fine.SetTitle(Get("fine"));
-            fine.Descriptor.SetTooltip(Get("fine.tooltip"));
-            fine.Descriptor.SearchStandIn = profile.Dropdown.Descriptor;
-            int start = content.childCount;
-            AddSteadiness(content, Get("rest"), BasisSettingsDefaults.FBIKMinCutoff);
-            AddCatchUp(content, Get("catchUp"), BasisSettingsDefaults.FBIKBeta);
-            positionHz = AddHz(content, null, "settings.bodyTracking.posSmoothingHz.title", BasisSettingsDefaults.FBIKPositionSmoothingHz);
-            rotationHz = AddHz(content, null, "settings.bodyTracking.rotSmoothingHz.title", BasisSettingsDefaults.FBIKRotationSmoothingHz);
-            if (BasisSettingsDefaults.ShowDeveloperTab.RawValue)
-            {
-                PanelSlider derivative = PanelSlider.CreateAndBind(content, PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.derivativeCutoff.title"), 0.1f, 10f, false, 2, ValueDisplayMode.Raw), BasisSettingsDefaults.FBIKDerivativeCutoff);
-                derivative.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.derivativeCutoff.title.tooltip"));
-            }
-            PanelElementDescriptor fineBox = PanelSectionToggleHelpers.FinalizeBoxedSectionFromIndex(fine, content, start, false, _ => PanelSectionToggleHelpers.RebuildSectionLayout(fine, page));
-
-            bool? shownFine = null, shownHz = null;
-            void Show()
-            {
-                profile.Refresh();
-                for (int Index = 0; Index < parts.Count; Index++)
-                {
-                    parts[Index].Refresh();
-                }
-                bool used = UsesFineTuning(), hz = AnyPlainFilter();
-                if (used == shownFine && hz == shownHz)
-                {
-                    return;
-                }
-                shownFine = used;
-                shownHz = hz;
-                positionHz.Descriptor.SetActive(hz);
-                rotationHz.Descriptor.SetActive(hz);
-                PanelSectionToggleHelpers.SetSectionVisible(fine, fineBox, used);
-                if (content.gameObject.activeInHierarchy)
-                {
-                    PanelElementDescriptor.RebuildLayoutChain(content, page);
-                }
-            }
-            Show();
-            profile.Dropdown.OnValueChanged += _ => Show();
-            for (int Index = 0; Index < parts.Count; Index++)
-            {
-                parts[Index].Dropdown.OnValueChanged += _ => Show();
-            }
-            // Which devices there are and what the other page is set to announces nothing here.
-            picture.gameObject.AddComponent<PanelSlowRefresh>().OnRefresh = Show;
-        }
-
-        public static void ResetBody()
-        {
-            BasisSettingsDefaults.BodySmoothingProfile.ResetToDefault();
-            BasisSettingsDefaults.FBIKSmoothingStrength.ResetToDefault();
-            BasisSettingsDefaults.FBIKMinCutoff.ResetToDefault();
-            BasisSettingsDefaults.FBIKBeta.ResetToDefault();
-            BasisSettingsDefaults.FBIKDerivativeCutoff.ResetToDefault();
-            BasisSettingsDefaults.FBIKPositionSmoothingHz.ResetToDefault();
-            BasisSettingsDefaults.FBIKRotationSmoothingHz.ResetToDefault();
-            ResetGroup(BasisSmoothingGroup.Head);
-            for (int Index = 0; Index < BodyParts.Length; Index++)
-            {
-                ResetGroup(BodyParts[Index]);
+                BasisSettingsDefaults.BodySmoothingBindings part = BasisSettingsDefaults.BodySmoothing[Index];
+                part.Preset.ResetToDefault();
+                part.Amount.ResetToDefault();
+                part.MinCutoff.ResetToDefault();
+                part.Beta.ResetToDefault();
+                part.DerivativeCutoff.ResetToDefault();
+                part.PositionHz.ResetToDefault();
+                part.RotationHz.ResetToDefault();
             }
         }
 
-        private static void ResetGroup(BasisSmoothingGroup part)
+        /// <summary>Whether the player set a smoothing for this body part.</summary>
+        internal static bool HasChoice(BasisBoneTrackedRole role)
         {
-            BasisSettingsDefaults.SmoothingGroupBindings group = BasisSettingsDefaults.FBIKSmoothingGroups[(int)part];
-            group.Preset.ResetToDefault();
-            group.MinCutoff.ResetToDefault();
-            group.Beta.ResetToDefault();
-            group.Strength.ResetToDefault();
-            group.PositionHz.ResetToDefault();
-            group.RotationHz.ResetToDefault();
+            return BasisSettingsDefaults.TryGetBodySmoothing(role, out BasisSettingsDefaults.BodySmoothingBindings part) && (!BasisSmoothingProfiles.IsAuto(part.Preset.RawValue) || AmountSet(part.Amount.RawValue));
         }
 
-        // ---- What a choice comes to --------------------------------------------------------------
+        private static bool AmountSet(float amount) => !Mathf.Approximately(amount, BasisSmoothingValues.Default.Amount);
+        // An amount from before it was part of Custom still counts with the other profiles, so there it is shown too.
+        private static bool ShowsAmount(string preset, float amount) => BasisSmoothingProfiles.IsCustom(preset) || (AmountSet(amount) && !BasisSmoothingProfiles.IsOff(preset));
 
-        private static string ControllersLabel()
-        {
-            return With(PresetName(BasisSmoothingProfiles.PresetAuto), BasisLocalRigDriver.TryGetGroupPreset((int)BasisSmoothingGroup.Hands, out string preset) && BasisSmoothingProfiles.IsAuto(HandsPreset) ? preset : null);
-        }
-
-        private static string HandsPreset => BasisSettingsDefaults.FBIKSmoothingGroups[(int)BasisSmoothingGroup.Hands].Preset.RawValue;
-
-        private static string TrackersLabel()
-        {
-            BasisObservableList<BasisInput> devices = BasisDeviceManagement.Instance != null ? BasisDeviceManagement.Instance.AllInputDevices : null;
-            string shared = null;
-            for (int Index = 0; devices != null && Index < devices.Count; Index++)
-            {
-                if (BasisLocalRigDriver.HasTrackerLayer(devices[Index]) && !BasisLocalRigDriver.DrivesHand(devices[Index]) && !Shares(ref shared, BasisSmoothingProfiles.PresetForHardware(devices[Index].TrackingHardware)))
-                {
-                    break;
-                }
-            }
-            return With(PresetName(BasisSmoothingProfiles.PresetAuto), string.IsNullOrEmpty(shared) ? null : shared);
-        }
-
-        // Null before the first, empty once two of them differ.
-        private static bool Shares(ref string shared, string preset)
-        {
-            shared = shared == null || shared == preset ? preset : string.Empty;
-            return shared.Length > 0;
-        }
-
-        private static string ProfileLabel()
-        {
-            string shared = null;
-            if (BasisSmoothingProfiles.IsAuto(BasisSettingsDefaults.BodySmoothingProfile.RawValue))
-            {
-                for (int Index = 0; Index < BodyParts.Length; Index++)
-                {
-                    int group = (int)BodyParts[Index];
-                    if (BasisSmoothingProfiles.IsAuto(BasisSettingsDefaults.FBIKSmoothingGroups[group].Preset.RawValue) && BasisLocalRigDriver.TryGetGroupPreset(group, out string preset) && !Shares(ref shared, preset))
-                    {
-                        break;
-                    }
-                }
-            }
-            return With(PresetName(BasisSmoothingProfiles.PresetAuto), string.IsNullOrEmpty(shared) ? null : shared);
-        }
-
-        private static string PartLabel(BasisSmoothingGroup part)
-        {
-            string profile = BasisSettingsDefaults.BodySmoothingProfile.RawValue;
-            if (BasisSmoothingProfiles.IsAuto(profile))
-            {
-                bool automatic = BasisSmoothingProfiles.IsAuto(BasisSettingsDefaults.FBIKSmoothingGroups[(int)part].Preset.RawValue);
-                profile = BasisLocalRigDriver.TryGetGroupPreset((int)part, out string preset) && automatic ? preset : null;
-            }
-            return With(Get("sameAsAll"), profile);
-        }
-
-        private static string DeviceTrackerLabel(BasisInput device)
-        {
-            string preset;
-            if (BasisLocalRigDriver.DrivesHand(device))
-            {
-                BasisLocalRigDriver.TryGetGroupPreset((int)BasisSmoothingGroup.Hands, out preset);
-            }
-            else
-            {
-                preset = BasisSettingsDefaults.TrackerSmoothingPreset.RawValue;
-                if (BasisSmoothingProfiles.IsAuto(preset))
-                {
-                    preset = BasisSmoothingProfiles.PresetForHardware(device.TrackingHardware);
-                }
-            }
-            return With(Get("sameAsAll"), preset);
-        }
-
-        private static string DeviceBodyLabel(BasisInput device)
-        {
-            string preset = null;
-            if (BasisLocalRigDriver.TryGetBodyGroup(device, out int group))
-            {
-                BasisLocalRigDriver.TryGetGroupPreset(group, out preset);
-            }
-            return With(Get("sameAsPart"), preset);
-        }
-
-        /// <summary>Whether anything takes the shared values: the profile on Custom, a choice of Standard, or a kind of device that is not known.</summary>
-        private static bool UsesFineTuning()
-        {
-            if (BasisSmoothingProfiles.IsCustom(BasisSettingsDefaults.BodySmoothingProfile.RawValue) || HandsPreset == BasisSmoothingProfiles.PresetStandard)
-            {
-                return true;
-            }
-            for (int Index = (int)BasisSmoothingGroup.Hands; Index < BasisSmoothingProfiles.GroupCount; Index++)
-            {
-                bool chosen = BasisSettingsDefaults.FBIKSmoothingGroups[Index].Preset.RawValue == BasisSmoothingProfiles.PresetStandard;
-                if (chosen || (BasisLocalRigDriver.TryGetGroupPreset(Index, out string preset) && preset == BasisSmoothingProfiles.PresetStandard))
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        private static bool AnyPlainFilter()
-        {
-            for (int Index = (int)BasisSmoothingGroup.Hands; Index < BasisSmoothingProfiles.GroupCount; Index++)
-            {
-                if (BasisLocalRigDriver.UsesPlainFilter(Index))
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
+        internal static float SteadinessOf(float cutoff) => Mathf.Clamp01((CutoffMax - cutoff) / (CutoffMax - CutoffMin)) * 100f;
+        internal static float CutoffOf(float steadiness) => CutoffMax - Mathf.Clamp01(steadiness / 100f) * (CutoffMax - CutoffMin);
 
         // ---- Rows --------------------------------------------------------------------------------
 
-        /// <summary>A choice of preset whose Auto, or whose "same as", says what that comes to at the moment.</summary>
+        /// <summary>The choice of a profile, whose Automatic says what that comes to at the moment.</summary>
         private sealed class PresetRow
         {
             public readonly PanelDropdown Dropdown;
-            private readonly string[] _presets;
-            private readonly Func<string> _autoLabel;
+            private readonly Func<string> _automatic;
             private string _shown;
+            private bool _filled;
 
-            public PresetRow(RectTransform parent, string title, string tooltip, string[] presets, Func<string> autoLabel)
+            public PresetRow(RectTransform parent, string title, string tooltip, Func<string> automatic, bool measured)
             {
-                _presets = presets;
-                _autoLabel = autoLabel;
+                _automatic = automatic;
                 Dropdown = PanelDropdown.CreateNewEntry(parent);
-                Dropdown.Descriptor.SetTitle(title);
-                Dropdown.Descriptor.SetTooltip(Get(tooltip));
+                Dropdown.Descriptor.SetTitle(Get(title));
+                Dropdown.Descriptor.SetTooltip(measured ? Get(tooltip) + "\n" + Get("now.description") : Get(tooltip));
+                if (measured)
+                {
+                    Dropdown.Descriptor.AddSearchWords(Key + "now");
+                }
                 Refresh();
             }
 
             public void Refresh()
             {
-                if (Dropdown == null || Dropdown.IsReleased || (_shown != null && Dropdown.DropdownComponent.IsExpanded))
+                if (Dropdown == null || Dropdown.IsReleased || (_filled && Dropdown.DropdownComponent.IsExpanded))
                 {
                     return;
                 }
-                string auto = _autoLabel();
-                if (auto == _shown)
+                string automatic = _automatic();
+                if (_filled && automatic == _shown)
                 {
                     return;
                 }
-                _shown = auto;
-                List<string> labels = new List<string>(_presets.Length), tooltips = new List<string>(_presets.Length);
-                for (int Index = 0; Index < _presets.Length; Index++)
+                _filled = true;
+                _shown = automatic;
+                string[] presets = BasisSmoothingProfiles.PresetOrder;
+                List<string> labels = new List<string>(presets.Length), tooltips = new List<string>(presets.Length);
+                for (int Index = 0; Index < presets.Length; Index++)
                 {
-                    labels.Add(BasisSmoothingProfiles.IsAuto(_presets[Index]) ? auto : PresetName(_presets[Index]));
-                    tooltips.Add(BasisLocalization.Get(PresetKey + _presets[Index].ToLowerInvariant() + ".tooltip"));
+                    labels.Add(BasisSmoothingProfiles.IsAuto(presets[Index]) ? AutoLabel(automatic) : PresetName(presets[Index]));
+                    tooltips.Add(BasisLocalization.Get(PresetKey + presets[Index].ToLowerInvariant() + ".tooltip"));
                 }
-                Dropdown.AssignEntries(new List<string>(_presets), labels, tooltips);
+                Dropdown.AssignEntries(new List<string>(presets), labels, tooltips);
             }
         }
 
-        private static PresetRow AddGroup(RectTransform parent, RectTransform page, BasisSmoothingGroup part, string title, string tooltip, Func<string> autoLabel)
+        /// <summary>The finer values of Custom.</summary>
+        private sealed class FineRows
         {
-            BasisSettingsDefaults.SmoothingGroupBindings group = BasisSettingsDefaults.FBIKSmoothingGroups[(int)part];
-            PresetRow row = new PresetRow(parent, title, tooltip, AllPresets, autoLabel);
-            row.Dropdown.AssignBinding(group.Preset);
+            public readonly PanelSlider Rest, CatchUp, PositionHz, RotationHz, Derivative;
 
-            // Two parts tuned by hand have the same rows, so each says whose it is.
-            PanelSlider rest = AddSteadiness(parent, $"{title}: {Get("rest")}", group.MinCutoff);
-            PanelSlider catchUp = AddCatchUp(parent, $"{title}: {Get("catchUp")}", group.Beta);
-            PanelSlider amount = AddAmount(parent, $"{title}: {Get("amount")}", group.Strength);
-            PanelSlider positionHz = AddHz(parent, title, "settings.bodyTracking.posSmoothingHz.title", group.PositionHz);
-            PanelSlider rotationHz = AddHz(parent, title, "settings.bodyTracking.rotSmoothingHz.title", group.RotationHz);
-            void Show(string preset)
+            public FineRows(RectTransform parent, PanelElementDescriptor standIn)
             {
-                bool custom = BasisSmoothingProfiles.IsCustom(preset), hz = custom && BasisLocalRigDriver.UsesPlainFilter((int)part);
-                rest.Descriptor.SetActive(custom);
-                catchUp.Descriptor.SetActive(custom);
-                amount.Descriptor.SetActive(custom);
-                positionHz.Descriptor.SetActive(hz);
-                rotationHz.Descriptor.SetActive(hz);
+                Rest = Add(parent, Get("rest"), Get("rest.tooltip"), 0f, 100f, 0, ValueDisplayMode.PercentageAsSet, standIn, "settings.bodyTracking.minCutoff.title");
+                CatchUp = Add(parent, Get("catchUp"), Get("catchUp.tooltip"), 0f, 10f, 2, ValueDisplayMode.Percentage, standIn, "settings.bodyTracking.beta.title");
+                PositionHz = Add(parent, BasisLocalization.Get(PositionHzTitle), BasisLocalization.Get(PositionHzTitle + ".tooltip"), 0.01f, 60f, 2, ValueDisplayMode.Raw, standIn, null);
+                RotationHz = Add(parent, BasisLocalization.Get(RotationHzTitle), BasisLocalization.Get(RotationHzTitle + ".tooltip"), 0.01f, 60f, 2, ValueDisplayMode.Raw, standIn, null);
+                if (BasisSettingsDefaults.ShowDeveloperTab.RawValue)
+                {
+                    Derivative = Add(parent, BasisLocalization.Get(DerivativeTitle), BasisLocalization.Get(DerivativeTitle + ".tooltip"), 0.1f, 10f, 2, ValueDisplayMode.Raw, standIn, null);
+                }
             }
-            rest.Descriptor.SearchStandIn = catchUp.Descriptor.SearchStandIn = amount.Descriptor.SearchStandIn = positionHz.Descriptor.SearchStandIn = rotationHz.Descriptor.SearchStandIn = row.Dropdown.Descriptor;
-            Show(row.Dropdown.Value);
-            row.Dropdown.OnValueChanged += value =>
+
+            public void SetVisible(bool custom, bool hz)
             {
-                Show(value);
-                PanelElementDescriptor.RebuildLayoutChain(row.Dropdown.transform.parent as RectTransform, page);
-            };
-            return row;
+                Rest.Descriptor.SetActive(custom);
+                CatchUp.Descriptor.SetActive(custom);
+                PositionHz.Descriptor.SetActive(custom && hz);
+                RotationHz.Descriptor.SetActive(custom && hz);
+                Derivative?.Descriptor.SetActive(custom);
+            }
         }
 
-        private static PanelSlider AddAmount(RectTransform parent, string title, BasisSettingsBinding<float> binding)
+        private static PanelSlider Add(RectTransform parent, string title, string tooltip, float min, float max, int decimals, ValueDisplayMode display, PanelElementDescriptor standIn, string oldNameKey)
         {
-            // The slider used to go to 100. A value from up there still counts, so it is still shown.
-            PanelSlider slider = PanelSlider.CreateAndBind(parent, PanelSlider.SliderSettings.Advanced(title, 0f, Mathf.Max(AmountMax, binding.RawValue), false, 1, ValueDisplayMode.Raw), binding);
-            slider.Descriptor.SetTooltip(Get("amount.tooltip"));
-            slider.Descriptor.AddSearchWords("settings.bodyTracking.smoothingStrength.title");
-            return slider;
-        }
-
-        /// <summary>The setting is a cutoff, where lower is calmer. The row turns it round so that further right is calmer.</summary>
-        private static PanelSlider AddSteadiness(RectTransform parent, string title, BasisSettingsBinding<float> binding)
-        {
-            float standard = binding.DefaultValue.GetDefault(), standardShown = SteadinessOf(standard);
             PanelSlider slider = PanelSlider.CreateNew(parent);
-            slider.SetSliderSettings(PanelSlider.SliderSettings.Advanced(title, 0f, 100f, false, 0, ValueDisplayMode.PercentageAsSet));
-            slider.Descriptor.SetTooltip(Get("rest.tooltip"));
-            slider.Descriptor.AddSearchWords("settings.bodyTracking.minCutoff.title");
-            slider.ShareHooks = new PanelShareHooks { Key = () => binding.BindingKey + ".steadiness" };
-            slider.SetResetDefault(standardShown);
-            slider.SetValueWithoutNotify(SteadinessOf(binding.RawValue));
-            slider.OnValueChanged += value => binding.SetValue(Mathf.Abs(value - standardShown) < 0.001f ? standard : CutoffOf(value));
-            Action<float> follow = value =>
+            slider.SetSliderSettings(PanelSlider.SliderSettings.Advanced(title, min, max, false, decimals, display));
+            slider.Descriptor.SetTooltip(tooltip);
+            slider.Descriptor.SearchStandIn = standIn;
+            if (oldNameKey != null)
             {
-                if (slider != null && !slider.IsReleased)
-                {
-                    slider.SetValueWithoutNotify(SteadinessOf(value));
-                }
-            };
-            binding.OnChanged += follow;
-            slider.OnInstanceReleased += () => binding.OnChanged -= follow;
-            return slider;
-        }
-
-        internal static float SteadinessOf(float cutoff) => Mathf.Clamp01((CutoffMax - cutoff) / (CutoffMax - CutoffMin)) * 100f;
-        internal static float CutoffOf(float steadiness) => CutoffMax - Mathf.Clamp01(steadiness / 100f) * (CutoffMax - CutoffMin);
-
-        private static PanelSlider AddCatchUp(RectTransform parent, string title, BasisSettingsBinding<float> binding)
-        {
-            PanelSlider slider = PanelSlider.CreateAndBind(parent, PanelSlider.SliderSettings.Advanced(title, 0f, 10f, false, 2, ValueDisplayMode.Percentage), binding);
-            slider.Descriptor.SetTooltip(Get("catchUp.tooltip"));
-            slider.Descriptor.AddSearchWords("settings.bodyTracking.beta.title");
-            return slider;
-        }
-
-        private static PanelSlider AddHz(RectTransform parent, string owner, string titleKey, BasisSettingsBinding<float> binding)
-        {
-            string title = BasisLocalization.Get(titleKey);
-            PanelSlider slider = PanelSlider.CreateAndBind(parent, PanelSlider.SliderSettings.Advanced(owner == null ? title : $"{owner}: {title}", 0.01f, 60f, false, 2, ValueDisplayMode.Raw), binding);
-            slider.Descriptor.SetTooltip(BasisLocalization.Get(titleKey + ".tooltip"));
-            return slider;
-        }
-
-        // ---- The picture -------------------------------------------------------------------------
-
-        /// <summary>What goes from the device to the hands and to the body, with this page's layer lit.</summary>
-        private static PanelElementDescriptor AddPicture(RectTransform parent, bool tracker)
-        {
-            PanelElementDescriptor card = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, parent);
-            if (card.Header != null)
-            {
-                card.Header.gameObject.SetActive(false);
+                slider.Descriptor.AddSearchWords(oldNameKey);
             }
-            AddPictureRow(card, Get("tracker"), Get("handsPropsModels"), tracker);
-            AddPictureRow(card, Get("body"), Get("bodyResult"), !tracker);
-            return card;
+            return slider;
         }
 
-        private static void AddPictureRow(PanelElementDescriptor card, string layer, string result, bool lit)
+        private static PanelSlider AddAmount(RectTransform parent, PanelElementDescriptor standIn)
         {
-            Color plain = SettingsProviderTrackerSettings.PaletteColor(p => p.BackgroundColor3, new Color(0.154f, 0.155f, 0.163f));
-            Color accent = SettingsProviderTrackerSettings.PaletteColor(p => p.AccentColor, new Color(0.14f, 0.46f, 0.93f));
-            Color success = SettingsProviderTrackerSettings.PaletteColor(p => p.SuccessColor, new Color(0.09f, 0.8f, 0.47f));
-            GameObject row = new GameObject("Layer", typeof(RectTransform)) { layer = card.gameObject.layer };
-            row.transform.SetParent(card.ContentParent, false);
-            HorizontalLayoutGroup line = row.AddComponent<HorizontalLayoutGroup>();
-            line.childControlWidth = line.childControlHeight = line.childForceExpandHeight = true;
-            line.childForceExpandWidth = false;
-            line.spacing = 6f;
-            SetSize(row, 0f, 1f, PictureRowHeight);
-            AddBox(card, row.transform, Get("device"), plain, 1.1f);
-            AddWord(card, row.transform, ">", 0f, PictureArrowWidth);
-            AddBox(card, row.transform, layer, lit ? accent : plain, 2.2f);
-            AddWord(card, row.transform, ">", 0f, PictureArrowWidth);
-            AddBox(card, row.transform, result, plain, 2.2f);
-            TextMeshProUGUI note = AddWord(card, row.transform, lit ? Get("thisPage") : string.Empty, 1.1f, 0f);
-            note.color = SettingsProviderTrackerSettings.ReadableOn(success, plain);
-        }
-
-        private static void AddBox(PanelElementDescriptor card, Transform row, string text, Color color, float share)
-        {
-            Image box = SettingsProviderDeviceList.CreateBar(row, card);
-            box.color = color;
-            SetSize(box.gameObject, 0f, share, PictureRowHeight);
-            TextMeshProUGUI label = SettingsProviderDeviceList.CreateLabel("Text", box.transform, card.TitleLabel);
-            RectTransform rect = label.rectTransform;
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = new Vector2(8f, 2f);
-            rect.offsetMax = new Vector2(-8f, -2f);
-            Fit(label, text);
-            label.color = SettingsProviderTrackerSettings.ReadableOn(card.TitleLabel.color, color);
-        }
-
-        private static TextMeshProUGUI AddWord(PanelElementDescriptor card, Transform row, string text, float share, float width)
-        {
-            TextMeshProUGUI label = SettingsProviderDeviceList.CreateLabel("Text", row, card.DescriptionLabel);
-            Fit(label, text);
-            SetSize(label.gameObject, width, share, PictureRowHeight);
-            return label;
-        }
-
-        // A long word in some language gets smaller letters, and never runs out of its box.
-        private static void Fit(TextMeshProUGUI label, string text)
-        {
-            float size = label.fontSize;
-            label.alignment = TextAlignmentOptions.Center;
-            label.enableAutoSizing = true;
-            label.fontSizeMax = size;
-            label.fontSizeMin = size * 0.5f;
-            label.textWrappingMode = TextWrappingModes.Normal;
-            label.overflowMode = TextOverflowModes.Ellipsis;
-            label.richText = false;
-            label.SetText(text);
-        }
-
-        private static void SetSize(GameObject target, float width, float share, float height)
-        {
-            LayoutElement layout = target.AddComponent<LayoutElement>();
-            layout.minWidth = layout.preferredWidth = width;
-            layout.flexibleWidth = share;
-            layout.minHeight = layout.preferredHeight = height;
+            return Add(parent, Get("amount"), Get("amount.tooltip"), 0f, AmountMax, 1, ValueDisplayMode.Raw, standIn, "settings.bodyTracking.smoothingStrength.title");
         }
 
         // ---- What it does right now --------------------------------------------------------------
@@ -492,149 +153,290 @@ namespace Basis.BasisUI
                 : SettingsProviderTrackerSettings.PaletteColor(p => p.FontColor2, SettingsProviderTrackerSettings.MutedFallback), text);
         }
 
-        private static string NameOf(BasisInput device)
+        private static bool ShowReadout(PanelDropdown row, BasisSmoothingMeter meter)
         {
-            if (device.TryGetRole(out BasisBoneTrackedRole role))
-            {
-                string name = role.ToString();
-                if (BasisLocalization.TryGet("ui.bodyRole." + char.ToLowerInvariant(name[0]) + name.Substring(1), out string text))
-                {
-                    return text;
-                }
-            }
-            return SettingsProviderTrackerSettings.BuildTrackerLabel(device);
+            string text = meter.Device != null ? ReadoutText(meter) : string.Empty;
+            bool taller = string.IsNullOrEmpty(row.Descriptor.Description) != string.IsNullOrEmpty(text);
+            row.Descriptor.SetRichDescription(text);
+            return taller;
         }
 
-        private static void AddReadouts(RectTransform page, Action refreshChoices)
-        {
-            PanelElementDescriptor card = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, page);
-            card.SetTitle(Get("now"));
-            card.SetDescription(Get("now.description"));
-            SmoothingReadout readout = card.gameObject.AddComponent<SmoothingReadout>();
-            List<PanelElementDescriptor> rows = new List<PanelElementDescriptor>();
-            int shown = -1;
-            readout.OnRefresh = () =>
-            {
-                refreshChoices();
-                BasisObservableList<BasisInput> devices = BasisDeviceManagement.Instance != null ? BasisDeviceManagement.Instance.AllInputDevices : null;
-                int used = 0;
-                for (int Index = 0; devices != null && Index < devices.Count; Index++)
-                {
-                    BasisInput device = devices[Index];
-                    if (!BasisLocalRigDriver.HasTrackerLayer(device))
-                    {
-                        continue;
-                    }
-                    if (used == rows.Count)
-                    {
-                        PanelElementDescriptor added = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, card.ContentParent);
-                        added.TitleLabel.richText = false;
-                        rows.Add(added);
-                        readout.Add();
-                    }
-                    readout.Meters[used].Follow(device, false);
-                    rows[used].SetActive(true);
-                    rows[used].SetTitle(NameOf(device));
-                    rows[used].SetRichDescription(ReadoutText(readout.Meters[used]));
-                    used++;
-                }
-                if (used == shown)
-                {
-                    return;
-                }
-                shown = used;
-                for (int Index = used; Index < rows.Count; Index++)
-                {
-                    rows[Index].SetActive(false);
-                    readout.Meters[Index].Follow(null, false);
-                }
-                PanelElementDescriptor.RebuildLayoutChain(card.ContentParent, page);
-            };
-        }
+        // Only the turn of a shoulder is used, so there is no way to say in millimetres what is left.
+        private static bool MeasuresBody(BasisInput device) => BasisLocalRigDriver.TryGetBodyPart(device, out BasisBoneTrackedRole role) && role != BasisBoneTrackedRole.LeftShoulder && role != BasisBoneTrackedRole.RightShoulder;
 
-        /// <summary>One device's own choice for each layer, with what it does right now under it. Part of a row of <see cref="SettingsProviderDeviceList"/>.</summary>
+        // ---- A device ----------------------------------------------------------------------------
+
+        /// <summary>What a device itself is shown with: a hand and its controller, or the model of a tracker.</summary>
         internal sealed class DeviceControls
         {
             private readonly Func<BasisInput> _driver;
-            private readonly PresetRow _tracker, _body;
-            private readonly SmoothingReadout _readout;
-            private readonly BasisSmoothingMeter _trackerMeter, _bodyMeter;
+            private readonly PresetRow _preset;
+            private readonly PanelSlider _amount;
+            private readonly PanelSectionToggle _fine;
+            private readonly PanelElementDescriptor _fineBody;
+            private readonly BasisSmoothingMeter _meter;
             private readonly RectTransform _page;
+            private FineRows _values;
             private bool _syncing;
 
             public DeviceControls(RectTransform parent, RectTransform page, Func<BasisInput> driver)
             {
                 _driver = driver;
                 _page = page;
-                _tracker = Create(parent, "tracker", "device.tracker.tooltip", false, () => driver() is BasisInput device ? DeviceTrackerLabel(device) : Get("sameAsAll"));
-                _body = Create(parent, "body", "device.body.tooltip", true, () => driver() is BasisInput device ? DeviceBodyLabel(device) : Get("sameAsPart"));
-                _readout = _tracker.Dropdown.gameObject.AddComponent<SmoothingReadout>();
-                _trackerMeter = _readout.Add();
-                _bodyMeter = _readout.Add();
-                _readout.OnRefresh = Refresh;
+                _preset = new PresetRow(parent, "tracker", "device.tracker.tooltip", Automatic, true);
+                _preset.Dropdown.ShareHooks = new PanelShareHooks { LocationOnly = true };
+                _preset.Dropdown.OnValueChanged += value => Store(value, null);
+                _amount = Follow(AddAmount(parent, _preset.Dropdown.Descriptor), BasisSmoothingValues.Default.Amount, (ref BasisSmoothingValues values, float value) => values.Amount = value);
+                _fine = PanelSectionToggle.CreateNewEntry(parent);
+                _fine.SetTitle(Get("fine"));
+                _fine.Descriptor.SetTooltip(Get("fine.tooltip"));
+                _fine.Descriptor.SearchStandIn = _preset.Dropdown.Descriptor;
+                _fineBody = SettingsProviderDeviceList.CreateBody(_fine, parent, false, BuildFine, expanded => PanelElementDescriptor.RebuildLayoutChain(expanded ? _fineBody.ContentParent : parent, _page));
+                SmoothingReadout readout = _preset.Dropdown.gameObject.AddComponent<SmoothingReadout>();
+                _meter = readout.Add();
+                readout.OnRefresh = Refresh;
             }
 
-            private PresetRow Create(RectTransform parent, string title, string tooltip, bool body, Func<string> label)
+            private delegate void Setter(ref BasisSmoothingValues values, float value);
+
+            private PanelSlider Follow(PanelSlider slider, float standard, Setter set)
             {
-                PresetRow row = new PresetRow(parent, Get(title), tooltip, DevicePresets, label);
-                row.Dropdown.ShareHooks = new PanelShareHooks { LocationOnly = true };
-                row.Dropdown.OnValueChanged += value =>
+                if (slider == null)
                 {
-                    BasisInput device = _driver();
-                    if (!_syncing && device != null)
-                    {
-                        BasisDeviceOverrides.SetSmoothing(device.OverrideKey, body, value);
-                    }
-                };
-                return row;
+                    return null;
+                }
+                slider.ShareHooks = new PanelShareHooks { LocationOnly = true };
+                slider.SetResetDefault(standard);
+                slider.OnValueChanged += value => Store(null, (ref BasisSmoothingValues values) => set(ref values, value));
+                return slider;
             }
 
-            /// <summary>Takes over what the device has now, and which layers reach it.</summary>
+            private delegate void Change(ref BasisSmoothingValues values);
+
+            private void Store(string preset, Change change)
+            {
+                BasisInput device = _driver();
+                if (_syncing || device == null)
+                {
+                    return;
+                }
+                BasisDeviceSmoothing now = device.TrackerSmoothing ?? BasisDeviceSmoothing.Auto;
+                BasisSmoothingValues values = now.Values;
+                change?.Invoke(ref values);
+                BasisDeviceOverrides.SetSmoothing(device.OverrideKey, new BasisDeviceSmoothing(preset ?? now.Preset, values));
+                Apply();
+                PanelElementDescriptor.RebuildLayoutChain(_preset.Dropdown.transform.parent as RectTransform, _page);
+            }
+
+            private void BuildFine(RectTransform content)
+            {
+                BasisSmoothingValues standard = BasisSmoothingValues.Default;
+                _values = new FineRows(content, _preset.Dropdown.Descriptor);
+                Follow(_values.Rest, SteadinessOf(standard.MinCutoff), (ref BasisSmoothingValues values, float value) => values.MinCutoff = CutoffOf(value));
+                Follow(_values.CatchUp, standard.Beta, (ref BasisSmoothingValues values, float value) => values.Beta = value);
+                Follow(_values.PositionHz, standard.PositionHz, (ref BasisSmoothingValues values, float value) => values.PositionHz = value);
+                Follow(_values.RotationHz, standard.RotationHz, (ref BasisSmoothingValues values, float value) => values.RotationHz = value);
+                Follow(_values.Derivative, standard.DerivativeCutoff, (ref BasisSmoothingValues values, float value) => values.DerivativeCutoff = value);
+                Apply();
+            }
+
+            private string Automatic()
+            {
+                BasisInput device = _driver();
+                return device == null ? null : BasisLocalRigDriver.DrivesHand(device) ? BasisSmoothingProfiles.PresetForHardware(device.TrackingHardware) : BasisSmoothingProfiles.PresetOff;
+            }
+
+            /// <summary>Takes over what the device has now.</summary>
             public void Apply()
             {
-                _syncing = true;
                 BasisInput device = _driver();
-                bool tracker = BasisLocalRigDriver.HasTrackerLayer(device), body = BasisLocalRigDriver.TryGetBodyGroup(device, out int group);
-                _tracker.Dropdown.Descriptor.SetActive(tracker);
-                _body.Dropdown.Descriptor.SetActive(body);
-                _trackerMeter.Follow(tracker ? device : null, false);
-                // Only the turn of a shoulder is used, so there is no way to say in millimetres what is left.
-                _bodyMeter.Follow(body && group != (int)BasisSmoothingGroup.Shoulders ? device : null, true);
-                if (tracker)
+                bool reached = BasisLocalRigDriver.HasTrackerLayer(device);
+                BasisDeviceSmoothing now = (reached ? device.TrackerSmoothing : null) ?? BasisDeviceSmoothing.Auto;
+                BasisSmoothingValues values = now.Values;
+                bool wasSyncing = _syncing, custom = reached && BasisSmoothingProfiles.IsCustom(now.Preset);
+                _syncing = true;
+                _preset.Dropdown.Descriptor.SetActive(reached);
+                _preset.Dropdown.SetValueWithoutNotify(now.Preset);
+                _amount.Descriptor.SetActive(reached && ShowsAmount(now.Preset, values.Amount));
+                _amount.SetSliderMax(Mathf.Max(AmountMax, values.Amount));
+                _amount.SetValueWithoutNotify(values.Amount);
+                _fine.gameObject.SetActive(custom);
+                _fineBody.SetActive(custom && _fine.Expanded);
+                if (_values != null)
                 {
-                    _tracker.Dropdown.SetValueWithoutNotify(BasisDeviceOverrides.GetSmoothing(device.OverrideKey, false) ?? BasisSmoothingProfiles.PresetAuto);
+                    // Only a hand can run the plain filter in this layer.
+                    _values.SetVisible(custom, reached && BasisLocalRigDriver.DrivesHand(device) && device.TryGetRole(out BasisBoneTrackedRole role) && BasisLocalRigDriver.UsesPlainFilter(role));
+                    _values.Rest.SetValueWithoutNotify(SteadinessOf(values.MinCutoff));
+                    _values.CatchUp.SetValueWithoutNotify(values.Beta);
+                    _values.PositionHz.SetValueWithoutNotify(values.PositionHz);
+                    _values.RotationHz.SetValueWithoutNotify(values.RotationHz);
+                    _values.Derivative?.SetValueWithoutNotify(values.DerivativeCutoff);
                 }
-                if (body)
-                {
-                    _body.Dropdown.SetValueWithoutNotify(BasisDeviceOverrides.GetSmoothing(device.OverrideKey, true) ?? BasisSmoothingProfiles.PresetAuto);
-                }
+                _syncing = wasSyncing;
                 Refresh();
-                _syncing = false;
             }
 
             private void Refresh()
             {
+                if (_preset.Dropdown == null || _preset.Dropdown.IsReleased || !_preset.Dropdown.gameObject.activeSelf)
+                {
+                    _meter.Follow(null, false);
+                    return;
+                }
+                BasisInput device = _driver();
+                _meter.Follow(MeasuresDevice(device) ? device : null, false);
                 bool wasSyncing = _syncing;
                 _syncing = true;
-                bool taller = Show(_tracker, _trackerMeter) | Show(_body, _bodyMeter);
+                _preset.Refresh();
                 _syncing = wasSyncing;
-                if (taller && _tracker.Dropdown.gameObject.activeInHierarchy)
+                if (ShowReadout(_preset.Dropdown, _meter) && _preset.Dropdown.gameObject.activeInHierarchy)
                 {
-                    PanelElementDescriptor.RebuildLayoutChain(_tracker.Dropdown.transform.parent as RectTransform, _page);
+                    PanelElementDescriptor.RebuildLayoutChain(_preset.Dropdown.transform.parent as RectTransform, _page);
                 }
             }
 
-            private static bool Show(PresetRow row, BasisSmoothingMeter meter)
+            // A tracker on the body is measured there, and here too only while its model is smoothed as well.
+            private static bool MeasuresDevice(BasisInput device)
             {
-                if (row.Dropdown == null || row.Dropdown.IsReleased || !row.Dropdown.gameObject.activeSelf)
+                return !MeasuresBody(device) || (device.TrackerSmoothing != null && !BasisSmoothingProfiles.IsAuto(device.TrackerSmoothing.Preset) && !BasisSmoothingProfiles.IsOff(device.TrackerSmoothing.Preset));
+            }
+        }
+
+        // ---- A body part -------------------------------------------------------------------------
+
+        /// <summary>The smoothing of one body part, which stays with the part whichever device drives it.</summary>
+        internal sealed class PartControls
+        {
+            private readonly Func<BasisInput> _driver;
+            private readonly PresetRow _preset;
+            private readonly PanelSlider _amount;
+            private readonly BasisSmoothingMeter _meter;
+            private readonly RectTransform _parent, _page;
+            private FineRows _values;
+            private BasisBoneTrackedRole _role;
+            private BasisSettingsBinding<float> _steadiness;
+            private bool _syncing;
+
+            /// <param name="driver">The device whose row this is. Null for a part without one.</param>
+            public PartControls(RectTransform parent, RectTransform page, BasisBoneTrackedRole role, Func<BasisInput> driver, Action onChanged)
+            {
+                _driver = driver;
+                _parent = parent;
+                _page = page;
+                _role = role;
+                _preset = new PresetRow(parent, "body", "part.tooltip", Automatic, driver != null);
+                _preset.Dropdown.OnValueChanged += _ => Changed(onChanged);
+                _amount = AddAmount(parent, _preset.Dropdown.Descriptor);
+                _amount.OnValueChanged += _ => Changed(onChanged);
+                SmoothingReadout readout = _preset.Dropdown.gameObject.AddComponent<SmoothingReadout>();
+                readout.OnRefresh = Refresh;
+                _meter = driver != null ? readout.Add() : null;
+            }
+
+            private void Changed(Action onChanged)
+            {
+                if (_syncing)
                 {
-                    return false;
+                    return;
                 }
-                row.Refresh();
-                string text = meter.Device != null ? ReadoutText(meter) : string.Empty;
-                bool taller = string.IsNullOrEmpty(row.Dropdown.Descriptor.Description) != string.IsNullOrEmpty(text);
-                row.Dropdown.Descriptor.SetRichDescription(text);
-                return taller;
+                ShowRows();
+                onChanged?.Invoke();
+                PanelElementDescriptor.RebuildLayoutChain(_parent, _page);
+            }
+
+            private string Automatic() => BasisLocalRigDriver.TryGetHardware(_role, out BasisTrackingHardware hardware) ? BasisSmoothingProfiles.PresetForHardware(hardware) : null;
+
+            /// <summary>Adds the finer values of Custom above the filters of the part.</summary>
+            public void BuildFine(RectTransform content)
+            {
+                _values = new FineRows(content, _preset.Dropdown.Descriptor);
+                PanelSlider rest = _values.Rest;
+                rest.SetResetDefault(SteadinessOf(BasisSmoothingValues.Default.MinCutoff));
+                rest.ShareHooks = new PanelShareHooks { Key = () => _steadiness == null ? null : _steadiness.BindingKey + ".steadiness" };
+                rest.OnValueChanged += value =>
+                {
+                    float standard = BasisSmoothingValues.Default.MinCutoff;
+                    _steadiness?.SetValue(Mathf.Abs(value - SteadinessOf(standard)) < 0.001f ? standard : CutoffOf(value));
+                };
+                rest.OnInstanceReleased += () => Follow(null);
+                ShowValues();
+            }
+
+            /// <summary>Takes over what a part has now.</summary>
+            public void Show(BasisBoneTrackedRole role)
+            {
+                _role = role;
+                _syncing = true;
+                if (BasisSettingsDefaults.TryGetBodySmoothing(role, out BasisSettingsDefaults.BodySmoothingBindings part))
+                {
+                    _preset.Dropdown.AssignBinding(part.Preset);
+                    _amount.SetSliderMax(Mathf.Max(AmountMax, part.Amount.RawValue));
+                    _amount.AssignBinding(part.Amount);
+                }
+                ShowValues();
+                _syncing = false;
+                Refresh();
+            }
+
+            private void ShowValues()
+            {
+                if (_values != null && BasisSettingsDefaults.TryGetBodySmoothing(_role, out BasisSettingsDefaults.BodySmoothingBindings part))
+                {
+                    Follow(part.MinCutoff);
+                    _values.CatchUp.AssignBinding(part.Beta);
+                    _values.PositionHz.AssignBinding(part.PositionHz);
+                    _values.RotationHz.AssignBinding(part.RotationHz);
+                    _values.Derivative?.AssignBinding(part.DerivativeCutoff);
+                }
+                ShowRows();
+            }
+
+            // The setting is a cutoff, where lower is calmer. The row turns it round so that further right is calmer.
+            private void Follow(BasisSettingsBinding<float> binding)
+            {
+                if (_steadiness != null)
+                {
+                    _steadiness.OnChanged -= ShowSteadiness;
+                }
+                _steadiness = binding;
+                if (binding != null)
+                {
+                    binding.OnChanged += ShowSteadiness;
+                    ShowSteadiness(binding.RawValue);
+                }
+            }
+
+            private void ShowSteadiness(float cutoff) => _values.Rest.SetValueWithoutNotify(SteadinessOf(cutoff));
+
+            private void ShowRows()
+            {
+                bool known = BasisSettingsDefaults.TryGetBodySmoothing(_role, out BasisSettingsDefaults.BodySmoothingBindings part);
+                string preset = known ? part.Preset.RawValue : BasisSmoothingProfiles.PresetOff;
+                _preset.Dropdown.Descriptor.SetActive(known);
+                _amount.Descriptor.SetActive(known && ShowsAmount(preset, part.Amount.RawValue));
+                _values?.SetVisible(BasisSmoothingProfiles.IsCustom(preset), BasisLocalRigDriver.UsesPlainFilter(_role));
+            }
+
+            private void Refresh()
+            {
+                if (_preset.Dropdown == null || _preset.Dropdown.IsReleased)
+                {
+                    return;
+                }
+                bool wasSyncing = _syncing;
+                _syncing = true;
+                _preset.Refresh();
+                _syncing = wasSyncing;
+                if (_meter == null)
+                {
+                    return;
+                }
+                BasisInput device = _driver();
+                _meter.Follow(MeasuresBody(device) ? device : null, true);
+                if (ShowReadout(_preset.Dropdown, _meter) && _preset.Dropdown.gameObject.activeInHierarchy)
+                {
+                    PanelElementDescriptor.RebuildLayoutChain(_parent, _page);
+                }
             }
         }
     }

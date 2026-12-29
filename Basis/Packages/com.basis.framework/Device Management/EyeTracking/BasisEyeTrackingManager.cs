@@ -53,6 +53,7 @@ namespace Basis.Scripts.Device_Management.EyeTracking
             public bool GazeFromOsc;
             public bool GazeFromHmd;
             public bool OpennessFromOsc;
+            public bool OpennessFromHmd;
         }
 
         public static void Register(IBasisEyeTrackingProvider provider)
@@ -139,6 +140,13 @@ namespace Basis.Scripts.Device_Management.EyeTracking
                 merged.RightOpenness = oscData.RightOpenness;
                 merged.HasOpenness = true;
             }
+            bool opennessFromHmd = !merged.HasOpenness && hmdHas && hmdData.HasOpenness;
+            if (opennessFromHmd)
+            {
+                merged.LeftOpenness = hmdData.LeftOpenness;
+                merged.RightOpenness = hmdData.RightOpenness;
+                merged.HasOpenness = true;
+            }
 
             DeriveMissingGaze(ref merged);
 
@@ -154,7 +162,8 @@ namespace Basis.Scripts.Device_Management.EyeTracking
                 OscHasGaze = oscGaze,
                 GazeFromOsc = useOscGaze,
                 GazeFromHmd = useHmdGaze,
-                OpennessFromOsc = merged.HasOpenness,
+                OpennessFromOsc = merged.HasOpenness && !opennessFromHmd,
+                OpennessFromHmd = opennessFromHmd,
             };
         }
 

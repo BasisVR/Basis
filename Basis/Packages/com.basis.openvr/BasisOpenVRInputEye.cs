@@ -12,24 +12,30 @@ namespace Basis.Scripts.Device_Management.Devices.OpenVR
         private SteamVR_Input_Sources _gazeSource = SteamVR_Input_Sources.Any;
         private ulong _eyeTrackingAction;
         private VREyeTrackingData_t _eyeTrackingData;
-        private static readonly uint EyeTrackingDataSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf<VREyeTrackingData_t>();
+        private uint _eyeTrackingDataSize;
 
         private TrackedDevicePose_t _hmdPose;
         private TrackedDevicePose_t _hmdGamePose;
 
         private bool _hasGaze;
+        private bool _hasOpenness;
+        private float _leftOpenness;
+        private float _rightOpenness;
         private float3 _gazeOrigin;
         private float3 _gazeDirection;
 
         public BasisEyeSource Source => BasisEyeSource.Hmd;
         public string DisplayName { get; private set; } = "SteamVR";
-        public bool IsActive => _hasGaze;
+        public bool IsActive => _hasGaze || _hasOpenness;
 
         public bool TryGetEyeData(ref BasisEyeTrackingData data)
         {
+            data.LeftOpenness = _leftOpenness;
+            data.RightOpenness = _rightOpenness;
+            data.HasOpenness = _hasOpenness;
             if (!_hasGaze)
             {
-                return false;
+                return _hasOpenness;
             }
             data.GazeOrigin = _gazeOrigin;
             data.GazeDirection = _gazeDirection;
@@ -44,7 +50,8 @@ namespace Basis.Scripts.Device_Management.Devices.OpenVR
         {
             _gazeAction = SteamVR_Input.GetAction<SteamVR_Action_Pose>("EyeGaze");
             _eyeTrackingAction = 0;
-            if (!Unity.XR.OpenVR.OpenVRActionManifest.EyeTracking || !BasisOpenVRInput011.Acquire() || Valve.VR.OpenVR.Input == null || Valve.VR.OpenVR.Input.GetActionHandle("/actions/default/in/EyeTracking", ref _eyeTrackingAction) != EVRInputError.None)
+            _eyeTrackingDataSize = Valve.VR.OpenVR.EyeTrackingDataSize;
+            if (!Unity.XR.OpenVR.OpenVRActionManifest.EyeTracking || _eyeTrackingDataSize == 0 || Valve.VR.OpenVR.Input.GetActionHandle("/actions/default/in/EyeTracking", ref _eyeTrackingAction) != EVRInputError.None)
             {
                 _eyeTrackingAction = 0;
             }
@@ -66,10 +73,10 @@ namespace Basis.Scripts.Device_Management.Devices.OpenVR
         {
             BasisEyeTrackingManager.Unregister(this);
             _hasGaze = false;
+            _hasOpenness = false;
             BasisEyeGazeGizmo.Shutdown();
             _gazeAction = null;
             _eyeTrackingAction = 0;
-            BasisOpenVRInput011.Release();
         }
 
         public override void Simulate()
@@ -87,6 +94,7 @@ namespace Basis.Scripts.Device_Management.Devices.OpenVR
 
         private void UpdateGaze()
         {
+            _hasOpenness = false;
             if (!BasisLocalCameraDriver.HasInstance)
             {
                 MarkUntracked();
@@ -147,12 +155,21 @@ namespace Basis.Scripts.Device_Management.Devices.OpenVR
             rotation = Quaternion.identity;
             CVRInput input = Valve.VR.OpenVR.Input;
             CVRCompositor compositor = Valve.VR.OpenVR.Compositor;
-            if (_eyeTrackingAction == 0 || input == null || compositor == null || !BasisOpenVRInput011.Available)
+            if (_eyeTrackingAction == 0 || input == null || compositor == null)
             {
                 return false;
             }
-            if (BasisOpenVRInput011.GetEyeTrackingDataForNextFrame(_eyeTrackingAction, compositor.GetTrackingSpace(), ref _eyeTrackingData, EyeTrackingDataSize) != EVRInputError.None
-                || !_eyeTrackingData.bActive || !_eyeTrackingData.bValid || !_eyeTrackingData.bTracked)
+            _eyeTrackingData = default;
+            if (input.GetEyeTrackingDataForNextFrame(_eyeTrackingAction, compositor.GetTrackingSpace(), ref _eyeTrackingData, _eyeTrackingDataSize) != EVRInputError.None
+                || !_eyeTrackingData.bActive)
+            {
+                return false;
+            }
+            // Read before the gaze checks: closed eyes have no gaze.
+            _leftOpenness = Mathf.Clamp01(_eyeTrackingData.flEyeOpenness0);
+            _rightOpenness = Mathf.Clamp01(_eyeTrackingData.flEyeOpenness1);
+            _hasOpenness = _eyeTrackingData.bEyeOpennessValid && float.IsFinite(_leftOpenness) && float.IsFinite(_rightOpenness);
+            if (!_eyeTrackingData.bValid || !_eyeTrackingData.bTracked)
             {
                 return false;
             }
