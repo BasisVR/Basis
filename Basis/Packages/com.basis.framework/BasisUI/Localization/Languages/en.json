@@ -3946,10 +3946,6 @@
       "key": "trackerLinking.tuning.rotationHalfLife.tooltip",
       "value": "How much the paired tracker's rotation is smoothed to reduce jitter."
     },
-    {
-      "key": "trackerLinking.tuning.calibrationTolerance.tooltip",
-      "value": "Widen every tracker's calibration accept zone. Raise this if a tracker won't bind during full-body calibration."
-    },
     { "key": "trackerLinking.figure.count", "value": "{0} of {1} body parts covered" },
     { "key": "trackerLinking.figure.description", "value": "A coloured part is driven by the device of that colour below. Press a part to open its settings." },
     { "key": "trackerLinking.alsoCalled", "value": "Also called: {0}" },
@@ -5078,14 +5074,6 @@
     {
       "key": "trackerLinking.tuning.rotationHalfLife.description",
       "value": "Temporal smoothing for the linked pair's fused rotation. Higher = smoother hips but more rotational lag; lower = snappier when the two trackers flex apart. 0 = no smoothing. Default: 0.08 s."
-    },
-    {
-      "key": "trackerLinking.tuning.calibrationTolerance",
-      "value": "Calibration Tolerance"
-    },
-    {
-      "key": "trackerLinking.tuning.calibrationTolerance.description",
-      "value": "Multiplies the size of every body-part accept zone used when matching trackers to roles during full-body calibration. Higher = more forgiving of unusual body proportions, high-mounted trackers, a wide stance, or an imperfect T-pose, at the cost of occasional mis-assignment. Default: 1."
     },
     {
       "key": "trackerLinking.trustSteamVRRoles",
@@ -24523,6 +24511,7 @@
     { "key": "settings.slimevr.tracker.batteryLow", "value": "Battery low" },
     { "key": "settings.slimevr.tracker.unassigned", "value": "Not assigned" },
     { "key": "settings.slimevr.tracker.fault", "value": "Fault" },
+    { "key": "settings.slimevr.tracker.asleep", "value": "Asleep" },
     { "key": "settings.slimevr.tracker.silent", "value": "Silent" },
     { "key": "settings.slimevr.bodySize", "value": "Body Size" },
     { "key": "settings.slimevr.same", "value": "Same" },

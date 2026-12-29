@@ -451,16 +451,6 @@ public static partial class SettingsProviderIK
         return slider;
     }
 
-    /// <summary>Widens the area in which calibration accepts a tracker for a body part, for one that will not bind.</summary>
-    public static PanelSlider CreateCalibrationToleranceSlider(Component parent, bool stacked = false)
-    {
-        PanelSlider slider = CreateSlider(parent, stacked,
-            PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("trackerLinking.tuning.calibrationTolerance"), 1f, 3f, false, 2, ValueDisplayMode.Raw),
-            BasisSettingsDefaults.CalibrationTolerance);
-        slider?.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.tuning.calibrationTolerance.tooltip"));
-        return slider;
-    }
-
     /// <summary>
     /// Arm ratio slider (shown as a percentage, default 45%). Higher maps the player
     /// smaller relative to the avatar. Only affects Arm Distance mode, Auto when it picks arms, Best Fit

@@ -90,16 +90,11 @@ namespace Basis.BasisUI
                 }
             }
 
-            public void Follow(PlayerPage owner, Action changed)
+            public void Follow(PlayerPage owner)
             {
                 Apply();
-                Action follow = () =>
-                {
-                    Apply();
-                    changed();
-                };
-                BasisNetworkManagement.OnlocalPermissionsChanged += follow;
-                owner.Closed += () => BasisNetworkManagement.OnlocalPermissionsChanged -= follow;
+                BasisNetworkManagement.OnlocalPermissionsChanged += Apply;
+                owner.Closed += () => BasisNetworkManagement.OnlocalPermissionsChanged -= Apply;
             }
 
             private void Apply()

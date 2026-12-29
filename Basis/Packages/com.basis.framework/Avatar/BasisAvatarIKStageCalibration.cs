@@ -639,7 +639,6 @@ namespace Basis.Scripts.Avatar
                 return;
             }
 
-            float calibrationTolerance = GetCalibrationTolerance();
 
             // Map the live samples to the pure classifier's scalar inputs, resolving any user
             // role override per tracker. BasisConstellationClassifier owns the priors, scoring,
@@ -675,7 +674,7 @@ namespace Basis.Scripts.Avatar
             BasisConstellationHand rightHand = ReadHandForClassifier(BasisBoneTrackedRole.RightHand, bodyOrigin, bodyRotInv, eyeHeight);
 
             BasisConstellationResult classified = BasisConstellationClassifier.Classify(
-                classifierSamples, sampleCount, leftHand, rightHand, calibrationTolerance,
+                classifierSamples, sampleCount, leftHand, rightHand, ConstellationCalibrationTolerance,
                 Basis.BasisUI.BasisSettingsDefaults.IsRoleEnabledForCalibration);
 
             ConstellationDebug.ArmReach = classified.ArmReach;
@@ -967,14 +966,6 @@ namespace Basis.Scripts.Avatar
             return samples;
         }
 
-        private static float GetCalibrationTolerance()
-        {
-            float t = Basis.BasisUI.BasisSettingsDefaults.CalibrationTolerance.RawValue;
-            if (t < ConstellationMinCalibrationTolerance) t = ConstellationMinCalibrationTolerance;
-            if (t > ConstellationMaxCalibrationTolerance) t = ConstellationMaxCalibrationTolerance;
-            return t;
-        }
-
         private static bool TryGetHandBodyLocalRatios(BasisBoneTrackedRole handRole, Vector3 bodyOrigin, Quaternion bodyRotInv, float eyeHeight, out float heightRatio, out float lateralRatio)
         {
             heightRatio = 0f;
@@ -1017,9 +1008,8 @@ namespace Basis.Scripts.Avatar
         // a real pose into UnscaledDeviceCoord". A real tracker basically never sits exactly
         // on the playspace origin, so this is a safe smoke-test threshold.
         private const float ConstellationNearOriginEpsilonSqr = 1e-4f;
-        // Bounds for the user-facing calibration tolerance (a sigma multiplier).
-        private const float ConstellationMinCalibrationTolerance = 1.0f;
-        private const float ConstellationMaxCalibrationTolerance = 3.0f;
+        // Sigma multiplier of the accept zones: 1 is what they were measured for.
+        private const float ConstellationCalibrationTolerance = 1.0f;
         public static Dictionary<BasisBoneTrackedRole, Transform> GetAllRolesAsTransform()
         {
             Common.BasisTransformMapping Mapping = BasisLocalAvatarDriver.Mapping;
@@ -1247,7 +1237,7 @@ namespace Basis.Scripts.Avatar
             if (_defaultPriorsArmReach < 0f || Mathf.Abs(armReach - _defaultPriorsArmReach) > 0.001f)
             {
                 _defaultPriorsCache.Clear();
-                BasisConstellationPrior[] built = BasisConstellationClassifier.BuildPriors(armReach, BasisConstellationClassifier.DefaultStanceRatio * eyeHeight, GetCalibrationTolerance());
+                BasisConstellationPrior[] built = BasisConstellationClassifier.BuildPriors(armReach, BasisConstellationClassifier.DefaultStanceRatio * eyeHeight, ConstellationCalibrationTolerance);
                 for (int i = 0; i < built.Length; i++)
                 {
                     BasisConstellationPrior p = built[i];

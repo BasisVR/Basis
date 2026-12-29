@@ -230,7 +230,6 @@ namespace Basis.BasisUI
             }
 
             SettingsProviderIK.CreateRememberCalibrationControls(container);
-            SettingsProviderIK.CreateCalibrationToleranceSlider(container, true);
 
             // Lock-in guides toggle (shrinking spheres + foot-forward guide while calibrating).
             if (BasisSettingsDefaults.DevShowCalibrationDebug.RawValue)

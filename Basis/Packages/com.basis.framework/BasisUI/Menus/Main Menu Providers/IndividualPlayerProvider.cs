@@ -511,11 +511,7 @@ namespace Basis.BasisUI
             {
                 return;
             }
-            moderation.Follow(owner, () =>
-            {
-                sync.Announce?.Invoke();
-                sync.Shout?.Invoke();
-            });
+            moderation.Follow(owner);
 
             // ================= Player =================
             if (!await BeginPage(playerPage))
@@ -1443,49 +1439,6 @@ namespace Basis.BasisUI
             }
 
             EndPage(debugPage);
-
-            // Announce is a server round trip, so the button cannot repaint from its own click —
-            // the local driver still reports the old state at that point. Wait for the change
-            // to come back instead, and drop the subscription once the page is gone.
-            Action<ushort, bool> announceHandler = null;
-            announceHandler = (changedId, _) =>
-            {
-                if (!BasisNetworkPlayers.PlayerToNetworkedPlayer(remotePlayer, out BasisNetworkPlayer announceTarget)
-                    || changedId != announceTarget.playerId)
-                {
-                    return;
-                }
-                BasisDeviceManagement.EnqueueOnMainThread(() =>
-                {
-                    if (owner == null)
-                    {
-                        BasisNetworkModeration.OnAnnounceModeChanged -= announceHandler;
-                        return;
-                    }
-                    sync.Announce?.Invoke();
-                });
-            };
-            BasisNetworkModeration.OnAnnounceModeChanged += announceHandler;
-
-            Action<ushort, bool> shoutHandler = null;
-            shoutHandler = (changedId, _) =>
-            {
-                if (!BasisNetworkPlayers.PlayerToNetworkedPlayer(remotePlayer, out BasisNetworkPlayer shoutTarget)
-                    || changedId != shoutTarget.playerId)
-                {
-                    return;
-                }
-                BasisDeviceManagement.EnqueueOnMainThread(() =>
-                {
-                    if (owner == null)
-                    {
-                        BasisNetworkModeration.OnShoutModeChanged -= shoutHandler;
-                        return;
-                    }
-                    sync.Shout?.Invoke();
-                });
-            };
-            BasisNetworkModeration.OnShoutModeChanged += shoutHandler;
 
             Action talkModeHandler = null;
             talkModeHandler = () => BasisDeviceManagement.EnqueueOnMainThread(() =>

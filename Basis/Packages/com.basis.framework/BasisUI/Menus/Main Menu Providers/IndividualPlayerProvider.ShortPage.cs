@@ -55,10 +55,10 @@ namespace Basis.BasisUI
                 {
                     return;
                 }
-                moderation.Follow(owner, () => { });
+                moderation.Follow(owner);
                 return;
             }
-            moderation.Follow(owner, () => { });
+            moderation.Follow(owner);
             moderation.Open();
             owner.Show();
         }

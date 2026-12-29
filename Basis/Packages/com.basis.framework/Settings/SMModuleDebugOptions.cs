@@ -174,6 +174,7 @@ public partial class SMModuleDebugOptions : BasisSettingsBase
         _solveGizmoStageChanged = _ => RecomputeUseGizmos();
         BasisIKSolveGizmoStages.Enabled.OnChanged += _solveGizmoStageChanged;
         BasisSettingsDefaults.ShowDeveloperTab.OnChanged += _solveGizmoStageChanged;
+        BasisSettingsDefaults.ShowDeveloperTab.OnChanged += OnDeveloperChanged;
         for (int i = 0; i < BasisIKSolveGizmoStages.All.Length; i++)
         {
             BasisIKSolveGizmoStages.All[i].Binding.OnChanged += _solveGizmoStageChanged;
@@ -189,6 +190,7 @@ public partial class SMModuleDebugOptions : BasisSettingsBase
         }
         BasisIKSolveGizmoStages.Enabled.OnChanged -= _solveGizmoStageChanged;
         BasisSettingsDefaults.ShowDeveloperTab.OnChanged -= _solveGizmoStageChanged;
+        BasisSettingsDefaults.ShowDeveloperTab.OnChanged -= OnDeveloperChanged;
         for (int i = 0; i < BasisIKSolveGizmoStages.All.Length; i++)
         {
             BasisIKSolveGizmoStages.All[i].Binding.OnChanged -= _solveGizmoStageChanged;
@@ -493,15 +495,32 @@ public partial class SMModuleDebugOptions : BasisSettingsBase
         BasisIKSolveGizmoStages.Enabled,
     };
 
+    // Their switches are gone along with the developer options, so whatever is still drawn could not be turned off.
+    private static void OnDeveloperChanged(bool shown)
+    {
+        if (shown)
+        {
+            return;
+        }
+        TurnOffAllGizmos();
+        TurnOff(BasisSettingsDefaults.DevRtaoDebugView);
+        TurnOff(BasisSettingsDefaults.DevShowCalibrationDebug);
+    }
+
+    private static void TurnOff(BasisSettingsBinding<bool> binding)
+    {
+        if (binding.RawValue)
+        {
+            binding.SetValue(false);
+        }
+    }
+
     public static void TurnOffAllGizmos()
     {
         BasisSettingsBinding<bool>[] bindings = AllGizmoBindings();
         for (int i = 0; i < bindings.Length; i++)
         {
-            if (bindings[i].RawValue)
-            {
-                bindings[i].SetValue(false);
-            }
+            TurnOff(bindings[i]);
         }
     }
 

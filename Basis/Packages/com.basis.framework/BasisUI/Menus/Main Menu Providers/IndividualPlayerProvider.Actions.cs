@@ -29,8 +29,6 @@ namespace Basis.BasisUI
             public Action Highlight;
             public Action TalkModes;
             public Action DirectConnection;
-            public Action Announce;
-            public Action Shout;
             public Action EyeHeight;
         }
 
@@ -453,60 +451,6 @@ namespace Basis.BasisUI
             {
                 sync.AvatarVisible?.Invoke(await ToggleAvatarVisible(player));
             };
-
-            // ---- Announce mode (moderators only, same gate the Moderator tab uses) ----
-            if (hasNetTarget && BasisNetworkModeration.LocalPlayerHasNode(PermNodes.ModerationAnnounce))
-            {
-                PanelButton announceBtn = NewAction("menu.individualPlayer.announce.description");
-                Basis.Scripts.UI.BasisExactClick.Mark(announceBtn);
-                void PaintAnnounce()
-                {
-                    if (announceBtn == null || announceBtn.Descriptor == null) return;
-                    announceBtn.gameObject.SetActive(BasisNetworkModeration.LocalPlayerHasNode(PermNodes.ModerationAnnounce));
-                    announceBtn.Descriptor.SetTitle(BasisLocalization.Get(
-                        BasisAnnounceAudioDriver.IsInAnnounceMode(netPlayerId)
-                            ? "menu.individualPlayer.announce.disable"
-                            : "menu.individualPlayer.announce.enable"));
-                }
-                PaintAnnounce();
-                sync.Announce += PaintAnnounce;
-                // No repaint here — announce is a server round trip, so RunAction repaints from
-                // BasisNetworkModeration.OnAnnounceModeChanged once the change actually lands.
-                announceBtn.OnClicked += () =>
-                {
-                    if (BasisAnnounceAudioDriver.IsInAnnounceMode(netPlayerId))
-                        BasisNetworkModeration.DisableAnnounceMode(netPlayerId);
-                    else
-                        BasisNetworkModeration.EnableAnnounceMode(netPlayerId);
-                };
-            }
-
-            // ---- Shout mode (moderators only, same gate the Moderator tab uses) ----
-            if (hasNetTarget && BasisNetworkModeration.LocalPlayerHasNode(PermNodes.ModerationAnnounce))
-            {
-                PanelButton shoutBtn = NewAction("menu.individualPlayer.shout.description");
-                Basis.Scripts.UI.BasisExactClick.Mark(shoutBtn);
-                void PaintShout()
-                {
-                    if (shoutBtn == null || shoutBtn.Descriptor == null) return;
-                    shoutBtn.gameObject.SetActive(BasisNetworkModeration.LocalPlayerHasNode(PermNodes.ModerationAnnounce));
-                    shoutBtn.Descriptor.SetTitle(BasisLocalization.Get(
-                        BasisNetworkModeration.IsInShoutMode(netPlayerId)
-                            ? "menu.individualPlayer.shout.disable"
-                            : "menu.individualPlayer.shout.enable"));
-                }
-                PaintShout();
-                sync.Shout += PaintShout;
-                // Same server round trip as announce, so the repaint comes from
-                // BasisNetworkModeration.OnShoutModeChanged once the grant lands.
-                shoutBtn.OnClicked += () =>
-                {
-                    if (BasisNetworkModeration.IsInShoutMode(netPlayerId))
-                        BasisNetworkModeration.DisableShoutMode(netPlayerId);
-                    else
-                        BasisNetworkModeration.EnableShoutMode(netPlayerId);
-                };
-            }
 
             // Toggles sit under the tile grid rather than in it: a toggle row is a title, a
             // description and the switch laid out across the full panel width, and a 320-wide
