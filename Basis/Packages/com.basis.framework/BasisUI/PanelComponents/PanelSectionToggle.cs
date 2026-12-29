@@ -213,6 +213,8 @@ namespace Basis.BasisUI
 
             _stateLabel.SetText(text);
             float width = Mathf.Ceil(_stateLabel.GetPreferredValues(text, float.PositiveInfinity, float.PositiveInfinity).x) + StateGap;
+            // A longer text goes on in a second line, the heading is high enough for two.
+            _stateLabel.textWrappingMode = width > MaxStateWidth ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
             _stateLayout.minWidth = _stateLayout.preferredWidth = Mathf.Min(MaxStateWidth, width);
         }
 
@@ -242,7 +244,6 @@ namespace Basis.BasisUI
             _stateLabel.raycastTarget = false;
             _stateLabel.richText = false;
             _stateLabel.alignment = TextAlignmentOptions.MidlineRight;
-            _stateLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _stateLabel.overflowMode = TextOverflowModes.Ellipsis;
             _stateLabel.font = title.font;
             _stateLabel.fontSharedMaterial = title.fontSharedMaterial;
