@@ -176,6 +176,12 @@ namespace Basis.BasisUI
         public Func<string> TooltipProvider;
 
         /// <summary>
+        /// The text key of what a click does, for a control that does not look like it does anything. Shown in bold under the
+        /// hover text, like the hint for the options.
+        /// </summary>
+        public string ClickHintKey;
+
+        /// <summary>
         /// Text shown in the hover tooltip bar. While disabled with a reason, that reason is
         /// shown so a greyed-out control explains itself. Otherwise prefers the element's
         /// description, falling back to its title — controls like toggles/sliders/dropdowns
@@ -219,8 +225,14 @@ namespace Basis.BasisUI
                 string hint = BasisPanelJoystickBind.HintFor(this);
                 if (string.IsNullOrEmpty(hint))
                 {
-                    if (!HasPanelOptions) return text;
-                    hint = BasisPanelResetGesture.Hint(this is PanelButton);
+                    if (HasPanelOptions)
+                    {
+                        hint = BasisPanelResetGesture.Hint(this is PanelButton);
+                    }
+                    else if (!string.IsNullOrEmpty(ClickHintKey))
+                    {
+                        hint = BasisLocalization.Get(ClickHintKey);
+                    }
                 }
                 if (string.IsNullOrEmpty(hint)) return text;
                 hint = $"<b>{hint}</b>";

@@ -261,13 +261,25 @@ namespace Basis.BasisUI
 
             PanelElementDescriptor group = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, container);
             group.Header.gameObject.SetActive(false);
-            SettingsProviderPairTuning.Build(group.ContentParent, container);
+            bool finished = false, paired = false;
+            SettingsProviderPairTuning.Build(group.ContentParent, container, now =>
+            {
+                paired = now;
+                if (finished)
+                {
+                    PanelSectionToggleHelpers.SetSectionVisible(section, group, paired);
+                    PanelElementDescriptor.RebuildLayoutChain(group.ContentParent, container);
+                }
+            });
 
             PanelSectionToggleHelpers.FinalizeCollapsibleContents(
                 section,
                 BasisSettingsDefaults.TrackerLinkingAdvancedVisible.RawValue,
                 _ => PanelElementDescriptor.RebuildLayoutChain(group.ContentParent, container),
                 group);
+            finished = true;
+            // Nothing in here does anything before there is a pair.
+            PanelSectionToggleHelpers.SetSectionVisible(section, group, paired);
         }
 
         private static void BuildEyeFaceSection(RectTransform container)

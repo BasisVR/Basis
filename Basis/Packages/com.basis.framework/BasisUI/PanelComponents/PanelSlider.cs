@@ -758,6 +758,10 @@ namespace Basis.BasisUI
                     return FormatCompact(value);
                 case ValueDisplayMode.Hz:
                     return value.ToString(decimalFormat) + " Hz";
+                case ValueDisplayMode.DegreesPerSecond:
+                    return value.ToString(decimalFormat) + " °/s";
+                case ValueDisplayMode.Seconds:
+                    return value.ToString(decimalFormat) + " s";
                 default:
                     return null;
             }

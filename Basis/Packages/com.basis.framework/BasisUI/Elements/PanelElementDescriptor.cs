@@ -322,6 +322,9 @@ namespace Basis.BasisUI
         /// <summary>The row a search result leads to while this one is switched off, such as the choice that shows it.</summary>
         public PanelElementDescriptor SearchStandIn { get; set; }
 
+        /// <summary>Search passes over this row, for one the page hides while there is nothing for it to act on.</summary>
+        public bool LeftOutOfSearch { get; set; }
+
         /// <summary>
         /// Sets the description with rich-text parsing left enabled, for trusted
         /// code-built markup (colors, sizes, b/i). Only pass strings assembled in

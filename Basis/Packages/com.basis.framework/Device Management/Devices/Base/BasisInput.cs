@@ -397,6 +397,8 @@ namespace Basis.Scripts.Device_Management.Devices
         public Quaternion PointerOffsetRotation = Quaternion.identity;
         /// <summary>Whether the player's own pointer offset counts right now.</summary>
         public virtual bool UsesPointerOffset => HasPointerOffset;
+        /// <summary>How the controller itself is held, for the axes of the hand and the pointer offset. Y is up on it when held level.</summary>
+        protected virtual Quaternion HeldRotation => ScaledDeviceCoord.rotation;
         public virtual bool AppliesDeviceOffsetAtSource => false;
         public bool SupportsDeviceOffset => AppliesDeviceOffsetAtSource || !(this is BasisInputController);
         public void RefreshDeviceOffset()
@@ -533,7 +535,7 @@ namespace Basis.Scripts.Device_Management.Devices
             Quaternion OutGoingRotation = rotation * ActiveRaycastOffset;//HandFinal.rotation
             if (UsesPointerOffset)
             {
-                BasisDeviceOffsetMath.ApplyScaled(ref Position, ref OutGoingRotation, PointerOffsetPosition, PointerOffsetRotation, BasisHeightDriver.DeviceScale);
+                BasisDeviceOffsetMath.ApplyUpright(ref Position, ref OutGoingRotation, HeldRotation, PointerOffsetPosition, PointerOffsetRotation, BasisHeightDriver.DeviceScale);
             }
             // The ray starts at the shown device. Its direction stays raw, the pointer has a smoothing of its own.
             Quaternion attachedRotation = rotation;

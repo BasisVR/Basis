@@ -317,6 +317,24 @@ public class BasisOpenXRHandInput : BasisInputController
     public override bool AppliesDeviceOffsetAtSource => true;
     public override bool UsesPointerOffset => HasPointerOffset && TrackingHardware != BasisTrackingHardware.Optical;
     public override bool UsesHandOffset => HasHandOffset && TrackingHardware != BasisTrackingHardware.Optical;
+    /// <summary>The aim pose has its up away from the controller, while up on the grip pose runs along the hand.</summary>
+    protected override Quaternion HeldRotation
+    {
+        get
+        {
+            Quaternion rotation = _pointerRotationControl != null ? _pointerRotationControl.ReadValue() : default;
+            if (!BasisCalibrationMath.IsUsableRotation(rotation))
+            {
+                return base.HeldRotation;
+            }
+            if (DeviceOffsetActive)
+            {
+                Vector3 position = Vector3.zero;
+                BasisDeviceOffsetMath.Retarget(PhysicalDeviceCoord.position, PhysicalDeviceCoord.rotation, DeviceOffsetPosition, DeviceOffsetRotation, ref position, ref rotation);
+            }
+            return OffsetCoords.rotation * rotation;
+        }
+    }
     private bool DeviceOffsetActive => HasDeviceOffset && TrackingHardware != BasisTrackingHardware.Optical;
     private void PollPose()
     {

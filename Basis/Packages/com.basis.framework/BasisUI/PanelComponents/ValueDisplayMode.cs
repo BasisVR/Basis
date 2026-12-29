@@ -18,6 +18,8 @@ namespace Basis.BasisUI
         Hz,
         PercentageFromZeroTwoDecimals,
         /// <summary>The value is already in percent and is shown as it is, wherever the slider starts and ends.</summary>
-        PercentageAsSet
+        PercentageAsSet,
+        DegreesPerSecond,
+        Seconds
     }
 }

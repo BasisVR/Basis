@@ -601,7 +601,7 @@ namespace Basis.BasisUI
         /// </summary>
         internal static string BuildHaystack(PanelElementDescriptor descriptor)
         {
-            if (descriptor == null) return null;
+            if (descriptor == null || descriptor.LeftOutOfSearch) return null;
 
             string title = descriptor.Title;
             string description = descriptor.Description;

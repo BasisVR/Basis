@@ -115,12 +115,9 @@ namespace Basis.BasisUI
             }
         }
 
-        public static void Build(RectTransform container, RectTransform page)
+        /// <param name="onPaired">Told whether two trackers are paired at the moment, at once and whenever that changes.</param>
+        public static void Build(RectTransform container, RectTransform page, System.Action<bool> onPaired)
         {
-            PanelElementDescriptor notice = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, container);
-            Color caution = SettingsProviderTrackerSettings.PaletteColor(p => p.CautionColor, new Color(1f, 0.82f, 0.34f));
-            notice.SetRichDescription(SettingsProviderTrackerSettings.Tint(caution, BasisLocalization.Get("trackerLinking.tuning.notPaired")));
-
             PanelDropdown feel = PanelDropdown.CreateNewEntry(container);
             feel.ShareHooks = new PanelShareHooks { LocationOnly = true };
             feel.Descriptor.SetTitle(BasisLocalization.Get("trackerLinking.tuning.feel"));
@@ -171,29 +168,27 @@ namespace Basis.BasisUI
             };
 
             BasisObservableList<BasisInput> devices = BasisDeviceManagement.Instance != null ? BasisDeviceManagement.Instance.AllInputDevices : null;
-            void ShowNotice()
+            bool? shown = null;
+            void ShowPaired()
             {
-                bool unpaired = !AnyPairInUse(devices);
-                if (notice.gameObject.activeSelf == unpaired)
+                bool paired = AnyPairInUse(devices);
+                if (shown == paired)
                 {
                     return;
                 }
-                notice.SetActive(unpaired);
-                if (container.gameObject.activeInHierarchy)
-                {
-                    PanelElementDescriptor.RebuildLayoutChain(container, page);
-                }
+                shown = paired;
+                onPaired(paired);
             }
 
             ShowFeel(0f);
-            ShowNotice();
+            ShowPaired();
             for (int Index = 0; Index < sliders.Count; Index++)
             {
                 sliders[Index].Value.Binding.OnChanged += ShowFeel;
             }
             if (devices != null)
             {
-                devices.OnListChanged += ShowNotice;
+                devices.OnListChanged += ShowPaired;
             }
             feel.OnInstanceReleased += () =>
             {
@@ -203,7 +198,7 @@ namespace Basis.BasisUI
                 }
                 if (devices != null)
                 {
-                    devices.OnListChanged -= ShowNotice;
+                    devices.OnListChanged -= ShowPaired;
                 }
             };
         }

@@ -1,4 +1,5 @@
 using System.Globalization;
+using Unity.Mathematics;
 using UnityEngine;
 
 namespace Basis.Scripts.Device_Management
@@ -25,6 +26,7 @@ namespace Basis.Scripts.Device_Management
         private const float MinimumUpSquared = 0.0025f;
         private const float IdentityPositionEpsilon = 1e-5f;
         private const float IdentityRotationEpsilon = 1e-7f;
+        private const float UprightThreshold = 0.01f;
         private const float GimbalThreshold = 0.999999f;
 
         public static Quaternion Inverse(Quaternion rotation)
@@ -118,6 +120,31 @@ namespace Basis.Scripts.Device_Management
         {
             position += rotation * (offsetPosition * deviceScale);
             rotation *= offsetRotation;
+        }
+
+        /// <summary>
+        /// An offset for something that sits on a controller, such as its laser or the avatar's hand. The pose brings only its
+        /// forward direction, up is the controller's: a hand's own up points sideways, and to opposite sides on the two hands.
+        /// </summary>
+        public static void ApplyUpright(ref Vector3 position, ref Quaternion rotation, Quaternion controllerRotation, Vector3 offsetPosition, Quaternion offsetRotation, float deviceScale)
+        {
+            Quaternion axes = UprightAxes(rotation, controllerRotation);
+            Quaternion held = Inverse(axes) * rotation;
+            ApplyScaled(ref position, ref axes, offsetPosition, offsetRotation, deviceScale);
+            rotation = Normalize(axes * held);
+        }
+
+        public static Quaternion UprightAxes(Quaternion rotation, Quaternion controllerRotation)
+        {
+            Vector3 forward = rotation * Vector3.forward;
+            Vector3 right = Vector3.Cross(controllerRotation * Vector3.up, forward);
+            if (right.sqrMagnitude < UprightThreshold)
+            {
+                // Pointing along the controller's up there is no up left to go by, but its right still is one.
+                Vector3 controllerRight = controllerRotation * Vector3.right;
+                right = controllerRight - (forward * Vector3.Dot(controllerRight, forward));
+            }
+            return right.sqrMagnitude < UprightThreshold ? rotation : (Quaternion)quaternion.LookRotation(forward, Vector3.Cross(forward, right));
         }
 
         public static void Retarget(Vector3 devicePosition, Quaternion deviceRotation, Vector3 offsetPosition, Quaternion offsetRotation, ref Vector3 position, ref Quaternion rotation)

@@ -96,7 +96,7 @@ public abstract class BasisInputController : BasisInput
     {
         if (UsesHandOffset)
         {
-            BasisDeviceOffsetMath.ApplyScaled(ref position, ref rotation, HandOffsetPosition, HandOffsetRotation, BasisHeightDriver.DeviceScale);
+            BasisDeviceOffsetMath.ApplyUpright(ref position, ref rotation, HeldRotation, HandOffsetPosition, HandOffsetRotation, BasisHeightDriver.DeviceScale);
         }
     }
 

@@ -313,109 +313,15 @@ public static partial class SettingsProviderIK
 
         CreateCollapsibleSection(tabDesc, tabDesc,
             BasisLocalization.Get("settings.bodyTracking.section.limbs"),
-            BasisLocalization.Get("settings.bodyTracking.section.armSolver.description"), false, limbParent =>
-        {
-            var shoulderSolveToggle = PanelToggle.CreateNewEntry(limbParent);
-            shoulderSolveToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.shoulderSolve.title"));
-            shoulderSolveToggle.AssignBinding(BasisSettingsDefaults.FBIKShoulderSolveEnabled);
-            shoulderSolveToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.shoulderSolve.title.tooltip"));
-
-            var shoulderElevSlider = PanelSlider.CreateAndBind(
-                limbParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.shoulderElevation.title"), 0f, 1f, false, 2, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.FBIKShoulderElevation);
-            if (shoulderElevSlider != null)
-            {
-                shoulderElevSlider.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.shoulderElevation.title.tooltip"));
-            }
-
-            var shoulderProtSlider = PanelSlider.CreateAndBind(
-                limbParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.shoulderProtraction.title"), 0f, 1f, false, 2, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.FBIKShoulderProtraction);
-            if (shoulderProtSlider != null)
-            {
-                shoulderProtSlider.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.shoulderProtraction.title.tooltip"));
-            }
-            var shoulderTrackerBlendSlider = PanelSlider.CreateAndBind(
-                limbParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.shoulderTrackerBlend.title"), 0f, 1f, false, 2, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.FBIKShoulderTrackerBlend);
-            if (shoulderTrackerBlendSlider != null)
-            {
-                shoulderTrackerBlendSlider.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.shoulderTrackerBlend.title.tooltip"));
-            }
-            ShowWhile(shoulderSolveToggle, limbParent, tabDesc, shoulderElevSlider?.Descriptor, shoulderProtSlider?.Descriptor);
-
-            ArmSlider(limbParent, "settings.bodyTracking.armSwivelMaxRate.title", 0f, 3600f, 0, BasisSettingsDefaults.FBIKArmSwivelMaxRate);
-            ArmSlider(limbParent, "settings.bodyTracking.elbowReachSoftness.title", 0f, 1f, 2, BasisSettingsDefaults.FBIKElbowReachSoftness);
-            ArmSlider(limbParent, "settings.bodyTracking.kneeReachSoftness.title", 0f, 1f, 2, BasisSettingsDefaults.FBIKKneeReachSoftness);
-            var elbowHintRotationOnlyToggle = PanelToggle.CreateNewEntry(limbParent);
-            elbowHintRotationOnlyToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.elbowHintRotationOnly.title"));
-            elbowHintRotationOnlyToggle.AssignBinding(BasisSettingsDefaults.FBIKElbowHintRotationOnly);
-            elbowHintRotationOnlyToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.elbowHintRotationOnly.title.tooltip"));
-        }, "settings.bodyTracking.section.shoulders.title", "settings.bodyTracking.section.armSolver.title", "settings.bodyTracking.advanced", "settings.bodyTracking.colliders.title");
+            BasisLocalization.Get("settings.bodyTracking.section.limbs.description"), false,
+            limbParent => SettingsProviderArmsPosture.BuildArms(limbParent, tabDesc.ContentParent),
+            "settings.bodyTracking.section.shoulders.title", "settings.bodyTracking.section.armSolver.title", "settings.bodyTracking.advanced", "settings.bodyTracking.colliders.title");
 
         CreateCollapsibleSection(tabDesc, tabDesc,
             BasisLocalization.Get("settings.bodyTracking.section.posture"),
-            BasisLocalization.Get("settings.bodyTracking.section.virtualSpine.description"), false, postureParent =>
-        {
-            var moveBodyBack = PanelSlider.CreateAndBind(
-                postureParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.moveBodyBackWhenCrouching.title"), 0f, 2f, false, 2, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.FBIKMoveBodyBackWhenCrouching);
-            if (moveBodyBack != null)
-            {
-                moveBodyBack.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.moveBodyBackWhenCrouching.title.tooltip"));
-            }
-
-            var swingToggle = AddAnatomyToggle(postureParent, BasisSettingsDefaults.DesktopHeadSwingEnabled,
-                "settings.bodyTracking.headSwing.enabled.title",
-                "settings.bodyTracking.headSwing.enabled.description");
-
-            var strength = PanelSlider.CreateAndBind(
-                postureParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.headSwing.strength"), 0f, 2f, false, 2, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.DesktopHeadSwingStrength);
-            strength?.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.headSwing.strength.tooltip"));
-            ShowWhile(swingToggle, postureParent, tabDesc, strength?.Descriptor);
-
-            var vspineTorsoYawDeadzone = PanelSlider.CreateAndBind(
-                postureParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.vspineTorsoYawDeadzone.title"), 0f, 90f, false, 1, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.VSpineTorsoYawDeadzoneDeg);
-            if (vspineTorsoYawDeadzone != null)
-            {
-                vspineTorsoYawDeadzone.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.vspineTorsoYawDeadzone.title.tooltip"));
-            }
-
-            var vspineTorsoYawSoftZone = PanelSlider.CreateAndBind(
-                postureParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.vspineTorsoYawSoftZone.title"), 0f, 90f, false, 1, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.VSpineTorsoYawSoftZoneDeg);
-            if (vspineTorsoYawSoftZone != null)
-            {
-                vspineTorsoYawSoftZone.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.vspineTorsoYawSoftZone.title.tooltip"));
-            }
-
-            var vspineTorsoYawSoftFollow = PanelSlider.CreateAndBind(
-                postureParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.vspineTorsoYawSoftFollow.title"), 0f, 20f, false, 1, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.VSpineTorsoYawSoftFollowSpeed);
-            if (vspineTorsoYawSoftFollow != null)
-            {
-                vspineTorsoYawSoftFollow.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.vspineTorsoYawSoftFollow.title.tooltip"));
-            }
-
-            var vspineTorsoYawBlend = PanelSlider.CreateAndBind(
-                postureParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.vspineTorsoYawBlend.title"), 1f, 60f, false, 1, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.VSpineTorsoYawBlendSpeed);
-            if (vspineTorsoYawBlend != null)
-            {
-                vspineTorsoYawBlend.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.vspineTorsoYawBlend.title.tooltip"));
-            }
-        }, "settings.bodyTracking.section.spineDynamics.title", "settings.bodyTracking.section.virtualSpine.title", "settings.bodyTracking.section.headSwing.title");
+            BasisLocalization.Get("settings.bodyTracking.section.posture.description"), false,
+            postureParent => SettingsProviderArmsPosture.BuildPosture(postureParent, tabDesc.ContentParent),
+            "settings.bodyTracking.section.spineHead", "settings.bodyTracking.section.spineDynamics.title", "settings.bodyTracking.section.virtualSpine.title", "settings.bodyTracking.section.headSwing.title");
 
         if (BasisSettingsDefaults.ShowDeveloperTab.RawValue)
         {
@@ -808,11 +714,6 @@ public static partial class SettingsProviderIK
         return fit.HasArmFit ? "on, arms fitted only" : "on, legs + spine fitted only";
     }
 
-    static void ArmSlider(RectTransform parent, string key, float min, float max, int decimals, BasisSettingsBinding<float> binding)
-    {
-        var slider = PanelSlider.CreateAndBind(parent, PanelSlider.SliderSettings.Advanced(BasisLocalization.Get(key), min, max, false, decimals, ValueDisplayMode.Raw), binding);
-        slider?.Descriptor.SetTooltip(BasisLocalization.Get(key + ".tooltip"));
-    }
     private static void ResetIkDefaults()
     {
         // Main IK / calibration controls

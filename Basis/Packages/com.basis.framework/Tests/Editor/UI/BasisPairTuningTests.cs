@@ -107,7 +107,7 @@ namespace Basis.Tests.UI
             host.SetParent(canvas.transform, false);
             host.sizeDelta = new Vector2(1200, 1000);
             RectTransform content = PanelTabPage.CreateVertical(host).Descriptor.ContentParent;
-            SettingsProviderPairTuning.Build(content, content);
+            SettingsProviderPairTuning.Build(content, content, _ => { });
 
             Assert.That(BasisSettingsDefaults.PairingSurprisePenalty.RawValue, Is.EqualTo(4.5f));
             PanelSlider[] sliders = content.GetComponentsInChildren<PanelSlider>(true);

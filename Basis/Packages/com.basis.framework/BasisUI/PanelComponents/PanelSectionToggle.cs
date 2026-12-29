@@ -11,7 +11,7 @@ namespace Basis.BasisUI
     public sealed class PanelSectionToggle : PanelDataComponent<bool>
     {
         private const string ArrowGlyph = "\u25bc";
-        private const float CollapsedArrowAngle = 90f;
+        internal const float CollapsedArrowAngle = 90f;
         private const float CompactHeightScale = 0.8f;
 
         // Avoid scaling inappropriately large or sentinel preferred-height values.
@@ -633,32 +633,40 @@ namespace Basis.BasisUI
                 Background.gameObject.SetActive(false);
             }
 
-            _generatedArrowObject = new GameObject("Section Arrow", typeof(RectTransform));
-            _generatedArrowObject.layer = arrowParent.gameObject.layer;
+            _arrowLabel = CreateArrow(arrowParent, Descriptor?.TitleLabel);
+            _generatedArrowObject = _arrowLabel.gameObject;
+        }
 
-            _generatedArrowObject.TryGetComponent(out RectTransform arrowTransform);
-            arrowTransform.SetParent(arrowParent, false);
+        /// <summary>The arrow of a section's header, filling <paramref name="parent"/> and pointing down.</summary>
+        internal static TextMeshProUGUI CreateArrow(RectTransform parent, TextMeshProUGUI titleLabel)
+        {
+            GameObject arrowObject = new GameObject("Section Arrow", typeof(RectTransform));
+            arrowObject.layer = parent.gameObject.layer;
+
+            arrowObject.TryGetComponent(out RectTransform arrowTransform);
+            arrowTransform.SetParent(parent, false);
             arrowTransform.anchorMin = Vector2.zero;
             arrowTransform.anchorMax = Vector2.one;
             arrowTransform.offsetMin = Vector2.zero;
             arrowTransform.offsetMax = Vector2.zero;
 
-            _arrowLabel = _generatedArrowObject.AddComponent<TextMeshProUGUI>();
-            _arrowLabel.raycastTarget = false;
-            _arrowLabel.alignment = TextAlignmentOptions.Center;
-            _arrowLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            TextMeshProUGUI arrow = arrowObject.AddComponent<TextMeshProUGUI>();
+            arrow.raycastTarget = false;
+            arrow.alignment = TextAlignmentOptions.Center;
+            arrow.textWrappingMode = TextWrappingModes.NoWrap;
+            arrow.SetText(ArrowGlyph);
 
-            TextMeshProUGUI titleLabel = Descriptor?.TitleLabel;
             if (titleLabel != null)
             {
-                _arrowLabel.font = titleLabel.font;
-                _arrowLabel.fontSharedMaterial = titleLabel.fontSharedMaterial;
+                arrow.font = titleLabel.font;
+                arrow.fontSharedMaterial = titleLabel.fontSharedMaterial;
                 Color arrowColor = titleLabel.color;
                 arrowColor.a *= 0.7f;
-                _arrowLabel.color = arrowColor;
-                _arrowLabel.fontSize = titleLabel.fontSize * 0.8f;
-                _arrowLabel.fontStyle = titleLabel.fontStyle;
+                arrow.color = arrowColor;
+                arrow.fontSize = titleLabel.fontSize * 0.8f;
+                arrow.fontStyle = titleLabel.fontStyle;
             }
+            return arrow;
         }
 
         private void ApplyCompactHeightOnce()

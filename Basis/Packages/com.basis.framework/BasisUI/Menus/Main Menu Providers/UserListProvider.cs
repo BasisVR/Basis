@@ -105,8 +105,9 @@ namespace Basis.BasisUI
         // rather than being centred on top of it.
         private const float CardIconStripWidth = 68f;
 
-        // Right-hand strip of the card reserved for the pin and the distance chip.
-        private const float CardInfoStripWidth = 120f;
+        // Right-hand strip of the card reserved for the distance chip and the arrow, and the pin's place left of it.
+        private const float CardInfoStripWidth = 112f;
+        private const float CardPinStripWidth = 32f;
 
         private static RectTransform BuildPlayerGrid(RectTransform parent)
         {
@@ -150,8 +151,8 @@ namespace Basis.BasisUI
             rt.anchorMin = new Vector2(1, 0.5f);
             rt.anchorMax = new Vector2(1, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(-54, 0);
-            rt.sizeDelta = new Vector2(88, 34);
+            rt.anchoredPosition = new Vector2(-68, 0);
+            rt.sizeDelta = new Vector2(76, 34);
 
             Image background = chipGo.AddComponent<Image>();
             background.color = new Color(0f, 0f, 0f, 0.6f);
@@ -177,6 +178,9 @@ namespace Basis.BasisUI
                 label.color = desc.TitleLabel.color;
             }
             label.fontSize = 22;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 14;
+            label.fontSizeMax = 22;
             label.alignment = TextAlignmentOptions.Center;
             label.raycastTarget = false;
             label.richText = false;
@@ -201,7 +205,24 @@ namespace Basis.BasisUI
             AddOverlayIcon(buttonPanel, spriteAddress, new Vector2(0, 0.5f), new Vector2(36, 0), 40f);
 
         private static PanelImage AddPinIcon(PanelButton buttonPanel) =>
-            AddOverlayIcon(buttonPanel, AddressableAssets.Sprites.Pin, new Vector2(1, 0.5f), new Vector2(-116, 0), 28f);
+            AddOverlayIcon(buttonPanel, AddressableAssets.Sprites.Pin, new Vector2(1, 0.5f), new Vector2(-124, 0), 28f);
+
+        /// <summary>The arrow at the right end of a card that opens something.</summary>
+        private static GameObject AddOpenArrow(PanelButton buttonPanel)
+        {
+            PanelElementDescriptor desc = buttonPanel.Descriptor;
+            TextMeshProUGUI arrow = PanelSectionToggle.CreateArrow(desc.rectTransform, desc.TitleLabel);
+            arrow.gameObject.name = "Open Arrow";
+            RectTransform rect = arrow.rectTransform;
+            rect.anchorMin = new Vector2(1, 0.5f);
+            rect.anchorMax = new Vector2(1, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(-16, 0);
+            rect.sizeDelta = new Vector2(24, 24);
+            rect.localRotation = Quaternion.Euler(0f, 0f, PanelSectionToggle.CollapsedArrowAngle);
+            arrow.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            return arrow.gameObject;
+        }
 
         [NoAutoStaticsCleanup] private static readonly Dictionary<string, (string IconAddress, string LabelKey)> registeredPlatforms = new Dictionary<string, (string IconAddress, string LabelKey)>(StringComparer.OrdinalIgnoreCase);
         public static void RegisterPlatform(string platform, string iconAddress, string labelKey)
@@ -262,6 +283,7 @@ namespace Basis.BasisUI
             public PanelButton Button;
             public GameObject ChipRoot;
             public TextMeshProUGUI InfoLabel;
+            public GameObject OpenArrow;
             public CanvasGroup CanvasGroup;
 
             // Both overlays are created on demand: the pin is off for almost every player, and
@@ -621,6 +643,7 @@ namespace Basis.BasisUI
                 {
                     Button = btn,
                     InfoLabel = AddInfoChip(btn),
+                    OpenArrow = AddOpenArrow(btn),
                     LastDistanceTenths = int.MinValue,
                 };
                 // Its title is somebody's name, also where the menu happens to have the same word.
@@ -633,6 +656,7 @@ namespace Basis.BasisUI
                 // gets a chip; building it lazily keeps it off the refresh tick entirely.
                 btn.OnClicked = () => OnPlayerClicked(entry.NetPlayer);
                 btn.TooltipProvider = () => BuildDescription(entry.NetPlayer);
+                btn.ClickHintKey = "ui.clickToOpen";
 
                 return entry;
             }
@@ -663,6 +687,7 @@ namespace Basis.BasisUI
                 // Nobody has a page about themselves, but a moderator can act on themselves too.
                 bool usable = !entry.IsLocal || _canActByUuid;
                 entry.Button.ButtonComponent.interactable = usable;
+                entry.OpenArrow.SetActive(usable);
                 if (!usable) EnsureCanvasGroup(entry).alpha = 0.4f;
                 else if (entry.CanvasGroup != null) entry.CanvasGroup.alpha = 1f;
             }
@@ -839,6 +864,10 @@ namespace Basis.BasisUI
                 if (entry.IsPinned && entry.PinIcon == null) entry.PinIcon = AddPinIcon(entry.Button);
                 if (entry.PinIcon != null && entry.PinIcon.gameObject.activeSelf != entry.IsPinned)
                     entry.PinIcon.gameObject.SetActive(entry.IsPinned);
+                if (entry.Button.Descriptor.TitleLabel != null)
+                {
+                    entry.Button.Descriptor.TitleLabel.margin = new Vector4(CardIconStripWidth, 0f, CardInfoStripWidth + (entry.IsPinned ? CardPinStripWidth : 0f), 0f);
+                }
 
                 if (entry.ChipRoot == null) return;
 

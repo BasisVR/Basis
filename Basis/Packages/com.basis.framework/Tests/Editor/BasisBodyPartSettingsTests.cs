@@ -86,6 +86,8 @@ namespace Basis.Tests.Devices
         [TestCase(SettingsProviderTrackerSettings.TabKey, "#settings.smoothing.all>settings.smoothing.fine", "#trackerLinking.group.trackersDevices")]
         [TestCase(SettingsProviderTrackerSettings.TabKey, "fbiksmoothpresetfeet_v2", "bodysmoothpresetleftfoot")]
         [TestCase(SettingsProviderTrackerSettings.TabKey, "#settings.bodyTracking.section.filter>settings.smoothing.parts", "#trackerLinking.parts.title")]
+        [TestCase(SettingsProviderTrackerSettings.TabKey, "#trackerLinking.group.trackersDevices>trackerLinking.devices.ignoreOnly", "#trackerLinking.deviceOverrides.ignore")]
+        [TestCase(SettingsProviderTrackerSettings.TabKey, "#trackerLinking.devices.ignoreOnly>trackerLinking.deviceOverrides.parts.pose", "#trackerLinking.deviceOverrides.parts.pose")]
         public void SharesFromSectionsThatMovedOnThePageFindThem(string tab, string key, string expected)
         {
             Assert.IsTrue(BasisMovedSettings.TryFollow(tab, key, out string sameTab, out string now));

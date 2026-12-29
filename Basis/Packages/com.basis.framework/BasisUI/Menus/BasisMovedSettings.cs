@@ -11,6 +11,8 @@ namespace Basis.BasisUI
         private const string Smoothing = "settings.bodyTracking.section.filter", Parts = "trackerLinking.parts.title", Devices = "trackerLinking.group.trackersDevices", SmoothingParts = "settings.smoothing.parts";
         private const string Steadiness = ".steadiness";
         private const string TrackerPairs = "trackerLinking.pairs";
+        // What a device is not used for has a section of its own in the device's row now.
+        private const string IgnoreOnly = "trackerLinking.devices.ignoreOnly", Ignore = "trackerLinking.deviceOverrides.ignore";
         private static readonly string[] AdvancedTitles = { "ui.advanced", "settings.bodyTracking.advanced", "trackerLinking.advanced" };
         private static readonly string[] SmoothingTitles = { Smoothing, "settings.smoothing.all", "settings.smoothing.body", "settings.bodyTracking.section.smoothing.title" };
         private static readonly string[] PartsTitles = { "settings.bodyTracking.section.perBone.title", "settings.ik.title.perBoneSettings", "settings.ik.title.calibrationSmoothing", "settings.ik.title.bone" };
@@ -41,6 +43,11 @@ namespace Basis.BasisUI
             newKey = key;
             if (tab == SettingsProviderTrackerSettings.TabKey)
             {
+                if (key[0] == '#' && Array.IndexOf(key.Substring(1).Split('>'), IgnoreOnly) >= 0)
+                {
+                    string last = key.Substring(key.LastIndexOfAny(new[] { '#', '>' }) + 1);
+                    return Set(out newKey, "#" + (last == IgnoreOnly ? Ignore : last));
+                }
                 // Advanced on this page has a name of its own now.
                 return TrySplitAdvanced(key, out string rest) ? Set(out newKey, "#" + TrackerPairs + rest) : TryFollowSmoothing(key, out newKey);
             }

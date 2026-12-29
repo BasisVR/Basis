@@ -29,6 +29,63 @@ namespace Basis.Tests.Devices
             Assert.That(dot, Is.GreaterThan(1f - RotationTolerance), $"expected ({expected.x}, {expected.y}, {expected.z}, {expected.w}) but was ({actual.x}, {actual.y}, {actual.z}, {actual.w})");
         }
 
+        // The wrist bones of SteamVR's own rest pose, and what BasisOpenVRInputController turns them by for the avatar.
+        private static Quaternion SteamVRHand(bool left)
+        {
+            return (left ? new Quaternion(-0.078608f, 0.920279f, -0.379296f, -0.055147f) : new Quaternion(-0.078608f, -0.920279f, 0.379296f, -0.055147f)).normalized
+                * BasisDeviceOffsetMath.FromEuler(left ? new Vector3(80f, 69f, 150f) : new Vector3(112f, 80f, 198f));
+        }
+
+        // The palm pose lies a quarter turn around its forward from the hand, tilted down against the aim pose.
+        private static Quaternion OpenXRHand()
+        {
+            return BasisDeviceOffsetMath.FromEuler(new Vector3(39f, 0f, 0f)) * BasisDeviceOffsetMath.FromEuler(new Vector3(0f, 0f, -90f));
+        }
+
+        [TestCase(true, true)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(false, false)]
+        public void AnOffsetOnTheController_TurnsAndMovesTheSameWayOnBothHands(bool steamVR, bool left)
+        {
+            Quaternion controller = AxisAngle(new Vector3(0.2f, 1f, -0.3f), 70f);
+            Quaternion hand = controller * (steamVR ? SteamVRHand(left) : OpenXRHand());
+            Vector3 up = controller * Vector3.up, forward = hand * Vector3.forward, right = Vector3.Cross(up, forward).normalized;
+
+            Vector3 position = Vector3.zero;
+            Quaternion rotation = hand;
+            BasisDeviceOffsetMath.ApplyUpright(ref position, ref rotation, controller, new Vector3(0.1f, 0f, 0f), BasisDeviceOffsetMath.FromEuler(new Vector3(-20f, 0f, 0f)), 1f);
+            AssertPosition(right * 0.1f, position);
+            Vector3 raised = rotation * Vector3.forward;
+            Assert.That(Vector3.Dot(raised, right), Is.EqualTo(0f).Within(1e-4f));
+            Assert.That(Vector3.Dot(raised, up), Is.GreaterThan(Vector3.Dot(forward, up) + 0.2f));
+
+            position = Vector3.zero;
+            rotation = hand;
+            BasisDeviceOffsetMath.ApplyUpright(ref position, ref rotation, controller, new Vector3(0f, 0f, 0.1f), BasisDeviceOffsetMath.FromEuler(new Vector3(0f, 20f, 0f)), 1f);
+            AssertPosition(forward * 0.1f, position);
+            Assert.That(Vector3.Dot(rotation * Vector3.forward, right), Is.EqualTo(Mathf.Sin(20f * Mathf.Deg2Rad)).Within(1e-4f));
+
+            position = Vector3.zero;
+            rotation = hand;
+            BasisDeviceOffsetMath.ApplyUpright(ref position, ref rotation, controller, new Vector3(0f, 0.1f, 0f), Quaternion.identity, 1f);
+            Assert.That(Vector3.Dot(position, up), Is.GreaterThan(0.05f));
+            AssertRotation(hand, rotation);
+        }
+
+        [TestCase(-90f)]
+        [TestCase(90f)]
+        public void AnOffsetOnTheController_PointingAlongItsUp_GoesByItsRight(float pitch)
+        {
+            Quaternion controller = AxisAngle(new Vector3(0.2f, 1f, -0.3f), 70f);
+            Vector3 position = Vector3.zero;
+            Quaternion rotation = controller * BasisDeviceOffsetMath.FromEuler(new Vector3(pitch, 0f, 0f)) * BasisDeviceOffsetMath.FromEuler(new Vector3(0f, 0f, 65f));
+            Quaternion before = rotation;
+            BasisDeviceOffsetMath.ApplyUpright(ref position, ref rotation, controller, new Vector3(0.1f, 0f, 0f), Quaternion.identity, 1f);
+            AssertPosition(controller * (Vector3.right * 0.1f), position);
+            AssertRotation(before, rotation);
+        }
+
         [Test]
         public void Inverse_UndoesTheRotation()
         {

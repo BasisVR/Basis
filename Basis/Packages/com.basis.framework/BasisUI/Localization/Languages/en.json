@@ -2183,6 +2183,26 @@
       "value": "How far the camera turns per mouse movement while flying on desktop."
     },
     {
+      "key": "camera.flyGlide",
+      "value": "Glide"
+    },
+    {
+      "key": "camera.flyGlide.description",
+      "value": "How long the flying camera takes to get going and to drift to a stop. 0 stops it at once."
+    },
+    {
+      "key": "camera.flyTurnSmoothing",
+      "value": "Turn Smoothing"
+    },
+    {
+      "key": "camera.flyTurnSmoothing.description",
+      "value": "How softly the flying camera follows your turning. 0 follows at once."
+    },
+    {
+      "key": "camera.flyFastSpeed",
+      "value": "Fast Speed"
+    },
+    {
       "key": "camera.flyMomentum",
       "value": "Glide To Stop"
     },
@@ -3988,7 +4008,6 @@
     { "key": "trackerLinking.eyeFace.foveation.description", "value": "Offers to draw less detail at the edges when the headset sees your eyes" },
     { "key": "trackerLinking.eyeFace.mouth", "value": "Only the Tracked Mouth" },
     { "key": "trackerLinking.eyeFace.mouth.description", "value": "Players with face tracking show their own mouth, without lip sync from sound" },
-    { "key": "trackerLinking.tuning.notPaired", "value": "No trackers are paired, so nothing here has an effect right now." },
     { "key": "trackerLinking.tuning.feel", "value": "Feel" },
     { "key": "trackerLinking.pairs", "value": "Tracker Pairs" },
     { "key": "trackerLinking.tuning.feel.description", "value": "How two paired trackers act as one" },
@@ -12454,8 +12473,48 @@
     },
     {
       "key": "settings.bodyTracking.section.posture",
-      "value": "Spine & Head"
+      "value": "Posture"
     },
+    { "key": "settings.bodyTracking.section.spineHead", "value": "Spine & Head" },
+    { "key": "settings.bodyTracking.arms.shoulders", "value": "Shoulders Follow the Arms" },
+    { "key": "settings.bodyTracking.arms.shoulders.description", "value": "They lift and reach with your hands" },
+    { "key": "settings.bodyTracking.arms.shoulders.natural", "value": "Natural" },
+    { "key": "settings.bodyTracking.arms.shoulders.slight", "value": "Slight" },
+    { "key": "settings.bodyTracking.arms.softElbows", "value": "Soft Elbows" },
+    { "key": "settings.bodyTracking.arms.softElbows.description", "value": "Higher bends earlier, but the hand stops short" },
+    { "key": "settings.bodyTracking.arms.softKnees", "value": "Soft Knees" },
+    { "key": "settings.bodyTracking.arms.softKnees.description", "value": "Higher bends earlier, but the foot stops short" },
+    { "key": "settings.bodyTracking.arms.elbowUse", "value": "Elbow Trackers Use" },
+    { "key": "settings.bodyTracking.arms.elbowUse.description", "value": "What places the elbow" },
+    { "key": "settings.bodyTracking.arms.elbowUse.both", "value": "Position and turn" },
+    { "key": "settings.bodyTracking.arms.elbowUse.turn", "value": "Turn only" },
+    { "key": "settings.bodyTracking.arms.lift", "value": "Lift When Reaching Up" },
+    { "key": "settings.bodyTracking.arms.lift.description", "value": "Shoulders at Natural: up to 45 degrees" },
+    { "key": "settings.bodyTracking.arms.forward", "value": "Forward When Reaching Ahead" },
+    { "key": "settings.bodyTracking.arms.forward.description", "value": "Shoulders at Natural: up to 28 degrees" },
+    { "key": "settings.bodyTracking.arms.speed", "value": "Elbow Speed Limit" },
+    { "key": "settings.bodyTracking.arms.speed.description", "value": "Lower stops sudden swings, 0 is no limit" },
+    { "key": "settings.bodyTracking.arms.fade", "value": "Shoulder Tracker Fade" },
+    { "key": "settings.bodyTracking.arms.fade.description", "value": "When a shoulder tracker comes or goes" },
+    { "key": "settings.bodyTracking.posture.turn", "value": "Body Turns With Head" },
+    { "key": "settings.bodyTracking.posture.turn.description", "value": "How far you look aside before it follows" },
+    { "key": "settings.bodyTracking.posture.turn.early", "value": "Early" },
+    { "key": "settings.bodyTracking.posture.turn.normal", "value": "Normal" },
+    { "key": "settings.bodyTracking.posture.turn.late", "value": "Late" },
+    { "key": "settings.bodyTracking.posture.hips", "value": "Hips Back When Crouching" },
+    { "key": "settings.bodyTracking.posture.hips.description", "value": "How far the body moves back" },
+    { "key": "settings.bodyTracking.posture.hips.tracked", "value": "A hips or chest tracker does this itself" },
+    { "key": "settings.bodyTracking.posture.hips.tooltip", "value": "How far your body shifts backward as you crouch down. It does nothing in a seat or while you lie down." },
+    { "key": "settings.bodyTracking.posture.lean", "value": "Camera Leans When Looking Down" },
+    { "key": "settings.bodyTracking.posture.lean.description", "value": "Desktop only, 0 is off" },
+    { "key": "settings.bodyTracking.posture.starts", "value": "Starts to Turn At" },
+    { "key": "settings.bodyTracking.posture.starts.description", "value": "Looking further turns the body slowly" },
+    { "key": "settings.bodyTracking.posture.always", "value": "Always Turns At" },
+    { "key": "settings.bodyTracking.posture.always.description", "value": "The body never stays further behind" },
+    { "key": "settings.bodyTracking.posture.speed", "value": "Turning Speed" },
+    { "key": "settings.bodyTracking.posture.speed.description", "value": "Between the two angles above" },
+    { "key": "settings.bodyTracking.posture.walking", "value": "Speed While Walking" },
+    { "key": "settings.bodyTracking.posture.walking.description", "value": "Walking brings the body in line" },
     {
       "key": "settings.bodyTracking.section.filter",
       "value": "Smoothing"
@@ -22805,6 +22864,10 @@
     {
       "key": "camera.ui.fov",
       "value": "FOV"
+    },
+    {
+      "key": "ui.clickToOpen",
+      "value": "Click to open"
     },
     {
       "key": "ui.close",

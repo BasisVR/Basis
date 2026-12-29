@@ -306,6 +306,8 @@ namespace Basis.Scripts.Device_Management.Devices.OpenVR
             );
         }
 
+        protected override Quaternion HeldRotation => OffsetCoords.rotation * UnscaledDeviceCoord.rotation;
+
         private void RefreshWristAnchor(SteamVR_Action_Skeleton skeletonAction)
         {
             if (DeviceControllerType != OculusTouchControllerType || skeletonAction.GetSkeletalTrackingLevel() != EVRSkeletalTrackingLevel.VRSkeletalTracking_Estimated)
