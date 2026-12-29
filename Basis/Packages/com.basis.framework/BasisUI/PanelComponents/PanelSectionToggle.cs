@@ -337,6 +337,10 @@ namespace Basis.BasisUI
 
         private readonly List<Transform> _resetContainers = new();
         private readonly List<PanelComponent> _resetProbe = new();
+        protected override bool SharesLocationOnly => true;
+
+        public override bool CanShareSetting => !ExcludeFromShare && (HasShareKey || BasisMenuLocation.IsNamedByTitle(this));
+
         private int _resetProbeFrame = -1;
         private bool _resetProbeResult;
 
@@ -371,7 +375,11 @@ namespace Basis.BasisUI
             BuildDeferredContentWithin();
             List<PanelComponent> targets = new();
             CollectResetTargets(targets);
-            if (targets.Count == 0) return;
+            if (targets.Count == 0)
+            {
+                BasisContentShareSetting.OfferShare(this);
+                return;
+            }
 
             string label = Descriptor && !string.IsNullOrEmpty(Descriptor.Title) ? Descriptor.Title : _title;
 
@@ -402,7 +410,9 @@ namespace Basis.BasisUI
                     if (confirmed) ApplyResetTo(targets);
                 });
 
-            if (changes.Count > 0 && menu.Dialogue != null) menu.Dialogue.ShowDetails(changes);
+            if (menu.Dialogue == null) return;
+            if (changes.Count > 0) menu.Dialogue.ShowDetails(changes);
+            BasisContentShareSetting.AddShareOption(this, menu.Dialogue);
         }
 
         /// <summary>
@@ -442,6 +452,27 @@ namespace Basis.BasisUI
             }
 
             _resetContainers.Clear();
+        }
+
+        /// <summary>Every control filed under this header, nested sections included but not their headers. Makes the rows that are still to be made.</summary>
+        public List<PanelComponent> ControlsWithin()
+        {
+            BuildDeferredContentWithin();
+            List<Transform> containers = new();
+            List<PanelComponent> controls = new();
+            GetContentContainers(containers);
+            for (int i = 0; i < containers.Count; i++)
+            {
+                PanelComponent[] components = containers[i].GetComponentsInChildren<PanelComponent>(true);
+                for (int j = 0; j < components.Length; j++)
+                {
+                    if (!(components[j] is PanelSectionToggle) && !controls.Contains(components[j]))
+                    {
+                        controls.Add(components[j]);
+                    }
+                }
+            }
+            return controls;
         }
 
         private bool DeferredContentHasReset()

@@ -15,17 +15,13 @@ namespace Basis.BasisUI
 {
     /// <summary>
     /// Admin tab — server-level configuration that persists to disk.
-    /// Per-user moderation lives in <see cref="SettingsProviderModeratorTab"/>.
+    /// Acting on players lives in <see cref="PlayerModerationTools"/>.
     /// </summary>
     [AutoStaticsCleanup]
     public static partial class SettingsProviderAdminTab
     {
-        /// <summary>Fired when a player is selected in the moderator player list. Carries the UUID.</summary>
-        public static event Action<string> OnPlayerUuidSelected;
-
-        /// <summary>Allow the Moderator tab (separate file) to fan-out player selection
-        /// to the Permissions section that still lives on this tab.</summary>
-        public static void RaisePlayerUuidSelected(string uuid) => OnPlayerUuidSelected?.Invoke(uuid);
+        /// <summary>The player a moderator last opened in the Players window. The UUID fields on this tab start with it.</summary>
+        public static string SelectedPlayerUuid;
 
         /// <summary>
         /// Sends a global-lock request and immediately snaps the switch back to the last state the
@@ -576,7 +572,7 @@ namespace Basis.BasisUI
                 BasisLocalization.Get("settings.admin.locomotion.gravity"), 0f, 50f, false, 2, ValueDisplayMode.Raw));
             policyGravitySlider.SetValueWithoutNotify(Mathf.Abs(policy.Gravity));
 
-            List<string> policyModeEntries = SettingsProviderModeratorTab.BuildLocomotionModeEntries();
+            List<string> policyModeEntries = PlayerModerationTools.BuildLocomotionModeEntries();
             PanelDropdown policyModeDropdown = PanelDropdown.CreateNewEntry(container);
             policyModeDropdown.Descriptor.SetTitle(BasisLocalization.Get("settings.admin.locomotion.mode"));
             policyModeDropdown.AssignEntries(policyModeEntries);
@@ -603,7 +599,7 @@ namespace Basis.BasisUI
             void ApplyLocomotionPolicy()
             {
                 BasisNetworkModeration.SetGlobalLocomotionPolicy(
-                    SettingsProviderModeratorTab.ComposeLocomotionValues(
+                    PlayerModerationTools.ComposeLocomotionValues(
                         policyJumpToggle.Value, policyJumpSlider.Value,
                         policyWalkToggle.Value, policyWalkSlider.Value,
                         policyRunToggle.Value, policyRunSlider.Value,
@@ -1084,6 +1080,7 @@ namespace Basis.BasisUI
             PanelTextField allowlistUuidField = PanelTextField.CreateNewEntry(container);
             allowlistUuidField.Descriptor.SetTitle(BasisLocalization.Get("settings.admin.title.allowlistUuid"));
             allowlistUuidField.Descriptor.SetTooltip(BasisLocalization.Get("settings.admin.title.allowlistUuid.tooltip"));
+            allowlistUuidField.SetValueWithoutNotify(SelectedPlayerUuid ?? string.Empty);
 
             allowlistDropdown.OnValueChanged += uuid =>
             {
@@ -1462,10 +1459,6 @@ namespace Basis.BasisUI
                     : BasisLocalization.Get("settings.admin.title.allowlistEntries"));
             }
 
-            private void OnAllowlistPlayerSelected(string uuid)
-            {
-                if (AllowlistUuidField != null && !string.IsNullOrEmpty(uuid)) AllowlistUuidField.SetValueWithoutNotify(uuid);
-            }
             public PanelToggle CrashReportingToggle;
             public PanelTextField MaxPlayersField;
             public PanelSlider OpusPacketLossSlider;
@@ -1578,8 +1571,6 @@ namespace Basis.BasisUI
                 BasisNetworkModeration.OnGlobalRestrictionModeChanged += OnGlobalRestrictionModeChanged;
                 BasisNetworkModeration.OnAllowlistChanged -= RefreshAllowlist;
                 BasisNetworkModeration.OnAllowlistChanged += RefreshAllowlist;
-                OnPlayerUuidSelected -= OnAllowlistPlayerSelected;
-                OnPlayerUuidSelected += OnAllowlistPlayerSelected;
                 RefreshAllowlist();
                 if (!SettingsProvider.BuildingForSearch && BasisNetworkModeration.LocalPlayerCanEditAllowlist())
                 {
@@ -1660,7 +1651,6 @@ namespace Basis.BasisUI
                 BasisNetworkModeration.OnGlobalCameraPolicyChanged -= OnGlobalCameraPolicyChanged;
                 BasisNetworkModeration.OnGlobalRestrictionModeChanged -= OnGlobalRestrictionModeChanged;
                 BasisNetworkModeration.OnAllowlistChanged -= RefreshAllowlist;
-                OnPlayerUuidSelected -= OnAllowlistPlayerSelected;
                 BasisNetworkModeration.OnGlobalPlayspaceMoverLockedChanged -= OnGlobalPlayspaceMoverLockedChanged;
                 BasisNetworkModeration.OnGlobalDirectConnectLockedChanged -= OnGlobalDirectConnectLockedChanged;
                 BasisNetworkModeration.OnGlobalCilboxLockChanged -= OnGlobalCilboxLockChanged;
@@ -1706,7 +1696,6 @@ namespace Basis.BasisUI
                 BasisNetworkModeration.OnGlobalCameraPolicyChanged -= OnGlobalCameraPolicyChanged;
                 BasisNetworkModeration.OnGlobalRestrictionModeChanged -= OnGlobalRestrictionModeChanged;
                 BasisNetworkModeration.OnAllowlistChanged -= RefreshAllowlist;
-                OnPlayerUuidSelected -= OnAllowlistPlayerSelected;
                 BasisNetworkModeration.OnGlobalPlayspaceMoverLockedChanged -= OnGlobalPlayspaceMoverLockedChanged;
                 BasisNetworkModeration.OnGlobalDirectConnectLockedChanged -= OnGlobalDirectConnectLockedChanged;
                 BasisNetworkModeration.OnGlobalCilboxLockChanged -= OnGlobalCilboxLockChanged;

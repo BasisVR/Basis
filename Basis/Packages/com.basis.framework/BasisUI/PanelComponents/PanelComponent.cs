@@ -89,7 +89,8 @@ namespace Basis.BasisUI
 
         protected bool HasShareKey => ShareHooks != null && ShareHooks.CurrentKey() != null;
 
-        protected bool SharesLocationOnly => ShareHooks != null && ShareHooks.LocationOnly;
+        /// <summary>Whether a share only says where this is, never what it holds.</summary>
+        protected virtual bool SharesLocationOnly => ShareHooks != null && ShareHooks.LocationOnly;
 
         protected bool HasHookedShareValue => ShareHooks != null && !ShareHooks.LocationOnly && ShareHooks.GetValue != null;
 

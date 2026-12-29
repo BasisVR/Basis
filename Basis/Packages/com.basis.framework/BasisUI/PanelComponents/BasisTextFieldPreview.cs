@@ -41,6 +41,7 @@ namespace Basis.BasisUI
                 if (scrollView != null) scrollView.verticalNormalizedPosition = 1f;
             }
             AddButtons(dialogue, field, inputField, text);
+            BasisContentShareSetting.AddShareOption(field, dialogue);
         }
 
         private static void Resize(BasisMenuDialoguePanel dialogue)

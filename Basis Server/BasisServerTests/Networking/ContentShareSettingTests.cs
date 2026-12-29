@@ -277,4 +277,46 @@ public class ContentShareSettingTests
         string payload = ContentShareSetting.Write(Location()) + "\n" + new string('x', ContentSharePayload.MaxTextLength);
         Assert.False(Relayed(payload));
     }
+
+    [Fact]
+    public void SectionCarriesEverySettingInIt()
+    {
+        ContentShareSetting.Contents section = Location();
+        section.Key = "#settings.section";
+        section.Items = new List<ContentShareSetting.Item>
+        {
+            new() { Key = "#settings.section>settings.row", ValueType = ContentShareSetting.NumberType, Value = "0.25" },
+            new() { Key = "bound key", ValueType = ContentShareSetting.BoolType, Value = ContentShareSetting.TrueText },
+            new() { Key = "!hook", ValueType = ContentShareSetting.TextType, Value = "a b%" },
+        };
+        string payload = ContentShareSetting.Write(section);
+
+        Assert.True(ContentShareSetting.TryRead(payload, out ContentShareSetting.Contents read));
+        Assert.False(read.HasValue);
+        Assert.Equal(section.Items, read.Items);
+        Assert.True(Relayed(payload));
+    }
+
+    [Fact]
+    public void SectionThatIsTooLongKeepsWhatFits()
+    {
+        ContentShareSetting.Contents section = Location();
+        section.Items = new List<ContentShareSetting.Item>();
+        for (int i = 0; i < 200; i++) section.Items.Add(new() { Key = new string('k', 100) + i, ValueType = ContentShareSetting.NumberType, Value = "1" });
+        string payload = ContentShareSetting.Write(section);
+
+        Assert.InRange(payload.Length, 1, ContentSharePayload.MaxTextLength);
+        Assert.True(ContentShareSetting.TryRead(payload, out ContentShareSetting.Contents read));
+        Assert.InRange(read.Items.Count, 20, ContentShareSetting.MaxItems);
+        Assert.Equal(section.Items.Take(read.Items.Count), read.Items);
+    }
+
+    [Fact]
+    public void UnreadableLinesOfASectionAreLeftOut()
+    {
+        string payload = ContentShareSetting.Write(Location()) + "\n\nkey\tnumber\tNaN\nkey\tcolour\tred\n\nkey\tbool\nok\tbool\ttrue";
+
+        Assert.True(ContentShareSetting.TryRead(payload, out ContentShareSetting.Contents read));
+        Assert.Equal("ok", Assert.Single(read.Items).Key);
+    }
 }

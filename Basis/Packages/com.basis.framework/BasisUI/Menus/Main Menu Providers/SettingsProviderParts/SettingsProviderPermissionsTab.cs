@@ -103,6 +103,7 @@ namespace Basis.BasisUI
             PanelTextField assignUuidField = PanelTextField.CreateNewEntry(adminGroup.ContentParent);
             assignUuidField.Descriptor.SetTitle(BasisLocalization.Get("settings.permissions.userUuid"));
             assignUuidField.Descriptor.SetTooltip(BasisLocalization.Get("settings.permissions.userUuid.tooltip"));
+            assignUuidField.SetValueWithoutNotify(SettingsProviderAdminTab.SelectedPlayerUuid ?? string.Empty);
             controller.AssignUuidField = assignUuidField;
 
             PanelTextField assignGroupField = PanelTextField.CreateNewEntry(adminGroup.ContentParent);
@@ -257,8 +258,6 @@ namespace Basis.BasisUI
             {
                 BasisNetworkModeration.OnPermissionsReceived -= OnPermissionsReceived;
                 BasisNetworkModeration.OnPermissionsReceived += OnPermissionsReceived;
-                SettingsProviderAdminTab.OnPlayerUuidSelected -= OnPlayerUuidSelected;
-                SettingsProviderAdminTab.OnPlayerUuidSelected += OnPlayerUuidSelected;
 
                 if (BasisNetworkModeration.LastPermissionSnapshot != null)
                     RebuildDisplay(BasisNetworkModeration.LastPermissionSnapshot);
@@ -268,18 +267,11 @@ namespace Basis.BasisUI
             private void OnDisable()
             {
                 BasisNetworkModeration.OnPermissionsReceived -= OnPermissionsReceived;
-                SettingsProviderAdminTab.OnPlayerUuidSelected -= OnPlayerUuidSelected;
             }
 
             private void OnDestroy()
             {
                 BasisNetworkModeration.OnPermissionsReceived -= OnPermissionsReceived;
-                SettingsProviderAdminTab.OnPlayerUuidSelected -= OnPlayerUuidSelected;
-            }
-
-            private void OnPlayerUuidSelected(string uuid)
-            {
-                SetFieldText(AssignUuidField, uuid);
             }
 
             private void OnPermissionsReceived(BasisNetworkModeration.PermissionSnapshot snapshot)

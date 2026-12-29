@@ -33,7 +33,6 @@ namespace Basis.Framework.Tests
         private static readonly Regex s_mark = new Regex(@"BasisExactClick\.Mark\((\w+)\)", RegexOptions.CultureInvariant);
 
         [TestCase("SettingsProviderParts/SettingsProviderAdminTab.cs")]
-        [TestCase("SettingsProviderParts/SettingsProviderModeratorTab.cs")]
         public void TheWholePageIsMarked(string file)
         {
             string text = File.ReadAllText(Root + file);
@@ -46,6 +45,21 @@ namespace Basis.Framework.Tests
         {
             Assert.IsFalse(File.ReadAllText(Root + file).Contains("PanelTabPage.Create"));
             StringAssert.Contains(Path.GetFileNameWithoutExtension(file), File.ReadAllText(Root + "SettingsProviderParts/SettingsProvider" + page));
+        }
+
+        [Test]
+        public void TheModeratorToolsStandInAMarkedColumn()
+        {
+            string tools = File.ReadAllText(Root + "PlayerModerationTools.cs");
+            StringAssert.Contains("BasisExactClick.Mark(column);", tools);
+            Assert.AreEqual(1, Regex.Matches(tools, @"AddComponent<ModerationColumn>\(\)").Count, "a column is only made where it is marked");
+            Assert.IsFalse(Regex.IsMatch(tools, @"PanelTabPage\.Create|DialogBox<"), "no rows outside a column");
+            string list = File.ReadAllText(Root + "UserListProvider.Moderation.cs");
+            foreach (Match match in Regex.Matches(list, @"(?:CreateTool\(|BuildPackageSections\()(\w+)"))
+            {
+                Assert.That(match.Groups[1].Value, Is.EqualTo("row").Or.EqualTo("RectTransform").Or.EqualTo("SettingsPackageSlot"));
+            }
+            StringAssert.Contains("RectTransform row = PanelElementDescriptor.BuildActionRow(_tools.Rect,", list);
         }
 
         [TestCase("IndividualPlayerProvider.cs", "highlightToggle clearHighlightBtn pinToggle uuidField volumeSlider normalizeToggle muteToggle matchEyeHeightBtn hideAvatarToggle hideChatToggle voiceRangeToggle audioDebugToggle menu.individualPlayer.audioDebug.source menu.individualPlayer.audioDebug.volumeChain settings.developer.audioDebug.ringBuffer settings.developer.audioDebug.jitter menu.individualPlayer.audioDebug.silence menu.individualPlayer.audioDebug.viseme avatarDataDebugToggle menu.individualPlayer.avatarDataDebug.receive menu.individualPlayer.avatarDataDebug.staging menu.individualPlayer.avatarDataDebug.interp menu.individualPlayer.avatarDataDebug.meta toggle")]
@@ -152,6 +166,7 @@ namespace Basis.Framework.Tests
             "PanelSelectionGroup.cs",
             "PanelTabGroup.cs",
             "PanelVirtualScrollList.cs",
+            "PlayerModerationTools.cs",
             "SettingsProvider.ContentTabs.cs",
             "SettingsProvider.cs",
             "SettingsProviderAdminTab.cs",
@@ -167,7 +182,6 @@ namespace Basis.Framework.Tests
             "SettingsProviderIK.cs",
             "SettingsProviderKeyboardBindings.cs",
             "SettingsProviderMicrophoneTest.cs",
-            "SettingsProviderModeratorTab.cs",
             "SettingsProviderNamePlate.cs",
             "SettingsProviderPairTuning.cs",
             "SettingsProviderPerformanceLimits.cs",
@@ -180,6 +194,7 @@ namespace Basis.Framework.Tests
             "SettingsProviderTrustedUrls.cs",
             "SettingsProviderUIStyle.cs",
             "SettingsProviderUnityLighting.cs",
+            "UserListProvider.Moderation.cs",
             "UserListProvider.cs",
         };
 

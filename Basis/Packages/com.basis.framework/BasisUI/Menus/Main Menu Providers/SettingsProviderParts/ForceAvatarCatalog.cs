@@ -5,8 +5,8 @@ namespace Basis.BasisUI
 {
     /// <summary>
     /// The avatars a moderator can push onto another player: everything this server handed out on
-    /// connect, followed by the moderator's own saved avatars. Shared by the Moderator tab and the
-    /// per-player admin panel so both offer the same list.
+    /// connect, followed by the moderator's own saved avatars. Offered for one
+    /// player and for everyone alike.
     /// </summary>
     public static class ForceAvatarCatalog
     {

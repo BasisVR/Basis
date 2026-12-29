@@ -11,5 +11,6 @@ public enum BasisShareableKind
     Folder,
     Setting,
     Other,
-    Video
+    Video,
+    CameraPreset
 }

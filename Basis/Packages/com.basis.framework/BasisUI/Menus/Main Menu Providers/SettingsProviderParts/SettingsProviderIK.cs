@@ -188,6 +188,11 @@ public static partial class SettingsProviderIK
             CreateRememberCalibrationControls(fitParent);
             CreateCalibrationToleranceSlider(fitParent);
 
+            var heightGuessToggle = PanelToggle.CreateNewEntry(fitParent);
+            heightGuessToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.heightGuess"));
+            heightGuessToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.heightGuess.tooltip"));
+            heightGuessToggle.AssignBinding(BasisSettingsDefaults.AutoScaleEstimateEnabled);
+
             var fitToggle = AddAnatomyToggle(fitParent, BasisSettingsDefaults.FBIKBodyFit,
                 "settings.bodyTracking.bodyFit.enabled.title",
                 "settings.bodyTracking.bodyFit.enabled.description");
@@ -283,19 +288,24 @@ public static partial class SettingsProviderIK
             resetButton.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.reset.tooltip"));
             resetButton.OnClicked += BasisLocalPlayspaceMover.ResetOffset;
 
-            var gizmoToggle = PanelToggle.CreateNewEntry(moverParent);
-            gizmoToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.gizmos"));
-            gizmoToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.gizmos.tooltip"));
-            gizmoToggle.AssignBinding(BasisSettingsDefaults.PlayspaceGizmos);
-
-            var gizmoLayers = new List<PanelToggle>
+            PanelToggle gizmoToggle = null;
+            var gizmoLayers = new List<PanelToggle>();
+            if (BasisSettingsDefaults.ShowDeveloperTab.RawValue)
             {
-                PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.boundary", BasisSettingsDefaults.PlayspaceGizmoBoundary),
-                PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.origin", BasisSettingsDefaults.PlayspaceGizmoOrigin),
-                PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.offset", BasisSettingsDefaults.PlayspaceGizmoOffset),
-                PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.hands", BasisSettingsDefaults.PlayspaceGizmoHands),
-                PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.readouts", BasisSettingsDefaults.PlayspaceGizmoReadouts),
-            };
+                gizmoToggle = PanelToggle.CreateNewEntry(moverParent);
+                gizmoToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.gizmos"));
+                gizmoToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.gizmos.tooltip"));
+                gizmoToggle.AssignBinding(BasisSettingsDefaults.PlayspaceGizmos);
+
+                gizmoLayers.AddRange(new[]
+                {
+                    PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.boundary", BasisSettingsDefaults.PlayspaceGizmoBoundary),
+                    PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.origin", BasisSettingsDefaults.PlayspaceGizmoOrigin),
+                    PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.offset", BasisSettingsDefaults.PlayspaceGizmoOffset),
+                    PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.hands", BasisSettingsDefaults.PlayspaceGizmoHands),
+                    PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.readouts", BasisSettingsDefaults.PlayspaceGizmoReadouts),
+                });
+            }
 
             void ShowMoverRows()
             {
@@ -309,7 +319,7 @@ public static partial class SettingsProviderIK
                 flipToggle.Descriptor.SetActive(on);
                 flipAxisDropdown.Descriptor.SetActive(flip);
                 flipAngleSlider.Descriptor.SetActive(flip);
-                SetPlayspaceGizmoLayersVisible(gizmoLayers, gizmoToggle.Value);
+                SetPlayspaceGizmoLayersVisible(gizmoLayers, gizmoToggle != null && gizmoToggle.Value);
             }
             void ShowMoverRowsAndLayout(bool _)
             {
@@ -320,7 +330,10 @@ public static partial class SettingsProviderIK
             enableToggle.OnValueChanged += ShowMoverRowsAndLayout;
             rotateToggle.OnValueChanged += ShowMoverRowsAndLayout;
             flipToggle.OnValueChanged += ShowMoverRowsAndLayout;
-            gizmoToggle.OnValueChanged += ShowMoverRowsAndLayout;
+            if (gizmoToggle != null)
+            {
+                gizmoToggle.OnValueChanged += ShowMoverRowsAndLayout;
+            }
             // It also switches the flip off.
             resetButton.OnClicked += () => ShowMoverRowsAndLayout(false);
         });
@@ -515,66 +528,69 @@ public static partial class SettingsProviderIK
             }
         }, "settings.bodyTracking.section.smoothing.title");
 
-        CreateCollapsibleSection(tabDesc, advancedGroup,
-            BasisLocalization.Get("settings.bodyTracking.section.solveGizmos.title"),
-            BasisLocalization.Get("settings.bodyTracking.section.solveGizmos.description"), false, gizmoParent =>
+        if (BasisSettingsDefaults.ShowDeveloperTab.RawValue)
         {
-            var gated = new List<PanelElementDescriptor>();
-
-            var solveGizmoToggle = PanelToggle.CreateNewEntry(gizmoParent);
-            solveGizmoToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.ikGizmos.enabled"));
-            solveGizmoToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.ikGizmos.enabled.tooltip"));
-            solveGizmoToggle.AssignBinding(Basis.Scripts.Debugging.BasisIKSolveGizmoStages.Enabled);
-
-            // One row per registered solve stage. BasisIKSolveGizmoStages.All is the only place a
-            // stage is declared, so a new pass added to the solver appears here, persists, and
-            // reaches the Burst recorder's mask without another edit in this file.
-            var stages = Basis.Scripts.Debugging.BasisIKSolveGizmoStages.All;
-            for (int i = 0; i < stages.Length; i++)
+            CreateCollapsibleSection(tabDesc, advancedGroup,
+                BasisLocalization.Get("settings.bodyTracking.section.solveGizmos.title"),
+                BasisLocalization.Get("settings.bodyTracking.section.solveGizmos.description"), false, gizmoParent =>
             {
-                var stageToggle = PanelToggle.CreateNewEntry(gizmoParent);
-                stageToggle.Descriptor.SetTitle(BasisLocalization.Get(stages[i].TitleKey));
-                stageToggle.Descriptor.SetTooltip(BasisLocalization.Get(stages[i].TooltipKey));
-                stageToggle.AssignBinding(stages[i].Binding);
-                gated.Add(stageToggle.Descriptor);
-            }
+                var gated = new List<PanelElementDescriptor>();
 
-            var solveGizmoLabels = PanelToggle.CreateNewEntry(gizmoParent);
-            solveGizmoLabels.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.ikGizmos.labels"));
-            solveGizmoLabels.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.ikGizmos.labels.tooltip"));
-            solveGizmoLabels.AssignBinding(Basis.Scripts.Debugging.BasisIKSolveGizmoStages.Labels);
-            gated.Add(solveGizmoLabels.Descriptor);
+                var solveGizmoToggle = PanelToggle.CreateNewEntry(gizmoParent);
+                solveGizmoToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.ikGizmos.enabled"));
+                solveGizmoToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.ikGizmos.enabled.tooltip"));
+                solveGizmoToggle.AssignBinding(Basis.Scripts.Debugging.BasisIKSolveGizmoStages.Enabled);
 
-            var solveGizmoScale = PanelSlider.CreateAndBind(
-                gizmoParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.ikGizmos.scale"),
-                    Basis.Scripts.Debugging.BasisIKSolveGizmoStages.ScaleMin,
-                    Basis.Scripts.Debugging.BasisIKSolveGizmoStages.ScaleMax, false, 2, ValueDisplayMode.Raw),
-                Basis.Scripts.Debugging.BasisIKSolveGizmoStages.Scale);
-            if (solveGizmoScale != null)
-            {
-                solveGizmoScale.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.ikGizmos.scale.tooltip"));
-                gated.Add(solveGizmoScale.Descriptor);
-            }
-
-            void ApplySolveGizmoVisibility(bool visible)
-            {
-                for (int i = 0; i < gated.Count; i++)
+                // One row per registered solve stage. BasisIKSolveGizmoStages.All is the only place a
+                // stage is declared, so a new pass added to the solver appears here, persists, and
+                // reaches the Burst recorder's mask without another edit in this file.
+                var stages = Basis.Scripts.Debugging.BasisIKSolveGizmoStages.All;
+                for (int i = 0; i < stages.Length; i++)
                 {
-                    gated[i].SetActive(visible);
+                    var stageToggle = PanelToggle.CreateNewEntry(gizmoParent);
+                    stageToggle.Descriptor.SetTitle(BasisLocalization.Get(stages[i].TitleKey));
+                    stageToggle.Descriptor.SetTooltip(BasisLocalization.Get(stages[i].TooltipKey));
+                    stageToggle.AssignBinding(stages[i].Binding);
+                    gated.Add(stageToggle.Descriptor);
                 }
-            }
 
-            ApplySolveGizmoVisibility(solveGizmoToggle.Value);
-            solveGizmoToggle.OnValueChanged += value =>
-            {
-                ApplySolveGizmoVisibility(value);
-                RebuildLayoutChain(gizmoParent, tabDesc);
-            };
+                var solveGizmoLabels = PanelToggle.CreateNewEntry(gizmoParent);
+                solveGizmoLabels.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.ikGizmos.labels"));
+                solveGizmoLabels.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.ikGizmos.labels.tooltip"));
+                solveGizmoLabels.AssignBinding(Basis.Scripts.Debugging.BasisIKSolveGizmoStages.Labels);
+                gated.Add(solveGizmoLabels.Descriptor);
 
-            SettingsProvider.AddDeveloperGizmoToggle(gizmoParent, "settings.developer.hintOffsets", BasisSettingsDefaults.GizmoHintOffsets);
-            SettingsProvider.AddDeveloperGizmoToggle(gizmoParent, "settings.developer.seatTargets", BasisSettingsDefaults.GizmoSeatTargets);
-        });
+                var solveGizmoScale = PanelSlider.CreateAndBind(
+                    gizmoParent,
+                    PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.ikGizmos.scale"),
+                        Basis.Scripts.Debugging.BasisIKSolveGizmoStages.ScaleMin,
+                        Basis.Scripts.Debugging.BasisIKSolveGizmoStages.ScaleMax, false, 2, ValueDisplayMode.Raw),
+                    Basis.Scripts.Debugging.BasisIKSolveGizmoStages.Scale);
+                if (solveGizmoScale != null)
+                {
+                    solveGizmoScale.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.ikGizmos.scale.tooltip"));
+                    gated.Add(solveGizmoScale.Descriptor);
+                }
+
+                void ApplySolveGizmoVisibility(bool visible)
+                {
+                    for (int i = 0; i < gated.Count; i++)
+                    {
+                        gated[i].SetActive(visible);
+                    }
+                }
+
+                ApplySolveGizmoVisibility(solveGizmoToggle.Value);
+                solveGizmoToggle.OnValueChanged += value =>
+                {
+                    ApplySolveGizmoVisibility(value);
+                    RebuildLayoutChain(gizmoParent, tabDesc);
+                };
+
+                SettingsProvider.AddDeveloperGizmoToggle(gizmoParent, "settings.developer.hintOffsets", BasisSettingsDefaults.GizmoHintOffsets);
+                SettingsProvider.AddDeveloperGizmoToggle(gizmoParent, "settings.developer.seatTargets", BasisSettingsDefaults.GizmoSeatTargets);
+            });
+        }
 
         advancedGroup.gameObject.SetActive(BasisSettingsDefaults.FBIKAdvancedVisible.RawValue);
         advancedToggle.OnExpandedChanged += visible =>
@@ -924,6 +940,7 @@ public static partial class SettingsProviderIK
         BasisSettingsDefaults.IKMode.ResetToDefault();
         BasisSettingsDefaults.CalibrationMirror.ResetToDefault();
         BasisSettingsDefaults.CalibrationTolerance.ResetToDefault();
+        BasisSettingsDefaults.AutoScaleEstimateEnabled.ResetToDefault();
 
         // Playspace Mover
         BasisSettingsDefaults.EnablePlayspaceMover.ResetToDefault();

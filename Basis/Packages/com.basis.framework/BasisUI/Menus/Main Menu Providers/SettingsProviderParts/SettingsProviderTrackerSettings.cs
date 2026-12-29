@@ -384,13 +384,6 @@ namespace Basis.BasisUI
             toggleCalibrationDebug.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.calibrationDebug.tooltip"));
             toggleCalibrationDebug.AssignBinding(BasisSettingsDefaults.DevShowCalibrationDebug);
 
-            // Auto-estimate scale before calibrating: guess standing height from the live HMD so an uncalibrated
-            // VR session is roughly the right size. Superseded the moment you calibrate. (Developer-only.)
-            // PanelToggle toggleAutoScale = PanelToggle.CreateNewEntry(container);
-            // toggleAutoScale.Descriptor.SetTitle("Auto-estimate scale (uncalibrated)");
-            // toggleAutoScale.Descriptor.SetTooltip("Before you calibrate, guess your height from the headset so the avatar isn't wildly mis-scaled. A real calibration overrides it.");
-            // toggleAutoScale.AssignBinding(BasisSettingsDefaults.AutoScaleEstimateEnabled);
-
             PanelSectionToggleHelpers.FinalizeBoxedSectionFromIndex(section, container, start, false,
                 _ => PanelSectionToggleHelpers.RebuildSectionLayout(section, container));
         }
@@ -445,7 +438,6 @@ namespace Basis.BasisUI
             BasisSettingsDefaults.DevAlwaysShowCalibration.ResetToDefault();
             BasisSettingsDefaults.DumpCalibrationCsv.ResetToDefault();
             BasisSettingsDefaults.DevShowCalibrationDebug.ResetToDefault();
-            BasisSettingsDefaults.AutoScaleEstimateEnabled.ResetToDefault();
             BasisTrackerRoleOverride.ClearAll();
             BasisTrackerPairing.ClearAll();
             BasisTrackerIdentifyGizmos.ClearAll();

@@ -84,6 +84,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
         public const int LinePoints = 24;
         private const float LineAlpha = 0.85f;
+        private const float LineSize = 0.6f;
         private const float LineStartWidth = 0.014f;
         private const float LineEndWidth = 0.006f;
         private const float LineStartDegrees = 0.22f;
@@ -236,11 +237,10 @@ namespace Basis.Scripts.BasisSdk.Interactions
             line.SetPositions(_linePositions);
 
             // Never thinner than the eye can pick up, however small the avatar or far the target.
-            float size = BasisSettingsDefaults.GrabBeamSize.RawValue;
             float thickness = BasisPlayerInteract.AvatarScaledRange(BasisPlayerInteract.interactLineWidth);
             line.widthMultiplier = 1f;
-            line.startWidth = size * Mathf.Max(LineStartWidth * thickness, SizeAt(Vector3.Distance(eye, start), LineStartDegrees));
-            line.endWidth = size * Mathf.Max(LineEndWidth * thickness, SizeAt(Vector3.Distance(eye, end), LineEndDegrees));
+            line.startWidth = LineSize * Mathf.Max(LineStartWidth * thickness, SizeAt(Vector3.Distance(eye, start), LineStartDegrees));
+            line.endWidth = LineSize * Mathf.Max(LineEndWidth * thickness, SizeAt(Vector3.Distance(eye, end), LineEndDegrees));
             line.enabled = true;
         }
 

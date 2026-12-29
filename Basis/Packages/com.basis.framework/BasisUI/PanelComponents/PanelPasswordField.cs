@@ -22,6 +22,10 @@ namespace Basis.BasisUI
         [SerializeField] public TextMeshProUGUI _placeholderField;
 
         protected override Selectable InteractableTarget => _inputField;
+
+        protected override bool SharesLocationOnly => true;
+
+        public override bool CanShareSetting => !ExcludeFromShare && (HasShareKey || BasisMenuLocation.IsNamedByTitle(this));
         [SerializeField] protected Toggle _showToggle;
         [SerializeField] protected Image _visibleIcon;
         [SerializeField] protected Image _invisibleIcon;

@@ -1,3 +1,4 @@
+using BasisPermissions;
 using System;
 using Basis.Scripts.BasisSdk.Players;
 using Basis.Scripts.Networking;
@@ -214,20 +215,6 @@ namespace Basis.BasisUI
             if (BasisTalkModeManager.IsTalkingOnlyTo(playerId) == only) return;
             if (only) BasisTalkModeManager.SetThisPersonTarget(playerId);
             else BasisTalkModeManager.StopThisPerson();
-        }
-
-        private static void SetAnnounceMode(ushort playerId, bool on)
-        {
-            if (BasisAnnounceAudioDriver.IsInAnnounceMode(playerId) == on) return;
-            if (on) BasisNetworkModeration.EnableAnnounceMode(playerId);
-            else BasisNetworkModeration.DisableAnnounceMode(playerId);
-        }
-
-        private static void SetShoutMode(ushort playerId, bool on)
-        {
-            if (BasisNetworkModeration.IsInShoutMode(playerId) == on) return;
-            if (on) BasisNetworkModeration.EnableShoutMode(playerId);
-            else BasisNetworkModeration.DisableShoutMode(playerId);
         }
 
         private static PanelToggle CreatePlayerToggle(RectTransform parent, string titleKey, string tooltipKey)
@@ -467,14 +454,15 @@ namespace Basis.BasisUI
                 sync.AvatarVisible?.Invoke(await ToggleAvatarVisible(player));
             };
 
-            // ---- Announce mode (admin only, same gate the Admin tab uses) ----
-            if (hasNetTarget && BasisTalkModeManager.LocalCanAnnounce())
+            // ---- Announce mode (moderators only, same gate the Moderator tab uses) ----
+            if (hasNetTarget && BasisNetworkModeration.LocalPlayerHasNode(PermNodes.ModerationAnnounce))
             {
                 PanelButton announceBtn = NewAction("menu.individualPlayer.announce.description");
                 Basis.Scripts.UI.BasisExactClick.Mark(announceBtn);
                 void PaintAnnounce()
                 {
                     if (announceBtn == null || announceBtn.Descriptor == null) return;
+                    announceBtn.gameObject.SetActive(BasisNetworkModeration.LocalPlayerHasNode(PermNodes.ModerationAnnounce));
                     announceBtn.Descriptor.SetTitle(BasisLocalization.Get(
                         BasisAnnounceAudioDriver.IsInAnnounceMode(netPlayerId)
                             ? "menu.individualPlayer.announce.disable"
@@ -493,14 +481,15 @@ namespace Basis.BasisUI
                 };
             }
 
-            // ---- Shout mode (admin only, same gate the Admin tab uses) ----
-            if (hasNetTarget && BasisTalkModeManager.LocalCanShout())
+            // ---- Shout mode (moderators only, same gate the Moderator tab uses) ----
+            if (hasNetTarget && BasisNetworkModeration.LocalPlayerHasNode(PermNodes.ModerationAnnounce))
             {
                 PanelButton shoutBtn = NewAction("menu.individualPlayer.shout.description");
                 Basis.Scripts.UI.BasisExactClick.Mark(shoutBtn);
                 void PaintShout()
                 {
                     if (shoutBtn == null || shoutBtn.Descriptor == null) return;
+                    shoutBtn.gameObject.SetActive(BasisNetworkModeration.LocalPlayerHasNode(PermNodes.ModerationAnnounce));
                     shoutBtn.Descriptor.SetTitle(BasisLocalization.Get(
                         BasisNetworkModeration.IsInShoutMode(netPlayerId)
                             ? "menu.individualPlayer.shout.disable"

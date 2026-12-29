@@ -411,6 +411,22 @@
       "value": "The file could not be written or deleted. Nothing was changed."
     },
     {
+      "key": "camera.ownPreset.share.tooltip",
+      "value": "Puts this preset in the room as an orb. Anyone who takes it gets their own copy."
+    },
+    {
+      "key": "camera.ownPreset.shareNow.tooltip",
+      "value": "Puts what the camera is set to now in the room as an orb, without saving it first. The name above goes with it."
+    },
+    {
+      "key": "camera.ownPreset.error.shareOffline",
+      "value": "Join a server to share camera settings."
+    },
+    {
+      "key": "camera.ownPreset.error.shareTooLarge",
+      "value": "These settings are too large to share."
+    },
+    {
       "key": "camera.placement",
       "value": "Placement"
     },
@@ -4783,48 +4799,16 @@
       "value": "Optional reason or message text sent along with the chosen action."
     },
     {
-      "key": "settings.admin.teleportTo.tooltip",
-      "value": "Teleport yourself to the selected player's current location."
-    },
-    {
       "key": "settings.admin.teleportAll.tooltip",
       "value": "Teleport every player in the world to the selected target."
-    },
-    {
-      "key": "settings.admin.teleportHere.tooltip",
-      "value": "Teleport the selected player to where you are standing."
-    },
-    {
-      "key": "settings.admin.banUuid.tooltip",
-      "value": "Permanently remove this player and block them from rejoining."
-    },
-    {
-      "key": "settings.admin.kickUuid.tooltip",
-      "value": "Disconnect this player from the server; they may rejoin later."
-    },
-    {
-      "key": "settings.admin.ipBanUuid.tooltip",
-      "value": "Ban this player by network address, affecting all accounts on that connection."
     },
     {
       "key": "settings.admin.unbanUuid.tooltip",
       "value": "Lift an existing ban so this player can connect again."
     },
     {
-      "key": "settings.admin.sendMessageUuid.tooltip",
-      "value": "Send the reason text as a private message to the target player."
-    },
-    {
       "key": "settings.admin.sendAll.tooltip",
       "value": "Broadcast the reason text as a message to every player."
-    },
-    {
-      "key": "menu.individualPlayer.announce.enable.tooltip",
-      "value": "Let this player's voice broadcast to everyone without distance falloff."
-    },
-    {
-      "key": "menu.individualPlayer.announce.disable.tooltip",
-      "value": "Return this player's voice to normal distance-based spatial audio."
     },
     {
       "key": "menu.individualPlayer.fullquality.enable.tooltip",
@@ -6527,10 +6511,6 @@
       "value": "Buffer State"
     },
     {
-      "key": "menu.individualPlayer.admin.description",
-      "value": "Moderation actions for this player."
-    },
-    {
       "key": "menu.individualPlayer.kick",
       "value": "Kick"
     },
@@ -6549,50 +6529,6 @@
     {
       "key": "menu.individualPlayer.forceAvatar",
       "value": "Force Avatar"
-    },
-    {
-      "key": "menu.individualPlayer.locomotion",
-      "value": "Locomotion Override"
-    },
-    {
-      "key": "menu.individualPlayer.locomotion.description",
-      "value": "Override this player's movement for this session. Cleared automatically when they disconnect, and world content cannot undo or outrank it."
-    },
-    {
-      "key": "menu.individualPlayer.locomotion.jumpHeight.override",
-      "value": "Override Jump Height"
-    },
-    {
-      "key": "menu.individualPlayer.locomotion.jumpHeight",
-      "value": "Jump Height (m)"
-    },
-    {
-      "key": "menu.individualPlayer.locomotion.walkSpeed.override",
-      "value": "Override Walk Speed"
-    },
-    {
-      "key": "menu.individualPlayer.locomotion.walkSpeed",
-      "value": "Walk Speed (m/s)"
-    },
-    {
-      "key": "menu.individualPlayer.locomotion.runSpeed.override",
-      "value": "Override Run Speed"
-    },
-    {
-      "key": "menu.individualPlayer.locomotion.runSpeed",
-      "value": "Run Speed (m/s)"
-    },
-    {
-      "key": "menu.individualPlayer.locomotion.mode",
-      "value": "Movement Mode"
-    },
-    {
-      "key": "menu.individualPlayer.locomotion.apply",
-      "value": "Apply Locomotion Override"
-    },
-    {
-      "key": "menu.individualPlayer.locomotion.clear",
-      "value": "Clear Locomotion Override"
     },
     {
       "key": "menu.individualPlayer.forceAvatar.description",
@@ -6683,16 +6619,8 @@
       "value": "Enable Shout Mode"
     },
     {
-      "key": "menu.individualPlayer.shout.enable.tooltip",
-      "value": "Let this player's voice carry twice as far and louder, while staying spatial."
-    },
-    {
       "key": "menu.individualPlayer.shout.disable",
       "value": "Disable Shout Mode"
-    },
-    {
-      "key": "menu.individualPlayer.shout.disable.tooltip",
-      "value": "Return this player's voice to its normal range and level."
     },
     {
       "key": "menu.individualPlayer.muteVoice",
@@ -6727,14 +6655,6 @@
       "value": "Changes this player's name for everyone on the server."
     },
     {
-      "key": "menu.individualPlayer.message",
-      "value": "Message"
-    },
-    {
-      "key": "menu.individualPlayer.message.description",
-      "value": "Send a message directly to this player."
-    },
-    {
       "key": "menu.individualPlayer.sendMessage",
       "value": "Send Message"
     },
@@ -6745,10 +6665,6 @@
     {
       "key": "menu.individualPlayer.permissions",
       "value": "Permissions"
-    },
-    {
-      "key": "menu.individualPlayer.permissions.description",
-      "value": "Add or remove individual permission nodes for this player."
     },
     {
       "key": "menu.individualPlayer.permissionNode",
@@ -7629,6 +7545,10 @@
     {
       "key": "library.shareable.dollyTrack",
       "value": "Shared Dolly Track"
+    },
+    {
+      "key": "library.shareable.cameraPreset",
+      "value": "Shared Camera Preset"
     },
     {
       "key": "library.shareable.other",
@@ -8561,14 +8481,6 @@
     {
       "key": "settings.general.grabGlowSize.tooltip",
       "value": "How far the glow spreads out from the outline."
-    },
-    {
-      "key": "settings.general.grabBeamSize",
-      "value": "Beam Size"
-    },
-    {
-      "key": "settings.general.grabBeamSize.tooltip",
-      "value": "How thick the beam from your hand is."
     },
     {
       "key": "settings.general.grabSpeed",
@@ -11979,6 +11891,14 @@
       "value": "Keeps your full-body calibration after a restart. Calibrate again if you've moved a tracker."
     },
     {
+      "key": "settings.bodyTracking.heightGuess",
+      "value": "Guess Height Before Calibration"
+    },
+    {
+      "key": "settings.bodyTracking.heightGuess.tooltip",
+      "value": "In VR, guesses your height from how high the headset is until you calibrate, so the avatar is not far too big or too small. A calibration replaces the guess."
+    },
+    {
       "key": "settings.bodyTracking.rememberCalibration.forget",
       "value": "Forget saved calibration"
     },
@@ -15075,136 +14995,28 @@
       "value": "Moderation tools and quick utilities."
     },
     {
-      "key": "settings.admin.players.description",
-      "value": "Click a player to target them (fills UUID)."
-    },
-    {
-      "key": "settings.admin.refreshPlayers",
-      "value": "Refresh Player List"
-    },
-    {
-      "key": "settings.admin.refreshPlayers.description",
-      "value": "Rebuilds the list from current network state."
-    },
-    {
-      "key": "settings.admin.autoRefresh",
-      "value": "Auto Refresh Player List"
-    },
-    {
-      "key": "settings.admin.autoRefresh.description",
-      "value": "Rebuild the list automatically when players join or leave. Disable in crowded instances to avoid rebuild cost."
-    },
-    {
       "key": "settings.admin.target",
       "value": "Target"
-    },
-    {
-      "key": "settings.admin.target.description",
-      "value": "UUID can be filled by selecting a player above."
     },
     {
       "key": "settings.admin.uuidTarget",
       "value": "UUID / Target"
     },
     {
-      "key": "settings.admin.uuidTarget.description",
-      "value": "Player UUID (or paste a UUID)."
-    },
-    {
       "key": "settings.admin.reason",
       "value": "Reason / Message"
-    },
-    {
-      "key": "settings.admin.reason.description",
-      "value": "Reason for moderation actions, or message contents."
-    },
-    {
-      "key": "settings.admin.actions",
-      "value": "Actions"
-    },
-    {
-      "key": "settings.admin.actions.description",
-      "value": "Moderation + utility actions."
-    },
-    {
-      "key": "settings.admin.teleportTo",
-      "value": "Teleport To Player"
-    },
-    {
-      "key": "settings.admin.teleportTo.description",
-      "value": "Teleports you to the selected player's location."
     },
     {
       "key": "settings.admin.teleportAll",
       "value": "Teleport All To Target"
     },
     {
-      "key": "settings.admin.teleportAll.description",
-      "value": "Teleports everyone to the selected player's location."
-    },
-    {
-      "key": "settings.admin.teleportHere",
-      "value": "Teleport Player Here"
-    },
-    {
-      "key": "settings.admin.teleportHere.description",
-      "value": "Teleports the selected player to your location."
-    },
-    {
-      "key": "settings.admin.banUuid",
-      "value": "Ban (UUID)"
-    },
-    {
-      "key": "settings.admin.banUuid.description",
-      "value": "Bans by UUID using the reason/message field."
-    },
-    {
-      "key": "settings.admin.kickUuid",
-      "value": "Kick (UUID)"
-    },
-    {
-      "key": "settings.admin.kickUuid.description",
-      "value": "Kicks by UUID using the reason/message field."
-    },
-    {
-      "key": "settings.admin.ipBanUuid",
-      "value": "IP Ban (UUID)"
-    },
-    {
-      "key": "settings.admin.ipBanUuid.description",
-      "value": "IP bans by UUID using the reason/message field."
-    },
-    {
       "key": "settings.admin.unbanUuid",
       "value": "Unban (UUID)"
     },
     {
-      "key": "settings.admin.unbanUuid.description",
-      "value": "Removes ban by UUID."
-    },
-    {
-      "key": "settings.admin.sendMessageUuid",
-      "value": "Send Message (UUID)"
-    },
-    {
-      "key": "settings.admin.sendMessageUuid.description",
-      "value": "Sends the message to the target player (requires UUID -> network id lookup)."
-    },
-    {
       "key": "settings.admin.sendAll",
       "value": "Send Message To All"
-    },
-    {
-      "key": "settings.admin.sendAll.description",
-      "value": "Broadcasts the message to all players."
-    },
-    {
-      "key": "settings.admin.enableShout.description",
-      "value": "Grants non-spatialized broadcast voice to the selected player."
-    },
-    {
-      "key": "settings.admin.disableShout.description",
-      "value": "Removes non-spatialized broadcast voice from the selected player."
     },
     {
       "key": "settings.permissions.status",
@@ -16151,14 +15963,6 @@
       "value": "Identity Key"
     },
     {
-      "key": "settings.moderator.description",
-      "value": "Player list, kicks/bans, teleports, messaging, and shout-mode toggles."
-    },
-    {
-      "key": "settings.moderator.title",
-      "value": "Moderator"
-    },
-    {
       "key": "settings.moderator.refresh",
       "value": "Refresh"
     },
@@ -16181,10 +15985,6 @@
     {
       "key": "settings.moderator.everyone.tooltip",
       "value": "Actions that affect every player in the instance."
-    },
-    {
-      "key": "settings.moderator.header.description",
-      "value": "Click a player to open moderation actions."
     },
     {
       "key": "settings.cilboxPermissions.title",
@@ -19913,30 +19713,6 @@
       "value": "Re-read the server's avatars and your own library."
     },
     {
-      "key": "settings.admin.forceAvatar.apply",
-      "value": "Force Avatar On Target"
-    },
-    {
-      "key": "settings.admin.forceAvatar.apply.tooltip",
-      "value": "Put the selected player onto the selected avatar. They can change back at any time."
-    },
-    {
-      "key": "settings.admin.renameField",
-      "value": "New Name"
-    },
-    {
-      "key": "settings.admin.renameField.tooltip",
-      "value": "The display name to give this player. It lasts until they reconnect."
-    },
-    {
-      "key": "settings.admin.rename",
-      "value": "Rename Player"
-    },
-    {
-      "key": "settings.admin.rename.tooltip",
-      "value": "Change this player's display name for everyone on the server."
-    },
-    {
       "key": "settings.admin.forceAvatar.applyAll",
       "value": "Force Avatar On Everyone"
     },
@@ -19963,10 +19739,6 @@
     {
       "key": "settings.admin.playerOpusBitrate.tooltip",
       "value": "Force the selected player's voice encoder to a specific bitrate."
-    },
-    {
-      "key": "settings.admin.playerOpusBitrate.description",
-      "value": "Applies to the player selected above for the rest of their session, and wins over the server-wide bitrate. Useful for one player on a bad connection."
     },
     {
       "key": "settings.admin.playerOpusBitrate.apply",
@@ -20191,30 +19963,6 @@
     {
       "key": "settings.admin.confirm.ipBan.title",
       "value": "IP ban player?"
-    },
-    {
-      "key": "settings.admin.confirm.kick.body",
-      "value": "Kick the player with this UUID?"
-    },
-    {
-      "key": "settings.admin.confirm.kick.confirm",
-      "value": "Kick"
-    },
-    {
-      "key": "settings.admin.confirm.kick.title",
-      "value": "Kick player?"
-    },
-    {
-      "key": "settings.admin.confirm.forceAvatar.body",
-      "value": "Put the selected player onto this avatar? They can change back at any time."
-    },
-    {
-      "key": "settings.admin.confirm.forceAvatar.confirm",
-      "value": "Force Avatar"
-    },
-    {
-      "key": "settings.admin.confirm.forceAvatar.title",
-      "value": "Force avatar?"
     },
     {
       "key": "settings.admin.confirm.rename.body",
@@ -23795,6 +23543,38 @@
     {
       "key": "content.share.setting.value.locked",
       "value": "This setting can't be changed right now."
+    },
+    {
+      "key": "content.share.type.cameraPreset",
+      "value": "Camera Preset"
+    },
+    {
+      "key": "content.share.section.all",
+      "value": "All Settings"
+    },
+    {
+      "key": "content.share.section.offer.body",
+      "value": "Share everything in {0} with your values, or only where to find it? You choose where to place it next."
+    },
+    {
+      "key": "content.share.section.question",
+      "value": "Open this section in your menu? You can choose to use all of their values there."
+    },
+    {
+      "key": "content.share.section.count",
+      "value": "Settings"
+    },
+    {
+      "key": "content.share.section.apply.body",
+      "value": "Use all of these shared values?"
+    },
+    {
+      "key": "content.share.section.same",
+      "value": "This section is already set to all of the shared values."
+    },
+    {
+      "key": "content.share.section.skipped",
+      "value": "Not usable here: {0}"
     },
     {
       "key": "content.share.link.open.question",

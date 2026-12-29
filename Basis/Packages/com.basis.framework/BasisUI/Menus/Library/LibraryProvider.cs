@@ -3514,6 +3514,7 @@ namespace Basis.BasisUI
                 case BasisShareableKind.World: return AddressableAssets.Sprites.World;
                 case BasisShareableKind.Server: return AddressableAssets.Sprites.Network;
                 case BasisShareableKind.DollyTrack: return AddressableAssets.Sprites.Camera;
+                case BasisShareableKind.CameraPreset: return AddressableAssets.Sprites.Camera;
                 case BasisShareableKind.Link: return AddressableAssets.Sprites.Link;
                 case BasisShareableKind.Text: return AddressableAssets.Sprites.List;
                 case BasisShareableKind.Folder: return AddressableAssets.Sprites.FileTray;
@@ -3533,6 +3534,7 @@ namespace Basis.BasisUI
                 case BasisShareableKind.Server: return BasisLocalization.Get("library.shareable.server");
                 case BasisShareableKind.Image: return BasisLocalization.Get("library.shareable.image");
                 case BasisShareableKind.DollyTrack: return BasisLocalization.Get("library.shareable.dollyTrack");
+                case BasisShareableKind.CameraPreset: return BasisLocalization.Get("library.shareable.cameraPreset");
                 case BasisShareableKind.Link: return BasisLocalization.Get("library.shareable.link");
                 case BasisShareableKind.Text: return BasisLocalization.Get("library.shareable.text");
                 case BasisShareableKind.Folder: return BasisLocalization.Get("library.shareable.folder");

@@ -41,6 +41,7 @@ namespace Basis.BasisUI
         private static readonly List<TabSearch> _tabSearches = new();
         private static readonly Dictionary<string, TabWords> _searchIndex = new();
         private static string _searchIndexLanguage;
+        private static bool _searchIndexDeveloper;
 
         private static PanelTabGroup _searchTabGroup;
         private static string _searchQuery = string.Empty;
@@ -144,9 +145,36 @@ namespace Basis.BasisUI
                 }
             }
 
+            CollectModeratorResults(results);
             if (_searchIndexRoutine != null)
             {
                 BasisPanelSearchPopup.ExpectMoreResults();
+            }
+        }
+
+        private static readonly (string Title, string Tooltip)[] s_moderatorTools =
+        {
+            (ModeratorTabKey, "settings.moderator.byUuid.tooltip"),
+            ("settings.moderator.byUuid", "settings.moderator.byUuid.tooltip"),
+            ("settings.moderator.everyone", "settings.moderator.everyone.tooltip"),
+            ("settings.moderator.autoRefresh", "settings.admin.autoRefresh.tooltip"),
+        };
+
+        /// <summary>The moderator tools are in the Players window; who looks for them here is sent there.</summary>
+        private static void CollectModeratorResults(List<BasisPanelSearchResult> results)
+        {
+            if (!BasisNetworkModeration.LocalPlayerIsModerator())
+            {
+                return;
+            }
+            for (int i = 0; i < s_moderatorTools.Length; i++)
+            {
+                string title = BasisLocalization.Get(s_moderatorTools[i].Title);
+                string words = BasisPanelSearch.Normalize(title + " " + BasisLocalization.Get(s_moderatorTools[i].Tooltip)).ToLowerInvariant();
+                if (words.Contains(_searchQuery))
+                {
+                    results.Add(new BasisPanelSearchResult(title, UserListProvider.StaticTitle, () => OpenToTab(ModeratorTabKey)));
+                }
             }
         }
 
@@ -190,9 +218,11 @@ namespace Basis.BasisUI
                 return;
             }
             string language = BasisLocalization.CurrentLanguage;
-            if (_searchIndexLanguage != language)
+            bool developer = BasisSettingsDefaults.ShowDeveloperTab.RawValue;
+            if (_searchIndexLanguage != language || _searchIndexDeveloper != developer)
             {
                 _searchIndexLanguage = language;
+                _searchIndexDeveloper = developer;
                 _searchIndex.Clear();
             }
             if (_searchIndexRoutine != null || !_lazyTabs.Exists(NeedsReading))

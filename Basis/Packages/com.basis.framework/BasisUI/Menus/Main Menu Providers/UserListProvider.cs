@@ -83,6 +83,7 @@ namespace Basis.BasisUI
             _controller.SearchField = searchField;
             _controller.SortDropdown = sortDropdown;
             _controller.TabDescriptor = tab.Descriptor;
+            _controller.Panel = panel;
             _controller.Initialize();
 
             panel.Descriptor.ForceRebuild();
@@ -342,6 +343,7 @@ namespace Basis.BasisUI
 
                 SearchField.OnValueChanged += OnSearchChanged;
                 SortDropdown.OnValueChanged += OnSortChanged;
+                BeginModeration();
 
                 _rosterDirty = true;
                 _headerDirty = true;
@@ -366,6 +368,7 @@ namespace Basis.BasisUI
                 BasisNetworkPlayer.OnRemotePlayerLeft -= OnRemoteLeft;
                 BasisNetworkModeration.OnPlayerRenamed -= OnPlayerRenamed;
                 PinnedPlayers.Changed -= OnPinsChanged;
+                EndModeration();
                 ClearAllEntries();
             }
 
@@ -391,6 +394,7 @@ namespace Basis.BasisUI
 
             private void Flush()
             {
+                if (_titlesDirty) ApplyTitles();
                 if (!_rosterDirty && !_orderDirty && !_filterDirty && !_headerDirty) return;
 
                 bool rosterChanged = false;
@@ -411,9 +415,14 @@ namespace Basis.BasisUI
                 if (rosterChanged || orderChanged || filterChanged) RebuildGridLayout();
             }
 
-            private void OnRemoteJoined(BasisNetworkPlayer netPlayer, BasisRemotePlayer _) => _rosterDirty = true;
+            private void OnRemoteJoined(BasisNetworkPlayer netPlayer, BasisRemotePlayer _) => OnRosterChanged();
 
-            private void OnRemoteLeft(BasisNetworkPlayer netPlayer, BasisRemotePlayer _) => _rosterDirty = true;
+            private void OnRemoteLeft(BasisNetworkPlayer netPlayer, BasisRemotePlayer _) => OnRosterChanged();
+
+            private void OnRosterChanged()
+            {
+                if (!HoldsRoster) _rosterDirty = true;
+            }
 
             private void OnPlayerRenamed(ushort playerId, string newName)
             {
@@ -423,12 +432,12 @@ namespace Basis.BasisUI
                 _filterDirty = true;
             }
 
-            private static void ApplyTitle(PlayerEntry entry)
+            private void ApplyTitle(PlayerEntry entry)
             {
                 string name = entry.NetPlayer.SafeDisplayName;
                 if (string.IsNullOrEmpty(name)) name = BasisLocalization.Get("ui.unknown");
-                entry.Button.Descriptor.SetTitle(
-                    entry.IsLocal ? BasisLocalization.Get("menu.players.you", name) : name);
+                if (entry.IsLocal) name = BasisLocalization.Get("menu.players.you", name);
+                entry.Button.Descriptor.SetTitle(_moderator && PlayerModerationTools.IsAnnouncing(entry.NetPlayer) ? name + AnnounceMark : name);
             }
 
             private void OnPinsChanged()
@@ -536,7 +545,16 @@ namespace Basis.BasisUI
                 for (int i = 0; i < _orderBuffer.Count; i++)
                 {
                     BasisNetworkPlayer player = _orderBuffer[i];
-                    if (_entries.ContainsKey(player.playerId)) continue;
+                    if (_entries.TryGetValue(player.playerId, out PlayerEntry existing))
+                    {
+                        // The server hands an id out again: the card must not stay with who had it before.
+                        if (existing.NetPlayer != player)
+                        {
+                            BindEntry(existing, player);
+                            _orderDirty = _filterDirty = true;
+                        }
+                        continue;
+                    }
                     if (budget <= 0)
                     {
                         complete = false;
@@ -605,6 +623,8 @@ namespace Basis.BasisUI
                     InfoLabel = AddInfoChip(btn),
                     LastDistanceTenths = int.MinValue,
                 };
+                // Its title is somebody's name, also where the menu happens to have the same word.
+                btn.ExcludeFromShare = true;
                 entry.ChipRoot = entry.InfoLabel.transform.parent.gameObject;
 
                 // Bound once and read through the entry, so a pooled card rebound to a different
@@ -630,14 +650,21 @@ namespace Basis.BasisUI
 
                 ApplyPlatformIcon(entry, GetPlatformIconAddress(p != null ? p.PlayerPlatform : string.Empty));
 
-                entry.Button.ButtonComponent.interactable = !entry.IsLocal;
-                if (entry.IsLocal) EnsureCanvasGroup(entry).alpha = 0.4f;
-                else if (entry.CanvasGroup != null) entry.CanvasGroup.alpha = 1f;
+                ApplyInteractable(entry);
 
                 entry.Visible = true;
                 entry.Button.gameObject.SetActive(true);
 
                 RefreshCard(entry);
+            }
+
+            private void ApplyInteractable(PlayerEntry entry)
+            {
+                // Nobody has a page about themselves, but a moderator can act on themselves too.
+                bool usable = !entry.IsLocal || _canActByUuid;
+                entry.Button.ButtonComponent.interactable = usable;
+                if (!usable) EnsureCanvasGroup(entry).alpha = 0.4f;
+                else if (entry.CanvasGroup != null) entry.CanvasGroup.alpha = 1f;
             }
 
             private static CanvasGroup EnsureCanvasGroup(PlayerEntry entry)
@@ -746,6 +773,12 @@ namespace Basis.BasisUI
                     BasisBundleConnector.BasisMetaData meta = connector.MetaData;
                     AppendPart(BasisLocalization.Get("menu.players.avatarCost",
                         meta.TrianglesCount.ToString("N0"), meta.MaterialCount, BasisAvatarTextureStats.FormatBytes(meta.TextureMemoryBytes)));
+                }
+
+                if (p != null && BasisNetworkModeration.LocalPlayerIsModerator())
+                {
+                    AppendPart("#" + netPlayer.playerId);
+                    AppendPart(p.UUID);
                 }
 
                 return _descriptionBuilder.ToString();
@@ -1056,8 +1089,13 @@ namespace Basis.BasisUI
             {
                 if (netPlayer == null || netPlayer.Player == null) return;
 
-                if (!netPlayer.Player.IsLocal)
+                if (netPlayer.Player.IsLocal || (_canActByUuid && !IsHere(netPlayer)))
                 {
+                    if (_canActByUuid) _ = ShowPlayerDialogAsync(netPlayer);
+                }
+                else
+                {
+                    if (_moderator) SettingsProviderAdminTab.SelectedPlayerUuid = netPlayer.Player.UUID;
                     IndividualPlayerProvider.remotePlayer = (BasisRemotePlayer)netPlayer.Player;
                     BasisMainMenu.OpenWithProvider(IndividualPlayerProvider.StaticTitle);
                 }

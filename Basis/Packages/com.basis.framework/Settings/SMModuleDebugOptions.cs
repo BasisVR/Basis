@@ -173,6 +173,7 @@ public partial class SMModuleDebugOptions : BasisSettingsBase
         }
         _solveGizmoStageChanged = _ => RecomputeUseGizmos();
         BasisIKSolveGizmoStages.Enabled.OnChanged += _solveGizmoStageChanged;
+        BasisSettingsDefaults.ShowDeveloperTab.OnChanged += _solveGizmoStageChanged;
         for (int i = 0; i < BasisIKSolveGizmoStages.All.Length; i++)
         {
             BasisIKSolveGizmoStages.All[i].Binding.OnChanged += _solveGizmoStageChanged;
@@ -187,6 +188,7 @@ public partial class SMModuleDebugOptions : BasisSettingsBase
             return;
         }
         BasisIKSolveGizmoStages.Enabled.OnChanged -= _solveGizmoStageChanged;
+        BasisSettingsDefaults.ShowDeveloperTab.OnChanged -= _solveGizmoStageChanged;
         for (int i = 0; i < BasisIKSolveGizmoStages.All.Length; i++)
         {
             BasisIKSolveGizmoStages.All[i].Binding.OnChanged -= _solveGizmoStageChanged;

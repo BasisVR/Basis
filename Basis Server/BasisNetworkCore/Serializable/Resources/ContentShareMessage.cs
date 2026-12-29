@@ -31,6 +31,8 @@ public static partial class SerializableBasis
         Folder = 7,
         Setting = 8,
         Portal = 9,
+        /// <summary>A handheld camera preset. ContentURL carries the settings themselves as JSON, as with <see cref="DollyTrack"/>.</summary>
+        CameraPreset = 10,
     }
 
     public static class ContentSharePortal
@@ -85,7 +87,7 @@ public static partial class SerializableBasis
         public const int MaxSphereIdLength = 64;
         public const int MaxPasswordLength = 1024;
 
-        public static bool IsPayloadType(ContentShareType type) => type == ContentShareType.DollyTrack || type == ContentShareType.Folder || type == ContentShareType.Setting || IsTextType(type);
+        public static bool IsPayloadType(ContentShareType type) => type == ContentShareType.DollyTrack || type == ContentShareType.CameraPreset || type == ContentShareType.Folder || type == ContentShareType.Setting || IsTextType(type);
         public static bool IsTextType(ContentShareType type) => type == ContentShareType.Link || type == ContentShareType.Text;
         public static int MaxLengthFor(ContentShareType type) => IsTextType(type) || type == ContentShareType.Setting ? MaxTextLength : MaxLength;
 

@@ -98,6 +98,13 @@ namespace Basis.BasisUI
             return !provider.Hidden && content != null && control.transform.IsChildOf(content);
         }
 
+        /// <summary>
+        /// Whether the title is a text of the menu itself, so that others find the control by it in their own language.
+        /// A name a person, a file or an item brought along is not, and never leaves with a share.
+        /// </summary>
+        public static bool IsNamedByTitle(PanelComponent control) =>
+            !(BasisMainMenu.ActivePanelProvider is IBasisMenuSharePlace) && BasisLocalization.TryFindKey(TitleOf(control), out _);
+
         public static string ControlKey(PanelComponent control)
         {
             if (control == null) return null;
@@ -125,6 +132,9 @@ namespace Basis.BasisUI
             return key;
         }
 
+        /// <summary>False for a control that is only known by a name somebody or something brought along.</summary>
+        internal static bool IsKeyOfTheMenu(string key) => !string.IsNullOrEmpty(key) && key[0] != TitleTextMark;
+
         public static Predicate<PanelComponent> Matcher(string key)
         {
             if (string.IsNullOrEmpty(key)) return null;
@@ -150,6 +160,11 @@ namespace Basis.BasisUI
 
         public static void Reveal(string menu, string tab, Predicate<PanelComponent> match, Action<PanelComponent, string> onShown, Action onMissing)
         {
+            if (tab == SettingsProvider.ModeratorTabKey && menu == MenuKey(typeof(SettingsProvider)))
+            {
+                menu = MenuKey(typeof(UserListProvider));
+                tab = NoTab;
+            }
             BasisMenuActionProvider<BasisMainMenu> provider = match != null ? FindProvider(menu) : null;
             string place = TakePlace(tab, out tab);
             IBasisMenuSharePlace places = place != null ? provider as IBasisMenuSharePlace : null;
@@ -195,6 +210,7 @@ namespace Basis.BasisUI
                     }
                     await WaitRealtime(RetrySeconds);
                 }
+                OpenShared(control);
                 PanelComponent shown = await ShowControl(control);
                 if (shown != null) onShown?.Invoke(shown, TryLocate(shown, out _, out _, out string path) ? path : null);
                 else onMissing?.Invoke();
@@ -336,14 +352,32 @@ namespace Basis.BasisUI
             return panel != null && panel.Descriptor != null ? panel.Descriptor.ContentParent : null;
         }
 
+        /// <summary>A shared section or tab is opened, not only shown.</summary>
+        private static void OpenShared(PanelComponent control)
+        {
+            if (control is PanelSectionToggle section)
+            {
+                if (!section.Expanded) section.SetExpanded(true);
+            }
+            else if (control is PanelButton button)
+            {
+                PanelTabGroup group = button.GetComponentInParent<PanelTabGroup>(true);
+                int index = group != null ? group.SelectionButtons.IndexOf(button) : -1;
+                if (index >= 0 && group.Value != index) button.OnClicked?.Invoke();
+            }
+        }
+
         public static async Task<PanelComponent> ShowControl(PanelComponent control)
         {
             if (control == null) return null;
             await Awaitable.NextFrameAsync();
             await Awaitable.NextFrameAsync();
             if (control == null) return null;
-            ScrollRect scroll = control.GetComponentInParent<ScrollRect>(true);
-            BasisPanelSearch.ScrollToRow(scroll != null && scroll.content != null ? scroll.content : control.rectTransform, control.rectTransform, RevealViewFraction);
+            RectTransform row = control.rectTransform;
+            PanelElementDescriptor standIn = control.Descriptor != null && !control.gameObject.activeSelf ? control.Descriptor.SearchStandIn : null;
+            if (standIn != null) row = standIn.rectTransform;
+            ScrollRect scroll = row.GetComponentInParent<ScrollRect>(true);
+            BasisPanelSearch.ScrollToRow(scroll != null && scroll.content != null ? scroll.content : row, row, RevealViewFraction);
             return control;
         }
     }

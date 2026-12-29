@@ -200,6 +200,11 @@ namespace Basis.BasisUI
         /// </summary>
         public static void OpenToTab(string tabKey)
         {
+            if (tabKey == ModeratorTabKey)
+            {
+                BasisMainMenu.OpenWithProvider(UserListProvider.StaticTitle);
+                return;
+            }
             _pendingTabKey = tabKey;
             BasisMainMenu.OpenWithProvider(StaticTitle);
         }
@@ -244,7 +249,8 @@ namespace Basis.BasisUI
             }
         }
 
-        private const string ModeratorTabKey = "settings.tab.moderator";
+        /// <summary>A tab of this menu once; its tools are in the Players window, where whatever still names it is sent.</summary>
+        internal const string ModeratorTabKey = "settings.tab.moderator";
         private const string AdminTabKey = "settings.tab.admin";
 
         /// <summary>
@@ -261,7 +267,6 @@ namespace Basis.BasisUI
             }
 
             HashSet<string> perms = BasisNetworkManagement.LocalPermissions;
-            SetTabVisible(tabGroup, ModeratorTabKey, BasisNetworkModeration.LocalPlayerIsModerator());
             SetTabVisible(tabGroup, AdminTabKey, perms != null && perms.Contains(PermNodes.PermissionsView));
         }
 
@@ -353,7 +358,6 @@ namespace Basis.BasisUI
                 AddLazyTab(tabGroup, ext.TabName, () => ext.Builder(tabGroup));
             }
 
-            AddLazyTab(tabGroup, ModeratorTabKey, () => SettingsProviderModeratorTab.ModeratorTab(tabGroup));
             AddLazyTab(tabGroup, AdminTabKey, () => SettingsProviderAdminTab.AdminTab(tabGroup));
             AddContentTabs(tabGroup);
             ApplyPermissionGatedTabs();
@@ -814,12 +818,6 @@ namespace Basis.BasisUI
                     PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.general.grabGlowSize"), 0.25f, 4f, false, 2, ValueDisplayMode.Raw),
                     BasisSettingsDefaults.GrabGlowSize);
                 sliderGrabGlowSize.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.grabGlowSize.tooltip"));
-
-                PanelSlider sliderGrabBeamSize = PanelSlider.CreateEntryAndBind(
-                    container,
-                    PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.general.grabBeamSize"), 0.25f, 4f, false, 2, ValueDisplayMode.Raw),
-                    BasisSettingsDefaults.GrabBeamSize);
-                sliderGrabBeamSize.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.grabBeamSize.tooltip"));
 
                 PanelSlider sliderGrabCurve = PanelSlider.CreateEntryAndBind(
                     container,
@@ -2474,7 +2472,7 @@ namespace Basis.BasisUI
                 BasisSettingsDefaults.GlobalMeshLOD);
             sliderGlobalMeshLOD.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.worldLod.tooltip"));
 
-            PanelSectionToggleHelpers.FinalizeCollapsibleGroup(qualityToggle, qualityGroup, true,
+            PanelSectionToggleHelpers.FinalizeCollapsibleGroup(qualityToggle, qualityGroup, false,
                 _ => RebuildGroup(qualityGroup));
 
             BuildPackageSections(SettingsPackageSlot.GraphicsLighting, container, container);
@@ -3805,7 +3803,6 @@ namespace Basis.BasisUI
             BasisSettingsDefaults.GrabOutlineSize.ResetToDefault();
             BasisSettingsDefaults.GrabGlowStrength.ResetToDefault();
             BasisSettingsDefaults.GrabGlowSize.ResetToDefault();
-            BasisSettingsDefaults.GrabBeamSize.ResetToDefault();
             BasisSettingsDefaults.GrabDotSize.ResetToDefault();
             BasisSettingsDefaults.GrabPointerOverlay.ResetToDefault();
             BasisSettingsDefaults.GrabDotAlways.ResetToDefault();

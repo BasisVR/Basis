@@ -131,7 +131,9 @@ namespace Basis.BasisUI
 
         public override bool HasPanelOptions => HasResetDefault || BasisContentShareSetting.CanOffer(this);
 
-        public override bool CanShareSetting => HasShareKey;
+        public bool ExcludeFromShare { get; set; }
+
+        public override bool CanShareSetting => !ExcludeFromShare && (HasShareKey || BasisMenuLocation.IsNamedByTitle(this));
 
         public override void RequestReset()
         {

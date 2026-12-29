@@ -1333,7 +1333,6 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<float> GrabOutlineSize = new("graboutlinesize", new BasisPlatformDefault<float>(0.2f));
         public static BasisSettingsBinding<float> GrabGlowStrength = new("grabglowstrength", new BasisPlatformDefault<float>(0.5f));
         public static BasisSettingsBinding<float> GrabGlowSize = new("grabglowsize", new BasisPlatformDefault<float>(0.6f));
-        public static BasisSettingsBinding<float> GrabBeamSize = new("grabbeamsize", new BasisPlatformDefault<float>(0.6f));
         public static BasisSettingsBinding<float> GrabDotSize = new("grabdotsize", new BasisPlatformDefault<float>(1f));
         public static BasisSettingsBinding<bool> GrabPointerOverlay = new("grabpointeroverlay", new BasisPlatformDefault<bool>(true));
         public static BasisSettingsBinding<bool> GrabDotAlways = new("grabdotalways", new BasisPlatformDefault<bool>(true));
@@ -2842,7 +2841,6 @@ namespace Basis.BasisUI
             GrabOutlineSize.LoadBindingValue();
             GrabGlowStrength.LoadBindingValue();
             GrabGlowSize.LoadBindingValue();
-            GrabBeamSize.LoadBindingValue();
             GrabDotSize.LoadBindingValue();
             GrabPointerOverlay.LoadBindingValue();
             GrabDotAlways.LoadBindingValue();

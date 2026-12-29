@@ -33,7 +33,7 @@ public static partial class BasisContentShareSetting
         dialogue.AddOption(BasisLocalization.Get("library.share"), () =>
         {
             Dismiss(dialogue);
-            Offer(location, value);
+            Offer(control, location, value);
         }, false);
     }
 
@@ -44,7 +44,42 @@ public static partial class BasisContentShareSetting
     {
         if (BasisNetworkConnection.LocalPlayerPeer == null) return;
         if (!TryCapture(control, out ContentShareSetting.Contents location, out ContentShareSetting.Contents value)) return;
-        Offer(location, value);
+        Offer(control, location, value);
+    }
+
+    /// <summary>
+    /// Every setting in a section with its value. Names of devices, players and files stay out: a chosen text goes only when it is
+    /// one of the menu's own, or a plain size or count.
+    /// </summary>
+    public static ContentShareSetting.Contents CaptureSection(PanelSectionToggle section, ContentShareSetting.Contents location, List<BasisMenuDialoguePanel.DetailRow> rows)
+    {
+        List<ContentShareSetting.Item> items = new List<ContentShareSetting.Item>();
+        List<PanelComponent> controls = section.ControlsWithin();
+        for (int Index = 0; Index < controls.Count && items.Count < ContentShareSetting.MaxItems; Index++)
+        {
+            PanelComponent control = controls[Index];
+            if (!control.CanShareSetting || !control.TryGetShareValue(out string type, out string value, out string display)) continue;
+            if (type == ContentShareSetting.TextType && !IsTextOfTheMenu(display) && !IsPlainSize(display)) continue;
+            string key = BasisMenuLocation.ControlKey(control);
+            if (!BasisMenuLocation.IsKeyOfTheMenu(key) || !ContentShareSetting.IsValidKey(key) || !ContentShareSetting.IsValidValue(type, value)) continue;
+            items.Add(new ContentShareSetting.Item { Key = key, ValueType = type, Value = value });
+            rows?.Add(new BasisMenuDialoguePanel.DetailRow(BasisMenuLocation.TitleOf(control), BasisContentShareText.Verbatim(display ?? value), true));
+        }
+        if (items.Count == 0) return null;
+        return new ContentShareSetting.Contents { Menu = location.Menu, Tab = location.Tab, Key = location.Key, Title = location.Title, Path = location.Path, Items = items };
+    }
+
+    private static bool IsTextOfTheMenu(string display) => !string.IsNullOrEmpty(display) && BasisLocalization.TryFindKey(display, out _);
+
+    private static bool IsPlainSize(string display)
+    {
+        if (string.IsNullOrEmpty(display) || display[0] < '0' || display[0] > '9') return false;
+        for (int Index = 0; Index < display.Length; Index++)
+        {
+            char c = display[Index];
+            if (!((c >= '0' && c <= '9') || c == ' ' || c == 'x' || c == '\u00D7' || c == '.' || c == ':' || c == 'p')) return false;
+        }
+        return true;
     }
 
     public static bool TryCapture(PanelComponent control, out ContentShareSetting.Contents location, out ContentShareSetting.Contents value)
@@ -69,7 +104,7 @@ public static partial class BasisContentShareSetting
     {
         Predicate<PanelComponent> identity = setting != null ? BasisMenuLocation.Matcher(setting.Key) : null;
         if (identity == null) return null;
-        return control => control != null && control.CanShareSetting && identity(control);
+        return control => control != null && identity(control) && control.CanShareSetting;
     }
 
     public static string DisplayTitle(ContentShareSetting.Contents setting) => string.IsNullOrEmpty(setting.Title) ? setting.Key : setting.Title;
@@ -85,7 +120,8 @@ public static partial class BasisContentShareSetting
         if (setting == null) return;
         BasisMenuLocation.Reveal(setting.Menu, setting.Tab, Matcher(setting), (control, path) =>
         {
-            if (setting.HasValue) OfferValue(control, path, setting);
+            if (setting.HasItems) OfferSection(control, path, setting);
+            else if (setting.HasValue) OfferValue(control, path, setting);
         }, () => ShowMissing(setting));
     }
 
@@ -99,7 +135,7 @@ public static partial class BasisContentShareSetting
         BasisMenuBase<BasisMainMenu> menu = BasisMainMenu.Instance;
         if (menu == null || menu.Dialogue != null) return;
 
-        string question = BasisLocalization.Get(!readable ? "content.share.setting.unreadable" : setting.HasValue ? "content.share.setting.value.question" : "content.share.setting.location.question");
+        string question = BasisLocalization.Get(!readable ? "content.share.setting.unreadable" : setting.HasItems ? "content.share.section.question" : setting.HasValue ? "content.share.setting.value.question" : "content.share.setting.location.question");
         string description = string.IsNullOrEmpty(sharerLine) ? question : $"{sharerLine}\n\n{question}";
         if (readable)
         {
@@ -123,8 +159,18 @@ public static partial class BasisContentShareSetting
         }
     }
 
-    private static void Offer(ContentShareSetting.Contents location, ContentShareSetting.Contents value)
+    private static void Offer(PanelComponent control, ContentShareSetting.Contents location, ContentShareSetting.Contents value)
     {
+        if (control is PanelSectionToggle section)
+        {
+            List<BasisMenuDialoguePanel.DetailRow> contents = new List<BasisMenuDialoguePanel.DetailRow>();
+            ContentShareSetting.Contents whole = CaptureSection(section, location, contents);
+            if (whole != null)
+            {
+                OfferWhole(location, whole, contents);
+                return;
+            }
+        }
         string body = BasisLocalization.Get("content.share.setting.offer.body", Quoted(DisplayTitle(location)));
         BasisMenuDialoguePanel dialogue = OpenPrompt(BasisLocalization.Get("content.share.setting.offer.title"), body, BasisLocalization.Get("content.share.setting.location"), BasisLocalization.Get("ui.cancel"), accepted =>
         {
@@ -139,6 +185,86 @@ public static partial class BasisContentShareSetting
             dialogue.EnableAlternate(BasisLocalization.Get("content.share.setting.value"), () => Share(value));
         }
         dialogue.ShowDetails(rows);
+    }
+
+    private static void OfferWhole(ContentShareSetting.Contents location, ContentShareSetting.Contents whole, List<BasisMenuDialoguePanel.DetailRow> contents)
+    {
+        // Shown is what fits into one share, which is what the others get.
+        if (ContentShareSetting.TryRead(ContentShareSetting.Write(whole), out ContentShareSetting.Contents sent) && sent.HasItems && sent.Items.Count < contents.Count)
+        {
+            contents.RemoveRange(sent.Items.Count, contents.Count - sent.Items.Count);
+        }
+        BasisMenuDialoguePanel dialogue = OpenPrompt(BasisLocalization.Get("content.share.setting.offer.title"), BasisLocalization.Get("content.share.section.offer.body", Quoted(DisplayTitle(location))), BasisLocalization.Get("content.share.section.all"), BasisLocalization.Get("ui.cancel"), accepted =>
+        {
+            if (accepted) Share(whole);
+        });
+        if (dialogue == null) return;
+        dialogue.EnableAlternate(BasisLocalization.Get("content.share.setting.location"), () => Share(location));
+        dialogue.ShowDetails(contents);
+    }
+
+    /// <summary>Lists what the shared values would change here, and sets all of it on one press.</summary>
+    private static void OfferSection(PanelComponent control, string path, ContentShareSetting.Contents setting)
+    {
+        if (!(control is PanelSectionToggle section)) return;
+        List<BasisMenuDialoguePanel.DetailRow> rows = new List<BasisMenuDialoguePanel.DetailRow>();
+        List<PanelComponent> controls = section.ControlsWithin();
+        int unusable = 0;
+        for (int Index = 0; Index < setting.Items.Count; Index++)
+        {
+            ContentShareSetting.Item item = setting.Items[Index];
+            PanelComponent target = Find(controls, item.Key);
+            if (target == null || !target.TryReadShareValue(item.ValueType, item.Value, out string shared, out string current, out bool unchanged))
+            {
+                unusable++;
+            }
+            else if (!unchanged)
+            {
+                rows.Add(new BasisMenuDialoguePanel.DetailRow(BasisMenuLocation.TitleOf(target), BasisContentShareText.Verbatim(string.Format(BasisLocalization.Get("menu.panel.reset.changed.entry"), current, shared)), true));
+            }
+        }
+
+        string title = BasisMenuLocation.TitleOf(control);
+        if (string.IsNullOrEmpty(title)) title = DisplayTitle(setting);
+        string left = unusable > 0 ? "\n" + BasisLocalization.Get("content.share.section.skipped", unusable) : string.Empty;
+        if (rows.Count == 0)
+        {
+            string nothing = unusable == setting.Items.Count ? BasisLocalization.Get("content.share.setting.value.unusable") : BasisLocalization.Get("content.share.section.same") + left;
+            OpenPrompt(title, nothing, BasisLocalization.Get("ui.ok"), null, _ => { });
+            return;
+        }
+        BasisMenuDialoguePanel dialogue = OpenPrompt(title, BasisLocalization.Get("content.share.section.apply.body") + left, BasisLocalization.Get("content.share.setting.apply"), BasisLocalization.Get("ui.cancel"), accepted =>
+        {
+            if (accepted) ApplySection(section, setting.Items);
+        });
+        dialogue?.ShowDetails(rows);
+    }
+
+    /// <summary>Twice over the list: a switch further down may unlock or bring in a row above it.</summary>
+    private static void ApplySection(PanelSectionToggle section, List<ContentShareSetting.Item> items)
+    {
+        for (int Pass = 0; Pass < 2; Pass++)
+        {
+            for (int Index = 0; Index < items.Count; Index++)
+            {
+                if (section == null) return;
+                ContentShareSetting.Item item = items[Index];
+                // Looked up every time, as a value may have made the rows anew.
+                PanelComponent target = Find(section.ControlsWithin(), item.Key);
+                if (target == null || !target.IsInteractable || !target.TryReadShareValue(item.ValueType, item.Value, out _, out _, out bool unchanged) || unchanged) continue;
+                target.TryApplyShareValue(item.ValueType, item.Value);
+            }
+        }
+    }
+
+    private static PanelComponent Find(List<PanelComponent> controls, string key)
+    {
+        Predicate<PanelComponent> match = BasisMenuLocation.Matcher(key);
+        for (int Index = 0; match != null && Index < controls.Count; Index++)
+        {
+            if (match(controls[Index]) && controls[Index].CanShareSetting) return controls[Index];
+        }
+        return null;
     }
 
     private static void Share(ContentShareSetting.Contents setting)
@@ -226,6 +352,7 @@ public static partial class BasisContentShareSetting
     {
         List<BasisMenuDialoguePanel.DetailRow> rows = new List<BasisMenuDialoguePanel.DetailRow>(3) { Row("content.share.type.setting", DisplayTitle(setting)) };
         if (!string.IsNullOrEmpty(setting.Path)) rows.Add(Row("content.share.setting.where", setting.Path));
+        if (setting.HasItems) rows.Add(Row("content.share.section.count", setting.Items.Count.ToString()));
         if (setting.HasValue) rows.Add(Row("content.share.setting.theirValue", string.IsNullOrEmpty(setting.ValueText) ? setting.Value : setting.ValueText));
         return rows;
     }

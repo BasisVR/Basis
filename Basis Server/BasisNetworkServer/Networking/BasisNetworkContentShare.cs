@@ -91,6 +91,9 @@ public static class BasisNetworkContentShare
                 // whole of what limits it.
                 contentName = "Dolly track";
                 break;
+            case ContentShareType.CameraPreset:
+                contentName = "Camera preset";
+                break;
             case ContentShareType.Link:
                 contentName = "Link";
                 break;

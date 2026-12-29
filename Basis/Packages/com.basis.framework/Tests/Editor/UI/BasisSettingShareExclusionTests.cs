@@ -63,6 +63,36 @@ namespace Basis.Tests.UI
             Assert.That(dropdown.Value, Is.EqualTo("Auto"));
         }
 
+        [Test]
+        public void ATextFieldIsSharedByItsPlaceAndNeverByWhatItHolds()
+        {
+            PanelTextField field = NewObject("Field").AddComponent<PanelTextField>();
+            Assert.That(field.CanShareSetting, Is.False);
+
+            field.ShareTitleKey = "camera.selector";
+            field.SetValueWithoutNotify("private");
+
+            Assert.That(field.CanShareSetting, Is.True);
+            Assert.That(field.TryGetShareValue(out _, out string value, out string display), Is.False);
+            Assert.That(value, Is.Null);
+            Assert.That(display, Is.Null);
+            Assert.That(field.TryApplyShareValue("text", "other"), Is.False);
+        }
+
+        [Test]
+        public void AButtonIsSharedOnlyByATextOfTheMenu()
+        {
+            PanelButton button = NewObject("Button").AddComponent<PanelButton>();
+            Assert.That(button.CanShareSetting, Is.False);
+
+            button.ShareTitleKey = "camera.selector";
+            Assert.That(button.CanShareSetting, Is.True);
+            Assert.That(button.TryGetShareValue(out _, out _, out _), Is.False);
+
+            button.ShareHooks = new PanelShareHooks { Title = () => "Somebody's own name for this" };
+            Assert.That(button.CanShareSetting, Is.False);
+        }
+
         private PanelToggle BuildToggle()
         {
             GameObject toggleObject = NewObject("Toggle");

@@ -79,7 +79,7 @@ namespace Basis.Scripts.Debugging
         }
         public static int Mask()
         {
-            if (!Enabled.RawValue)
+            if (!Enabled.RawValue || !Basis.BasisUI.BasisSettingsDefaults.ShowDeveloperTab.RawValue)
             {
                 return 0;
             }

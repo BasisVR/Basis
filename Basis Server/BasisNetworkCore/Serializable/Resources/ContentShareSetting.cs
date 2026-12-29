@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
@@ -13,6 +14,7 @@ public static partial class SerializableBasis
         public const string TextType = "text";
         public const string TrueText = "true";
         public const string FalseText = "false";
+        private const string ItemMark = ">";
         public const int MaxMenuLength = 32;
         public const int MaxKeyLength = 128;
         public const int MaxTitleLength = 96;
@@ -20,6 +22,7 @@ public static partial class SerializableBasis
         public const int MaxValueLength = 256;
         public const int MaxNumberLength = 64;
         public const int MaxValueTextLength = 96;
+        public const int MaxItems = 128;
 
         public sealed class Contents
         {
@@ -31,7 +34,17 @@ public static partial class SerializableBasis
             public string ValueType;
             public string Value;
             public string ValueText;
+            /// <summary>For a whole section: what is in it, with the values. Older versions read only the place.</summary>
+            public List<Item> Items;
             public bool HasValue => !string.IsNullOrEmpty(ValueType);
+            public bool HasItems => Items != null && Items.Count > 0;
+        }
+
+        public struct Item
+        {
+            public string Key;
+            public string ValueType;
+            public string Value;
         }
 
         public static bool IsSettingText(string text) => text != null && text.StartsWith(Header, StringComparison.Ordinal) && (text.Length == Header.Length || text[Header.Length] == '\n' || text[Header.Length] == '\r');
@@ -96,6 +109,11 @@ public static partial class SerializableBasis
             ContentShareFolder.AppendField(builder, ContentShareFolder.CleanName(contents.Title, MaxTitleLength));
             builder.Append('\t');
             ContentShareFolder.AppendField(builder, ContentShareFolder.CleanName(contents.Path, MaxPathLength));
+            if (contents.HasItems)
+            {
+                WriteItems(builder, contents);
+                return builder.ToString();
+            }
             if (!contents.HasValue) return builder.ToString();
             builder.Append('\n');
             ContentShareFolder.AppendField(builder, contents.ValueType);
@@ -104,6 +122,48 @@ public static partial class SerializableBasis
             builder.Append('\t');
             ContentShareFolder.AppendField(builder, ContentShareFolder.CleanName(contents.ValueText, MaxValueTextLength));
             return builder.ToString();
+        }
+
+        /// <summary>One line each after an empty value line. What is over the limit stays out.</summary>
+        private static void WriteItems(StringBuilder builder, Contents contents)
+        {
+            builder.Append('\n');
+            for (int i = 0; i < contents.Items.Count && i < MaxItems; i++)
+            {
+                Item item = contents.Items[i];
+                int before = builder.Length;
+                builder.Append('\n');
+                // Most keys in a section start with the key of the section.
+                bool inside = item.Key.StartsWith(contents.Key + ItemMark, StringComparison.Ordinal);
+                ContentShareFolder.AppendField(builder, inside ? item.Key.Substring(contents.Key.Length) : item.Key);
+                builder.Append('\t');
+                ContentShareFolder.AppendField(builder, item.ValueType);
+                builder.Append('\t');
+                ContentShareFolder.AppendField(builder, item.Value);
+                if (builder.Length <= ContentSharePayload.MaxTextLength) continue;
+                builder.Length = before;
+                return;
+            }
+        }
+
+        private static List<Item> ReadItems(string[] lines, int first, string sectionKey)
+        {
+            List<Item> items = null;
+            for (int i = first; i < lines.Length && (items == null || items.Count < MaxItems); i++)
+            {
+                string[] fields = lines[i].TrimEnd('\r').Split('\t');
+                if (fields.Length < 3) continue;
+                Item item = new Item
+                {
+                    Key = ContentShareFolder.ReadField(fields[0]),
+                    ValueType = ContentShareFolder.ReadField(fields[1]),
+                    Value = ContentShareFolder.ReadField(fields[2]),
+                };
+                if (item.Key != null && item.Key.StartsWith(ItemMark, StringComparison.Ordinal)) item.Key = sectionKey + item.Key;
+                if (!IsValidKey(item.Key) || !IsValidValue(item.ValueType, item.Value)) continue;
+                (items ??= new List<Item>()).Add(item);
+            }
+            return items;
         }
 
         public static bool TryRead(string payload, out Contents contents)
@@ -138,6 +198,10 @@ public static partial class SerializableBasis
                 read.ValueType = type;
                 read.Value = text;
                 read.ValueText = value.Length > 2 ? ContentShareFolder.CleanName(ContentShareFolder.ReadField(value[2]), MaxValueTextLength) : string.Empty;
+            }
+            else
+            {
+                read.Items = ReadItems(lines, 4, key);
             }
             contents = read;
             return true;

@@ -124,7 +124,7 @@ namespace Basis.Scripts.Drivers
 
         private static BasisPlayspaceGizmoLayers ResolveLayers()
         {
-            if (BasisSettingsDefaults.PlayspaceGizmos.RawValue == false)
+            if (BasisSettingsDefaults.PlayspaceGizmos.RawValue == false || BasisSettingsDefaults.ShowDeveloperTab.RawValue == false)
             {
                 return BasisPlayspaceGizmoLayers.None;
             }

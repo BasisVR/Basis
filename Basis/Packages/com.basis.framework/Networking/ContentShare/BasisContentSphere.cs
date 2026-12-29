@@ -529,6 +529,7 @@ public partial class BasisContentSphere : BasisInteractableObject
         ContentShareType.World => "library.shareable.world",
         ContentShareType.Server => "library.shareable.server",
         ContentShareType.DollyTrack => "library.shareable.dollyTrack",
+        ContentShareType.CameraPreset => "library.shareable.cameraPreset",
         ContentShareType.Link => "library.shareable.link",
         ContentShareType.Text => "library.shareable.text",
         ContentShareType.Folder => "library.shareable.folder",

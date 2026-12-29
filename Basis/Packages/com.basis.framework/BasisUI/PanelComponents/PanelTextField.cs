@@ -99,7 +99,11 @@ namespace Basis.BasisUI
             }
         }
 
-        public override bool HasPanelOptions => HasPreviewText || HasResetDefault;
+        public override bool HasPanelOptions => HasPreviewText || base.HasPanelOptions;
+
+        protected override bool SharesLocationOnly => true;
+
+        public override bool CanShareSetting => !ExcludeFromShare && (HasShareKey || SettingsBinding != null || BasisMenuLocation.IsNamedByTitle(this));
 
         public override void RequestReset()
         {
