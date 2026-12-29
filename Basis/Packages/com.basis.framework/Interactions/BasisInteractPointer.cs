@@ -81,7 +81,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 }
                 Vector3 aim = _input.RaycastCoord.rotation * Vector3.forward;
                 Vector3 start = BasisPlayerInteract.RayVisualStart(origin, origin + aim * Vector3.Distance(origin, end));
-                _visual.DrawLine(_shared, _input.InteractionLineRenderer, start, end, eye, color);
+                _visual.DrawLine(_shared, _input.InteractionLineRenderer, start, end, eye, BasisRaycastLineCustomization.InteractionLineColor ?? BasisHighlightAccent.AtHand(target.Kind), color);
             }
             else
             {

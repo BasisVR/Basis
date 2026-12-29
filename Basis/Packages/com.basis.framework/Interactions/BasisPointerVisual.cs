@@ -93,6 +93,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
         private const float DotToBeamTip = 2.5f;
 
         private static readonly int LineColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int LineHandColorId = Shader.PropertyToID("_HandColor");
         private static readonly int DotColorId = Shader.PropertyToID("_FillColor");
 
         private readonly bool _onMenus;
@@ -102,6 +103,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
         private LineRenderer _line;
         private MeshRenderer _dot;
         private Color _lineColor;
+        private Color _lineHandColor;
         private Color _dotColor;
         private bool _bending;
         private Vector3 _bend;
@@ -181,7 +183,8 @@ namespace Basis.Scripts.BasisSdk.Interactions
             }
         }
 
-        public void DrawLine(Shared shared, LineRenderer line, Vector3 start, Vector3 end, Vector3 eye, Color color)
+        /// <param name="handColor">Colour at <paramref name="start"/>, turning into <paramref name="color"/> along the way.</param>
+        public void DrawLine(Shared shared, LineRenderer line, Vector3 start, Vector3 end, Vector3 eye, Color handColor, Color color)
         {
             if (line == null)
             {
@@ -198,11 +201,13 @@ namespace Basis.Scripts.BasisSdk.Interactions
             }
 
             color.a *= LineAlpha;
-            if (color != _lineColor)
+            if (color != _lineColor || handColor != _lineHandColor)
             {
                 _lineColor = color;
+                _lineHandColor = handColor;
                 _block.Clear();
                 _block.SetColor(LineColorId, color);
+                _block.SetColor(LineHandColorId, handColor);
                 line.SetPropertyBlock(_block);
             }
 

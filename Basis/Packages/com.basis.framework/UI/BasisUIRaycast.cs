@@ -531,7 +531,7 @@ namespace Basis.Scripts.UI
                     bend += (BasisPointRaycaster.RawDirection * length - (point - start)) * 0.5f;
                 }
                 Visual.BendTowards(bend);
-                Visual.DrawLine(interact.PointerAssets, LineRenderer, start, point, eye, color);
+                Visual.DrawLine(interact.PointerAssets, LineRenderer, start, point, eye, BasisRaycastLineCustomization.UiLineColor ?? BasisHighlightAccent.AtHand(BasisTargetKind.Press), color);
             }
             else
             {
