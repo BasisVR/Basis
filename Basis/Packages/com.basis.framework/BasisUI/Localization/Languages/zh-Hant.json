@@ -203,6 +203,7 @@
     { "key": "camera.video.status.blocked", "value": "相機拍攝已被管理員鎖定。" },
     { "key": "camera.video.length", "value": "時長" },
     { "key": "camera.video.length.description", "value": "錄製在自動停止前持續的秒數。" },
+    { "key": "camera.video.evenRate.description", "value": "在你頭戴裝置的 {0} Hz 下完全均勻。" },
     { "key": "camera.video.frameRate", "value": "幀率" },
     { "key": "camera.video.frameRate.description", "value": "成品影片的每秒幀數。越高越流暢，檔案也越大。" },
     { "key": "camera.video.size", "value": "尺寸" },

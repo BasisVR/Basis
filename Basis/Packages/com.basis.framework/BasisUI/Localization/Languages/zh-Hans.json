@@ -203,6 +203,7 @@
     { "key": "camera.video.status.blocked", "value": "相机拍摄已被管理员锁定。" },
     { "key": "camera.video.length", "value": "时长" },
     { "key": "camera.video.length.description", "value": "录制在自动停止前持续的秒数。" },
+    { "key": "camera.video.evenRate.description", "value": "在你头显的 {0} Hz 下完全均匀。" },
     { "key": "camera.video.frameRate", "value": "帧率" },
     { "key": "camera.video.frameRate.description", "value": "成品视频的每秒帧数。越高越流畅，文件也越大。" },
     { "key": "camera.video.size", "value": "尺寸" },

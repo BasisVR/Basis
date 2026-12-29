@@ -203,6 +203,7 @@
     { "key": "camera.video.status.blocked", "value": "カメラの撮影は管理者によりロックされています。" },
     { "key": "camera.video.length", "value": "長さ" },
     { "key": "camera.video.length.description", "value": "録画が自動で停止するまでの秒数。" },
+    { "key": "camera.video.evenRate.description", "value": "お使いのヘッドセットの {0} Hz で完全に均等になります。" },
     { "key": "camera.video.frameRate", "value": "フレームレート" },
     { "key": "camera.video.frameRate.description", "value": "完成したビデオの毎秒フレーム数。多いほど滑らかで大きくなります。" },
     { "key": "camera.video.size", "value": "サイズ" },

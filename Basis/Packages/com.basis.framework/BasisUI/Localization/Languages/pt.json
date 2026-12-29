@@ -203,6 +203,7 @@
     { "key": "camera.video.status.blocked", "value": "A captura da câmera está bloqueada por um administrador." },
     { "key": "camera.video.length", "value": "Duração" },
     { "key": "camera.video.length.description", "value": "Segundos que uma gravação dura antes de parar sozinha." },
+    { "key": "camera.video.evenRate.description", "value": "Fica perfeitamente uniforme com os {0} Hz do seu headset." },
     { "key": "camera.video.frameRate", "value": "Taxa de quadros" },
     { "key": "camera.video.frameRate.description", "value": "Quadros por segundo no vídeo final. Mais é mais suave e maior." },
     { "key": "camera.video.size", "value": "Tamanho" },

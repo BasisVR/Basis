@@ -203,6 +203,7 @@
     { "key": "camera.video.status.blocked", "value": "कैमरा कैप्चर एक व्यवस्थापक द्वारा लॉक है।" },
     { "key": "camera.video.length", "value": "अवधि" },
     { "key": "camera.video.length.description", "value": "सेकंड जितनी देर रिकॉर्डिंग चलती है, फिर अपने आप रुक जाती है।" },
+    { "key": "camera.video.evenRate.description", "value": "आपके हेडसेट के {0} Hz पर बिल्कुल समान रहता है।" },
     { "key": "camera.video.frameRate", "value": "फ़्रेम दर" },
     { "key": "camera.video.frameRate.description", "value": "तैयार वीडियो में प्रति सेकंड फ़्रेम। ज़्यादा होने पर स्मूथ और बड़ा होता है।" },
     { "key": "camera.video.size", "value": "आकार" },

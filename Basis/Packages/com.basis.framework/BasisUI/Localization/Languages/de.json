@@ -203,6 +203,7 @@
     { "key": "camera.video.status.blocked", "value": "Die Kameraaufnahme wurde von einem Admin gesperrt." },
     { "key": "camera.video.length", "value": "Länge" },
     { "key": "camera.video.length.description", "value": "Sekunden, die eine Aufnahme läuft, bevor sie von selbst stoppt." },
+    { "key": "camera.video.evenRate.description", "value": "Läuft bei den {0} Hz deines Headsets völlig gleichmäßig." },
     { "key": "camera.video.frameRate", "value": "Bildrate" },
     { "key": "camera.video.frameRate.description", "value": "Bilder pro Sekunde im fertigen Video. Mehr ist flüssiger und größer." },
     { "key": "camera.video.size", "value": "Größe" },

@@ -203,6 +203,7 @@
     { "key": "camera.video.status.blocked", "value": "قام مسؤول بقفل التقاط الكاميرا." },
     { "key": "camera.video.length", "value": "المدة" },
     { "key": "camera.video.length.description", "value": "عدد الثواني التي يستمر فيها التسجيل قبل أن يتوقف تلقائيًا." },
+    { "key": "camera.video.evenRate.description", "value": "يكون منتظمًا تمامًا مع تردد نظارتك {0} هرتز." },
     { "key": "camera.video.frameRate", "value": "معدل الإطارات" },
     { "key": "camera.video.frameRate.description", "value": "عدد الإطارات في الثانية في الفيديو النهائي. الأكثر أنعم وأكبر حجمًا." },
     { "key": "camera.video.size", "value": "الحجم" },

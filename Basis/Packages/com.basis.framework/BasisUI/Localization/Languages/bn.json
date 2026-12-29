@@ -203,6 +203,7 @@
     { "key": "camera.video.status.blocked", "value": "ক্যামেরা ক্যাপচার একজন অ্যাডমিন দ্বারা লক করা।" },
     { "key": "camera.video.length", "value": "দৈর্ঘ্য" },
     { "key": "camera.video.length.description", "value": "কত সেকেন্ড রেকর্ডিং চলবে তারপর নিজে থেমে যাবে।" },
+    { "key": "camera.video.evenRate.description", "value": "আপনার হেডসেটের {0} Hz-এ পুরোপুরি সমান থাকে।" },
     { "key": "camera.video.frameRate", "value": "ফ্রেম রেট" },
     { "key": "camera.video.frameRate.description", "value": "চূড়ান্ত ভিডিওতে প্রতি সেকেন্ডে ফ্রেম। বেশি হলে মসৃণ ও বড় হয়।" },
     { "key": "camera.video.size", "value": "আকার" },

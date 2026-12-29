@@ -203,6 +203,7 @@
     { "key": "camera.video.status.blocked", "value": "Camera-opname is door een beheerder vergrendeld." },
     { "key": "camera.video.length", "value": "Lengte" },
     { "key": "camera.video.length.description", "value": "Seconden dat een opname loopt voordat die vanzelf stopt." },
+    { "key": "camera.video.evenRate.description", "value": "Loopt volkomen gelijkmatig bij de {0} Hz van je headset." },
     { "key": "camera.video.frameRate", "value": "Framerate" },
     { "key": "camera.video.frameRate.description", "value": "Frames per seconde in de uiteindelijke video. Meer is vloeiender en groter." },
     { "key": "camera.video.size", "value": "Grootte" },

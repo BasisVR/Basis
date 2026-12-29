@@ -203,6 +203,7 @@
     { "key": "camera.video.status.blocked", "value": "کیمرہ کیپچر ایک منتظم نے لاک کر دیا ہے۔" },
     { "key": "camera.video.length", "value": "دورانیہ" },
     { "key": "camera.video.length.description", "value": "کتنے سیکنڈ ریکارڈنگ چلے گی پھر خود رک جائے گی۔" },
+    { "key": "camera.video.evenRate.description", "value": "آپ کے ہیڈسیٹ کے {0} Hz پر بالکل ہموار رہتا ہے۔" },
     { "key": "camera.video.frameRate", "value": "فریم ریٹ" },
     { "key": "camera.video.frameRate.description", "value": "تیار ویڈیو میں فی سیکنڈ فریم۔ زیادہ ہو تو ہموار اور بڑا ہوتا ہے۔" },
     { "key": "camera.video.size", "value": "سائز" },

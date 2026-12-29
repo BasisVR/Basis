@@ -203,6 +203,7 @@
     { "key": "camera.video.status.blocked", "value": "L'acquisizione della fotocamera è bloccata da un admin." },
     { "key": "camera.video.length", "value": "Durata" },
     { "key": "camera.video.length.description", "value": "Secondi di registrazione prima che si fermi da sola." },
+    { "key": "camera.video.evenRate.description", "value": "Perfettamente uniforme ai {0} Hz del tuo visore." },
     { "key": "camera.video.frameRate", "value": "Frequenza fotogrammi" },
     { "key": "camera.video.frameRate.description", "value": "Fotogrammi al secondo del video finale. Di più è più fluido e pesante." },
     { "key": "camera.video.size", "value": "Dimensione" },

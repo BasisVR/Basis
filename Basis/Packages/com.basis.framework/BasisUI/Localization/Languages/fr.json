@@ -203,6 +203,7 @@
     { "key": "camera.video.status.blocked", "value": "La capture par la caméra est verrouillée par un admin." },
     { "key": "camera.video.length", "value": "Durée" },
     { "key": "camera.video.length.description", "value": "Secondes pendant lesquelles un enregistrement tourne avant de s'arrêter seul." },
+    { "key": "camera.video.evenRate.description", "value": "Parfaitement régulier avec les {0} Hz de votre casque." },
     { "key": "camera.video.frameRate", "value": "Fréquence d'images" },
     { "key": "camera.video.frameRate.description", "value": "Images par seconde de la vidéo finale. Plus, c'est plus fluide et plus lourd." },
     { "key": "camera.video.size", "value": "Taille" },

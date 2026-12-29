@@ -203,6 +203,7 @@
     { "key": "camera.video.status.blocked", "value": "Съёмка камерой заблокирована администратором." },
     { "key": "camera.video.length", "value": "Длительность" },
     { "key": "camera.video.length.description", "value": "Сколько секунд идёт запись, прежде чем остановится сама." },
+    { "key": "camera.video.evenRate.description", "value": "Идёт совершенно равномерно при {0} Гц вашего шлема." },
     { "key": "camera.video.frameRate", "value": "Частота кадров" },
     { "key": "camera.video.frameRate.description", "value": "Кадров в секунду в готовом видео. Больше — плавнее и тяжелее." },
     { "key": "camera.video.size", "value": "Размер" },

@@ -763,6 +763,10 @@
       "value": "Seconds a recording runs before it stops itself."
     },
     {
+      "key": "camera.video.evenRate.description",
+      "value": "Comes out perfectly even at your headset's {0} Hz."
+    },
+    {
       "key": "camera.video.frameRate",
       "value": "Frame Rate"
     },
