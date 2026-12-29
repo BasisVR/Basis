@@ -5574,6 +5574,7 @@
     { "key": "mirror.depthBits", "value": "डेप्थ बफ़र" },
     { "key": "mirror.depthBits.description", "value": "गहराई परिशुद्धता के बिट्स। 16 सस्ता है, 24 गहरे दृश्यों में ज़ेड-फाइटिंग से बचाता है।" },
     { "key": "mirror.farClip", "value": "फ़ार क्लिप" },
+    { "key": "mirror.fog.description", "value": "इस दर्पण में दुनिया का कोहरा वैसे ही दिखाता है जैसे आप उसे अपने आसपास देखते हैं। बंद करने पर GPU का कुछ समय बचता है।" },
     { "key": "mirror.fullRateDistance", "value": "पूर्ण दर दूरी" },
     { "key": "mirror.fullRateDistance.description", "value": "केवल स्टैंडअलोन। इस दूरी के भीतर दर्पण हर फ़्रेम अपडेट होता है।" },
     { "key": "mirror.halfRateDistance", "value": "आधी दर दूरी" },

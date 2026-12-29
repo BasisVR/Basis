@@ -5574,6 +5574,7 @@
     { "key": "mirror.depthBits", "value": "Tiefenpuffer" },
     { "key": "mirror.depthBits.description", "value": "Bits an Tiefengenauigkeit. 16 ist günstiger, 24 vermeidet Z-Fighting in tiefen Szenen." },
     { "key": "mirror.farClip", "value": "Ferne Ebene" },
+    { "key": "mirror.fog.description", "value": "Zeigt den Nebel der Welt auch in diesem Spiegel, so wie du ihn um dich herum siehst. Aus spart etwas GPU-Zeit." },
     { "key": "mirror.fullRateDistance", "value": "Distanz für volle Rate" },
     { "key": "mirror.fullRateDistance.description", "value": "Nur Standalone. Innerhalb dieser Distanz aktualisiert der Spiegel jedes Bild." },
     { "key": "mirror.halfRateDistance", "value": "Distanz für halbe Rate" },

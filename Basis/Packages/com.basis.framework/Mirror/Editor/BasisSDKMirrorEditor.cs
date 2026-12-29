@@ -53,6 +53,7 @@ public class BasisSDKMirrorEditor : Editor
         optionsSettings.Add(CreateProperty(serializedObj, "RenderPostProcessing", "Render Post-Processing"));
         optionsSettings.Add(CreateProperty(serializedObj, "OcclusionCulling", "Occlusion Culling"));
         optionsSettings.Add(CreateProperty(serializedObj, "renderShadows", "Render Shadows"));
+        optionsSettings.Add(CreateProperty(serializedObj, "renderVolumetricFog", "Render Volumetric Fog"));
 
         root.Add(optionsSettings);
 

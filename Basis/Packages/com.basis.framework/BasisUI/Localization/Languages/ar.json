@@ -5574,6 +5574,7 @@
     { "key": "mirror.depthBits", "value": "مخزن العمق" },
     { "key": "mirror.depthBits.description", "value": "بتات دقة العمق. 16 أرخص، و24 يتجنب تداخل العمق في المشاهد العميقة." },
     { "key": "mirror.farClip", "value": "المستوى البعيد" },
+    { "key": "mirror.fog.description", "value": "يعرض ضباب العالم في هذه المرآة كما تراه من حولك. إيقافه يوفر بعض وقت معالج الرسومات." },
     { "key": "mirror.fullRateDistance", "value": "مسافة المعدل الكامل" },
     { "key": "mirror.fullRateDistance.description", "value": "للنسخة المستقلة فقط. ضمن هذه المسافة تتحدث المرآة كل إطار." },
     { "key": "mirror.halfRateDistance", "value": "مسافة نصف المعدل" },

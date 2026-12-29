@@ -20318,6 +20318,10 @@
       "value": "Far Clip"
     },
     {
+      "key": "mirror.fog.description",
+      "value": "Shows the world's fog in this mirror, the same way you see it around you. Off saves some GPU time."
+    },
+    {
       "key": "mirror.fullRateDistance",
       "value": "Full Rate Distance"
     },

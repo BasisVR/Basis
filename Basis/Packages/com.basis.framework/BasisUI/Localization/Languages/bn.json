@@ -5574,6 +5574,7 @@
     { "key": "mirror.depthBits", "value": "ডেপথ বাফার" },
     { "key": "mirror.depthBits.description", "value": "গভীরতার নির্ভুলতার বিট। ১৬ সস্তা, ২৪ গভীর দৃশ্যে জেড-ফাইটিং এড়ায়।" },
     { "key": "mirror.farClip", "value": "ফার ক্লিপ" },
+    { "key": "mirror.fog.description", "value": "এই আয়নায় জগতের কুয়াশা তেমনই দেখায় যেমন আপনি চারপাশে দেখেন। বন্ধ রাখলে GPU-র কিছুটা সময় বাঁচে।" },
     { "key": "mirror.fullRateDistance", "value": "পূর্ণ হার দূরত্ব" },
     { "key": "mirror.fullRateDistance.description", "value": "শুধু স্ট্যান্ডঅ্যালোন। এই দূরত্বের মধ্যে আয়না প্রতি ফ্রেমে আপডেট হয়।" },
     { "key": "mirror.halfRateDistance", "value": "অর্ধ হার দূরত্ব" },

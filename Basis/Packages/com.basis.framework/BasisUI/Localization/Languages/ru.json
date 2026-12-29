@@ -5574,6 +5574,7 @@
     { "key": "mirror.depthBits", "value": "Буфер глубины" },
     { "key": "mirror.depthBits.description", "value": "Битов точности глубины. 16 дешевле, 24 избавляет от z-fighting в глубоких сценах." },
     { "key": "mirror.farClip", "value": "Дальняя плоскость" },
+    { "key": "mirror.fog.description", "value": "Показывает туман мира в этом зеркале так же, как вы видите его вокруг себя. Выключение немного экономит время видеокарты." },
     { "key": "mirror.fullRateDistance", "value": "Дистанция полной частоты" },
     { "key": "mirror.fullRateDistance.description", "value": "Только standalone. В пределах этой дистанции зеркало обновляется каждый кадр." },
     { "key": "mirror.halfRateDistance", "value": "Дистанция половинной частоты" },

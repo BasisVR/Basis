@@ -55,6 +55,8 @@ public partial class BasisSDKMirror : MonoBehaviour
     public bool RenderPostProcessing = false;
     public bool OcclusionCulling = false;
     public bool renderShadows = false;
+    [Tooltip("Show the world's volumetric fog in the reflection.")]
+    public bool renderVolumetricFog = true;
 
     [Header("Update Rate")]
     [Tooltip("Render the reflection every Nth frame (1 = every frame). Cheap lever for heavy worlds.")]
@@ -214,6 +216,16 @@ public partial class BasisSDKMirror : MonoBehaviour
         set
         {
             renderShadows = value;
+            ApplyCameraOptions();
+        }
+    }
+
+    public bool RenderVolumetricFog
+    {
+        get => renderVolumetricFog;
+        set
+        {
+            renderVolumetricFog = value;
             ApplyCameraOptions();
         }
     }
@@ -618,6 +630,7 @@ public partial class BasisSDKMirror : MonoBehaviour
 #pragma warning disable 618
         camera.useOcclusionCulling = OcclusionCulling;
 #pragma warning restore 618
+        ApplyVolumetricFog(camera);
 
         if (cameraData == null) return;
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -627,6 +640,20 @@ public partial class BasisSDKMirror : MonoBehaviour
 #endif
         cameraData.renderPostProcessing = RenderPostProcessing;
         cameraData.renderShadows = renderShadows;
+    }
+
+    private void ApplyVolumetricFog(Camera camera)
+    {
+#if BASIS_HAS_VOLUMETRIC_FOG
+        if (!VolumetricFogCameraSource.TryGet(camera, out VolumetricFogCameraSource source))
+        {
+            if (renderVolumetricFog) return;
+
+            source = camera.gameObject.AddComponent<VolumetricFogCameraSource>();
+            source.Initialize(camera);
+        }
+        source.SuppressFog = !renderVolumetricFog;
+#endif
     }
 
     public Color ClearColor
@@ -1273,6 +1300,7 @@ public partial class BasisSDKMirror : MonoBehaviour
         updateCameraClearFlags(portalCamera, sourceCamera);
         int samples = EffectiveMsaa();
         UpdateAttachmentRequirement(leftCameraData, samples);
+        ApplyViewerVolumes(leftCameraData, sourceCamera);
 
         GetClipRange(out float near, out float far);
         portalCamera.nearClipPlane = near;

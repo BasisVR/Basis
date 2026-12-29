@@ -44,6 +44,7 @@ public class BasisMirrorSettings
     // public bool renderPostProcessing;
     public bool occlusionCulling = true;
     public bool renderShadows = true;
+    public bool renderVolumetricFog = true;
 }
 
 [AutoStaticsCleanup]
@@ -185,6 +186,7 @@ public static partial class BasisMirrorSettingsStore
         // settings.renderPostProcessing = mirror.UsePostProcessing;
         settings.occlusionCulling = mirror.UseOcclusionCulling;
         settings.renderShadows = mirror.RenderShadows;
+        settings.renderVolumetricFog = mirror.RenderVolumetricFog;
         settings.settingsVersion = BasisMirrorSettings.CurrentVersion;
 
         Save();
@@ -208,6 +210,7 @@ public static partial class BasisMirrorSettingsStore
         // mirror.UsePostProcessing = settings.renderPostProcessing;
         mirror.UseOcclusionCulling = settings.occlusionCulling;
         mirror.RenderShadows = settings.renderShadows;
+        mirror.RenderVolumetricFog = settings.renderVolumetricFog;
         mirror.SecondaryViewerResolutionCap = settings.secondaryViewerMaxSize;
         mirror.SurfaceSize = new Vector2(settings.surfaceWidth, settings.surfaceHeight);
         mirror.SetTargetShape(settings.renderWidth, settings.renderHeight, settings.depthBits, settings.msaaSamples);

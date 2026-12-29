@@ -5463,6 +5463,7 @@
     { "key": "mirror.depthBits", "value": "Búfer de profundidad" },
     { "key": "mirror.depthBits.description", "value": "Bits de precisión de profundidad. 16 es más barato, 24 evita el z-fighting en escenas profundas." },
     { "key": "mirror.farClip", "value": "Plano lejano" },
+    { "key": "mirror.fog.description", "value": "Muestra la niebla del mundo en este espejo, igual que la ves a tu alrededor. Desactivada, ahorra algo de tiempo de GPU." },
     { "key": "mirror.fullRateDistance", "value": "Distancia a tasa completa" },
     { "key": "mirror.fullRateDistance.description", "value": "Solo standalone. Dentro de esta distancia el espejo se actualiza en cada fotograma." },
     { "key": "mirror.halfRateDistance", "value": "Distancia a media tasa" },

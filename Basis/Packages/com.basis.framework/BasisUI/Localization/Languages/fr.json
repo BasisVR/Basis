@@ -5574,6 +5574,7 @@
     { "key": "mirror.depthBits", "value": "Tampon de profondeur" },
     { "key": "mirror.depthBits.description", "value": "Bits de précision de profondeur. 16 coûte moins cher, 24 évite le z-fighting dans les scènes profondes." },
     { "key": "mirror.farClip", "value": "Plan lointain" },
+    { "key": "mirror.fog.description", "value": "Affiche le brouillard du monde dans ce miroir, tel que vous le voyez autour de vous. Désactivé, un peu de temps GPU est économisé." },
     { "key": "mirror.fullRateDistance", "value": "Distance pleine cadence" },
     { "key": "mirror.fullRateDistance.description", "value": "Standalone uniquement. En deçà de cette distance, le miroir se met à jour à chaque image." },
     { "key": "mirror.halfRateDistance", "value": "Distance demi-cadence" },

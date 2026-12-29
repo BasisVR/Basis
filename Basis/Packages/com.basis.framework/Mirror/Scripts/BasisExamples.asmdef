@@ -17,7 +17,8 @@
         "BasisNetworkCore",
         "BasisCommon",
         "BasisGizmos",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "com.cqf.urpvolumetricfog.runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -26,6 +27,12 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.cqf.urpvolumetricfog",
+            "expression": "",
+            "define": "BASIS_HAS_VOLUMETRIC_FOG"
+        }
+    ],
     "noEngineReferences": false
 }

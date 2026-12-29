@@ -5574,6 +5574,7 @@
     { "key": "mirror.depthBits", "value": "深度緩衝" },
     { "key": "mirror.depthBits.description", "value": "深度精度位數。16 較省，24 可避免縱深場景中的深度衝突。" },
     { "key": "mirror.farClip", "value": "遠裁剪面" },
+    { "key": "mirror.fog.description", "value": "在這面鏡子中顯示世界的霧，與你周圍看到的一致。關閉可節省一些 GPU 時間。" },
     { "key": "mirror.fullRateDistance", "value": "全速率距離" },
     { "key": "mirror.fullRateDistance.description", "value": "僅獨立版。在此距離內鏡子每幀更新。" },
     { "key": "mirror.halfRateDistance", "value": "半速率距離" },

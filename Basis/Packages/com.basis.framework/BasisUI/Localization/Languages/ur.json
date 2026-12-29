@@ -5574,6 +5574,7 @@
     { "key": "mirror.depthBits", "value": "ڈیپتھ بفر" },
     { "key": "mirror.depthBits.description", "value": "گہرائی کی درستگی کے بٹس۔ 16 سستا ہے، 24 گہرے مناظر میں زیڈ فائٹنگ سے بچاتا ہے۔" },
     { "key": "mirror.farClip", "value": "فار کلپ" },
+    { "key": "mirror.fog.description", "value": "اس آئینے میں دنیا کی دھند ویسے ہی دکھاتا ہے جیسے آپ اسے اپنے آس پاس دیکھتے ہیں۔ بند کرنے سے GPU کا کچھ وقت بچتا ہے۔" },
     { "key": "mirror.fullRateDistance", "value": "مکمل شرح فاصلہ" },
     { "key": "mirror.fullRateDistance.description", "value": "صرف اسٹینڈ الون۔ اس فاصلے کے اندر آئینہ ہر فریم اپ ڈیٹ ہوتا ہے۔" },
     { "key": "mirror.halfRateDistance", "value": "نصف شرح فاصلہ" },

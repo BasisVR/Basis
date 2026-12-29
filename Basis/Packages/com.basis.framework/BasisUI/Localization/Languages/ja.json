@@ -5574,6 +5574,7 @@
     { "key": "mirror.depthBits", "value": "深度バッファ" },
     { "key": "mirror.depthBits.description", "value": "深度精度のビット数です。16 は軽く、24 は奥行きのあるシーンでのZファイティングを防ぎます。" },
     { "key": "mirror.farClip", "value": "遠クリップ" },
+    { "key": "mirror.fog.description", "value": "ワールドのフォグを、周りに見えるのと同じようにこのミラーにも映します。オフにするとGPUの負荷が少し減ります。" },
     { "key": "mirror.fullRateDistance", "value": "フルレート距離" },
     { "key": "mirror.fullRateDistance.description", "value": "スタンドアロンのみ。この距離内ではミラーは毎フレーム更新されます。" },
     { "key": "mirror.halfRateDistance", "value": "ハーフレート距離" },

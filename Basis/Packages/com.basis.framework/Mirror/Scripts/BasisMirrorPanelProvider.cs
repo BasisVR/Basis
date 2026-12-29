@@ -71,6 +71,7 @@ namespace Basis.BasisUI.Mirrors
         // private PanelToggle _postProcessingToggle;
         private PanelToggle _occlusionToggle;
         private PanelToggle _shadowsToggle;
+        private PanelToggle _fogToggle;
 
         private BasisSDKMirror _activeMirror;
         private readonly List<BasisSDKMirror> _entries = new List<BasisSDKMirror>();
@@ -338,6 +339,7 @@ namespace Basis.BasisUI.Mirrors
             // _postProcessingToggle = null;
             _occlusionToggle = null;
             _shadowsToggle = null;
+            _fogToggle = null;
             _activeMirror = null;
             _entries.Clear();
         }
@@ -632,6 +634,18 @@ namespace Basis.BasisUI.Mirrors
                 Persist();
             };
 
+#if BASIS_HAS_VOLUMETRIC_FOG
+            _fogToggle = PanelToggle.CreateNewEntry(parent);
+            Name(_fogToggle, "settings.graphics.fog.title", false);
+            _fogToggle.Descriptor.SetTooltip(BasisLocalization.Get("mirror.fog.description"));
+            _fogToggle.OnValueChanged = v =>
+            {
+                if (_activeMirror == null) return;
+                _activeMirror.RenderVolumetricFog = v;
+                Persist();
+            };
+#endif
+
             _occlusionToggle = PanelToggle.CreateNewEntry(parent);
             Name(_occlusionToggle, "mirror.occlusionCulling", false);
             _occlusionToggle.OnValueChanged = v =>
@@ -748,6 +762,7 @@ namespace Basis.BasisUI.Mirrors
             // _postProcessingToggle?.SetValueWithoutNotify(_activeMirror.UsePostProcessing);
             _occlusionToggle?.SetValueWithoutNotify(_activeMirror.UseOcclusionCulling);
             _shadowsToggle?.SetValueWithoutNotify(_activeMirror.RenderShadows);
+            _fogToggle?.SetValueWithoutNotify(_activeMirror.RenderVolumetricFog);
 
             RefreshHeadings();
             RefreshStatus();

@@ -5574,6 +5574,7 @@
     { "key": "mirror.depthBits", "value": "Dieptebuffer" },
     { "key": "mirror.depthBits.description", "value": "Bits aan diepteprecisie. 16 is goedkoper, 24 voorkomt z-fighting in diepe scènes." },
     { "key": "mirror.farClip", "value": "Ver vlak" },
+    { "key": "mirror.fog.description", "value": "Toont de mist van de wereld in deze spiegel, zoals je die om je heen ziet. Uit bespaart wat GPU-tijd." },
     { "key": "mirror.fullRateDistance", "value": "Afstand volledige snelheid" },
     { "key": "mirror.fullRateDistance.description", "value": "Alleen standalone. Binnen deze afstand werkt de spiegel elk frame bij." },
     { "key": "mirror.halfRateDistance", "value": "Afstand halve snelheid" },
