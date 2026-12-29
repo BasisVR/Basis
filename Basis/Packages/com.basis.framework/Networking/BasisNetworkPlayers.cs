@@ -36,8 +36,11 @@ namespace Basis.Scripts.Networking
         private static volatile bool _snapshotDirty = true;
 
         // --- Lifecycle helpers ---------------------------------------------
+        /// <summary>True while everybody is taken out at once because the session ends, rather than one player leaving.</summary>
+        public static bool IsClearing { get; private set; }
         public static void ClearAllRegistries()
         {
+            IsClearing = true;
             foreach (KeyValuePair<ushort, BasisNetworkPlayer> BasisNetworkPlayer in Players)
             {
                 try
@@ -55,6 +58,7 @@ namespace Basis.Scripts.Networking
             JoiningPlayers.Clear();
             OwnershipPairing.Clear();
             _snapshotDirty = true;
+            IsClearing = false;
         }
 
         /// <summary>

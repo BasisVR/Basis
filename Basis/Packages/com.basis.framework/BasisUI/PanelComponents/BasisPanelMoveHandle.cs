@@ -166,6 +166,8 @@ namespace Basis.BasisUI
         private const float OverlayButtonHeight = 50f;
         private const float OverlayMargin = 14f;
         private const float OverlaySpacing = 6f;
+        /// <summary>What Move and Reset take of a panel's top-right corner when it has no header, measured from its edge.</summary>
+        public const float OverlayStripWidth = OverlayMargin + 2f * OverlayButtonWidth + OverlaySpacing;
 
         /// <summary>Accent blue: move and search are ordinary things the user can do freely.</summary>
         private const string MoveStyle = "Button Standard";

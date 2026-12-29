@@ -178,6 +178,22 @@ namespace Basis.Scripts.UI
             }
         }
 
+        public static void Clear(TMP_InputField tmp, InputField legacy)
+        {
+            if (tmp != null)
+            {
+                tmp.text = string.Empty;
+                tmp.stringPosition = 0;
+                EnsureCaretVisible(tmp);
+            }
+            else if (legacy != null)
+            {
+                legacy.text = string.Empty;
+                legacy.caretPosition = 0;
+                legacy.ForceLabelUpdate();
+            }
+        }
+
         public static void DeleteBeforeCaret(TMP_InputField tmp, InputField legacy)
         {
             if (tmp != null)

@@ -82,6 +82,7 @@ public static partial class BasisNetworkHandleTempBlock
         }
 
         remotePlayer.TempBlocked = isBlocked;
+        remotePlayer.RaiseBlockedChanged();
 
         // Reapply audio volume: if muted by either local or temp block, silence.
         if (remotePlayer.NetworkReceiver != null && remotePlayer.NetworkReceiver.AudioReceiverModule != null)

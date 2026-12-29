@@ -164,6 +164,7 @@ namespace Basis.BasisUI
             await BasisPlayerSettingsManager.SetPlayerSettings(s);
 
             player.IsBlocked = s.IsBlocked;
+            player.RaiseBlockedChanged();
 
             if (player.NetworkReceiver != null && player.NetworkReceiver.AudioReceiverModule != null)
             {
@@ -467,6 +468,7 @@ namespace Basis.BasisUI
 
             TextMeshProUGUI titleLabel = panel.Descriptor.TitleLabel;
             if (titleLabel != null) titleLabel.text = target.DisplayName;
+            BasisMenuPanelBack.SetTitle(panel, target.SafeDisplayName);
 
             // Each page is populated before it is handed to the group, so its rows are built while
             // the page is still active and their deferred Awake cannot overwrite the titles here.
@@ -794,6 +796,7 @@ namespace Basis.BasisUI
 
             // ---- Voice recording (consent-gated capture / re-route) ----
             var voiceRecGroup = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, root);
+            Basis.Scripts.UI.BasisExactClick.Mark(voiceRecGroup);
             voiceRecGroup.SetTitle(BasisLocalization.Get("menu.individualPlayer.voiceRecording"));
             voiceRecGroup.SetDescription(BasisLocalization.Get("menu.individualPlayer.voiceRecording.description"));
 
@@ -882,6 +885,7 @@ namespace Basis.BasisUI
 
             // ---- Private chat (who can hear me) ----
             var privateChatGroup = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, root);
+            Basis.Scripts.UI.BasisExactClick.Mark(privateChatGroup);
             privateChatGroup.SetTitle(BasisLocalization.Get("menu.individualPlayer.privateChat"));
             privateChatGroup.SetDescription(BasisLocalization.Get("menu.individualPlayer.privateChat.description"));
 
@@ -928,6 +932,7 @@ namespace Basis.BasisUI
 
             // ---- Direct Connection (P2P) controls ----
             var p2pGroup = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, root);
+            Basis.Scripts.UI.BasisExactClick.Mark(p2pGroup);
             p2pGroup.SetTitle(BasisLocalization.Get("menu.individualPlayer.directConnection"));
             p2pGroup.SetDescription(BasisLocalization.Get("menu.individualPlayer.directConnection.description"));
 
@@ -1223,6 +1228,7 @@ namespace Basis.BasisUI
                     perfField.SetDescription(description);
 
                     PanelToggle bypassPlayerToggle = PanelToggle.CreateNewEntry(perfField.ContentParent);
+                    Basis.Scripts.UI.BasisExactClick.Mark(bypassPlayerToggle);
                     bypassPlayerToggle.Descriptor.SetTitle(BasisLocalization.Get("menu.individualPlayer.perfFilter.bypassToggle"));
                     bypassPlayerToggle.SetValueWithoutNotify(bypassOn);
                     bypassPlayerToggle.OnValueChanged += on =>
@@ -1247,6 +1253,7 @@ namespace Basis.BasisUI
             };
 
             PanelToggle disableInteractionsToggle = CreatePlayerToggle(avatarGroup.ContentParent, "menu.individualPlayer.disableInteractions", "menu.individualPlayer.toggleInteractions.description");
+            Basis.Scripts.UI.BasisExactClick.Mark(disableInteractionsToggle);
             disableInteractionsToggle.SetValueWithoutNotify(!settings.AvatarInteraction);
 
             // Manual toggle is the only escape hatch from the global "bail on retries" state set
@@ -1278,6 +1285,7 @@ namespace Basis.BasisUI
             // Explanation lives on the tooltip rather than inline — the paragraph is long enough
             // to push the rest of the tab off screen for a control whose title already says it.
             PanelToggle jiggleGrabToggle = PanelToggle.CreateNewEntry(avatarGroup.ContentParent);
+            Basis.Scripts.UI.BasisExactClick.Mark(jiggleGrabToggle);
             jiggleGrabToggle.Descriptor.SetTitle(BasisLocalization.Get("menu.individualPlayer.jiggleGrab"));
             jiggleGrabToggle.Descriptor.SetDescription(string.Empty);
             jiggleGrabToggle.Descriptor.SetTooltip(BasisLocalization.Get("menu.individualPlayer.jiggleGrab.description"));
@@ -1293,6 +1301,7 @@ namespace Basis.BasisUI
             };
 
             PanelToggle alwaysShowAvatarToggle = PanelToggle.CreateNewEntry(avatarGroup.ContentParent);
+            Basis.Scripts.UI.BasisExactClick.Mark(alwaysShowAvatarToggle);
             alwaysShowAvatarToggle.Descriptor.SetTitle(BasisLocalization.Get("menu.individualPlayer.alwaysShowAvatar"));
             alwaysShowAvatarToggle.Descriptor.SetDescription(string.Empty);
             alwaysShowAvatarToggle.Descriptor.SetTooltip(BasisLocalization.Get("menu.individualPlayer.alwaysShowAvatar.description"));
@@ -1322,6 +1331,7 @@ namespace Basis.BasisUI
 
             // ---- Block group ----
             var blockGroup = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, root);
+            Basis.Scripts.UI.BasisExactClick.Mark(blockGroup);
             blockGroup.SetTitle(BasisLocalization.Get("menu.individualPlayer.block"));
             blockGroup.SetDescription(BasisLocalization.Get("menu.individualPlayer.block.description"));
 
@@ -1374,6 +1384,7 @@ namespace Basis.BasisUI
                 string targetUUID = remotePlayer.UUID;
 
                 var adminGroup = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, root);
+                Basis.Scripts.UI.BasisExactClick.Mark(adminGroup);
                 adminGroup.SetTitle(BasisLocalization.Get("settings.tab.admin"));
                 adminGroup.SetDescription(BasisLocalization.Get("menu.individualPlayer.admin.description"));
 

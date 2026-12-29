@@ -138,7 +138,7 @@ namespace Cilbox
 			for (int i = 0; i < shown; i++)
 			{
 				for (int c = 0; c < Columns; c++) cells[c] = grid[i, c];
-				AppendRow(rows[i].Slot >= 0 ? ColorUtility.ToHtmlStringRGB(BasisPerformanceBarView.CpuPalette[rows[i].Slot]) : null, false, measure);
+				AppendRow(rows[i].Slot >= 0 ? ColorUtility.ToHtmlStringRGB(BasisPerformanceBarData.CpuPalette[rows[i].Slot]) : null, false, measure);
 			}
 			if (rows.Count > shown) text.Append('\n').Append(Fit(BasisLocalization.Get(Key + "more", rows.Count - shown), width, false, measure));
 			return text.ToString();

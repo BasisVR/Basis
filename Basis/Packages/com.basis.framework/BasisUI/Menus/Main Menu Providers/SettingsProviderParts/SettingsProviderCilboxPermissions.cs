@@ -14,6 +14,7 @@ namespace Basis.BasisUI
             info.SetDescription(BasisLocalization.Get("settings.cilboxPermissions.description"));
 
             PanelToggle allowUntrusted = PanelToggle.CreateNewEntry(container);
+            Basis.Scripts.UI.BasisExactClick.Mark(allowUntrusted);
             allowUntrusted.AssignBinding(BasisSettingsDefaults.AllowUntrustedScriptPermissions);
             allowUntrusted.Descriptor.SetTitle(BasisLocalization.Get("settings.cilboxPermissions.allowUntrusted"));
             allowUntrusted.Descriptor.SetTooltip(BasisLocalization.Get("settings.cilboxPermissions.allowUntrusted.tooltip"));
@@ -34,6 +35,7 @@ namespace Basis.BasisUI
             list.SetTitle(BasisLocalization.Get("settings.cilboxPermissions.allowed"));
 
             PanelButton removeAll = PanelButton.CreateNew(container);
+            Basis.Scripts.UI.BasisExactClick.Mark(removeAll);
             removeAll.Descriptor.SetTitle(BasisLocalization.Get("settings.cilboxPermissions.removeAll"));
             removeAll.Descriptor.SetTooltip(BasisLocalization.Get("settings.cilboxPermissions.removeAll.tooltip"));
             removeAll.OnClicked += () =>
@@ -256,10 +258,12 @@ namespace Basis.BasisUI
 
                 RectTransform actions = PanelElementDescriptor.BuildActionRow(card.ContentParent, "ScriptPermissionCardActions");
                 PanelButton review = PanelButton.CreateNew(actions);
+                Basis.Scripts.UI.BasisExactClick.Mark(review);
                 review.Descriptor.SetTitle(BasisLocalization.Get("settings.cilboxPermissions.review"));
                 review.Descriptor.SetTooltip(BasisLocalization.Get("settings.cilboxPermissions.review.tooltip"));
                 review.OnClicked += () => BasisCilboxConsentPrompt.ShowRecord(approval);
                 PanelButton remove = PanelButton.CreateNew(actions);
+                Basis.Scripts.UI.BasisExactClick.Mark(remove);
                 remove.Descriptor.SetTitle(BasisLocalization.Get("settings.cilboxPermissions.remove"));
                 remove.Descriptor.SetTooltip(BasisLocalization.Get("settings.cilboxPermissions.remove.tooltip"));
                 remove.OnClicked += () => Confirm(

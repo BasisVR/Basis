@@ -86,6 +86,7 @@ namespace Basis.BasisUI
             {
                 canvas.sortingOrder = (int)layer;
             }
+            BasisMenuPanelBack.Show(this);
         }
 
 

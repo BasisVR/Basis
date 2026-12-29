@@ -63,6 +63,42 @@ namespace Basis.Scripts.Networking
             return BasisNetworkStackRegistry.GetParser(stackId)?.Format(target) ?? string.Empty;
         }
 
+        /// <summary>
+        /// One Windows command line that is split into exactly these arguments again.
+        /// </summary>
+        public static string CommandLine(System.Collections.Generic.IReadOnlyList<string> arguments)
+        {
+            System.Text.StringBuilder line = new System.Text.StringBuilder();
+            for (int i = 0; i < arguments.Count; i++)
+            {
+                if (i > 0)
+                {
+                    line.Append(' ');
+                }
+                string argument = arguments[i] ?? string.Empty;
+                if (argument.Length > 0 && argument.IndexOfAny(new[] { ' ', '\t', '\n', '\v', '"' }) < 0)
+                {
+                    line.Append(argument);
+                    continue;
+                }
+                line.Append('"');
+                int slashes = 0;
+                foreach (char letter in argument)
+                {
+                    if (letter == '\\')
+                    {
+                        slashes++;
+                        continue;
+                    }
+                    line.Append('\\', letter == '"' ? slashes * 2 + 1 : slashes);
+                    slashes = 0;
+                    line.Append(letter);
+                }
+                line.Append('\\', slashes * 2).Append('"');
+            }
+            return line.ToString();
+        }
+
         private const string HostReconnectArg = "--host-reconnect";
 
         public static bool ConsumeHostReconnectRequested()
@@ -166,11 +202,11 @@ namespace Basis.Scripts.Networking
                 return false;
             }
 
-            string arguments = BuildArguments();
+            System.Collections.Generic.List<string> arguments = BuildArguments();
             string workingDirectory = System.IO.Path.GetDirectoryName(executable) ?? string.Empty;
 
 #if UNITY_STANDALONE_WIN
-            if (TryStartWindowsNative(executable, arguments, workingDirectory))
+            if (TryStartWindowsNative(executable, CommandLine(arguments), workingDirectory))
             {
                 Application.Quit();
                 return true;
@@ -211,17 +247,20 @@ namespace Basis.Scripts.Networking
         }
 #endif
 
-        private static bool TryStartManaged(string executable, string arguments, string workingDirectory)
+        private static bool TryStartManaged(string executable, System.Collections.Generic.List<string> arguments, string workingDirectory)
         {
             try
             {
                 System.Diagnostics.ProcessStartInfo startInfo = new System.Diagnostics.ProcessStartInfo
                 {
                     FileName = executable,
-                    Arguments = arguments,
                     UseShellExecute = false,
                     WorkingDirectory = workingDirectory,
                 };
+                foreach (string argument in arguments)
+                {
+                    startInfo.ArgumentList.Add(argument);
+                }
                 System.Diagnostics.Process.Start(startInfo);
                 return true;
             }
@@ -251,32 +290,35 @@ namespace Basis.Scripts.Networking
             return null;
         }
 
-        private static string BuildArguments()
+        private static System.Collections.Generic.List<string> BuildArguments()
         {
-            System.Text.StringBuilder builder = new System.Text.StringBuilder();
+            System.Collections.Generic.List<string> arguments = new System.Collections.Generic.List<string>();
 
             string mode = BasisDeviceManagement.StaticCurrentMode;
-            if (IsRestorableMode(mode)) Append(builder, "--force-" + mode);
+            if (IsRestorableMode(mode))
+            {
+                arguments.Add("--force-" + mode);
+            }
 
             if (Basis.Scripts.Rendering.BasisGraphicsApiSelection.TryGetRelaunchArguments(out string forceApi, out string apiMarker))
             {
-                Append(builder, forceApi);
-                Append(builder, apiMarker);
+                arguments.Add(forceApi);
+                arguments.Add(apiMarker);
             }
 
             // The new process starts before this one has saved its window, so it can open with the size of an earlier session.
             bool fullScreen = Screen.fullScreenMode == FullScreenMode.ExclusiveFullScreen || Screen.fullScreenMode == FullScreenMode.FullScreenWindow;
-            Append(builder, "-screen-width");
-            Append(builder, Screen.width.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            Append(builder, "-screen-height");
-            Append(builder, Screen.height.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            Append(builder, "-screen-fullscreen");
-            Append(builder, fullScreen ? "1" : "0");
+            arguments.Add("-screen-width");
+            arguments.Add(Screen.width.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            arguments.Add("-screen-height");
+            arguments.Add(Screen.height.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            arguments.Add("-screen-fullscreen");
+            arguments.Add(fullScreen ? "1" : "0");
 #if UNITY_STANDALONE_WIN
             if (fullScreen)
             {
-                Append(builder, "-window-mode");
-                Append(builder, Screen.fullScreenMode == FullScreenMode.ExclusiveFullScreen ? "exclusive" : "borderless");
+                arguments.Add("-window-mode");
+                arguments.Add(Screen.fullScreenMode == FullScreenMode.ExclusiveFullScreen ? "exclusive" : "borderless");
             }
 #endif
 
@@ -285,19 +327,15 @@ namespace Basis.Scripts.Networking
                 string connection = BuildConnectionValue();
                 if (!string.IsNullOrEmpty(connection))
                 {
-                    Append(builder, "--connection=" + connection);
-                    if (BasisNetworkManagement.IsHostMode) Append(builder, HostReconnectArg);
+                    arguments.Add("--connection=" + connection);
+                    if (BasisNetworkManagement.IsHostMode)
+                    {
+                        arguments.Add(HostReconnectArg);
+                    }
                 }
             }
 
-            return builder.ToString();
-        }
-
-        private static void Append(System.Text.StringBuilder builder, string argument)
-        {
-            if (builder.Length > 0) builder.Append(' ');
-            if (argument.IndexOf(' ') >= 0) builder.Append('"').Append(argument).Append('"');
-            else builder.Append(argument);
+            return arguments;
         }
 #endif
     }

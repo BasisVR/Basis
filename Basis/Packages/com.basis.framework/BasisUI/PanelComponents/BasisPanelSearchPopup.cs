@@ -73,6 +73,7 @@ namespace Basis.BasisUI
 
         private BasisMenuPanel _panel;
         private BasisPanelSearchQuery _query;
+        private bool _moreToCome;
         private PanelTextField _field;
         private RectTransform _resultRoot;
         private PanelElementDescriptor _status;
@@ -153,6 +154,15 @@ namespace Basis.BasisUI
             if (HasInstance)
             {
                 Instance.RunQuery();
+            }
+        }
+
+        /// <summary>For a query delegate whose source is still growing: an empty list then says nothing instead of "no results".</summary>
+        public static void ExpectMoreResults()
+        {
+            if (HasInstance)
+            {
+                Instance._moreToCome = true;
             }
         }
 
@@ -242,6 +252,7 @@ namespace Basis.BasisUI
         private void RunQuery()
         {
             _results.Clear();
+            _moreToCome = false;
 
             string text = _pendingQuery.Trim();
             if (text.Length > 0)
@@ -256,7 +267,7 @@ namespace Basis.BasisUI
             }
             ReleaseRowsFrom(shown);
 
-            if (text.Length == 0)
+            if (text.Length == 0 || (_results.Count == 0 && _moreToCome))
             {
                 ShowStatus(null, null);
             }

@@ -103,10 +103,11 @@ public static class BasisBundleManagement
             return (null, null, "Invalid Bundle Wrapper or stored bundle.");
         }
 
-        if (string.IsNullOrWhiteSpace(storedBundle.DownloadedBeeFileLocation))
+        if (!BasisLoadHandler.TryResolveRecordedCachePath(storedBundle.DownloadedBeeFileLocation, out string beePath))
         {
             return (null, null, "Stored bundle path is null or empty.");
         }
+        storedBundle.DownloadedBeeFileLocation = beePath;
 
         if (string.IsNullOrWhiteSpace(bundleWrapper.LoadableBundle.UnlockPassword))
         {
@@ -122,8 +123,8 @@ public static class BasisBundleManagement
         {
             return (null, null, "Cancelled before starting.");
         }
-        BasisDebug.Log("Processing on-disk meta at " + storedBundle.DownloadedBeeFileLocation);
-        BeeResult<BeeReadResult> result = await BasisIOManagement.ReadBEEFileEx(storedBundle.DownloadedBeeFileLocation, bundleWrapper.LoadableBundle.UnlockPassword!, progressCallback, cancellationToken, includeSection: false).ConfigureAwait(false);
+        BasisDebug.Log("Processing on-disk meta at " + beePath);
+        BeeResult<BeeReadResult> result = await BasisIOManagement.ReadBEEFileEx(beePath, bundleWrapper.LoadableBundle.UnlockPassword!, progressCallback, cancellationToken, includeSection: false).ConfigureAwait(false);
 
         if (!result.IsSuccess || result.Value is null)
         {
@@ -157,14 +158,9 @@ public static class BasisBundleManagement
             return (null, wrapperErr ?? "Stored bundle is null.");
         }
 
-        string readPath = null;
-        if (!string.IsNullOrWhiteSpace(storedBundle.DownloadedConnectorFileLocation) && File.Exists(storedBundle.DownloadedConnectorFileLocation))
+        if (!BasisLoadHandler.TryResolveRecordedCachePath(storedBundle.DownloadedConnectorFileLocation, out string readPath))
         {
-            readPath = storedBundle.DownloadedConnectorFileLocation;
-        }
-        else if (!string.IsNullOrWhiteSpace(storedBundle.DownloadedBeeFileLocation) && File.Exists(storedBundle.DownloadedBeeFileLocation))
-        {
-            readPath = storedBundle.DownloadedBeeFileLocation;
+            BasisLoadHandler.TryResolveRecordedCachePath(storedBundle.DownloadedBeeFileLocation, out readPath);
         }
 
         if (string.IsNullOrWhiteSpace(readPath))

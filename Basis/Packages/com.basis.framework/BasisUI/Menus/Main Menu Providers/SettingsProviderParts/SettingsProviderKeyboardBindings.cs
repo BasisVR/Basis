@@ -483,6 +483,7 @@ public static partial class SettingsProviderKeyboardBindings
     private static void CreateResetAllButton(PanelElementDescriptor section, RebindSession session)
     {
         PanelButton button = PanelButton.CreateNew(section.ContentParent);
+        Basis.Scripts.UI.BasisExactClick.Mark(button);
         button.Descriptor.SetTitle(BasisLocalization.Get("settings.controls.keyboard.resetAll"));
         button.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.keyboard.resetAll.tooltip"));
         session.ResetAllButton = button;

@@ -115,7 +115,9 @@ namespace Basis.BasisUI
                 if (Uri.TryCreate(raw, UriKind.Absolute, out Uri uri) && uri.IsFile)
                     path = uri.LocalPath;
 
-                if (!File.Exists(path)) return false;
+                // Asking for a file on a share waits for that machine: the check of its content finds out.
+                if (BasisUserShares.IsShare(raw, out normalized)) return true;
+                if (!BasisIOManagement.IsPathOnThisMachine(path) || !File.Exists(path)) return false;
 
                 normalized = new Uri(Path.GetFullPath(path)).AbsoluteUri;
                 return true;

@@ -539,6 +539,11 @@ namespace Basis.Scripts.BasisSdk.Players
         /// </summary>
         public bool IsEffectivelyBlocked => IsBlocked || TempBlocked;
 
+        /// <summary>Raised on the main thread when a player is blocked or unblocked, from either side, or their saved block is read.</summary>
+        public static event Action<BasisRemotePlayer> OnBlockedChanged;
+
+        public void RaiseBlockedChanged() => OnBlockedChanged?.Invoke(this);
+
         #endregion
 
         #region Initialization / Addressables
@@ -745,7 +750,11 @@ namespace Basis.Scripts.BasisSdk.Players
                     }
                 }
 
-                IsBlocked = BasisPlayerSettingsData.IsBlocked;
+                if (IsBlocked != BasisPlayerSettingsData.IsBlocked)
+                {
+                    IsBlocked = BasisPlayerSettingsData.IsBlocked;
+                    RaiseBlockedChanged();
+                }
                 AlwaysShowAvatar = BasisPlayerSettingsData.AlwaysShowAvatar;
                 AvatarInteractionAllowed = BasisPlayerSettingsData.AvatarInteraction;
                 JiggleGrabAllowed = BasisPlayerSettingsData.JiggleGrabAllowed;

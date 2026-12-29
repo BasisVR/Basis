@@ -88,7 +88,7 @@ namespace Basis.Scripts.UI
                     var staleEventData = input.BasisUIRaycast.CurrentEventData;
                     if (staleEventData != null && staleEventData.WasLastDown)
                     {
-                        EffectiveMouseUp(staleEventData, input);
+                        EffectiveMouseUp(staleEventData, input, null);
                         staleEventData.WasLastDown = false;
                     }
                     input.BasisUIRaycast.ToolkitPointer.Release();
@@ -113,6 +113,9 @@ namespace Basis.Scripts.UI
                         continue;
                     }
 
+                    eventData.SteadyHolding = input.BasisPointRaycaster.SteadyHolding;
+                    eventData.SteadyDragging = input.BasisPointRaycaster.SteadyDragging;
+
                     bool hasActiveUITarget = input.BasisUIRaycast.WasCorrectLayer && input.BasisUIRaycast.HadRaycastUITarget;
                     bool hasToolkitTarget = input.BasisUIRaycast.WasCorrectLayer && input.BasisUIRaycast.HadToolkitPanelTarget;
                     BasisUIToolkitPointer toolkitPointer = input.BasisUIRaycast.ToolkitPointer;
@@ -128,7 +131,10 @@ namespace Basis.Scripts.UI
                     // Handle button UP transition, even if there is no UI hit this frame
                     if (eventData.WasLastDown && !isDownThisFrame)
                     {
-                        EffectiveMouseUp(eventData, input);
+                        // This frame's hit: pointerCurrentRaycast is still the last frame's here.
+                        List<BasisRaycastUIHitData> under = input.BasisUIRaycast.SortedGraphics;
+                        Graphic over = hasActiveUITarget && under.Count != 0 ? under[0].graphic : null;
+                        EffectiveMouseUp(eventData, input, over != null ? over.gameObject : null);
                         eventData.WasLastDown = false;
                     }
 
@@ -360,6 +366,7 @@ namespace Basis.Scripts.UI
             CurrentEventData.clickTime = time;
             CurrentEventData.pointerPress = newPressed;
             CurrentEventData.rawPointerPress = hit.graphic.gameObject;
+            CurrentEventData.PressExact = BasisExactClick.On(hit.graphic);
 
             // Save the drag handler for drag events during this mouse down.
             var dragObject = ExecuteEvents.GetEventHandler<IDragHandler>(hit.graphic.gameObject);
@@ -375,7 +382,8 @@ namespace Basis.Scripts.UI
         }
 
         // NOTE: No BasisRaycastUIHitData here anymore – everything comes from eventData
-        public void EffectiveMouseUp(BasisPointerEventData CurrentEventData, BasisInput BaseInput)
+        /// <param name="over">What the pointer is on as it is let go, null when it is on nothing or was lost.</param>
+        public void EffectiveMouseUp(BasisPointerEventData CurrentEventData, BasisInput BaseInput, GameObject over)
         {
             var target = CurrentEventData.pointerPress;
 
@@ -395,12 +403,14 @@ namespace Basis.Scripts.UI
             // element, which helps users whose hands move slightly between pressing
             // and releasing the trigger (issue #826). A press that turned into a drag
             // off its target clears eligibleForClick (see ProcessPointerButtonDrag),
-            // so dragging a scrollbar/slider still won't fire a stray click.
+            // so dragging a scrollbar/slider still won't fire a stray click. A control that
+            // has to be aimed at is the exception: let go beside it, it is not clicked.
             GameObject pressClickHandler = target != null
                 ? ExecuteEvents.GetEventHandler<IPointerClickHandler>(target)
                 : null;
 
-            if (pressClickHandler != null && CurrentEventData.eligibleForClick)
+            if (pressClickHandler != null && CurrentEventData.eligibleForClick
+                && !BasisExactClick.SlidOff(CurrentEventData, pressClickHandler, over))
             {
                 if (BasisSettingsDefaults.UIHaptics.RawValue)
                 {
@@ -648,8 +658,11 @@ namespace Basis.Scripts.UI
             if (!CurrentEventData.dragging)
             {
                 var threshold = EventSystem.current.pixelDragThreshold * pixelDragThresholdMultiplier;
-                if (!CurrentEventData.useDragThreshold ||
-                    (CurrentEventData.pressPosition - CurrentEventData.position).sqrMagnitude >= (threshold * threshold))
+                // Screen pixels move with the head too, so a press that rests on its point is told apart by the hand's angle.
+                bool moved = CurrentEventData.SteadyHolding
+                    ? CurrentEventData.SteadyDragging
+                    : (CurrentEventData.pressPosition - CurrentEventData.position).sqrMagnitude >= (threshold * threshold);
+                if (!CurrentEventData.useDragThreshold || moved)
                 {
                     var target = CurrentEventData.pointerDrag;
                     ExecuteEvents.Execute(target, CurrentEventData, ExecuteEvents.beginDragHandler);

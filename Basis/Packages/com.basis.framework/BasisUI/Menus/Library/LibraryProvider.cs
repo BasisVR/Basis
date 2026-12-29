@@ -347,10 +347,6 @@ namespace Basis.BasisUI
                 {
                     RemoteBeeFileLocation = item.Url
                 },
-                BasisLocalEncryptedBundle = new BasisStoredEncryptedBundle()
-                {
-                    DownloadedBeeFileLocation = item.Pass
-                },
                 UnlockPassword = item.Pass,
                 BasisBundleConnector = new BasisBundleConnector()
                 {
@@ -1270,6 +1266,30 @@ namespace Basis.BasisUI
             label.richText = false;
         }
 
+        /// <summary>Smallest size for the item card's button texts; what is too long even then ends in an ellipsis.</summary>
+        private const float ActionTextMinSize = 14f;
+
+        /// <summary>Kept free above and below such a text: the lowest marks of some scripts would lie on the button's border.</summary>
+        private const float ActionTextEdge = 4f;
+
+        /// <summary>A button's text wraps at a fixed size and runs past the button when it is too long. Here it is drawn smaller instead.</summary>
+        private static void KeepTextInside(PanelButton button)
+        {
+            TextMeshProUGUI label = button.Descriptor.TitleLabel;
+            if (label == null)
+            {
+                return;
+            }
+            Vector4 margin = label.margin;
+            margin.y += ActionTextEdge;
+            margin.w += ActionTextEdge;
+            label.margin = margin;
+            label.fontSizeMax = label.fontSize;
+            label.fontSizeMin = Mathf.Min(ActionTextMinSize, label.fontSize);
+            label.enableAutoSizing = true;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+        }
+
         private static BasisDataStoreItemKeys.ItemKey _activeItem;
         private static PanelElementDescriptor _itemOverlay;
         private static string _itemOverlayPlace;
@@ -1825,6 +1845,7 @@ namespace Basis.BasisUI
                 if (netConnectedForTypes && !isLocalItem && BasisNetworkModeration.LocalPlayerHasNode(BasisPermissions.PermNodes.ResourceSaveToDisk))
                 {
                     saveToServerToggle = PanelToggle.CreateNew(advancedActionsPanel.TabButtonParent, PanelToggle.Styles.Entry);
+                    Basis.Scripts.UI.BasisExactClick.Mark(saveToServerToggle);
                     saveToServerToggle.SetValueWithoutNotify(false);
                     saveToServerToggle.Descriptor.SetTitle(BasisLocalization.Get("library.saveToServer"));
                     saveToServerToggle.Descriptor.SetIcon(AddressableAssets.Sprites.Pin);
@@ -1877,6 +1898,7 @@ namespace Basis.BasisUI
             deletePanelButton.Descriptor.SetTitle(BasisLocalization.Get("library.delete"));
             deletePanelButton.Descriptor.SetWidth(170);
             deletePanelButton.Descriptor.SetHeight(60);
+            KeepTextInside(deletePanelButton);
 
             // Embedded items can never be deleted. Server-provided items CAN — the
             // click handler routes through the admin RemoveDefaultLibraryItem request,
@@ -1930,6 +1952,7 @@ namespace Basis.BasisUI
             updatePanelButton.Descriptor.SetTitle(BasisLocalization.Get("library.checkForUpdate"));
             updatePanelButton.Descriptor.SetWidth(200);
             updatePanelButton.Descriptor.SetHeight(60);
+            KeepTextInside(updatePanelButton);
 
             bool updateCheckSupported = LibraryProviderDialogCheckForUpdate.IsSupported(item);
             updatePanelButton.SetInteractable(
@@ -1972,6 +1995,7 @@ namespace Basis.BasisUI
             ApplyFolderMembership(folderPanelButton, item);
             folderPanelButton.Descriptor.SetWidth(200);
             folderPanelButton.Descriptor.SetHeight(60);
+            KeepTextInside(folderPanelButton);
             folderPanelButton.OnClicked += async () =>
             {
                 if (existingItemDialog.IsBusy) return;
@@ -1995,14 +2019,18 @@ namespace Basis.BasisUI
             sharePanelButton.Descriptor.SetTitle(BasisLocalization.Get("library.share"));
             sharePanelButton.Descriptor.SetWidth(140);
             sharePanelButton.Descriptor.SetHeight(60);
+            KeepTextInside(sharePanelButton);
+            // Known only by its name in this build: there is no address another player could load it from.
+            bool shareHasNoAddress = IsEmbeddedAddressable(item);
             sharePanelButton.SetInteractable(
-                BasisNetworkConnection.LocalPlayerIsConnected && !isLocalItem,
+                BasisNetworkConnection.LocalPlayerIsConnected && !isLocalItem && !shareHasNoAddress,
                 !BasisNetworkConnection.LocalPlayerIsConnected ? BasisLocalization.Get("library.disabled.notConnected")
                 : isLocalItem ? BasisLocalization.Get("library.disabled.local")
+                : shareHasNoAddress ? BasisLocalization.Get("library.disabled.embedded")
                 : null);
             sharePanelButton.OnClicked += async () =>
             {
-                if (!BasisNetworkConnection.LocalPlayerIsConnected || isLocalItem) return;
+                if (!BasisNetworkConnection.LocalPlayerIsConnected || isLocalItem || shareHasNoAddress) return;
                 ContentShareType shareType;
                 switch (item.Mode)
                 {
@@ -2060,6 +2088,7 @@ namespace Basis.BasisUI
 
             loadPanelButton.Descriptor.SetWidth(340);
             loadPanelButton.Descriptor.SetHeight(60);
+            KeepTextInside(loadPanelButton);
             bool predownloadTooltipShown = false;
             void ShowPredownloadTooltip(BasisNetworkPreloadManager.PredownloadStatus changed)
             {
@@ -3698,7 +3727,7 @@ namespace Basis.BasisUI
             {
                 bool savedToDisk = BasisRuntimeSpawnRegistry.IsSavedToDisk(itemKey.LoadedNetID);
                 byte diskMode = itemKey.SpawnMode == BasisRuntimeSpawnRegistry.SpawnMode.Scene ? (byte)1 : (byte)0;
-                BuildEntryActionButton(itemListPanel.TabButtonParent, new EntryActionButton
+                PanelButton saveToServer = BuildEntryActionButton(itemListPanel.TabButtonParent, new EntryActionButton
                 {
                     Style = savedToDisk ? ButtonStyles.AcceptButton : ButtonStyles.StandardButton,
                     Icon = AddressableAssets.Sprites.Pin,
@@ -3710,6 +3739,7 @@ namespace Basis.BasisUI
                         return Task.CompletedTask;
                     },
                 });
+                Basis.Scripts.UI.BasisExactClick.Mark(saveToServer);
             }
 
             // Network items can be protected; only an admin may remove those. Non-network items always removable.

@@ -33,6 +33,14 @@ public class BasisAssetBundleObject : ScriptableObject
     public bool WriteShaderVariantReport = true;
     public BuildTarget BuildTarget = BuildTarget.StandaloneWindows;
     public BuildAssetBundleOptions BuildAssetBundleOptions;
+
+    // A bundle without its type trees loads only in exactly the engine version that built it.
+    public static bool IsOffered(BuildAssetBundleOptions option)
+    {
+        return option != BuildAssetBundleOptions.DisableWriteTypeTree;
+    }
+
+    public BuildAssetBundleOptions OptionsForBuild => BuildAssetBundleOptions & ~BuildAssetBundleOptions.DisableWriteTypeTree;
     public string AssetBundleDirectory = "./AssetBundles";
     public string AssetBundleUnCombined = "./AssetCache";
     [SerializeField]

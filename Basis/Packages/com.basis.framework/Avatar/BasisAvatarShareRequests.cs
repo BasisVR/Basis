@@ -1,6 +1,5 @@
 using Unity.Scripting.LifecycleManagement;
 using System.Collections.Generic;
-using System.IO;
 using System.Threading.Tasks;
 using Basis.BasisUI;
 using Basis.Network.Core;
@@ -26,7 +25,7 @@ namespace Basis.Scripts.Avatar
         {
             if (player == null || player.IsDestroyed || player.NetworkReceiver == null || bundle?.BasisRemoteBundleEncrypted == null) return;
             string url = bundle.BasisRemoteBundleEncrypted.RemoteBeeFileLocation, downloaded = bundle.BasisLocalEncryptedBundle?.DownloadedBeeFileLocation;
-            if (string.IsNullOrEmpty(url) || BasisServerHostedBee.IsHostedUrl(url) || (!string.IsNullOrEmpty(downloaded) && File.Exists(downloaded)) || BasisAvatarFactory.RefusedByDownloadLimit(player, bundle)) return;
+            if (string.IsNullOrEmpty(url) || BasisServerHostedBee.IsHostedUrl(url) || BasisLoadHandler.TryResolveRecordedCachePath(downloaded, out _) || BasisAvatarFactory.RefusedByDownloadLimit(player, bundle)) return;
             ushort owner = player.NetworkReceiver.playerId;
             BasisDeviceManagement.EnqueueOnMainThread(() =>
             {
@@ -98,8 +97,8 @@ namespace Basis.Scripts.Avatar
             string error = "You are no longer wearing this avatar.";
             if (worn?.BasisRemoteBundleEncrypted != null && worn.BasisRemoteBundleEncrypted.RemoteBeeFileLocation == url)
             {
-                string path = BasisIOManagement.TryResolveLocalBeePath(url, out string localPath) ? localPath : worn.BasisLocalEncryptedBundle?.DownloadedBeeFileLocation;
-                if (string.IsNullOrEmpty(path) || !File.Exists(path)) error = "The avatar file is not on this computer.";
+                bool found = (!worn.BasisRemoteBundleEncrypted.IsNetworkSourced && BasisIOManagement.TryResolveLocalBeePath(url, out string path)) || BasisLoadHandler.TryResolveRecordedCachePath(worn.BasisLocalEncryptedBundle?.DownloadedBeeFileLocation, out path);
+                if (!found) error = "The avatar file is not on this computer.";
                 else
                 {
                     (bool shared, byte reason, string hostError, BasisHostedBeeLayout hostedLayout) = await BasisAvatarHostClient.HostAsync(url, path, worn.UnlockPassword, false);

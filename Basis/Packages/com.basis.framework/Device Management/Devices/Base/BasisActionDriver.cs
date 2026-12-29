@@ -630,7 +630,7 @@ public static partial class BasisActionDriver
 
         var devices = management.AllInputDevices;
         int count = devices.Count;
-        bool seeded = false;
+        bool seeded = false, stickClick = false, lastStickClick = false;
         for (int Index = 0; Index < count; Index++)
         {
             BasisInput device = devices[Index];
@@ -649,6 +649,13 @@ public static partial class BasisActionDriver
                 current.MergeFrom(device.CurrentInputState);
                 last.MergeFrom(device.LastInputState);
             }
+            stickClick |= device.FreeStickClick;
+            lastStickClick |= device.LastFreeStickClick;
+        }
+        if (seeded)
+        {
+            current.Primary2DAxisClick = stickClick;
+            last.Primary2DAxisClick = lastStickClick;
         }
         return seeded;
     }

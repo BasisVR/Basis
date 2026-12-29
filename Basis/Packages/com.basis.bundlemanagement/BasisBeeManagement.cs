@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Basis.BundleCheck;
 using UnityEngine;
 
 /// <summary>
@@ -297,7 +298,8 @@ public static class BasisBeeManagement
         BasisDebug.Log("Calling Load Request", BasisDebug.LogTag.System);
         try
         {
-            AssetBundleCreateRequest bundleRequest = await BasisEncryptionToData.GenerateBundleFromFile(wrapper.LoadableBundle.UnlockPassword, BasisEncryptionToData.AssetBundlePart(output.Item1, output.Item2), output.Item1.AssetBundleCRC, BuildStage(), version => wrapper.BuiltWithUnityVersion = version);
+            BundleCheckResult refusal = null;
+            AssetBundleCreateRequest bundleRequest = await BasisEncryptionToData.GenerateBundleFromFile(wrapper.LoadableBundle.UnlockPassword, BasisEncryptionToData.AssetBundlePart(output.Item1, output.Item2), output.Item1.AssetBundleCRC, BuildStage(), version => wrapper.BuiltWithUnityVersion = version, reason => refusal = reason);
             if (bundleRequest == null || bundleRequest.assetBundle == null)
             {
                 if (TryAdoptLoadedBundle(wrapper, output.Item1.AssetToLoadName))
@@ -307,7 +309,7 @@ public static class BasisBeeManagement
                     await SaveMetaIfNeeded(wrapper, shouldUseOnDiskMeta, didForceRedownload, output.Item1.Platform);
                     return;
                 }
-                if (shouldUseOnDiskMeta && !didForceRedownload)
+                if (shouldUseOnDiskMeta && !didForceRedownload && (refusal == null || refusal.AnotherCopyMayHelp))
                 {
                     BasisDebug.Log("Cached bundle bytes failed to load; forcing re-download.", BasisDebug.LogTag.Event);
                     output = await BasisBundleManagement.DownloadLoadBundleConnector(wrapper, DownloadStage(), cancellationToken, MaxDownloadSizeInBytes);
@@ -318,11 +320,16 @@ public static class BasisBeeManagement
                         throw new Exception($"Unable to reload bundle after cache mismatch. {output.Item3}");
                     }
 
-                    bundleRequest = await BasisEncryptionToData.GenerateBundleFromFile(wrapper.LoadableBundle.UnlockPassword, BasisEncryptionToData.AssetBundlePart(output.Item1, output.Item2), output.Item1.AssetBundleCRC, BuildStage(), version => wrapper.BuiltWithUnityVersion = version);
+                    refusal = null;
+                    bundleRequest = await BasisEncryptionToData.GenerateBundleFromFile(wrapper.LoadableBundle.UnlockPassword, BasisEncryptionToData.AssetBundlePart(output.Item1, output.Item2), output.Item1.AssetBundleCRC, BuildStage(), version => wrapper.BuiltWithUnityVersion = version, reason => refusal = reason);
                 }
 
                 if (bundleRequest == null || bundleRequest.assetBundle == null)
                 {
+                    if (refusal != null)
+                    {
+                        throw new Exception($"The content was not loaded: {refusal.Reason}.");
+                    }
                     throw new Exception(LoadedByOtherSource(output.Item1.AssetToLoadName) ? "AssetBundle creation failed: the same bundle is already loaded from another source, which this content cannot share." : "AssetBundle creation failed after attempting to refresh the cached bundle.");
                 }
             }
@@ -430,9 +437,14 @@ public static class BasisBeeManagement
             return;
         }
 
-        AssetBundleCreateRequest bundleRequest = await BasisEncryptionToData.GenerateBundleFromFile(wrapper.LoadableBundle.UnlockPassword, BasisEncryptionToData.AssetBundlePart(output.Item1, output.Item2), output.Item1.AssetBundleCRC, report.Next(100, 0), version => wrapper.BuiltWithUnityVersion = version);
+        BundleCheckResult refusal = null;
+        AssetBundleCreateRequest bundleRequest = await BasisEncryptionToData.GenerateBundleFromFile(wrapper.LoadableBundle.UnlockPassword, BasisEncryptionToData.AssetBundlePart(output.Item1, output.Item2), output.Item1.AssetBundleCRC, report.Next(100, 0), version => wrapper.BuiltWithUnityVersion = version, reason => refusal = reason);
         if (bundleRequest == null || bundleRequest.assetBundle == null)
         {
+            if (refusal != null)
+            {
+                throw new Exception($"The content was not loaded: {refusal.Reason}.");
+            }
             throw new Exception(LoadedByOtherSource(assetToLoadName) ? $"AssetBundle creation failed for local bee file {localBeePath}: the same bundle is already loaded from another source." : $"AssetBundle creation failed for local bee file {localBeePath}.");
         }
 

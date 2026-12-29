@@ -75,6 +75,8 @@ namespace Cilbox
 		{
 			ContentPoliceControl.OnBeforeContentActivated -= GateContent;
 			ContentPoliceControl.OnBeforeContentActivated += GateContent;
+			ContentPoliceControl.OnContentVideoPlayer = Basis.Scripts.Common.BasisVideoAddress.CheckSaved;
+			ContentPoliceControl.OnContentCopied = Basis.Scripts.Common.BasisVideoAddress.Copied;
 			SceneManager.sceneLoaded -= GateScene;
 			SceneManager.sceneLoaded += GateScene;
 			Application.quitting -= Unhook;
@@ -117,6 +119,7 @@ namespace Cilbox
 			foreach (CilboxProxy proxy in proxies)
 			{
 				if (proxy == null || !(proxy.box is CilboxBasisCommon box) || box == null) continue;
+				CilboxJson.CleanStored(proxy);
 				byBox ??= new Dictionary<CilboxBasisCommon, List<CilboxProxy>>();
 				if (!byBox.TryGetValue(box, out List<CilboxProxy> list))
 				{

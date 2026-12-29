@@ -200,6 +200,7 @@ public static partial class SettingsProviderIK
             flipAngleSlider.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.flipAngle.tooltip"));
 
             var resetButton = PanelButton.CreateNew(moverParent);
+            Basis.Scripts.UI.BasisExactClick.Mark(resetButton);
             resetButton.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.reset"));
             resetButton.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.reset.tooltip"));
             resetButton.OnClicked += BasisLocalPlayspaceMover.ResetOffset;
@@ -621,6 +622,7 @@ public static partial class SettingsProviderIK
         rememberToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.rememberCalibration.tooltip"));
 
         var forgetButton = PanelButton.CreateNew(parent);
+        Basis.Scripts.UI.BasisExactClick.Mark(forgetButton);
         forgetButton.OnClicked += Basis.Scripts.Avatar.BasisAvatarIKStageCalibration.Persistence.Forget;
         void Refresh()
         {

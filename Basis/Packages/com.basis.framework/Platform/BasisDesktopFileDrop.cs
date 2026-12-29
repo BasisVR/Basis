@@ -131,6 +131,10 @@ namespace Basis.Scripts.Platform
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
         private const int GWLP_WNDPROC = -4;
         private const uint WM_DROPFILES = 0x0233;
+        private const uint WM_COPYDATA = 0x004A;
+        private const uint WM_COPYGLOBALDATA = 0x0049;
+        private const uint MSGFLT_ALLOW = 1;
+        private const string PlayerWindowClass = "UnityWndClass";
 
         private delegate IntPtr WndProcDelegate(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
         private delegate bool EnumThreadWindowProc(IntPtr hWnd, IntPtr lParam);
@@ -142,15 +146,19 @@ namespace Basis.Scripts.Platform
         [DllImport("user32.dll", SetLastError = true)] private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int index, IntPtr newLong);
         [DllImport("user32.dll")] private static extern IntPtr CallWindowProc(IntPtr previous, IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
         [DllImport("user32.dll")] private static extern IntPtr DefWindowProc(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr hWnd, StringBuilder name, int maxCount);
+        [DllImport("user32.dll", SetLastError = true)] private static extern bool ChangeWindowMessageFilterEx(IntPtr hWnd, uint message, uint action, IntPtr changeInfo);
         [DllImport("shell32.dll")] private static extern void DragAcceptFiles(IntPtr hWnd, bool accept);
         [DllImport("shell32.dll", CharSet = CharSet.Auto)] private static extern uint DragQueryFile(IntPtr hDrop, uint file, StringBuilder buffer, uint length);
         [DllImport("shell32.dll")] private static extern void DragFinish(IntPtr hDrop);
 
         [NoAutoStaticsCleanup] private static readonly WndProcDelegate _wndProcDelegate = HookedWndProc;
         [NoAutoStaticsCleanup] private static IntPtr _foundWindow;
+        [NoAutoStaticsCleanup] private static IntPtr _otherWindow;
         [NoAutoStaticsCleanup] private static IntPtr _windowHandle = IntPtr.Zero;
         [NoAutoStaticsCleanup] private static IntPtr _previousWndProc = IntPtr.Zero;
         private static bool _installed;
+        private static bool _waitingForWindow;
 #endif
 
         /// <summary>True where the player can open the system file picker in place of a drag and drop.</summary>
@@ -183,9 +191,15 @@ namespace Basis.Scripts.Platform
             _windowHandle = FindPlayerWindow();
             if (_windowHandle == IntPtr.Zero)
             {
-                BasisDebug.LogWarning("Desktop file drop: could not find the player window; file drop disabled.", LogTag);
+                if (!_waitingForWindow)
+                {
+                    _waitingForWindow = true;
+                    Application.focusChanged += OnFocusChanged;
+                    BasisDebug.LogWarning("Desktop file drop: no player window yet; trying again when it has the focus.", LogTag);
+                }
                 return;
             }
+            StopWaitingForWindow();
 
             SetLastError(0);
             _previousWndProc = SetWindowLongPtr(_windowHandle, GWLP_WNDPROC, Marshal.GetFunctionPointerForDelegate(_wndProcDelegate));
@@ -198,6 +212,10 @@ namespace Basis.Scripts.Platform
             }
 
             _installed = true;
+            // Run as administrator, Windows drops these messages from Explorer, which is not.
+            AllowMessage(WM_DROPFILES);
+            AllowMessage(WM_COPYDATA);
+            AllowMessage(WM_COPYGLOBALDATA);
             DragAcceptFiles(_windowHandle, true);
             Application.quitting += Uninstall;
 #elif (UNITY_STANDALONE_LINUX || UNITY_STANDALONE_OSX || UNITY_WEBGL) && !UNITY_EDITOR
@@ -208,6 +226,7 @@ namespace Basis.Scripts.Platform
         public static void Uninstall()
         {
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            StopWaitingForWindow();
             if (!_installed)
                 return;
             _installed = false;
@@ -228,6 +247,31 @@ namespace Basis.Scripts.Platform
         }
 
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        private static void OnFocusChanged(bool focused)
+        {
+            if (focused)
+            {
+                Install();
+            }
+        }
+
+        private static void StopWaitingForWindow()
+        {
+            if (_waitingForWindow)
+            {
+                _waitingForWindow = false;
+                Application.focusChanged -= OnFocusChanged;
+            }
+        }
+
+        private static void AllowMessage(uint message)
+        {
+            if (!ChangeWindowMessageFilterEx(_windowHandle, message, MSGFLT_ALLOW, IntPtr.Zero))
+            {
+                BasisDebug.LogWarning($"Desktop file drop: message 0x{message:X4} was not allowed ({Marshal.GetLastWin32Error()}); drops may not arrive when running as administrator.", LogTag);
+            }
+        }
+
         [AOT.MonoPInvokeCallback(typeof(WndProcDelegate))]
         private static IntPtr HookedWndProc(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam)
         {
@@ -290,10 +334,16 @@ namespace Basis.Scripts.Platform
         [AOT.MonoPInvokeCallback(typeof(EnumThreadWindowProc))]
         private static bool EnumWindowCallback(IntPtr hWnd, IntPtr lParam)
         {
-            if (IsWindowVisible(hWnd))
+            var name = new StringBuilder(64);
+            GetClassName(hWnd, name, name.Capacity);
+            if (name.ToString() == PlayerWindowClass)
             {
                 _foundWindow = hWnd;
                 return false;
+            }
+            if (_otherWindow == IntPtr.Zero && IsWindowVisible(hWnd))
+            {
+                _otherWindow = hWnd;
             }
             return true;
         }
@@ -301,8 +351,9 @@ namespace Basis.Scripts.Platform
         private static IntPtr FindPlayerWindow()
         {
             _foundWindow = IntPtr.Zero;
+            _otherWindow = IntPtr.Zero;
             EnumThreadWindows(GetCurrentThreadId(), EnumWindowCallback, IntPtr.Zero);
-            return _foundWindow;
+            return _foundWindow != IntPtr.Zero ? _foundWindow : _otherWindow;
         }
 #endif
     }

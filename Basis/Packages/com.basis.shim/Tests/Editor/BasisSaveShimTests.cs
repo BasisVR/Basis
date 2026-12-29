@@ -210,17 +210,16 @@ namespace Basis.Tests.Sync
         }
 
         [Test]
-        public void WithoutConsent_NothingIsWrittenOrRead()
+        public void Saving_IsNotAskedFor()
         {
             string store = NewStore();
             CilboxProxy script = Script(typeof(CilboxSceneBasis), consent: false);
-            Assert.IsFalse(BasisSaveShim.Save(script, store, "slot", new byte[] { 1 }));
-            Assert.IsNull(BasisSaveShim.Load(script, store, "slot"));
-            Assert.IsFalse(Directory.Exists(SharedOf(store)));
+            Assert.IsTrue(BasisSaveShim.Save(script, store, "slot", new byte[] { 1 }));
+            CollectionAssert.AreEqual(new byte[] { 1 }, BasisSaveShim.Load(script, store, "slot"));
 
             CilboxProxy approved = Script(typeof(CilboxSceneBasis));
             BasisSettingsDefaults.AllowUntrustedScriptPermissions.RawValue = false;
-            Assert.IsTrue(BasisSaveShim.Save(approved, store, "slot", new byte[] { 1 }), "saving is asked for and works with untrusted script permissions off");
+            Assert.IsTrue(BasisSaveShim.Save(approved, store, "slot", new byte[] { 1 }), "saving works with untrusted script permissions off");
             CollectionAssert.AreEqual(new byte[] { 1 }, BasisSaveShim.Load(approved, store, "slot"));
         }
 
@@ -392,7 +391,7 @@ namespace Basis.Tests.Sync
         }
 
         [Test]
-        public void TheSandbox_ResolvesOnlyTheEntryPoints_AndAsksForConsent()
+        public void TheSandbox_ResolvesOnlyTheEntryPoints_WithoutAsking()
         {
             string[] helpers = typeof(BasisSaveShim).GetMethods(BindingFlags.Static | BindingFlags.NonPublic).Select(m => m.Name).Distinct().ToArray();
             Assert.IsNotEmpty(helpers);
@@ -415,7 +414,7 @@ namespace Basis.Tests.Sync
                 {
                     scanField.SetValue(box, null);
                 }
-                CollectionAssert.AreEquivalent(EntryPoints.Select(Item), (SortedSet<string>)scan.GetType().GetField("Items", Internal).GetValue(scan), boxType.Name);
+                CollectionAssert.IsEmpty((SortedSet<string>)scan.GetType().GetField("Items", Internal).GetValue(scan), boxType.Name);
                 CollectionAssert.AreEquivalent(new[] { Item(helpers[0]) }, (SortedSet<string>)scan.GetType().GetField("Blocked", Internal).GetValue(scan), boxType.Name);
             }
         }
@@ -431,7 +430,7 @@ namespace Basis.Tests.Sync
         }
 
         [Test]
-        public void TheScopedApi_ResolvesInEveryBox_AndReadingPublishedDataAsksForConsent()
+        public void TheScopedApi_ResolvesInEveryBox_AndPublishedDataIsReadWithoutAsking()
         {
             foreach (Type boxType in Boxes)
             {
@@ -447,16 +446,13 @@ namespace Basis.Tests.Sync
                 {
                     Field("consentScan").SetValue(box, null);
                 }
-                CollectionAssert.AreEquivalent(new[] { Item(nameof(BasisSaveShim.LoadReadOnly)) }, Set(scan, "Items"), boxType.Name);
+                CollectionAssert.IsEmpty(Set(scan, "Items"), boxType.Name);
             }
 
             string publisher = NewContentId();
             CilboxProxy owner = Script(typeof(CilboxPropBasis), Prop(publisher, true).transform);
             Assert.IsTrue(BasisSaveShim.Save(owner, BasisSaveScope.ReadOnly, null, "badge", new byte[] { 5 }));
             CilboxProxy reader = Script(typeof(CilboxSceneBasis), World(NewContentId()).transform, consent: false);
-            Grant((CilboxBasisCommon)reader.box, EntryPoints);
-            Assert.IsNull(BasisSaveShim.LoadReadOnly(reader, publisher, null, "badge"), "LoadReadOnly is its own consent item");
-            Grant((CilboxBasisCommon)reader.box, Granted);
             CollectionAssert.AreEqual(new byte[] { 5 }, BasisSaveShim.LoadReadOnly(reader, publisher, null, "badge"));
         }
 
@@ -512,6 +508,28 @@ namespace Basis.Tests.Sync
             Assert.IsNull(BasisSaveShim.Load(owner, own, "slot"), "a store named after the caller's own key is never moved");
             Assert.IsTrue(File.Exists(FileIn(LegacyShared(own), "slot")));
             CollectionAssert.AreEqual(new byte[] { 2 }, BasisSaveShim.Load(owner, "slot"), "the owner still reads it as its default store");
+        }
+
+        [Test]
+        public void ASharedStoreNamedAfterOtherContent_LeavesItsSavesInPlace()
+        {
+            string id = "my prop " + Guid.NewGuid().ToString("N"), sub = "notes";
+            Track(ProtectedDefault(id));
+            Track(SharedOf(id));
+            Track(ProtectedOf(id, sub));
+            string spelled = "protected:" + id + "\n" + sub;
+            Track(SharedOf(spelled));
+            CilboxProxy owner = Script(typeof(CilboxPropBasis), Prop(id, true).transform);
+            Assert.IsTrue(BasisSaveShim.Save(owner, "slot", new byte[] { 1 }));
+            Assert.IsTrue(BasisSaveShim.Save(owner, BasisSaveScope.Protected, sub, "slot", new byte[] { 2 }));
+
+            CilboxProxy other = Script(typeof(CilboxSceneBasis), World(NewContentId()).transform);
+            Assert.IsNull(BasisSaveShim.Load(other, id, "slot"));
+            Assert.IsNull(BasisSaveShim.Load(other, spelled, "slot"));
+
+            Use(owner);
+            CollectionAssert.AreEqual(new byte[] { 1 }, BasisSaveShim.Load(owner, "slot"));
+            CollectionAssert.AreEqual(new byte[] { 2 }, BasisSaveShim.Load(owner, BasisSaveScope.Protected, sub, "slot"));
         }
 
         [Test]

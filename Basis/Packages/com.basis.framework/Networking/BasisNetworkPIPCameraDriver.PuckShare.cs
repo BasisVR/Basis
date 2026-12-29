@@ -148,10 +148,15 @@ public static partial class BasisNetworkPIPCameraDriver
                 box.center = local.center;
                 box.size = Vector3.Max(local.size, Vector3.one * 0.05f);
             }
-            pickup = instance.AddComponent<BasisPickupInteractable>();
+            BasisRemoteCameraPuckPickup puck = instance.AddComponent<BasisRemoteCameraPuckPickup>();
+            pickup = puck;
             pickup.KinematicWhileInteracting = false;
             pickup.enableScaleWithGesture = false;
-            pickup.OnInteractStartEvent.AddListener(_ => SetPuckHeld(playerId, true));
+            pickup.OnInteractStartEvent.AddListener(_ =>
+            {
+                puck.RestartSmoothing();
+                SetPuckHeld(playerId, true);
+            });
             pickup.OnInteractEndEvent.AddListener(_ => SetPuckHeld(playerId, false));
             sharedPuckPickups[playerId] = pickup;
             return;

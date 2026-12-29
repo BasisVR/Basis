@@ -96,10 +96,14 @@ namespace Basis.Scripts.Rendering
             BasisRTAOFeature.QualityOverride = BasisRTAOQuality.Ultra;
             BasisRTAOFeature.AllowSecondaryCameras = true;
 
-            if (!photoOverride.HasValue)
-                return;
+            if (photoOverride.HasValue)
+            {
+                ApplyLook(photoOverride.Value);
+            }
+        }
 
-            BasisRTAOCaptureOverride o = photoOverride.Value;
+        private static void ApplyLook(in BasisRTAOCaptureOverride o)
+        {
             BasisRTAOFeature.HasTracingModeOverride = true;
             BasisRTAOFeature.TracingModeOverride = BasisRTAOSettingsMap.ReadMode(o.Mode);
             BasisRTAOFeature.HasIntensityOverride = true;
@@ -143,6 +147,128 @@ namespace Basis.Scripts.Rendering
                 return;
             capturing = false;
             Apply();
+            if (cameraOpen)
+            {
+                Write(cameraLook);
+            }
+        }
+
+        /// <summary>What <see cref="Apply"/> writes, kept as values so that a camera's own can be swapped in and out without reading a setting.</summary>
+        private struct Look
+        {
+            public bool Enabled, SecondaryCameras;
+            public BasisRTAOTracingMode TracingMode;
+            public BasisRTAOQuality Quality;
+            public float Intensity;
+            public float Radius;
+            public float DirectStrength;
+            public float SpecularOcclusion;
+            public int DenoisePasses;
+            public float NormalBias;
+            public float DistanceBias;
+            public float Falloff;
+            public float Power;
+            public float FadeStart;
+            public float FadeEnd;
+            public LayerMask LayerMask;
+            public BasisRTAOSkinnedMode SkinnedMode;
+            public BasisRTAOApplyMode ApplyMode;
+        }
+        private static Look cameraLook, playerLook;
+        private static bool cameraOpen, cameraReady, cameraDraws;
+
+        /// <summary>Whether this device can draw ambient occlusion for one camera, whatever the player's settings say.</summary>
+        public static bool CanDraw => SystemInfo.supportsComputeShaders || BasisLightingSolutions.PicksUnityAmbientOcclusion(BasisSettingsDefaults.AmbientOcclusionSolution.RawValue);
+
+        /// <summary>Has ambient occlusion on or off until <see cref="EndCamera"/>, called around one camera's render only.</summary>
+        public static void BeginCamera(bool draws, in BasisRTAOCaptureOverride? look)
+        {
+            if (!installed || cameraOpen || capturing)
+                return;
+            playerLook = Read();
+            if (!cameraReady || cameraDraws != draws)
+            {
+                cameraDraws = draws;
+                if (draws && look.HasValue)
+                {
+                    ApplyLook(look.Value);
+                }
+                cameraLook = Read();
+                cameraLook.Enabled = draws && !BasisLightingSolutions.PicksUnityAmbientOcclusion(BasisSettingsDefaults.AmbientOcclusionSolution.RawValue);
+                cameraLook.SecondaryCameras = draws;
+                cameraReady = true;
+            }
+            cameraOpen = true;
+            Write(cameraLook);
+        }
+
+        public static void EndCamera()
+        {
+            if (!cameraOpen)
+                return;
+            cameraOpen = false;
+            Write(playerLook);
+        }
+
+        /// <summary>The next <see cref="BeginCamera"/> works the camera's values out again.</summary>
+        public static void ForgetCamera() => cameraReady = false;
+
+        /// <summary>Hands back what only a camera's own choice still held. Not during a render.</summary>
+        public static void ReleaseCamera()
+        {
+            EndCamera();
+            cameraReady = false;
+            if (installed && !BasisRTAOFeature.RuntimeEnabled)
+            {
+                BasisLightingSolutions.Renew<BasisRTAOFeature>();
+            }
+        }
+
+        private static Look Read()
+        {
+            return new Look
+            {
+                Enabled = BasisRTAOFeature.RuntimeEnabled,
+                SecondaryCameras = BasisRTAOFeature.AllowSecondaryCameras,
+                TracingMode = BasisRTAOFeature.TracingModeOverride,
+                Quality = BasisRTAOFeature.QualityOverride,
+                Intensity = BasisRTAOFeature.IntensityOverride,
+                Radius = BasisRTAOFeature.RadiusOverride,
+                DirectStrength = BasisRTAOFeature.DirectStrengthOverride,
+                SpecularOcclusion = BasisRTAOFeature.SpecularOcclusionReliefOverride,
+                DenoisePasses = BasisRTAOFeature.DenoisePassesOverride,
+                NormalBias = BasisRTAOFeature.NormalBiasOverride,
+                DistanceBias = BasisRTAOFeature.DistanceBiasOverride,
+                Falloff = BasisRTAOFeature.FalloffOverride,
+                Power = BasisRTAOFeature.PowerOverride,
+                FadeStart = BasisRTAOFeature.FadeStartOverride,
+                FadeEnd = BasisRTAOFeature.FadeEndOverride,
+                LayerMask = BasisRTAOFeature.LayerMaskOverride,
+                SkinnedMode = BasisRTAOFeature.SkinnedModeOverride,
+                ApplyMode = BasisRTAOFeature.ApplyModeOverride
+            };
+        }
+
+        private static void Write(in Look look)
+        {
+            BasisRTAOFeature.RuntimeEnabled = look.Enabled;
+            BasisRTAOFeature.AllowSecondaryCameras = look.SecondaryCameras;
+            BasisRTAOFeature.TracingModeOverride = look.TracingMode;
+            BasisRTAOFeature.QualityOverride = look.Quality;
+            BasisRTAOFeature.IntensityOverride = look.Intensity;
+            BasisRTAOFeature.RadiusOverride = look.Radius;
+            BasisRTAOFeature.DirectStrengthOverride = look.DirectStrength;
+            BasisRTAOFeature.SpecularOcclusionReliefOverride = look.SpecularOcclusion;
+            BasisRTAOFeature.DenoisePassesOverride = look.DenoisePasses;
+            BasisRTAOFeature.NormalBiasOverride = look.NormalBias;
+            BasisRTAOFeature.DistanceBiasOverride = look.DistanceBias;
+            BasisRTAOFeature.FalloffOverride = look.Falloff;
+            BasisRTAOFeature.PowerOverride = look.Power;
+            BasisRTAOFeature.FadeStartOverride = look.FadeStart;
+            BasisRTAOFeature.FadeEndOverride = look.FadeEnd;
+            BasisRTAOFeature.LayerMaskOverride = look.LayerMask;
+            BasisRTAOFeature.SkinnedModeOverride = look.SkinnedMode;
+            BasisRTAOFeature.ApplyModeOverride = look.ApplyMode;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -342,6 +468,7 @@ namespace Basis.Scripts.Rendering
 
         public static void Apply()
         {
+            cameraReady = false;
             BasisRTAOFeature.RuntimeEnabled = BasisLightingSolutions.BasisAmbientOcclusion;
 
             BasisRTAOFeature.HasTracingModeOverride = true;

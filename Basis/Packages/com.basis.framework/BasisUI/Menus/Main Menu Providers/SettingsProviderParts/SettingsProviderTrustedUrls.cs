@@ -37,6 +37,7 @@ public static class SettingsProviderTrustedUrls
         }, gradeImmediately: false);
 
         PanelButton addButton = PanelButton.CreateNew(addGroup.ContentParent);
+        Basis.Scripts.UI.BasisExactClick.Mark(addButton);
         addButton.Descriptor.SetTitle(BasisLocalization.Get("settings.trustedUrls.add.button"));
         addButton.Descriptor.SetTooltip(BasisLocalization.Get("settings.trustedUrls.add.button.tooltip"));
         addButton.OnClicked += () =>
@@ -78,6 +79,7 @@ public static class SettingsProviderTrustedUrls
         {
             string capturedUrl = url;
             PanelButton urlButton = PanelButton.CreateNew(addedGroup.ContentParent);
+            Basis.Scripts.UI.BasisExactClick.Mark(urlButton);
             urlButton.Descriptor.DisableRichText();
             urlButton.Descriptor.SetTitle(capturedUrl);
             urlButton.Descriptor.SetDescription(removeHint);
@@ -99,6 +101,7 @@ public static class SettingsProviderTrustedUrls
         }
 
         PanelButton clearAllButton = PanelButton.CreateNew(addedGroup.ContentParent);
+        Basis.Scripts.UI.BasisExactClick.Mark(clearAllButton);
         clearAllButton.Descriptor.SetTitle(BasisLocalization.Get("settings.trustedUrls.clearAll"));
         clearAllButton.Descriptor.SetTooltip(BasisLocalization.Get("settings.trustedUrls.clearAll.tooltip"));
         clearAllButton.OnClicked += () =>

@@ -1002,6 +1002,10 @@ public static class BasisSDKCommonInspector
             {
                 continue; // Skip "None"
             }
+            if (!BasisAssetBundleObject.IsOffered(option))
+            {
+                continue;
+            }
             // Check if the enum field has the Obsolete attribute
             FieldInfo fieldInfo = typeof(BuildAssetBundleOptions).GetField(option.ToString());
             if (fieldInfo != null && Attribute.IsDefined(fieldInfo, typeof(ObsoleteAttribute)))

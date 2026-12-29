@@ -1289,7 +1289,13 @@ namespace Basis.BasisUI
 
         // Hide remote players' handheld camera pucks (and their owner tags) locally.
         public static BasisSettingsBinding<bool> HideRemoteCameraPucks = new("hideremotecamerapucks", new BasisPlatformDefault<bool>(false));
+        // Seconds another player's camera eases behind the hand that holds it. 0 is off.
+        public static BasisSettingsBinding<float> GrabbedCameraSmoothing = new("grabbedcamerasmoothing", new BasisPlatformDefault<float>(0.1f));
+        // Which extra modes the handheld camera's own screen offers.
+        public static BasisSettingsBinding<bool> ShowPhotogrammetryButton = new("showphotogrammetrybutton", new BasisPlatformDefault<bool>(false));
+        public static BasisSettingsBinding<bool> ShowSceneCaptureButton = new("showscenecapturebutton", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> DisablePropPickup = new("disableproppickup", new BasisPlatformDefault<bool>(false));
+        public static BasisSettingsBinding<bool> ThrowProps = new("throwprops", new BasisPlatformDefault<bool>(true));
         public static BasisSettingsBinding<bool> ExternalLinkRequests = new("externallinkrequests", new BasisPlatformDefault<bool>(true));
         public static BasisSettingsBinding<bool> AllowUntrustedScriptPermissions = new("allowuntrustedscriptpermissions", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<float> ScriptModelTriangles = new("scriptmodeltriangles", new BasisPlatformDefault<float>
@@ -1410,6 +1416,7 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<float> PointerSmoothingReleaseSpeed = new("pointersmoothingreleasespeed", new BasisPlatformDefault<float>(500f));
         public static BasisSettingsBinding<float> PointerSmoothingMaxLag = new("pointersmoothingmaxlag", new BasisPlatformDefault<float>(30f));
         public static BasisSettingsBinding<bool> PointerCurvedLine = new("pointercurvedline", new BasisPlatformDefault<bool>(true));
+        public static BasisSettingsBinding<bool> SteadyClicking = new("steadyclicking", new BasisPlatformDefault<bool>(true));
         public const float POINTER_SMOOTHING_STRENGTH_MIN = 0.05f;
         public const float POINTER_SMOOTHING_STRENGTH_MAX = 1f;
         public const float POINTER_SMOOTHING_RELEASE_MIN = 30f;
@@ -2233,9 +2240,9 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<float> CameraClipFar = new("cameraclipfar", new BasisPlatformDefault<float>(1000f));
 
         // Noise Gate
-        public static BasisSettingsBinding<bool> UseNoiseGate = new("usenoisegate", new BasisPlatformDefault<bool>(false));
-        public static BasisSettingsBinding<bool> AutoNoiseGate = new("autonoisegate", new BasisPlatformDefault<bool>(true));
-        public static BasisSettingsBinding<float> NoiseGateThreshold = new("noisegatethreshold", new BasisPlatformDefault<float>(0.01f)); // RMS threshold
+        public static BasisSettingsBinding<bool> UseNoiseGate = new("usenoisegatev2", new BasisPlatformDefault<bool>(true));
+        public static BasisSettingsBinding<bool> AutoNoiseGate = new("autonoisegatev2", new BasisPlatformDefault<bool>(false));
+        public static BasisSettingsBinding<float> NoiseGateThreshold = new("noisegatethresholdv2", new BasisPlatformDefault<float>(0.02f)); // RMS threshold, shown as 20% of SMDMicrophone.NoiseGateThresholdMax
         public static BasisSettingsBinding<float> NoiseGateAttack = new("noisegateattack", new BasisPlatformDefault<float>(0.10f)); // 0..1
         public static BasisSettingsBinding<float> NoiseGateRelease = new("noisegaterelease", new BasisPlatformDefault<float>(0.05f)); // 0..1
 
@@ -2765,7 +2772,11 @@ namespace Basis.BasisUI
             HideRemoteCameraPucks.LoadBindingValue();
             BasisNetworkPIPCameraDriver.SetHideRemoteCameraPucks(HideRemoteCameraPucks.RawValue);
             HideRemoteCameraPucks.OnChanged += BasisNetworkPIPCameraDriver.SetHideRemoteCameraPucks;
+            GrabbedCameraSmoothing.LoadBindingValue();
+            ShowPhotogrammetryButton.LoadBindingValue();
+            ShowSceneCaptureButton.LoadBindingValue();
             DisablePropPickup.LoadBindingValue();
+            ThrowProps.LoadBindingValue();
             ExternalLinkRequests.LoadBindingValue();
             AllowUntrustedScriptPermissions.LoadBindingValue();
             ScriptModelTriangles.LoadBindingValue();
@@ -3124,6 +3135,7 @@ namespace Basis.BasisUI
             PointerSmoothingReleaseSpeed.LoadBindingValue();
             PointerSmoothingMaxLag.LoadBindingValue();
             PointerCurvedLine.LoadBindingValue();
+            SteadyClicking.LoadBindingValue();
             PerformanceBarDetailed.LoadBindingValue();
             GraphicsApi.LoadBindingValue();
             QuestControllerFix.LoadBindingValue();

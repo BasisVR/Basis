@@ -114,10 +114,12 @@ namespace Basis.BasisUI
             addAtPlayerButton.OnClicked += () => BasisSpawnAnchors.AddAtPlayer();
 
             PanelButton removeButton = PanelButton.CreateNew(container);
+            Basis.Scripts.UI.BasisExactClick.Mark(removeButton);
             removeButton.Descriptor.SetTitle(BasisLocalization.Get("settings.developer.spawnAnchors.remove"));
             removeButton.OnClicked += BasisSpawnAnchors.RemoveSelected;
 
             PanelButton clearButton = PanelButton.CreateNew(container);
+            Basis.Scripts.UI.BasisExactClick.Mark(clearButton);
             clearButton.Descriptor.SetTitle(BasisLocalization.Get("settings.developer.spawnAnchors.clear"));
             clearButton.OnClicked += BasisSpawnAnchors.Clear;
 
@@ -134,10 +136,12 @@ namespace Basis.BasisUI
             }
 
             PanelButton saveButton = PanelButton.CreateNew(container);
+            Basis.Scripts.UI.BasisExactClick.Mark(saveButton);
             saveButton.Descriptor.SetTitle(BasisLocalization.Get("settings.developer.spawnAnchors.save"));
             saveButton.OnClicked += () => BasisSpawnAnchors.Save(fileField.Value);
 
             PanelButton loadButton = PanelButton.CreateNew(container);
+            Basis.Scripts.UI.BasisExactClick.Mark(loadButton);
             loadButton.Descriptor.SetTitle(BasisLocalization.Get("settings.developer.spawnAnchors.load"));
             loadButton.OnClicked += () => BasisSpawnAnchors.Load(fileField.Value);
 

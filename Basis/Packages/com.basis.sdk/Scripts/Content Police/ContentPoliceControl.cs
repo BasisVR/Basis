@@ -69,6 +69,102 @@ public static partial class ContentPoliceControl
 
     public static Action<GameObject> OnBeforeContentActivated;
 
+    /// <summary>Checks the address saved in an engine video player of content.</summary>
+    public static Action<UnityEngine.Video.VideoPlayer> OnContentVideoPlayer;
+
+    /// <summary>Content was copied; called with the original and the copy while both still have the same components.</summary>
+    public static Action<GameObject, GameObject> OnContentCopied;
+
+    private static void CheckVideoPlayer(UnityEngine.Video.VideoPlayer player)
+    {
+        if (OnContentVideoPlayer != null)
+        {
+            OnContentVideoPlayer(player);
+            return;
+        }
+        if (!string.IsNullOrEmpty(player.url) && !(Uri.TryCreate(player.url, UriKind.Absolute, out Uri address) && (address.Scheme == Uri.UriSchemeHttp || address.Scheme == Uri.UriSchemeHttps)))
+        {
+            player.url = string.Empty;
+        }
+    }
+
+    // Components that copy a prefab by themselves, with the field that names it.
+    [NoAutoStaticsCleanup] private static readonly Dictionary<string, string> CopiedPrefabFields = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        { "UnityEngine.InputSystem.PlayerInputManager", "m_PlayerPrefab" },
+        { "UnityEngine.UI.Dropdown", "m_Template" },
+        { "TMPro.TMP_Dropdown", "m_Template" },
+        { "BasisAvatarPedestal", "Avatar" },
+    };
+
+    private static Dictionary<GameObject, GameObject> preparedPrefabs;
+
+    /// <summary>
+    /// Replaces each prefab such a component copies with a copy that went through content control.
+    /// An object of the content itself is part of the normal walk and stays.
+    /// </summary>
+    private static void PreparePrefabs(IReadOnlyList<Component> components, ChecksRequired checks, BundledContentHolder.Selector selector)
+    {
+        bool outer = preparedPrefabs == null;
+        try
+        {
+            for (int i = 0; i < components.Count; i++)
+            {
+                Component component = components[i];
+                if (component == null || !CopiedPrefabFields.TryGetValue(component.GetType().FullName, out string fieldName))
+                {
+                    continue;
+                }
+                FieldInfo field = component.GetType().GetField(fieldName, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                UnityEngine.Object value = field?.GetValue(component) as UnityEngine.Object;
+                GameObject prefab = value as GameObject ?? (value != null ? (value as Component)?.gameObject : null);
+                if (prefab == null || prefab.scene.IsValid())
+                {
+                    continue;
+                }
+                preparedPrefabs ??= new Dictionary<GameObject, GameObject>();
+                if (!preparedPrefabs.TryGetValue(prefab, out GameObject prepared))
+                {
+                    prepared = PreparePrefab(prefab, component.gameObject, checks, value is BasisAvatar ? BundledContentHolder.Selector.Avatar : selector);
+                }
+                field.SetValue(component, prepared == null ? null : value is GameObject ? prepared : (object)prepared.GetComponent(value.GetType()));
+            }
+        }
+        finally
+        {
+            if (outer)
+            {
+                preparedPrefabs = null;
+            }
+        }
+    }
+
+    private static GameObject PreparePrefab(GameObject prefab, GameObject owner, ChecksRequired checks, BundledContentHolder.Selector selector)
+    {
+        bool active = prefab.activeSelf;
+        // The holder is off, so the prepared prefab sleeps while a copy of it is active.
+        GameObject holder = new GameObject("Prepared Prefab");
+        holder.SetActive(false);
+        SceneManager.MoveGameObjectToScene(holder, owner.scene);
+        checks.UseContentRemoval = true;
+        checks.ScrubPersistentUnityEvents = true;
+        ContentControlState state = BeginContentControl(holder, prefab, checks, prefab.transform.position, prefab.transform.rotation, false, Vector3.one, selector, holder.transform);
+        preparedPrefabs[prefab] = state.Clone;
+        GameObject prepared = PrepareContentControl(state, out BasisGraphicsStatePrewarm.WarmupRequest warmup);
+        warmup.CompleteAndDispose();
+        ActivateContentControl(state, prepared);
+        if (prepared != null)
+        {
+            if (prepared.TryGetComponent(out BasisAvatar avatar))
+            {
+                avatar.CompleteLoadVisibilityGate();
+            }
+            prepared.name = prefab.name;
+            prepared.SetActive(active);
+        }
+        return prepared;
+    }
+
     // Cilbox lives in com.cnlohr.cilbox which this assembly does not reference, so the lock strip
     // matches by full type name: the avatar sandbox host and its per-behaviour proxies.
     private static readonly HashSet<string> LockedAvatarCilboxTypeNames = new HashSet<string>(StringComparer.Ordinal)
@@ -194,6 +290,7 @@ public static partial class ContentPoliceControl
     // on a later frame: deferring it is as safe as the original single-frame walk. Main-thread only.
     public static ContentControlState BeginContentControl(GameObject DisabledGameobject, GameObject SearchAndDestroy, ChecksRequired ChecksRequired, Vector3 Position, Quaternion Rotation, bool ModifyScale, Vector3 Scale, BundledContentHolder.Selector Selector, Transform Parent = null, int colliderlayer = -1, List<BasisHeadChop.HeadChopTarget> HarvestedHeadChop = null, BasisContentHarvest harvest = null, GraphicsStateCollection contentGraphicsStates = null, Action<IList<Renderer>> rendererPostprocessor = null, int rendererLayer = -1)
     {
+        GameObject original = SearchAndDestroy;
         ContentControlState state = default;
         state.Checks = ChecksRequired;
         state.Selector = Selector;
@@ -211,6 +308,7 @@ public static partial class ContentPoliceControl
                 return state;
             }
             SearchAndDestroy = GameObject.Instantiate(SearchAndDestroy, Position, Rotation, DisabledGameobject.transform);
+            OnContentCopied?.Invoke(original, SearchAndDestroy);
             if (ModifyScale)
             {
                 if (VerboseLogging)
@@ -243,6 +341,7 @@ public static partial class ContentPoliceControl
             {
                 SearchAndDestroy = GameObject.Instantiate(SearchAndDestroy, Position, Rotation, Parent);
             }
+            OnContentCopied?.Invoke(original, SearchAndDestroy);
             // Do not let the first visible frame race the scoped DX12 PSO warm-up. This also keeps
             // the no-removal path consistent with the inactive-host path used above.
             SearchAndDestroy.SetActive(false);
@@ -414,6 +513,9 @@ public static partial class ContentPoliceControl
                                 }
                             }
                             break;
+                        case UnityEngine.Video.VideoPlayer videoPlayer:
+                            CheckVideoPlayer(videoPlayer);
+                            break;
                         case AudioSource source:
                             source.outputAudioMixerGroup = PoliceCheck.AudioMixer;
                             break;
@@ -512,6 +614,7 @@ public static partial class ContentPoliceControl
                 {
                     ScrubDangerousPersistentListeners(components, PoliceCheck);
                 }
+                PreparePrefabs(components, ChecksRequired, Selector);
 
                 // Leaving the disabled host would activate the clone here, and on DX12/Vulkan the
                 // caller waits frames for the PSO warm-up before ActivateContentControl, so Start
@@ -700,6 +803,9 @@ public static partial class ContentPoliceControl
                         convertible, ref constraintReport):
                         GameObject.DestroyImmediate(convertible);
                         continue;
+                    case UnityEngine.Video.VideoPlayer videoPlayer:
+                        CheckVideoPlayer(videoPlayer);
+                        break;
                     case AudioListener audioListener:
                         GameObject.DestroyImmediate(audioListener);
                         continue;
@@ -750,6 +856,7 @@ public static partial class ContentPoliceControl
             {
                 ScrubDangerousPersistentListeners(components, policeCheck);
             }
+            PreparePrefabs(components, checks, selector);
         }
 
         // Replace materials with broken shaders before warming, so prewarm runs against the
@@ -789,60 +896,25 @@ public static partial class ContentPoliceControl
 
     private const int MaxEventWalkDepth = 6;
 
-    // Static calls (null target) use a private assembly-type-name field we
-    // can't portably read. Deny them outright — persistent listeners pointing
-    // at free-floating static methods are rare in legit prop prefabs and
-    // every known escape hatch here is a static call.
-    // Target types we always refuse, regardless of method name.
-    private static readonly HashSet<string> BlockedTargetFullNames = new HashSet<string>(StringComparer.Ordinal)
-    {
-        "UnityEngine.Application",
-        "UnityEngine.PlayerPrefs",
-        "UnityEngine.SceneManagement.SceneManager",
-        "UnityEngine.Resources",
-        "UnityEngine.AssetBundle",
-        "System.Environment",
-        "System.AppDomain",
-        "System.Activator",
-        "System.Type",
-        "System.Reflection.Assembly",
-        "System.Reflection.MethodBase",
-    };
+    [NoAutoStaticsCleanup] private static readonly FieldInfo persistentCallsField = typeof(UnityEventBase).GetField("m_PersistentCalls", BindingFlags.NonPublic | BindingFlags.Instance);
 
-    // Namespace prefixes that describe "anything that can reach outside Unity".
-    private static readonly string[] BlockedTargetNamespacePrefixes = new string[]
+    /// <summary>The fixed text a stored call passes, or null when it passes none.</summary>
+    private static string StoredText(UnityEventBase evt, int index)
     {
-        "System.IO.",
-        "System.Diagnostics.",
-        "System.Net.",
-        "System.Reflection.",
-        "System.Runtime.InteropServices.",
-        "Microsoft.Win32.",
-        "UnityEngine.Networking.",
-    };
-
-    // Method names that should never be reachable through a persistent listener
-    // regardless of target type. Intentionally short: each entry is an
-    // unambiguous escape hatch name that won't false-positive on legit UI
-    // wiring. The primary gate is the target-type allow-list above; this is
-    // defense in depth for when an approved component exposes (or wraps) a
-    // dangerous API under a distinctive name.
-    private static readonly HashSet<string> BlockedMethodNames = new HashSet<string>(StringComparer.Ordinal)
-    {
-        // Browser / shell-out
-        "OpenURL",
-        // Process lifetime
-        "Quit",
-        // Scene escape
-        "LoadScene", "LoadSceneAsync",
-        // Filesystem writes ("save functions")
-        "WriteAllText", "WriteAllBytes", "WriteAllLines",
-        "AppendAllText", "AppendAllLines",
-        // Reflection / assembly loading
-        "LoadFrom", "LoadFile", "LoadAssembly",
-        // Environment tampering
-        "SetEnvironmentVariable",
-    };
+        object group = persistentCallsField?.GetValue(evt);
+        if (!(group?.GetType().GetField("m_Calls", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(group) is IList calls) || index >= calls.Count || calls[index] == null)
+        {
+            return null;
+        }
+        object call = calls[index];
+        const BindingFlags Any = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
+        if (!(call.GetType().GetField("m_Mode", Any)?.GetValue(call) is PersistentListenerMode mode) || mode != PersistentListenerMode.String)
+        {
+            return null;
+        }
+        object arguments = call.GetType().GetField("m_Arguments", Any)?.GetValue(call);
+        return arguments?.GetType().GetField("m_StringArgument", Any)?.GetValue(arguments) as string;
+    }
 
     private static readonly HashSet<object> EventWalkVisited = new HashSet<object>(ReferenceEqualityComparerLocal.Instance);
 
@@ -1148,7 +1220,7 @@ public static partial class ContentPoliceControl
         {
             UnityEngine.Object target = evt.GetPersistentTarget(i);
             string methodName = evt.GetPersistentMethodName(i);
-            if (IsDangerousListener(target, methodName, approved))
+            if (IsDangerousListener(target, approved) || BasisEventCallRules.BlocksCall(methodName, StoredText(evt, i)))
             {
                 if (VerboseLogging)
                 {
@@ -1159,33 +1231,22 @@ public static partial class ContentPoliceControl
         }
     }
 
-    private static bool IsDangerousListener(UnityEngine.Object target, string methodName, HashSet<string> approved)
+    private static bool IsDangerousListener(UnityEngine.Object target, HashSet<string> approved)
     {
-        if (string.IsNullOrEmpty(methodName)) return true;
-
         // Null target means a static call with the target-type name stored in
         // a private field. We can't read it portably, so rip it.
         if (target == null) return true;
 
         string typeName = target.GetType().FullName;
-        if (typeName == null) return true;
-
-        if (BlockedTargetFullNames.Contains(typeName)) return true;
-
-        for (int i = 0; i < BlockedTargetNamespacePrefixes.Length; i++)
+        if (BasisEventCallRules.BlocksTarget(typeName))
         {
-            if (typeName.StartsWith(BlockedTargetNamespacePrefixes[i], StringComparison.Ordinal))
-                return true;
+            return true;
         }
 
         // If the target type isn't in the content-police approved list the
         // listener survived only because the target is an asset reference
         // outside the clone (scriptable object, material, etc.) — refuse.
-        if (approved != null && !approved.Contains(typeName)) return true;
-
-        if (BlockedMethodNames.Contains(methodName)) return true;
-
-        return false;
+        return approved != null && !approved.Contains(typeName);
     }
 
     // ------------------------------------------------------------------

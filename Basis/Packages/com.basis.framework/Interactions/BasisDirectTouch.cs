@@ -495,7 +495,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 case TouchPhase.Pressing:
                     if (sd > ReleaseDistance || sd < -HoverDistance)
                     {
-                        EndPress(st, input);
+                        EndPress(st, input, graphic);
                         if (sd > 0 && sd < HoverDistance && graphic != null)
                             st.Phase = TouchPhase.Hovering;
                         else
@@ -710,6 +710,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 pressed = ExecuteEvents.GetEventHandler<IPointerClickHandler>(target);
             ed.pointerPress = pressed;
             ed.rawPointerPress = target;
+            ed.PressExact = BasisExactClick.On(target.transform);
 
             GameObject drag = ExecuteEvents.GetEventHandler<IDragHandler>(target);
             ed.pointerDrag = drag;
@@ -765,7 +766,8 @@ namespace Basis.Scripts.BasisSdk.Interactions
             st.PrevSurface = surf;
         }
 
-        private void EndPress(FingerTouchState st, BasisInput input)
+        /// <param name="over">What the fingertip is on as it lifts, null when it is on nothing or was lost.</param>
+        private void EndPress(FingerTouchState st, BasisInput input, GameObject over)
         {
             var ed = st.EventData;
             if (ed.pointerPress != null)
@@ -774,7 +776,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             if (ed.eligibleForClick && ed.pointerPress != null && st.Target != null)
             {
                 GameObject ch = ExecuteEvents.GetEventHandler<IPointerClickHandler>(st.Target);
-                if (ch == ed.pointerPress)
+                if (ch == ed.pointerPress && !BasisExactClick.SlidOff(ed, ch, over))
                 {
                     BasisUserActivation.Note(ed.pointerPress);
                     ExecuteEvents.Execute(ed.pointerPress, ed, ExecuteEvents.pointerClickHandler);
@@ -812,7 +814,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 return;
             }
 
-            if (st.Phase == TouchPhase.Pressing) EndPress(st, input);
+            if (st.Phase == TouchPhase.Pressing) EndPress(st, input, null);
             EmitExit(st);
             st.Reset();
         }

@@ -79,7 +79,6 @@ MonoBehaviour:
   - AudioLink.AudioReactiveSurfaceArray
   - AudioLink.ThemeColorController
   - AudioLink.ThemeColorControllerV0
-  - AudioLink.ytdlpPlayer
   - UnityEngine.VFX.Utility.VFXMouseEventBinder
   - UnityEngine.VFX.Utility.VFXRigidBodyCollisionEventBinder
   - UnityEngine.VFX.Utility.VFXTriggerEventBinder

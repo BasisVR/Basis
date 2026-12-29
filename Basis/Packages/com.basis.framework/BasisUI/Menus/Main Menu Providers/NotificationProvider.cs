@@ -666,6 +666,7 @@ namespace Basis.BasisUI
                 PanelButton clearTile = CreateTile(tiles, AddressableAssets.Sprites.Trash,
                     BasisLocalization.Get("notifications.clearHistory"),
                     BasisLocalization.Get("notifications.clearHistory.tooltip"));
+                Basis.Scripts.UI.BasisExactClick.Mark(clearTile);
                 clearTile.OnClicked += () => _ = ShowClearHistoryDialogAsync();
             }
 

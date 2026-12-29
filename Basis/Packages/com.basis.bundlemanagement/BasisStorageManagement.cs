@@ -82,10 +82,7 @@ public static partial class BasisStorageManagement
             remoteUrl = meta.StoredRemote.RemoteBeeFileLocation;
 
             string beePath = meta.StoredLocal.DownloadedBeeFileLocation;
-            if (BasisLoadHandler.TryResolveRecordedCachePath(beePath, out string resolvedBee))
-            {
-                beePath = resolvedBee;
-            }
+            beePath = BasisLoadHandler.TryResolveRecordedCachePath(beePath, out string resolvedBee) ? resolvedBee : string.Empty;
 
             BasisIOManagement.TryGetMetaCacheFilePath(meta, out string metaFilePath);
 
@@ -320,10 +317,7 @@ public static partial class BasisStorageManagement
 
         try
         {
-            if (File.Exists(path))
-            {
-                File.Delete(path);
-            }
+            BasisCacheFiles.Delete(path);
         }
         catch (Exception ex)
         {

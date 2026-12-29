@@ -98,6 +98,7 @@ public class BasisAvatarPedestal : BasisInteractableObject
     /// </summary>
     public async void Initialize()
     {
+        MarkBundleSource();
         switch (LoadMode)
         {
             case BasisLoadMode.ByGameobjectReference:
@@ -216,55 +217,128 @@ public class BasisAvatarPedestal : BasisInteractableObject
             BasisDebug.LogError("Avatar Was null!");
             return;
         }
-        if (WasJustPressed == false && UniqueID != BasisLocalPlayer.Instance.AvatarMetaData.BasisRemoteBundleEncrypted.RemoteBeeFileLocation)
+        if (UniqueID != BasisLocalPlayer.Instance.AvatarMetaData.BasisRemoteBundleEncrypted.RemoteBeeFileLocation)
         {
-            WasJustPressed = true;
-
-            BasisMainMenu.Open();
-            if (!BasisMainMenu.Instance)
-            {
-                WasJustPressed = false;
-                return;
-            }
-            BasisMainMenu.Instance.OpenDialogue(BasisLocalization.Get("avatarPedestal.title"), "Do You Want To Swap Into This Avatar?", "yes","no", value =>
-            {
-                if (value)
-                {
-                    switch (LoadMode)
-                    {
-                        case BasisLoadMode.ByGameobjectReference:
-                            RuntimeAnimatorController copy = Avatar.Animator.runtimeAnimatorController;
-                            Avatar.Animator.runtimeAnimatorController = null;
-                            LoadableBundle = new BasisLoadableBundle
-                            {
-                                LoadableGameobject = new BasisLoadableGameobject()
-                                { InSceneItem = GameObject.Instantiate(Avatar.gameObject) }
-                            };
-                            LoadableBundle.LoadableGameobject.InSceneItem.transform.parent = null;
-                            LoadableBundle.BasisRemoteBundleEncrypted = new BasisRemoteEncyptedBundle
-                            {
-                                RemoteBeeFileLocation = UniqueID
-                            };
-                            Avatar.Animator.runtimeAnimatorController = copy;
-                            break;
-                    }
-                    LocalAvatarLoad();
-                }
-                else
-                {
-                    WasJustPressed = false;
-                }
-            }, category: BasisNotificationCategory.Avatar);
+            LocalAvatarLoad();
         }
     }
 
     /// <summary>
-    /// Loads the local avatar asynchronously using the selected load mode and bundle.
+    /// The bundle address of a pedestal is content, so it is a download address. Only an address
+    /// saved in the creator's own open scene may name a file of the creator.
     /// </summary>
-    public async void LocalAvatarLoad()
+    public void MarkBundleSource()
     {
-        await BasisLocalPlayer.Instance.CreateAvatarFromMode(LoadMode, LoadableBundle);
-        WasJustPressed = false;
+        if (LoadMode == BasisLoadMode.ByGameobjectReference || LoadableBundle?.BasisRemoteBundleEncrypted == null || IsSavedInProjectScene())
+        {
+            return;
+        }
+        LoadableBundle.BasisRemoteBundleEncrypted.IsNetworkSourced = true;
+    }
+
+    private bool IsSavedInProjectScene()
+    {
+#if UNITY_EDITOR
+        string path = gameObject.scene.path;
+        string address = LoadableBundle.BasisRemoteBundleEncrypted.RemoteBeeFileLocation;
+        if (!BasisIOManagement.IsLocalBeeUrl(address) || BasisWorldSceneGate.IsClaimed(gameObject.scene) || string.IsNullOrEmpty(path) || !System.IO.File.Exists(path))
+        {
+            return false;
+        }
+        string escaped = address.Replace("\\", "\\\\");
+        foreach (string line in System.IO.File.ReadLines(path))
+        {
+            if (line.IndexOf(address, StringComparison.Ordinal) >= 0 || line.IndexOf(escaped, StringComparison.Ordinal) >= 0)
+            {
+                return true;
+            }
+        }
+        return false;
+#else
+        return false;
+#endif
+    }
+
+    private bool asking;
+
+    /// <summary>
+    /// Asks the user, then loads the avatar the question was about.
+    /// </summary>
+    public void LocalAvatarLoad()
+    {
+        if (asking || WasJustPressed)
+        {
+            return;
+        }
+        BasisMainMenu.Open();
+        if (!BasisMainMenu.Instance || (BasisMainMenu.Instance.Dialogue && !BasisMainMenu.Instance.Dialogue.IsReleased))
+        {
+            return;
+        }
+        MarkBundleSource();
+        BasisLoadMode mode = LoadMode;
+        BasisAvatar avatar = Avatar;
+        BasisLoadableBundle bundle = mode == BasisLoadMode.ByGameobjectReference ? null : CopyForLoad(LoadableBundle);
+        asking = true;
+        WasJustPressed = true;
+        BasisMainMenu.Instance.OpenDialogue(BasisLocalization.Get("avatarPedestal.title"), "Do You Want To Swap Into This Avatar?", "yes", "no", value => Answered(value, mode, avatar, bundle), category: BasisNotificationCategory.Avatar);
+    }
+
+    /// <summary>
+    /// The bundle as it is now. Later changes to the pedestal do not reach it.
+    /// </summary>
+    public static BasisLoadableBundle CopyForLoad(BasisLoadableBundle source)
+    {
+        return new BasisLoadableBundle
+        {
+            UnlockPassword = source.UnlockPassword,
+            BasisRemoteBundleEncrypted = source.BasisRemoteBundleEncrypted?.Clone(),
+            BasisBundleConnector = source.BasisBundleConnector,
+        };
+    }
+
+    private async void Answered(bool accepted, BasisLoadMode mode, BasisAvatar avatar, BasisLoadableBundle bundle)
+    {
+        if (!asking)
+        {
+            return;
+        }
+        asking = false;
+        try
+        {
+            if (!accepted)
+            {
+                return;
+            }
+            if (mode == BasisLoadMode.ByGameobjectReference)
+            {
+                bundle = CopyAvatar(avatar);
+            }
+            await BasisLocalPlayer.Instance.CreateAvatarFromMode(mode, bundle);
+        }
+        catch (Exception e)
+        {
+            BasisDebug.LogError(e);
+        }
+        finally
+        {
+            WasJustPressed = false;
+        }
+    }
+
+    private BasisLoadableBundle CopyAvatar(BasisAvatar avatar)
+    {
+        RuntimeAnimatorController copy = avatar.Animator.runtimeAnimatorController;
+        avatar.Animator.runtimeAnimatorController = null;
+        BasisLoadableBundle bundle = new BasisLoadableBundle
+        {
+            LoadableGameobject = new BasisLoadableGameobject() { InSceneItem = GameObject.Instantiate(avatar.gameObject) },
+            BasisRemoteBundleEncrypted = new BasisRemoteEncyptedBundle { RemoteBeeFileLocation = UniqueID },
+        };
+        bundle.LoadableGameobject.InSceneItem.transform.parent = null;
+        avatar.Animator.runtimeAnimatorController = copy;
+        LoadableBundle = bundle;
+        return bundle;
     }
 
     /// <inheritdoc/>

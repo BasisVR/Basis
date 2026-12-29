@@ -6,7 +6,11 @@ public class BasisLoadableBundle
     public string UnlockPassword;
     //encrypted state
     public BasisRemoteEncyptedBundle BasisRemoteBundleEncrypted = new BasisRemoteEncyptedBundle();
-    public BasisStoredEncryptedBundle BasisLocalEncryptedBundle= new BasisStoredEncryptedBundle();
+    /// <summary>
+    /// Where this client keeps its own copy. Run-time state, set by the loader only.
+    /// </summary>
+    [System.NonSerialized]
+    public BasisStoredEncryptedBundle BasisLocalEncryptedBundle = new BasisStoredEncryptedBundle();
     [HideInInspector]
     public BasisBundleConnector BasisBundleConnector;
     [HideInInspector]

@@ -10,5 +10,6 @@ namespace Basis.Scripts.Virtual_keyboard
         IsPasteKey,
         IsCopyKey,
         IsLanguageKey,
+        IsShiftKey,
     }
 }

@@ -433,7 +433,12 @@ public partial class SMModuleGlobalIlluminationURP : BasisSettingsBase
     /// </summary>
     public static void BeginCapture(Camera camera, BasisGlobalIlluminationCaptureOverride? photoOverride = null)
     {
-        if (instance == null || instance.state.Capture || !(instance.state.Enabled || instance.state.Specular) || !IsCameraRegistered(camera))
+        if (instance == null || instance.state.Capture || !IsCameraRegistered(camera))
+        {
+            return;
+        }
+        BasisGlobalIlluminationState drawn = instance.Effective(cameraOpen);
+        if (!(drawn.Enabled || drawn.Specular))
         {
             return;
         }
@@ -443,9 +448,9 @@ public partial class SMModuleGlobalIlluminationURP : BasisSettingsBase
     }
 
     // The path tracer needs a few frames for a picture of a new size.
-    public static bool CaptureIsPathTraced(Camera camera, BasisGlobalIlluminationCaptureOverride? photoOverride = null)
+    public static bool CaptureIsPathTraced(Camera camera, BasisGlobalIlluminationCaptureOverride? photoOverride = null, bool? light = null)
     {
-        if (instance == null || !instance.state.Enabled || !IsCameraRegistered(camera))
+        if (instance == null || !IsCameraRegistered(camera) || !(light.HasValue ? DrawsLight(light.Value) : instance.state.Enabled))
         {
             return false;
         }
@@ -469,6 +474,89 @@ public partial class SMModuleGlobalIlluminationURP : BasisSettingsBase
         instance.state.Capture = false;
         instance.captureOverride = null;
         instance.ApplyOverride();
+    }
+
+    private static readonly int WorldParams = Shader.PropertyToID("_BasisGIWorldParams"), WorldSpecularParams = Shader.PropertyToID("_BasisGIWorldSpecularParams");
+    [NoAutoStaticsCleanup] private static readonly BasisGlobalIlluminationSettings cameraSettings = new BasisGlobalIlluminationSettings(), playerSettings = new BasisGlobalIlluminationSettings();
+    private static Camera openCamera;
+    private static bool cameraOpen, cameraReady;
+    private static bool? cameraLight, cameraReflections;
+    private static BasisGlobalIlluminationCaptureOverride? cameraLook;
+    private static BasisGlobalIlluminationState cameraState;
+
+    /// <summary>Whether this device can draw global illumination for one camera, whatever the player's settings say.</summary>
+    public static bool CanDrawLight => BasisGlobalIlluminationFeature.SupportsPlatform() && (FindFeature() != null || BasisLightingSolutions.PicksUnityGlobalIllumination(BasisSettingsDefaults.GlobalIlluminationSolution.RawValue));
+    /// <summary>See <see cref="CanDrawLight"/>.</summary>
+    public static bool CanDrawReflections => BasisGlobalIlluminationFeature.SupportsPlatform() && (FindReflectionFeature() != null || BasisLightingSolutions.PicksUnityReflections(BasisSettingsDefaults.ReflectionsSolution.RawValue));
+
+    private static bool DrawsLight(bool wanted) => wanted && !BasisLightingSolutions.PicksUnityGlobalIllumination(BasisSettingsDefaults.GlobalIlluminationSolution.RawValue);
+    private static bool DrawsReflections(bool wanted) => wanted && !BasisLightingSolutions.PicksUnityReflections(BasisSettingsDefaults.ReflectionsSolution.RawValue);
+
+    /// <summary>
+    /// Gives one camera its own answer until <see cref="EndCamera"/>, called around that camera's render only:
+    /// null follows the player's settings. The values are worked out once and swapped in whole after that.
+    /// </summary>
+    public static void BeginCamera(Camera camera, bool? light, bool? reflections, BasisGlobalIlluminationCaptureOverride? look)
+    {
+        if (instance == null || cameraOpen || instance.state.Capture || !IsCameraRegistered(camera) || !(light.HasValue || reflections.HasValue))
+        {
+            return;
+        }
+        if (!cameraReady || !ReferenceEquals(openCamera, camera) || cameraLight != light || cameraReflections != reflections)
+        {
+            openCamera = camera;
+            cameraLight = light;
+            cameraReflections = reflections;
+            cameraLook = light == true ? look : null;
+            cameraState = instance.Effective(true);
+            cameraSettings.CopyFrom(BasisGlobalIlluminationSettings.Current);
+            Apply(cameraSettings, cameraState);
+            cameraReady = true;
+        }
+        playerSettings.CopyFrom(BasisGlobalIlluminationSettings.Current);
+        BasisGlobalIlluminationSettings.Current.CopyFrom(cameraSettings);
+        cameraOpen = true;
+        instance.ApplyFeature(cameraState);
+    }
+
+    public static void EndCamera()
+    {
+        if (!cameraOpen)
+        {
+            return;
+        }
+        cameraOpen = false;
+        BasisGlobalIlluminationSettings.Current.CopyFrom(playerSettings);
+        if (instance == null)
+        {
+            return;
+        }
+        instance.ApplyFeature(instance.state);
+        // The world's light is kept up by whoever draws it. Left behind it would light the player's own reflections.
+        if (cameraState.Enabled && !instance.state.Enabled)
+        {
+            Shader.SetGlobalVector(WorldParams, Vector4.zero);
+            Shader.SetGlobalVector(WorldSpecularParams, Vector4.zero);
+        }
+    }
+
+    /// <summary>The next <see cref="BeginCamera"/> works the camera's values out again.</summary>
+    public static void ForgetCamera() => cameraReady = false;
+
+    /// <summary>Hands back what only a camera's own choice still held. Not during a render.</summary>
+    public static void ReleaseCamera()
+    {
+        EndCamera();
+        cameraReady = false;
+        openCamera = null;
+        cameraLook = null;
+        if (instance == null || instance.state.Enabled || instance.state.Specular)
+        {
+            return;
+        }
+        BasisGlobalIlluminationHistory.ReleaseAll();
+        BasisGlobalIlluminationPass.ReleaseWorld();
+        BasisGlobalIlluminationRayTracer.Release();
     }
 
     public override void ValidSettingsChange(string matchedSettingName, string optionValue)
@@ -653,7 +741,8 @@ public partial class SMModuleGlobalIlluminationURP : BasisSettingsBase
     public static bool IsWorldAnchor(Camera camera)
     {
         Camera localCamera = BasisLocalCameraDriver.CameraInstance;
-        return localCamera == null || ReferenceEquals(camera, localCamera);
+        // With the effect on for one camera alone that camera is the only one left to keep the world's light up.
+        return localCamera == null || ReferenceEquals(camera, localCamera) || (cameraOpen && ReferenceEquals(camera, openCamera) && instance != null && !instance.state.Enabled);
     }
 
     public static BasisGlobalIlluminationMode ReadMode(string optionValue)
@@ -756,10 +845,19 @@ public partial class SMModuleGlobalIlluminationURP : BasisSettingsBase
 
     public void ApplyOverride()
     {
+        BasisGlobalIlluminationState effective = Effective(cameraOpen);
+        cameraReady = false;
+        Apply(BasisGlobalIlluminationSettings.Current, effective);
+        ApplyFeature(effective);
+    }
+
+    private BasisGlobalIlluminationState Effective(bool forCamera)
+    {
         BasisGlobalIlluminationState effective = state;
-        if (effective.Capture && captureOverride.HasValue)
+        BasisGlobalIlluminationCaptureOverride? look = effective.Capture ? captureOverride : forCamera ? cameraLook : null;
+        if (look.HasValue)
         {
-            BasisGlobalIlluminationCaptureOverride o = captureOverride.Value;
+            BasisGlobalIlluminationCaptureOverride o = look.Value;
             effective.Mode = ReadDiffuseMode(o.Mode);
             effective.SkinnedMeshes = ReadSkinnedMode(o.SkinnedMeshes);
             effective.Layers = o.Layers;
@@ -786,8 +884,12 @@ public partial class SMModuleGlobalIlluminationURP : BasisSettingsBase
             effective.ReflectionProbes = o.ReflectionProbes;
             effective.Mirrors = o.Mirrors;
         }
-        Apply(BasisGlobalIlluminationSettings.Current, effective);
-        ApplyFeature(effective);
+        if (forCamera)
+        {
+            effective.Enabled = cameraLight.HasValue ? DrawsLight(cameraLight.Value) : effective.Enabled;
+            effective.Specular = cameraReflections.HasValue ? DrawsReflections(cameraReflections.Value) : effective.Specular;
+        }
+        return effective;
     }
 
 

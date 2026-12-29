@@ -816,6 +816,45 @@ namespace Basis.Tests.Graphics
             }
         }
 
+        [TestCase(false, null, false)]
+        [TestCase(false, true, true)]
+        [TestCase(false, false, false)]
+        [TestCase(true, null, true)]
+        [TestCase(true, true, true)]
+        [TestCase(true, false, false)]
+        public void ACamerasOwnChoiceCountsForItsRenderOnly(bool inSettings, bool? own, bool drawn)
+        {
+            SMModuleGlobalIlluminationURP module = NewModule();
+            module.Awake();
+            GameObject captureObject = new GameObject("capture-camera");
+            UnityEngine.Camera capture = captureObject.AddComponent<UnityEngine.Camera>();
+            try
+            {
+                string setting = inSettings ? "true" : "false";
+                module.ValidSettingsChange(BasisSettingsDefaults.UseGlobalIllumination.BindingKey, setting);
+                module.ValidSettingsChange(BasisSettingsDefaults.GlobalIlluminationSpecular.BindingKey, setting);
+                SMModuleGlobalIlluminationURP.RegisterCamera(capture);
+                SMModuleGlobalIlluminationURP.BeginCamera(capture, own, own, null);
+                Assert.AreEqual(drawn, module.GlobalIllumination.enable);
+                Assert.AreEqual(drawn, module.GlobalIllumination.specular);
+                SMModuleGlobalIlluminationURP.BeginCapture(capture);
+                Assert.AreEqual(drawn, module.Capturing);
+                Assert.AreEqual(drawn, module.GlobalIllumination.enable, "A photo shows what the camera shows.");
+                SMModuleGlobalIlluminationURP.EndCapture();
+                Assert.AreEqual(drawn, module.GlobalIllumination.enable);
+                SMModuleGlobalIlluminationURP.EndCamera();
+                Assert.AreEqual(inSettings, module.GlobalIllumination.enable, "The player's own view keeps its setting.");
+                Assert.AreEqual(inSettings, module.GlobalIllumination.specular);
+            }
+            finally
+            {
+                SMModuleGlobalIlluminationURP.EndCamera();
+                SMModuleGlobalIlluminationURP.UnregisterCamera(capture);
+                UnityEngine.Object.DestroyImmediate(captureObject);
+                module.OnDestroy();
+            }
+        }
+
         [Test]
         public void CaptureOnlyEngagesForARegisteredCameraWhileTheEffectIsOn()
         {

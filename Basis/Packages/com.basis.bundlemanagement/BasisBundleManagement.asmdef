@@ -9,6 +9,7 @@
         "Unity.ResourceManager",
         "glTFast",
         "BasisCommon",
+        "Basis.BundleCheck",
         "com.gator-dragon-games.jigglephysics"
     ],
     "includePlatforms": [],

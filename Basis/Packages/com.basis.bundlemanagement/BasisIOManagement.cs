@@ -166,7 +166,8 @@ public static partial class BasisIOManagement
             uniqueVersion = uniqueVersion.Replace(invalidChar, '_');
         }
 
-        return $"{uniqueVersion}.{normalizedPlatform}{extension}";
+        string name = $"{uniqueVersion}.{normalizedPlatform}{extension}";
+        return BasisCacheFiles.IsPlainFileName(name) ? name : "_" + name;
     }
 
     /// <summary>
@@ -622,7 +623,7 @@ public static partial class BasisIOManagement
         if (string.IsNullOrWhiteSpace(filePath))
             return BeeResult<BeeReadResult>.Fail("ReadBEEFileEx: File path is null or empty.");
 
-        if (!File.Exists(filePath))
+        if (!await FileExistsAsync(filePath).ConfigureAwait(false))
             return BeeResult<BeeReadResult>.Fail($"ReadBEEFileEx: File not found: {filePath}");
 
         if (string.IsNullOrWhiteSpace(vp))
@@ -667,7 +668,7 @@ public static partial class BasisIOManagement
         if (string.IsNullOrWhiteSpace(filePath))
             return BeeResult<BeeReadResult>.Fail("ReadRemoteBeeFromDiskEx: File path is null or empty.");
 
-        if (!File.Exists(filePath))
+        if (!await FileExistsAsync(filePath).ConfigureAwait(false))
             return BeeResult<BeeReadResult>.Fail($"ReadRemoteBeeFromDiskEx: File not found: {filePath}");
 
         if (string.IsNullOrWhiteSpace(vp))
@@ -1229,10 +1230,28 @@ public static partial class BasisIOManagement
         {
             if (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
                 return false;
-            return uri.IsFile && string.IsNullOrEmpty(uri.Host);
+            return uri.IsFile;
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// False for share and device forms of a path. Only looks at the text, because asking the
+    /// file system about a share already contacts the machine it names.
+    /// </summary>
+    public static bool IsPathOnThisMachine(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+            return false;
+        string trimmed = path.TrimStart();
+        bool first = trimmed[0] == '/' || trimmed[0] == '\\';
+        if (first && trimmed.Length > 1 && (trimmed[1] == '/' || trimmed[1] == '\\' || trimmed[1] == '?'))
+            return false;
+        if (Path.DirectorySeparatorChar != '\\')
+            return true;
+        int colon = trimmed.LastIndexOf(':');
+        return trimmed.IndexOf('?') < 0 && trimmed.IndexOf('*') < 0 && (colon < 0 || colon == 1) && BasisCacheFiles.IsPlainFileName(Path.GetFileName(trimmed));
     }
 
     /// <summary>
@@ -1255,12 +1274,18 @@ public static partial class BasisIOManagement
             if (uri.IsFile)
             {
                 // A non-empty host makes this a UNC target: resolving it hands the machine's
-                // credentials to whatever host is named. Never probe one from a bee location.
-                if (!string.IsNullOrEmpty(uri.Host))
+                // credentials to whatever host is named. Only one that the user entered is probed.
+                // Its reader finds out whether the file is there, away from the main thread.
+                bool share = !string.IsNullOrEmpty(uri.Host);
+                if (share && !BasisUserShares.Contains(location))
                     return false;
-                try { localPath = uri.LocalPath; }
+                string named;
+                try { named = uri.LocalPath; }
                 catch { return false; }
-                return !string.IsNullOrEmpty(localPath) && File.Exists(localPath);
+                if (!share && (!IsPathOnThisMachine(named) || !File.Exists(named)))
+                    return false;
+                localPath = named;
+                return true;
             }
 
             return false;
@@ -1268,7 +1293,7 @@ public static partial class BasisIOManagement
 
         try
         {
-            if (File.Exists(location))
+            if (IsPathOnThisMachine(location) && File.Exists(location))
             {
                 localPath = location;
                 return true;
@@ -1277,6 +1302,13 @@ public static partial class BasisIOManagement
         catch { }
 
         return false;
+    }
+
+    // A machine that does not answer holds the caller for many seconds, so a share is asked on a worker,
+    // where the caller then goes on reading.
+    private static Task<bool> FileExistsAsync(string path)
+    {
+        return IsPathOnThisMachine(path) || !BasisTasks.ThreadsAvailable ? Task.FromResult(File.Exists(path)) : Task.Run(() => File.Exists(path));
     }
 
     private const int ProgressBlockBytes = 4 * 1024 * 1024;

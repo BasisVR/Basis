@@ -76,9 +76,9 @@ public partial class SMDMicrophone : BasisSettingsBase
     private const string K_AGC_MG = "AgcMaxGainDbV2";
     private const string K_AGC_AT = "AgcAttackV2";
     private const string K_AGC_RL = "AgcReleaseV3";
-    private const string K_NG_ON = "UseNoiseGate";
-    private const string K_NG_AUTO = "AutoNoiseGate";
-    private const string K_NG_TH = "NoiseGateThreshold";
+    private const string K_NG_ON = "UseNoiseGateV2";
+    private const string K_NG_AUTO = "AutoNoiseGateV2";
+    private const string K_NG_TH = "NoiseGateThresholdV2";
     private const string K_NG_AT = "NoiseGateAttackV2";
     private const string K_NG_RL = "NoiseGateRelease";
     private const string K_TALK = "TalkMode";
@@ -124,9 +124,9 @@ public partial class SMDMicrophone : BasisSettingsBase
             AgcMaxGainDb = BindingDefault(BasisSettingsDefaults.AgcMaxGainDb, 24f),
             AgcAttack = BindingDefault(BasisSettingsDefaults.AgcAttack, 0.75f),
             AgcRelease = BindingDefault(BasisSettingsDefaults.AgcRelease, 0.85f),
-            UseNoiseGate = BindingDefault(BasisSettingsDefaults.UseNoiseGate, false),
-            AutoNoiseGate = BindingDefault(BasisSettingsDefaults.AutoNoiseGate, true),
-            NoiseGateThreshold = BindingDefault(BasisSettingsDefaults.NoiseGateThreshold, 0.01f),
+            UseNoiseGate = BindingDefault(BasisSettingsDefaults.UseNoiseGate, true),
+            AutoNoiseGate = BindingDefault(BasisSettingsDefaults.AutoNoiseGate, false),
+            NoiseGateThreshold = BindingDefault(BasisSettingsDefaults.NoiseGateThreshold, 0.02f),
             NoiseGateAttack = BindingDefault(BasisSettingsDefaults.NoiseGateAttack, 0.10f),
             NoiseGateRelease = BindingDefault(BasisSettingsDefaults.NoiseGateRelease, 0.05f),
             TalkMode = talkMode

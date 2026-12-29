@@ -363,6 +363,38 @@
       "value": "There is no room for another saved preset. Remove one first."
     },
     {
+      "key": "camera.ownPreset.name.tooltip",
+      "value": "The name shown in the list below. If you already have a preset with this name, you are asked before it is replaced."
+    },
+    {
+      "key": "camera.ownPreset.load.tooltip",
+      "value": "Sets the camera to everything saved in this preset. The camera stays where it is."
+    },
+    {
+      "key": "camera.ownPreset.saved",
+      "value": "Saved. It is in the list below."
+    },
+    {
+      "key": "camera.ownPreset.loaded",
+      "value": "Loaded."
+    },
+    {
+      "key": "camera.ownPreset.replace",
+      "value": "Replace Preset"
+    },
+    {
+      "key": "camera.ownPreset.replace.confirm",
+      "value": "You already have a preset called “{0}”. Replace it with what the camera is set to now?"
+    },
+    {
+      "key": "camera.ownPreset.error.damaged",
+      "value": "This preset is damaged and could not be loaded. Its file was set aside."
+    },
+    {
+      "key": "camera.ownPreset.error.file",
+      "value": "The file could not be written or deleted. Nothing was changed."
+    },
+    {
       "key": "camera.placement",
       "value": "Placement"
     },
@@ -692,7 +724,7 @@
     },
     {
       "key": "camera.video.status.idle",
-      "value": "Ready. Videos save next to your photos as MJPEG AVI files."
+      "value": "Ready. Videos save next to your photos."
     },
     {
       "key": "camera.video.status.recording",
@@ -711,6 +743,10 @@
       "value": "Saved {0}"
     },
     {
+      "key": "camera.video.status.rate",
+      "value": "Recorded {0} of {1} pictures a second. The game was slower than the video."
+    },
+    {
       "key": "camera.video.status.failed",
       "value": "Failed: {0}"
     },
@@ -725,6 +761,10 @@
     {
       "key": "camera.video.length.description",
       "value": "Seconds a recording runs before it stops itself."
+    },
+    {
+      "key": "camera.video.evenRate.description",
+      "value": "Comes out perfectly even at your headset's {0} Hz."
     },
     {
       "key": "camera.video.frameRate",
@@ -749,6 +789,58 @@
     {
       "key": "camera.video.quality.description",
       "value": "JPEG quality of each frame. Higher looks better and makes a much larger file."
+    },
+    {
+      "key": "camera.video.format",
+      "value": "Video Format"
+    },
+    {
+      "key": "camera.video.format.description",
+      "value": "What a video is saved as. The list shows what this PC can write at the chosen size and rate."
+    },
+    {
+      "key": "camera.video.format.avi",
+      "value": "AVI (Motion JPEG)"
+    },
+    {
+      "key": "camera.video.format.avi.tooltip",
+      "value": "Works on every PC. Large files."
+    },
+    {
+      "key": "camera.video.format.mp4",
+      "value": "MP4 (H.264, AAC)"
+    },
+    {
+      "key": "camera.video.format.mp4.tooltip",
+      "value": "Small files that play almost everywhere. The file is lost if the game crashes while recording."
+    },
+    {
+      "key": "camera.video.format.mkv",
+      "value": "MKV (H.264, Opus)"
+    },
+    {
+      "key": "camera.video.format.mkv.tooltip",
+      "value": "Small files that still play up to the last second after a crash. Not every player opens them."
+    },
+    {
+      "key": "camera.video.status.noSystemParts",
+      "value": "{0} needs Windows' media features. Videos save as AVI."
+    },
+    {
+      "key": "camera.video.status.noEncoder",
+      "value": "This PC has no encoder for {0}. Videos save as AVI."
+    },
+    {
+      "key": "camera.video.status.refused",
+      "value": "This PC cannot write {0} at this size and rate. Videos save as AVI."
+    },
+    {
+      "key": "camera.video.status.switched",
+      "value": "The {0} encoder stopped. The rest was saved as AVI."
+    },
+    {
+      "key": "camera.video.minuteSize",
+      "value": "About {0} MB a minute with these settings."
     },
     {
       "key": "camera.video.timeLimit",
@@ -837,6 +929,10 @@
     {
       "key": "camera.photogrammetry.resolution.description",
       "value": "Size of each captured photo. Lower keeps the session fast and the dataset small."
+    },
+    {
+      "key": "camera.photogrammetry.blurHint",
+      "value": "Tip: turn off Depth of Field and Motion Blur"
     },
     {
       "key": "camera.photogrammetry.captureNow",
@@ -1005,6 +1101,26 @@
     {
       "key": "camera.aperture.description",
       "value": "Lower is a shallower focus with more blur (Bokeh)."
+    },
+    {
+      "key": "camera.apertureMode",
+      "value": "Aperture Mode"
+    },
+    {
+      "key": "camera.apertureMode.description",
+      "value": "Even Blur opens and closes the aperture as the focus moves, so the background stays equally blurred. Follow Light opens it in dark places and closes it in bright ones."
+    },
+    {
+      "key": "camera.apertureMode.manual",
+      "value": "Manual"
+    },
+    {
+      "key": "camera.apertureMode.even",
+      "value": "Even Blur"
+    },
+    {
+      "key": "camera.apertureMode.light",
+      "value": "Follow Light"
     },
     {
       "key": "camera.focalLength",
@@ -1307,20 +1423,48 @@
       "value": "Fog"
     },
     {
+      "key": "camera.section.fog.description",
+      "value": "Off leaves all fog out of this camera's picture. Your own view keeps it."
+    },
+    {
+      "key": "camera.fog.world",
+      "value": "As in the World"
+    },
+    {
+      "key": "camera.effect.likeSettings",
+      "value": "Same as Graphics ({0})"
+    },
+    {
+      "key": "camera.effect.likeSettings.short",
+      "value": "Same as Graphics ({0})"
+    },
+    {
+      "key": "camera.effect.unavailable",
+      "value": "Not on this device"
+    },
+    {
+      "key": "camera.effect.use",
+      "value": "On This Camera"
+    },
+    {
+      "key": "camera.effect.use.tooltip",
+      "value": "Same as Graphics follows your Graphics settings, On and Off apply only to this camera."
+    },
+    {
       "key": "camera.section.globalIllumination",
       "value": "Global Illumination"
     },
     {
       "key": "camera.gi.override",
-      "value": "Override Global Illumination"
+      "value": "Use Own Values"
     },
     {
       "key": "camera.gi.override.tooltip",
-      "value": "Substitute the settings below for your live Global Illumination while this camera takes a photo. Off, a capture uses whatever Global Illumination you have live, same as before this existed."
+      "value": "Draws the effect with the values below instead of the ones in Graphics. With Same as Graphics they count only for photos, with On for everything this camera shows."
     },
     {
       "key": "camera.gi.override.disabled",
-      "value": "Turn on Global Illumination in Graphics Settings first."
+      "value": "Choose On above, or turn on Global Illumination in Graphics first."
     },
     {
       "key": "camera.gi.mirrors",
@@ -1328,23 +1472,23 @@
     },
     {
       "key": "camera.gi.mirrors.tooltip",
-      "value": "Whether mirrors in frame show the bounce during this camera's captures."
+      "value": "Shows the bounced light in mirrors in the picture too."
     },
     {
       "key": "camera.section.rtao",
-      "value": "Ray Traced Ambient Occlusion"
+      "value": "Ambient Occlusion"
     },
     {
       "key": "camera.rtao.override",
-      "value": "Override Ambient Occlusion"
+      "value": "Use Own Values"
     },
     {
       "key": "camera.rtao.override.tooltip",
-      "value": "Substitute the settings below for your live ambient occlusion while this camera takes a photo. Off, a capture uses whatever ambient occlusion you have live, same as before this existed."
+      "value": "Draws the effect with the values below instead of the ones in Graphics. With Same as Graphics they count only for photos, with On for everything this camera shows."
     },
     {
       "key": "camera.rtao.override.disabled",
-      "value": "Turn on Ray Traced Ambient Occlusion in Graphics Settings first."
+      "value": "Choose On above, or turn on Ambient Occlusion in Graphics first."
     },
     {
       "key": "camera.bloomIntensity",
@@ -1448,7 +1592,7 @@
     },
     {
       "key": "camera.motionBlur.description",
-      "value": "Smear the shot along the direction things are moving. Zero switches it off."
+      "value": "Smears the picture along its movement. A photo taken while everything holds still stays sharp."
     },
     {
       "key": "camera.motionBlurClamp",
@@ -1605,6 +1749,54 @@
     {
       "key": "camera.directToScreen.fit.matchWindow.tooltip",
       "value": "Shoots the feed at the window's own shape while it is on the monitor, so nothing is cut, barred or stretched. A wider window sees more at the sides; the viewfinder shows the middle of it."
+    },
+    {
+      "key": "camera.directToScreen.resolution",
+      "value": "Screen Resolution"
+    },
+    {
+      "key": "camera.directToScreen.resolution.description",
+      "value": "How many pixels the camera renders for the screen. A higher resolution costs more graphics time, because the camera renders in addition to your headset."
+    },
+    {
+      "key": "camera.directToScreen.resolution.screen",
+      "value": "Same As Screen"
+    },
+    {
+      "key": "camera.directToScreen.resolution.screen.tooltip",
+      "value": "As many pixels as the picture covers on the screen, up to 4096. It follows the window when you resize it."
+    },
+    {
+      "key": "camera.directToScreen.resolution.720",
+      "value": "720p"
+    },
+    {
+      "key": "camera.directToScreen.resolution.720.tooltip",
+      "value": "1280 × 720, scaled to the screen."
+    },
+    {
+      "key": "camera.directToScreen.resolution.1080",
+      "value": "1080p"
+    },
+    {
+      "key": "camera.directToScreen.resolution.1080.tooltip",
+      "value": "1920 × 1080, scaled to the screen."
+    },
+    {
+      "key": "camera.directToScreen.resolution.1440",
+      "value": "1440p"
+    },
+    {
+      "key": "camera.directToScreen.resolution.1440.tooltip",
+      "value": "2560 × 1440, scaled to the screen."
+    },
+    {
+      "key": "camera.directToScreen.resolution.2160",
+      "value": "4K"
+    },
+    {
+      "key": "camera.directToScreen.resolution.2160.tooltip",
+      "value": "3840 × 2160, scaled to the screen."
     },
     {
       "key": "camera.directToScreen.horizontal",
@@ -2027,6 +2219,22 @@
       "value": "Puts a fly switch on the main menu's bar, so the camera can be sent out into the world and brought back without opening this panel. It drives the camera selected here, and lights up while that camera is flying."
     },
     {
+      "key": "camera.showPhotogrammetryButton",
+      "value": "Show Photogrammetry Button"
+    },
+    {
+      "key": "camera.showPhotogrammetryButton.description",
+      "value": "Puts the Photogrammetry mode on the camera's own screen. The Photogrammetry section of this panel works either way."
+    },
+    {
+      "key": "camera.showSceneCaptureButton",
+      "value": "Show Scene Capture Button"
+    },
+    {
+      "key": "camera.showSceneCaptureButton.description",
+      "value": "Puts the Scene Capture mode on the camera's own screen. The button only appears while you have permission to capture scenes."
+    },
+    {
       "key": "camera.flyReturn",
       "value": "Return After Flying"
     },
@@ -2065,6 +2273,178 @@
     {
       "key": "camera.detachedMarker.description",
       "value": "What marks the camera when it leaves your hand — a solid puck, a lightweight wireframe, or nothing. Either one can be taken hold of to fly the camera."
+    },
+    {
+      "key": "camera.position",
+      "value": "Position"
+    },
+    {
+      "key": "camera.rotation",
+      "value": "Rotation"
+    },
+    {
+      "key": "camera.sliders",
+      "value": "Settings"
+    },
+    {
+      "key": "camera.sliders.main",
+      "value": "Main"
+    },
+    {
+      "key": "camera.sliders.easing",
+      "value": "Easing"
+    },
+    {
+      "key": "camera.sliders.offset",
+      "value": "Offset"
+    },
+    {
+      "key": "camera.sliders.turning",
+      "value": "Turning"
+    },
+    {
+      "key": "camera.sliders.lag",
+      "value": "Lag"
+    },
+    {
+      "key": "camera.sliders.picture",
+      "value": "Place In Picture"
+    },
+    {
+      "key": "camera.sliders.freeArea",
+      "value": "Free Area"
+    },
+    {
+      "key": "camera.sliders.limits",
+      "value": "Limits"
+    },
+    {
+      "key": "camera.sliders.room",
+      "value": "Extra Room"
+    },
+    {
+      "key": "camera.sliders.style",
+      "value": "Style"
+    },
+    {
+      "key": "camera.followWho",
+      "value": "Who To Follow"
+    },
+    {
+      "key": "camera.followWho.back",
+      "value": "Back"
+    },
+    {
+      "key": "camera.followWho.more",
+      "value": "More ({0}/{1})"
+    },
+    {
+      "key": "camera.grabSmoothing",
+      "value": "Grabbed Camera Smoothing"
+    },
+    {
+      "key": "camera.grabSmoothing.description",
+      "value": "Smooths a shared camera while it is held: one you take from another player, and yours in someone else's hand. Only changes it for you. 0 turns it off."
+    },
+    {
+      "key": "camera.modeSmoothing",
+      "value": "Smoothing: {0}"
+    },
+    {
+      "key": "camera.modeSmoothing.description",
+      "value": "How many seconds the camera takes to catch up in the mode it is in now. Each mode keeps its own value. 0 turns it off."
+    },
+    {
+      "key": "camera.modeSmoothing.hand",
+      "value": "In Hand"
+    },
+    {
+      "key": "camera.smoothing",
+      "value": "Smoothing"
+    },
+    {
+      "key": "camera.look",
+      "value": "Look"
+    },
+    {
+      "key": "camera.look.description",
+      "value": "How the picture looks, as from an old camera. The zoom, the resolution and how the camera behaves stay as they are."
+    },
+    {
+      "key": "camera.look.strength",
+      "value": "Look Strength"
+    },
+    {
+      "key": "camera.look.strength.description",
+      "value": "How much of the look there is. Effects you changed yourself stay as they are."
+    },
+    {
+      "key": "camera.look.changed",
+      "value": "{0} (changed)"
+    },
+    {
+      "key": "camera.behaviour",
+      "value": "Camera Behaviour"
+    },
+    {
+      "key": "camera.behaviour.description",
+      "value": "Which camera it behaves like: how many photos it holds, how long they take, the flash, the picture size and the zoom. The look stays as it is."
+    },
+    {
+      "key": "camera.behaviour.normal",
+      "value": "Normal"
+    },
+    {
+      "key": "camera.sliders.print",
+      "value": "Print"
+    },
+    {
+      "key": "camera.sliders.scene",
+      "value": "Scene"
+    },
+    {
+      "key": "camera.sliders.more",
+      "value": "More"
+    },
+    {
+      "key": "camera.fade",
+      "value": "Fade"
+    },
+    {
+      "key": "camera.fringing",
+      "value": "Colour Fringing"
+    },
+    {
+      "key": "camera.stamp",
+      "value": "Stamp"
+    },
+    {
+      "key": "camera.stamp.description",
+      "value": "What is written on the corner of the photo."
+    },
+    {
+      "key": "camera.stamp.date",
+      "value": "Date"
+    },
+    {
+      "key": "camera.stamp.clock",
+      "value": "Clock"
+    },
+    {
+      "key": "camera.printBorder",
+      "value": "Print Border"
+    },
+    {
+      "key": "camera.printBorder.description",
+      "value": "The frame around the photo."
+    },
+    {
+      "key": "camera.follow.height",
+      "value": "Height"
+    },
+    {
+      "key": "camera.follow.side",
+      "value": "Sideways"
     },
     {
       "key": "camera.puckSharing",
@@ -2107,12 +2487,44 @@
       "value": "Who or what the camera follows: you, any player in the instance, or any spawned prop."
     },
     {
-      "key": "camera.followPlayspace",
-      "value": "Track My Body"
+      "key": "camera.followPoint",
+      "value": "What To Follow"
     },
     {
-      "key": "camera.followPlayspace.description",
-      "value": "Track your body's centre of mass, so walking around your room keeps you framed."
+      "key": "camera.followPoint.description",
+      "value": "The part of the player the camera moves with. Its height stays at eye level and goes down when they crouch."
+    },
+    {
+      "key": "camera.followPoint.body",
+      "value": "Body"
+    },
+    {
+      "key": "camera.followPoint.body.tooltip",
+      "value": "The chest. Turning, nodding or tilting the head does not move the camera."
+    },
+    {
+      "key": "camera.followPoint.head",
+      "value": "Head"
+    },
+    {
+      "key": "camera.followPoint.head.tooltip",
+      "value": "The eyes. The camera moves along with every look around."
+    },
+    {
+      "key": "camera.followPoint.hips",
+      "value": "Hips"
+    },
+    {
+      "key": "camera.followPoint.hips.tooltip",
+      "value": "The hips. Bending over moves the camera the least."
+    },
+    {
+      "key": "camera.followPoint.playspace",
+      "value": "Playspace"
+    },
+    {
+      "key": "camera.followPoint.playspace.tooltip",
+      "value": "The middle of your playspace. Walking around your room does not move the camera. For other players it is their hips."
     },
     {
       "key": "camera.lookAtMe",
@@ -2197,6 +2609,86 @@
     {
       "key": "camera.printPhoto.resized.description",
       "value": "Your photo was shot at <b>{0} × {1}</b>, which is larger than a shared image card can carry, so the card in front of you is a <b>{2} × {3}</b> copy of it.\n\nThe photo saved to your Photos folder was not touched — it is still the full-size original.\n\nThis notice appears once per resolution."
+    },
+    {
+      "key": "camera.rotate",
+      "value": "Rotate"
+    },
+    {
+      "key": "camera.rotate.description",
+      "value": "Turns the camera in quarter turns, for example upright for a portrait. It adds to the way you hold it."
+    },
+    {
+      "key": "camera.uprightPictures",
+      "value": "Upright Pictures"
+    },
+    {
+      "key": "camera.uprightPictures.description",
+      "value": "Saves a picture the way up it was taken. Tall: whenever the camera is held or turned upright. Only With Rotate: only for the Rotate button, tilting it by hand stays wide. Wide: always sideways. A recording keeps the shape it began with."
+    },
+    {
+      "key": "camera.uprightPictures.tall",
+      "value": "Tall"
+    },
+    {
+      "key": "camera.uprightPictures.onlyWithRotate",
+      "value": "Only With Rotate"
+    },
+    {
+      "key": "camera.uprightPictures.wide",
+      "value": "Wide"
+    },
+    {
+      "key": "camera.streamFit",
+      "value": "Upright in Streams"
+    },
+    {
+      "key": "camera.streamFit.description",
+      "value": "A stream keeps its size. Fit shows an upright picture whole, with bars beside it. Fill cuts off its top and bottom."
+    },
+    {
+      "key": "camera.streamFit.fit",
+      "value": "Fit"
+    },
+    {
+      "key": "camera.streamFit.fill",
+      "value": "Fill"
+    },
+    {
+      "key": "camera.photoCountdown",
+      "value": "Photo Countdown"
+    },
+    {
+      "key": "camera.photoCountdown.description",
+      "value": "How long the timer counts before it takes the photo. The button beside the timer on the camera changes it too."
+    },
+    {
+      "key": "camera.fadeButtons",
+      "value": "Fade Buttons"
+    },
+    {
+      "key": "camera.fadeButtons.description",
+      "value": "How long after you last pointed at the camera its buttons fade. Pointing at it brings them back."
+    },
+    {
+      "key": "camera.fadeButtons.to",
+      "value": "Fade Buttons To"
+    },
+    {
+      "key": "camera.fadeButtons.to.description",
+      "value": "How visible the faded buttons stay."
+    },
+    {
+      "key": "camera.closeDrawers",
+      "value": "Close Drawers After"
+    },
+    {
+      "key": "camera.closeDrawers.description",
+      "value": "How long after you last pointed at the camera an open drawer on its screen closes."
+    },
+    {
+      "key": "camera.closeDrawers.never",
+      "value": "Never"
     },
     {
       "key": "camera.selfie",
@@ -4337,6 +4829,14 @@
     {
       "key": "keyboard.key.caps",
       "value": "Caps"
+    },
+    {
+      "key": "keyboard.key.clear",
+      "value": "Clear"
+    },
+    {
+      "key": "keyboard.key.shift",
+      "value": "Shift"
     },
     {
       "key": "keyboard.key.space",
@@ -7507,6 +8007,14 @@
       "value": "Prevent picking up props placed in the world."
     },
     {
+      "key": "settings.general.throwProps",
+      "value": "Throw Props"
+    },
+    {
+      "key": "settings.general.throwProps.tooltip",
+      "value": "A prop you let go keeps the speed of your hand. Turn this off and it no longer flies away: it stays where you let go, or falls if it has gravity."
+    },
+    {
       "key": "settings.general.disableVRAutoHold",
       "value": "Disable VR Auto-Hold"
     },
@@ -8403,10 +8911,6 @@
       "value": "Measuring frame timings..."
     },
     {
-      "key": "settings.graphics.bottleneck.pending",
-      "value": "..."
-    },
-    {
       "key": "settings.graphics.bottleneck.verdict.measuring",
       "value": "Measuring"
     },
@@ -8467,20 +8971,8 @@
       "value": "{0:0.0} ms   ({1:0} FPS)   Cap: {2:0} FPS"
     },
     {
-      "key": "settings.graphics.bottleneck.cpu",
-      "value": "CPU"
-    },
-    {
-      "key": "settings.graphics.bottleneck.cpu.value",
-      "value": "{0:0.0} ms of work\nMain thread {1:0.0} ms | Render thread {2:0.0} ms | Waiting {3:0.0} ms"
-    },
-    {
       "key": "settings.graphics.bottleneck.gpu",
       "value": "GPU"
-    },
-    {
-      "key": "settings.graphics.bottleneck.gpu.value",
-      "value": "{0:0.0} ms of work"
     },
     {
       "key": "settings.graphics.bottleneck.gpu.unavailable",
@@ -8493,6 +8985,42 @@
     {
       "key": "settings.graphics.bottleneck.renderPassCapture.tooltip",
       "value": "Records the next 300 frames and writes a per-pass GPU/CPU timing breakdown to this device's ProfilerCaptures folder."
+    },
+    {
+      "key": "settings.graphics.performance.held.mainThread",
+      "value": "The main thread holds the frame back"
+    },
+    {
+      "key": "settings.graphics.performance.held.renderThread",
+      "value": "The render thread holds the frame back"
+    },
+    {
+      "key": "settings.graphics.performance.held.gpu",
+      "value": "The GPU holds the frame back"
+    },
+    {
+      "key": "settings.graphics.performance.held.balanced",
+      "value": "CPU and GPU take about the same time"
+    },
+    {
+      "key": "settings.graphics.performance.held.frameLimit",
+      "value": "The frame limit holds the frame back"
+    },
+    {
+      "key": "settings.graphics.performance.held.unknown",
+      "value": "The GPU's time is not known"
+    },
+    {
+      "key": "settings.graphics.performance.mainThread",
+      "value": "Main Thread"
+    },
+    {
+      "key": "settings.graphics.performance.renderThread",
+      "value": "Render Thread"
+    },
+    {
+      "key": "settings.graphics.performance.waiting",
+      "value": "Waiting"
     },
     {
       "key": "settings.graphics.performanceBar.title",
@@ -8513,18 +9041,6 @@
     {
       "key": "settings.graphics.performanceBar.detailed.tooltip",
       "value": "Lists every individual system feeding the CPU bar's segments, sorted by cost, instead of just the section totals. GPU stays at section detail either way."
-    },
-    {
-      "key": "settings.graphics.performanceBar.gpu",
-      "value": "GPU"
-    },
-    {
-      "key": "settings.graphics.performanceBar.cpu",
-      "value": "CPU"
-    },
-    {
-      "key": "settings.graphics.performanceBar.measuring",
-      "value": "Measuring..."
     },
     {
       "key": "settings.graphics.performanceBar.segment.shadows",
@@ -10561,6 +11077,14 @@
     {
       "key": "settings.controls.pointer.curvedLine.tooltip",
       "value": "Draws the pointer leaving your hand along its real aim and bending onto the smoothed target. Off draws a straight line to the target."
+    },
+    {
+      "key": "settings.controls.pointer.steadyClicking",
+      "value": "Steady Clicking"
+    },
+    {
+      "key": "settings.controls.pointer.steadyClicking.tooltip",
+      "value": "Keeps the pointer on what you aimed at while you pull the trigger, so a shaky hand still clicks it. Buttons that delete, leave, block or give permission always need an exact aim."
     },
     {
       "key": "settings.chat.menuStyles.title",
@@ -17713,6 +18237,78 @@
       "value": "Seconds the camera takes to finish a turn. Only used when the aim is not composition based."
     },
     {
+      "key": "camera.moveStyle",
+      "value": "Movement Style"
+    },
+    {
+      "key": "camera.moveStyle.description",
+      "value": "How the camera moves to its place."
+    },
+    {
+      "key": "camera.turnStyle",
+      "value": "Turn Style"
+    },
+    {
+      "key": "camera.turnStyle.description",
+      "value": "How the camera turns to what it aims at."
+    },
+    {
+      "key": "camera.moveStyle.smooth",
+      "value": "Smooth"
+    },
+    {
+      "key": "camera.moveStyle.smooth.description",
+      "value": "Starts and stops gently."
+    },
+    {
+      "key": "camera.moveStyle.steady",
+      "value": "Steady"
+    },
+    {
+      "key": "camera.moveStyle.steady.description",
+      "value": "Ignores small movements, then makes one calm move."
+    },
+    {
+      "key": "camera.moveStyle.weighted",
+      "value": "Weighted"
+    },
+    {
+      "key": "camera.moveStyle.weighted.description",
+      "value": "Starts slowly and may swing a little past."
+    },
+    {
+      "key": "camera.moveStyle.simple",
+      "value": "Simple"
+    },
+    {
+      "key": "camera.moveStyle.simple.description",
+      "value": "Starts fast and slows down toward the end."
+    },
+    {
+      "key": "camera.freeDistance",
+      "value": "Free Distance"
+    },
+    {
+      "key": "camera.freeDistance.description",
+      "value": "How far the subject can move before the camera follows. Used by Steady."
+    },
+    {
+      "key": "camera.freeAngle",
+      "value": "Free Angle"
+    },
+    {
+      "key": "camera.freeAngle.description",
+      "value": "How far off the aim can be before the camera turns. Used by Steady."
+    },
+    {
+      "key": "camera.maxTurnSpeed",
+      "value": "Max Turn Speed"
+    },
+    {
+      "key": "camera.maxTurnSpeed.description",
+      "value": "The fastest the camera turns, in degrees per second. 0 is off."
+    },
+    {
       "key": "camera.blendStyle",
       "value": "Blend Style"
     },
@@ -17781,22 +18377,6 @@
       "value": "Aims where the subject is heading rather than where they are, so fast movement is not trailed."
     },
     {
-      "key": "camera.subjectSize",
-      "value": "Subject Size"
-    },
-    {
-      "key": "camera.subjectSize.description",
-      "value": "How much of the frame the subject fills. The camera moves in or out to hold it."
-    },
-    {
-      "key": "camera.framingZoom",
-      "value": "Zoom Instead Of Move"
-    },
-    {
-      "key": "camera.framingZoom.description",
-      "value": "Holds subject size with the lens rather than by moving the camera."
-    },
-    {
       "key": "camera.avoidOcclusion",
       "value": "Avoid Obstacles"
     },
@@ -17813,56 +18393,8 @@
       "value": "Keeps every player in the instance in frame instead of a single target."
     },
     {
-      "key": "camera.orbit",
-      "value": "Orbit"
-    },
-    {
-      "key": "camera.orbit.inactive",
-      "value": "Used when Camera Movement is set to Orbit."
-    },
-    {
-      "key": "camera.orbitFollowHeading",
-      "value": "Turn With Subject"
-    },
-    {
-      "key": "camera.orbitFollowHeading.description",
-      "value": "Keeps the orbit anchored to the way the subject faces, so it stays in front as they turn."
-    },
-    {
       "key": "camera.orbitHeading",
       "value": "Orbit Angle"
-    },
-    {
-      "key": "camera.orbitVertical",
-      "value": "Orbit Height"
-    },
-    {
-      "key": "camera.orbitVertical.description",
-      "value": "Sweeps from the low ring through the waist ring to the high ring."
-    },
-    {
-      "key": "camera.orbitTopHeight",
-      "value": "High Ring Height"
-    },
-    {
-      "key": "camera.orbitTopRadius",
-      "value": "High Ring Distance"
-    },
-    {
-      "key": "camera.orbitMidHeight",
-      "value": "Waist Ring Height"
-    },
-    {
-      "key": "camera.orbitMidRadius",
-      "value": "Waist Ring Distance"
-    },
-    {
-      "key": "camera.orbitBottomHeight",
-      "value": "Low Ring Height"
-    },
-    {
-      "key": "camera.orbitBottomRadius",
-      "value": "Low Ring Distance"
     },
     {
       "key": "camera.noise",
@@ -17989,36 +18521,12 @@
       "value": "Holds an offset from the subject and eases along behind them."
     },
     {
-      "key": "camera.modifier.orbit",
-      "value": "Orbit"
-    },
-    {
-      "key": "camera.modifier.orbit.description",
-      "value": "Rides a ring around the subject, sweeping between a low, waist and high rig."
-    },
-    {
       "key": "camera.modifier.dollyTrack",
       "value": "Dolly Track"
     },
     {
       "key": "camera.modifier.dollyTrack.description",
       "value": "Rides the track built from placed waypoints."
-    },
-    {
-      "key": "camera.modifier.frameSubject",
-      "value": "Hold Subject Size"
-    },
-    {
-      "key": "camera.modifier.frameSubject.description",
-      "value": "Dollies in or out to hold the subject at a chosen size in frame."
-    },
-    {
-      "key": "camera.modifier.lockedOff",
-      "value": "Stay Put"
-    },
-    {
-      "key": "camera.modifier.lockedOff.description",
-      "value": "Stays exactly where it was put, like a tripod."
     },
     {
       "key": "camera.modifier.attachedToAnchor",
@@ -18103,6 +18611,26 @@
     {
       "key": "camera.modifier.compose.description",
       "value": "Holds the subject inside a dead zone and a soft zone, so small movements do not move the camera."
+    },
+    {
+      "key": "camera.allowPanning",
+      "value": "Allow Panning"
+    },
+    {
+      "key": "camera.allowPanning.description",
+      "value": "Which ways you can turn the camera away from what it looks at. Off, it always keeps looking at it."
+    },
+    {
+      "key": "camera.allowPanning.both",
+      "value": "Both Ways"
+    },
+    {
+      "key": "camera.allowPanning.horizontal",
+      "value": "Horizontal"
+    },
+    {
+      "key": "camera.allowPanning.vertical",
+      "value": "Vertical"
     },
     {
       "key": "camera.softness",
@@ -18277,14 +18805,6 @@
       "value": "Past this far from where it should be, the camera jumps rather than easing. Keeps a teleport from becoming a long sweep across the world."
     },
     {
-      "key": "camera.subjectRadius",
-      "value": "Subject Size"
-    },
-    {
-      "key": "camera.subjectRadius.description",
-      "value": "How wide the subject is assumed to be when framing them. Larger backs the camera off."
-    },
-    {
       "key": "camera.lookAtHeightY.description",
       "value": "Moves the point the camera aims at up or down the body. Negative aims lower."
     },
@@ -18297,28 +18817,12 @@
       "value": "Where on the subject the camera aims and focuses."
     },
     {
-      "key": "camera.aimPoint.normal",
-      "value": "Normal"
-    },
-    {
-      "key": "camera.aimPoint.normal.tooltip",
-      "value": "A steady point at head height on the body's centre line. Does not move as they lean or nod."
-    },
-    {
       "key": "camera.aimPoint.head",
       "value": "Head"
     },
     {
       "key": "camera.aimPoint.head.tooltip",
       "value": "Their head itself, so it stays centred as they lean, crouch or look around. Focus follows it too."
-    },
-    {
-      "key": "camera.aimPoint.fullBody",
-      "value": "Full Body"
-    },
-    {
-      "key": "camera.aimPoint.fullBody.tooltip",
-      "value": "The middle of the avatar from feet to crown, with the framing sized to their full height so nothing is cut off. Takes the place of Subject Size."
     },
     {
       "key": "camera.aimPoint.leftHand",
@@ -18345,6 +18849,22 @@
       "value": "This part of their body, so it stays centred as it moves. Focus follows it too."
     },
     {
+      "key": "camera.aimPoint.chest",
+      "value": "Chest"
+    },
+    {
+      "key": "camera.aimPoint.chest.tooltip",
+      "value": "This part of their body, so it stays centred as it moves. Focus follows it too."
+    },
+    {
+      "key": "camera.aimPoint.lowerBack",
+      "value": "Lower Back"
+    },
+    {
+      "key": "camera.aimPoint.lowerBack.tooltip",
+      "value": "This part of their body, so it stays centred as it moves. Focus follows it too."
+    },
+    {
       "key": "camera.aimPoint.leftFoot",
       "value": "Left Foot"
     },
@@ -18361,32 +18881,16 @@
       "value": "This part of their body, so it stays centred as it moves. Focus follows it too."
     },
     {
-      "key": "camera.framingSize",
-      "value": "Frame Fill"
-    },
-    {
-      "key": "camera.framingSize.description",
-      "value": "How much of the frame the subject should fill."
-    },
-    {
-      "key": "camera.framingMin",
-      "value": "Closest Distance"
-    },
-    {
-      "key": "camera.framingMax",
-      "value": "Furthest Distance"
-    },
-    {
-      "key": "camera.orbitDamping",
-      "value": "Orbit Lag"
-    },
-    {
-      "key": "camera.orbitDamping.description",
-      "value": "Seconds for the orbit to catch up in heading and ring position."
-    },
-    {
       "key": "camera.orbitHeading.description",
       "value": "Angle around the subject. 0 places the camera in front, facing back at them."
+    },
+    {
+      "key": "camera.orbitSpeed",
+      "value": "Orbit Speed"
+    },
+    {
+      "key": "camera.orbitSpeed.description",
+      "value": "Degrees per second the camera circles the subject by itself. Negative goes the other way, 0 leaves it where it is."
     },
     {
       "key": "camera.composerDamp.description",
@@ -18659,6 +19163,14 @@
     {
       "key": "camera.faceDelay.description",
       "value": "Seconds the subject must stay turned past the dead zone before the camera starts to follow, so a quick glance aside does not move it."
+    },
+    {
+      "key": "camera.followDistanceChange",
+      "value": "Distance While Moving"
+    },
+    {
+      "key": "camera.followDistanceChange.description",
+      "value": "How much the smoothing may change the distance while the player moves. At 0% the camera keeps its distance, at 100% it falls back and catches up freely."
     },
     {
       "key": "camera.noiseProfile.off",
@@ -22786,19 +23298,19 @@
     },
     {
       "key": "ui.layer.default",
-      "value": "Default"
+      "value": "World"
     },
     {
       "key": "ui.layer.transparentFX",
-      "value": "Transparent FX"
+      "value": "Transparent Effects"
     },
     {
       "key": "ui.layer.ignoreRaycast",
-      "value": "Ignore Raycast"
+      "value": "Click-Through Objects"
     },
     {
       "key": "ui.layer.player",
-      "value": "Player"
+      "value": "Player Objects"
     },
     {
       "key": "ui.layer.water",
@@ -22806,31 +23318,31 @@
     },
     {
       "key": "ui.layer.ui",
-      "value": "UI"
+      "value": "World UI"
     },
     {
       "key": "ui.layer.localPlayerAvatar",
-      "value": "Local Player Avatar"
+      "value": "My Avatar"
     },
     {
       "key": "ui.layer.remotePlayerAvatar",
-      "value": "Remote Player Avatar"
+      "value": "Other Avatars"
     },
     {
       "key": "ui.layer.interactable",
-      "value": "Interactable"
+      "value": "Props and Pickups"
     },
     {
       "key": "ui.layer.ignoredByInteractable",
-      "value": "Ignored By Interactable"
+      "value": "Not Interactive"
     },
     {
       "key": "ui.layer.handHeldCameraUI",
-      "value": "Handheld Camera UI"
+      "value": "Camera Screen and Markers"
     },
     {
       "key": "ui.layer.billiardsModule",
-      "value": "Billiards Module"
+      "value": "Pool Table"
     },
     {
       "key": "settings.header.time",
@@ -22838,7 +23350,7 @@
     },
     {
       "key": "ui.layer.overlayUI",
-      "value": "Overlay UI"
+      "value": "Menus"
     },
     {
       "key": "library.shareable.link",

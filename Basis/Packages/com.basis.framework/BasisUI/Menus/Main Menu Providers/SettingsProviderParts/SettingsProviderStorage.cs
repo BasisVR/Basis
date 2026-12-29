@@ -169,6 +169,7 @@ public static class SettingsProviderStorage
 
         // Clear all cache button
         PanelButton clearAllButton = PanelButton.CreateNew(container);
+        Basis.Scripts.UI.BasisExactClick.Mark(clearAllButton);
         Place(clearAllButton.Descriptor);
         clearAllButton.Descriptor.SetTitle(BasisLocalization.Get("settings.storage.clearAll"));
         clearAllButton.Descriptor.SetTooltip(BasisLocalization.Get("settings.storage.clearAll.tooltip"));
@@ -204,6 +205,7 @@ public static class SettingsProviderStorage
                 string remoteUrl = file.RemoteUrl;
 
                 PanelButton fileButton = PanelButton.CreateNew(filesGroup.ContentParent);
+                Basis.Scripts.UI.BasisExactClick.Mark(fileButton);
                 fileButton.Descriptor.SetTitle($"{fileName} ({size}){loadedStatus}");
                 fileButton.Descriptor.SetDescription(remoteUrl);
                 fileButton.OnClicked += () =>

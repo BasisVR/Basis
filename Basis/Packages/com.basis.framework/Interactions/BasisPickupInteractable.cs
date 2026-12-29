@@ -859,6 +859,13 @@ namespace Basis.Scripts.BasisSdk.Interactions
         /// </summary>
         private void OnDropVelocity()
         {
+            if (!BasisSettingsDefaults.ThrowProps.RawValue)
+            {
+                RigidRef.linearVelocity = Vector3.zero;
+                RigidRef.angularVelocity = Vector3.zero;
+                return;
+            }
+
             EvaluateThrow(out Vector3 linear, out Vector3 angular);
 
             if (linear.magnitude >= minLinearVelocity)

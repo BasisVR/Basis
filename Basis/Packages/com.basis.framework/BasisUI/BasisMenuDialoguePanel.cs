@@ -465,6 +465,7 @@ namespace Basis.BasisUI
             panel.Severity = severity;
             panel.Category = category;
             panel.SetLayer(PanelLayer.Overlay);
+            Basis.Scripts.UI.BasisExactClick.Mark(panel);
             panel.FillDialogue(title, description, accept, deny);
             BasisPanelMoveHandle.Attach(panel, nameof(BasisMenuDialoguePanel));
             panel.FitHeaderToContent();

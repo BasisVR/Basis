@@ -498,13 +498,15 @@ public sealed class BasisVrmDocument
         byte[] header = null;
         if (uri.IsFile)
         {
-            if (!string.IsNullOrEmpty(uri.Host)) return false;
             try
             {
-                if (!File.Exists(uri.LocalPath)) return false;
-                using FileStream stream = new FileStream(uri.LocalPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-                header = new byte[20];
-                if (stream.Read(header, 0, header.Length) != header.Length) header = null;
+                if (!BasisIOManagement.TryResolveLocalBeePath(location, out string localPath)) return false;
+                header = await BasisTasks.Run(() =>
+                {
+                    using FileStream stream = new FileStream(localPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+                    byte[] first = new byte[20];
+                    return stream.Read(first, 0, first.Length) == first.Length ? first : null;
+                });
             }
             catch (Exception)
             {

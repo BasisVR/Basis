@@ -206,6 +206,34 @@ namespace Basis.Scripts.Device_Management.Devices
         [SerializeField]
         public BasisInputState CurrentInputState = new BasisInputState();
 
+        private const int NeverTaken = -2;
+        private int _stickClickTakenFrame = NeverTaken;
+
+        /// <summary>The click of the thumbstick, without one that <see cref="TakeStickClick"/> holds back, now and in the last frame.</summary>
+        internal bool FreeStickClick { get; private set; }
+        internal bool LastFreeStickClick { get; private set; }
+        private bool _stickClickTaken;
+
+        /// <summary>
+        /// Called each frame by what this hand points at when it uses the click of the thumbstick itself. A click that begins
+        /// meanwhile is left out of <see cref="BasisActionDriver.TryGetRoleState"/> until it ends.
+        /// </summary>
+        public void TakeStickClick() => _stickClickTakenFrame = Time.frameCount;
+
+        private void HoldBackStickClick()
+        {
+            if (!CurrentInputState.Primary2DAxisClick)
+            {
+                _stickClickTaken = false;
+            }
+            else if (!LastInputState.Primary2DAxisClick)
+            {
+                _stickClickTaken = Time.frameCount - _stickClickTakenFrame <= 1;
+            }
+            LastFreeStickClick = FreeStickClick;
+            FreeStickClick = CurrentInputState.Primary2DAxisClick && !_stickClickTaken;
+        }
+
         /// <summary>
         /// Last frame input state, used to detect edges/deltas.
         /// </summary>
@@ -974,6 +1002,7 @@ namespace Basis.Scripts.Device_Management.Devices
             {
                 ApplyIgnoreMask();
             }
+            HoldBackStickClick();
             if (HasPlayerControlSupport && (hasRoleAssigned || HasRayCastOverrideSupport))
             {
                 // Roles that may have multiple holders (the hands) dispatch once per frame on the
@@ -998,6 +1027,11 @@ namespace Basis.Scripts.Device_Management.Devices
             {
                 BasisPointRaycaster.UpdateRaycast();
                 BasisUIRaycast.HandleUIRaycast();
+                if (BasisPointRaycaster.LetGoOfHeld(BasisUIRaycast))
+                {
+                    BasisUIRaycast.HandleUIRaycast();
+                }
+                BasisPointRaycaster.RestOnUI(BasisUIRaycast);
             }
             else
             {
@@ -1114,7 +1148,7 @@ namespace Basis.Scripts.Device_Management.Devices
                 // deskies can't hover grab :)
                 hoverSphere = new BasisHoverSphere(input.RaycastCoord.position, BasisPlayerInteract.hoverRadius, BasisPlayerInteract.k_MaxPhysicHitCount, BasisPlayerInteract.Mask, !BasisPlayerInteract.IsDesktopCenterEye(input), BasisPlayerInteract.OnlySortClosest);
                 LineRenderer.transform.SetParent(BasisLocalPlayer.Instance.transform);
-                LineRenderer.layer = BasisPlayerInteract.IgnoreRaycasting;
+                LineRenderer.layer = LayerMask.NameToLayer("UI"); // like the pointer's line: cameras leave it out unless asked
                 LineRenderer.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
                 InteractionLineRenderer.enabled = false;
                 InteractionLineRenderer.material = BasisPlayerInteract.LineMaterial;

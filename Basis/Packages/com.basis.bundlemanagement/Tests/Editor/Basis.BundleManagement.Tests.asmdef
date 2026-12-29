@@ -3,6 +3,9 @@
     "rootNamespace": "",
     "references": [
         "BasisBundleManagement",
+        "Basis.BundleCheck",
+        "BasisCommon",
+        "Unity.Animation.Rigging",
         "BasisSDK",
         "BasisSDKEditor",
         "BasisDebug",

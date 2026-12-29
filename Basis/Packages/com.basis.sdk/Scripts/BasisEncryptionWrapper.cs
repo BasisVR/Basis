@@ -230,16 +230,19 @@ public static partial class BasisEncryptionWrapper
         BasisPassword password,
         byte[] encryptedData,
         BasisProgressReport reportProgress,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        int room = 0)
     {
-        return BasisTasks.Run(() => DecryptFromBytesInternalAsync(UniqueID, password, encryptedData, reportProgress, ct), ct);
+        return BasisTasks.Run(() => DecryptFromBytesInternalAsync(UniqueID, password, encryptedData, reportProgress, ct, room), ct);
     }
 
     /// <summary>
     /// Decrypts a section straight off disk. The bytes entry point has to be handed the whole
     /// encrypted payload and then takes a defensive copy of it, because a caller's buffer can be
     /// rewritten by a concurrent download mid-decrypt; a file on disk cannot, so both of those
-    /// bundle-sized arrays go away and only the plaintext is allocated.
+    /// bundle-sized arrays go away and only the plaintext is allocated. With <paramref name="room"/>
+    /// the plaintext comes back untrimmed with at least that many bytes free after it, see
+    /// <see cref="BasisDecryptResult.Length"/>.
     /// </summary>
     public static Task<BasisDecryptResult> DecryptFromFileAsync(
         string UniqueID,
@@ -248,9 +251,10 @@ public static partial class BasisEncryptionWrapper
         long offset,
         long length,
         BasisProgressReport reportProgress,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        int room = 0)
     {
-        return BasisTasks.Run(() => DecryptFromFileInternalAsync(UniqueID, password, filePath, offset, length, reportProgress, ct), ct);
+        return BasisTasks.Run(() => DecryptFromFileInternalAsync(UniqueID, password, filePath, offset, length, reportProgress, ct, room), ct);
     }
 
     private static async Task<BasisDecryptResult> DecryptFromFileInternalAsync(
@@ -260,7 +264,8 @@ public static partial class BasisEncryptionWrapper
         long offset,
         long length,
         BasisProgressReport reportProgress,
-        CancellationToken ct)
+        CancellationToken ct,
+        int room)
     {
         try
         {
@@ -319,12 +324,12 @@ public static partial class BasisEncryptionWrapper
                         $"Failed to read header (salt/iv). Read={readHeader}/{header.Length}.");
                 }
                 long cipherStart = offset + SaltSize + IvSize;
-                return await DecryptParallelAsync(UniqueID, password, header, cipherLength, chunks, at => OpenFileAt(filePath, cipherStart + at), reportProgress, ct);
+                return await DecryptParallelAsync(UniqueID, password, header, cipherLength, chunks, at => OpenFileAt(filePath, cipherStart + at), reportProgress, ct, room);
             }
 
             fileStream.Seek(offset, SeekOrigin.Begin);
             using var bounded = new BoundedReadStream(fileStream, length);
-            return await DecryptStreamInternalAsync(UniqueID, password, bounded, length, reportProgress, ct);
+            return await DecryptStreamInternalAsync(UniqueID, password, bounded, length, reportProgress, ct, room);
         }
         catch (Exception ex)
         {
@@ -337,7 +342,8 @@ public static partial class BasisEncryptionWrapper
         BasisPassword password,
         byte[] encryptedData,
         BasisProgressReport reportProgress,
-        CancellationToken ct)
+        CancellationToken ct,
+        int room)
     {
         try
         {
@@ -376,11 +382,11 @@ public static partial class BasisEncryptionWrapper
             int chunks = ParallelDecryptChunkCount(cipherLength);
             if (chunks > 1)
             {
-                return await DecryptParallelAsync(UniqueID, password, localCopy, cipherLength, chunks, at => new MemoryStream(localCopy, (int)(SaltSize + IvSize + at), (int)(cipherLength - at), writable: false), reportProgress, ct);
+                return await DecryptParallelAsync(UniqueID, password, localCopy, cipherLength, chunks, at => new MemoryStream(localCopy, (int)(SaltSize + IvSize + at), (int)(cipherLength - at), writable: false), reportProgress, ct, room);
             }
 
             using var msInput = new MemoryStream(localCopy, writable: false);
-            return await DecryptStreamInternalAsync(UniqueID, password, msInput, encryptedData.Length, reportProgress, ct);
+            return await DecryptStreamInternalAsync(UniqueID, password, msInput, encryptedData.Length, reportProgress, ct, room);
         }
         catch (Exception ex)
         {
@@ -421,7 +427,8 @@ public static partial class BasisEncryptionWrapper
         Stream source,
         long totalLength,
         BasisProgressReport reportProgress,
-        CancellationToken ct)
+        CancellationToken ct,
+        int room)
     {
         // The plaintext is handed back as a byte[], so a section past the runtime's array ceiling
         // cannot be decrypted here however it was read. Say so, rather than throwing an
@@ -460,7 +467,7 @@ public static partial class BasisEncryptionWrapper
         // rented-chunk -> pooled-stream -> ToArray path copied the payload an
         // extra time and churned the LOH growing the stream under large sections.
         int cipherLength = checked((int)(totalLength - SaltSize - IvSize));
-        byte[] plain = new byte[cipherLength];
+        byte[] plain = new byte[WithRoom(cipherLength, room)];
         int totalRead = 0;
         float lastReportedProgress = 0;
 
@@ -484,7 +491,7 @@ public static partial class BasisEncryptionWrapper
         }
 
         byte[] result;
-        if (totalRead == plain.Length)
+        if (room > 0 || totalRead == plain.Length)
         {
             result = plain;
         }
@@ -495,7 +502,7 @@ public static partial class BasisEncryptionWrapper
         }
 
         reportProgress?.ReportBytes(UniqueID, cipherLength, cipherLength, BasisLoadStage.Decrypting);
-        return BasisDecryptResult.Ok(result);
+        return BasisDecryptResult.Ok(result, totalRead);
     }
 
     private static async Task<int> ReadExactlyAsync(Stream source, byte[] buffer, int count, CancellationToken ct)
@@ -522,6 +529,12 @@ public static partial class BasisEncryptionWrapper
         return read;
     }
 
+    // The padding of the last block is part of the room, and the largest arrays get what is left.
+    private static int WithRoom(int cipherLength, int room)
+    {
+        return (int)Math.Min(MaxPlaintextBytes, (long)cipherLength + room);
+    }
+
     private static int ParallelDecryptChunkCount(long cipherLength)
     {
         if (cipherLength < ParallelDecryptThreshold || cipherLength > MaxPlaintextBytes || cipherLength % AesBlockSize != 0)
@@ -546,7 +559,8 @@ public static partial class BasisEncryptionWrapper
         int chunkCount,
         Func<long, Stream> openAt,
         BasisProgressReport reportProgress,
-        CancellationToken ct)
+        CancellationToken ct,
+        int room)
     {
         byte[] salt = new byte[SaltSize];
         byte[] iv = new byte[IvSize];
@@ -555,7 +569,7 @@ public static partial class BasisEncryptionWrapper
         byte[] keyBytes = DeriveKeyPbkdf2Sha1(password.VP, salt, IterationSize, KeySize);
 
         int length = checked((int)cipherLength);
-        byte[] plain = new byte[length];
+        byte[] plain = new byte[WithRoom(length, room)];
         long blocks = cipherLength / AesBlockSize;
         long[] decrypted = new long[1];
         int[] starts = new int[chunkCount];
@@ -596,7 +610,7 @@ public static partial class BasisEncryptionWrapper
 
         int total = starts[chunkCount - 1] + written[chunkCount - 1];
         byte[] result;
-        if (total == plain.Length)
+        if (room > 0 || total == plain.Length)
         {
             result = plain;
         }
@@ -607,7 +621,7 @@ public static partial class BasisEncryptionWrapper
         }
 
         reportProgress?.ReportBytes(UniqueID, cipherLength, cipherLength, BasisLoadStage.Decrypting);
-        return BasisDecryptResult.Ok(result);
+        return BasisDecryptResult.Ok(result, total);
     }
 
     private static int DecryptChunk(Func<long, Stream> openAt, byte[] key, byte[] headerIv, byte[] plain, int start, int count, bool last, long[] decrypted, CancellationToken ct)

@@ -128,6 +128,75 @@ namespace Basis.Scripts.Rendering
             }
         }
 
+        private static bool cameraOpen;
+
+        /// <summary>Has the built-in effects on or off until <see cref="EndCamera"/>, called around one camera's render only. Null follows the player's settings.</summary>
+        public static void BeginCamera(bool? ambientOcclusion, bool? globalIllumination, bool? reflections)
+        {
+            if (!installed || cameraOpen) { return; }
+            bool ownAmbientOcclusion = ambientOcclusion.HasValue ? ambientOcclusion.Value && PicksUnityAmbientOcclusion(BasisSettingsDefaults.AmbientOcclusionSolution.RawValue) : UnityAmbientOcclusion;
+            bool ownGlobalIllumination = globalIllumination.HasValue ? globalIllumination.Value && PicksUnityGlobalIllumination(BasisSettingsDefaults.GlobalIlluminationSolution.RawValue) : UnityGlobalIllumination;
+            bool ownReflections = reflections.HasValue ? reflections.Value && PicksUnityReflections(BasisSettingsDefaults.ReflectionsSolution.RawValue) : UnityReflections;
+            if (ownAmbientOcclusion == ambientOcclusionRunning && ownGlobalIllumination == globalIlluminationRunning && ownReflections == reflectionsRunning) { return; }
+            cameraOpen = true;
+            Run(ownAmbientOcclusion, ownGlobalIllumination, ownReflections);
+        }
+
+        public static void EndCamera()
+        {
+            if (!cameraOpen) { return; }
+            cameraOpen = false;
+            Run(UnityAmbientOcclusion, UnityGlobalIllumination, UnityReflections);
+        }
+
+        /// <summary>Hands back what only a camera's own choice still held. Not during a render.</summary>
+        public static void ReleaseCamera()
+        {
+            EndCamera();
+#if SURFACE_CACHE_SUPPORTED || UNITY_EDITOR
+            for (int index = 0; index < features.Count; index++)
+            {
+                if (features[index] is SurfaceCacheGIRendererFeature feature && !feature.isActive) { feature.Create(); }
+            }
+#endif
+        }
+
+        // The surface cache keeps what it has gathered between two pictures of the camera, so nothing is made again here.
+        private static void Run(bool ambientOcclusion, bool globalIllumination, bool reflections)
+        {
+            ambientOcclusionRunning = globalIlluminationRunning = reflectionsRunning = false;
+            for (int index = 0; index < features.Count; index++)
+            {
+                ScriptableRendererFeature feature = features[index];
+                if (feature == null) { continue; }
+                bool active;
+                if (feature is ScreenSpaceAmbientOcclusion) { active = ambientOcclusion; ambientOcclusionRunning |= active; }
+                else if (feature is ScreenSpaceReflectionRendererFeature) { active = reflections; reflectionsRunning |= active; }
+                else { active = globalIllumination; globalIlluminationRunning |= active; }
+                if (feature.isActive != active) { feature.SetActive(active); }
+            }
+        }
+
+        /// <summary>Has every feature of this kind on the pipelines in use drop its buffers and start again.</summary>
+        internal static void Renew<T>() where T : ScriptableRendererFeature
+        {
+            Renew<T>(QualitySettings.renderPipeline as UniversalRenderPipelineAsset);
+            if (!ReferenceEquals(GraphicsSettings.defaultRenderPipeline, QualitySettings.renderPipeline)) { Renew<T>(GraphicsSettings.defaultRenderPipeline as UniversalRenderPipelineAsset); }
+        }
+
+        private static void Renew<T>(UniversalRenderPipelineAsset asset) where T : ScriptableRendererFeature
+        {
+            if (asset == null) { return; }
+            foreach (ScriptableRendererData data in asset.rendererDataList)
+            {
+                if (data == null) { continue; }
+                foreach (ScriptableRendererFeature feature in data.rendererFeatures)
+                {
+                    if (feature is T) { feature.Dispose(); feature.Create(); }
+                }
+            }
+        }
+
         public static void RestoreAuthored()
         {
             foreach (KeyValuePair<ScriptableRendererFeature, bool> entry in authored)

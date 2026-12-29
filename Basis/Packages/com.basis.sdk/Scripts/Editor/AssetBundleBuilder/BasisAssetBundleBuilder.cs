@@ -32,7 +32,7 @@ public static class AssetBundleBuilder
 #if UNITY_6000_0_OR_NEWER
             extraScriptingDefines = null,
 #endif
-            options = settings.BuildAssetBundleOptions
+            options = settings.OptionsForBuild
         };
 
         if (buildTarget == BuildTarget.WebGL) BasisWebGraphicsAPIs.Apply();

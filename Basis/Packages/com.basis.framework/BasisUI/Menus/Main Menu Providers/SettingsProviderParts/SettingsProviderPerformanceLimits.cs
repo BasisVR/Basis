@@ -47,6 +47,7 @@ public static partial class SettingsProviderPerformanceLimits
         bypassGroup.SetTitle(BasisLocalization.Get("settings.perf.sessionBypass.title"));
 
         PanelToggle bypassToggle = PanelToggle.CreateNewEntry(bypassGroup.ContentParent);
+        Basis.Scripts.UI.BasisExactClick.Mark(bypassToggle);
         bypassToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.perf.sessionBypass.toggle"));
         bypassToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.perf.sessionBypass.toggle.tooltip"));
         bypassToggle.SetValueWithoutNotify(BasisAvatarPerformanceLimits.BypassAllLimits);
