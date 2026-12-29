@@ -135,6 +135,58 @@ namespace Basis.Scripts.LayeredControl.Tests
         }
 
         [Test]
+        public void Baked_BlendShapeIndex_FollowsAMeshSwappedByAnotherPropertyOfTheSamePass()
+        {
+            var smr = NewSkinned();
+            var before = smr.sharedMesh;
+            var after = new Mesh { name = "OtherMesh" };
+            ToDestroy.Add(after);
+            after.vertices = before.vertices;
+            after.triangles = before.triangles;
+            foreach (var name in new[] { "Other", "Blink", "Smile" }) after.AddBlendShapeFrame(name, 100f, new[] { Vector3.up, Vector3.up, Vector3.up }, null, null);
+
+            var control = Control(
+                Prop(smr, 0f, B("Smile")).With(O(1f, 10f)),
+                Prop(smr, before, P("sharedMesh")).With(O(0f, after)),
+                Prop(smr, 0f, B("Blink")).With(O(1f, 20f)));
+            control.Apply();
+            Near(10f, smr.GetBlendShapeWeight(0));
+            Near(20f, smr.GetBlendShapeWeight(1));
+
+            control.properties[0].overrides[0].value = 30f; // still on the first mesh
+            control.properties[1].overrides[0].opacity = 1f;
+            control.properties[2].overrides[0].value = 40f;
+            control.Apply();
+            Assert.AreSame(after, smr.sharedMesh);
+            Near(40f, smr.GetBlendShapeWeight(1));
+
+            control.properties[0].overrides[0].value = 50f;
+            control.Apply();
+            Near(50f, smr.GetBlendShapeWeight(2));
+        }
+
+        [Test]
+        public void BlendShapes_OfTwoRenderers_KeepTheirOwnMesh()
+        {
+            var first = NewSkinned();
+            var go = new GameObject("Second");
+            go.transform.SetParent(Go.transform);
+            var second = go.AddComponent<SkinnedMeshRenderer>();
+            var mesh = new Mesh { name = "SecondMesh", vertices = first.sharedMesh.vertices, triangles = first.sharedMesh.triangles };
+            ToDestroy.Add(mesh);
+            foreach (var name in new[] { "Blink", "Smile" }) mesh.AddBlendShapeFrame(name, 100f, new[] { Vector3.up, Vector3.up, Vector3.up }, null, null);
+            second.sharedMesh = mesh;
+
+            Control(
+                Prop(first, 0f, B("Smile")).With(O(1f, 10f)),
+                Prop(second, 0f, B("Smile")).With(O(1f, 20f)),
+                Prop(first, 0f, B("Blink")).With(O(1f, 30f)),
+                Prop(second, 0f, B("Blink")).With(O(1f, 40f))).Apply();
+            Assert.AreEqual((10f, 30f), (first.GetBlendShapeWeight(0), first.GetBlendShapeWeight(1)));
+            Assert.AreEqual((40f, 20f), (second.GetBlendShapeWeight(0), second.GetBlendShapeWeight(1)));
+        }
+
+        [Test]
         public void Baked_EditedAccessor_IsResolvedAgain()
         {
             var control = Control(Prop(T, 0f, F("f")).With(O(1f, 5f)));
