@@ -8203,6 +8203,10 @@
       "value": "HUD"
     },
     {
+      "key": "settings.general.hudCamera.title",
+      "value": "HUD & Camera"
+    },
+    {
       "key": "settings.general.passthrough.title",
       "value": "Mixed Reality"
     },
@@ -11327,6 +11331,22 @@
       "value": "Menu Background"
     },
     {
+      "key": "settings.chat.menuBackground.preset.tooltip",
+      "value": "How the background of the menu looks. Custom shows every value."
+    },
+    {
+      "key": "settings.chat.menuBackground.preset.still",
+      "value": "Still"
+    },
+    {
+      "key": "settings.chat.menuBackground.preset.plain",
+      "value": "Plain"
+    },
+    {
+      "key": "settings.chat.menuBackground.preset.vivid",
+      "value": "Vivid"
+    },
+    {
       "key": "settings.chat.menuBackground.accentAmount",
       "value": "Accent Amount"
     },
@@ -11575,6 +11595,10 @@
       "value": "Use Snap Turn Locomotion"
     },
     {
+      "key": "settings.controls.snapTurn.short",
+      "value": "Snap Turn"
+    },
+    {
       "key": "settings.controls.snapTurnAngle",
       "value": "Snap Turn Angle"
     },
@@ -11649,6 +11673,10 @@
     {
       "key": "settings.controls.roles",
       "value": "Roles"
+    },
+    {
+      "key": "settings.controls.roles.other",
+      "value": "Other Body Parts"
     },
     {
       "key": "settings.controls.movement.title",
@@ -12127,6 +12155,18 @@
       "value": "Let the grab move you up and down as well as sideways, and stay at the height you let go of (like OVR Advanced Settings' Space Drag). Use the Reset button to return to the floor."
     },
     {
+      "key": "settings.bodyTracking.playspaceMover.rotate.short",
+      "value": "Rotate"
+    },
+    {
+      "key": "settings.bodyTracking.playspaceMover.scale.short",
+      "value": "Scale"
+    },
+    {
+      "key": "settings.bodyTracking.playspaceMover.vertical.short",
+      "value": "Up and Down"
+    },
+    {
       "key": "settings.bodyTracking.playspaceMover.flip",
       "value": "Flip Playspace"
     },
@@ -12385,6 +12425,18 @@
     {
       "key": "settings.bodyTracking.section.perBone.title",
       "value": "Per-Bone Settings"
+    },
+    {
+      "key": "settings.bodyTracking.section.limbs",
+      "value": "Arms & Legs"
+    },
+    {
+      "key": "settings.bodyTracking.section.posture",
+      "value": "Spine & Head"
+    },
+    {
+      "key": "settings.bodyTracking.section.filter",
+      "value": "Smoothing"
     },
     {
       "key": "settings.bodyTracking.section.perBone.description",
@@ -12957,6 +13009,22 @@
     {
       "key": "settings.storage.downloadLimits.title",
       "value": "Download Limits"
+    },
+    {
+      "key": "settings.storage.section.title",
+      "value": "Downloads & Storage"
+    },
+    {
+      "key": "settings.storage.loadingSpeed",
+      "value": "Loading Speed"
+    },
+    {
+      "key": "settings.storage.loadingSpeed.tooltip",
+      "value": "How many avatars download, load and build at the same time. Fast fills crowded rooms sooner, Gentle keeps the picture and your connection smoother."
+    },
+    {
+      "key": "settings.storage.loadingSpeed.gentle",
+      "value": "Gentle"
     },
     {
       "key": "settings.storage.downloadLimits.description",

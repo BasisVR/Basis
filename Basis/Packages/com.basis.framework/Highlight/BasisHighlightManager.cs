@@ -91,6 +91,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
         private static readonly int PropLook = Shader.PropertyToID("_BasisHighlightLook");
 
         private readonly Dictionary<Renderer, Look> _looks = new();
+        private readonly HashSet<Renderer> _outlineOnly = new();
 
         private const int MaxStyles = 4;
         private readonly Dictionary<Renderer, int> _styleOf = new();
@@ -107,6 +108,12 @@ namespace Basis.Scripts.BasisSdk.Highlight
             => Instance.RegisterOverrideImpl(r, type, maskMaterial);
 
         public static void UnregisterOverride(Renderer r) => Instance.UnregisterOverrideImpl(r);
+
+        /// <summary>
+        /// Keeps the light around the point aimed at and the grab flash off the surface of
+        /// <paramref name="r"/>, for one that shows a picture. It still gets its outline.
+        /// </summary>
+        public static void SetOutlineOnly(Renderer r, bool outlineOnly) => Instance.SetOutlineOnlyImpl(r, outlineOnly);
 
         public static void Highlight(Renderer r) => Instance.HighlightImpl(r);
 
@@ -180,6 +187,23 @@ namespace Basis.Scripts.BasisSdk.Highlight
             // drop it from Active too. The pass would lazy-prune it next frame
             // anyway, but this keeps state consistent for ActiveCount.
             Active.Remove(r);
+        }
+
+        protected virtual void SetOutlineOnlyImpl(Renderer r, bool outlineOnly)
+        {
+            if (r is null)
+            {
+                return;
+            }
+
+            if (outlineOnly)
+            {
+                _outlineOnly.Add(r);
+            }
+            else
+            {
+                _outlineOnly.Remove(r);
+            }
         }
 
         // -------- Runtime API (hover / interaction) --------
@@ -444,7 +468,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
                     continue;
                 }
 
-                SetLook(cmd, r, hasLook, look, now, motion);
+                SetLook(cmd, r, hasLook, look, now, motion, _outlineOnly.Contains(r));
                 DrawSubmeshes(cmd, r, mat, kv.Value, 0);
             }
 
@@ -456,7 +480,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
 
         // Look is (dim, pulse, contact light radius, reveal softness); contact is (world point, reveal
         // radius). All zero is a plain, fully lit silhouette.
-        private static void SetLook(RasterCommandBuffer cmd, Renderer r, bool hasLook, in Look look, float now, bool motion)
+        private static void SetLook(RasterCommandBuffer cmd, Renderer r, bool hasLook, in Look look, float now, bool motion, bool outlineOnly)
         {
             if (!hasLook)
             {
@@ -495,7 +519,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
             }
 
             cmd.SetGlobalVector(PropContact, contact);
-            cmd.SetGlobalVector(PropLook, new Vector4(1f - level, pulse, look.HasContact ? look.Span * ContactLightSpan : 0f, softness));
+            cmd.SetGlobalVector(PropLook, new Vector4(1f - level, outlineOnly ? 0f : pulse, look.HasContact && !outlineOnly ? look.Span * ContactLightSpan : 0f, softness));
         }
 
         protected static void DrawSubmeshes(RasterCommandBuffer cmd, Renderer r, Material mat, int submeshCount, int shaderPass)

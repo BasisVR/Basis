@@ -16,7 +16,7 @@ namespace Basis.BasisUI
     public static partial class EmbeddedItems
     {
         private const string CatalogAssetPath = "Packages/com.basis.sdk/Settings/EmbeddedItemsCatalog.asset";
-        private const string CatalogAddress = "EmbeddedItemsCatalog";
+        internal const string CatalogAddress = "EmbeddedItemsCatalog";
 
         [NoAutoStaticsCleanup] private static readonly ItemKey[] EmptyKeys = Array.Empty<ItemKey>();
         private static readonly BasisBounds DefaultBounds = new BasisBounds(Vector3.one, Vector3.zero);

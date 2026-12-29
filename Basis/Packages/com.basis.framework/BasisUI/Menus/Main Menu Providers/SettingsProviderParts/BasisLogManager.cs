@@ -51,18 +51,7 @@ public static partial class BasisLogManager
 
             var grouped = logs
                 .GroupBy(CollapseKey)
-                .Select(g =>
-                {
-                    // pick one original colored line to preserve the original color + formatting
-                    // but DO NOT wrap it in another color tag
-                    string sampleColored = logs.First(l => CollapseKey(l) == g.Key);
-
-                    // optional: show the clean text instead of the timestamped sample
-                    // string display = $"{g.Count()}x {g.Key}";
-                    // return display;
-
-                    return $"{g.Count()}x {sampleColored}";
-                })
+                .Select(g => $"{g.Count()}x {g.First()}")
                 .ToList();
 
             return grouped;

@@ -599,11 +599,20 @@ public static partial class BasisGraphicsStatePrewarm
             return;
         }
         bool scopedBusy = PumpScopedWarmups(false);
-        if (!scopedBusy)
+        // Saving needs the running warm-up to end. Queue nothing behind it while a save is due, so
+        // it ends by itself instead of being waited for on the main thread.
+        if (FlushDue())
+        {
+            if (_warmHandle.IsCompleted)
+            {
+                _lastFlushTime = Time.realtimeSinceStartup;
+                Persist(true);
+            }
+        }
+        else if (!scopedBusy)
         {
             Drain(MaxWarmupPerPump, null);
         }
-        MaybeFlush();
     }
 
     private static void Drain(int budget, string label)
@@ -647,23 +656,23 @@ public static partial class BasisGraphicsStatePrewarm
         Persist(false);
     }
 
-    private static void MaybeFlush()
+    private static bool FlushDue()
     {
         if (!_tracing || _trace == null)
         {
-            return;
+            return false;
         }
         float now = Time.realtimeSinceStartup;
         if (now - _lastFlushTime < FlushIntervalSeconds)
         {
-            return;
+            return false;
         }
-        _lastFlushTime = now;
         if (_trace.variantCount - _variantsAtLastFlush < FlushVariantDelta)
         {
-            return;
+            _lastFlushTime = now;
+            return false;
         }
-        Persist(true);
+        return true;
     }
 
     private static void Persist(bool resumeTracing)

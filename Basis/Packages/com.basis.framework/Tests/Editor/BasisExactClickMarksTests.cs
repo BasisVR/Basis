@@ -148,6 +148,7 @@ namespace Basis.Framework.Tests
             "LibraryProviderDialogUnloadContent.cs",
             "LibraryProviderFolders.cs",
             "NotificationProvider.cs",
+            "PanelPresetRow.cs",
             "PanelSelectionGroup.cs",
             "PanelTabGroup.cs",
             "PanelVirtualScrollList.cs",

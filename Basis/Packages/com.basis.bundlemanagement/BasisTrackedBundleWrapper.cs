@@ -231,6 +231,7 @@ public partial class BasisTrackedBundleWrapper
                     return false;
                 }
                 UnloadEmbeddedGraphicsStates();
+                await BasisLoadHandler.WaitForUnloadsAsync();
                 #if UNITY_BUNDLEUNLOAD
                 AssetBundle = null;
                 IsBundleBackingStoreReleased = true;

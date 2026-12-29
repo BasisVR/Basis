@@ -1486,7 +1486,7 @@ namespace Basis.BasisUI
                 // grab BEE file information
                 basisMetaData = metadata.BasisBundleConnector.MetaData;
                 description = metadata.BasisBundleConnector.BasisBundleDescription;
-                targetSprite = CachedMetaData.CreateSpriteFromMetaData(metadata);
+                targetSprite = metadata.CachedSprite;
             }
 
             // Not sure why we need this so lets to remove.
@@ -1562,6 +1562,10 @@ namespace Basis.BasisUI
             }
 
             itemIcon.SetIcon(targetSprite);
+            if (targetSprite == null && !isEmbedded)
+            {
+                ApplyPictureWhenDecoded(itemIcon, item);
+            }
 
             #endregion
 
@@ -2196,6 +2200,13 @@ namespace Basis.BasisUI
                 }
             };
             FitPicture(existingItemDialog.Descriptor, itemIcon, overlaySize.y);
+        }
+
+        private static async void ApplyPictureWhenDecoded(PanelElementDescriptor picture, BasisDataStoreItemKeys.ItemKey item)
+        {
+            Sprite sprite = await PictureOf(item);
+            if (picture == null || sprite == null) return;
+            picture.SetIcon(sprite);
         }
 
         private const float SmallestPicture = 260f;

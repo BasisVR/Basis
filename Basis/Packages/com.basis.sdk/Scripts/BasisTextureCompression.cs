@@ -4,6 +4,7 @@
 
 using System;
 using System.Threading.Tasks;
+using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -71,17 +72,40 @@ public static class BasisTextureCompression
     }
 
     /// <summary>
-    /// As <see cref="FromPngBytes"/>, but the base64 decode and square compose run off the main
-    /// thread and the GPU downscale is read back asynchronously instead of through the two
+    /// As <see cref="FromPngBytes"/>, but the base64 and PNG decode and the square compose run off
+    /// the main thread and the GPU downscale is read back asynchronously instead of through the two
     /// pipeline-flushing ReadPixels calls. Falls back to the synchronous path if the readback fails.
     /// </summary>
     public static async Task<Texture2D> FromPngBytesAsync(string pngBytes)
     {
         if (pngBytes == null) throw new ArgumentNullException(nameof(pngBytes));
 
-        byte[] decoded = await BasisTasks.Run(() => Convert.FromBase64String(pngBytes));
-        var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-        tex.LoadImage(decoded);
+        (byte[] decoded, NativeArray<Color32> pixels, int width, int height) = await BasisTasks.Run(() =>
+        {
+            byte[] png = Convert.FromBase64String(pngBytes);
+            BasisPngPixels.TryDecode(png, out int w, out int h, out NativeArray<Color32> plain);
+            return (png, plain, w, h);
+        });
+        Texture2D tex;
+        if (pixels.IsCreated)
+        {
+            try
+            {
+                tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+                tex.SetPixelData(pixels, 0);
+                tex.Apply(false, false);
+            }
+            finally
+            {
+                pixels.Dispose();
+            }
+            if (width == MaxSize && height == MaxSize) return tex;
+        }
+        else
+        {
+            tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            tex.LoadImage(decoded);
+        }
 
         Texture2D clamped = await EnforceMaxSizeAsync(tex);
         DestroySafe(tex);

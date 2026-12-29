@@ -124,8 +124,7 @@ namespace Basis.BasisUI
             PanelDropdown feel = PanelDropdown.CreateNewEntry(container);
             feel.ShareHooks = new PanelShareHooks { LocationOnly = true };
             feel.Descriptor.SetTitle(BasisLocalization.Get("trackerLinking.tuning.feel"));
-            feel.Descriptor.SetDescription(BasisLocalization.Get("trackerLinking.tuning.feel.description"));
-            feel.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.tuning.feel.tooltip"));
+            feel.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.tuning.feel.description") + "\n" + BasisLocalization.Get("trackerLinking.tuning.feel.tooltip"));
             List<string> labels = new List<string>(Feels.Length);
             List<string> tooltips = new List<string>(Feels.Length);
             for (int Index = 0; Index < Feels.Length; Index++)
@@ -137,13 +136,13 @@ namespace Basis.BasisUI
             feel.SetResetDefault(Balanced);
 
             List<KeyValuePair<PanelSlider, Tuning>> sliders = new List<KeyValuePair<PanelSlider, Tuning>>();
-            CreateSliders(container, Main, sliders);
 
             PanelSectionToggle expert = null;
             expert = PanelSectionToggleHelpers.CreateCollapsibleBoxedSection(container, BasisLocalization.Get("trackerLinking.tuning.expert"), () =>
             {
-                CreateGroup(container, page, "trackerLinking.tuning.group.distrust", Distrust, sliders);
-                CreateGroup(container, page, "trackerLinking.tuning.group.distance", Distance, sliders);
+                CreateSliders(container, null, Main, sliders);
+                CreateSliders(container, "trackerLinking.tuning.group.distrust", Distrust, sliders);
+                CreateSliders(container, "trackerLinking.tuning.group.distance", Distance, sliders);
             }, false, _ => PanelSectionToggleHelpers.RebuildSectionLayout(expert, page));
 
             bool applying = false;
@@ -222,14 +221,7 @@ namespace Basis.BasisUI
             return false;
         }
 
-        private static void CreateGroup(RectTransform container, RectTransform page, string titleKey, Tuning[] group, List<KeyValuePair<PanelSlider, Tuning>> sliders)
-        {
-            PanelSectionToggle section = null;
-            section = PanelSectionToggleHelpers.CreateCollapsibleBoxedSection(container, BasisLocalization.Get(titleKey),
-                () => CreateSliders(container, group, sliders), true, _ => PanelSectionToggleHelpers.RebuildSectionLayout(section, page));
-        }
-
-        private static void CreateSliders(RectTransform parent, Tuning[] group, List<KeyValuePair<PanelSlider, Tuning>> sliders)
+        private static void CreateSliders(RectTransform parent, string groupKey, Tuning[] group, List<KeyValuePair<PanelSlider, Tuning>> sliders)
         {
             for (int Index = 0; Index < group.Length; Index++)
             {
@@ -243,8 +235,11 @@ namespace Basis.BasisUI
                     continue;
                 }
                 string oldKey = "trackerLinking.tuning." + tuning.OldKey;
-                slider.Descriptor.SetDescription(BasisLocalization.Get(key + ".description"));
-                slider.Descriptor.SetTooltip(SettingsProviderDeviceList.WithOldName(oldKey + ".tooltip", oldKey));
+                slider.Descriptor.SetTooltip(BasisLocalization.Get(key + ".description") + "\n" + SettingsProviderDeviceList.WithOldName(oldKey + ".tooltip", oldKey));
+                if (groupKey != null)
+                {
+                    slider.Descriptor.AddSearchWords(groupKey);
+                }
                 sliders.Add(new KeyValuePair<PanelSlider, Tuning>(slider, tuning));
             }
         }

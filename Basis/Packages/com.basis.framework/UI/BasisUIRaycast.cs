@@ -510,7 +510,7 @@ namespace Basis.Scripts.UI
             // A free mouse on desktop has the system's cursor.
             if (interact == null || interact.PointerAssets == null || LineRenderer == null
                 || !BasisLocalCameraDriver.HasInstance || BasisLocalCameraDriver.CameraInstance == null
-                || (_desktopEye && BasisCursorManagement.ActiveLockState() != CursorLockMode.Locked))
+                || (_desktopEye && (BasisPointerVisual.DesktopHidden || BasisCursorManagement.ActiveLockState() != CursorLockMode.Locked)))
             {
                 Visual.Hide();
                 return;

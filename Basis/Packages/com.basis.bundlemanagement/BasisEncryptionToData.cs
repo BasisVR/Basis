@@ -63,7 +63,7 @@ public static class BasisEncryptionToData
             }
 
             temporaryPath = Path.Combine(Application.temporaryCachePath, $"basis_embedded_{Guid.NewGuid():N}.{api}.graphicsstate");
-            File.WriteAllBytes(temporaryPath, decrypted.Data);
+            await BasisFiles.WriteAllBytesAsync(temporaryPath, decrypted.Data);
             GraphicsStateCollection collection = new GraphicsStateCollection();
             if (!collection.LoadFromFile(temporaryPath))
             {
@@ -142,6 +142,7 @@ public static class BasisEncryptionToData
 
         BasisDebug.Log("Attempting Asset Bundle Load...", BasisDebug.LogTag.Event);
 
+        await BasisLoadHandler.WaitForUnloadsAsync();
         AssetBundleCreateRequest assetBundleCreateRequest;
         try
         {

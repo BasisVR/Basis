@@ -573,7 +573,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
         private void PulseHighlight()
         {
-            if (!ShowHighlightOnHover || HighlightRenderers == null)
+            if (!ShowHighlightOnHover || IsUnmarked || HighlightRenderers == null)
             {
                 return;
             }
@@ -667,7 +667,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 BasisDebug.LogWarning(nameof(BasisPickupInteractable) + " did not find role for input on hover");
 
             OnHoverStartEvent?.Invoke(input);
-            if (ShowHighlightOnHover)
+            if (ShowHighlightOnHover && !IsUnmarked)
             {
                 HighlightObject(true);
             }

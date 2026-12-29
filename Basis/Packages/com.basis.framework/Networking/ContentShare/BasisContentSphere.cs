@@ -192,7 +192,13 @@ public partial class BasisContentSphere : BasisInteractableObject
             Color typeColor = GetTypeColor();
             if (wrapper.LoadableBundle.BasisBundleConnector.ImageBase64 != null)
             {
-                texture = BasisTextureCompression.FromPngBytes(wrapper.LoadableBundle.BasisBundleConnector.ImageBase64);
+                Texture2D uploaded = await BasisTextureCompression.FromPngBytesAsync(wrapper.LoadableBundle.BasisBundleConnector.ImageBase64);
+                if (cancellationToken.IsCancellationRequested || this == null)
+                {
+                    Destroy(uploaded);
+                    return;
+                }
+                texture = uploaded;
 
                 // Blend 50% type color with 50% texture
                 Color[] pixels = texture.GetPixels();

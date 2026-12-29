@@ -17,7 +17,7 @@ namespace Basis.BasisUI
     /// <summary>
     /// Tracker Settings page, top to bottom: every controller and tracker with all that can be set for it
     /// (<see cref="SettingsProviderDeviceList"/>) and the switches that count for all of them, eye and face tracking,
-    /// how two paired trackers act as one, SteamVR, then the developer-only tools and the sections of other packages.
+    /// the sections of other packages, how two paired trackers act as one, then the developer-only tools.
     /// </summary>
     public static class SettingsProviderTrackerSettings
     {
@@ -56,17 +56,14 @@ namespace Basis.BasisUI
 
             BuildDevicesSection(tabRoot);
             BuildEyeFaceSection(tabRoot);
+            // Webcam and other tracking added by packages (e.g. MediaPipe).
+            SettingsProvider.TrackerSettingsExtraBuilder?.Invoke(tabRoot);
             BuildTuningSection(tabRoot);
-            BuildSteamVRSection(tabRoot);
             if (BasisSettingsDefaults.ShowDeveloperTab.RawValue)
             {
                 BuildCalibrationDebugSection(tabRoot);
                 BuildTrackingDiagnosticsSection(tabRoot);
             }
-
-            // Webcam / external tracking sections injected by feature packages
-            // (e.g. MediaPipe). Built above the page reset so the reset stays last.
-            SettingsProvider.TrackerSettingsExtraBuilder?.Invoke(tabRoot);
 
             SettingsProvider.RegisterPageReset(TabKey, ResetTrackerSettingsDefaults);
 
@@ -81,7 +78,7 @@ namespace Basis.BasisUI
             if (descriptor == null || !descriptor.HasTitle) return;
 
             bool showing = BasisTrackerIdentifyGizmos.IsShowing(input);
-            Color color = BasisTrackerIdentifyGizmos.ColorFor(input);
+            Color color = TextColorFor(input);
             string text = BasisLocalization.Get(showing
                 ? "trackerLinking.identifyShowing"
                 : "trackerLinking.devices.lightUp");
@@ -109,6 +106,41 @@ namespace Basis.BasisUI
             return palette != null ? pick(palette) : fallback;
         }
 
+        private static Color TextColorFor(BasisInput input)
+            => ReadableOn(BasisTrackerIdentifyGizmos.ColorFor(input), PaletteColor(p => p.ButtonColor, ButtonFallback));
+
+        private static readonly Color ButtonFallback = new Color(0.426f, 0.412f, 0.572f);
+        internal const float ReadableContrast = 4.5f;
+        private const int LightenSteps = 20;
+
+        /// <summary>
+        /// The colour for text on this background: mixed towards white only as far as it takes to be readable,
+        /// or towards black on a background so light that white would not be.
+        /// </summary>
+        internal static Color ReadableOn(Color color, Color background)
+        {
+            Color goal = Contrast(Color.white, background) >= Contrast(Color.black, background) ? Color.white : Color.black;
+            for (int Step = 0; Step < LightenSteps; Step++)
+            {
+                Color mixed = Color.Lerp(color, goal, (float)Step / LightenSteps);
+                if (Contrast(mixed, background) >= ReadableContrast)
+                {
+                    return mixed;
+                }
+            }
+            return goal;
+        }
+
+        /// <summary>From 1, the same brightness, to 21, black on white.</summary>
+        internal static float Contrast(Color a, Color b)
+        {
+            float first = Luminance(a), second = Luminance(b);
+            return (Mathf.Max(first, second) + 0.05f) / (Mathf.Min(first, second) + 0.05f);
+        }
+
+        private static float Luminance(Color color) => 0.2126f * Linear(color.r) + 0.7152f * Linear(color.g) + 0.0722f * Linear(color.b);
+        private static float Linear(float value) => value <= 0.04045f ? value / 12.92f : Mathf.Pow((value + 0.055f) / 1.055f, 2.4f);
+
         internal static string Tint(Color color, string text)
             => $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{text}</color>";
 
@@ -121,7 +153,7 @@ namespace Basis.BasisUI
         /// gets its own full-width row in the vertical layout.
         /// </summary>
         internal static string TintedName(BasisInput input)
-            => Tint(BasisTrackerIdentifyGizmos.ColorFor(input), NoParse(BuildTrackerLabel(input)));
+            => Tint(TextColorFor(input), NoParse(BuildTrackerLabel(input)));
 
         // Device names come off the hardware, so they are not ours to trust as markup.
         internal static string NoParse(string text) => $"<noparse>{text}</noparse>";
@@ -213,15 +245,15 @@ namespace Basis.BasisUI
                 // Off by default, since most setups leave the roles set in SteamVR empty or out of date.
                 PanelToggle trustSteamVRToggle = PanelToggle.CreateNewEntry(rows);
                 trustSteamVRToggle.Descriptor.SetTitle(BasisLocalization.Get("trackerLinking.trustSteamVRRoles"));
-                trustSteamVRToggle.Descriptor.SetDescription(BasisLocalization.Get("trackerLinking.trustSteamVRRoles.description"));
                 trustSteamVRToggle.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.trustSteamVRRoles.tooltip"));
+                trustSteamVRToggle.Descriptor.AddSearchWords("trackerLinking.trustSteamVRRoles.description");
                 trustSteamVRToggle.AssignBinding(BasisSettingsDefaults.TrustSteamVRRoles);
 
                 // Off by default, since it goes by the device's name only and a real tracker can report the same one.
                 PanelToggle ignoreHandTrackingToggle = PanelToggle.CreateNewEntry(rows);
                 ignoreHandTrackingToggle.Descriptor.SetTitle(BasisLocalization.Get("trackerLinking.ignoreHandTracking"));
-                ignoreHandTrackingToggle.Descriptor.SetDescription(BasisLocalization.Get("trackerLinking.ignoreHandTracking.description"));
                 ignoreHandTrackingToggle.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.ignoreHandTracking.tooltip"));
+                ignoreHandTrackingToggle.Descriptor.AddSearchWords("trackerLinking.ignoreHandTracking.description");
                 ignoreHandTrackingToggle.AssignBinding(BasisSettingsDefaults.IgnoreHandTrackingDevices);
 
                 SettingsProvider.AddDeveloperGizmoToggle(rows, "settings.developer.trackerGizmos", BasisSettingsDefaults.TrackerGizmos);
@@ -233,39 +265,11 @@ namespace Basis.BasisUI
             Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor ||
             Application.platform == RuntimePlatform.LinuxPlayer || Application.platform == RuntimePlatform.LinuxEditor;
 
-        private static void BuildSteamVRSection(RectTransform container)
-        {
-            if (!SteamVRSupportedPlatform)
-            {
-                return;
-            }
-            PanelSectionToggle section = null;
-            section = PanelSectionToggleHelpers.CreateCollapsibleBoxedSection(container,
-                BasisLocalization.Get("settings.tracker.steamvr.title"), () =>
-            {
-                PanelToggle newestSdkToggle = PanelToggle.CreateNewEntry(container);
-                newestSdkToggle.AssignBinding(BasisSettingsDefaults.SteamVRNewestSdk);
-                newestSdkToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.tracker.steamvr.newestSdk.tooltip"));
-
-                void SyncRestartNotice(bool _)
-                {
-                    newestSdkToggle.Descriptor.SetTitle(BasisSteamVRSdkSetting.NeedsRestart
-                        ? BasisLocalization.Get("settings.tracker.steamvr.newestSdk.restart")
-                        : BasisLocalization.Get("settings.tracker.steamvr.newestSdk"));
-                }
-
-                SyncRestartNotice(false);
-                BasisSettingsDefaults.SteamVRNewestSdk.OnChanged += SyncRestartNotice;
-                newestSdkToggle.OnInstanceReleased += () => BasisSettingsDefaults.SteamVRNewestSdk.OnChanged -= SyncRestartNotice;
-
-                newestSdkToggle.OnValueChanged += _ => BasisSteamVRSdkSetting.OfferRestart();
-            }, false, _ => PanelSectionToggleHelpers.RebuildSectionLayout(section, container));
-        }
-
         private static void BuildTuningSection(RectTransform container)
         {
             PanelSectionToggle section = PanelSectionToggle.CreateNewEntry(container);
-            section.SetTitle(BasisLocalization.Get("trackerLinking.advanced"));
+            section.SetTitle(BasisLocalization.Get("ui.advanced"));
+            section.Descriptor.AddSearchWords("trackerLinking.advanced");
             section.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.advanced.tooltip"));
             section.BindToToggle(BasisSettingsDefaults.TrackerLinkingAdvancedVisible);
 
@@ -305,7 +309,7 @@ namespace Basis.BasisUI
                 shownEyes = eyeState;
                 shownFace = faceTracked;
                 Color success = PaletteColor(p => p.SuccessColor, new Color(0.09f, 0.8f, 0.47f));
-                Color muted = PaletteColor(p => p.FontColor3, MutedFallback);
+                Color muted = PaletteColor(p => p.FontColor2, MutedFallback);
                 eyes.SetRichDescription(Tint(eyeState > 1 ? success : muted, BasisLocalization.Get(
                     eyeState == 3 ? "trackerLinking.eyeFace.headset"
                     : eyeState == 2 ? "trackerLinking.eyeFace.osc"
@@ -320,17 +324,41 @@ namespace Basis.BasisUI
             CreateRenamedToggle(container, "trackerLinking.eyeFace.preferOsc", "trackerLinking.eyeTracking.preferOsc", BasisSettingsDefaults.EyeTrackingPreferOsc);
             CreateRenamedToggle(container, "trackerLinking.eyeFace.foveation", "trackerLinking.eyeTracking.autoFoveation", BasisSettingsDefaults.EyeFoveationAutoManage);
             CreateRenamedToggle(container, "trackerLinking.eyeFace.mouth", "settings.main.title.disableLipSyncForFaceTrackedPlayers", BasisSettingsDefaults.DisableLipSyncForFaceTracking);
+            if (SteamVRSupportedPlatform)
+            {
+                CreateNewestSdkToggle(container);
+            }
 
             PanelSectionToggleHelpers.FinalizeBoxedSectionFromIndex(section, container, start, false,
                 _ => PanelSectionToggleHelpers.RebuildSectionLayout(section, container));
+        }
+
+        private static void CreateNewestSdkToggle(RectTransform container)
+        {
+            PanelToggle newestSdkToggle = PanelToggle.CreateNewEntry(container);
+            newestSdkToggle.Descriptor.AddSearchWords("settings.tracker.steamvr.title");
+            newestSdkToggle.AssignBinding(BasisSettingsDefaults.SteamVRNewestSdk);
+            newestSdkToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.tracker.steamvr.newestSdk.tooltip"));
+
+            void SyncRestartNotice(bool _)
+            {
+                newestSdkToggle.Descriptor.SetTitle(BasisSteamVRSdkSetting.NeedsRestart
+                    ? BasisLocalization.Get("settings.tracker.steamvr.newestSdk.restart")
+                    : BasisLocalization.Get("settings.tracker.steamvr.newestSdk"));
+            }
+
+            SyncRestartNotice(false);
+            BasisSettingsDefaults.SteamVRNewestSdk.OnChanged += SyncRestartNotice;
+            newestSdkToggle.OnInstanceReleased += () => BasisSettingsDefaults.SteamVRNewestSdk.OnChanged -= SyncRestartNotice;
+
+            newestSdkToggle.OnValueChanged += _ => BasisSteamVRSdkSetting.OfferRestart();
         }
 
         private static void CreateRenamedToggle(RectTransform parent, string key, string oldKey, BasisSettingsBinding<bool> binding)
         {
             PanelToggle toggle = PanelToggle.CreateNewEntry(parent);
             toggle.Descriptor.SetTitle(BasisLocalization.Get(key));
-            toggle.Descriptor.SetDescription(BasisLocalization.Get(key + ".description"));
-            toggle.Descriptor.SetTooltip(SettingsProviderDeviceList.WithOldName(oldKey + ".tooltip", oldKey));
+            toggle.Descriptor.SetTooltip(BasisLocalization.Get(key + ".description") + "\n" + SettingsProviderDeviceList.WithOldName(oldKey + ".tooltip", oldKey));
             toggle.AssignBinding(binding);
         }
 

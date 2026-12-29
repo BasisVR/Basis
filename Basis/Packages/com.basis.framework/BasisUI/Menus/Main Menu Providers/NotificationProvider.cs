@@ -55,10 +55,10 @@ namespace Basis.BasisUI
             _controller.Panel = panel;
             _controller.TabDescriptor = tab.Descriptor;
             _controller.BuildActionTiles(root);
-            _controller.DownloadsHeader = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, root);
-            _controller.DownloadsGrid = BuildCardGrid(root, "DownloadsGrid");
             _controller.PendingHeader = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, root);
             _controller.PendingGrid = BuildCardGrid(root, "PendingGrid");
+            _controller.DownloadsHeader = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, root);
+            _controller.DownloadsGrid = BuildCardGrid(root, "DownloadsGrid");
             _controller.HistoryHeader = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, root);
             _controller.HistoryGrid = BuildCardGrid(root, "HistoryGrid");
             _controller.Initialize();
@@ -672,6 +672,15 @@ namespace Basis.BasisUI
                     BasisLocalization.Get("notifications.clearHistory.tooltip"));
                 Basis.Scripts.UI.BasisExactClick.Mark(clearTile);
                 clearTile.OnClicked += () => _ = ShowClearHistoryDialogAsync();
+
+                PanelButton settingsTile = CreateTile(tiles, AddressableAssets.Sprites.Settings,
+                    BasisLocalization.Get(SettingsProvider.StaticTitleKey),
+                    BasisLocalization.Get("settings.chat.joinNotifications") + "  •  " + BasisLocalization.Get("settings.chat.leaveNotifications"));
+                settingsTile.OnClicked += () =>
+                {
+                    BasisMainMenu.Close();
+                    SettingsProvider.OpenToTab(SettingsProvider.ChatTabKey);
+                };
             }
 
             private static PanelButton CreateTile(RectTransform parent, string icon, string title, string tooltip)
@@ -727,6 +736,7 @@ namespace Basis.BasisUI
                 _pendingCount = pending;
                 _historyCount = history;
                 _historyVisible = historyVisible;
+                PendingGrid.gameObject.SetActive(pending > 0);
 
                 _removeBuffer.Clear();
                 foreach (var kvp in _cards)
@@ -792,10 +802,11 @@ namespace Basis.BasisUI
 
             private NotificationCard CreateCard()
             {
-                PanelButton button = CreateCardButton(PendingGrid);
+                // Made in the grid that is always shown, BindCard moves it.
+                PanelButton button = CreateCardButton(HistoryGrid);
                 if (button == null) return null;
 
-                NotificationCard card = new NotificationCard { Button = button, Grid = PendingGrid, ChipLabel = AddInfoChip(button) };
+                NotificationCard card = new NotificationCard { Button = button, Grid = HistoryGrid, ChipLabel = AddInfoChip(button) };
                 button.OnClicked = () => OnCardClicked(card.Notification);
                 button.TooltipProvider = () => BuildCardTooltip(card);
                 return card;
@@ -964,6 +975,7 @@ namespace Basis.BasisUI
                 _downloadsVersion = BasisDownloadCenter.Version;
                 BasisDownloadCenter.CopyActive(_downloads);
                 _downloadCount = _downloads.Count;
+                DownloadsGrid.gameObject.SetActive(_downloadCount > 0);
 
                 bool changed = false;
                 _liveDownloadIds.Clear();
@@ -1154,17 +1166,15 @@ namespace Basis.BasisUI
                 if (DownloadsHeader != null)
                 {
                     DownloadsHeader.SetTitle(BasisLocalization.Get("notifications.downloads.count", _downloadCount));
-                    DownloadsHeader.SetDescription(BasisLocalization.Get(_downloadCount == 0
-                        ? "notifications.downloads.empty"
-                        : "notifications.downloads.description"));
+                    DownloadsHeader.SetTooltip(BasisLocalization.Get("notifications.downloads.description"));
+                    DownloadsHeader.SetActive(_downloadCount > 0);
                 }
 
                 if (PendingHeader != null)
                 {
                     PendingHeader.SetTitle(BasisLocalization.Get("notifications.pending.count", _pendingCount));
-                    PendingHeader.SetDescription(BasisLocalization.Get(_pendingCount == 0
-                        ? "notifications.empty.pending"
-                        : "notifications.pending.description"));
+                    PendingHeader.SetTooltip(BasisLocalization.Get("notifications.pending.description"));
+                    PendingHeader.SetActive(_pendingCount > 0);
                 }
 
                 if (HistoryHeader != null)
@@ -1174,10 +1184,10 @@ namespace Basis.BasisUI
                         ? BasisLocalization.Get("notifications.history.filtered", _historyVisible, _historyCount)
                         : BasisLocalization.Get("notifications.history.count", _historyCount));
 
-                    string description;
+                    string description = string.Empty;
                     if (_historyCount == 0) description = BasisLocalization.Get("notifications.empty.history");
                     else if (_historyVisible == 0) description = BasisLocalization.Get("notifications.empty.filtered");
-                    else description = BasisLocalization.Get("notifications.history.description");
+                    HistoryHeader.SetTooltip(BasisLocalization.Get("notifications.history.description"));
                     HistoryHeader.SetDescription(description);
                 }
             }

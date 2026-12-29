@@ -229,7 +229,7 @@ public static class BasisNetworkResourceManagement
     {
         if (!UshortNetworkDatabase.TryGetValue(unLoadResource.LoadedNetID, out LocalLoadResource resource))
         {
-            BNL.LogError($"Trying to unload an object that does not exist! ID Provided was [{unLoadResource.LoadedNetID}]");
+            BNLThrottle.Log("resources.unload.gone", $"Nothing to unload, already gone: [{unLoadResource.LoadedNetID}]");
             return;
         }
 

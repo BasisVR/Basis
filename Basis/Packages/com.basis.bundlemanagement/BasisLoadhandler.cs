@@ -34,6 +34,11 @@ public static partial class BasisLoadHandler
     {
         Application.quitting -= OnQuitting;
         SceneManager.sceneUnloaded -= SceneUnloaded;
+        for (int Index = unloadingBundles.Count - 1; Index >= 0; Index--)
+        {
+            unloadingBundles[Index].Value.WaitForCompletion();
+        }
+        unloadingBundles.Clear();
     }
     private static async void SceneUnloaded(Scene UnloadedScene)
     {
@@ -41,7 +46,7 @@ public static partial class BasisLoadHandler
         {
             return;
         }
-        List<string> keysToRemove = new List<string>();
+        List<KeyValuePair<string, BasisTrackedBundleWrapper>> keysToRemove = new List<KeyValuePair<string, BasisTrackedBundleWrapper>>();
         foreach (KeyValuePair<string, BasisTrackedBundleWrapper> kvp in LoadedBundles)
         {
             var bundle = kvp.Value;
@@ -65,14 +70,17 @@ public static partial class BasisLoadHandler
 
                 if (state)
                 {
-                    keysToRemove.Add(kvp.Key);
+                    keysToRemove.Add(kvp);
                 }
             }
         }
 
-        foreach (string key in keysToRemove)
+        foreach (KeyValuePair<string, BasisTrackedBundleWrapper> pair in keysToRemove)
         {
-            LoadedBundles.TryRemove(key, out var data);
+            if (LoadedBundles.TryGetValue(pair.Key, out BasisTrackedBundleWrapper current) && ReferenceEquals(current, pair.Value))
+            {
+                LoadedBundles.TryRemove(pair.Key, out var data);
+            }
         }
     }
     /// <summary>
@@ -129,9 +137,53 @@ public static partial class BasisLoadHandler
                 LoadedBundles.Remove(pair.Key, out var husk);
             }
         }
-        bundle.Unload(true);
+        BeginUnload(bundle);
         wrapper.UnloadEmbeddedGraphicsStates();
         return true;
+    }
+    // Main thread only. AssetBundle.Unload waits for every load in flight, UnloadAsync does not.
+    private static readonly List<KeyValuePair<AssetBundle, AssetBundleUnloadOperation>> unloadingBundles = new List<KeyValuePair<AssetBundle, AssetBundleUnloadOperation>>();
+    private static void BeginUnload(AssetBundle bundle)
+    {
+        BasisBeeManagement.ForgetBundleSource(bundle);
+        AssetBundleUnloadOperation operation = bundle.UnloadAsync(true);
+        if (operation != null && !operation.isDone)
+        {
+            unloadingBundles.Add(new KeyValuePair<AssetBundle, AssetBundleUnloadOperation>(bundle, operation));
+        }
+    }
+    public static bool IsUnloading(AssetBundle bundle)
+    {
+        for (int Index = 0; Index < unloadingBundles.Count; Index++)
+        {
+            if (ReferenceEquals(unloadingBundles[Index].Key, bundle))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    /// <summary>
+    /// Completes once no unload is running. Unity refuses to load a bundle while an older copy of
+    /// it is still being unloaded, so every bundle load waits here first.
+    /// </summary>
+    public static async Task WaitForUnloadsAsync()
+    {
+        while (true)
+        {
+            for (int Index = unloadingBundles.Count - 1; Index >= 0; Index--)
+            {
+                if (unloadingBundles[Index].Value.isDone)
+                {
+                    unloadingBundles.RemoveAt(Index);
+                }
+            }
+            if (unloadingBundles.Count == 0)
+            {
+                return;
+            }
+            await Task.Yield();
+        }
     }
     /// <summary>
     /// this will take 30 seconds to execute
@@ -909,18 +961,23 @@ public static partial class BasisLoadHandler
         {
             string filePath = BasisIOManagement.GetMetaCacheFilePath(discInfo.StoredRemote.RemoteBeeFileLocation, discInfo.UniqueVersion, discInfo.DownloadedPlatform);
             string canonicalUrl = BasisIOManagement.CanonicalizeRemoteUrl(discInfo.StoredRemote.RemoteBeeFileLocation);
-            DeleteMetaIfOwnedBy(BasisIOManagement.GetLegacyMetaCacheFilePath(discInfo.UniqueVersion), canonicalUrl);
-            DeleteMetaIfOwnedBy(BasisIOManagement.GetUnscopedMetaCacheFilePath(discInfo.UniqueVersion, discInfo.DownloadedPlatform), canonicalUrl);
+            string legacyPath = BasisIOManagement.GetLegacyMetaCacheFilePath(discInfo.UniqueVersion);
+            string unscopedPath = BasisIOManagement.GetUnscopedMetaCacheFilePath(discInfo.UniqueVersion, discInfo.DownloadedPlatform);
             string tempPath = filePath + ".tmp";
-            await BasisFiles.WriteAllBytesAsync(tempPath, serializedData);
-            if (File.Exists(filePath))
+            await BasisTasks.Run(() =>
             {
-                File.Replace(tempPath, filePath, null);
-            }
-            else
-            {
-                File.Move(tempPath, filePath);
-            }
+                DeleteMetaIfOwnedBy(legacyPath, canonicalUrl);
+                DeleteMetaIfOwnedBy(unscopedPath, canonicalUrl);
+                File.WriteAllBytes(tempPath, serializedData);
+                if (File.Exists(filePath))
+                {
+                    File.Replace(tempPath, filePath, null);
+                }
+                else
+                {
+                    File.Move(tempPath, filePath);
+                }
+            });
             BasisDebug.Log($"Disc info saved to {filePath}", BasisDebug.LogTag.Event);
         }
         catch (Exception ex)

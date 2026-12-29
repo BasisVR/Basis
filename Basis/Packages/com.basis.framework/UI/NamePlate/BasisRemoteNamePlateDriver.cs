@@ -1,5 +1,6 @@
 ﻿using Unity.Scripting.LifecycleManagement;
 using Basis.BasisUI;
+using Basis.BasisUI.Styling;
 using Basis.Scripts.BasisSdk.Players;
 using Basis.Scripts.Common;
 using Basis.Scripts.Device_Management;
@@ -64,6 +65,11 @@ namespace Basis.Scripts.UI.NamePlate
         public static Color StaticNoOneTalkColor;
         public static Color StaticMutedColor;
         public static float4 NormalColorFloat4;
+
+        /// <summary>How far a plate is lit in the menu's look comes on top of its alpha, this much for fully lit.</summary>
+        public const float LitStep = 2f;
+        private static readonly int LitId = Shader.PropertyToID("_BasisNamePlateLit");
+        private static readonly int DriftId = Shader.PropertyToID("_BasisNamePlateDrift");
 
         // Lazy-created at runtime — replaces the prefab's TMP child used for baking.
         public static TextMeshPro Text;
@@ -166,6 +172,13 @@ namespace Basis.Scripts.UI.NamePlate
 
             BasisNetworkModeration.OnGlobalSafeDisplayNamesForcedChanged -= OnSafeDisplayNamesForcedChanged;
             BasisNetworkModeration.OnGlobalSafeDisplayNamesForcedChanged += OnSafeDisplayNamesForcedChanged;
+
+            UiLook.Changed -= OnLookChanged;
+            UiLook.Changed += OnLookChanged;
+            UiLook.MotionChanged -= ApplyLitLook;
+            UiLook.MotionChanged += ApplyLitLook;
+            UiStyleSettings.Updated -= ApplyLitLook;
+            UiStyleSettings.Updated += ApplyLitLook;
 
             NamePlateEnabled = BasisSettingsDefaults.NPEnabled.RawValue;
             NamePlateMenuOnly = BasisSettingsDefaults.NPMenuOnly.RawValue;
@@ -390,6 +403,38 @@ namespace Basis.Scripts.UI.NamePlate
             StaticNoOneTalkColor = new Color(NoOneTalkColor.r, NoOneTalkColor.g, NoOneTalkColor.b, transparency);
             StaticMutedColor = new Color(MutedColor.r, MutedColor.g, MutedColor.b, transparency);
             NormalColorFloat4 = new float4(StaticNormalColor.r, StaticNormalColor.g, StaticNormalColor.b, StaticNormalColor.a);
+            ApplyLitLook();
+        }
+
+        private static void ApplyLitLook()
+        {
+            UiStylePalette palette = UiStyleSettings.GetActivePalette();
+            Color ground = palette != null ? UiLook.PanelColor(palette).linear : Color.black;
+            Shader.SetGlobalVector(LitId, new Vector4(ground.r, ground.g, ground.b, StaticNormalColor.a));
+            Shader.SetGlobalFloat(DriftId, UiLook.ReducedMotion ? 0f : 1f);
+        }
+
+        private static void OnLookChanged()
+        {
+            FlushPendingStructuralChanges();
+            for (int i = 0; i < count; i++)
+            {
+                if (plates[i] != null)
+                {
+                    plates[i].ApplyTalkModeColors();
+                }
+            }
+        }
+
+        /// <summary>The talking color as the shared mesh draws it, lit in the menu's look.</summary>
+        internal static Color GetModeLitColor(BasisTalkMode mode)
+        {
+            Color color = GetModeTalkColor(mode);
+            if (UseGlobalNamePlateMesh && UiLook.IsNew)
+            {
+                color.a += LitStep;
+            }
+            return color;
         }
 
         public static Color GetModeRestingColor(BasisTalkMode mode)
@@ -965,6 +1010,9 @@ namespace Basis.Scripts.UI.NamePlate
             pulseComputed = false;
 
             BasisNetworkModeration.OnGlobalSafeDisplayNamesForcedChanged -= OnSafeDisplayNamesForcedChanged;
+            UiLook.Changed -= OnLookChanged;
+            UiLook.MotionChanged -= ApplyLitLook;
+            UiStyleSettings.Updated -= ApplyLitLook;
 
             for (int i = 0; i < count; i++)
             {

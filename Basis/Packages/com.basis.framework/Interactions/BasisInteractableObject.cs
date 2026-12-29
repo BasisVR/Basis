@@ -783,6 +783,11 @@ namespace Basis.Scripts.BasisSdk.Interactions
             }
         }
 
+        /// <summary>On desktop nothing marks this while it is pointed at: no beam, no dot and no outline. For things that are looked into.</summary>
+        [NonSerialized] public bool UnmarkedOnDesktop;
+
+        internal bool IsUnmarked => UnmarkedOnDesktop && Device_Management.BasisDeviceManagement.IsUserInDesktop();
+
         /// <summary>What using this does. Colours the beam, the dot and the outline.</summary>
         public virtual BasisTargetKind Kind => BasisTargetKind.Press;
 

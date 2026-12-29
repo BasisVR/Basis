@@ -418,6 +418,7 @@ namespace Basis.Scripts.Device_Management
             SetupAutoSwap();
             OnInitializationCompleted?.Invoke();
             OnInitializationComplete = true;
+            BasisFirstUseAssets.Load();
             BasisSettingsSystem.NotifyFinishedChanges();
             ReconcileAutoSwapWithPresence();
         }

@@ -1,3 +1,4 @@
+using Basis.Scripts.BasisSdk.Interactions;
 using Basis.Scripts.Drivers;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -66,7 +67,7 @@ namespace Basis.Scripts.BasisSdk.Highlight
             }
 
             // Early-out when nothing is highlighted — render graph schedules nothing.
-            if (BasisHighlightManager.ActiveCount == 0)
+            if (BasisHighlightManager.ActiveCount == 0 || BasisPointerVisual.DesktopHidden)
             {
                 return;
             }

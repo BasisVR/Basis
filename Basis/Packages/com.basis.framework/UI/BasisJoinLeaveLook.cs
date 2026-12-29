@@ -19,7 +19,7 @@ namespace Basis.Scripts.UI
     internal sealed class BasisJoinLeaveLook
     {
         // Millimetres, from the middle of the microphone icon.
-        private const float PlateLeft = -20f, FirstLine = 33f, PlateHeight = 12f, PlateRadius = 5f, LineGap = 1.6f, PlateAlpha = 0.38f, MostText = 150f;
+        private const float PlateLeft = -20f, FirstLine = 33f, PlateHeight = 12f, PlateRadius = 5f, LineGap = 1.6f, PlateAlpha = 0.5f, PlateRim = 0.15f, MostText = 150f;
         private const float Inset = 3f, MarkSize = 7f, MarkGap = 2.6f, EndInset = 4f, LetterSize = 90f, LetterLine = 10.9f, EllipsisRoom = 8f;
         private const float Shadow = 8f, ShadowStrength = UiLook.PanelShadowStrength * 0.4f, LongestStep = 1f / 30f, SpringStep = 1f / 90f, RoomDelay = 0.4f, BurstGap = 2f;
         private const int Shapes = 6, Corners = 4, FadingLines = 3, LongestName = 64;
@@ -442,11 +442,11 @@ namespace Basis.Scripts.UI
                 line.Text.rectTransform.localPosition = new Vector3(textX, y, 0f);
 
                 int shape = line.Slot * Shapes;
-                Place(shape, left + line.Width * 0.5f, y, line.Width, line.Height, PlateRadius, 0f, 0f, Shadow, ShadowStrength * alpha, UiLook.PanelRim, _plate, _plate.a * alpha);
+                Place(shape, left + line.Width * 0.5f, y, line.Width, line.Height, PlateRadius, 0f, 0f, Shadow, ShadowStrength * alpha, PlateRim, _plate, _plate.a * alpha);
                 Place(shape + 1, markX, y, MarkSize + 1f, MarkSize + 1f, MarkSize * 0.5f + 0.5f, 0f, 0f, 0f, 0f, 0f, _dark, 0.6f * alpha);
                 bool went = line.Kind == Kind.Left, note = line.Kind == Kind.Note;
                 Color mark = note ? line.Mark : went ? _light : UiLook.FillEnd;
-                Place(shape + 2, markX, y, MarkSize, MarkSize, MarkSize * 0.5f, went ? 0.7f : 0f, 0f, 0f, 0f, went ? 0f : UiLook.ControlRim, mark, alpha);
+                Place(shape + 2, markX, y, MarkSize, MarkSize, MarkSize * 0.5f, went ? 0.7f : 0f, 0f, 0f, 0f, 0f, mark, alpha);
 
                 // The arrow points at the text for somebody who came and away from it for somebody who went.
                 float way = went == line.RightToLeft ? 1f : -1f, tip = markX + way * 1.7f;

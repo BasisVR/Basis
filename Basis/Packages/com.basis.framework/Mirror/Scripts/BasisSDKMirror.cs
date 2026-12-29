@@ -1,6 +1,8 @@
 using Unity.Scripting.LifecycleManagement;
 using Basis.BasisUI;
+using Basis.Scripts.BasisSdk.Highlight;
 using Basis.Scripts.BasisSdk.Helpers;
+using Basis.Scripts.BasisSdk.Interactions;
 using Basis.Scripts.Device_Management;
 using Basis.Scripts.Device_Management.Devices.Desktop;
 using Basis.Scripts.Drivers;
@@ -739,6 +741,11 @@ public partial class BasisSDKMirror : MonoBehaviour
         if (basisMeshRendererCheck == null)
             basisMeshRendererCheck = BasisHelpers.GetOrAddComponent<BasisMeshRendererCheck>(Renderer.gameObject);
         basisMeshRendererCheck.Check += VisibilityFlag;
+        BasisHighlightManager.SetOutlineOnly(Renderer, true);
+        if (TryGetComponent(out BasisInteractableObject held))
+        {
+            held.UnmarkedOnDesktop = true;
+        }
 
         BasisDeviceManagement.OnBootModeChanged += BootModeChanged;
         BasisLocalCameraDriver.InstanceExists += Initialize;
@@ -766,6 +773,7 @@ public partial class BasisSDKMirror : MonoBehaviour
 
     private void OnDestroy()
     {
+        BasisHighlightManager.SetOutlineOnly(Renderer, false);
         BasisMirrorRegistry.Remove(this);
         DestroyCutoutResources();
         BasisDeviceManagement.OnBootModeChanged -= BootModeChanged;

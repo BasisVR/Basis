@@ -62,7 +62,7 @@ namespace Basis.BasisUI
         {
             _card = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, parent);
             _card.SetDescription(BasisLocalization.Get("trackerLinking.figure.description"));
-            _idle = SettingsProviderTrackerSettings.PaletteColor(p => p.FontColor3, SettingsProviderTrackerSettings.MutedFallback);
+            _idle = SettingsProviderTrackerSettings.PaletteColor(p => p.FontColor2, SettingsProviderTrackerSettings.MutedFallback);
             _idle.a = Idle;
 
             GameObject figure = new GameObject("Body", typeof(RectTransform)) { layer = parent.gameObject.layer };

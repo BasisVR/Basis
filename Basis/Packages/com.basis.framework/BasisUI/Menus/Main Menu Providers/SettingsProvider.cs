@@ -862,7 +862,6 @@ namespace Basis.BasisUI
 
         private static void BuildInteractionsSection(RectTransform container)
         {
-            PanelSlider sliderMenuTeleportDistance = null;
             PanelToggle toggleBodyHapticsFromOthers = null, toggleBodyHapticsFromSelf = null;
             PanelSlider sliderBodyHapticsIntensity = null;
             PanelSlider sliderThrowStrength = null, sliderThrowSpin = null, sliderThrowTopSpeed = null;
@@ -880,34 +879,11 @@ namespace Basis.BasisUI
             }
             void RebuildInteractionRows()
             {
-                PanelElementDescriptor.RebuildLayoutChain(sliderMenuTeleportDistance != null ? sliderMenuTeleportDistance.transform.parent as RectTransform : null, container);
+                PanelElementDescriptor.RebuildLayoutChain(sliderThrowStrength != null ? sliderThrowStrength.transform.parent as RectTransform : null, container);
             }
             PanelSectionToggleHelpers.CreateDeferredBoxedSection(container,
                 BasisLocalization.Get("settings.general.interactions.title"), container =>
             {
-                PanelToggle toggleRememberMenuState = PanelToggle.CreateNewEntry(container);
-                toggleRememberMenuState.AssignBinding(BasisSettingsDefaults.RememberMenuState);
-                toggleRememberMenuState.Descriptor.SetTitle(BasisLocalization.Get("settings.general.rememberMenuState"));
-                toggleRememberMenuState.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.rememberMenuState.tooltip"));
-
-                PanelToggle toggleMenuTeleport = PanelToggle.CreateNewEntry(container);
-                toggleMenuTeleport.AssignBinding(BasisSettingsDefaults.MenuTeleport);
-                toggleMenuTeleport.Descriptor.SetTitle(BasisLocalization.Get("settings.general.menuTeleport"));
-                toggleMenuTeleport.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.menuTeleport.tooltip"));
-
-                sliderMenuTeleportDistance = PanelSlider.CreateEntryAndBind(
-                    container,
-                    PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.general.menuTeleportDistance"), 0.75f, 5f, false, 2, ValueDisplayMode.Meters),
-                    BasisSettingsDefaults.MenuTeleportDistance);
-                sliderMenuTeleportDistance.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.menuTeleportDistance.tooltip"));
-
-                sliderMenuTeleportDistance.Descriptor.SetActive(BasisSettingsDefaults.MenuTeleport.RawValue);
-                toggleMenuTeleport.OnValueChanged += val =>
-                {
-                    sliderMenuTeleportDistance.Descriptor.SetActive(val);
-                    RebuildInteractionRows();
-                };
-
                 PanelToggle toggleDisableSeats = PanelToggle.CreateNewEntry(container);
                 toggleDisableSeats.AssignBinding(BasisSettingsDefaults.DisableSeats);
                 toggleDisableSeats.Descriptor.SetTitle(BasisLocalization.Get("settings.general.disableSeats"));
@@ -996,11 +972,6 @@ namespace Basis.BasisUI
                     RebuildInteractionRows();
                 };
 
-                PanelToggle toggleUIHaptics = PanelToggle.CreateNewEntry(container);
-                toggleUIHaptics.AssignBinding(BasisSettingsDefaults.UIHaptics);
-                toggleUIHaptics.Descriptor.SetTitle(BasisLocalization.Get("settings.general.uiHaptics"));
-                toggleUIHaptics.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.uiHaptics.tooltip"));
-
                 PanelToggle toggleHideRemoteCameras = PanelToggle.CreateNewEntry(container);
                 toggleHideRemoteCameras.AssignBinding(BasisSettingsDefaults.HideRemoteCameraPucks);
                 toggleHideRemoteCameras.Descriptor.SetTitle(BasisLocalization.Get("settings.general.hideRemoteCameras"));
@@ -1017,10 +988,6 @@ namespace Basis.BasisUI
                 AddDeveloperGizmoToggle(container, "settings.developer.jiggleGrab", BasisSettingsDefaults.GizmoJiggleGrab);
             }, visible =>
             {
-                if (visible && sliderMenuTeleportDistance != null)
-                {
-                    sliderMenuTeleportDistance.Descriptor.SetActive(BasisSettingsDefaults.MenuTeleport.RawValue);
-                }
                 if (visible)
                 {
                     SetBodyHapticRowsActive(BasisSettingsDefaults.BodyHaptics.RawValue);
@@ -1062,8 +1029,32 @@ namespace Basis.BasisUI
                 if (sliderAvatarPreviewMaxPitch != null) sliderAvatarPreviewMaxPitch.Descriptor.SetActive(on);
             }
             PanelSectionToggleHelpers.CreateDeferredBoxedSection(container,
-                BasisLocalization.Get("settings.general.hud.title"), container =>
+                BasisLocalization.Get("settings.general.hudCamera.title"), container =>
             {
+                // The third-person camera is for desktop only.
+                if (BasisDeviceManagement.IsUserInDesktop())
+                {
+                    PanelToggle toggleThirdPerson = PanelToggle.CreateNewEntry(container);
+                    toggleThirdPerson.AssignBinding(BasisSettingsDefaults.EnableThirdPersonCamera);
+                    toggleThirdPerson.Descriptor.SetTitle(BasisLocalization.Get("settings.general.thirdPerson"));
+                    toggleThirdPerson.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.thirdPerson.tooltip"));
+                    toggleThirdPerson.Descriptor.AddSearchWords("settings.general.camera.title");
+
+                    PanelToggle toggleAudioFromHead = PanelToggle.CreateNewEntry(container);
+                    toggleAudioFromHead.AssignBinding(BasisSettingsDefaults.AudioListenerFollowsHead);
+                    toggleAudioFromHead.Descriptor.SetTitle(BasisLocalization.Get("settings.general.thirdPerson.audioFromHead"));
+                    toggleAudioFromHead.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.thirdPerson.audioFromHead.tooltip"));
+                    toggleAudioFromHead.Descriptor.AddSearchWords("settings.general.camera.title");
+
+                    // Audio-from-head is a sub-option of third person — only show it when on.
+                    toggleAudioFromHead.Descriptor.SetActive(BasisSettingsDefaults.EnableThirdPersonCamera.RawValue);
+                    toggleThirdPerson.OnValueChanged += val =>
+                    {
+                        toggleAudioFromHead.Descriptor.SetActive(val);
+                        RebuildAvatarPreviewRows();
+                    };
+                }
+
                 PanelToggle toggleDesktopReticle = PanelToggle.CreateNewEntry(container);
                 toggleDesktopReticle.AssignBinding(BasisSettingsDefaults.DesktopReticle);
                 toggleDesktopReticle.Descriptor.SetTitle(BasisLocalization.Get("settings.general.desktopReticle"));
@@ -1154,47 +1145,6 @@ namespace Basis.BasisUI
                 }
                 RebuildAvatarPreviewRows();
             });
-        }
-
-        private static void BuildCameraSection(RectTransform container)
-        {
-            // Third-person camera is desktop-only; hide the entire section in VR/XR.
-            if (BasisDeviceManagement.IsUserInDesktop())
-            {
-                PanelToggle toggleAudioFromHead = null;
-                void RebuildCameraRows()
-                {
-                    PanelElementDescriptor.RebuildLayoutChain(toggleAudioFromHead != null ? toggleAudioFromHead.transform.parent as RectTransform : null, container);
-                }
-                PanelSectionToggleHelpers.CreateDeferredBoxedSection(container,
-                    BasisLocalization.Get("settings.general.camera.title"), container =>
-                {
-                    PanelToggle toggleThirdPerson = PanelToggle.CreateNewEntry(container);
-                    toggleThirdPerson.AssignBinding(BasisSettingsDefaults.EnableThirdPersonCamera);
-                    toggleThirdPerson.Descriptor.SetTitle(BasisLocalization.Get("settings.general.thirdPerson"));
-                    toggleThirdPerson.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.thirdPerson.tooltip"));
-
-                    toggleAudioFromHead = PanelToggle.CreateNewEntry(container);
-                    toggleAudioFromHead.AssignBinding(BasisSettingsDefaults.AudioListenerFollowsHead);
-                    toggleAudioFromHead.Descriptor.SetTitle(BasisLocalization.Get("settings.general.thirdPerson.audioFromHead"));
-                    toggleAudioFromHead.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.thirdPerson.audioFromHead.tooltip"));
-
-                    // Audio-from-head is a sub-option of third person — only show it when on.
-                    toggleAudioFromHead.Descriptor.SetActive(BasisSettingsDefaults.EnableThirdPersonCamera.RawValue);
-                    toggleThirdPerson.OnValueChanged += val =>
-                    {
-                        toggleAudioFromHead.Descriptor.SetActive(val);
-                        RebuildCameraRows();
-                    };
-                }, visible =>
-                {
-                    if (visible && toggleAudioFromHead != null)
-                    {
-                        toggleAudioFromHead.Descriptor.SetActive(BasisSettingsDefaults.EnableThirdPersonCamera.RawValue);
-                    }
-                    RebuildCameraRows();
-                });
-            }
         }
 
         /// <summary>
@@ -2245,10 +2195,6 @@ namespace Basis.BasisUI
 
             SettingsProviderFrameBottleneck.BuildFrameBottleneckGroup(container, descriptor);
 
-            // Renderer (+ its explicit-API PSO cache control) moved up here, right under the
-            // performance breakdown, instead of sitting at the foot of the page.
-            BuildRendererSection(container, descriptor);
-
             // Each section is a collapse bar over one card. RebuildGroup walks out from the card's own
             // content so the card resizes before the page measures it.
             void RebuildGroup(PanelElementDescriptor group) =>
@@ -2412,6 +2358,7 @@ namespace Basis.BasisUI
             //     RebuildGroup(displayGroup);
             // };
 
+#if !UNITY_ANDROID && !UNITY_IOS
             PanelDropdown dropdownHDR = PanelDropdown.CreateNewEntry(displayGroup.ContentParent);
             dropdownHDR.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.hdrSupport"));
             dropdownHDR.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.hdrSupport.tooltip"));
@@ -2420,6 +2367,7 @@ namespace Basis.BasisUI
                 new List<string> { "ui.option.off", "settings.graphics.hdr.32bit", "settings.graphics.hdr.64bit" },
                 new List<string> { "settings.graphics.hdr.off.tooltip" });
             dropdownHDR.AssignBinding(BasisSettingsDefaults.HDRSupport);
+#endif
 
             PanelSlider sliderFieldOfView = PanelSlider.CreateEntryAndBind(
                 displayGroup.ContentParent,
@@ -2442,15 +2390,6 @@ namespace Basis.BasisUI
                 new List<string> { "Very Low", "Low", "Medium", "High", "Ultra" },
                 new List<string> { "settings.graphics.quality.veryLow", "settings.graphics.quality.low", "settings.graphics.quality.medium", "settings.graphics.quality.high", "settings.graphics.quality.ultra" });
             dropdownQualityLevel.AssignBinding(BasisSettingsDefaults.QualityLevel);
-
-            PanelDropdown dropdownOpaqueDownsampling = PanelDropdown.CreateNewEntry(qualityGroup.ContentParent);
-            dropdownOpaqueDownsampling.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.opaqueDownsampling"));
-            dropdownOpaqueDownsampling.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.opaqueDownsampling.tooltip"));
-            dropdownOpaqueDownsampling.AssignLocalizedEntries(
-                new List<string> { "None", "2x Bilinear", "4x Box", "4x Bilinear" },
-                new List<string> { "settings.graphics.opaqueDownsampling.none", "settings.graphics.opaqueDownsampling.2xBilinear", "settings.graphics.opaqueDownsampling.4xBox", "settings.graphics.opaqueDownsampling.4xBilinear" },
-                new List<string> { "settings.graphics.opaqueDownsampling.none.tooltip", "settings.graphics.opaqueDownsampling.2xBilinear.tooltip", "settings.graphics.opaqueDownsampling.4xBox.tooltip", "settings.graphics.opaqueDownsampling.4xBilinear.tooltip" });
-            dropdownOpaqueDownsampling.AssignBinding(BasisSettingsDefaults.OpaqueDownsampling);
 
             PanelDropdown dropdownShadowQuality = PanelDropdown.CreateNewEntry(qualityGroup.ContentParent);
             dropdownShadowQuality.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.shadowQuality"));
@@ -2519,23 +2458,6 @@ namespace Basis.BasisUI
                 BasisSettingsDefaults.Sharpening);
             sliderSharpening.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.sharpening.tooltip"));
 
-            PanelDropdown dropdownAnisotropicFiltering = PanelDropdown.CreateNewEntry(qualityGroup.ContentParent);
-            dropdownAnisotropicFiltering.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.anisotropicFiltering"));
-            dropdownAnisotropicFiltering.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.anisotropicFiltering.tooltip"));
-            dropdownAnisotropicFiltering.AssignEntries(
-                new List<string> { "Auto", "Off", "2", "4", "8", "16" },
-                new List<string> { BasisLocalization.Get("settings.graphics.builtin.option.auto"), BasisLocalization.Get("ui.option.off"), "2x", "4x", "8x", "16x" });
-            dropdownAnisotropicFiltering.AssignBinding(BasisSettingsDefaults.AnisotropicFiltering);
-
-            PanelDropdown dropdownMemoryAllocation = PanelDropdown.CreateNewEntry(qualityGroup.ContentParent);
-            dropdownMemoryAllocation.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.memoryAllocation"));
-            dropdownMemoryAllocation.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.memoryAllocation.tooltip"));
-            dropdownMemoryAllocation.AssignEntries(
-                new List<string> { "Dynamic", "256", "512", "1024", "2048", "4096", "8192" },
-                new List<string> { BasisLocalization.Get("settings.graphics.memoryAllocation.dynamic"), "256", "512", "1024", "2048", "4096", "8192" },
-                new List<string> { BasisLocalization.Get("settings.graphics.memoryAllocation.dynamic.tooltip") });
-            dropdownMemoryAllocation.AssignBinding(BasisSettingsDefaults.MemoryAllocation);
-
             PanelDropdown dropdownTextureDetail = PanelDropdown.CreateNewEntry(qualityGroup.ContentParent);
             dropdownTextureDetail.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.textureDetail"));
             dropdownTextureDetail.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.textureDetail.tooltip"));
@@ -2551,58 +2473,6 @@ namespace Basis.BasisUI
                     0, 100, true, 0, ValueDisplayMode.Percentage),
                 BasisSettingsDefaults.GlobalMeshLOD);
             sliderGlobalMeshLOD.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.worldLod.tooltip"));
-
-            // Read once, when the GPU Resident Drawer is built at startup — the toggle saves now and
-            // lands on the next launch. Not built at all where the drawer is off (Android, headless).
-            if (BasisGpuOcclusionCulling.IsSupported)
-            {
-                PanelToggle toggleGpuOcclusionCulling = PanelToggle.CreateNewEntry(qualityGroup.ContentParent);
-                toggleGpuOcclusionCulling.AssignBinding(BasisSettingsDefaults.UseGpuOcclusionCulling);
-                toggleGpuOcclusionCulling.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.gpuOcclusionCulling.tooltip"));
-
-                void SyncGpuOcclusionRestartNotice(bool _)
-                {
-                    toggleGpuOcclusionCulling.Descriptor.SetTitle(BasisGpuOcclusionCulling.NeedsRestart
-                        ? BasisLocalization.Get("settings.graphics.gpuOcclusionCulling.restart")
-                        : BasisLocalization.Get("settings.graphics.gpuOcclusionCulling"));
-                }
-
-                SyncGpuOcclusionRestartNotice(false);
-                BasisSettingsDefaults.UseGpuOcclusionCulling.OnChanged += SyncGpuOcclusionRestartNotice;
-                toggleGpuOcclusionCulling.OnInstanceReleased += () =>
-                    BasisSettingsDefaults.UseGpuOcclusionCulling.OnChanged -= SyncGpuOcclusionRestartNotice;
-
-                // Offered on the control's own change only, so resetting the whole graphics tab
-                // doesn't throw a relaunch prompt. Flipping back to the booted value clears
-                // NeedsRestart and asks nothing.
-                toggleGpuOcclusionCulling.OnValueChanged += _ =>
-                {
-                    if (!BasisGpuOcclusionCulling.NeedsRestart || !BasisAppRelaunch.IsSupported)
-                    {
-                        return;
-                    }
-
-                    if (BasisMainMenu.Instance == null)
-                    {
-                        return;
-                    }
-
-                    if (BasisMainMenu.Instance.Dialogue)
-                    {
-                        BasisMainMenu.Instance.Dialogue.ReleaseInstance();
-                    }
-
-                    BasisMainMenu.Instance.OpenDialogue(
-                        BasisLocalization.Get("settings.graphics.gpuOcclusionCulling.restart.title"),
-                        BasisLocalization.Get("settings.graphics.gpuOcclusionCulling.restart.prompt"),
-                        BasisLocalization.Get("settings.graphics.gpuOcclusionCulling.restart.now"),
-                        BasisLocalization.Get("settings.graphics.gpuOcclusionCulling.restart.later"),
-                        accepted =>
-                        {
-                            if (accepted) BasisAppRelaunch.RebootAndReconnect();
-                        });
-                };
-            }
 
             PanelSectionToggleHelpers.FinalizeCollapsibleGroup(qualityToggle, qualityGroup, true,
                 _ => RebuildGroup(qualityGroup));
@@ -2759,37 +2629,18 @@ namespace Basis.BasisUI
                     _ => RebuildGroup(foveatedGroup));
             }
 
-            // --- Effect overrides (bloom / fog / motion blur / mirror / camera clip) ---
-            // Dedicated content-parent (not the flat/sibling-sweep style) so this outer toggle only
-            // ever shows/hides ONE container. The flat style re-registers and force-syncs every direct
-            // child's active state on every outer toggle, which stomps each override's own independent
-            // expand/collapse state now that they are nested PanelSectionToggles rather than plain rows.
-            PanelSectionToggle overridesToggle = PanelSectionToggle.CreateNewEntry(container);
-            PanelElementDescriptor overridesGroup = PanelSectionToggleHelpers.CreateCollapsibleContentGroup(
-                overridesToggle,
-                container,
-                BasisLocalization.Get("settings.graphics.overrides.title"),
-                showGroupTitle: false);
-            RectTransform overridesContent = overridesGroup.ContentParent;
+            // --- Effects: the player's own choice over what a world asks for ---
+            PanelElementDescriptor effectsGroup = CreateSection("settings.graphics.overrides.title", out PanelSectionToggle effectsToggle);
 
-            // Each override nests its own card inside overridesGroup, so every rebuild starts from
-            // that override's own card (RebuildGroup) and walks out through overridesGroup.
-
-            // --- Accessibility: Bloom Override ---
-            PanelSectionToggle bloomToggle = PanelSectionToggle.CreateNewEntry(overridesContent);
-            bloomToggle.SetTitle(BasisLocalization.Get("settings.graphics.bloom.title"));
-            PanelElementDescriptor bloomGroup =
-                PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, overridesContent);
-
-            PanelSectionToggleHelpers.DeferRows(bloomToggle, bloomGroup, _ =>
+            PanelSectionToggleHelpers.DeferRows(effectsToggle, effectsGroup, _ =>
             {
-                PanelToggle toggleBloomOverride = PanelToggle.CreateNewEntry(bloomGroup.ContentParent);
+                PanelToggle toggleBloomOverride = PanelToggle.CreateNewEntry(effectsGroup.ContentParent);
                 toggleBloomOverride.AssignBinding(BasisSettingsDefaults.UseBloomOverride);
                 toggleBloomOverride.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.bloom.override"));
                 toggleBloomOverride.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.bloom.override.tooltip"));
 
                 PanelSlider sliderBloomIntensity = PanelSlider.CreateEntryAndBind(
-                    bloomGroup.ContentParent,
+                    effectsGroup.ContentParent,
                     new PanelSlider.SliderSettings(BasisLocalization.Get("settings.graphics.bloom.intensity"),
                         "",
                         BasisSettingsDefaults.BLOOM_INTENSITY_MIN,
@@ -2802,30 +2653,16 @@ namespace Basis.BasisUI
                 toggleBloomOverride.OnValueChanged += (val) =>
                 {
                     sliderBloomIntensity.Descriptor.SetActive(val);
-                    RebuildGroup(bloomGroup);
+                    RebuildGroup(effectsGroup);
                 };
-            }, cost: BasisFrameCostSide.Gpu);
-            bloomToggle.RegisterContentContainer(bloomGroup);
-            PanelSectionToggleHelpers.FinalizeCollapsibleGroup(bloomToggle, bloomGroup, false,
-                _ => RebuildGroup(bloomGroup));
 
-            BuildPackageSections(SettingsPackageSlot.GraphicsOverrides, overridesContent, container);
-
-            // --- Accessibility: Motion Blur Override ---
-            PanelSectionToggle motionBlurToggle = PanelSectionToggle.CreateNewEntry(overridesContent);
-            motionBlurToggle.SetTitle(BasisLocalization.Get("settings.graphics.motionBlur.title"));
-            PanelElementDescriptor motionBlurGroup =
-                PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, overridesContent);
-
-            PanelSectionToggleHelpers.DeferRows(motionBlurToggle, motionBlurGroup, _ =>
-            {
-                PanelToggle toggleMotionBlurOverride = PanelToggle.CreateNewEntry(motionBlurGroup.ContentParent);
+                PanelToggle toggleMotionBlurOverride = PanelToggle.CreateNewEntry(effectsGroup.ContentParent);
                 toggleMotionBlurOverride.AssignBinding(BasisSettingsDefaults.UseMotionBlurOverride);
                 toggleMotionBlurOverride.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.motionBlur.override"));
                 toggleMotionBlurOverride.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.motionBlur.override.tooltip"));
 
                 PanelSlider sliderMotionBlurIntensity = PanelSlider.CreateEntryAndBind(
-                    motionBlurGroup.ContentParent,
+                    effectsGroup.ContentParent,
                     new PanelSlider.SliderSettings(BasisLocalization.Get("settings.graphics.motionBlur.intensity"),
                         "",
                         BasisSettingsDefaults.MOTION_BLUR_INTENSITY_MIN,
@@ -2835,7 +2672,7 @@ namespace Basis.BasisUI
                 sliderMotionBlurIntensity.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.motionBlur.intensity.tooltip"));
 
                 PanelSlider sliderMotionBlurClamp = PanelSlider.CreateEntryAndBind(
-                    motionBlurGroup.ContentParent,
+                    effectsGroup.ContentParent,
                     new PanelSlider.SliderSettings(BasisLocalization.Get("settings.graphics.motionBlur.clamp"),
                         "",
                         BasisSettingsDefaults.MOTION_BLUR_CLAMP_MIN,
@@ -2844,7 +2681,7 @@ namespace Basis.BasisUI
                     BasisSettingsDefaults.MotionBlurClamp);
                 sliderMotionBlurClamp.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.motionBlur.clamp.tooltip"));
 
-                PanelDropdown dropdownMotionBlurQuality = PanelDropdown.CreateNewEntry(motionBlurGroup.ContentParent);
+                PanelDropdown dropdownMotionBlurQuality = PanelDropdown.CreateNewEntry(effectsGroup.ContentParent);
                 dropdownMotionBlurQuality.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.motionBlur.quality"));
                 dropdownMotionBlurQuality.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.motionBlur.quality.tooltip"));
                 dropdownMotionBlurQuality.AssignLocalizedEntries(
@@ -2852,7 +2689,7 @@ namespace Basis.BasisUI
                     new List<string> { "settings.graphics.quality.low", "settings.graphics.quality.medium", "settings.graphics.quality.high" });
                 dropdownMotionBlurQuality.AssignBinding(BasisSettingsDefaults.MotionBlurQuality);
 
-                PanelDropdown dropdownMotionBlurMode = PanelDropdown.CreateNewEntry(motionBlurGroup.ContentParent);
+                PanelDropdown dropdownMotionBlurMode = PanelDropdown.CreateNewEntry(effectsGroup.ContentParent);
                 dropdownMotionBlurMode.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.motionBlur.mode"));
                 dropdownMotionBlurMode.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.motionBlur.mode.tooltip"));
                 dropdownMotionBlurMode.AssignLocalizedEntries(
@@ -2870,18 +2707,17 @@ namespace Basis.BasisUI
                     sliderMotionBlurClamp.Descriptor.SetActive(val);
                     dropdownMotionBlurQuality.Descriptor.SetActive(val);
                     dropdownMotionBlurMode.Descriptor.SetActive(val);
-                    RebuildGroup(motionBlurGroup);
+                    RebuildGroup(effectsGroup);
                 };
             }, cost: BasisFrameCostSide.Gpu);
-            motionBlurToggle.RegisterContentContainer(motionBlurGroup);
-            PanelSectionToggleHelpers.FinalizeCollapsibleGroup(motionBlurToggle, motionBlurGroup, false,
-                _ => RebuildGroup(motionBlurGroup));
 
-            // --- Mirror Quality Override ---
-            PanelSectionToggle mirrorToggle = PanelSectionToggle.CreateNewEntry(overridesContent);
-            mirrorToggle.SetTitle(BasisLocalization.Get("settings.graphics.mirrorQuality.title"));
-            PanelElementDescriptor mirrorGroup =
-                PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, overridesContent);
+            PanelSectionToggleHelpers.FinalizeCollapsibleGroup(effectsToggle, effectsGroup, false,
+                _ => RebuildGroup(effectsGroup));
+
+            BuildPackageSections(SettingsPackageSlot.GraphicsOverrides, container, container);
+
+            // --- Mirrors ---
+            PanelElementDescriptor mirrorGroup = CreateSection("settings.graphics.mirrorQuality.title", out PanelSectionToggle mirrorToggle);
 
             PanelSectionToggleHelpers.DeferRows(mirrorToggle, mirrorGroup, _ =>
             {
@@ -2889,10 +2725,12 @@ namespace Basis.BasisUI
                 toggleMirrorOverride.AssignBinding(BasisSettingsDefaults.UseMirrorQualityOverride);
                 toggleMirrorOverride.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.mirrorQuality.override"));
                 toggleMirrorOverride.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.mirrorQuality.override.tooltip"));
+                toggleMirrorOverride.Descriptor.AddSearchWords("settings.graphics.overrides.title");
 
                 PanelDropdown dropdownMirrorQuality = PanelDropdown.CreateNewEntry(mirrorGroup.ContentParent);
                 dropdownMirrorQuality.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.mirrorResolution"));
                 dropdownMirrorQuality.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.mirrorResolution.tooltip"));
+                dropdownMirrorQuality.Descriptor.AddSearchWords("settings.graphics.overrides.title");
                 dropdownMirrorQuality.AssignEntries(new List<string> { "256", "512", "1024", "2048", "4096", "8192" }, null, new List<string>
                 {
                     BasisLocalization.Get("settings.graphics.mirrorResolution.256.tooltip"),
@@ -2914,6 +2752,7 @@ namespace Basis.BasisUI
                 PanelDropdown dropdownMirrorCap = PanelDropdown.CreateNewEntry(mirrorGroup.ContentParent);
                 dropdownMirrorCap.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.mirrorCap"));
                 dropdownMirrorCap.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.mirrorCap.tooltip"));
+                dropdownMirrorCap.Descriptor.AddSearchWords("settings.graphics.overrides.title");
                 dropdownMirrorCap.AssignEntries(new List<string> { BasisSettingsDefaults.MirrorAuto, "512", "768", "1024", "2048" });
                 dropdownMirrorCap.AssignBinding(BasisSettingsDefaults.MirrorResolutionCap);
 
@@ -2924,16 +2763,19 @@ namespace Basis.BasisUI
                         0.25f, 1f, false, 2, ValueDisplayMode.Raw),
                     BasisSettingsDefaults.MirrorLodBias);
                 sliderMirrorLodBias.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.mirrorLodBias.tooltip"));
+                sliderMirrorLodBias.Descriptor.AddSearchWords("settings.graphics.overrides.title");
 
                 PanelDropdown dropdownMirrorDepth = PanelDropdown.CreateNewEntry(mirrorGroup.ContentParent);
                 dropdownMirrorDepth.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.mirrorDepth"));
                 dropdownMirrorDepth.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.mirrorDepth.tooltip"));
+                dropdownMirrorDepth.Descriptor.AddSearchWords("settings.graphics.overrides.title");
                 dropdownMirrorDepth.AssignEntries(new List<string> { BasisSettingsDefaults.MirrorAuto, "16", "24", "32" });
                 dropdownMirrorDepth.AssignBinding(BasisSettingsDefaults.MirrorDepthBits);
 
                 PanelDropdown dropdownMirrorMsaa = PanelDropdown.CreateNewEntry(mirrorGroup.ContentParent);
                 dropdownMirrorMsaa.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.mirrorMsaa"));
                 dropdownMirrorMsaa.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.mirrorMsaa.tooltip"));
+                dropdownMirrorMsaa.Descriptor.AddSearchWords("settings.graphics.overrides.title");
                 dropdownMirrorMsaa.AssignEntries(new List<string> { BasisSettingsDefaults.MirrorAuto, "2", "4", "8" });
                 dropdownMirrorMsaa.AssignBinding(BasisSettingsDefaults.MirrorMsaaFloor);
 
@@ -2941,38 +2783,125 @@ namespace Basis.BasisUI
                 toggleMirrorRateTiers.AssignBinding(BasisSettingsDefaults.MirrorDistanceRateTiers);
                 toggleMirrorRateTiers.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.mirrorRateTiers"));
                 toggleMirrorRateTiers.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.mirrorRateTiers.tooltip"));
+                toggleMirrorRateTiers.Descriptor.AddSearchWords("settings.graphics.overrides.title");
 
                 PanelToggle toggleMirrorDepthGuard = PanelToggle.CreateNewEntry(mirrorGroup.ContentParent);
                 toggleMirrorDepthGuard.AssignBinding(BasisSettingsDefaults.MirrorDepthPrecisionGuard);
                 toggleMirrorDepthGuard.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.mirrorDepthGuard"));
                 toggleMirrorDepthGuard.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.mirrorDepthGuard.tooltip"));
+                toggleMirrorDepthGuard.Descriptor.AddSearchWords("settings.graphics.overrides.title");
             }, cost: BasisFrameCostSide.Both);
 
-            mirrorToggle.RegisterContentContainer(mirrorGroup);
             PanelSectionToggleHelpers.FinalizeCollapsibleGroup(mirrorToggle, mirrorGroup, false,
                 _ => RebuildGroup(mirrorGroup));
 
-            // --- Camera Near/Far Override ---
-            PanelSectionToggle cameraClipToggle = PanelSectionToggle.CreateNewEntry(overridesContent);
-            cameraClipToggle.SetTitle(BasisLocalization.Get("settings.graphics.cameraClip.title"));
-            PanelElementDescriptor cameraClipGroup =
-                PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, overridesContent);
+            // Performance limits live in the same tab — formerly its own page,
+            // merged here so users see all rendering / quality / cost controls together.
+            SettingsProviderPerformanceLimits.BuildPerformanceLimitsContent(container, true);
 
-            PanelSectionToggleHelpers.DeferRows(cameraClipToggle, cameraClipGroup, _ =>
+            // --- Advanced: things that are set once, if ever ---
+            PanelElementDescriptor advancedGroup = CreateSection("ui.advanced", out PanelSectionToggle advancedToggle);
+
+            PanelSectionToggleHelpers.DeferRows(advancedToggle, advancedGroup, _ =>
             {
-                PanelToggle toggleCameraClipOverride = PanelToggle.CreateNewEntry(cameraClipGroup.ContentParent);
+                BuildRendererRows(advancedGroup.ContentParent);
+
+                PanelDropdown dropdownOpaqueDownsampling = PanelDropdown.CreateNewEntry(advancedGroup.ContentParent);
+                dropdownOpaqueDownsampling.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.opaqueDownsampling"));
+                dropdownOpaqueDownsampling.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.opaqueDownsampling.tooltip"));
+                dropdownOpaqueDownsampling.Descriptor.AddSearchWords("settings.graphics.quality.title");
+                dropdownOpaqueDownsampling.AssignLocalizedEntries(
+                    new List<string> { "None", "2x Bilinear", "4x Box", "4x Bilinear" },
+                    new List<string> { "settings.graphics.opaqueDownsampling.none", "settings.graphics.opaqueDownsampling.2xBilinear", "settings.graphics.opaqueDownsampling.4xBox", "settings.graphics.opaqueDownsampling.4xBilinear" },
+                    new List<string> { "settings.graphics.opaqueDownsampling.none.tooltip", "settings.graphics.opaqueDownsampling.2xBilinear.tooltip", "settings.graphics.opaqueDownsampling.4xBox.tooltip", "settings.graphics.opaqueDownsampling.4xBilinear.tooltip" });
+                dropdownOpaqueDownsampling.AssignBinding(BasisSettingsDefaults.OpaqueDownsampling);
+
+                PanelDropdown dropdownAnisotropicFiltering = PanelDropdown.CreateNewEntry(advancedGroup.ContentParent);
+                dropdownAnisotropicFiltering.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.anisotropicFiltering"));
+                dropdownAnisotropicFiltering.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.anisotropicFiltering.tooltip"));
+                dropdownAnisotropicFiltering.Descriptor.AddSearchWords("settings.graphics.quality.title");
+                dropdownAnisotropicFiltering.AssignEntries(
+                    new List<string> { "Auto", "Off", "2", "4", "8", "16" },
+                    new List<string> { BasisLocalization.Get("settings.graphics.builtin.option.auto"), BasisLocalization.Get("ui.option.off"), "2x", "4x", "8x", "16x" });
+                dropdownAnisotropicFiltering.AssignBinding(BasisSettingsDefaults.AnisotropicFiltering);
+
+                PanelDropdown dropdownMemoryAllocation = PanelDropdown.CreateNewEntry(advancedGroup.ContentParent);
+                dropdownMemoryAllocation.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.memoryAllocation"));
+                dropdownMemoryAllocation.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.memoryAllocation.tooltip"));
+                dropdownMemoryAllocation.Descriptor.AddSearchWords("settings.graphics.quality.title");
+                dropdownMemoryAllocation.AssignEntries(
+                    new List<string> { "Dynamic", "256", "512", "1024", "2048", "4096", "8192" },
+                    new List<string> { BasisLocalization.Get("settings.graphics.memoryAllocation.dynamic"), "256", "512", "1024", "2048", "4096", "8192" },
+                    new List<string> { BasisLocalization.Get("settings.graphics.memoryAllocation.dynamic.tooltip") });
+                dropdownMemoryAllocation.AssignBinding(BasisSettingsDefaults.MemoryAllocation);
+
+                // Read once, when the GPU Resident Drawer is built at startup — the toggle saves now and
+                // lands on the next launch. Not built at all where the drawer is off (Android, headless).
+                if (BasisGpuOcclusionCulling.IsSupported)
+                {
+                    PanelToggle toggleGpuOcclusionCulling = PanelToggle.CreateNewEntry(advancedGroup.ContentParent);
+                    toggleGpuOcclusionCulling.AssignBinding(BasisSettingsDefaults.UseGpuOcclusionCulling);
+                    toggleGpuOcclusionCulling.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.gpuOcclusionCulling.tooltip"));
+                    toggleGpuOcclusionCulling.Descriptor.AddSearchWords("settings.graphics.quality.title");
+
+                    void SyncGpuOcclusionRestartNotice(bool _)
+                    {
+                        toggleGpuOcclusionCulling.Descriptor.SetTitle(BasisGpuOcclusionCulling.NeedsRestart
+                            ? BasisLocalization.Get("settings.graphics.gpuOcclusionCulling.restart")
+                            : BasisLocalization.Get("settings.graphics.gpuOcclusionCulling"));
+                    }
+
+                    SyncGpuOcclusionRestartNotice(false);
+                    BasisSettingsDefaults.UseGpuOcclusionCulling.OnChanged += SyncGpuOcclusionRestartNotice;
+                    toggleGpuOcclusionCulling.OnInstanceReleased += () =>
+                        BasisSettingsDefaults.UseGpuOcclusionCulling.OnChanged -= SyncGpuOcclusionRestartNotice;
+
+                    // Offered on the control's own change only, so resetting the whole graphics tab
+                    // doesn't throw a relaunch prompt. Flipping back to the booted value clears
+                    // NeedsRestart and asks nothing.
+                    toggleGpuOcclusionCulling.OnValueChanged += _ =>
+                    {
+                        if (!BasisGpuOcclusionCulling.NeedsRestart || !BasisAppRelaunch.IsSupported)
+                        {
+                            return;
+                        }
+
+                        if (BasisMainMenu.Instance == null)
+                        {
+                            return;
+                        }
+
+                        if (BasisMainMenu.Instance.Dialogue)
+                        {
+                            BasisMainMenu.Instance.Dialogue.ReleaseInstance();
+                        }
+
+                        BasisMainMenu.Instance.OpenDialogue(
+                            BasisLocalization.Get("settings.graphics.gpuOcclusionCulling.restart.title"),
+                            BasisLocalization.Get("settings.graphics.gpuOcclusionCulling.restart.prompt"),
+                            BasisLocalization.Get("settings.graphics.gpuOcclusionCulling.restart.now"),
+                            BasisLocalization.Get("settings.graphics.gpuOcclusionCulling.restart.later"),
+                            accepted =>
+                            {
+                                if (accepted) BasisAppRelaunch.RebootAndReconnect();
+                            });
+                    };
+                }
+
+                PanelToggle toggleCameraClipOverride = PanelToggle.CreateNewEntry(advancedGroup.ContentParent);
+                toggleCameraClipOverride.Descriptor.AddSearchWords("settings.graphics.overrides.title");
                 toggleCameraClipOverride.AssignBinding(BasisSettingsDefaults.UseCameraClipOverride);
                 toggleCameraClipOverride.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.cameraClip.override"));
                 toggleCameraClipOverride.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.cameraClip.override.tooltip"));
 
                 PanelSlider sliderCameraNear = PanelSlider.CreateEntryAndBind(
-                    cameraClipGroup,
+                    advancedGroup.ContentParent,
                     PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.graphics.cameraClip.near"), 0.001f, 0.1f, false, 3, ValueDisplayMode.Meters),
                     BasisSettingsDefaults.CameraClipNear);
                 sliderCameraNear.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.cameraClip.near.tooltip"));
 
                 PanelSlider sliderCameraFar = PanelSlider.CreateEntryAndBind(
-                    cameraClipGroup,
+                    advancedGroup.ContentParent,
                     PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.graphics.cameraClip.far"), 10f, 5000f, true, 0, ValueDisplayMode.Meters),
                     BasisSettingsDefaults.CameraClipFar);
                 sliderCameraFar.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.cameraClip.far.tooltip"));
@@ -2983,19 +2912,12 @@ namespace Basis.BasisUI
                 {
                     sliderCameraNear.Descriptor.SetActive(val);
                     sliderCameraFar.Descriptor.SetActive(val);
-                    RebuildGroup(cameraClipGroup);
+                    RebuildGroup(advancedGroup);
                 };
             }, cost: BasisFrameCostSide.Both);
-            cameraClipToggle.RegisterContentContainer(cameraClipGroup);
-            PanelSectionToggleHelpers.FinalizeCollapsibleGroup(cameraClipToggle, cameraClipGroup, false,
-                _ => RebuildGroup(cameraClipGroup));
 
-            PanelSectionToggleHelpers.FinalizeCollapsibleGroup(overridesToggle, overridesGroup, false,
-                _ => RebuildGroup(overridesGroup));
-
-            // Performance limits live in the same tab — formerly its own page,
-            // merged here so users see all rendering / quality / cost controls together.
-            SettingsProviderPerformanceLimits.BuildPerformanceLimitsContent(container, true);
+            PanelSectionToggleHelpers.FinalizeCollapsibleGroup(advancedToggle, advancedGroup, false,
+                _ => RebuildGroup(advancedGroup));
 
             if (BasisSettingsDefaults.ShowDeveloperTab.RawValue)
             {
@@ -3230,34 +3152,24 @@ namespace Basis.BasisUI
         }
 
         /// <summary>
-        /// Graphics API the player starts on, at the foot of the Graphics page. Only the APIs this
+        /// Graphics API the player starts on, under Advanced on the Graphics page. Only the APIs this
         /// build actually ships for the running platform are listed — a player cannot start on one
         /// it has no shaders for — and the entry the session is running is marked as such, so the
         /// list never claims a renderer that is not really on offer. Unity takes the API from the
         /// command line and nowhere else, so a change is carried by the same relaunch the rest of
-        /// the menu uses; a single-choice platform never builds the section at all.
+        /// the menu uses; a single-choice platform never builds the rows at all.
         /// </summary>
-        private static void BuildRendererSection(RectTransform container, PanelElementDescriptor descriptor)
+        private static void BuildRendererRows(RectTransform content)
         {
             if (!BasisGraphicsApiSelection.IsOffered)
             {
                 return;
             }
 
-            PanelSectionToggle rendererToggle = PanelSectionToggle.CreateNewEntry(container);
-            rendererToggle.SetTitle(BasisLocalization.Get("settings.graphics.renderer.title"));
-
-            PanelElementDescriptor group =
-                PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, container);
-            // The collapse bar carries the section title, so the group header is left holding the
-            // running-API line alone rather than printing the name twice.
-            group.SetTitle(string.Empty);
-            group.SetDescription(BasisLocalization.Get("settings.graphics.renderer.description",
-                BasisGraphicsApiSelection.CurrentDisplayName));
-            rendererToggle.RegisterContentContainer(group);
-
-            PanelDropdown dropdownGraphicsApi = PanelDropdown.CreateNewEntry(group.ContentParent);
-            dropdownGraphicsApi.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.renderer.api.tooltip"));
+            PanelDropdown dropdownGraphicsApi = PanelDropdown.CreateNewEntry(content);
+            dropdownGraphicsApi.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.renderer.description",
+                BasisGraphicsApiSelection.CurrentDisplayName) + "\n" + BasisLocalization.Get("settings.graphics.renderer.api.tooltip"));
+            dropdownGraphicsApi.Descriptor.AddSearchWords("settings.graphics.renderer.title");
 
             List<string> apiIds = new List<string>();
             List<string> apiLabels = new List<string>();
@@ -3324,17 +3236,12 @@ namespace Basis.BasisUI
                 };
             }
 
-            PanelToggle toggleDx12Warning = PanelToggle.CreateNewEntry(group.ContentParent);
+            PanelToggle toggleDx12Warning = PanelToggle.CreateNewEntry(content);
             toggleDx12Warning.AssignBinding(BasisSettingsDefaults.Dx12Warning);
             toggleDx12Warning.Descriptor.SetTitle(BasisLocalization.Get("settings.graphics.renderer.dx12Warning"));
             toggleDx12Warning.Descriptor.SetTooltip(BasisLocalization.Get("settings.graphics.renderer.dx12Warning.tooltip"));
 
-            // Nested inside the Renderer section, under the API dropdown: explicit APIs only, so it
-            // only appears alongside an API that actually needs it, not as its own page-level row.
-            BuildPsoCacheSection(group.ContentParent);
-
-            PanelSectionToggleHelpers.FinalizeCollapsibleGroup(rendererToggle, group, false,
-                _ => PanelElementDescriptor.RebuildLayoutChain(group.ContentParent, container));
+            BuildPsoCacheSection(content);
         }
 
         /// <summary>
@@ -3594,7 +3501,19 @@ namespace Basis.BasisUI
                     sliderChatDuration.Descriptor.SetActive(enabled);
                     RebuildChatRows();
                 };
-            }, false, visible =>
+
+                PanelToggle toggleJoinNotifications = PanelToggle.CreateNewEntry(container);
+                toggleJoinNotifications.Descriptor.SetTitle(BasisLocalization.Get("settings.chat.joinNotifications"));
+                toggleJoinNotifications.Descriptor.SetTooltip(BasisLocalization.Get("settings.chat.joinNotifications.tooltip"));
+                toggleJoinNotifications.AssignBinding(BasisSettingsDefaults.JoinNotifications);
+                toggleJoinNotifications.Descriptor.AddSearchWords("settings.chat.notifications.title");
+
+                PanelToggle toggleLeaveNotifications = PanelToggle.CreateNewEntry(container);
+                toggleLeaveNotifications.Descriptor.SetTitle(BasisLocalization.Get("settings.chat.leaveNotifications"));
+                toggleLeaveNotifications.Descriptor.SetTooltip(BasisLocalization.Get("settings.chat.leaveNotifications.tooltip"));
+                toggleLeaveNotifications.AssignBinding(BasisSettingsDefaults.LeaveNotifications);
+                toggleLeaveNotifications.Descriptor.AddSearchWords("settings.chat.notifications.title");
+            }, true, visible =>
             {
                 // Section expand re-shows every row; re-apply the chat-disabled gate.
                 if (visible && chatTextField != null)
@@ -3606,14 +3525,6 @@ namespace Basis.BasisUI
                 }
                 RebuildChatRows();
             });
-
-            BuildInteractionsSection(container);
-            if (BasisSettingsDefaults.ShowDeveloperTab.RawValue)
-            {
-                BuildGrabbingSection(container);
-            }
-            BuildHudSection(container);
-            BuildCameraSection(container);
 
             void OnEndEndit(string message)
             {
@@ -3640,27 +3551,20 @@ namespace Basis.BasisUI
                 }
             }
 
-            PanelSectionToggleHelpers.CreateDeferredBoxedSection(container,
-                BasisLocalization.Get("settings.chat.notifications.title"), container =>
-            {
-                PanelToggle toggleJoinNotifications = PanelToggle.CreateNewEntry(container);
-                toggleJoinNotifications.Descriptor.SetTitle(BasisLocalization.Get("settings.chat.joinNotifications"));
-                toggleJoinNotifications.Descriptor.SetTooltip(BasisLocalization.Get("settings.chat.joinNotifications.tooltip"));
-                toggleJoinNotifications.AssignBinding(BasisSettingsDefaults.JoinNotifications);
-
-                PanelToggle toggleLeaveNotifications = PanelToggle.CreateNewEntry(container);
-                toggleLeaveNotifications.Descriptor.SetTitle(BasisLocalization.Get("settings.chat.leaveNotifications"));
-                toggleLeaveNotifications.Descriptor.SetTooltip(BasisLocalization.Get("settings.chat.leaveNotifications.tooltip"));
-                toggleLeaveNotifications.AssignBinding(BasisSettingsDefaults.LeaveNotifications);
-            }, _ => descriptor.ForceRebuild());
-
             // What gets written into a photo file used to sit here, under Chat. It belongs to the
             // camera, so it now lives in the Camera Settings panel's Advanced tab — see
             // BasisHandHeldCameraPanelProvider.BuildPhotoMetadataGroup. Its localization keys still
             // read settings.chat.camera.* because they carry sixteen translations.
 
             SettingsProviderNamePlate.BuildNamePlateContent(container, descriptor);
-            BuildAppearanceContent(container, descriptor);
+            BuildMenuSection(container);
+            BuildAppearanceContent(container);
+            BuildHudSection(container);
+            BuildInteractionsSection(container);
+            if (BasisSettingsDefaults.ShowDeveloperTab.RawValue)
+            {
+                BuildGrabbingSection(container);
+            }
             SettingsProviderBottleneckHints.Bind(descriptor);
             descriptor.OnInstanceReleased += () => SettingsProviderBottleneckHints.Release(descriptor);
 
@@ -3670,40 +3574,84 @@ namespace Basis.BasisUI
             return tab;
         }
 
-        private static void BuildAppearanceContent(RectTransform container, PanelElementDescriptor tabDescriptor = null)
+        private static void BuildMenuSection(RectTransform container)
         {
-            PanelSectionToggle menuStylesToggle = PanelSectionToggle.CreateNewEntry(container);
-            menuStylesToggle.SetTitle(BasisLocalization.Get("settings.chat.menuStyles.title"));
-            int menuStylesStart = container.childCount;
-            RectTransform content = container;
-
-            PanelDropdown menuStyle = PanelDropdown.CreateNewEntry(content);
-            menuStyle.Descriptor.SetTitle(BasisLocalization.Get("settings.chat.menuStyle"));
-            menuStyle.Descriptor.SetTooltip(BasisLocalization.Get("settings.chat.menuStyle.tooltip"));
-            menuStyle.AssignLocalizedEntries(
-                new List<string> { BasisSettingsDefaults.MenuStyleModern, BasisSettingsDefaults.MenuStyleClassic },
-                new List<string> { "settings.chat.menuStyle.modern", "settings.chat.menuStyle.classic" });
-            menuStyle.AssignBinding(BasisSettingsDefaults.MenuStyle);
-            menuStyle.OnValueChanged += SettingsProviderUIStyle.ApplyMenuStyle;
-
-            PanelToggle reducedMotion = PanelToggle.CreateNewEntry(content);
-            reducedMotion.Descriptor.SetTitle(BasisLocalization.Get("settings.chat.reducedMotion"));
-            reducedMotion.Descriptor.SetTooltip(BasisLocalization.Get("settings.chat.reducedMotion.tooltip"));
-            reducedMotion.AssignBinding(BasisSettingsDefaults.MenuReducedMotion);
-            reducedMotion.OnValueChanged += value => Basis.BasisUI.Styling.UiLook.ReducedMotion = value;
-
-            PanelSectionToggleHelpers.CreateDeferredBoxedSection(content,
-                BasisLocalization.Get("settings.chat.raycast.title"), content =>
+            PanelSectionToggleHelpers.CreateDeferredBoxedSection(container,
+                BasisLocalization.Get("settings.controls.keyboard.menu"), content =>
             {
+                PanelToggle toggleRememberMenuState = PanelToggle.CreateNewEntry(content);
+                toggleRememberMenuState.AssignBinding(BasisSettingsDefaults.RememberMenuState);
+                toggleRememberMenuState.Descriptor.SetTitle(BasisLocalization.Get("settings.general.rememberMenuState"));
+                toggleRememberMenuState.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.rememberMenuState.tooltip"));
+                toggleRememberMenuState.Descriptor.AddSearchWords("settings.general.interactions.title");
+
+                PanelToggle toggleMenuTeleport = PanelToggle.CreateNewEntry(content);
+                toggleMenuTeleport.AssignBinding(BasisSettingsDefaults.MenuTeleport);
+                toggleMenuTeleport.Descriptor.SetTitle(BasisLocalization.Get("settings.general.menuTeleport"));
+                toggleMenuTeleport.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.menuTeleport.tooltip"));
+                toggleMenuTeleport.Descriptor.AddSearchWords("settings.general.interactions.title");
+
+                PanelSlider sliderMenuTeleportDistance = PanelSlider.CreateEntryAndBind(
+                    content,
+                    PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.general.menuTeleportDistance"), 0.75f, 5f, false, 2, ValueDisplayMode.Meters),
+                    BasisSettingsDefaults.MenuTeleportDistance);
+                sliderMenuTeleportDistance.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.menuTeleportDistance.tooltip"));
+                sliderMenuTeleportDistance.Descriptor.AddSearchWords("settings.general.interactions.title");
+
+                sliderMenuTeleportDistance.Descriptor.SetActive(BasisSettingsDefaults.MenuTeleport.RawValue);
+                toggleMenuTeleport.OnValueChanged += val =>
+                {
+                    sliderMenuTeleportDistance.Descriptor.SetActive(val);
+                    PanelElementDescriptor.RebuildLayoutChain(content, container);
+                };
+
+                PanelToggle toggleUIHaptics = PanelToggle.CreateNewEntry(content);
+                toggleUIHaptics.AssignBinding(BasisSettingsDefaults.UIHaptics);
+                toggleUIHaptics.Descriptor.SetTitle(BasisLocalization.Get("settings.general.uiHaptics"));
+                toggleUIHaptics.Descriptor.SetTooltip(BasisLocalization.Get("settings.general.uiHaptics.tooltip"));
+                toggleUIHaptics.Descriptor.AddSearchWords("settings.general.interactions.title");
+
                 PanelSlider sliderRaycastSize = PanelSlider.CreateEntryAndBind(
                     content,
                     PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.chat.raycast.size"), 0.25f, 4f, false, 2, ValueDisplayMode.Raw),
                     BasisSettingsDefaults.RaycastLineWidth);
                 sliderRaycastSize.Descriptor.SetTooltip(BasisLocalization.Get("settings.chat.raycast.size.tooltip"));
+                sliderRaycastSize.Descriptor.AddSearchWords("settings.chat.raycast.title");
                 sliderRaycastSize.SliderComponent.onValueChanged.AddListener(Basis.Scripts.UI.BasisRaycastLineCustomization.PreviewWidth);
-            }, _ => tabDescriptor?.ForceRebuild());
+            });
+        }
 
-            PanelSectionToggleHelpers.CreateDeferredBoxedSection(content,
+        private static void BuildAppearanceContent(RectTransform container)
+        {
+            PanelSectionToggleHelpers.CreateDeferredBoxedSection(container,
+                BasisLocalization.Get("settings.chat.menuStyles.title"), content =>
+            {
+                PanelDropdown menuStyle = PanelDropdown.CreateNewEntry(content);
+                menuStyle.Descriptor.SetTitle(BasisLocalization.Get("settings.chat.menuStyle"));
+                menuStyle.Descriptor.SetTooltip(BasisLocalization.Get("settings.chat.menuStyle.tooltip"));
+                menuStyle.AssignLocalizedEntries(
+                    new List<string> { BasisSettingsDefaults.MenuStyleModern, BasisSettingsDefaults.MenuStyleClassic },
+                    new List<string> { "settings.chat.menuStyle.modern", "settings.chat.menuStyle.classic" });
+                menuStyle.AssignBinding(BasisSettingsDefaults.MenuStyle);
+                menuStyle.OnValueChanged += SettingsProviderUIStyle.ApplyMenuStyle;
+
+                PanelToggle reducedMotion = PanelToggle.CreateNewEntry(content);
+                reducedMotion.Descriptor.SetTitle(BasisLocalization.Get("settings.chat.reducedMotion"));
+                reducedMotion.Descriptor.SetTooltip(BasisLocalization.Get("settings.chat.reducedMotion.tooltip"));
+                reducedMotion.AssignBinding(BasisSettingsDefaults.MenuReducedMotion);
+                reducedMotion.OnValueChanged += value => Basis.BasisUI.Styling.UiLook.ReducedMotion = value;
+
+                PanelToggle toggleWhiteEdge = PanelToggle.CreateNewEntry(content);
+                toggleWhiteEdge.Descriptor.SetTitle(BasisLocalization.Get("settings.chat.menuEdge.white"));
+                toggleWhiteEdge.Descriptor.SetTooltip(BasisLocalization.Get("settings.chat.menuEdge.white.tooltip"));
+                toggleWhiteEdge.Descriptor.AddSearchWords("settings.chat.menuEdge.title");
+                toggleWhiteEdge.AssignBinding(BasisSettingsDefaults.MenuEdgeWhite);
+                toggleWhiteEdge.OnValueChanged += (val) => SettingsProviderUIStyle.ApplyEdgeColor(val);
+
+                BuildMenuBackgroundRows(content, container);
+            });
+
+            PanelSectionToggleHelpers.CreateDeferredBoxedSection(container,
                 BasisLocalization.Get("settings.chat.uicolors.title"), content =>
             {
                 Color raycastColorInit = Basis.Scripts.UI.BasisRaycastLineCustomization.ParseColor(BasisSettingsDefaults.RaycastLineColor.RawValue)
@@ -3726,43 +3674,6 @@ namespace Basis.BasisUI
                     BasisLocalization.Get("settings.chat.pickup.lineColor"),
                     BasisSettingsDefaults.PickupLineColor, pickupLineColorInit,
                     c => Basis.Scripts.UI.BasisRaycastLineCustomization.PreviewInteractionLineColor(c));
-            }, _ => tabDescriptor?.ForceRebuild());
-
-            PanelSectionToggleHelpers.CreateDeferredBoxedSection(content,
-                BasisLocalization.Get("settings.chat.menuEdge.title"), content =>
-            {
-                PanelToggle toggleWhiteEdge = PanelToggle.CreateNewEntry(content);
-                toggleWhiteEdge.Descriptor.SetTitle(BasisLocalization.Get("settings.chat.menuEdge.white"));
-                toggleWhiteEdge.Descriptor.SetTooltip(BasisLocalization.Get("settings.chat.menuEdge.white.tooltip"));
-                toggleWhiteEdge.AssignBinding(BasisSettingsDefaults.MenuEdgeWhite);
-                toggleWhiteEdge.OnValueChanged += (val) => SettingsProviderUIStyle.ApplyEdgeColor(val);
-            }, _ => tabDescriptor?.ForceRebuild());
-
-            BuildMenuBackgroundContent(content, tabDescriptor);
-
-            PanelSectionToggleHelpers.FinalizeFlatSectionFromIndex(menuStylesToggle, container, menuStylesStart, false,
-                _ => tabDescriptor?.ForceRebuild());
-        }
-
-        private static void BuildMenuBackgroundContent(RectTransform content, PanelElementDescriptor tabDescriptor = null)
-        {
-            PanelSectionToggleHelpers.CreateDeferredBoxedSection(content,
-                BasisLocalization.Get("settings.chat.menuBackground.title"), content =>
-            {
-                AddMenuBackgroundSlider(content, "accentAmount", 0f, 1f, false, 2, ValueDisplayMode.Raw,
-                    BasisSettingsDefaults.MenuBGAccentAmount, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewAccentAmount);
-                AddMenuBackgroundSlider(content, "accentFeather", 0f, 1f, false, 2, ValueDisplayMode.Raw,
-                    BasisSettingsDefaults.MenuBGAccentFeather, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewAccentFeather);
-                AddMenuBackgroundSlider(content, "accentSoftness", 0.25f, 4f, false, 2, ValueDisplayMode.Raw,
-                    BasisSettingsDefaults.MenuBGAccentSoftness, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewAccentSoftness);
-                AddMenuBackgroundSlider(content, "brandGradient", 0f, 1f, false, 2, ValueDisplayMode.Raw,
-                    BasisSettingsDefaults.MenuBGBrandGradient, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewBrandGradient);
-                AddMenuBackgroundSlider(content, "gradientCycle", 2f, 60f, false, 1, ValueDisplayMode.Raw,
-                    BasisSettingsDefaults.MenuBGGradientCycle, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewGradientCycle);
-                AddMenuBackgroundSlider(content, "animationSpeed", 0f, 4f, false, 2, ValueDisplayMode.Raw,
-                    BasisSettingsDefaults.MenuBGAnimationSpeed, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewAnimationSpeed);
-                AddMenuBackgroundSlider(content, "sheen", 0f, 1f, false, 2, ValueDisplayMode.Raw,
-                    BasisSettingsDefaults.MenuBGSheen, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewSheen);
 
                 Color cursorGlowColorInit = Basis.Scripts.UI.BasisUIBackgroundCustomization.ParseColor(BasisSettingsDefaults.MenuBGCursorGlowColor.RawValue)
                     ?? Basis.Scripts.UI.BasisUIBackgroundCustomization.DefaultCursorGlowSwatch;
@@ -3770,32 +3681,67 @@ namespace Basis.BasisUI
                     BasisLocalization.Get("settings.chat.menuBackground.cursorGlowColor"),
                     BasisSettingsDefaults.MenuBGCursorGlowColor, cursorGlowColorInit,
                     c => Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewCursorGlowColor(c));
-            }, _ => tabDescriptor?.ForceRebuild());
-
-            PanelSectionToggleHelpers.CreateDeferredBoxedSection(content,
-                BasisLocalization.Get("settings.chat.menuBackground.pointer.title"), content =>
-            {
-                AddMenuBackgroundSlider(content, "cursorGlow", 0f, 2f, false, 2, ValueDisplayMode.Raw,
-                    BasisSettingsDefaults.MenuBGCursorGlow, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewCursorGlow);
-                AddMenuBackgroundSlider(content, "cursorGlowRadius", 0.02f, 2f, false, 2, ValueDisplayMode.Meters,
-                    BasisSettingsDefaults.MenuBGCursorGlowRadius, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewCursorGlowRadius);
-            }, _ => tabDescriptor?.ForceRebuild());
-
-            PanelSectionToggleHelpers.CreateDeferredBoxedSection(content,
-                BasisLocalization.Get("settings.chat.menuBackground.finish.title"), content =>
-            {
-                AddMenuBackgroundSlider(content, "vignette", 0f, 1f, false, 2, ValueDisplayMode.Raw,
-                    BasisSettingsDefaults.MenuBGVignette, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewVignette);
-                AddMenuBackgroundSlider(content, "exposure", 0.25f, 3f, false, 2, ValueDisplayMode.Raw,
-                    BasisSettingsDefaults.MenuBGExposure, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewExposure);
-                AddMenuBackgroundSlider(content, "grain", 0f, 16f, false, 1, ValueDisplayMode.Raw,
-                    BasisSettingsDefaults.MenuBGGrain, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewGrain);
-                AddMenuBackgroundSlider(content, "grainScale", 64f, 4096f, true, 0, ValueDisplayMode.Raw,
-                    BasisSettingsDefaults.MenuBGGrainScale, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewGrainScale);
-            }, _ => tabDescriptor?.ForceRebuild());
+            });
         }
 
-        private static void AddMenuBackgroundSlider(Component parent, string key, float min, float max,
+        // One value for each slider in BuildMenuBackgroundRows, in its order. Standard stands for the defaults.
+        private static readonly PanelPresetRow.Preset[] MenuBackgroundPresets =
+        {
+            new PanelPresetRow.Preset("Standard", "settings.bodyTracking.smoothing.preset.standard"),
+            new PanelPresetRow.Preset("Still", "settings.chat.menuBackground.preset.still",
+                new[] { 0.2f, 1f, 1.75f, 1f, 15f, 0f, 0.135f, 0.18f, 0.3f, 0.4f, 0.84f, 3f, 900f }),
+            new PanelPresetRow.Preset("Plain", "settings.chat.menuBackground.preset.plain",
+                new[] { 0f, 1f, 1.75f, 0f, 15f, 0f, 0f, 0f, 0.3f, 0f, 0.84f, 3f, 900f }),
+            new PanelPresetRow.Preset("Vivid", "settings.chat.menuBackground.preset.vivid",
+                new[] { 0.45f, 1f, 1.5f, 1f, 12f, 1.5f, 0.3f, 0.35f, 0.4f, 0.3f, 1f, 3f, 900f }),
+        };
+
+        private static void BuildMenuBackgroundRows(RectTransform content, RectTransform page)
+        {
+            PanelDropdown look = PanelPresetRow.Create(content,
+                "settings.chat.menuBackground.title", "settings.chat.menuBackground.preset.tooltip", MenuBackgroundPresets);
+            look.Descriptor.AddSearchWords("settings.chat.menuBackground.pointer.title", "settings.chat.menuBackground.finish.title");
+
+            PanelSlider[] sliders =
+            {
+                AddMenuBackgroundSlider(content, "accentAmount", 0f, 1f, false, 2, ValueDisplayMode.Raw,
+                    BasisSettingsDefaults.MenuBGAccentAmount, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewAccentAmount),
+                AddMenuBackgroundSlider(content, "accentFeather", 0f, 1f, false, 2, ValueDisplayMode.Raw,
+                    BasisSettingsDefaults.MenuBGAccentFeather, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewAccentFeather),
+                AddMenuBackgroundSlider(content, "accentSoftness", 0.25f, 4f, false, 2, ValueDisplayMode.Raw,
+                    BasisSettingsDefaults.MenuBGAccentSoftness, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewAccentSoftness),
+                AddMenuBackgroundSlider(content, "brandGradient", 0f, 1f, false, 2, ValueDisplayMode.Raw,
+                    BasisSettingsDefaults.MenuBGBrandGradient, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewBrandGradient),
+                AddMenuBackgroundSlider(content, "gradientCycle", 2f, 60f, false, 1, ValueDisplayMode.Raw,
+                    BasisSettingsDefaults.MenuBGGradientCycle, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewGradientCycle),
+                AddMenuBackgroundSlider(content, "animationSpeed", 0f, 4f, false, 2, ValueDisplayMode.Raw,
+                    BasisSettingsDefaults.MenuBGAnimationSpeed, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewAnimationSpeed),
+                AddMenuBackgroundSlider(content, "sheen", 0f, 1f, false, 2, ValueDisplayMode.Raw,
+                    BasisSettingsDefaults.MenuBGSheen, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewSheen),
+                AddMenuBackgroundSlider(content, "cursorGlow", 0f, 2f, false, 2, ValueDisplayMode.Raw,
+                    BasisSettingsDefaults.MenuBGCursorGlow, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewCursorGlow),
+                AddMenuBackgroundSlider(content, "cursorGlowRadius", 0.02f, 2f, false, 2, ValueDisplayMode.Meters,
+                    BasisSettingsDefaults.MenuBGCursorGlowRadius, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewCursorGlowRadius),
+                AddMenuBackgroundSlider(content, "vignette", 0f, 1f, false, 2, ValueDisplayMode.Raw,
+                    BasisSettingsDefaults.MenuBGVignette, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewVignette),
+                AddMenuBackgroundSlider(content, "exposure", 0.25f, 3f, false, 2, ValueDisplayMode.Raw,
+                    BasisSettingsDefaults.MenuBGExposure, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewExposure),
+                AddMenuBackgroundSlider(content, "grain", 0f, 16f, false, 1, ValueDisplayMode.Raw,
+                    BasisSettingsDefaults.MenuBGGrain, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewGrain),
+                AddMenuBackgroundSlider(content, "grainScale", 64f, 4096f, true, 0, ValueDisplayMode.Raw,
+                    BasisSettingsDefaults.MenuBGGrainScale, Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewGrainScale),
+            };
+
+            PanelPresetRow.Bind(look, MenuBackgroundPresets, sliders, custom =>
+            {
+                for (int i = 0; i < sliders.Length; i++)
+                {
+                    sliders[i].Descriptor.SetActive(custom);
+                }
+            }, () => PanelElementDescriptor.RebuildLayoutChain(content, page));
+        }
+
+        private static PanelSlider AddMenuBackgroundSlider(Component parent, string key, float min, float max,
             bool wholeNumbers, int decimalPlaces, ValueDisplayMode displayMode,
             BasisSettingsBinding<float> binding, UnityEngine.Events.UnityAction<float> preview)
         {
@@ -3806,6 +3752,7 @@ namespace Basis.BasisUI
                 binding);
             slider.Descriptor.SetTooltip(BasisLocalization.Get("settings.chat.menuBackground." + key + ".tooltip"));
             slider.SliderComponent.onValueChanged.AddListener(preview);
+            return slider;
         }
 
         private static void ResetChatDefaults()

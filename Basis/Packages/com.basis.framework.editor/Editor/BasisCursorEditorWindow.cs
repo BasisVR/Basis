@@ -15,7 +15,8 @@ public class BasisCursorEditorWindow : EditorWindow
     {
         BasisLocks.LookRotation,
         BasisLocks.Movement,
-        BasisLocks.Crouching
+        BasisLocks.Crouching,
+        BasisLocks.DesktopPointer
     };
 
     [MenuItem("Basis/Settings/Cursor", false, 401)]

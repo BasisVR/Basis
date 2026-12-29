@@ -354,7 +354,8 @@ namespace Basis.BasisUI
             if (descriptor == null || string.IsNullOrEmpty(query)) return false;
             return Contains(descriptor.Title, query)
                 || Contains(descriptor.Description, query)
-                || Contains(descriptor.Tooltip, query);
+                || Contains(descriptor.Tooltip, query)
+                || Contains(descriptor.SearchWords, query);
         }
 
         private static bool Contains(string value, string query) =>
@@ -605,15 +606,18 @@ namespace Basis.BasisUI
             string title = descriptor.Title;
             string description = descriptor.Description;
             string tooltip = descriptor.Tooltip;
+            string searchWords = descriptor.SearchWords;
 
             bool hasTitle = !string.IsNullOrEmpty(title);
             bool hasDescription = !string.IsNullOrEmpty(description);
             bool hasTooltip = !string.IsNullOrEmpty(tooltip);
-            if (!hasTitle && !hasDescription && !hasTooltip) return null;
+            bool hasSearchWords = !string.IsNullOrEmpty(searchWords);
+            if (!hasTitle && !hasDescription && !hasTooltip && !hasSearchWords) return null;
 
             string joined = hasTitle ? title : string.Empty;
             if (hasDescription) joined = joined.Length == 0 ? description : joined + "\n" + description;
             if (hasTooltip) joined = joined.Length == 0 ? tooltip : joined + "\n" + tooltip;
+            if (hasSearchWords) joined = joined.Length == 0 ? searchWords : joined + "\n" + searchWords;
             return joined.ToLowerInvariant();
         }
 
@@ -1175,6 +1179,10 @@ namespace Basis.BasisUI
                 PanelElementDescriptor descriptor = _descriptorBuffer[i];
                 if (descriptor == null || _exempt.Contains(descriptor.gameObject)) continue;
                 if (!string.Equals(descriptor.Title, title, StringComparison.OrdinalIgnoreCase)) continue;
+                if (descriptor.SearchStandIn != null && !descriptor.gameObject.activeSelf)
+                {
+                    descriptor = descriptor.SearchStandIn;
+                }
 
                 if (descriptor.gameObject.activeInHierarchy)
                 {

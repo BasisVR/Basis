@@ -82,30 +82,46 @@ public static class SettingsProviderPlatform
             }
         }
 
+        Action refreshModeButtons = null;
         if (availableModes.Count > 0)
         {
             foreach (string mode in availableModes)
             {
                 string capturedMode = mode;
                 string displayName = GetModeDisplayName(capturedMode);
-                bool isActive = string.Equals(currentMode, capturedMode, System.StringComparison.Ordinal);
-                string suffix = isActive ? $" <color=green>[{BasisLocalization.Get("settings.platform.activeTag")}]</color>" : "";
+                bool IsActive() => string.Equals(currentMode, capturedMode, StringComparison.Ordinal);
 
                 PanelButton modeButton = PanelButton.CreateNew(infoGroup.ContentParent);
-                modeButton.Descriptor.SetTitle(BasisLocalization.Get("settings.platform.switchTo", displayName) + suffix);
                 modeButton.Descriptor.SetTooltip(BasisLocalization.Get("settings.platform.switchTo.tooltip"));
                 modeButton.Descriptor.SetDescription(GetModeDescription(capturedMode));
 
-                // A VR runtime that is already up cannot be handed over to the other one inside
-                // the session, so that entry is greyed out rather than left to fail on click.
-                if (!isActive && !BasisDeviceManagement.CanEnterMode(capturedMode, out string blockedReason))
+                // The running mode is greyed out, as there is nothing to switch to. A VR runtime that is
+                // already up cannot be handed over to the other one inside the session, so that entry is
+                // greyed out too rather than left to fail on click.
+                void Refresh()
                 {
-                    modeButton.SetInteractable(false, blockedReason);
+                    bool active = IsActive();
+                    string suffix = active ? $" <color=green>[{BasisLocalization.Get("settings.platform.activeTag")}]</color>" : "";
+                    modeButton.Descriptor.SetTitle(BasisLocalization.Get("settings.platform.switchTo", displayName) + suffix);
+                    if (active)
+                    {
+                        modeButton.SetInteractable(false, BasisLocalization.Get("settings.platform.deviceMode.description"));
+                    }
+                    else
+                    {
+                        bool canEnter = BasisDeviceManagement.CanEnterMode(capturedMode, out string blockedReason);
+                        modeButton.SetInteractable(canEnter, blockedReason);
+                    }
                 }
+                Refresh();
+                refreshModeButtons += Refresh;
 
                 modeButton.OnClicked += () =>
                 {
-                    if (isActive) return;
+                    if (IsActive())
+                    {
+                        return;
+                    }
                     BasisMainMenu.Instance.OpenDialogue(BasisLocalization.Get("settings.platform.switchTo", displayName),
                         BasisLocalization.Get("settings.platform.switchTo.confirm", displayName),
                         BasisLocalization.Get("settings.platform.switchTo", displayName),
@@ -123,11 +139,17 @@ public static class SettingsProviderPlatform
         PanelSectionToggleHelpers.FinalizeCollapsibleGroup(deviceModeToggle, infoGroup, true, onExpandedChanged);
         void ShowMode(string mode)
         {
+            currentMode = mode;
             deviceModeToggle.SetTitle($"{BasisLocalization.Get("settings.platform.activeMode")} - {GetModeDisplayName(mode)}");
         }
+        void OnModeChanged(string mode)
+        {
+            ShowMode(mode);
+            refreshModeButtons?.Invoke();
+        }
         ShowMode(currentMode);
-        BasisDeviceManagement.OnBootModeChanged += ShowMode;
-        deviceModeToggle.OnInstanceReleased += () => BasisDeviceManagement.OnBootModeChanged -= ShowMode;
+        BasisDeviceManagement.OnBootModeChanged += OnModeChanged;
+        deviceModeToggle.OnInstanceReleased += () => BasisDeviceManagement.OnBootModeChanged -= OnModeChanged;
     }
 
     private static string GetModeDisplayName(string mode) => BasisXRRuntimeNotice.ModeDisplayName(mode);

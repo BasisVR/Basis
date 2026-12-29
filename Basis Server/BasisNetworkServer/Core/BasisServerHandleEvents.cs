@@ -1692,7 +1692,7 @@ namespace BasisServerHandle
             // and have the prop permission checked instead.
             if (!BasisNetworkResourceManagement.UshortNetworkDatabase.TryGetValue(UnLoadResource.LoadedNetID, out LocalLoadResource TargetResource))
             {
-                BNL.LogError($"Trying to unload an object that does not exist! ID Provided was [{UnLoadResource.LoadedNetID}]");
+                BNLThrottle.Log("resources.unload.gone", $"Nothing to unload, already gone: [{UnLoadResource.LoadedNetID}]");
                 return;
             }
 

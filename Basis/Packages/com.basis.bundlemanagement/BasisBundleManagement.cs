@@ -445,12 +445,15 @@ public static class BasisBundleManagement
             try
             {
                 string temporary = cachePath + ".part";
-                File.WriteAllBytes(temporary, sectionBytes);
-                if (File.Exists(cachePath))
+                await BasisTasks.Run(() =>
                 {
-                    File.Delete(cachePath);
-                }
-                File.Move(temporary, cachePath);
+                    File.WriteAllBytes(temporary, sectionBytes);
+                    if (File.Exists(cachePath))
+                    {
+                        File.Delete(cachePath);
+                    }
+                    File.Move(temporary, cachePath);
+                });
             }
             catch (Exception exception)
             {

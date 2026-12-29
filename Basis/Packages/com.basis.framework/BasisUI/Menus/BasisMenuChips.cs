@@ -440,7 +440,6 @@ namespace Basis.BasisUI
             chip.Group.interactable = chip.Group.blocksRaycasts = false;
             chip.Body = CreateShape("Body", rect, Radius, UiShape.Finish.Panel);
             BasisWorldPanelKit.Stretch(chip.Body.rectTransform);
-            chip.Object.SetActive(false);
             return chip;
         }
         private Image CreateShape(string name, RectTransform parent, float radius, UiShape.Finish finish)
@@ -485,6 +484,8 @@ namespace Basis.BasisUI
             _tipLabel.alignment = TextAlignmentOptions.Center;
             _tipLabel.textWrappingMode = TextWrappingModes.Normal;
             _tipLabel.overflowMode = TextOverflowModes.Overflow;
+            // Only now: a text that was never active measures itself too small.
+            _tip.Object.SetActive(false);
         }
         private void CreateLoading()
         {
@@ -522,6 +523,7 @@ namespace Basis.BasisUI
             _loadPercent.rectTransform.offsetMax = new Vector2(-LoadingInset, 0f);
             _loadPercent.alignment = TextAlignmentOptions.MidlineRight;
             _loadPercent.textWrappingMode = TextWrappingModes.NoWrap;
+            _load.Object.SetActive(false);
         }
     }
 }

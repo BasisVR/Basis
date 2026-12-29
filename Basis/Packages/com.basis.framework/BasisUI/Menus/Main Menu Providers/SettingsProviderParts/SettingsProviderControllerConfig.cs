@@ -13,8 +13,8 @@ using static BasisActionDriver;
 
 public static class SettingsProviderControllerConfig
 {
-    // Layout, top to bottom: the everyday settings first (General, then Turning in VR or
-    // Keyboard Bindings on desktop), then the VR tuning sections, then bindings and placement.
+    // Layout, top to bottom: the everyday settings, open, then Pointer and Finger Touch in VR or
+    // Keyboard Bindings on desktop, then bindings and placement, and last what few ever change.
     // Sections that only make sense on one input mode are not built on the other.
     public static PanelTabPage OpenControllerConfig(PanelTabGroup tabGroup)
     {
@@ -52,6 +52,8 @@ public static class SettingsProviderControllerConfig
 
             if (isVR)
             {
+                AddTurningRows(group);
+
                 PanelDropdown dropdownOneHanded = PanelDropdown.CreateNewEntry(group);
                 dropdownOneHanded.Descriptor.SetTitle(BasisLocalization.Get("settings.controls.oneHanded"));
                 dropdownOneHanded.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.oneHanded.tooltip"));
@@ -83,13 +85,12 @@ public static class SettingsProviderControllerConfig
                 toggleQuestControllerFix.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.questControllerFix.tooltip"));
                 toggleQuestControllerFix.AssignBinding(BasisSettingsDefaults.QuestControllerFix);
             }
-        });
 
-        BuildMovementSection(container);
+            AddMovementRows(group);
+        }, true, "settings.controls.turning.title", "settings.controls.movement.title");
 
         if (isVR)
         {
-            BuildTurningSection(container);
             BuildPointerSection(container);
         }
 
@@ -98,17 +99,9 @@ public static class SettingsProviderControllerConfig
             SettingsProviderKeyboardBindings.BuildKeyboardBindingsUI(tab);
         }
 
-        // VR tuning: none of these have a desktop equivalent (no triggers, sticks or fingertips).
         if (isVR)
         {
             BuildFingerTouchSection(container);
-            BuildTriggerSection(container);
-            BuildThumbstickSection(container);
-
-            // Joystick slider binding — hand a slider to a thumbstick and tune it away from the menu.
-            SettingsProviderKeyboardBindings.CreateCollapsibleSection(
-                container, BasisLocalization.Get("settings.controls.joystickBind.title"),
-                BasisLocalization.Get("settings.controls.joystickBind.description"), BuildJoystickBindSection);
         }
 
         SettingsProviderKeyboardBindings.CreateCollapsibleSection(
@@ -130,9 +123,8 @@ public static class SettingsProviderControllerConfig
 
             PanelSlider sliderGridSnapSize = PanelSlider.CreateEntryAndBind(
                 group,
-                new PanelSlider.SliderSettings(
+                PanelSlider.SliderSettings.Advanced(
                     BasisLocalization.Get("settings.developer.gridSnap.size"),
-                    BasisLocalization.Get("settings.developer.gridSnap.size.description"),
                     0.05f, 5f, false, 2, ValueDisplayMode.Meters),
                 BasisSettingsDefaults.GridSnapSize);
             sliderGridSnapSize.Descriptor.SetTooltip(BasisLocalization.Get("settings.developer.gridSnap.size.tooltip"));
@@ -144,13 +136,32 @@ public static class SettingsProviderControllerConfig
 
             PanelSlider sliderRotationSnapDegrees = PanelSlider.CreateEntryAndBind(
                 group,
-                new PanelSlider.SliderSettings(
+                PanelSlider.SliderSettings.Advanced(
                     BasisLocalization.Get("settings.developer.gridSnap.rotation"),
-                    BasisLocalization.Get("settings.developer.gridSnap.rotation.description"),
                     1f, 90f, false, 1, ValueDisplayMode.Degrees),
                 BasisSettingsDefaults.RotationSnapDegrees);
             sliderRotationSnapDegrees.Descriptor.SetTooltip(BasisLocalization.Get("settings.developer.gridSnap.rotation.tooltip"));
+
+            void ShowSnapSizes()
+            {
+                sliderGridSnapSize.Descriptor.SetActive(toggleForceGridSnap.Value);
+                sliderRotationSnapDegrees.Descriptor.SetActive(toggleForceRotationSnap.Value);
+            }
+            void ShowSnapSizesAndLayout(bool _)
+            {
+                ShowSnapSizes();
+                group.ForceRebuild();
+            }
+            ShowSnapSizes();
+            toggleForceGridSnap.OnValueChanged += ShowSnapSizesAndLayout;
+            toggleForceRotationSnap.OnValueChanged += ShowSnapSizesAndLayout;
         });
+
+        // None of these have a desktop equivalent (no triggers, sticks or slider binds).
+        if (isVR)
+        {
+            BuildAdvancedSection(container);
+        }
 
         if (BasisSettingsDefaults.ShowDeveloperTab.RawValue)
         {
@@ -171,79 +182,77 @@ public static class SettingsProviderControllerConfig
         descriptor.ForceRebuild();
         return tab;
     }
-    private static void BuildMovementSection(RectTransform container)
+    private static void AddMovementRows(PanelElementDescriptor group)
     {
-        SettingsProviderKeyboardBindings.CreateCollapsibleSection(
-            container, BasisLocalization.Get("settings.controls.movement.title"), BasisLocalization.Get("settings.controls.movement.description"), group =>
-        {
-            PanelDropdown dropdownSettle = PanelDropdown.CreateNewEntry(group);
-            dropdownSettle.Descriptor.SetTitle(BasisLocalization.Get("settings.controls.movementSettle"));
-            dropdownSettle.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.movementSettle.tooltip"));
-            dropdownSettle.AssignLocalizedEntries(
-                new List<string>
-                {
-                    BasisSettingsDefaults.MovementSettle_DesktopOnly,
-                    BasisSettingsDefaults.MovementSettle_Always,
-                    BasisSettingsDefaults.MovementSettle_Off,
-                },
-                new List<string>
-                {
-                    "settings.controls.movementSettle.desktopOnly",
-                    "settings.controls.movementSettle.always",
-                    "settings.controls.movementSettle.off",
-                });
-            dropdownSettle.AssignBinding(BasisSettingsDefaults.MovementSettle);
+        PanelDropdown dropdownSettle = PanelDropdown.CreateNewEntry(group);
+        dropdownSettle.Descriptor.SetTitle(BasisLocalization.Get("settings.controls.movementSettle"));
+        dropdownSettle.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.movementSettle.tooltip"));
+        dropdownSettle.AssignLocalizedEntries(
+            new List<string>
+            {
+                BasisSettingsDefaults.MovementSettle_DesktopOnly,
+                BasisSettingsDefaults.MovementSettle_Always,
+                BasisSettingsDefaults.MovementSettle_Off,
+            },
+            new List<string>
+            {
+                "settings.controls.movementSettle.desktopOnly",
+                "settings.controls.movementSettle.always",
+                "settings.controls.movementSettle.off",
+            });
+        dropdownSettle.Descriptor.AddSearchWords("settings.controls.movement.title");
+        dropdownSettle.AssignBinding(BasisSettingsDefaults.MovementSettle);
 
-            PanelSlider sliderSettleTime = PanelSlider.CreateEntryAndBind(
-                group,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.controls.movementSettleTime"), 0.1f, 1f, false, 2, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.MovementSettleTime);
-            sliderSettleTime.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.movementSettleTime.tooltip"));
-        });
+        PanelSlider sliderSettleTime = PanelSlider.CreateEntryAndBind(
+            group,
+            PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.controls.movementSettleTime"), 0.1f, 1f, false, 2, ValueDisplayMode.Raw),
+            BasisSettingsDefaults.MovementSettleTime);
+        sliderSettleTime.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.movementSettleTime.tooltip"));
+
+        bool SettleCounts() => dropdownSettle.Value == BasisSettingsDefaults.MovementSettle_Always || (dropdownSettle.Value == BasisSettingsDefaults.MovementSettle_DesktopOnly && !BasisDeviceManagement.IsCurrentModeVR());
+        sliderSettleTime.Descriptor.SetActive(SettleCounts());
+        dropdownSettle.OnValueChanged += _ =>
+        {
+            sliderSettleTime.Descriptor.SetActive(SettleCounts());
+            group.ForceRebuild();
+        };
     }
     /// <summary>
     /// Snap turn on/off, then only the one slider that applies: the snap angle, or the smooth
     /// turn speed.
     /// </summary>
-    private static void BuildTurningSection(RectTransform container)
+    private static void AddTurningRows(PanelElementDescriptor group)
     {
-        SettingsProviderKeyboardBindings.CreateCollapsibleSection(
-            container, BasisLocalization.Get("settings.controls.turning.title"), BasisLocalization.Get("settings.controls.turning.description"), group =>
+        PanelToggle snapturntoggle = PanelToggle.CreateNewEntry(group);
+        snapturntoggle.Descriptor.SetTitle(BasisLocalization.Get("settings.controls.snapTurn.short"));
+        snapturntoggle.Descriptor.AddSearchWords("settings.controls.snapTurn", "settings.controls.turning.title");
+        snapturntoggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.snapTurn.tooltip"));
+        snapturntoggle.AssignBinding(BasisSettingsDefaults.usesnapturn);
+
+        PanelSlider sliderSnapTurnAngle = PanelSlider.CreateEntryAndBind(
+            group,
+            PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.controls.snapTurnAngle"), 0, 120, true, 0, ValueDisplayMode.Degrees),
+            BasisSettingsDefaults.SnapTurnAngle);
+        sliderSnapTurnAngle.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.snapTurnAngle.tooltip"));
+
+        PanelSlider sliderSmoothTurnSpeed = PanelSlider.CreateEntryAndBind(
+            group,
+            PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.controls.smoothTurnSpeed"), 50, 400, true, 0, ValueDisplayMode.Raw),
+            BasisSettingsDefaults.SmoothTurnSpeed);
+        sliderSmoothTurnSpeed.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.smoothTurnSpeed.tooltip"));
+
+        void ApplyTurnMode(bool snapOn)
         {
-            PanelToggle snapturntoggle = PanelToggle.CreateNewEntry(group);
-            snapturntoggle.Descriptor.SetTitle(BasisLocalization.Get("settings.controls.snapTurn"));
-            snapturntoggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.snapTurn.tooltip"));
-            snapturntoggle.AssignBinding(BasisSettingsDefaults.usesnapturn);
-
-            PanelSlider sliderSnapTurnAngle = PanelSlider.CreateEntryAndBind(
-                group,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.controls.snapTurnAngle"), 0, 120, true, 0, ValueDisplayMode.Degrees),
-                BasisSettingsDefaults.SnapTurnAngle);
-            sliderSnapTurnAngle.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.snapTurnAngle.tooltip"));
-
-            PanelSlider sliderSmoothTurnSpeed = PanelSlider.CreateEntryAndBind(
-                group,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.controls.smoothTurnSpeed"), 50, 400, true, 0, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.SmoothTurnSpeed);
-            sliderSmoothTurnSpeed.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.smoothTurnSpeed.tooltip"));
-
-            void ApplyTurnMode(bool snapOn)
-            {
-                sliderSnapTurnAngle.Descriptor.SetActive(snapOn);
-                sliderSmoothTurnSpeed.Descriptor.SetActive(!snapOn);
-            }
-            ApplyTurnMode(BasisSettingsDefaults.usesnapturn.RawValue);
-            snapturntoggle.OnValueChanged += isOn =>
-            {
-                ApplyTurnMode(isOn);
-                group.ForceRebuild();
-            };
-        });
+            sliderSnapTurnAngle.Descriptor.SetActive(snapOn);
+            sliderSmoothTurnSpeed.Descriptor.SetActive(!snapOn);
+        }
+        ApplyTurnMode(BasisSettingsDefaults.usesnapturn.RawValue);
+        snapturntoggle.OnValueChanged += isOn =>
+        {
+            ApplyTurnMode(isOn);
+            group.ForceRebuild();
+        };
     }
-    /// <summary>
-    /// VR finger touch — direct fingertip presses on menus (BasisDirectTouch). The tuning rows only
-    /// show while the feature is on.
-    /// </summary>
     /// <summary>
     /// Hand pointer steadiness. The tuning rows only show while smoothing is on.
     /// </summary>
@@ -287,6 +296,13 @@ public static class SettingsProviderControllerConfig
             toggleCurvedLine.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.pointer.curvedLine.tooltip"));
             toggleCurvedLine.AssignBinding(BasisSettingsDefaults.PointerCurvedLine);
 
+            PanelSlider scrollSpeedSlider = PanelSlider.CreateEntryAndBind(
+                group,
+                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.controls.scrollSpeed"), 20, 300, true, 0, ValueDisplayMode.Raw),
+                BasisSettingsDefaults.ScrollSpeed);
+            scrollSpeedSlider.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.scrollSpeed.tooltip"));
+            scrollSpeedSlider.Descriptor.AddSearchWords("settings.controls.thumbsticks.title");
+
             PanelToggle toggleSteady = PanelToggle.CreateNewEntry(group);
             toggleSteady.Descriptor.SetTitle(BasisLocalization.Get("settings.controls.pointer.steadyClicking"));
             toggleSteady.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.pointer.steadyClicking.tooltip"));
@@ -307,6 +323,26 @@ public static class SettingsProviderControllerConfig
             };
         });
     }
+    private static void BuildAdvancedSection(RectTransform container)
+    {
+        PanelSectionToggle advanced = PanelSectionToggle.CreateNewEntry(container);
+        advanced.Descriptor.SetTooltip(BasisLocalization.Get("ui.advanced.tooltip"));
+        PanelElementDescriptor group = PanelSectionToggleHelpers.CreateCollapsibleContentGroup(advanced, container, BasisLocalization.Get("ui.advanced"), false);
+        group.SetBackgroundVisible(false);
+
+        BuildTriggerSection(group.ContentParent, container);
+        BuildThumbstickSection(group.ContentParent, container);
+        SettingsProviderKeyboardBindings.CreateCollapsibleSection(
+            group.ContentParent, BasisLocalization.Get("settings.controls.joystickBind.title"),
+            BasisLocalization.Get("settings.controls.joystickBind.description"), BuildJoystickBindSection, container);
+
+        PanelSectionToggleHelpers.FinalizeCollapsibleGroup(advanced, group, false,
+            _ => PanelElementDescriptor.RebuildLayoutChain(group.ContentParent, container));
+    }
+    /// <summary>
+    /// VR finger touch, direct fingertip presses on menus (BasisDirectTouch). The tuning rows only
+    /// show while the feature is on.
+    /// </summary>
     private static void BuildFingerTouchSection(RectTransform container)
     {
         SettingsProviderKeyboardBindings.CreateCollapsibleSection(
@@ -408,12 +444,11 @@ public static class SettingsProviderControllerConfig
     /// Every trigger threshold in one place: menu clicking first, then the in-world interactions
     /// ordered from the most to the least used.
     /// </summary>
-    private static void BuildTriggerSection(RectTransform container)
+    private static void BuildTriggerSection(RectTransform container, RectTransform page)
     {
         SettingsProviderKeyboardBindings.CreateCollapsibleSection(container, BasisLocalization.Get("settings.controls.triggerPressure.title"), BasisLocalization.Get("settings.controls.triggerPressure.description"), group =>
         {
-            PanelElementDescriptor uiClick = SettingsProviderKeyboardBindings.CreateSubGroup(group,
-                BasisLocalization.Get("settings.controls.uiClick.title"), BasisLocalization.Get("settings.controls.uiClick.description"));
+            PanelElementDescriptor uiClick = SettingsProviderKeyboardBindings.CreateSubGroup(group, BasisLocalization.Get("settings.controls.uiClick.title"));
 
             PanelSlider clickPressSlider = PanelSlider.CreateEntryAndBind(
                 uiClick,
@@ -454,37 +489,22 @@ public static class SettingsProviderControllerConfig
             AddTriggerPressureSlider(group, "lookAtPointer", BasisSettingsDefaults.LookAtPointerTriggerThreshold);
             AddTriggerPressureSlider(group, "depthOfField", BasisSettingsDefaults.DepthOfFieldThreshold);
             AddTriggerPressureSlider(group, "calibration", BasisSettingsDefaults.Calibrationtrigger);
-        });
+        }, page);
     }
     /// <summary>
-    /// Menu scroll speed and every stick deadzone, grouped under their own headings instead of
-    /// three one-slider sections.
+    /// Every stick deadzone.
     /// </summary>
-    private static void BuildThumbstickSection(RectTransform container)
+    private static void BuildThumbstickSection(RectTransform container, RectTransform page)
     {
         SettingsProviderKeyboardBindings.CreateCollapsibleSection(
             container, BasisLocalization.Get("settings.controls.thumbsticks.title"), BasisLocalization.Get("settings.controls.thumbsticks.description"), group =>
         {
-            PanelSlider scrollSpeedSlider = PanelSlider.CreateEntryAndBind(
-                group,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.controls.scrollSpeed"), 20, 300, true, 0, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.ScrollSpeed);
-            scrollSpeedSlider.Descriptor.SetTooltip(BasisLocalization.Get("settings.controls.scrollSpeed.tooltip"));
-
-            PanelElementDescriptor general = SettingsProviderKeyboardBindings.CreateSubGroup(group,
-                BasisLocalization.Get("settings.controls.generalDeadzone.title"), BasisLocalization.Get("settings.controls.generalDeadzone.description"));
-            AddPercentSlider(general, "settings.controls.radialDeadZone", 0f, 1f, BasisSettingsDefaults.ControllerDeadZone);
-
-            PanelElementDescriptor yaw = SettingsProviderKeyboardBindings.CreateSubGroup(group,
-                BasisLocalization.Get("settings.controls.yawComfort.title"), BasisLocalization.Get("settings.controls.yawComfort.description"));
-            AddPercentSlider(yaw, "settings.controls.xDeadZoneMin", 0f, 1f, BasisSettingsDefaults.Basexdeadzone);
-            AddPercentSlider(yaw, "settings.controls.xGateFullY", 0f, 1f, BasisSettingsDefaults.Extraxdeadzoneatfully);
-            AddPercentSlider(yaw, "settings.controls.gateCurve", 0f, 3f, BasisSettingsDefaults.Wingexponent);
-
-            PanelElementDescriptor pitch = SettingsProviderKeyboardBindings.CreateSubGroup(group,
-                BasisLocalization.Get("settings.controls.pitchComfort.title"), BasisLocalization.Get("settings.controls.pitchComfort.description"));
-            AddPercentSlider(pitch, "settings.controls.lookYDeadZone", 0f, 1f, BasisSettingsDefaults.Ydeadzone);
-        });
+            AddPercentSlider(group, "settings.controls.radialDeadZone", 0f, 1f, BasisSettingsDefaults.ControllerDeadZone, "settings.controls.generalDeadzone.description", "settings.controls.generalDeadzone.title");
+            AddPercentSlider(group, "settings.controls.xDeadZoneMin", 0f, 1f, BasisSettingsDefaults.Basexdeadzone, "settings.controls.yawComfort.description", "settings.controls.yawComfort.title");
+            AddPercentSlider(group, "settings.controls.xGateFullY", 0f, 1f, BasisSettingsDefaults.Extraxdeadzoneatfully, "settings.controls.yawComfort.description", "settings.controls.yawComfort.title");
+            AddPercentSlider(group, "settings.controls.gateCurve", 0f, 3f, BasisSettingsDefaults.Wingexponent, "settings.controls.yawComfort.description", "settings.controls.yawComfort.title");
+            AddPercentSlider(group, "settings.controls.lookYDeadZone", 0f, 1f, BasisSettingsDefaults.Ydeadzone, "settings.controls.pitchComfort.description", "settings.controls.pitchComfort.title");
+        }, page);
     }
     private static PanelElementDescriptor AddMetersSlider(PanelElementDescriptor group, string key, float min, float max, BasisSettingsBinding<float> binding)
     {
@@ -495,13 +515,14 @@ public static class SettingsProviderControllerConfig
         slider.Descriptor.SetTooltip(BasisLocalization.Get(key + ".tooltip"));
         return slider.Descriptor;
     }
-    private static void AddPercentSlider(PanelElementDescriptor group, string key, float min, float max, BasisSettingsBinding<float> binding)
+    private static void AddPercentSlider(PanelElementDescriptor group, string key, float min, float max, BasisSettingsBinding<float> binding, string whyKey, string oldGroupKey)
     {
         PanelSlider slider = PanelSlider.CreateEntryAndBind(
             group,
             PanelSlider.SliderSettings.Advanced(BasisLocalization.Get(key), min, max, false, 3, ValueDisplayMode.Percentage),
             binding);
-        slider.Descriptor.SetTooltip(BasisLocalization.Get(key + ".tooltip"));
+        slider.Descriptor.SetTooltip(BasisLocalization.Get(key + ".tooltip") + "\n" + BasisLocalization.Get(whyKey));
+        slider.Descriptor.AddSearchWords(oldGroupKey);
     }
     /// <summary>
     /// Shows the joystick slider bind (<see cref="BasisPanelJoystickBind"/>). Taking the bind
@@ -634,7 +655,9 @@ public static class SettingsProviderControllerConfig
     private static void BuildBindingsUI(PanelElementDescriptor section)
     {
         RectTransform container = section.ContentParent;
-        var roles = (BasisBoneTrackedRole[])Enum.GetValues(typeof(BasisBoneTrackedRole));
+        const int handRoles = 2;
+        var roles = ((BasisBoneTrackedRole[])Enum.GetValues(typeof(BasisBoneTrackedRole)))
+            .OrderBy(r => r == BasisBoneTrackedRole.LeftHand || r == BasisBoneTrackedRole.RightHand ? 0 : 1).ToArray();
         var roleNames = roles.Select(BodyRoleLabel).ToArray();
 
         var actions = ((ActionId[])Enum.GetValues(typeof(ActionId)))
@@ -766,9 +789,17 @@ public static class SettingsProviderControllerConfig
             RefreshSummary();
         }
 
+        PanelSectionToggle otherParts = null;
+        int otherPartsStart = 0;
         for (int i = 0; i < roles.Length; i++)
         {
             var role = roles[i];
+            if (i == handRoles)
+            {
+                otherParts = PanelSectionToggle.CreateNewEntry(rolesGroup.ContentParent);
+                otherParts.SetTitle(BasisLocalization.Get("settings.controls.roles.other"));
+                otherPartsStart = rolesGroup.ContentParent.childCount;
+            }
 
             PanelToggle t = PanelToggle.CreateNewEntry(rolesGroup.ContentParent);
             t.Descriptor.SetTitle(roleNames[i]);
@@ -854,6 +885,8 @@ public static class SettingsProviderControllerConfig
 
             roleToggles[i] = t;
         }
+        PanelSectionToggleHelpers.FinalizeBoxedSectionFromIndex(otherParts, rolesGroup.ContentParent, otherPartsStart, false,
+            _ => PanelElementDescriptor.RebuildLayoutChain(rolesGroup.ContentParent, section.rectTransform));
 
         actionDropdown.OnValueChanged += value =>
         {

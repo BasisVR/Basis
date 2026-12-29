@@ -94,7 +94,9 @@ public static partial class SettingsProviderIK
     private static PanelToggle _uiEuroPos;
     private static PanelToggle _uiEuroRot;
     private static PanelSlider _uiCalibSphereScale;
-    private static PanelElementDescriptor _boneEuroEditorGroup;
+    private static PanelToggle _uiSpheres;
+    private static RectTransform _boneRows;
+    private static PanelElementDescriptor _boneTab;
 
     private struct BoneBindings
     {
@@ -120,116 +122,6 @@ public static partial class SettingsProviderIK
         tabDesc.SetTitle(BasisLocalization.Get("settings.tab.bodytracking"));
         tabDesc.SetIcon(AddressableAssets.Sprites.Settings);
 
-        // ------------------
-        // Per-Bone Settings
-        // ------------------
-        CreateCollapsibleSection(tabDesc, tabDesc,
-            BasisLocalization.Get("settings.bodyTracking.section.perBone.title"),
-            BasisLocalization.Get("settings.bodyTracking.section.perBone.description"), false,
-            AddFBIKTogglesCompact);
-
-        // ------------------
-        // Playspace Mover
-        // ------------------
-        CreateCollapsibleSection(tabDesc, tabDesc,
-            BasisLocalization.Get("settings.bodyTracking.playspaceMover.title"),
-            BasisLocalization.Get("settings.bodyTracking.playspaceMover.description"), false, moverParent =>
-        {
-            var enableToggle = PanelToggle.CreateNewEntry(moverParent);
-            enableToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.enable"));
-            enableToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.enable.tooltip"));
-            enableToggle.AssignBinding(BasisSettingsDefaults.EnablePlayspaceMover);
-
-            var inputDropdown = PanelDropdown.CreateNewEntry(moverParent);
-            inputDropdown.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.input"));
-            inputDropdown.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.input.tooltip"));
-            AssignPlayspaceMoverInputEntries(inputDropdown);
-            inputDropdown.AssignBinding(BasisSettingsDefaults.PlayspaceMoverInput);
-
-            var handDropdown = PanelDropdown.CreateNewEntry(moverParent);
-            handDropdown.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.hand"));
-            handDropdown.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.hand.tooltip"));
-            handDropdown.AssignLocalizedEntries(
-                new List<string> { BasisLocalPlayspaceMover.HandBoth, BasisLocalPlayspaceMover.HandLeft, BasisLocalPlayspaceMover.HandRight },
-                new List<string> { "settings.bodyTracking.playspaceMover.hand.both", "settings.bodyTracking.playspaceMover.hand.left", "settings.bodyTracking.playspaceMover.hand.right" });
-            handDropdown.AssignBinding(BasisSettingsDefaults.PlayspaceMoverHand);
-
-            var rotateToggle = PanelToggle.CreateNewEntry(moverParent);
-            rotateToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.rotate"));
-            rotateToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.rotate.tooltip"));
-            rotateToggle.AssignBinding(BasisSettingsDefaults.PlayspaceMoverRotate);
-
-            var rotateInputDropdown = PanelDropdown.CreateNewEntry(moverParent);
-            rotateInputDropdown.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.rotateInput"));
-            rotateInputDropdown.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.rotateInput.tooltip"));
-            AssignPlayspaceMoverInputEntries(rotateInputDropdown);
-            rotateInputDropdown.AssignBinding(BasisSettingsDefaults.PlayspaceMoverRotateInput);
-            handDropdown.OnValueChanged += hand =>
-            {
-                AssignPlayspaceMoverInputEntries(inputDropdown, hand);
-                AssignPlayspaceMoverInputEntries(rotateInputDropdown, hand);
-            };
-
-            var scaleToggle = PanelToggle.CreateNewEntry(moverParent);
-            scaleToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.scale"));
-            scaleToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.scale.tooltip"));
-            scaleToggle.AssignBinding(BasisSettingsDefaults.PlayspaceMoverScale);
-
-            var verticalToggle = PanelToggle.CreateNewEntry(moverParent);
-            verticalToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.vertical"));
-            verticalToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.vertical.tooltip"));
-            verticalToggle.AssignBinding(BasisSettingsDefaults.PlayspaceMoverVertical);
-
-            var flipToggle = PanelToggle.CreateNewEntry(moverParent);
-            flipToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.flip"));
-            flipToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.flip.tooltip"));
-            flipToggle.AssignBinding(BasisSettingsDefaults.PlayspaceMoverFlip);
-
-            var flipAxisDropdown = PanelDropdown.CreateNewEntry(moverParent);
-            flipAxisDropdown.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.flipAxis"));
-            flipAxisDropdown.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.flipAxis.tooltip"));
-            flipAxisDropdown.AssignLocalizedEntries(
-                new List<string> { BasisLocalPlayspaceMover.AxisRoll, BasisLocalPlayspaceMover.AxisPitch, BasisLocalPlayspaceMover.AxisYaw },
-                new List<string> { "settings.bodyTracking.playspaceMover.flipAxis.roll", "settings.bodyTracking.playspaceMover.flipAxis.pitch", "settings.bodyTracking.playspaceMover.flipAxis.yaw" });
-            flipAxisDropdown.AssignBinding(BasisSettingsDefaults.PlayspaceMoverFlipAxis);
-
-            var flipAngleSlider = PanelSlider.CreateEntryAndBind(
-                moverParent,
-                PanelSlider.SliderSettings.Degrees(BasisLocalization.Get("settings.bodyTracking.playspaceMover.flipAngle"), 0f, 360f, true, 0),
-                BasisSettingsDefaults.PlayspaceMoverFlipAngle);
-            flipAngleSlider.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.flipAngle.tooltip"));
-
-            var resetButton = PanelButton.CreateNew(moverParent);
-            Basis.Scripts.UI.BasisExactClick.Mark(resetButton);
-            resetButton.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.reset"));
-            resetButton.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.reset.tooltip"));
-            resetButton.OnClicked += BasisLocalPlayspaceMover.ResetOffset;
-
-            var gizmoToggle = PanelToggle.CreateNewEntry(moverParent);
-            gizmoToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.gizmos"));
-            gizmoToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.gizmos.tooltip"));
-            gizmoToggle.AssignBinding(BasisSettingsDefaults.PlayspaceGizmos);
-
-            var gizmoLayers = new List<PanelToggle>
-            {
-                PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.boundary", BasisSettingsDefaults.PlayspaceGizmoBoundary),
-                PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.origin", BasisSettingsDefaults.PlayspaceGizmoOrigin),
-                PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.offset", BasisSettingsDefaults.PlayspaceGizmoOffset),
-                PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.hands", BasisSettingsDefaults.PlayspaceGizmoHands),
-                PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.readouts", BasisSettingsDefaults.PlayspaceGizmoReadouts),
-            };
-
-            SetPlayspaceGizmoLayersVisible(gizmoLayers, gizmoToggle.Value);
-            gizmoToggle.OnValueChanged += value =>
-            {
-                SetPlayspaceGizmoLayersVisible(gizmoLayers, value);
-                RebuildLayoutChain(moverParent, tabDesc);
-            };
-        });
-
-        // ------------------
-        // Tracking & Input
-        // ------------------
         CreateCollapsibleSection(tabDesc, tabDesc,
             BasisLocalization.Get("settings.bodyTracking.section.tracking.title"),
             BasisLocalization.Get("settings.bodyTracking.section.tracking.description"), true, trackingParent =>
@@ -239,8 +131,11 @@ public static partial class SettingsProviderIK
             fbtEnabledToggle.AssignBinding(BasisSettingsDefaults.EnableFBT);
             fbtEnabledToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.fbt.tooltip"));
 
-            CreateRememberCalibrationControls(trackingParent);
-            CreateCalibrationToleranceSlider(trackingParent);
+            var disableAnimInFBTToggle = PanelToggle.CreateNewEntry(trackingParent);
+            disableAnimInFBTToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.disableAnimFbt"));
+            disableAnimInFBTToggle.AssignBinding(BasisSettingsDefaults.DisableAnimationsInFBT);
+            disableAnimInFBTToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.disableAnimFbt.tooltip"));
+            ShowWhile(fbtEnabledToggle, trackingParent, tabDesc, disableAnimInFBTToggle.Descriptor);
 
             var trackerVisualsDropdown = PanelDropdown.CreateNewEntry(trackingParent);
             trackerVisualsDropdown.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.trackerVisuals.title"));
@@ -284,90 +179,16 @@ public static partial class SettingsProviderIK
             footIKToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.footIk.tooltip"));
 
             SettingsProvider.AddDeveloperGizmoToggle(trackingParent, "settings.developer.footPlacement", BasisSettingsDefaults.GizmoFootPlacement);
-
-            var disableAnimInFBTToggle = PanelToggle.CreateNewEntry(trackingParent);
-            disableAnimInFBTToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.disableAnimFbt"));
-            disableAnimInFBTToggle.AssignBinding(BasisSettingsDefaults.DisableAnimationsInFBT);
-            disableAnimInFBTToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.disableAnimFbt.tooltip"));
         });
 
-        // ------------------
-        // Advanced IK toggle
-        // ------------------
-        var advancedToggle = PanelSectionToggle.CreateNewEntry(tabDesc.ContentParent);
-        advancedToggle.SetTitle(BasisLocalization.Get("settings.bodyTracking.advanced"));
-        advancedToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.advanced.tooltip"));
-        advancedToggle.BindToToggle(BasisSettingsDefaults.FBIKAdvancedVisible);
-
-        var colliderGroup = PanelElementDescriptor.CreateNew(
-            PanelElementDescriptor.ElementStyles.Group,
-            tabDesc.ContentParent);
-
-        colliderGroup.SetTitle(BasisLocalization.Get("settings.bodyTracking.colliders.title"));
-        colliderGroup.SetIcon(AddressableAssets.Sprites.Settings);
-        colliderGroup.SetBackgroundVisible(false);
-        advancedToggle.RegisterContentContainer(colliderGroup);
-
-        var colliderParent = colliderGroup.ContentParent;
-
-        // ============== Shoulders ==============
-        CreateCollapsibleSection(tabDesc, colliderGroup,
-            BasisLocalization.Get("settings.bodyTracking.section.shoulders.title"),
-            BasisLocalization.Get("settings.bodyTracking.section.shoulders.description"), false, shoulderParent =>
-        {
-            var shoulderSolveToggle = PanelToggle.CreateNewEntry(shoulderParent);
-            shoulderSolveToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.shoulderSolve.title"));
-            shoulderSolveToggle.AssignBinding(BasisSettingsDefaults.FBIKShoulderSolveEnabled);
-            shoulderSolveToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.shoulderSolve.title.tooltip"));
-
-            var shoulderElevSlider = PanelSlider.CreateAndBind(
-                shoulderParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.shoulderElevation.title"), 0f, 1f, false, 2, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.FBIKShoulderElevation);
-            if (shoulderElevSlider != null)
-            {
-                shoulderElevSlider.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.shoulderElevation.title.tooltip"));
-            }
-
-            var shoulderProtSlider = PanelSlider.CreateAndBind(
-                shoulderParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.shoulderProtraction.title"), 0f, 1f, false, 2, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.FBIKShoulderProtraction);
-            if (shoulderProtSlider != null)
-            {
-                shoulderProtSlider.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.shoulderProtraction.title.tooltip"));
-            }
-            var shoulderTrackerBlendSlider = PanelSlider.CreateAndBind(
-                shoulderParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.shoulderTrackerBlend.title"), 0f, 1f, false, 2, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.FBIKShoulderTrackerBlend);
-            if (shoulderTrackerBlendSlider != null)
-            {
-                shoulderTrackerBlendSlider.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.shoulderTrackerBlend.title.tooltip"));
-            }
-        });
-
-        // ============== Arm Solver ==============
-        CreateCollapsibleSection(tabDesc, colliderGroup,
-            BasisLocalization.Get("settings.bodyTracking.section.armSolver.title"),
-            BasisLocalization.Get("settings.bodyTracking.section.armSolver.description"), false, armParent =>
-        {
-            ArmSlider(armParent, "settings.bodyTracking.armSwivelSmoothTime.title", 0f, 0.3f, 3, BasisSettingsDefaults.FBIKArmSwivelSmoothTime);
-            ArmSlider(armParent, "settings.bodyTracking.armSwivelMaxRate.title", 0f, 3600f, 0, BasisSettingsDefaults.FBIKArmSwivelMaxRate);
-            ArmSlider(armParent, "settings.bodyTracking.elbowReachSoftness.title", 0f, 1f, 2, BasisSettingsDefaults.FBIKElbowReachSoftness);
-            ArmSlider(armParent, "settings.bodyTracking.kneeReachSoftness.title", 0f, 1f, 2, BasisSettingsDefaults.FBIKKneeReachSoftness);
-            var elbowHintRotationOnlyToggle = PanelToggle.CreateNewEntry(armParent);
-            elbowHintRotationOnlyToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.elbowHintRotationOnly.title"));
-            elbowHintRotationOnlyToggle.AssignBinding(BasisSettingsDefaults.FBIKElbowHintRotationOnly);
-            elbowHintRotationOnlyToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.elbowHintRotationOnly.title.tooltip"));
-        });
-
-        // ============== Body Fit ==============
-        CreateCollapsibleSection(tabDesc, colliderGroup,
-            BasisLocalization.Get("settings.bodyTracking.section.bodyFit.title"),
+        CreateCollapsibleSection(tabDesc, tabDesc,
+            BasisLocalization.Get("settings.controls.triggerPressure.calibration"),
             BasisLocalization.Get("settings.bodyTracking.section.bodyFit.description"), false, fitParent =>
         {
-            AddAnatomyToggle(fitParent, BasisSettingsDefaults.FBIKBodyFit,
+            CreateRememberCalibrationControls(fitParent);
+            CreateCalibrationToleranceSlider(fitParent);
+
+            var fitToggle = AddAnatomyToggle(fitParent, BasisSettingsDefaults.FBIKBodyFit,
                 "settings.bodyTracking.bodyFit.enabled.title",
                 "settings.bodyTracking.bodyFit.enabled.description");
 
@@ -381,32 +202,200 @@ public static partial class SettingsProviderIK
             }
 
             CreateArmRatioSlider(fitParent);
-        });
+            ShowWhile(fitToggle, fitParent, tabDesc, maxDeviation?.Descriptor);
+        }, "settings.bodyTracking.section.bodyFit.title");
 
-        // ============== Desktop head carry ==============
-        // Desktop only: in VR the headset already rides the lever arm this reproduces.
-        CreateCollapsibleSection(tabDesc, colliderGroup,
-            BasisLocalization.Get("settings.bodyTracking.section.headSwing.title"),
-            BasisLocalization.Get("settings.bodyTracking.section.headSwing.description"), false, swingParent =>
+        CreateCollapsibleSection(tabDesc, tabDesc,
+            BasisLocalization.Get("settings.bodyTracking.playspaceMover.title"),
+            BasisLocalization.Get("settings.bodyTracking.playspaceMover.description"), false, moverParent =>
         {
-            AddAnatomyToggle(swingParent, BasisSettingsDefaults.DesktopHeadSwingEnabled,
-                "settings.bodyTracking.headSwing.enabled.title",
-                "settings.bodyTracking.headSwing.enabled.description");
+            var enableToggle = PanelToggle.CreateNewEntry(moverParent);
+            enableToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.title"));
+            enableToggle.Descriptor.AddSearchWords("settings.bodyTracking.playspaceMover.enable");
+            enableToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.enable.tooltip"));
+            enableToggle.AssignBinding(BasisSettingsDefaults.EnablePlayspaceMover);
 
-            var strength = PanelSlider.CreateAndBind(
-                swingParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.headSwing.strength"), 0f, 2f, false, 2, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.DesktopHeadSwingStrength);
-            strength?.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.headSwing.strength.tooltip"));
+            var inputDropdown = PanelDropdown.CreateNewEntry(moverParent);
+            inputDropdown.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.input"));
+            inputDropdown.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.input.tooltip"));
+            AssignPlayspaceMoverInputEntries(inputDropdown);
+            inputDropdown.AssignBinding(BasisSettingsDefaults.PlayspaceMoverInput);
+
+            var handDropdown = PanelDropdown.CreateNewEntry(moverParent);
+            handDropdown.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.hand"));
+            handDropdown.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.hand.tooltip"));
+            handDropdown.AssignLocalizedEntries(
+                new List<string> { BasisLocalPlayspaceMover.HandBoth, BasisLocalPlayspaceMover.HandLeft, BasisLocalPlayspaceMover.HandRight },
+                new List<string> { "settings.bodyTracking.playspaceMover.hand.both", "settings.bodyTracking.playspaceMover.hand.left", "settings.bodyTracking.playspaceMover.hand.right" });
+            handDropdown.AssignBinding(BasisSettingsDefaults.PlayspaceMoverHand);
+
+            var rotateToggle = PanelToggle.CreateNewEntry(moverParent);
+            rotateToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.rotate.short"));
+            rotateToggle.Descriptor.AddSearchWords("settings.bodyTracking.playspaceMover.rotate");
+            rotateToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.rotate.tooltip"));
+            rotateToggle.AssignBinding(BasisSettingsDefaults.PlayspaceMoverRotate);
+
+            var rotateInputDropdown = PanelDropdown.CreateNewEntry(moverParent);
+            rotateInputDropdown.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.rotateInput"));
+            rotateInputDropdown.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.rotateInput.tooltip"));
+            AssignPlayspaceMoverInputEntries(rotateInputDropdown);
+            rotateInputDropdown.AssignBinding(BasisSettingsDefaults.PlayspaceMoverRotateInput);
+            handDropdown.OnValueChanged += hand =>
+            {
+                AssignPlayspaceMoverInputEntries(inputDropdown, hand);
+                AssignPlayspaceMoverInputEntries(rotateInputDropdown, hand);
+            };
+
+            var scaleToggle = PanelToggle.CreateNewEntry(moverParent);
+            scaleToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.scale.short"));
+            scaleToggle.Descriptor.AddSearchWords("settings.bodyTracking.playspaceMover.scale");
+            scaleToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.scale.tooltip"));
+            scaleToggle.AssignBinding(BasisSettingsDefaults.PlayspaceMoverScale);
+
+            var verticalToggle = PanelToggle.CreateNewEntry(moverParent);
+            verticalToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.vertical.short"));
+            verticalToggle.Descriptor.AddSearchWords("settings.bodyTracking.playspaceMover.vertical");
+            verticalToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.vertical.tooltip"));
+            verticalToggle.AssignBinding(BasisSettingsDefaults.PlayspaceMoverVertical);
+
+            var flipToggle = PanelToggle.CreateNewEntry(moverParent);
+            flipToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.flip"));
+            flipToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.flip.tooltip"));
+            flipToggle.AssignBinding(BasisSettingsDefaults.PlayspaceMoverFlip);
+
+            var flipAxisDropdown = PanelDropdown.CreateNewEntry(moverParent);
+            flipAxisDropdown.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.flipAxis"));
+            flipAxisDropdown.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.flipAxis.tooltip"));
+            flipAxisDropdown.AssignLocalizedEntries(
+                new List<string> { BasisLocalPlayspaceMover.AxisRoll, BasisLocalPlayspaceMover.AxisPitch, BasisLocalPlayspaceMover.AxisYaw },
+                new List<string> { "settings.bodyTracking.playspaceMover.flipAxis.roll", "settings.bodyTracking.playspaceMover.flipAxis.pitch", "settings.bodyTracking.playspaceMover.flipAxis.yaw" });
+            flipAxisDropdown.AssignBinding(BasisSettingsDefaults.PlayspaceMoverFlipAxis);
+
+            var flipAngleSlider = PanelSlider.CreateEntryAndBind(
+                moverParent,
+                PanelSlider.SliderSettings.Degrees(BasisLocalization.Get("settings.bodyTracking.playspaceMover.flipAngle"), 0f, 360f, true, 0),
+                BasisSettingsDefaults.PlayspaceMoverFlipAngle);
+            flipAngleSlider.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.flipAngle.tooltip"));
+
+            var resetButton = PanelButton.CreateNew(moverParent);
+            Basis.Scripts.UI.BasisExactClick.Mark(resetButton);
+            resetButton.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.reset"));
+            resetButton.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.reset.tooltip"));
+            resetButton.OnClicked += BasisLocalPlayspaceMover.ResetOffset;
+
+            var gizmoToggle = PanelToggle.CreateNewEntry(moverParent);
+            gizmoToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.playspaceMover.gizmos"));
+            gizmoToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.playspaceMover.gizmos.tooltip"));
+            gizmoToggle.AssignBinding(BasisSettingsDefaults.PlayspaceGizmos);
+
+            var gizmoLayers = new List<PanelToggle>
+            {
+                PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.boundary", BasisSettingsDefaults.PlayspaceGizmoBoundary),
+                PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.origin", BasisSettingsDefaults.PlayspaceGizmoOrigin),
+                PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.offset", BasisSettingsDefaults.PlayspaceGizmoOffset),
+                PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.hands", BasisSettingsDefaults.PlayspaceGizmoHands),
+                PlayspaceGizmoLayerToggle(moverParent, "settings.bodyTracking.playspaceMover.gizmos.readouts", BasisSettingsDefaults.PlayspaceGizmoReadouts),
+            };
+
+            void ShowMoverRows()
+            {
+                bool on = enableToggle.Value, flip = on && flipToggle.Value;
+                handDropdown.Descriptor.SetActive(on);
+                inputDropdown.Descriptor.SetActive(on);
+                rotateToggle.Descriptor.SetActive(on);
+                rotateInputDropdown.Descriptor.SetActive(on && rotateToggle.Value);
+                scaleToggle.Descriptor.SetActive(on);
+                verticalToggle.Descriptor.SetActive(on);
+                flipToggle.Descriptor.SetActive(on);
+                flipAxisDropdown.Descriptor.SetActive(flip);
+                flipAngleSlider.Descriptor.SetActive(flip);
+                SetPlayspaceGizmoLayersVisible(gizmoLayers, gizmoToggle.Value);
+            }
+            void ShowMoverRowsAndLayout(bool _)
+            {
+                ShowMoverRows();
+                RebuildLayoutChain(moverParent, tabDesc);
+            }
+            ShowMoverRows();
+            enableToggle.OnValueChanged += ShowMoverRowsAndLayout;
+            rotateToggle.OnValueChanged += ShowMoverRowsAndLayout;
+            flipToggle.OnValueChanged += ShowMoverRowsAndLayout;
+            gizmoToggle.OnValueChanged += ShowMoverRowsAndLayout;
+            // It also switches the flip off.
+            resetButton.OnClicked += () => ShowMoverRowsAndLayout(false);
         });
 
-        // ============== Spine: Dynamics ==============
-        CreateCollapsibleSection(tabDesc, colliderGroup,
-            BasisLocalization.Get("settings.bodyTracking.section.spineDynamics.title"),
-            BasisLocalization.Get("settings.bodyTracking.section.spineDynamics.description"), false, dynamicsParent =>
+        var advancedToggle = PanelSectionToggle.CreateNewEntry(tabDesc.ContentParent);
+        advancedToggle.SetTitle(BasisLocalization.Get("ui.advanced"));
+        advancedToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.advanced.tooltip"));
+        advancedToggle.Descriptor.AddSearchWords("settings.bodyTracking.advanced", "settings.bodyTracking.colliders.title");
+        advancedToggle.BindToToggle(BasisSettingsDefaults.FBIKAdvancedVisible);
+
+        var advancedGroup = PanelElementDescriptor.CreateNew(
+            PanelElementDescriptor.ElementStyles.Group,
+            tabDesc.ContentParent);
+        advancedGroup.Header.gameObject.SetActive(false);
+        advancedGroup.SetBackgroundVisible(false);
+        advancedToggle.RegisterContentContainer(advancedGroup);
+
+        CreateCollapsibleSection(tabDesc, advancedGroup,
+            BasisLocalization.Get("settings.bodyTracking.section.perBone.title"),
+            BasisLocalization.Get("settings.bodyTracking.section.perBone.description"), false,
+            content => AddFBIKTogglesCompact(content, tabDesc),
+            "settings.ik.title.perBoneSettings", "settings.ik.title.calibrationSmoothing");
+
+        CreateCollapsibleSection(tabDesc, advancedGroup,
+            BasisLocalization.Get("settings.bodyTracking.section.limbs"),
+            BasisLocalization.Get("settings.bodyTracking.section.armSolver.description"), false, limbParent =>
+        {
+            var shoulderSolveToggle = PanelToggle.CreateNewEntry(limbParent);
+            shoulderSolveToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.shoulderSolve.title"));
+            shoulderSolveToggle.AssignBinding(BasisSettingsDefaults.FBIKShoulderSolveEnabled);
+            shoulderSolveToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.shoulderSolve.title.tooltip"));
+
+            var shoulderElevSlider = PanelSlider.CreateAndBind(
+                limbParent,
+                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.shoulderElevation.title"), 0f, 1f, false, 2, ValueDisplayMode.Raw),
+                BasisSettingsDefaults.FBIKShoulderElevation);
+            if (shoulderElevSlider != null)
+            {
+                shoulderElevSlider.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.shoulderElevation.title.tooltip"));
+            }
+
+            var shoulderProtSlider = PanelSlider.CreateAndBind(
+                limbParent,
+                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.shoulderProtraction.title"), 0f, 1f, false, 2, ValueDisplayMode.Raw),
+                BasisSettingsDefaults.FBIKShoulderProtraction);
+            if (shoulderProtSlider != null)
+            {
+                shoulderProtSlider.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.shoulderProtraction.title.tooltip"));
+            }
+            var shoulderTrackerBlendSlider = PanelSlider.CreateAndBind(
+                limbParent,
+                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.shoulderTrackerBlend.title"), 0f, 1f, false, 2, ValueDisplayMode.Raw),
+                BasisSettingsDefaults.FBIKShoulderTrackerBlend);
+            if (shoulderTrackerBlendSlider != null)
+            {
+                shoulderTrackerBlendSlider.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.shoulderTrackerBlend.title.tooltip"));
+            }
+            ShowWhile(shoulderSolveToggle, limbParent, tabDesc, shoulderElevSlider?.Descriptor, shoulderProtSlider?.Descriptor);
+
+            ArmSlider(limbParent, "settings.bodyTracking.armSwivelSmoothTime.title", 0f, 0.3f, 3, BasisSettingsDefaults.FBIKArmSwivelSmoothTime);
+            ArmSlider(limbParent, "settings.bodyTracking.armSwivelMaxRate.title", 0f, 3600f, 0, BasisSettingsDefaults.FBIKArmSwivelMaxRate);
+            ArmSlider(limbParent, "settings.bodyTracking.elbowReachSoftness.title", 0f, 1f, 2, BasisSettingsDefaults.FBIKElbowReachSoftness);
+            ArmSlider(limbParent, "settings.bodyTracking.kneeReachSoftness.title", 0f, 1f, 2, BasisSettingsDefaults.FBIKKneeReachSoftness);
+            var elbowHintRotationOnlyToggle = PanelToggle.CreateNewEntry(limbParent);
+            elbowHintRotationOnlyToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.elbowHintRotationOnly.title"));
+            elbowHintRotationOnlyToggle.AssignBinding(BasisSettingsDefaults.FBIKElbowHintRotationOnly);
+            elbowHintRotationOnlyToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.elbowHintRotationOnly.title.tooltip"));
+        }, "settings.bodyTracking.section.shoulders.title", "settings.bodyTracking.section.armSolver.title");
+
+        CreateCollapsibleSection(tabDesc, advancedGroup,
+            BasisLocalization.Get("settings.bodyTracking.section.posture"),
+            BasisLocalization.Get("settings.bodyTracking.section.virtualSpine.description"), false, postureParent =>
         {
             var moveBodyBack = PanelSlider.CreateAndBind(
-                dynamicsParent,
+                postureParent,
                 PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.moveBodyBackWhenCrouching.title"), 0f, 2f, false, 2, ValueDisplayMode.Raw),
                 BasisSettingsDefaults.FBIKMoveBodyBackWhenCrouching);
             if (moveBodyBack != null)
@@ -414,15 +403,19 @@ public static partial class SettingsProviderIK
                 moveBodyBack.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.moveBodyBackWhenCrouching.title.tooltip"));
             }
 
-        });
+            var swingToggle = AddAnatomyToggle(postureParent, BasisSettingsDefaults.DesktopHeadSwingEnabled,
+                "settings.bodyTracking.headSwing.enabled.title",
+                "settings.bodyTracking.headSwing.enabled.description");
 
-        // ============== Virtual Spine (no torso tracker) ==============
-        CreateCollapsibleSection(tabDesc, colliderGroup,
-            BasisLocalization.Get("settings.bodyTracking.section.virtualSpine.title"),
-            BasisLocalization.Get("settings.bodyTracking.section.virtualSpine.description"), false, vspineParent =>
-        {
+            var strength = PanelSlider.CreateAndBind(
+                postureParent,
+                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.headSwing.strength"), 0f, 2f, false, 2, ValueDisplayMode.Raw),
+                BasisSettingsDefaults.DesktopHeadSwingStrength);
+            strength?.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.headSwing.strength.tooltip"));
+            ShowWhile(swingToggle, postureParent, tabDesc, strength?.Descriptor);
+
             var vspineTorsoYawDeadzone = PanelSlider.CreateAndBind(
-                vspineParent,
+                postureParent,
                 PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.vspineTorsoYawDeadzone.title"), 0f, 90f, false, 1, ValueDisplayMode.Raw),
                 BasisSettingsDefaults.VSpineTorsoYawDeadzoneDeg);
             if (vspineTorsoYawDeadzone != null)
@@ -431,7 +424,7 @@ public static partial class SettingsProviderIK
             }
 
             var vspineTorsoYawSoftZone = PanelSlider.CreateAndBind(
-                vspineParent,
+                postureParent,
                 PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.vspineTorsoYawSoftZone.title"), 0f, 90f, false, 1, ValueDisplayMode.Raw),
                 BasisSettingsDefaults.VSpineTorsoYawSoftZoneDeg);
             if (vspineTorsoYawSoftZone != null)
@@ -440,7 +433,7 @@ public static partial class SettingsProviderIK
             }
 
             var vspineTorsoYawSoftFollow = PanelSlider.CreateAndBind(
-                vspineParent,
+                postureParent,
                 PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.vspineTorsoYawSoftFollow.title"), 0f, 20f, false, 1, ValueDisplayMode.Raw),
                 BasisSettingsDefaults.VSpineTorsoYawSoftFollowSpeed);
             if (vspineTorsoYawSoftFollow != null)
@@ -449,18 +442,17 @@ public static partial class SettingsProviderIK
             }
 
             var vspineTorsoYawBlend = PanelSlider.CreateAndBind(
-                vspineParent,
+                postureParent,
                 PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.vspineTorsoYawBlend.title"), 1f, 60f, false, 1, ValueDisplayMode.Raw),
                 BasisSettingsDefaults.VSpineTorsoYawBlendSpeed);
             if (vspineTorsoYawBlend != null)
             {
                 vspineTorsoYawBlend.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.vspineTorsoYawBlend.title.tooltip"));
             }
-        });
+        }, "settings.bodyTracking.section.spineDynamics.title", "settings.bodyTracking.section.virtualSpine.title", "settings.bodyTracking.section.headSwing.title");
 
-        // ============== Smoothing (One Euro) ==============
-        CreateCollapsibleSection(tabDesc, colliderGroup,
-            BasisLocalization.Get("settings.bodyTracking.section.smoothing.title"),
+        CreateCollapsibleSection(tabDesc, advancedGroup,
+            BasisLocalization.Get("settings.bodyTracking.section.filter"),
             BasisLocalization.Get("settings.bodyTracking.section.smoothing.description"), false, smoothingParent =>
         {
             var smoothingStrength = PanelSlider.CreateAndBind(
@@ -521,10 +513,9 @@ public static partial class SettingsProviderIK
             {
                 derivativeCutoff.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.derivativeCutoff.title.tooltip"));
             }
-        });
+        }, "settings.bodyTracking.section.smoothing.title");
 
-        // ============== IK Solve Gizmos ==============
-        CreateCollapsibleSection(tabDesc, colliderGroup,
+        CreateCollapsibleSection(tabDesc, advancedGroup,
             BasisLocalization.Get("settings.bodyTracking.section.solveGizmos.title"),
             BasisLocalization.Get("settings.bodyTracking.section.solveGizmos.description"), false, gizmoParent =>
         {
@@ -585,11 +576,11 @@ public static partial class SettingsProviderIK
             SettingsProvider.AddDeveloperGizmoToggle(gizmoParent, "settings.developer.seatTargets", BasisSettingsDefaults.GizmoSeatTargets);
         });
 
-        colliderGroup.gameObject.SetActive(BasisSettingsDefaults.FBIKAdvancedVisible.RawValue);
+        advancedGroup.gameObject.SetActive(BasisSettingsDefaults.FBIKAdvancedVisible.RawValue);
         advancedToggle.OnExpandedChanged += visible =>
         {
-            colliderGroup.gameObject.SetActive(visible);
-            RebuildLayout(colliderGroup.GetComponentInParent<PanelElementDescriptor>());
+            advancedGroup.gameObject.SetActive(visible);
+            RebuildLayout(advancedGroup);
             RebuildLayout(tabDesc);
         };
 
@@ -1038,7 +1029,7 @@ public static partial class SettingsProviderIK
         RebindBoneEditor();
     }
 
-    private static void AddFBIKTogglesCompact(RectTransform parent)
+    private static void AddFBIKTogglesCompact(RectTransform parent, PanelElementDescriptor tabDesc)
     {
         var blocks = new (string name,
             BasisSettingsBinding<bool> useCalibration,
@@ -1080,14 +1071,8 @@ public static partial class SettingsProviderIK
             });
         }
 
-        var boneSelectGroup = PanelElementDescriptor.CreateNew(
-            PanelElementDescriptor.ElementStyles.Group,
-            parent);
-        boneSelectGroup.SetTitle(BasisLocalization.Get("settings.ik.title.perBoneSettings"));
-        boneSelectGroup.SetDescription(BasisLocalization.Get("settings.ik.title.perBoneSettings.description"));
-
         var boneNames = _bones.Select(b => b.Name).ToList();
-        _boneDropdown = PanelDropdown.CreateNewEntry(boneSelectGroup.ContentParent);
+        _boneDropdown = PanelDropdown.CreateNewEntry(parent);
         _boneDropdown.Descriptor.SetTitle(BasisLocalization.Get("settings.ik.title.bone"));
         _boneDropdown.AssignLocalizedEntries(boneNames, boneNames.Select(name =>
         {
@@ -1098,34 +1083,32 @@ public static partial class SettingsProviderIK
         _boneDropdown.Descriptor.SetTooltip(BasisLocalization.Get("settings.ik.title.bone.tooltip"));
         _boneDropdown.OnValueChanged += _ => RebindBoneEditor();
 
-        _boneEuroEditorGroup = PanelElementDescriptor.CreateNew(
-            PanelElementDescriptor.ElementStyles.Group,
-            parent);
-        _boneEuroEditorGroup.SetTitle(BasisLocalization.Get("settings.ik.title.calibrationSmoothing"));
-        _boneEuroEditorGroup.SetDescription(BasisLocalization.Get("settings.ik.title.calibrationSmoothing.description"));
+        _boneRows = parent;
+        _boneTab = tabDesc;
 
-        _uiUseCalibration = PanelToggle.CreateNewEntry(_boneEuroEditorGroup.ContentParent);
+        _uiUseCalibration = PanelToggle.CreateNewEntry(parent);
         _uiUseCalibration.Descriptor.SetTitle(BasisLocalization.Get("settings.ik.title.useForCalibration"));
         _uiUseCalibration.Descriptor.SetTooltip(BasisLocalization.Get("settings.ik.title.useForCalibration.tooltip"));
 
-        _uiSmoothPos = PanelToggle.CreateNewEntry(_boneEuroEditorGroup.ContentParent);
+        _uiSmoothPos = PanelToggle.CreateNewEntry(parent);
         _uiSmoothPos.Descriptor.SetTitle(BasisLocalization.Get("settings.ik.title.smoothPosition"));
         _uiSmoothPos.Descriptor.SetTooltip(BasisLocalization.Get("settings.ik.title.smoothPosition.tooltip"));
 
-        _uiSmoothRot = PanelToggle.CreateNewEntry(_boneEuroEditorGroup.ContentParent);
-        _uiSmoothRot.Descriptor.SetTitle(BasisLocalization.Get("settings.ik.title.smoothRotation"));
-        _uiSmoothRot.Descriptor.SetTooltip(BasisLocalization.Get("settings.ik.title.smoothRotation.tooltip"));
-
-        _uiEuroPos = PanelToggle.CreateNewEntry(_boneEuroEditorGroup.ContentParent);
+        _uiEuroPos = PanelToggle.CreateNewEntry(parent);
         _uiEuroPos.Descriptor.SetTitle(BasisLocalization.Get("settings.ik.title.euroFilteringPosition"));
         _uiEuroPos.Descriptor.SetTooltip(BasisLocalization.Get("settings.ik.title.euroFilteringPosition.tooltip"));
 
-        _uiEuroRot = PanelToggle.CreateNewEntry(_boneEuroEditorGroup.ContentParent);
+        _uiSmoothRot = PanelToggle.CreateNewEntry(parent);
+        _uiSmoothRot.Descriptor.SetTitle(BasisLocalization.Get("settings.ik.title.smoothRotation"));
+        _uiSmoothRot.Descriptor.SetTooltip(BasisLocalization.Get("settings.ik.title.smoothRotation.tooltip"));
+
+        _uiEuroRot = PanelToggle.CreateNewEntry(parent);
         _uiEuroRot.Descriptor.SetTitle(BasisLocalization.Get("settings.ik.title.euroFilteringRotation"));
         _uiEuroRot.Descriptor.SetTooltip(BasisLocalization.Get("settings.ik.title.euroFilteringRotation.tooltip"));
 
+        _uiSpheres = SettingsProvider.AddDeveloperGizmoToggle(parent, "settings.developer.calibrationSpheres", BasisSettingsDefaults.GizmoCalibrationSpheres);
         _uiCalibSphereScale = PanelSlider.CreateAndBind(
-            _boneEuroEditorGroup.ContentParent,
+            parent,
             PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.calibSphereScale"), 0.1f, 5f, false, 2, ValueDisplayMode.Raw),
             BasisSettingsDefaults.CalibSphereScaleHips);
 
@@ -1134,9 +1117,13 @@ public static partial class SettingsProviderIK
             _uiCalibSphereScale.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.calibSphereScale.tooltip"));
         }
 
-        SettingsProvider.AddDeveloperGizmoToggle(parent, "settings.developer.calibrationSpheres", BasisSettingsDefaults.GizmoCalibrationSpheres);
-
         RebindBoneEditor();
+        _uiSmoothPos.OnValueChanged += _ => ShowBoneRows();
+        _uiSmoothRot.OnValueChanged += _ => ShowBoneRows();
+        if (_uiSpheres != null)
+        {
+            _uiSpheres.OnValueChanged += _ => ShowBoneRows();
+        }
     }
 
     private static void RebindBoneEditor()
@@ -1157,26 +1144,56 @@ public static partial class SettingsProviderIK
         _uiEuroPos.AssignBinding(bone.EuroPos);
         _uiEuroRot.AssignBinding(bone.EuroRot);
 
-        bool hasCalibSphere = bone.CalibSphereScale != null;
-        if (_uiCalibSphereScale != null)
+        if (_uiCalibSphereScale != null && bone.CalibSphereScale != null)
         {
-            _uiCalibSphereScale.gameObject.SetActive(hasCalibSphere);
-            if (hasCalibSphere)
-            {
-                _uiCalibSphereScale.AssignBinding(bone.CalibSphereScale);
-            }
+            _uiCalibSphereScale.AssignBinding(bone.CalibSphereScale);
         }
 
-        RebuildLayout(_boneEuroEditorGroup);
+        ShowBoneRows();
     }
 
-    private static void AddAnatomyToggle(RectTransform parent, BasisSettingsBinding<bool> binding, string titleKey, string descriptionKey)
+    // The filter kind only counts while its smoothing is on, a shoulder is never smoothed in position,
+    // and the sphere scale only changes the size of the drawn regions.
+    private static void ShowBoneRows()
+    {
+        if (_boneDropdown == null || _bones.Count == 0)
+        {
+            return;
+        }
+        BoneBindings bone = _bones[Mathf.Clamp(_boneDropdown.DropdownComponent.value, 0, _bones.Count - 1)];
+        bool position = bone.SmoothPos != BasisSettingsDefaults.FBIKLeftShoulderSmoothPos && bone.SmoothPos != BasisSettingsDefaults.FBIKRightShoulderSmoothPos;
+        _uiSmoothPos.Descriptor.SetActive(position);
+        _uiEuroPos.Descriptor.SetActive(position && _uiSmoothPos.Value);
+        _uiEuroRot.Descriptor.SetActive(_uiSmoothRot.Value);
+        _uiCalibSphereScale?.Descriptor.SetActive(bone.CalibSphereScale != null && _uiSpheres != null && _uiSpheres.Value);
+        RebuildLayoutChain(_boneRows, _boneTab);
+    }
+
+    private static PanelToggle AddAnatomyToggle(RectTransform parent, BasisSettingsBinding<bool> binding, string titleKey, string descriptionKey)
     {
         var toggle = PanelToggle.CreateNewEntry(parent);
         toggle.Descriptor.SetTitle(BasisLocalization.Get(titleKey));
         // Explanatory text on hover (tooltip) instead of inline, to keep the page compact.
         toggle.Descriptor.SetTooltip(BasisLocalization.Get(descriptionKey));
         toggle.AssignBinding(binding);
+        return toggle;
+    }
+
+    private static void ShowWhile(PanelToggle toggle, RectTransform parent, PanelElementDescriptor tabDesc, params PanelElementDescriptor[] rows)
+    {
+        void Show(bool on)
+        {
+            for (int Index = 0; Index < rows.Length; Index++)
+            {
+                rows[Index]?.SetActive(on);
+            }
+        }
+        Show(toggle.Value);
+        toggle.OnValueChanged += value =>
+        {
+            Show(value);
+            RebuildLayoutChain(parent, tabDesc);
+        };
     }
 
     private static void RebuildLayout(PanelElementDescriptor descriptor)
@@ -1260,16 +1277,16 @@ public static partial class SettingsProviderIK
         }
     }
 
-    private static void CreateCollapsibleSection(PanelElementDescriptor tabDesc, PanelElementDescriptor parentGroup, string title, string description, bool defaultOpen, Action<RectTransform> addContent)
+    private static void CreateCollapsibleSection(PanelElementDescriptor tabDesc, PanelElementDescriptor parentGroup, string title, string description, bool defaultOpen, Action<RectTransform> addContent, params string[] oldTitleKeys)
     {
         var parent = parentGroup.ContentParent;
 
         var sectionToggle = PanelSectionToggle.CreateNewEntry(parent);
         // Section blurb on hover (tooltip) instead of inline, to keep the page compact.
         sectionToggle.Descriptor.SetTooltip(description);
+        sectionToggle.Descriptor.AddSearchWords(oldTitleKeys);
 
-        var sectionGroup = PanelSectionToggleHelpers.CreateCollapsibleContentGroup(sectionToggle, parent, title);
-        sectionGroup.SetIcon(AddressableAssets.Sprites.Settings);
+        var sectionGroup = PanelSectionToggleHelpers.CreateCollapsibleContentGroup(sectionToggle, parent, title, false);
 
         PanelSectionToggleHelpers.DeferRows(sectionToggle, sectionGroup, addContent);
 

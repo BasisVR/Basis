@@ -103,6 +103,7 @@ namespace Basis.BasisUI
         public string Description => _description;
         public string Title => _title;
         public string Tooltip => _tooltip;
+        public string SearchWords => _searchWords;
         public bool HasHeader => Header;
         public RectTransform ContentParent
         {
@@ -126,6 +127,7 @@ namespace Basis.BasisUI
         protected string _title;
         protected string _description;
         protected string _tooltip;
+        private string _searchWords;
         private bool _titleSet;
         private bool _descriptionSet;
         private bool _iconSet;
@@ -298,6 +300,27 @@ namespace Basis.BasisUI
         {
             _tooltip = value;
         }
+
+        /// <summary>
+        /// Text keys the page search also finds this element by and that are shown nowhere, such as the
+        /// name the row had before, or the name of the section it used to be in.
+        /// </summary>
+        public void AddSearchWords(params string[] textKeys)
+        {
+            for (int i = 0; i < textKeys.Length; i++)
+            {
+                AddSearchText(BasisLocalization.Get(textKeys[i]));
+            }
+        }
+
+        /// <summary>The same for a text that is already in the player's language, such as another row's title.</summary>
+        public void AddSearchText(string words)
+        {
+            _searchWords = _searchWords == null ? words : _searchWords + "\n" + words;
+        }
+
+        /// <summary>The row a search result leads to while this one is switched off, such as the choice that shows it.</summary>
+        public PanelElementDescriptor SearchStandIn { get; set; }
 
         /// <summary>
         /// Sets the description with rich-text parsing left enabled, for trusted

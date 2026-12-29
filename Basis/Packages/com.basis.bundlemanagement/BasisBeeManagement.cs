@@ -471,6 +471,14 @@ public static class BasisBeeManagement
             bundleSources.Add(bundle, sourceKey);
         }
     }
+    public static void ForgetBundleSource(AssetBundle bundle)
+    {
+        if (ReferenceEquals(bundle, null)) return;
+        lock (bundleSources)
+        {
+            bundleSources.Remove(bundle);
+        }
+    }
     public static AssetBundle FindLoadedBundleForSource(string sourceKey, string assetToLoadName)
     {
         if (string.IsNullOrEmpty(sourceKey) || string.IsNullOrEmpty(assetToLoadName)) return null;
@@ -491,7 +499,7 @@ public static class BasisBeeManagement
         if (string.IsNullOrEmpty(assetToLoadName)) return false;
         foreach (AssetBundle assetBundle in AssetBundle.GetAllLoadedAssetBundles())
         {
-            if (assetBundle != null && assetBundle.Contains(assetToLoadName)) return true;
+            if (assetBundle != null && !BasisLoadHandler.IsUnloading(assetBundle) && assetBundle.Contains(assetToLoadName)) return true;
         }
         return false;
     }

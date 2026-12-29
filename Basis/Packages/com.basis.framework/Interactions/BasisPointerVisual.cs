@@ -1,5 +1,6 @@
 using Basis.BasisUI;
 using Basis.Scripts.BasisSdk.Players;
+using Basis.Scripts.Common;
 using Basis.Scripts.Drivers;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -95,6 +96,11 @@ namespace Basis.Scripts.BasisSdk.Interactions
         private static readonly int LineColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int LineHandColorId = Shader.PropertyToID("_HandColor");
         private static readonly int DotColorId = Shader.PropertyToID("_FillColor");
+
+        private static readonly BasisLocks.LockContext DesktopLock = BasisLocks.GetContext(BasisLocks.DesktopPointer);
+
+        /// <summary>Whether something has asked the desktop pointer to stay out of sight.</summary>
+        public static bool DesktopHidden => DesktopLock;
 
         private readonly bool _onMenus;
         private readonly Vector3[] _linePositions = new Vector3[LinePoints];

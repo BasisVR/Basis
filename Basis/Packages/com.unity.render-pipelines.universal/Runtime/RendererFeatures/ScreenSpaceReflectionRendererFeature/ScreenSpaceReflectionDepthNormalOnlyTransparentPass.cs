@@ -45,6 +45,12 @@ namespace UnityEngine.Rendering.Universal
         public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
         {
             var resourceData = frameData.Get<UniversalResourceData>();
+            // A camera that drew no depth or no normals this frame has nothing to reflect with.
+            if (!resourceData.cameraDepthTexture.IsValid() || !resourceData.cameraNormalsTexture.IsValid() || !resourceData.cameraDepth.IsValid())
+            {
+                return;
+            }
+
             var cameraData = frameData.Get<UniversalCameraData>();
             var ssrData = frameData.GetOrCreate<ScreenSpaceReflectionPass.SharedSSRData>();
             if (!ssrData.depthTransparentTexture.IsValid())

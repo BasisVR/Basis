@@ -202,29 +202,41 @@ public static partial class SettingsProviderKeyboardBindings
     /// Creates a collapsible section with a toggle header.
     /// Its rows are made when they are first needed, see <see cref="PanelSectionToggleHelpers.DeferRows"/>.
     /// </summary>
+    /// <summary>A section whose rows are made when it first opens. <paramref name="page"/> is the page's content, for a section inside another one.</summary>
     public static void CreateCollapsibleSection(
         RectTransform container, string title, string description,
-        Action<PanelElementDescriptor> buildContent, bool startExpanded = false)
+        Action<PanelElementDescriptor> buildContent, RectTransform page)
+    {
+        CreateSection(container, title, description, buildContent, false, page, Array.Empty<string>());
+    }
+
+    public static void CreateCollapsibleSection(
+        RectTransform container, string title, string description,
+        Action<PanelElementDescriptor> buildContent, bool startExpanded = false, params string[] oldTitleKeys)
+    {
+        CreateSection(container, title, description, buildContent, startExpanded, null, oldTitleKeys);
+    }
+
+    private static void CreateSection(
+        RectTransform container, string title, string description,
+        Action<PanelElementDescriptor> buildContent, bool startExpanded, RectTransform page, string[] oldTitleKeys)
     {
         PanelSectionToggle sectionToggle = PanelSectionToggle.CreateNewEntry(container);
         PanelElementDescriptor group = PanelSectionToggleHelpers.CreateCollapsibleContentGroup(
             sectionToggle, container, title, false);
         group.SetBackgroundVisible(false);
+        sectionToggle.Descriptor.SetTooltip(description);
+        sectionToggle.Descriptor.AddSearchWords(oldTitleKeys);
 
-        PanelSectionToggleHelpers.DeferRows(sectionToggle, group, _ =>
-        {
-            if (!string.IsNullOrEmpty(description))
-            {
-                PanelElementDescriptor descGroup = PanelElementDescriptor.CreateNew(
-                    PanelElementDescriptor.ElementStyles.Group, group.ContentParent);
-                descGroup.SetDescription(description);
-            }
-
-            buildContent(group);
-        });
+        PanelSectionToggleHelpers.DeferRows(sectionToggle, group, _ => buildContent(group));
 
         PanelSectionToggleHelpers.FinalizeCollapsibleGroup(sectionToggle, group, startExpanded, _ =>
         {
+            if (page != null)
+            {
+                PanelElementDescriptor.RebuildLayoutChain(group.ContentParent, page);
+                return;
+            }
             group.ForceRebuild();
         });
     }
@@ -241,7 +253,7 @@ public static partial class SettingsProviderKeyboardBindings
         group.SetTitle(title);
         if (!string.IsNullOrEmpty(description))
         {
-            group.SetDescription(description);
+            group.SetTooltip(description);
         }
         return group;
     }

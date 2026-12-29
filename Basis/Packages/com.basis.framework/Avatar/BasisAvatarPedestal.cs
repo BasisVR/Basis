@@ -147,7 +147,13 @@ public class BasisAvatarPedestal : BasisInteractableObject
                                     await BasisBeeManagement.HandleMetaOnlyLoad(wrapper, BasisProgressReport, cancellationToken);
                                     if (wrapper.LoadableBundle.BasisBundleConnector.ImageBase64 != null)
                                     {
-                                        LoadedImage = BasisTextureCompression.FromPngBytes(wrapper.LoadableBundle.BasisBundleConnector.ImageBase64);
+                                        Texture2D uploaded = await BasisTextureCompression.FromPngBytesAsync(wrapper.LoadableBundle.BasisBundleConnector.ImageBase64);
+                                        if (this == null)
+                                        {
+                                            Texture.Destroy(uploaded);
+                                            return;
+                                        }
+                                        LoadedImage = uploaded;
                                     }
                                     else
                                     {

@@ -49,7 +49,7 @@ public static partial class BasisNetworkPIPCameraDriver
 
 
     // Addressable path for the remote PIP prefab
-    private const string RemotePIPPrefabPath = "Packages/com.basis.sdk/Prefabs/UI/Camera Prefab/BasisCameraRemotePip.prefab";
+    public const string RemotePIPPrefabPath = "Packages/com.basis.sdk/Prefabs/UI/Camera Prefab/BasisCameraRemotePip.prefab";
 
     // Cached prefab loaded via Addressables
     private static AsyncOperationHandle<GameObject> prefabHandle;

@@ -548,6 +548,7 @@ namespace Basis.Scripts.BasisSdk.Players
 
         #region Initialization / Addressables
 
+        public const string NamePlateAddress = "Assets/UI/Prefabs/NamePlate.prefab";
         /// <summary>
         /// Loads (and caches) a name plate prefab from Addressables and returns the cached instance.
         /// </summary>
@@ -581,7 +582,7 @@ namespace Basis.Scripts.BasisSdk.Players
         public void RemoteInitialize(
             ClientAvatarChangeMessage cACM,
             ClientMetaDataMessage PlayerMetaDataMessage,
-            string LoadableNamePlatename = "Assets/UI/Prefabs/NamePlate.prefab",
+            string LoadableNamePlatename = NamePlateAddress,
             string PreparedSafeDisplayName = null)
         {
             CACM = cACM;

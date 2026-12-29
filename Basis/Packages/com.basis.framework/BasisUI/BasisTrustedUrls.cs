@@ -12,7 +12,7 @@ namespace Basis.BasisUI
     [AutoStaticsCleanup]
     public static partial class BasisTrustedUrls
     {
-        private const string DefaultsAddress = "BasisDefaultTrustedUrls";
+        internal const string DefaultsAddress = "BasisDefaultTrustedUrls";
         [NoAutoStaticsCleanup] private static readonly string[] BuiltInSchemes = { "https://", "rtsp://", "rtspt://", "rtmp://" };
 
         private const string FileName = "trustedUrls.json";

@@ -15,82 +15,74 @@ public static class SettingsProviderStorage
 
         RectTransform container = descriptor.ContentParent;
 
-        // Download limits
         PanelSectionToggleHelpers.CreateCollapsibleBoxedSection(container,
-            BasisLocalization.Get("settings.storage.downloadLimits.title"), () =>
+            BasisLocalization.Get("settings.storage.section.title"), () =>
         {
             PanelSlider avatarDownloadSize = PanelSlider.CreateEntryAndBind(
                 container,
                 PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.storage.avatarDownloadSize"), 5, 1024, false, 0, ValueDisplayMode.MemorySize),
                 BasisSettingsDefaults.AvatarDownloadSize);
             avatarDownloadSize.Descriptor.SetTooltip(BasisLocalization.Get("settings.storage.avatarDownloadSize.tooltip"));
+            avatarDownloadSize.Descriptor.AddSearchWords("settings.storage.downloadLimits.title");
 
             // Concurrency gates for avatar loading. Three separate gates because the
             // network / disc / in-memory paths each have a different bottleneck. Tuning
             // these higher helps crowded rooms catch up faster; tuning downloads too high
             // just splits bandwidth and makes everyone wait longer on the loading avatar.
+            PanelPresetRow.Preset[] speeds = LoadingSpeeds();
+            PanelDropdown loadingSpeed = PanelPresetRow.Create(container,
+                "settings.storage.loadingSpeed", "settings.storage.loadingSpeed.tooltip", speeds);
+            loadingSpeed.Descriptor.AddSearchWords("settings.storage.downloadLimits.title");
+
             PanelSlider maxDownloads = PanelSlider.CreateEntryAndBind(
                 container,
                 PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.storage.maxDownloads"), 1, 32, true, 0, ValueDisplayMode.Raw),
                 BasisSettingsDefaults.MaxConcurrentAvatarDownloads);
             maxDownloads.Descriptor.SetTooltip(BasisLocalization.Get("settings.storage.maxDownloads.tooltip"));
+            maxDownloads.Descriptor.AddSearchWords("settings.storage.downloadLimits.title");
 
             PanelSlider maxDiscLoads = PanelSlider.CreateEntryAndBind(
                 container,
                 PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.storage.maxDiscLoads"), 1, 64, true, 0, ValueDisplayMode.Raw),
                 BasisSettingsDefaults.MaxConcurrentAvatarDiscLoads);
             maxDiscLoads.Descriptor.SetTooltip(BasisLocalization.Get("settings.storage.maxDiscLoads.tooltip"));
+            maxDiscLoads.Descriptor.AddSearchWords("settings.storage.downloadLimits.title");
 
             PanelSlider maxAddressables = PanelSlider.CreateEntryAndBind(
                 container,
                 PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.storage.maxAddressables"), 1, 128, true, 0, ValueDisplayMode.Raw),
                 BasisSettingsDefaults.MaxConcurrentAvatarAddressables);
             maxAddressables.Descriptor.SetTooltip(BasisLocalization.Get("settings.storage.maxAddressables.tooltip"));
-        }, false, _ => descriptor.ForceRebuild());
+            maxAddressables.Descriptor.AddSearchWords("settings.storage.downloadLimits.title");
 
-        // Cache size limit slider (lightweight, no file I/O) plus the on-demand
-        // storage-data loader, all under the one collapsible Cache section.
-        PanelSectionToggle cacheSection = null;
-        List<PanelElementDescriptor> storageRows = new List<PanelElementDescriptor>();
-        cacheSection = PanelSectionToggleHelpers.CreateCollapsibleFlatSection(container,
-            BasisLocalization.Get("settings.storage.cache.title"), () =>
-        {
+            PanelPresetRow.Bind(loadingSpeed, speeds, new[] { maxDownloads, maxDiscLoads, maxAddressables }, custom =>
+            {
+                maxDownloads.Descriptor.SetActive(custom);
+                maxDiscLoads.Descriptor.SetActive(custom);
+                maxAddressables.Descriptor.SetActive(custom);
+            }, () => PanelElementDescriptor.RebuildLayoutChain(loadingSpeed.transform.parent as RectTransform, container));
+
             PanelSlider cacheSizeSlider = PanelSlider.CreateEntryAndBind(
                 container,
                 PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.storage.maxCacheSize"), 1, 512, true, 0, ValueDisplayMode.Raw),
                 BasisSettingsDefaults.CacheMaxSizeGB);
             cacheSizeSlider.Descriptor.SetTooltip(BasisLocalization.Get("settings.storage.maxCacheSize.tooltip"));
+            cacheSizeSlider.Descriptor.AddSearchWords("settings.storage.cache.title");
 
-            // Button to load and display all storage data on demand
+            // The stored files are read from disk only when somebody asks for them.
             PanelButton loadDataButton = PanelButton.CreateNew(container);
             loadDataButton.Descriptor.SetTitle(BasisLocalization.Get("settings.storage.loadButton"));
             loadDataButton.Descriptor.SetTooltip(BasisLocalization.Get("settings.storage.loadButton.tooltip"));
+            loadDataButton.Descriptor.AddSearchWords("settings.storage.cache.title", "settings.storage.clearAll");
             loadDataButton.OnClicked += () =>
             {
+                RectTransform rows = (RectTransform)loadDataButton.transform.parent;
                 int insertAt = loadDataButton.transform.GetSiblingIndex() + 1;
-
-                // Remove the load button itself
-                cacheSection.UnregisterContentContainer(loadDataButton);
                 loadDataButton.ReleaseInstance();
-
-                PopulateStorageData(container, insertAt, storageRows);
-                for (int i = 0; i < storageRows.Count; i++)
-                {
-                    cacheSection.RegisterContentContainer(storageRows[i]);
-                }
-                PanelSectionToggleHelpers.RebuildSectionLayout(cacheSection, container);
+                PopulateStorageData(rows, insertAt);
+                PanelElementDescriptor.RebuildLayoutChain(rows, container);
             };
-        }, false, visible =>
-        {
-            for (int i = 0; i < storageRows.Count; i++)
-            {
-                if (storageRows[i] != null)
-                {
-                    storageRows[i].SetActive(visible);
-                }
-            }
-            PanelSectionToggleHelpers.RebuildSectionLayout(cacheSection, container);
-        });
+        }, true, _ => descriptor.ForceRebuild());
 
         SettingsProviderTrustedUrls.Populate(container, TabKey, descriptor);
 
@@ -137,7 +129,27 @@ public static class SettingsProviderStorage
         return BasisPanelSeverity.Calm;
     }
 
-    private static void PopulateStorageData(RectTransform container, int insertAt, List<PanelElementDescriptor> rows)
+    private static PanelPresetRow.Preset[] LoadingSpeeds()
+    {
+        return new[]
+        {
+            new PanelPresetRow.Preset("Standard", "settings.bodyTracking.smoothing.preset.standard"),
+            new PanelPresetRow.Preset("Gentle", "settings.storage.loadingSpeed.gentle", Scaled(0.5f)),
+            new PanelPresetRow.Preset("Fast", "settings.graphics.builtin.ssr.preset.fast", Scaled(2f)),
+        };
+    }
+
+    private static float[] Scaled(float factor)
+    {
+        return new[]
+        {
+            Mathf.Ceil(BasisSettingsDefaults.MaxConcurrentAvatarDownloads.DefaultValue.GetDefault() * factor),
+            Mathf.Ceil(BasisSettingsDefaults.MaxConcurrentAvatarDiscLoads.DefaultValue.GetDefault() * factor),
+            Mathf.Ceil(BasisSettingsDefaults.MaxConcurrentAvatarAddressables.DefaultValue.GetDefault() * factor),
+        };
+    }
+
+    private static void PopulateStorageData(RectTransform container, int insertAt)
     {
         long totalBytes = BasisStorageManagement.GetTotalCacheSizeBytes();
         string sizeText = BasisStorageManagement.FormatBytes(totalBytes);
@@ -148,7 +160,6 @@ public static class SettingsProviderStorage
         void Place(PanelElementDescriptor row)
         {
             row.transform.SetSiblingIndex(insertAt++);
-            rows.Add(row);
         }
 
         // Cache size info group
@@ -159,11 +170,7 @@ public static class SettingsProviderStorage
 
         PanelPasswordField cacheInfoField = PanelPasswordField.CreateNew(infoGroup.ContentParent);
         cacheInfoField.Descriptor.SetTitle(BasisLocalization.Get("settings.storage.totalCacheSize"));
-        cacheInfoField.SetPassword($"{sizeText} / {limitText}");
-
-        PanelPasswordField fileCountField = PanelPasswordField.CreateNew(infoGroup.ContentParent);
-        fileCountField.Descriptor.SetTitle(BasisLocalization.Get("settings.storage.storedFiles"));
-        fileCountField.SetPassword(BasisLocalization.Get("settings.storage.fileCount", storedFiles.Count));
+        cacheInfoField.SetPassword($"{sizeText} / {limitText}  •  " + BasisLocalization.Get("settings.storage.fileCount", storedFiles.Count));
 
         BasisPanelTint.Apply(BasisPanelTint.Capture(infoGroup), CacheFillSeverity(totalBytes), false);
 

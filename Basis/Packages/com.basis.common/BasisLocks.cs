@@ -20,6 +20,8 @@ namespace Basis.Scripts.Common
         public const string LookRotation = "LookRotation";
         public const string Movement = "Movement";
         public const string Crouching = "Crouching";
+        /// <summary>While held, the desktop pointer shows no beam and no dot, for when the mouse steers something else.</summary>
+        public const string DesktopPointer = "DesktopPointer";
 
         /// <summary>
         /// While held, the left / right controller's thumbstick reads as centred for every action bound to that hand (walking, strafing, turning, the one-handed

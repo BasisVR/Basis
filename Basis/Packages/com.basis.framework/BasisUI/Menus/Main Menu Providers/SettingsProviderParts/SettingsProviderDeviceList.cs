@@ -669,8 +669,7 @@ namespace Basis.BasisUI
                 PanelDropdown dropdown = PanelDropdown.CreateNewEntry(parent);
                 dropdown.ShareHooks = new PanelShareHooks { LocationOnly = true };
                 dropdown.Descriptor.SetTitle(BasisLocalization.Get("trackerLinking.devices.bodyPart"));
-                dropdown.Descriptor.SetDescription(BasisLocalization.Get("trackerLinking.devices.bodyPart.description"));
-                dropdown.Descriptor.SetTooltip(WithOldName(idB != null ? "trackerLinking.roleOverridePair.tooltip" : "trackerLinking.roleOverrideLabel.tooltip", "trackerLinking.roleOverrideLabel"));
+                dropdown.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.devices.bodyPart.description") + "\n" + WithOldName(idB != null ? "trackerLinking.roleOverridePair.tooltip" : "trackerLinking.roleOverrideLabel.tooltip", "trackerLinking.roleOverrideLabel"));
                 SettingsProviderTrackerSettings.AssignRoleEntries(dropdown);
                 dropdown.OnValueChanged += value =>
                 {
@@ -701,8 +700,7 @@ namespace Basis.BasisUI
                 PanelDropdown dropdown = PanelDropdown.CreateNewEntry(parent);
                 dropdown.ShareHooks = new PanelShareHooks { LocationOnly = true };
                 dropdown.Descriptor.SetTitle(BasisLocalization.Get("trackerLinking.devices.pairWith"));
-                dropdown.Descriptor.SetDescription(BasisLocalization.Get("trackerLinking.devices.pairWith.description"));
-                dropdown.Descriptor.SetTooltip(WithOldName("trackerLinking.linkLabel.tooltip", "trackerLinking.linkLabel"));
+                dropdown.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.devices.pairWith.description") + "\n" + WithOldName("trackerLinking.linkLabel.tooltip", "trackerLinking.linkLabel"));
                 dropdown.OnValueChanged += value =>
                 {
                     if (!_syncing && !string.IsNullOrEmpty(value) && value != NothingEntry)
@@ -749,7 +747,7 @@ namespace Basis.BasisUI
         {
             Color success = SettingsProviderTrackerSettings.PaletteColor(p => p.SuccessColor, SuccessFallback);
             Color caution = SettingsProviderTrackerSettings.PaletteColor(p => p.CautionColor, CautionFallback);
-            Color muted = SettingsProviderTrackerSettings.PaletteColor(p => p.FontColor3, SettingsProviderTrackerSettings.MutedFallback);
+            Color muted = SettingsProviderTrackerSettings.PaletteColor(p => p.FontColor2, SettingsProviderTrackerSettings.MutedFallback);
 
             drives = BasisLocalization.Get("trackerLinking.devices.drives.nothing");
             if (device.IsPair)

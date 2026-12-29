@@ -45,7 +45,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             BasisInteractableObject target = state.lastTarget;
             bool held = target != null && target.IsInteractingWith(_input);
             bool lit = target != null && !held && target.IsHoveredBy(_input);
-            if (!held && !lit)
+            if ((!held && !lit) || (desktopEye && (BasisPointerVisual.DesktopHidden || target.IsUnmarked)))
             {
                 Hide();
                 return;

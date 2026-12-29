@@ -15,6 +15,7 @@ namespace Basis.Scripts.UI.NamePlate
     public static class BasisLocalNamePlate
     {
         private static readonly int ColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int LitId = Shader.PropertyToID("_Lit");
 
         private static GameObject root;
         private static Transform self;
@@ -29,6 +30,7 @@ namespace Basis.Scripts.UI.NamePlate
         private static bool bakedSafe;
         private static Material bakedMaterial;
         private static Color shownColor;
+        private static float shownLit;
         private static double lastTalk;
         private static double chatSetTime;
         private static bool hasChat;
@@ -267,12 +269,15 @@ namespace Basis.Scripts.UI.NamePlate
             Color rest = BasisLocalMicrophoneDriver.isPaused ? BasisRemoteNamePlateDriver.StaticMutedColor : BasisRemoteNamePlateDriver.GetModeRestingColor(mode);
             float fade = Mathf.Clamp01((float)(now - lastTalk - BasisRemoteNamePlateDriver.returnDelay) / BasisRemoteNamePlateDriver.transitionDuration);
             Color color = Color.Lerp(BasisRemoteNamePlateDriver.GetModeTalkColor(mode), rest, fade);
-            if (color == shownColor)
+            float lit = Basis.BasisUI.Styling.UiLook.IsNew ? 1f - fade : 0f;
+            if (color == shownColor && lit == shownLit)
             {
                 return;
             }
             shownColor = color;
+            shownLit = lit;
             block.SetColor(ColorId, color);
+            block.SetFloat(LitId, lit);
             nameRenderer.SetPropertyBlock(block, 0);
         }
 

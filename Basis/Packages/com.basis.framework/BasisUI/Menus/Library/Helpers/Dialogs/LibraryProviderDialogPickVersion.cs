@@ -102,11 +102,7 @@ namespace Basis.BasisUI
                     ? $"{dateText}\n{version.Url}"
                     : version.Url ?? string.Empty);
 
-                Sprite thumbnail = meta != null ? CachedMetaData.CreateSpriteFromMetaData(meta) : null;
-                if (thumbnail != null)
-                {
-                    LibraryProvider.SetCardFace(card, thumbnail);
-                }
+                LibraryProvider.ApplyItemFace(card, version);
 
                 bool isActive;
                 switch (version.Mode)

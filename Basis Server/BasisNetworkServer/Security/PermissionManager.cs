@@ -1224,7 +1224,7 @@ namespace BasisPermissions
                     }
                     else
                     {
-                        BNL.LogError($"Permission not found for UUID: {uuid} for perm node {permNode}");
+                        BNLThrottle.Log("permissions.denied", $"{uuid} does not have the permission {permNode}");
                         return false;
                     }
                 }

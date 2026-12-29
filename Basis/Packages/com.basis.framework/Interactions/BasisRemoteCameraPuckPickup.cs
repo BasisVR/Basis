@@ -1,5 +1,6 @@
 using Basis.Scripts.Device_Management;
 using Basis.Scripts.Device_Management.Devices;
+using Basis.Scripts.Drivers;
 using Basis.Scripts.TransformBinders.BoneControl;
 using UnityEngine;
 
@@ -42,10 +43,15 @@ namespace Basis.Scripts.BasisSdk.Interactions
             Inputs.ChangeStateByRole(joining.Role, BasisInteractInputState.Interacting);
             _twoHanded = true;
             _aim = transform.rotation;
-            _leftOffset = Quaternion.Inverse(left.rotation) * _aim;
-            _rightOffset = Quaternion.Inverse(right.rotation) * _aim;
+            Measure(left, right);
             input.PlaySoundEffect("grab", SMModuleAudio.ActiveMenusVolume);
             return true;
+        }
+
+        private void Measure(Pose left, Pose right)
+        {
+            _leftOffset = Quaternion.Inverse(left.rotation) * _aim;
+            _rightOffset = Quaternion.Inverse(right.rotation) * _aim;
         }
 
         public override void OnInteractEnd(BasisInput input)
@@ -80,8 +86,15 @@ namespace Basis.Scripts.BasisSdk.Interactions
         {
             if (_twoHanded)
             {
+                // A T-pose has no palms to go by, and the wrist bones are turned differently.
+                bool measureAnew = _welded && BasisLocalAvatarDriver.CurrentlyTposing;
+                _welded &= !measureAnew;
                 if (TryGetHand(Inputs.leftHand, out Pose left) && TryGetHand(Inputs.rightHand, out Pose right))
                 {
+                    if (measureAnew)
+                    {
+                        Measure(left, right);
+                    }
                     _aim = Aim(left, right, _leftOffset, _rightOffset, _aim);
                     position = (left.position + right.position) * 0.5f;
                     rotation = _aim;

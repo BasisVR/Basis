@@ -37,6 +37,7 @@ namespace Basis.BasisUI
         /// </summary>
         [NoAutoStaticsCleanup] public static readonly BasisProgressReport LibraryLoadProgress = new BasisProgressReport();
 
+        private static readonly HashSet<string> embeddedSpawns = new HashSet<string>();
         private static void ForwardProgress(string uniqueID, float progress, string eventDescription)
         {
             LibraryLoadProgress.ReportProgress(uniqueID, progress, eventDescription);
@@ -501,10 +502,22 @@ namespace Basis.BasisUI
                                     }
 
                                 }
-                                else
+                                else if (embeddedSpawns.Add(item.Url))
                                 {
-                                    AsyncOperationHandle<GameObject> op = Addressables.InstantiateAsync(item.Url, finalPos, finalRot, parentTarget);
-                                    GameObject instance = op.WaitForCompletion();
+                                    GameObject instance;
+                                    try
+                                    {
+                                        instance = await Addressables.InstantiateAsync(item.Url, finalPos, finalRot, parentTarget).Task;
+                                    }
+                                    finally
+                                    {
+                                        embeddedSpawns.Remove(item.Url);
+                                    }
+                                    if (instance == null)
+                                    {
+                                        BasisDebug.LogError($"Could not create the embedded item {item.Url}");
+                                        break;
+                                    }
                                     BasisRuntimeSpawnRegistry.AddGameObject(
                                         item.Url,
                                         instance.name,

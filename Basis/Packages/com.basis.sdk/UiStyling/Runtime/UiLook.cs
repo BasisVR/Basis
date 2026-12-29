@@ -59,8 +59,17 @@ namespace Basis.BasisUI.Styling
         public static bool ReducedMotion
         {
             get => _reducedMotion;
-            set => _reducedMotion = value;
+            set
+            {
+                if (_reducedMotion == value)
+                {
+                    return;
+                }
+                _reducedMotion = value;
+                MotionChanged?.Invoke();
+            }
         }
         public static event Action Changed;
+        public static event Action MotionChanged;
     }
 }

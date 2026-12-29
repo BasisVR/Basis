@@ -83,8 +83,12 @@ namespace BasisNetworkServer.BasisNetworkingReductionSystem
             if (WriteLoadLog && nowTick - _lastPoolLoadLogTick >= PoolLoadLogIntervalTicks)
             {
                 _lastPoolLoadLogTick = nowTick;
-                int peerWorkers = transport?.PeerUpdateWorkers ?? 0;
                 int pop = NetworkServer.Server?.ConnectedPeersCount ?? 0;
+                if (pop == 0)
+                {
+                    return;
+                }
+                int peerWorkers = transport?.PeerUpdateWorkers ?? 0;
                 BNL.Log(
                     $"[CPU/POP] {pop} peers | send {parallelOptions.MaxDegreeOfParallelism}/{BasisCpuBudget.ReductionSendCap} wkr " +
                     $"({_pairsPerWorkerMs:F0} pairs/wkr-ms, budget {_sendBudgetDutyEma:F2}), " +

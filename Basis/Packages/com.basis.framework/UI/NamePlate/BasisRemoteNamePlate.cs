@@ -615,7 +615,7 @@ namespace Basis.Scripts.UI.NamePlate
             // can't be done safely off the main thread.
             if (!CanCurrentlyBeHeard()) return;
 
-            talkColorCached = BasisRemoteNamePlateDriver.GetModeTalkColor(BasisRemotePlayer != null ? BasisRemotePlayer.TalkMode : BasisTalkMode.Normal);
+            talkColorCached = BasisRemoteNamePlateDriver.GetModeLitColor(BasisRemotePlayer != null ? BasisRemotePlayer.TalkMode : BasisTalkMode.Normal);
             talkColorFloat4 = new float4(talkColorCached.r, talkColorCached.g, talkColorCached.b, talkColorCached.a);
 
             // Start pulse timeline
@@ -665,7 +665,7 @@ namespace Basis.Scripts.UI.NamePlate
             Color resting = BasisRemoteNamePlateDriver.GetModeRestingColor(mode);
             restingColorFloat4 = new float4(resting.r, resting.g, resting.b, resting.a);
 
-            Color talk = BasisRemoteNamePlateDriver.GetModeTalkColor(mode);
+            Color talk = BasisRemoteNamePlateDriver.GetModeLitColor(mode);
             talkColorCached = talk;
             talkColorFloat4 = new float4(talk.r, talk.g, talk.b, talk.a);
 

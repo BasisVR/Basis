@@ -165,33 +165,9 @@ namespace Basis.BasisUI
             _metaCache.Clear();
         }
 
-        public static Sprite CreateSpriteFromMetaData(CachedContent meta)
-        {
-            if (meta == null) return null;
-
-            if (meta.CachedSprite != null)
-                return meta.CachedSprite;
-
-            if (string.IsNullOrEmpty(meta.BasisBundleConnector.ImageBase64))
-                return null;
-
-            var tex = BasisTextureCompression.FromPngBytes(meta.BasisBundleConnector.ImageBase64);
-            if (tex == null)
-                return null;
-
-            meta.CachedSprite = Sprite.Create(
-                tex,
-                new Rect(0, 0, tex.width, tex.height),
-                new Vector2(0.5f, 0.5f)
-            );
-            meta.OwnsSprite = true;
-
-            return meta.CachedSprite;
-        }
-
         /// <summary>
-        /// As <see cref="CreateSpriteFromMetaData"/> but the PNG decode/downscale runs off the main
-        /// thread. <paramref name="urlKey"/> guards against the cache entry being cleared or
+        /// Builds the item's picture; the PNG decode and downscale run off the main thread. The sprite
+        /// is a plain quad, a tight mesh would have the outline traced here. <paramref name="urlKey"/> guards against the cache entry being cleared or
         /// replaced while the decode is in flight — a stale decode is discarded, never cached.
         /// </summary>
         public static async Task<Sprite> CreateSpriteFromMetaDataAsync(CachedContent meta, string urlKey)
@@ -218,7 +194,10 @@ namespace Basis.BasisUI
             meta.CachedSprite = Sprite.Create(
                 tex,
                 new Rect(0, 0, tex.width, tex.height),
-                new Vector2(0.5f, 0.5f)
+                new Vector2(0.5f, 0.5f),
+                100f,
+                0,
+                SpriteMeshType.FullRect
             );
             meta.OwnsSprite = true;
 

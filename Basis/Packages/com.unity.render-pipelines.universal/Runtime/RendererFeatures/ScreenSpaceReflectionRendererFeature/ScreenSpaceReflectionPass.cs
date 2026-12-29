@@ -219,6 +219,12 @@ namespace UnityEngine.Rendering.Universal
             UniversalCameraData cameraData = frameData.Get<UniversalCameraData>();
             UniversalResourceData resourceData = frameData.Get<UniversalResourceData>();
 
+            // A camera that drew no depth or no normals this frame has nothing to reflect with.
+            if (!resourceData.cameraDepthTexture.IsValid() || !resourceData.cameraNormalsTexture.IsValid())
+            {
+                return;
+            }
+
             // Create the texture handles...
             CreateRenderTextureHandles(renderGraph,
                 resourceData,
