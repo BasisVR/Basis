@@ -3529,7 +3529,10 @@ namespace Basis.BasisUI
             });
 
             BuildInteractionsSection(container);
-            BuildGrabbingSection(container);
+            if (BasisSettingsDefaults.ShowDeveloperTab.RawValue)
+            {
+                BuildGrabbingSection(container);
+            }
             BuildHudSection(container);
             BuildCameraSection(container);
 

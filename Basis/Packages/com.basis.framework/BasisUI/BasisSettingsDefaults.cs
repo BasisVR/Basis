@@ -1327,9 +1327,9 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<bool> InteractionHaptics = new("interactionhaptics", new BasisPlatformDefault<bool>(true));
         public static BasisSettingsBinding<bool> InteractionMotion = new("interactionmotion", new BasisPlatformDefault<bool>(true));
         public static BasisSettingsBinding<float> GrabOutlineSize = new("graboutlinesize", new BasisPlatformDefault<float>(0.2f));
-        public static BasisSettingsBinding<float> GrabGlowStrength = new("grabglowstrength", new BasisPlatformDefault<float>(1f));
-        public static BasisSettingsBinding<float> GrabGlowSize = new("grabglowsize", new BasisPlatformDefault<float>(1f));
-        public static BasisSettingsBinding<float> GrabBeamSize = new("grabbeamsize", new BasisPlatformDefault<float>(1f));
+        public static BasisSettingsBinding<float> GrabGlowStrength = new("grabglowstrength", new BasisPlatformDefault<float>(0.5f));
+        public static BasisSettingsBinding<float> GrabGlowSize = new("grabglowsize", new BasisPlatformDefault<float>(0.6f));
+        public static BasisSettingsBinding<float> GrabBeamSize = new("grabbeamsize", new BasisPlatformDefault<float>(0.6f));
         public static BasisSettingsBinding<float> GrabDotSize = new("grabdotsize", new BasisPlatformDefault<float>(1f));
         public static BasisSettingsBinding<bool> GrabPointerOverlay = new("grabpointeroverlay", new BasisPlatformDefault<bool>(true));
         public static BasisSettingsBinding<bool> GrabDotAlways = new("grabdotalways", new BasisPlatformDefault<bool>(true));
@@ -1337,7 +1337,7 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<float> GrabSpeed = new("grabspeed", new BasisPlatformDefault<float>(1f));
         public static BasisSettingsBinding<float> GrabMomentum = new("grabmomentum", new BasisPlatformDefault<float>(0.5f));
         public static BasisSettingsBinding<float> GrabSwingTime = new("grabswingtime", new BasisPlatformDefault<float>(0.75f));
-        public static BasisSettingsBinding<float> GrabCurve = new("grabcurve", new BasisPlatformDefault<float>(1f));
+        public static BasisSettingsBinding<float> GrabCurve = new("grabcurve", new BasisPlatformDefault<float>(0.15f));
         public static BasisSettingsBinding<float> UIClickPressThreshold = new("uiclickpressthreshold", new BasisPlatformDefault<float>(0.5f));
         public static BasisSettingsBinding<float> UIClickReleaseThreshold = new("uiclickreleasethreshold", new BasisPlatformDefault<float>(0.4f));
 
