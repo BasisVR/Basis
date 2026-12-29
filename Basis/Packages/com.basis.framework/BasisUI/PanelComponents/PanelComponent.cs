@@ -1,3 +1,4 @@
+using Basis.BasisUI.Styling;
 using System;
 using JetBrains.Annotations;
 using UnityEngine;
@@ -161,7 +162,7 @@ namespace Basis.BasisUI
             Selectable target = InteractableTarget;
             if (target != null) target.interactable = interactable;
 
-            if (_pointerInside) BasisMainMenu.ShowTooltip(HoverTooltipText);
+            if (_pointerInside) PushTooltip();
         }
 
         /// <summary>
@@ -206,6 +207,12 @@ namespace Basis.BasisUI
             get
             {
                 string text = TooltipText;
+                if (UiLook.IsNew && IsWritten(text))
+                {
+                    // Beside the control its own words say nothing new.
+                    text = null;
+                    if (IsMenuButton) return null;
+                }
                 if (!IsInteractable) return text;
 
                 string hint = BasisPanelJoystickBind.HintFor(this);
@@ -219,6 +226,14 @@ namespace Basis.BasisUI
             }
         }
 
+        private bool IsMenuButton => this is PanelButton button && BasisMenuBase<BasisMainMenu>.Instance && BasisMenuBase<BasisMainMenu>.Instance.ProviderButtons.Contains(button);
+
+        /// <summary>Whether the control already shows that text in full.</summary>
+        private bool IsWritten(string text) => !string.IsNullOrEmpty(text) && Descriptor && (Shows(Descriptor.TitleLabel, Descriptor.Title, text) || Shows(Descriptor.DescriptionLabel, Descriptor.Description, text));
+        private static bool Shows(TMPro.TextMeshProUGUI label, string written, string text) => written == text && label != null && label.isActiveAndEnabled && !label.isTextOverflowing && !label.isTextTruncated;
+
+        private void PushTooltip() => BasisMainMenu.ShowTooltip(HoverTooltipText, rectTransform);
+
         /// <summary>
         /// Re-pushes this control's tooltip into the bar, for controls whose text changes while
         /// the pointer is still on them — a dropdown moving between its open options, say.
@@ -226,13 +241,13 @@ namespace Basis.BasisUI
         protected void RefreshHoverTooltip()
         {
             if (!_pointerInside) return;
-            BasisMainMenu.ShowTooltip(HoverTooltipText);
+            PushTooltip();
         }
 
         public virtual void OnPointerEnter(PointerEventData eventData)
         {
             _pointerInside = true;
-            BasisMainMenu.ShowTooltip(HoverTooltipText);
+            PushTooltip();
             BasisPanelResetGesture.SetHovered(this, eventData);
         }
 

@@ -103,6 +103,9 @@ namespace Basis.Scripts.Device_Management.Devices.Pairing
         public Quaternion FollowLocalRot;
         public Quaternion PredRotA;
         public Quaternion PredRotB;
+        // The way from each half to the middle, in that half's own frame, learned while both are trusted.
+        public Vector3 GapA;
+        public Vector3 GapB;
         public Vector3 PosOffset;
         public Quaternion RotOffset;
         public float FrozenTimeA;
@@ -181,6 +184,8 @@ namespace Basis.Scripts.Device_Management.Devices.Pairing
                     s.HalfRestOffset = BasisMidpointRotationFusion.ComputeHalfRestOffset(aRot, bRot);
                     s.PredRotA = s.HalfRestOffset;
                     s.PredRotB = Quaternion.Inverse(s.HalfRestOffset);
+                    s.GapA = Quaternion.Inverse(aRot) * (mid - a);
+                    s.GapB = Quaternion.Inverse(bRot) * (mid - b);
                     midRot = BlendRotation(aRot * s.PredRotA, bRot * s.PredRotB);
                     s.HasLastPositions = true;
                     s.SmoothedMidRot = midRot;
@@ -267,6 +272,21 @@ namespace Basis.Scripts.Device_Management.Devices.Pairing
                 float tB = wB / weightSum;
                 blendT = tB;
                 rawMid = aSoft * (1f - tB) + bSoft * tB;
+
+                // The blend alone slides onto the trusted half. Its learned gap puts the middle back where it belongs;
+                // with equal trust this adds nothing.
+                float lean = 1f - 2f * tB;
+                rawMid += lean >= 0f ? aRot * s.GapA * lean : bRot * s.GapB * -lean;
+
+                // Not bound to the lockstep: after a real slip the gap has to follow the new place, or the middle
+                // would jump back to the old one with the next loss of trust.
+                if (t.RotationLearnHalfLife > 1e-5f && surpriseA <= t.SurpriseClamp && surpriseB <= t.SurpriseClamp)
+                {
+                    float gapRate = weightBalance * (1f - Mathf.Pow(2f, -stepDt / t.RotationLearnHalfLife));
+                    Vector3 centre = (a + b) * 0.5f;
+                    s.GapA = Vector3.Lerp(s.GapA, Quaternion.Inverse(aRot) * (centre - a), gapRate);
+                    s.GapB = Vector3.Lerp(s.GapB, Quaternion.Inverse(bRot) * (centre - b), gapRate);
+                }
 
                 // Update the rest-distance EMA only when both trackers look healthy AND inside lockstep.
                 if (surpriseA <= t.SurpriseClamp && surpriseB <= t.SurpriseClamp && absDistanceError < t.LockstepTolerance)

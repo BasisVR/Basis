@@ -307,6 +307,8 @@ namespace LiteNetLib
         /// </summary>
         public object Tag;
 
+        internal readonly Basis.Network.Core.LNLNetPeer BasisPeer;
+
         /// <summary>
         /// Per-connection layer applied to every datagram received from this peer, after the peer
         /// is resolved and after the manager-wide layer. Bound to the peer rather than its endpoint,
@@ -385,6 +387,7 @@ namespace LiteNetLib
         internal NetPeer(NetManager netManager, IPEndPoint remoteEndPoint, int id) : base(remoteEndPoint.Address, remoteEndPoint.Port)
         {
             Id = id;
+            BasisPeer = new Basis.Network.Core.LNLNetPeer(this);
             // A peer's counters see a handful of threads, not the whole machine — see NetStatistics.
             Statistics = new NetStatistics(4);
             NetManager = netManager;

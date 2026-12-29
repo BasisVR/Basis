@@ -4,6 +4,7 @@ using Basis.BasisUI;
 using Basis.Localization;
 using Basis.Scripts.TransformBinders.BoneControl;
 using Basis.Scripts.UI.UI_Panels;
+using Basis.Scripts.UI;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -337,6 +338,19 @@ namespace Basis.Tests.UI
         public void LoadingBarTexts_ExistInEveryLanguageFile()
         {
             List<string> expected = new List<string>(BasisLoadStage.All.Values) { BasisLoadStage.SecondsKey };
+            foreach ((string path, HashSet<string> keys) in FrameworkLanguageKeySets())
+            {
+                foreach (string key in expected)
+                {
+                    Assert.That(keys, Does.Contain(key), $"'{key}' is missing from {path}");
+                }
+            }
+        }
+
+        [Test]
+        public void JoinAndLeaveTexts_ExistInEveryLanguageFile()
+        {
+            string[] expected = { BasisJoinLeaveLook.JoinedKey, BasisJoinLeaveLook.LeftKey, BasisJoinLeaveLook.MoreJoinedKey, BasisJoinLeaveLook.MoreLeftKey };
             foreach ((string path, HashSet<string> keys) in FrameworkLanguageKeySets())
             {
                 foreach (string key in expected)

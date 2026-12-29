@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Basis.Scripts.BasisSdk.Players;
 using Basis.Scripts.UI.UI_Panels;
 using TMPro;
+using Basis.BasisUI.Styling;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -155,6 +156,7 @@ namespace Basis.BasisUI
             Image background = chipGo.AddComponent<Image>();
             background.color = new Color(0f, 0f, 0f, 0.6f);
             background.raycastTarget = false;
+            UiShape.Round(background);
 
             LayoutElement layoutElement = chipGo.AddComponent<LayoutElement>();
             layoutElement.ignoreLayout = true;

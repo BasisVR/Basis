@@ -3,6 +3,22 @@
   "nativeName": "English",
   "entries": [
     {
+      "key": "notification.joined",
+      "value": "{0} joined"
+    },
+    {
+      "key": "notification.left",
+      "value": "{0} left"
+    },
+    {
+      "key": "notification.moreJoined",
+      "value": "{0} more joined"
+    },
+    {
+      "key": "notification.moreLeft",
+      "value": "{0} more left"
+    },
+    {
       "key": "settings.general.disableSeats.tooltip",
       "value": "Stop yourself from sitting in seats and chairs around the world."
     },
@@ -1080,7 +1096,27 @@
     },
     {
       "key": "camera.focus.description",
-      "value": "Auto keeps focus on whoever the camera is filming, and needs a Subject picked on the Movement tab; Manual sets the focus distance by hand."
+      "value": "Follow Who You Press keeps the focus on the person you press in the picture. Nearest Person takes whoever is nearest to the middle. Auto follows the Subject from the Movement tab, and Manual stays at the distance you set."
+    },
+    {
+      "key": "camera.focus.pressed",
+      "value": "Follow Who You Press"
+    },
+    {
+      "key": "camera.focus.nearest",
+      "value": "Nearest Person"
+    },
+    {
+      "key": "camera.focus.on",
+      "value": "In focus: {0}"
+    },
+    {
+      "key": "camera.focus.keepSharp",
+      "value": "Keep Whole Avatar Sharp"
+    },
+    {
+      "key": "camera.focus.keepSharp.description",
+      "value": "All of the person in focus is sharp from front to back. The blur starts in front of and behind them."
     },
     {
       "key": "camera.focusDistance",
@@ -2655,6 +2691,26 @@
       "value": "Fill"
     },
     {
+      "key": "camera.rayTracedPhoto",
+      "value": "Ray Traced Photo Quality"
+    },
+    {
+      "key": "camera.rayTracedPhoto.description",
+      "value": "How cleanly the ray traced light, reflections and ambient occlusion of a photo are drawn. The picture stands still for a moment while the photo is taken, in VR too: up to about a tenth of a second there on Good and a quarter of a second on Best, longer on desktop, for large photos and on slower graphics cards. Fast keeps it as short as it can be, with more grain."
+    },
+    {
+      "key": "camera.rayTracedPhoto.fast",
+      "value": "Fast"
+    },
+    {
+      "key": "camera.rayTracedPhoto.good",
+      "value": "Good"
+    },
+    {
+      "key": "camera.rayTracedPhoto.best",
+      "value": "Best"
+    },
+    {
       "key": "camera.photoCountdown",
       "value": "Photo Countdown"
     },
@@ -3815,10 +3871,6 @@
       "value": "Resize this bone's calibration sphere so trackers attach more easily."
     },
     {
-      "key": "trackerLinking.connectorTrackers.tooltip",
-      "value": "Show the per-tracker list so you can link trackers and assign body roles."
-    },
-    {
       "key": "trackerLinking.advanced.tooltip",
       "value": "Reveal the advanced sliders that fine-tune how paired trackers blend together."
     },
@@ -3878,6 +3930,86 @@
       "key": "trackerLinking.tuning.calibrationTolerance.tooltip",
       "value": "Widen every tracker's calibration accept zone. Raise this if a tracker won't bind during full-body calibration."
     },
+    { "key": "trackerLinking.figure.count", "value": "{0} of {1} body parts covered" },
+    { "key": "trackerLinking.figure.description", "value": "A coloured part is driven by the device of that colour below." },
+    { "key": "trackerLinking.alsoCalled", "value": "Also called: {0}" },
+    { "key": "trackerLinking.devices.attention", "value": "Needs attention" },
+    { "key": "trackerLinking.devices.controllers", "value": "Controllers" },
+    { "key": "trackerLinking.devices.trackers", "value": "Trackers" },
+    { "key": "trackerLinking.devices.all", "value": "For all devices" },
+    { "key": "trackerLinking.devices.none.description", "value": "Turn one on and it appears here. The headset itself needs no setting up." },
+    { "key": "trackerLinking.devices.row.tooltip", "value": "Press to open everything that can be set for this device." },
+    { "key": "trackerLinking.devices.drives", "value": "Drives {0}" },
+    { "key": "trackerLinking.devices.drives.pair", "value": "Pair, drives {0}" },
+    { "key": "trackerLinking.devices.drives.pairNothing", "value": "Pair, drives nothing yet" },
+    { "key": "trackerLinking.devices.drives.chosen", "value": "Set to {0}" },
+    { "key": "trackerLinking.devices.drives.nothing", "value": "Drives nothing" },
+    { "key": "trackerLinking.devices.state.driving", "value": "Driving" },
+    { "key": "trackerLinking.devices.state.waiting", "value": "Not calibrated" },
+    { "key": "trackerLinking.devices.state.unassigned", "value": "Not assigned" },
+    { "key": "trackerLinking.devices.state.partnerOffline", "value": "Partner offline" },
+    { "key": "trackerLinking.devices.state.partnerIgnored", "value": "Partner ignored" },
+    { "key": "trackerLinking.devices.state.poseIgnored", "value": "Pose ignored" },
+    { "key": "trackerLinking.devices.bodyPart", "value": "Body Part" },
+    { "key": "trackerLinking.devices.bodyPart.description", "value": "Calibration decides, or pick one" },
+    { "key": "trackerLinking.devices.pairWith", "value": "Pair With" },
+    { "key": "trackerLinking.devices.pairWith.description", "value": "Two trackers on one body part act as one" },
+    { "key": "trackerLinking.devices.pairWith.nothing", "value": "Nothing" },
+    { "key": "trackerLinking.devices.lightUp", "value": "Light Up" },
+    { "key": "trackerLinking.devices.ignore.description", "value": "Not used for anything, but stays in this list" },
+    { "key": "trackerLinking.devices.ignoreOnly", "value": "Ignore Only" },
+    { "key": "trackerLinking.devices.offset", "value": "Offset" },
+    { "key": "trackerLinking.devices.offset.none", "value": "None" },
+    { "key": "trackerLinking.devices.offset.changed", "value": "Changed" },
+    { "key": "trackerLinking.trustSteamVRRoles.description", "value": "Use the body part set for a tracker in SteamVR" },
+    { "key": "trackerLinking.ignoreHandTracking.description", "value": "Keep trackers made by hand tracking software out of calibration" },
+    { "key": "trackerLinking.eyeFace.eyes", "value": "Eye tracking" },
+    { "key": "trackerLinking.eyeFace.face", "value": "Face tracking" },
+    { "key": "trackerLinking.eyeFace.headset", "value": "Active, from the headset" },
+    { "key": "trackerLinking.eyeFace.osc", "value": "Active, over OSC" },
+    { "key": "trackerLinking.eyeFace.noGaze", "value": "Connected, no gaze yet" },
+    { "key": "trackerLinking.eyeFace.none", "value": "Not found" },
+    { "key": "trackerLinking.eyeFace.preferOsc", "value": "Take Gaze From the Face Tracker" },
+    { "key": "trackerLinking.eyeFace.preferOsc.description", "value": "When the headset sees your eyes as well, the face tracker wins" },
+    { "key": "trackerLinking.eyeFace.foveation", "value": "Sharper Where You Look" },
+    { "key": "trackerLinking.eyeFace.foveation.description", "value": "Offers to draw less detail at the edges when the headset sees your eyes" },
+    { "key": "trackerLinking.eyeFace.mouth", "value": "Only the Tracked Mouth" },
+    { "key": "trackerLinking.eyeFace.mouth.description", "value": "Players with face tracking show their own mouth, without lip sync from sound" },
+    { "key": "trackerLinking.tuning.notPaired", "value": "No trackers are paired, so nothing here has an effect right now." },
+    { "key": "trackerLinking.tuning.feel", "value": "Feel" },
+    { "key": "trackerLinking.tuning.feel.description", "value": "How two paired trackers act as one" },
+    { "key": "trackerLinking.tuning.feel.tooltip", "value": "Sets all the sliders below at once. Moving one of them makes this Custom." },
+    { "key": "trackerLinking.tuning.feel.steady", "value": "Steady" },
+    { "key": "trackerLinking.tuning.feel.steady.tooltip", "value": "For a tracker that flickers. The shared point moves less, and turns arrive a little later." },
+    { "key": "trackerLinking.tuning.feel.balanced", "value": "Balanced" },
+    { "key": "trackerLinking.tuning.feel.balanced.tooltip", "value": "The standard values." },
+    { "key": "trackerLinking.tuning.feel.responsive", "value": "Responsive" },
+    { "key": "trackerLinking.tuning.feel.responsive.tooltip", "value": "Catches up sooner when one of the two trackers sets off alone. Flicker is not reduced." },
+    { "key": "trackerLinking.tuning.feel.custom", "value": "Custom" },
+    { "key": "trackerLinking.tuning.feel.custom.tooltip", "value": "Your own values. Nothing changes until you move a slider." },
+    { "key": "trackerLinking.tuning.expert", "value": "Expert" },
+    { "key": "trackerLinking.tuning.group.distrust", "value": "When a tracker is not trusted" },
+    { "key": "trackerLinking.tuning.group.distance", "value": "Distance between the two trackers" },
+    { "key": "trackerLinking.tuning.trust", "value": "Ease of Trust" },
+    { "key": "trackerLinking.tuning.trust.description", "value": "Higher lets quick moves pass as normal" },
+    { "key": "trackerLinking.tuning.reaction", "value": "Reaction Speed" },
+    { "key": "trackerLinking.tuning.reaction.description", "value": "How fast a tracker loses or regains trust" },
+    { "key": "trackerLinking.tuning.turn", "value": "Turn Smoothing" },
+    { "key": "trackerLinking.tuning.turn.description", "value": "In seconds. Less trembling, but turns arrive later" },
+    { "key": "trackerLinking.tuning.distrust", "value": "Distrust Strength" },
+    { "key": "trackerLinking.tuning.distrust.description", "value": "How much a sudden move costs a tracker" },
+    { "key": "trackerLinking.tuning.limit", "value": "Sudden Move Limit" },
+    { "key": "trackerLinking.tuning.limit.description", "value": "Moves this many times faster than usual do not count as normal" },
+    { "key": "trackerLinking.tuning.adapt", "value": "Getting Used to Movement" },
+    { "key": "trackerLinking.tuning.adapt.description", "value": "How fast quick movement becomes normal" },
+    { "key": "trackerLinking.tuning.hold", "value": "Hold Together" },
+    { "key": "trackerLinking.tuning.hold.description", "value": "How firmly they keep their distance" },
+    { "key": "trackerLinking.tuning.give", "value": "Give" },
+    { "key": "trackerLinking.tuning.give.description", "value": "How far apart before that pull is half used" },
+    { "key": "trackerLinking.tuning.slip", "value": "Slipping Allowed" },
+    { "key": "trackerLinking.tuning.slip.description", "value": "A bigger change is not learned as the new distance" },
+    { "key": "trackerLinking.tuning.learn", "value": "Learning the Distance" },
+    { "key": "trackerLinking.tuning.learn.description", "value": "How fast a new distance is learned" },
     {
       "key": "settings.nameplates.show.tooltip",
       "value": "Display floating name labels above other players in the world."
@@ -4771,6 +4903,18 @@
       "value": "Main Menu"
     },
     {
+      "key": "menu.group.props",
+      "value": "Props"
+    },
+    {
+      "key": "menu.group.world",
+      "value": "In This World"
+    },
+    {
+      "key": "menu.group.addOns",
+      "value": "Add-ons"
+    },
+    {
       "key": "menu.panel.move",
       "value": "Move"
     },
@@ -4995,10 +5139,6 @@
       "value": "Per-tracker calibration controls. Link two trackers into a single virtual midpoint, force a body role on a tracker so calibration skips discovery for it, and tune the midpoint fusion."
     },
     {
-      "key": "trackerLinking.noTrackers.title",
-      "value": "No trackers detected"
-    },
-    {
       "key": "trackerLinking.noTrackers.description",
       "value": "Connect at least one body tracker to configure it. The HMD and named hand controllers are excluded."
     },
@@ -5017,10 +5157,6 @@
     {
       "key": "trackerLinking.linkDescription",
       "value": "Pair with another tracker. Calibration uses their midpoint."
-    },
-    {
-      "key": "trackerLinking.linkUnlinked",
-      "value": "(unlinked)"
     },
     {
       "key": "trackerLinking.roleOverrideLabel",
@@ -5049,10 +5185,6 @@
     {
       "key": "trackerLinking.identifyCalibratedRole",
       "value": "({0})"
-    },
-    {
-      "key": "trackerLinking.trackers.title",
-      "value": "Connected Trackers"
     },
     {
       "key": "trackerLinking.connectorTrackers.description",
@@ -5231,52 +5363,12 @@
       "value": "Lock the pair's fused midpoint to a body role. Auto lets calibration choose."
     },
     {
-      "key": "trackerLinking.pair.title",
-      "value": "Paired Trackers"
-    },
-    {
-      "key": "trackerLinking.status.pairPending",
-      "value": "Pair waiting for calibration"
-    },
-    {
-      "key": "trackerLinking.status.pairUncalibrated",
-      "value": "Paired, not yet calibrated"
-    },
-    {
-      "key": "trackerLinking.status.partnerOffline",
-      "value": "Partner tracker offline"
-    },
-    {
-      "key": "trackerLinking.status.unassigned",
-      "value": "No body role assigned"
-    },
-    {
-      "key": "trackerLinking.status.driving",
-      "value": "Driving {0}"
-    },
-    {
-      "key": "trackerLinking.status.pairDriving",
-      "value": "Fused — driving {0}"
-    },
-    {
       "key": "trackerLinking.deviceOffsets",
       "value": "Tracker & Controller Offsets"
     },
     {
       "key": "trackerLinking.deviceOffsets.tooltip",
       "value": "Adjust where a tracker or controller sits compared to the real device, with sliders or by grabbing it in VR."
-    },
-    {
-      "key": "trackerLinking.deviceOffsets.device",
-      "value": "Device"
-    },
-    {
-      "key": "trackerLinking.deviceOffsets.device.tooltip",
-      "value": "The tracker or controller to adjust. Offsets are saved per device model and body part, and come back whenever that kind of device drives the same part again."
-    },
-    {
-      "key": "trackerLinking.deviceOffsets.none",
-      "value": "No trackers or controllers connected"
     },
     {
       "key": "trackerLinking.deviceOffsets.positionX",
@@ -8013,6 +8105,30 @@
     {
       "key": "settings.general.throwProps.tooltip",
       "value": "A prop you let go keeps the speed of your hand. Turn this off and it no longer flies away: it stays where you let go, or falls if it has gravity."
+    },
+    {
+      "key": "settings.general.throwStrength",
+      "value": "Throw Strength"
+    },
+    {
+      "key": "settings.general.throwStrength.tooltip",
+      "value": "How fast a prop leaves your hand. 100% is the speed of your hand."
+    },
+    {
+      "key": "settings.general.throwSpin",
+      "value": "Throw Spin"
+    },
+    {
+      "key": "settings.general.throwSpin.tooltip",
+      "value": "How much a thrown prop keeps turning. 100% is the turn of your hand."
+    },
+    {
+      "key": "settings.general.throwTopSpeed",
+      "value": "Fastest Throw"
+    },
+    {
+      "key": "settings.general.throwTopSpeed.tooltip",
+      "value": "The most speed a throw can have, in metres per second. All the way up means no limit."
     },
     {
       "key": "settings.general.disableVRAutoHold",
@@ -11325,6 +11441,30 @@
     {
       "key": "settings.chat.menuBackground.grainScale.tooltip",
       "value": "Size of the grain. Match this to the panel's on-screen pixel width."
+    },
+    {
+      "key": "settings.chat.menuStyle",
+      "value": "Menu Style"
+    },
+    {
+      "key": "settings.chat.menuStyle.tooltip",
+      "value": "How the menu is drawn and how it moves."
+    },
+    {
+      "key": "settings.chat.menuStyle.modern",
+      "value": "Modern"
+    },
+    {
+      "key": "settings.chat.menuStyle.classic",
+      "value": "Classic"
+    },
+    {
+      "key": "settings.chat.reducedMotion",
+      "value": "Reduced Motion"
+    },
+    {
+      "key": "settings.chat.reducedMotion.tooltip",
+      "value": "Menu parts go straight to their place without sliding or bouncing."
     },
     {
       "key": "settings.chat.menuEdge.title",
@@ -17075,14 +17215,6 @@
       "value": "Device Models"
     },
     {
-      "key": "settings.bodyTracking.jobLocomotion",
-      "value": "Threaded Locomotion"
-    },
-    {
-      "key": "settings.bodyTracking.jobLocomotion.tooltip",
-      "value": "Run locomotion on a worker thread. Keeps movement smooth when the main thread is busy."
-    },
-    {
       "key": "settings.bodyTracking.bodyFit.maxDeviation.title",
       "value": "Max Deviation"
     },
@@ -19111,6 +19243,38 @@
     {
       "key": "camera.groupIncludesMe.description",
       "value": "Frame yourself as part of the group, alongside everyone else in it."
+    },
+    {
+      "key": "camera.groupLookAt",
+      "value": "Look At"
+    },
+    {
+      "key": "camera.groupLookAt.description",
+      "value": "Who in the group the camera looks at."
+    },
+    {
+      "key": "camera.groupLookAt.wholeGroup",
+      "value": "Whole Group"
+    },
+    {
+      "key": "camera.groupLookAt.wholeGroup.description",
+      "value": "Keeps everyone in the group in the picture."
+    },
+    {
+      "key": "camera.groupLookAt.activeTalker",
+      "value": "Active Talker"
+    },
+    {
+      "key": "camera.groupLookAt.activeTalker.description",
+      "value": "Goes to whoever is talking, and back to everyone when nobody is."
+    },
+    {
+      "key": "camera.talkerHold",
+      "value": "Hold Time"
+    },
+    {
+      "key": "camera.talkerHold.description",
+      "value": "How long the camera stays with one talker before it goes to the next."
     },
     {
       "key": "camera.groupFill",
@@ -22149,14 +22313,6 @@
       "value": "On, the avatar hand on Quest Touch controllers over SteamVR is anchored to a fixed wrist, so resting a thumb on the stick or face buttons no longer tilts the hand and laser. Finger poses still follow the touch sensors. Only affects Quest controllers in SteamVR mode."
     },
     {
-      "key": "trackerLinking.deviceOverrides",
-      "value": "Controllers & Devices"
-    },
-    {
-      "key": "trackerLinking.deviceOverrides.tooltip",
-      "value": "Pick which connected device is your left and right hand, or stop a device, or part of one, from being used."
-    },
-    {
       "key": "trackerLinking.deviceOverrides.none",
       "value": "No controllers or trackers connected"
     },
@@ -22255,14 +22411,6 @@
     {
       "key": "trackerLinking.deviceOverrides.status.ignored",
       "value": "Ignored"
-    },
-    {
-      "key": "trackerLinking.deviceOverrides.status.unassigned",
-      "value": "Not driving anything"
-    },
-    {
-      "key": "trackerLinking.deviceOverrides.status.poseIgnored",
-      "value": "{0}, pose ignored"
     },
     {
       "key": "trackerLinking.deviceOverrides.status.override",

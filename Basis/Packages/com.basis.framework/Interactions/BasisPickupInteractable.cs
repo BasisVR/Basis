@@ -51,6 +51,12 @@ namespace Basis.Scripts.BasisSdk.Interactions
         public bool WeldToHand = true;
 
         /// <summary>
+        /// Brings the nearest edge to the hand on pickup even though the colliders are triggers. For cards whose
+        /// only collider is their grab volume.
+        /// </summary>
+        [System.NonSerialized] public bool SeatByTriggerColliders;
+
+        /// <summary>
         /// Optional authored grip: the transform on this object that should coincide with the player's hand while
         /// it is held. When set, a welded hand grab seats the object so this transform lands on the palm with the
         /// hand's orientation — the only way an object can arrive the right way up, since without it a grab can
@@ -944,6 +950,14 @@ namespace Basis.Scripts.BasisSdk.Interactions
             }
             else
                 angular = Vector3.zero;
+
+            linear *= BasisSettingsDefaults.ThrowStrength.RawValue;
+            angular *= BasisSettingsDefaults.ThrowSpin.RawValue;
+            float topSpeed = BasisSettingsDefaults.ThrowTopSpeed.RawValue;
+            if (topSpeed < BasisSettingsDefaults.ThrowTopSpeedNoLimit)
+            {
+                linear = Vector3.ClampMagnitude(linear, topSpeed);
+            }
 
             BasisDebug.Log($"Setting OnDrop velocity. Linear: {linear}, Angular: {angular}", BasisDebug.LogTag.Pickups);
 
@@ -1905,7 +1919,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             {
                 Collider col = colliders[i];
                 if (col == null || !col.enabled || !col.gameObject.activeInHierarchy) continue;
-                if (col.isTrigger) continue;
+                if (col.isTrigger && !SeatByTriggerColliders) continue;
                 if (!TryClosestSurfacePoint(col, inPos, out Vector3 point)) continue;
                 float distSq = (point - inPos).sqrMagnitude;
                 if (distSq < bestDistSq)

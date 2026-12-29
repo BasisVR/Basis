@@ -1296,6 +1296,10 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<bool> ShowSceneCaptureButton = new("showscenecapturebutton", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> DisablePropPickup = new("disableproppickup", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<bool> ThrowProps = new("throwprops", new BasisPlatformDefault<bool>(true));
+        public static BasisSettingsBinding<float> ThrowStrength = new("throwstrength", new BasisPlatformDefault<float>(1f));
+        public static BasisSettingsBinding<float> ThrowSpin = new("throwspin", new BasisPlatformDefault<float>(1f));
+        public const float ThrowTopSpeedNoLimit = 40f;
+        public static BasisSettingsBinding<float> ThrowTopSpeed = new("throwtopspeed", new BasisPlatformDefault<float>(ThrowTopSpeedNoLimit));
         public static BasisSettingsBinding<bool> ExternalLinkRequests = new("externallinkrequests", new BasisPlatformDefault<bool>(true));
         public static BasisSettingsBinding<bool> AllowUntrustedScriptPermissions = new("allowuntrustedscriptpermissions", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<float> ScriptModelTriangles = new("scriptmodeltriangles", new BasisPlatformDefault<float>
@@ -1945,10 +1949,6 @@ namespace Basis.BasisUI
 
         public static BasisSettingsBinding<bool> FBIKBodyFit = new("fbikbodyfit", new BasisPlatformDefault<bool>(true));
 
-        // Job-driven locomotion: step the stock locomotion controller as data and blend its baked clips
-        // in a Burst job overlapping Simulate, instead of evaluating the Animator on the main thread.
-        // Only engages on avatars wearing the stock controller; custom animators keep the Animator path.
-        public static BasisSettingsBinding<bool> FBIKJobLocomotion = new("fbikjoblocomotion", new BasisPlatformDefault<bool>(true));
         public static BasisSettingsBinding<bool> FeminineLocomotion = new("femininelocomotion", new BasisPlatformDefault<bool>(false));
         public static BasisSettingsBinding<float> FBIKBodyFitMaxDeviation = new("fbikbodyfitmaxdeviation_v3", new BasisPlatformDefault<float>(Basis.IK.BasisBodyFitCore.DefaultMaxDeviation));
 
@@ -2171,6 +2171,9 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<string> UIPaletteDanger = new("ui_palette_danger", new BasisPlatformDefault<string>(""));
         public static BasisSettingsBinding<string> UIPaletteScrollbar = new("ui_palette_scrollbar", new BasisPlatformDefault<string>(""));
         public static BasisSettingsBinding<bool> MenuEdgeWhite = new("menu_edge_white", new BasisPlatformDefault<bool>(false));
+        public const string MenuStyleModern = "modern", MenuStyleClassic = "classic";
+        public static BasisSettingsBinding<string> MenuStyle = new("menu_style", new BasisPlatformDefault<string>(MenuStyleModern));
+        public static BasisSettingsBinding<bool> MenuReducedMotion = new("menu_reduced_motion", new BasisPlatformDefault<bool>(false));
 
         // ---------------- MENU BACKGROUND ----------------
         public static BasisSettingsBinding<float> MenuBGAccentAmount = new("menubg_accentamount", new BasisPlatformDefault<float>(0.2f));
@@ -2794,6 +2797,9 @@ namespace Basis.BasisUI
             ShowSceneCaptureButton.LoadBindingValue();
             DisablePropPickup.LoadBindingValue();
             ThrowProps.LoadBindingValue();
+            ThrowStrength.LoadBindingValue();
+            ThrowSpin.LoadBindingValue();
+            ThrowTopSpeed.LoadBindingValue();
             ExternalLinkRequests.LoadBindingValue();
             AllowUntrustedScriptPermissions.LoadBindingValue();
             ScriptModelTriangles.LoadBindingValue();
@@ -3020,7 +3026,6 @@ namespace Basis.BasisUI
             FBIKElbowReachSoftness.LoadBindingValue();
             FBIKKneeReachSoftness.LoadBindingValue();
             FBIKBodyFit.LoadBindingValue();
-            FBIKJobLocomotion.LoadBindingValue();
             FeminineLocomotion.LoadBindingValue();
             FBIKBodyFitMaxDeviation.LoadBindingValue();
             FBIKNeckExtensionDamp.LoadBindingValue();
@@ -3140,6 +3145,8 @@ namespace Basis.BasisUI
             UIPaletteDanger.LoadBindingValue();
             UIPaletteScrollbar.LoadBindingValue();
             MenuEdgeWhite.LoadBindingValue();
+            MenuStyle.LoadBindingValue();
+            MenuReducedMotion.LoadBindingValue();
 
             // Menu Background
             MenuBGAccentAmount.LoadBindingValue();

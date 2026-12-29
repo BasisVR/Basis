@@ -61,6 +61,16 @@ namespace UnityEngine.Rendering.Universal
 
         #region Properties
 
+        // Longest pause between two pictures of a camera that still counts as a low rate and not as having been off.
+        const int k_MaxFramesPerPicture = 30;
+        int m_FramesPerPicture = 1;
+
+        /// <summary>
+        /// Engine frames between this picture of the camera and its last one, 1 for a camera that renders every frame. The camera's part of a motion
+        /// vector covers all of them, an object's own part only the last one.
+        /// </summary>
+        internal int framesPerPicture => m_FramesPerPicture;
+
         internal int lastFrameIndex
         {
             get => m_LastFrameIndex[0];
@@ -232,6 +242,9 @@ namespace UnityEngine.Rendering.Universal
                 // For per-frame data, we only care if this is the first frame for eye zero because eye zero
                 // is always updated once per frame regardless of how XR is configured.
                 bool isPreviousFrameDataInvalid = (m_LastFrameIndex[0] == -1);
+
+                int framesSince = frameIndex - m_LastFrameIndex[0];
+                m_FramesPerPicture = isPreviousFrameDataInvalid || framesSince < 1 || framesSince > k_MaxFramesPerPicture ? 1 : framesSince;
 
                 float deltaTime = Time.deltaTime;
                 Vector3 worldSpaceCameraPos = cameraData.camera.transform.position;

@@ -25,6 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats: []
-    m_Colors: []
+    m_Colors:
+    - _BasisHighlightColor: {r: 0.5754716, g: 0.5968068, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

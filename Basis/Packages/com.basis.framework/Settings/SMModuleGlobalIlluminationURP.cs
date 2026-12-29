@@ -458,6 +458,25 @@ public partial class SMModuleGlobalIlluminationURP : BasisSettingsBase
         return mode == BasisGlobalIlluminationDiffuseMode.PathTracedBaked || mode == BasisGlobalIlluminationDiffuseMode.PathTracedExternal;
     }
 
+    /// <summary>Between <see cref="BeginCapture"/> and <see cref="EndCapture"/>, when the settings hold a photo's own values.</summary>
+    public static bool CapturingPhoto => instance != null && instance.state.Capture;
+
+    /// <summary>Whether a photo from this camera has its light or its reflections traced, whatever traces them.</summary>
+    public static bool CaptureIsTraced(BasisGlobalIlluminationCaptureOverride? photoOverride, bool? light, bool? reflections)
+    {
+        if (instance == null || !BasisGlobalIlluminationFeature.SupportsPlatform())
+        {
+            return false;
+        }
+        bool drawsLight = light.HasValue ? DrawsLight(light.Value) : instance.state.Enabled;
+        if (drawsLight && (photoOverride.HasValue ? ReadDiffuseMode(photoOverride.Value.Mode) : instance.state.Mode) != BasisGlobalIlluminationDiffuseMode.RadianceCascades)
+        {
+            return true;
+        }
+        bool drawsReflections = reflections.HasValue ? DrawsReflections(reflections.Value) : photoOverride.HasValue ? DrawsReflections(photoOverride.Value.Specular) : instance.state.Specular;
+        return drawsReflections && instance.state.ReflectionsMode == BasisGlobalIlluminationMode.RayTraced;
+    }
+
     public static bool CaptureLightPending(Camera camera, out bool render)
     {
         BasisExternalRayTracer.CaptureLight light = BasisExternalRayTracer.CaptureLightOf(camera);
@@ -1036,6 +1055,7 @@ public partial class SMModuleGlobalIlluminationURP : BasisSettingsBase
         }
 
         target.enable = state.Enabled;
+        target.ClearPhoto();
 
         // into the acceleration structure is what makes it cost that on a busy instance, so both are the
         // player's call.

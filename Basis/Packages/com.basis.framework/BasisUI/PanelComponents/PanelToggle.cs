@@ -1,4 +1,5 @@
 using Basis.BTween;
+using Basis.BasisUI.Styling;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -46,9 +47,39 @@ namespace Basis.BasisUI
         public static PanelToggle CreateNew(Component parent, string style) =>
             CreateNew<PanelToggle>(style, parent);
 
+        private Color ShownColor(bool on)
+        {
+            UiStylePalette palette = UiLook.IsNew ? UiStyleSettings.GetActivePalette() : null;
+            if (palette == null)
+            {
+                return on ? OnColor : OffColor;
+            }
+            Color color = on ? palette.AccentColor : palette.BlackColor;
+            color.a = on ? 1f : UiLook.TrackAlpha;
+            return color;
+        }
+        private void Recolor()
+        {
+            ShapeKnob();
+            SetVisualInstant(Value);
+        }
+        private void ShapeKnob() => UiShape.Attach(ToggleVisual ? ToggleVisual.GetComponent<Graphic>() : null, UiShape.Finish.Knob);
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            UiStyleSettings.Updated -= Recolor;
+        }
+
+        public override void OnCreateEvent()
+        {
+            base.OnCreateEvent();
+            ShapeKnob();
+        }
+
         protected override void OnEnable()
         {
             base.OnEnable();
+            UiStyleSettings.Updated += Recolor;
             if (SettingsBinding != null)
             {
                 Value = SettingsBinding.RawValue;
@@ -77,7 +108,7 @@ namespace Basis.BasisUI
             base.ApplyValue();
 
             float targetX = Value ? ToggleVisualOffset : -ToggleVisualOffset;
-            Color targetColor = Value ? OnColor : OffColor;
+            Color targetColor = ShownColor(Value);
 
             if (!Application.isPlaying || !_initialized || TweenDuration <= 0f)
             {
@@ -85,7 +116,11 @@ namespace Basis.BasisUI
                 return;
             }
 
-            if (ToggleVisual)
+            if (ToggleVisual && UiLook.IsNew)
+            {
+                UiMotion.Glide(ToggleVisual, new Vector2(targetX, 0f));
+            }
+            else if (ToggleVisual)
             {
                 // Kill active tweens
                 if (_toggleTween && _toggleTween.Active && _toggleTween.Target == ToggleVisual) _toggleTween.Reset();
@@ -127,6 +162,7 @@ namespace Basis.BasisUI
         {
             if (ToggleVisual)
             {
+                UiMotion.Settle(ToggleVisual);
                 float x = on ? ToggleVisualOffset : -ToggleVisualOffset;
                 Vector2 pos = ToggleVisual.anchoredPosition;
                 ToggleVisual.anchoredPosition = new Vector2(x, pos.y);
@@ -135,7 +171,8 @@ namespace Basis.BasisUI
 
             if (Background)
             {
-                Background.color = on ? OnColor : OffColor;
+                if (_backgroundTween && _backgroundTween.Active && _backgroundTween.Target == Background) _backgroundTween.Reset();
+                Background.color = ShownColor(on);
             }
         }
     }

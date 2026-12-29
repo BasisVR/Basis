@@ -205,6 +205,7 @@ namespace Basis.BasisUI
             }
 
             SettingsProviderIK.CreateRememberCalibrationControls(container);
+            SettingsProviderIK.CreateCalibrationToleranceSlider(container);
 
             // Lock-in guides toggle (shrinking spheres + foot-forward guide while calibrating).
             if (BasisSettingsDefaults.DevShowCalibrationDebug.RawValue)
@@ -542,7 +543,15 @@ namespace Basis.BasisUI
             bool show = BasisSettingsDefaults.DevAlwaysShowCalibration.RawValue
                 || !BasisDeviceManagement.IsUserInDesktop()
                 || (BasisSettingsDefaults.EnableFBT.RawValue && HasNonCameraBodyTrackers());
+            if (BoundButton.gameObject.activeSelf == show)
+            {
+                return;
+            }
             BoundButton.gameObject.SetActive(show);
+            if (BoundMenu is BasisMainMenu menu)
+            {
+                menu.FitBar();
+            }
         }
 
         private static bool HasNonCameraBodyTrackers()

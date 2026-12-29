@@ -1,5 +1,6 @@
 
 using Unity.Scripting.LifecycleManagement;
+using Basis.BasisUI.Styling;
 using Basis.Scripts.BasisSdk.Players;
 using Basis.Scripts.Device_Management;
 using Basis.Scripts.Drivers;
@@ -20,12 +21,20 @@ namespace Basis.Scripts.UI.UI_Panels
         public string Display;
         public float ExpiresAt;
         [NonSerialized] public double StartedAt;
+        [NonSerialized] public float Furthest;
+        [NonSerialized] public bool Unknown;
 
         public LoadingOperationData(string key, float percentage, string display)
         {
             Key = key;
             Percentage = percentage;
             Display = display;
+        }
+
+        /// <summary>A report below one percent starts the load again, anything else never goes back.</summary>
+        public static float Hold(float furthest, float percentage)
+        {
+            return percentage < 1f ? percentage : Mathf.Max(furthest, percentage);
         }
     }
 
@@ -41,12 +50,16 @@ namespace Basis.Scripts.UI.UI_Panels
         public Quaternion Rotation;
         public Vector3 Scale = new Vector3(4, 4, 4);
 
+        private BasisLoadingBarLook look;
+
         public static event Action<string, float, bool> OnDisplayChanged;
 
         public static string CurrentDisplay { get; private set; } = string.Empty;
         public static float CurrentPercentage { get; private set; }
         public static bool HasDisplay { get; private set; }
         public static string CurrentText { get; private set; } = string.Empty;
+        /// <summary>What is shown does not know how far it is.</summary>
+        internal static bool CurrentUnknown => HasDisplay && GetDisplayedOperation() is { Unknown: true };
 
         private static readonly List<LoadingOperationData> loadingOperations = new List<LoadingOperationData>();
         private static bool hudSuppressed;
@@ -73,7 +86,7 @@ namespace Basis.Scripts.UI.UI_Panels
         }
 
         // Cached delegate + queue avoids per-call closure allocation (~80 bytes GC per call)
-        static readonly ConcurrentQueue<(string UniqueID, float Progress, string Info, float Lifetime)> _pendingReports = new();
+        static readonly ConcurrentQueue<(string UniqueID, float Progress, string Info, float Lifetime, bool Unknown)> _pendingReports = new();
         [NoAutoStaticsCleanup] static readonly Action _processPendingReports = ProcessPendingReports;
         [NoAutoStaticsCleanup] static readonly Action _closeLoadingBarNow = CloseLoadingBarNow;
 
@@ -84,7 +97,14 @@ namespace Basis.Scripts.UI.UI_Panels
 
         public static void ProgressReportTransient(string UniqueID, float progress, string info, float lifetimeSeconds)
         {
-            _pendingReports.Enqueue((UniqueID, progress, info, lifetimeSeconds));
+            _pendingReports.Enqueue((UniqueID, progress, info, lifetimeSeconds, false));
+            BasisDeviceManagement.EnqueueOnMainThread(_processPendingReports);
+        }
+
+        /// <summary>For work without a known percentage. The classic bar draws <paramref name="classicProgress"/> instead.</summary>
+        public static void ProgressReportUnknown(string UniqueID, float classicProgress, string info, float lifetimeSeconds)
+        {
+            _pendingReports.Enqueue((UniqueID, classicProgress, info, lifetimeSeconds, true));
             BasisDeviceManagement.EnqueueOnMainThread(_processPendingReports);
         }
 
@@ -94,11 +114,11 @@ namespace Basis.Scripts.UI.UI_Panels
             {
                 if (report.Progress >= BasisProgressReport.MaxValue)
                 {
-                    RemoveDisplayNow(report.UniqueID);
+                    RemoveDisplayNow(report.UniqueID, true);
                 }
                 else
                 {
-                    AddOrUpdateDisplay(report.UniqueID, report.Progress, report.Info, report.Lifetime);
+                    AddOrUpdateDisplay(report.UniqueID, report.Progress, report.Info, report.Lifetime, report.Unknown);
                 }
             }
         }
@@ -151,10 +171,30 @@ namespace Basis.Scripts.UI.UI_Panels
 
         private static void CloseLoadingBarNow()
         {
+            CloseLoadingBarNow(false);
+        }
+
+        private static void CloseLoadingBarNow(bool finished)
+        {
             StopExpirySweep();
             loadingOperations.Clear();
-            DestroyHud();
+            if (Instance != null && Instance.look != null)
+            {
+                Instance.look.Leave(finished);
+            }
+            else
+            {
+                DestroyHud();
+            }
             SetDisplayState(string.Empty, 0f, false);
+        }
+
+        internal static void CloseFaded(BasisUILoadingBar bar)
+        {
+            if (Instance == bar)
+            {
+                DestroyHud();
+            }
         }
 
         public static void AddOrUpdateDisplay(string key, float percentage, string display)
@@ -163,6 +203,11 @@ namespace Basis.Scripts.UI.UI_Panels
         }
 
         public static void AddOrUpdateDisplay(string key, float percentage, string display, float lifetimeSeconds)
+        {
+            AddOrUpdateDisplay(key, percentage, display, lifetimeSeconds, false);
+        }
+
+        private static void AddOrUpdateDisplay(string key, float percentage, string display, float lifetimeSeconds, bool unknown)
         {
             LoadingOperationData operation = FindOperation(key);
             bool changed;
@@ -174,10 +219,12 @@ namespace Basis.Scripts.UI.UI_Panels
             }
             else
             {
-                changed = operation.Percentage != percentage || operation.Display != display;
+                changed = operation.Percentage != percentage || operation.Display != display || operation.Unknown != unknown;
                 operation.Percentage = percentage;
                 operation.Display = display;
             }
+            operation.Furthest = LoadingOperationData.Hold(operation.Furthest, percentage);
+            operation.Unknown = unknown;
             operation.ExpiresAt = Time.time + lifetimeSeconds;
             StartExpirySweep();
             if (changed || (Instance == null && !IsRoutedElsewhere))
@@ -188,10 +235,10 @@ namespace Basis.Scripts.UI.UI_Panels
 
         public static void RemoveDisplay(string key)
         {
-            BasisDeviceManagement.EnqueueOnMainThread(() => RemoveDisplayNow(key));
+            BasisDeviceManagement.EnqueueOnMainThread(() => RemoveDisplayNow(key, false));
         }
 
-        private static void RemoveDisplayNow(string key)
+        private static void RemoveDisplayNow(string key, bool finished)
         {
             LoadingOperationData operation = FindOperation(key);
             if (operation == null)
@@ -206,7 +253,7 @@ namespace Basis.Scripts.UI.UI_Panels
             }
             else
             {
-                CloseLoadingBarNow();
+                CloseLoadingBarNow(finished);
             }
         }
 
@@ -236,7 +283,7 @@ namespace Basis.Scripts.UI.UI_Panels
                 BasisUIBase.OpenMenuNow(LoadingBar);
             }
 
-            SetDisplayState(operation.Display, operation.Percentage, true);
+            SetDisplayState(operation.Display, UiLook.IsNew ? operation.Furthest : operation.Percentage, true);
         }
 
         private static LoadingOperationData GetDisplayedOperation()
@@ -271,6 +318,10 @@ namespace Basis.Scripts.UI.UI_Panels
             {
                 return string.Empty;
             }
+            if (UiLook.IsNew)
+            {
+                return operation.Unknown && CurrentDisplay.Length > 0 ? CurrentDisplay : FormatDisplay(CurrentPercentage, CurrentDisplay);
+            }
             return FormatDisplay(CurrentPercentage, CurrentDisplay, Time.realtimeSinceStartupAsDouble - operation.StartedAt);
         }
 
@@ -302,6 +353,12 @@ namespace Basis.Scripts.UI.UI_Panels
         {
             if (TextMeshPro == null || Renderer == null)
             {
+                return;
+            }
+            if (look != null)
+            {
+                LoadingOperationData operation = GetDisplayedOperation();
+                look.Show(operation?.Key, CurrentDisplay, percentage, operation != null && operation.Unknown);
                 return;
             }
             TextMeshPro.text = text;
@@ -346,6 +403,10 @@ namespace Basis.Scripts.UI.UI_Panels
                 InstanceExists();
             }
             BasisLocalCameraDriver.InstanceExists += InstanceExists;
+            if (UiLook.IsNew && TextMeshPro != null && Renderer != null)
+            {
+                look = BasisLoadingBarLook.Create(this);
+            }
 
             if (HasDisplay)
             {
@@ -362,11 +423,15 @@ namespace Basis.Scripts.UI.UI_Panels
 
         public override void DestroyEvent()
         {
+            look?.Dispose();
+            look = null;
         }
 
         public void OnDestroy()
         {
             BasisLocalCameraDriver.InstanceExists -= InstanceExists;
+            look?.Dispose();
+            look = null;
             if (Instance == this)
             {
                 Instance = null;

@@ -486,6 +486,7 @@ public static partial class SettingsProviderKeyboardBindings
                 image.sprite = sprite;
                 image.type = Image.Type.Sliced;
                 image.pixelsPerUnitMultiplier = pixelsPerUnit;
+                Basis.BasisUI.Styling.UiShape.Dress(image);
             }
         }
 
@@ -647,7 +648,7 @@ public static partial class SettingsProviderKeyboardBindings
         {
             hovered = true;
             Paint();
-            BasisMainMenu.ShowTooltip(Tooltip());
+            BasisMainMenu.ShowTooltip(Tooltip(), (RectTransform)transform);
         }
 
         public void OnPointerExit(PointerEventData eventData)

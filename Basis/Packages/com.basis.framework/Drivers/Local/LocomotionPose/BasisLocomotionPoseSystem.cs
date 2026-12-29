@@ -10,7 +10,6 @@ namespace Basis.Scripts.Drivers
     [AutoStaticsCleanup]
     public sealed partial class BasisLocomotionPoseSystem
     {
-        public static bool JobDrivenLocomotionPose => Basis.BasisUI.BasisSettingsDefaults.FBIKJobLocomotion.RawValue;
         public static readonly bool FreezeAnimatorInFullFBT = true;
         const float FreezeArmSeconds = 0.5f;
         static RuntimeAnimatorController sStockController;
@@ -72,7 +71,7 @@ namespace Basis.Scripts.Drivers
         }
         void Step1TickBake(BasisLocalRigDriver rig, Animator animator, bool stock, bool rigReady)
         {
-            if (JobDrivenLocomotionPose && stock && rigReady && poseBake == null && baker == null)
+            if (stock && rigReady && poseBake == null && baker == null)
             {
                 baker = new BasisLocomotionPoseBaker();
                 baker.Start(animator, sStockController, rig.PoseSkeleton.Nodes, rig.basisTransformMapping.Hips);
@@ -96,7 +95,7 @@ namespace Basis.Scripts.Drivers
             freezeArmTimer = fbtConditions ? freezeArmTimer + deltaTime : 0f;
             frozen = fbtConditions && freezeArmTimer >= FreezeArmSeconds;
 
-            fastActive = JobDrivenLocomotionPose && stock && !tposeLike && rigReady && graphValid && poseBake != null && poseBake.Ready;
+            fastActive = stock && !tposeLike && rigReady && graphValid && poseBake != null && poseBake.Ready;
         }
         JobHandle Step4StepLocomotionGraph(in BasisLocoParams frameParams, float deltaTime, bool frozen)
         {

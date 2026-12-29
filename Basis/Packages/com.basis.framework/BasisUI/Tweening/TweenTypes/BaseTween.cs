@@ -28,8 +28,8 @@ namespace Basis.BTween
         [AutoStaticsCleanup] private static int ActiveCount;
 
         public Easing Ease = Easing.OutSine;
-        public float StartTime;
-        public float EndTime;
+        public double StartTime;
+        public double EndTime;
         public Action OnComplete;
 
         private const int MAX_TWEEN_COUNT = 64;
@@ -88,7 +88,7 @@ namespace Basis.BTween
         protected void AssignTimes(float duration)
         {
             Active = true;
-            StartTime = Time.realtimeSinceStartup;
+            StartTime = BasisTweenManager.Now;
             EndTime = StartTime + duration;
         }
 

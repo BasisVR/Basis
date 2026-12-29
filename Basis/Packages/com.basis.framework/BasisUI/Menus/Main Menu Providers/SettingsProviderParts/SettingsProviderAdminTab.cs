@@ -1581,7 +1581,10 @@ namespace Basis.BasisUI
                 OnPlayerUuidSelected -= OnAllowlistPlayerSelected;
                 OnPlayerUuidSelected += OnAllowlistPlayerSelected;
                 RefreshAllowlist();
-                if (BasisNetworkModeration.LocalPlayerCanEditAllowlist()) BasisNetworkModeration.RequestAllowlist();
+                if (!SettingsProvider.BuildingForSearch && BasisNetworkModeration.LocalPlayerCanEditAllowlist())
+                {
+                    BasisNetworkModeration.RequestAllowlist();
+                }
                 BasisNetworkModeration.OnGlobalPlayspaceMoverLockedChanged -= OnGlobalPlayspaceMoverLockedChanged;
                 BasisNetworkModeration.OnGlobalPlayspaceMoverLockedChanged += OnGlobalPlayspaceMoverLockedChanged;
                 BasisNetworkModeration.OnGlobalDirectConnectLockedChanged -= OnGlobalDirectConnectLockedChanged;

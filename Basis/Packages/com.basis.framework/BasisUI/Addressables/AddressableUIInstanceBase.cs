@@ -111,6 +111,11 @@ namespace Basis.BasisUI
         {
         }
 
+        /// <summary>Everything has been told of the release and the object goes next. Only for what is seen of that.</summary>
+        internal virtual void OnLeaving()
+        {
+        }
+
         /// <summary>
         /// Destroy this addressable instance.
         /// Callbacks will run first, followed by an Addressables Release.
@@ -138,7 +143,11 @@ namespace Basis.BasisUI
             // gameObject getter that would otherwise throw a NullReferenceException.
             if (this != null)
             {
-                if (dropFromLayout) gameObject.SetActive(false);
+                if (dropFromLayout)
+                {
+                    OnLeaving();
+                    gameObject.SetActive(false);
+                }
                 BasisAddressablePrefabCache.DestroyInstance(gameObject);
             }
         }

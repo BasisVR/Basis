@@ -9,7 +9,8 @@ namespace Basis.BasisUI
 {
     public class PanelButton : PanelComponent, IPointerDownHandler, IPointerUpHandler
     {
-        private bool _isHovered;
+        private bool _isHovered, _isPressed, _wasPressed;
+        private Vector4 _restPadding;
         private PanelIconHover _iconHover;
 
         public override void OnPointerEnter(PointerEventData eventData)
@@ -17,7 +18,14 @@ namespace Basis.BasisUI
             base.OnPointerEnter(eventData);
             if (_isHovered) return;
             _isHovered = true;
-            UIAnimations.HoverLift(transform);
+            if (UiLook.IsNew)
+            {
+                Resize();
+            }
+            else
+            {
+                UIAnimations.HoverLift(transform);
+            }
             _iconHover?.SetHovered(true);
         }
 
@@ -26,7 +34,14 @@ namespace Basis.BasisUI
             base.OnPointerExit(eventData);
             if (!_isHovered) return;
             _isHovered = false;
-            UIAnimations.HoverReset(transform);
+            if (UiLook.IsNew)
+            {
+                Resize();
+            }
+            else
+            {
+                UIAnimations.HoverReset(transform);
+            }
             _iconHover?.SetHovered(false);
         }
 
@@ -44,7 +59,40 @@ namespace Basis.BasisUI
         {
             base.OnDisable();
             _isHovered = false;
+            SetPressed(false);
+            _wasPressed = false;
+            UiMotion.Settle(transform);
             _iconHover?.Cancel();
+        }
+        /// <summary>The size for what the pointer is doing. However wide a button is, it goes in by the same amount.</summary>
+        private void Resize()
+        {
+            float width = rectTransform.rect.width;
+            float press = width > 0f ? Mathf.Min(UiLook.PressDepth / width, UiLook.LargestPress) : UiLook.LargestPress;
+            UiMotion.Scale(transform, _isPressed ? 1f - press : _isHovered ? UiLook.HoverScale : 1f);
+        }
+        /// <summary>A button that has gone in still answers where it was, so a press at its edge is not lost.</summary>
+        private void SetPressed(bool pressed)
+        {
+            if (_isPressed == pressed)
+            {
+                return;
+            }
+            _isPressed = pressed;
+            Graphic area = ButtonComponent != null ? ButtonComponent.targetGraphic : null;
+            if (area == null)
+            {
+                return;
+            }
+            if (pressed)
+            {
+                _restPadding = area.raycastPadding;
+                area.raycastPadding = _restPadding - Vector4.one * UiLook.PressDepth;
+            }
+            else
+            {
+                area.raycastPadding = _restPadding;
+            }
         }
         public static class ButtonStyles
         {
@@ -146,18 +194,33 @@ namespace Basis.BasisUI
 
         public virtual void OnClick()
         {
-            UIAnimations.PunchScale(transform);
+            if (!_wasPressed)
+            {
+                UIAnimations.PunchScale(transform);
+            }
+            _wasPressed = false;
             OnClicked?.Invoke();
         }
 
         public virtual void OnPointerDown(PointerEventData eventData)
         {
             if (!IsInteractable) return;
+            if (UiLook.IsNew)
+            {
+                SetPressed(true);
+                _wasPressed = true;
+                Resize();
+            }
             OnPressed?.Invoke();
         }
 
         public virtual void OnPointerUp(PointerEventData eventData)
         {
+            if (_isPressed)
+            {
+                SetPressed(false);
+                Resize();
+            }
             OnReleased?.Invoke();
         }
 
@@ -167,7 +230,12 @@ namespace Basis.BasisUI
         public void BindActiveStateToAddressablesInstance(IAddressableInstance instance)
         {
             ButtonStyling.ShowIndicator(true);
-            instance.OnInstanceReleased += () => ButtonStyling.ShowIndicator(false);
+            PanelMarker.Show(this);
+            instance.OnInstanceReleased += () =>
+            {
+                PanelMarker.Hide(this);
+                ButtonStyling.ShowIndicator(false);
+            };
         }
 
         public override void OnReleaseEvent()

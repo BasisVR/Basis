@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Basis.BTween;
+using Basis.BasisUI.Styling;
 using UnityEngine;
 
 namespace Basis.BasisUI
@@ -32,12 +33,19 @@ namespace Basis.BasisUI
             if (Value < 0 || Value >= SelectionButtons.Count) return;
 
             // Only animate after initial setup
-            bool isFirstSelection = _previousValue == -1;
+            int previous = _previousValue;
+            bool isFirstSelection = previous == -1;
             _previousValue = Value;
             if (isFirstSelection) return;
 
             PanelButton selected = SelectionButtons[Value];
             if (selected == null) return;
+
+            if (UiLook.IsNew)
+            {
+                if (previous < SelectionButtons.Count && SelectionButtons[previous] != null) PanelMarker.Slide(SelectionButtons[previous], selected);
+                return;
+            }
 
             // Scale emphasis on the newly selected tab
             if (_tabPunchTween != null && _tabPunchTween.Active && _tabPunchTween.Target == selected.transform) _tabPunchTween.Reset();

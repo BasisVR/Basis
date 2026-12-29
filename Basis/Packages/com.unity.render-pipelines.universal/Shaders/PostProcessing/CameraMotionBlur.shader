@@ -22,6 +22,7 @@ Shader "Hidden/Universal Render Pipeline/CameraMotionBlur"
 #endif
         half _Intensity;
         half _Clamp;
+        float _FramesPerPicture;
         half4 _SourceSize;
 
         TEXTURE2D_X(_MotionVectorTexture);
@@ -65,8 +66,8 @@ Shader "Hidden/Universal Render Pipeline/CameraMotionBlur"
             return -offsetUv;
         }
 
-        // Per-pixel camera velocity
-        half2 GetCameraVelocity(float4 uv)
+        // Per-pixel camera motion since its last picture, backwards and in NDC, not clamped
+        float2 GetCameraMotion(float4 uv)
         {
             #if UNITY_REVERSED_Z
                 half depth = SampleSceneDepth(uv.xy).x;
@@ -79,15 +80,21 @@ Shader "Hidden/Universal Render Pipeline/CameraMotionBlur"
             float4 prevClipPos = mul(_PrevViewProjM, worldPos);
             float4 curClipPos = mul(_ViewProjM, worldPos);
 
-            half2 prevPosCS = prevClipPos.xy / prevClipPos.w;
-            half2 curPosCS = curClipPos.xy / curClipPos.w;
+            float2 prevPosCS = prevClipPos.xy / prevClipPos.w;
+            float2 curPosCS = curClipPos.xy / curClipPos.w;
 
             // Backwards motion vectors
-            half2 velocity = (prevPosCS - curPosCS);
+            float2 velocity = (prevPosCS - curPosCS);
             #if UNITY_UV_STARTS_AT_TOP
                 velocity.y = -velocity.y;
             #endif
-            return ClampVelocity(velocity, _Clamp);
+            return velocity;
+        }
+
+        // Per-pixel camera velocity
+        half2 GetCameraVelocity(float4 uv)
+        {
+            return ClampVelocity(GetCameraMotion(uv), _Clamp);
         }
 
         half4 GatherSample(half sampleNumber, half2 velocity, half invSampleCount, float2 centerUV, half randomVal, half velocitySign)
@@ -106,10 +113,17 @@ Shader "Hidden/Universal Render Pipeline/CameraMotionBlur"
             half2 velocity;
             if(useMotionVectors == 1)
             {
-                velocity = GetVelocity(uv) * _Intensity;
                 // Scale back to -1, 1 from 0..1 to match GetCameraVelocity. A workaround to keep existing visual look.
                 // TODO: There's bug in GetCameraVelocity, which is using NDC and not UV
-                velocity *= 2;
+                float2 motion = GetVelocity(uv) * 2.0;
+                // A motion vector holds the camera's way since its last picture, but an object's own way over one frame only.
+                UNITY_BRANCH
+                if (_FramesPerPicture > 1.0)
+                {
+                    float2 cameraMotion = GetCameraMotion(float4(uv, input.texcoord.zw));
+                    motion = cameraMotion + _FramesPerPicture * (motion - cameraMotion);
+                }
+                velocity = motion * _Intensity;
             }
             else
                 velocity = GetCameraVelocity(float4(uv, input.texcoord.zw)) * _Intensity;

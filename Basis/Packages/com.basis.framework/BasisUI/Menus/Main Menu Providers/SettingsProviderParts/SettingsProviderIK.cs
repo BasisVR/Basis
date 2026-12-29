@@ -240,6 +240,7 @@ public static partial class SettingsProviderIK
             fbtEnabledToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.fbt.tooltip"));
 
             CreateRememberCalibrationControls(trackingParent);
+            CreateCalibrationToleranceSlider(trackingParent);
 
             var trackerVisualsDropdown = PanelDropdown.CreateNewEntry(trackingParent);
             trackerVisualsDropdown.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.trackerVisuals.title"));
@@ -288,11 +289,6 @@ public static partial class SettingsProviderIK
             disableAnimInFBTToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.disableAnimFbt"));
             disableAnimInFBTToggle.AssignBinding(BasisSettingsDefaults.DisableAnimationsInFBT);
             disableAnimInFBTToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.disableAnimFbt.tooltip"));
-
-            var jobLocomotionToggle = PanelToggle.CreateNewEntry(trackingParent);
-            jobLocomotionToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.jobLocomotion"));
-            jobLocomotionToggle.AssignBinding(BasisSettingsDefaults.FBIKJobLocomotion);
-            jobLocomotionToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.jobLocomotion.tooltip"));
         });
 
         // ------------------
@@ -600,7 +596,10 @@ public static partial class SettingsProviderIK
         // ------------------
         // Debug Section
         // ------------------
-        BuildDebugSection(tabDesc);
+        if (BasisSettingsDefaults.ShowDeveloperTab.RawValue)
+        {
+            BuildDebugSection(tabDesc);
+        }
 
         // The tab's own localization key, which is what the header Reset looks this page up by —
         // a display name would never match and the page would silently lose its reset.
@@ -639,6 +638,16 @@ public static partial class SettingsProviderIK
         Refresh();
         Basis.Scripts.Avatar.BasisAvatarIKStageCalibration.Persistence.OnChanged += Refresh;
         forgetButton.OnInstanceReleased += () => Basis.Scripts.Avatar.BasisAvatarIKStageCalibration.Persistence.OnChanged -= Refresh;
+    }
+
+    /// <summary>Widens the area in which calibration accepts a tracker for a body part, for one that will not bind.</summary>
+    public static PanelSlider CreateCalibrationToleranceSlider(Component parent)
+    {
+        PanelSlider slider = PanelSlider.CreateAndBind(parent,
+            PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("trackerLinking.tuning.calibrationTolerance"), 1f, 3f, false, 2, ValueDisplayMode.Raw),
+            BasisSettingsDefaults.CalibrationTolerance);
+        slider?.Descriptor.SetTooltip(BasisLocalization.Get("trackerLinking.tuning.calibrationTolerance.tooltip"));
+        return slider;
     }
 
     /// <summary>
@@ -687,45 +696,48 @@ public static partial class SettingsProviderIK
         var debugParent = debugGroup.ContentParent;
 
         _debugCategories.Clear();
+        PanelSectionToggleHelpers.DeferRows(debugToggle, debugGroup, _ =>
+        {
+            // Plain-language answer to "how well does this avatar match me" — the one readout here that a
+            // player rather than a developer is meant to read, so it goes first.
+            _sizeSummaryCard = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, debugParent);
+            _sizeSummaryCard.SetTitle(BasisLocalization.Get("calibration.report.size.title"));
+            _sizeSummaryCard.SetDescription("");
 
-        // Plain-language answer to "how well does this avatar match me" — the one readout here that a
-        // player rather than a developer is meant to read, so it goes first.
-        _sizeSummaryCard = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, debugParent);
-        _sizeSummaryCard.SetTitle(BasisLocalization.Get("calibration.report.size.title"));
-        _sizeSummaryCard.SetDescription("");
+            AddDebugCategory(debugParent, BasisLocalization.Get("settings.bodyTracking.debug.playerMetrics"),
+                "Player Eye Height", "Player Arm Span", "Player Hip Height", "Player Eye To Hip Drop",
+                "Player Ape Index", "Player Leg Fraction");
 
-        AddDebugCategory(debugParent, BasisLocalization.Get("settings.bodyTracking.debug.playerMetrics"),
-            "Player Eye Height", "Player Arm Span", "Player Hip Height", "Player Eye To Hip Drop",
-            "Player Ape Index", "Player Leg Fraction");
+            AddDebugCategory(debugParent, BasisLocalization.Get("settings.bodyTracking.debug.avatarMetrics"),
+                "Avatar Eye Height", "Avatar Arm Span", "Avatar Arm Span (fitted)", "Avatar Hip Height",
+                "Avatar Leg Span", "Avatar Spine Span", "Avatar Torso Span", "Avatar Hip Joint Height", "Avatar Shoulder Width", "Avatar Arm Length",
+                "Avatar Ape Index", "Avatar Leg Fraction");
 
-        AddDebugCategory(debugParent, BasisLocalization.Get("settings.bodyTracking.debug.avatarMetrics"),
-            "Avatar Eye Height", "Avatar Arm Span", "Avatar Arm Span (fitted)", "Avatar Hip Height",
-            "Avatar Leg Span", "Avatar Spine Span", "Avatar Torso Span", "Avatar Hip Joint Height", "Avatar Shoulder Width", "Avatar Arm Length",
-            "Avatar Ape Index", "Avatar Leg Fraction");
+            AddDebugCategory(debugParent, BasisLocalization.Get("settings.bodyTracking.debug.scaledHeights"),
+                "Scaled Player Height", "Scaled Avatar Height");
 
-        AddDebugCategory(debugParent, BasisLocalization.Get("settings.bodyTracking.debug.scaledHeights"),
-            "Scaled Player Height", "Scaled Avatar Height");
+            AddDebugCategory(debugParent, BasisLocalization.Get("settings.bodyTracking.debug.unscaledHeights"),
+                "Unscaled Player Height", "Unscaled Avatar Height");
 
-        AddDebugCategory(debugParent, BasisLocalization.Get("settings.bodyTracking.debug.unscaledHeights"),
-            "Unscaled Player Height", "Unscaled Avatar Height");
+            AddDebugCategory(debugParent, BasisLocalization.Get("settings.bodyTracking.debug.ratiosScaling"),
+                "Player to Avatar Ratio", "Avatar to Player Ratio", "Device Scale", "Applied Up Scale", "Scaled to Match Value");
 
-        AddDebugCategory(debugParent, BasisLocalization.Get("settings.bodyTracking.debug.ratiosScaling"),
-            "Player to Avatar Ratio", "Avatar to Player Ratio", "Device Scale", "Applied Up Scale", "Scaled to Match Value");
+            AddDebugCategory(debugParent, BasisLocalization.Get("settings.bodyTracking.debug.calibrationState"),
+                "Height Mode", "Seated Mode", "Seated Height Delta", "Height Grounding Offset");
 
-        AddDebugCategory(debugParent, BasisLocalization.Get("settings.bodyTracking.debug.calibrationState"),
-            "Height Mode", "Seated Mode", "Seated Height Delta", "Height Grounding Offset");
+            AddDebugCategory(debugParent, BasisLocalization.Get("settings.bodyTracking.debug.bodyFit"),
+                "Body Fit", "Body Fit Max Deviation", "Arm Fit", "Body Fit Arm Scale", "Body Fit Arm Length",
+                "Body Fit Player Arm Length", "Body Fit Arm Ratio (raw)",
+                "Hand Device To Wrist L", "Hand Device To Wrist R");
 
-        AddDebugCategory(debugParent, BasisLocalization.Get("settings.bodyTracking.debug.bodyFit"),
-            "Body Fit", "Body Fit Max Deviation", "Arm Fit", "Body Fit Arm Scale", "Body Fit Arm Length",
-            "Body Fit Player Arm Length", "Body Fit Arm Ratio (raw)",
-            "Hand Device To Wrist L", "Hand Device To Wrist R");
+            var refreshButton = PanelButton.CreateNew(debugParent);
+            refreshButton.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.refreshDebug"));
+            refreshButton.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.refreshDebug.tooltip"));
+            refreshButton.OnClicked += RefreshDebugData;
 
-        var refreshButton = PanelButton.CreateNew(debugParent);
-        refreshButton.Descriptor.SetTitle(BasisLocalization.Get("settings.bodyTracking.refreshDebug"));
-        refreshButton.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.refreshDebug.tooltip"));
-        refreshButton.OnClicked += RefreshDebugData;
+            RefreshDebugData();
+        }, false);
 
-        RefreshDebugData();
 
         debugGroup.gameObject.SetActive(false);
         debugToggle.SetExpandedWithoutNotify(false);
@@ -920,6 +932,7 @@ public static partial class SettingsProviderIK
         BasisSettingsDefaults.TrackerVisuals.ResetToDefault();
         BasisSettingsDefaults.IKMode.ResetToDefault();
         BasisSettingsDefaults.CalibrationMirror.ResetToDefault();
+        BasisSettingsDefaults.CalibrationTolerance.ResetToDefault();
 
         // Playspace Mover
         BasisSettingsDefaults.EnablePlayspaceMover.ResetToDefault();
@@ -972,7 +985,6 @@ public static partial class SettingsProviderIK
         BasisSettingsDefaults.GizmoSeatTargets.ResetToDefault();
         BasisSettingsDefaults.FootIKEnabled.ResetToDefault();
         BasisSettingsDefaults.DisableAnimationsInFBT.ResetToDefault();
-        BasisSettingsDefaults.FBIKJobLocomotion.ResetToDefault();
         BasisSettingsDefaults.FBIKElbowHintRotationOnly.ResetToDefault();
         BasisSettingsDefaults.FBIKLockHips.ResetToDefault();
         BasisSettingsDefaults.FBIKLockBoth.ResetToDefault();
@@ -1259,9 +1271,7 @@ public static partial class SettingsProviderIK
         var sectionGroup = PanelSectionToggleHelpers.CreateCollapsibleContentGroup(sectionToggle, parent, title);
         sectionGroup.SetIcon(AddressableAssets.Sprites.Settings);
 
-        // Add content while the group is still active so child component Awake/Start runs and
-        // their text initializes. SetActive(false) before attach would orphan their lifecycle.
-        addContent(sectionGroup.ContentParent);
+        PanelSectionToggleHelpers.DeferRows(sectionToggle, sectionGroup, addContent);
 
         PanelSectionToggleHelpers.FinalizeCollapsibleGroup(sectionToggle, sectionGroup, defaultOpen, _ =>
         {

@@ -45,14 +45,28 @@ namespace Basis.BasisUI
             => CreateNew<PanelTabGroup>(style, parent);
 
 
+        private int _shown = -1;
+
         protected override void ApplyValue()
         {
             base.ApplyValue();
 
+            Vector2 side = SideOf(Value, _shown);
+            _shown = Value;
             for (int i = 0; i < Pages.Count; i++)
             {
-                if (Pages[i]) Pages[i].ShowPage(i == Value);
+                if (Pages[i]) Pages[i].ShowPage(i == Value, side);
             }
+        }
+
+        /// <summary>Which way a tab lies from another one, so that its page comes in from there.</summary>
+        private Vector2 SideOf(int tab, int from)
+        {
+            if (tab < 0 || from < 0 || tab >= SelectionButtons.Count || from >= SelectionButtons.Count || !SelectionButtons[tab] || !SelectionButtons[from])
+            {
+                return Vector2.zero;
+            }
+            return ((Vector2)(SelectionButtons[tab].transform.localPosition - SelectionButtons[from].transform.localPosition)).normalized;
         }
 
         /// <summary>

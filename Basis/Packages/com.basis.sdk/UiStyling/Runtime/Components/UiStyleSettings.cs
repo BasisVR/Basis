@@ -10,6 +10,9 @@ namespace Basis.BasisUI.Styling
         public static UiStyleLibrary Library;
         public static UiStylePalette Palette;
 
+        /// <summary>Raised once every styled component has taken new colours, for parts that colour themselves.</summary>
+        public static event System.Action Updated;
+
         // Runtime clone the palette is applied to, so the StylePalette asset is never mutated at runtime.
         private static UiStylePalette _runtimePalette;
 
@@ -118,6 +121,7 @@ namespace Basis.BasisUI.Styling
                 UiStyleUtilities.RecordComponent(comp); // assuming this is runtime-safe
                 comp.ApplyActiveStyle();
             }
+            Updated?.Invoke();
         }
     }
 }

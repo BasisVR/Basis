@@ -22,6 +22,7 @@ namespace Basis.BasisUI.Mirrors
         public override string Title => StaticTitle;
         public override string IconAddress => AddressableAssets.Sprites.Mirror;
         public override int Order => 9;
+        public override BasisMenuGroup MenuGroup => BasisMenuGroup.World;
         public override bool Hidden => BasisMirrorRegistry.Count == 0;
 
         private BasisMenuPanel _panel;
@@ -165,6 +166,8 @@ namespace Basis.BasisUI.Mirrors
             _selector = PanelDropdown.CreateNew(PanelDropdown.DropdownStyles.EntryNoLabel, PickerColumn);
             _selector.ShareTitleKey = "mirror.selector";
             _selector.Descriptor.SetSize(new Vector2(60, 80));
+            // The column is as tall as the page and would hand the picker all the height that is left over.
+            _selector.Descriptor.Layout.flexibleHeight = 0f;
             _selector.transform.SetSiblingIndex(0);
             FitToNavColumn(_selector.Descriptor, releaseControlSlot: false);
             _selector.OnValueChanged = _ => OnSelectionChanged();

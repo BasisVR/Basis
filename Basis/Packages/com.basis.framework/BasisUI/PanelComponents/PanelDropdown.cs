@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Basis.BTween;
 using TMPro;
+using Basis.BasisUI.Styling;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -280,6 +281,12 @@ namespace Basis.BasisUI
             if (currentIndex == _previousIndex) return;
             _previousIndex = currentIndex;
 
+            if (UiLook.IsNew)
+            {
+                UiMotion.Kick(transform, UiLook.PressDepth / Mathf.Max(rectTransform.rect.width, UiLook.PressDepth));
+                return;
+            }
+
             // Punch the dropdown itself to give selection feedback
             if (_selectionPunchTween != null && _selectionPunchTween.Active && _selectionPunchTween.Target == transform) _selectionPunchTween.Reset();
 
@@ -330,6 +337,12 @@ namespace Basis.BasisUI
 
             cg.alpha = 0f;
             _listFadeTween = cg.TweenAlpha(0.15f, 0f, 1f).SetEase(Easing.OutCubic);
+
+            if (UiLook.IsNew)
+            {
+                UiMotion.Open(_dropdownList);
+                return;
+            }
 
             // Scale pop from slightly smaller
             _dropdownList.localScale = new Vector3(1f, 0.9f, 1f);

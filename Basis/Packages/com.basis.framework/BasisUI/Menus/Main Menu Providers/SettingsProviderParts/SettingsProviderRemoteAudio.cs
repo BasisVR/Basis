@@ -113,8 +113,8 @@ namespace Basis.BasisUI
             container = advancedGroup.ContentParent;
 
             // ─────────────── INTERFACE SOUNDS (advanced) ───────────────
-            PanelSectionToggleHelpers.CreateCollapsibleBoxedSection(container,
-                BasisLocalization.Get("settings.audio.sounds.title"), () =>
+            PanelSectionToggleHelpers.CreateDeferredBoxedSection(container,
+                BasisLocalization.Get("settings.audio.sounds.title"), container =>
             {
                 PanelToggle toggleSoundHover = PanelToggle.CreateNewEntry(container);
                 toggleSoundHover.AssignBinding(BasisSettingsDefaults.SoundHover);
@@ -150,7 +150,7 @@ namespace Basis.BasisUI
                 toggleSoundCamera.AssignBinding(BasisSettingsDefaults.SoundCamera);
                 toggleSoundCamera.Descriptor.SetTitle(BasisLocalization.Get("settings.audio.sounds.camera"));
                 toggleSoundCamera.Descriptor.SetTooltip(BasisLocalization.Get("settings.audio.sounds.camera.tooltip"));
-            }, false, _ => RebuildLayout());
+            }, _ => RebuildLayout());
 
             // ─────────────── AUDIO SOURCE (advanced) ───────────────
             PanelSlider sliderMaxAudioSources = null;
@@ -158,8 +158,8 @@ namespace Basis.BasisUI
             PanelSlider sliderCurvePoint25 = null;
             PanelSlider sliderCurvePoint50 = null;
             PanelSlider sliderCurvePoint75 = null;
-            PanelSectionToggleHelpers.CreateCollapsibleBoxedSection(container,
-                BasisLocalization.Get("settings.remoteAudio.audioSource"), () =>
+            PanelSectionToggleHelpers.CreateDeferredBoxedSection(container,
+                BasisLocalization.Get("settings.remoteAudio.audioSource"), container =>
             {
                 PanelToggle toggleLimitAudio = PanelToggle.CreateNewEntry(container);
                 toggleLimitAudio.AssignBinding(BasisSettingsDefaults.UseMaxAudioSources);
@@ -274,7 +274,7 @@ namespace Basis.BasisUI
                     PanelSlider.SliderSettings.Advanced("Priority", 0f, 256f, true, 0, ValueDisplayMode.Raw),
                     BasisSettingsDefaults.RAPriority);
                 */
-            }, false, visible =>
+            }, visible =>
             {
                 if (visible && sliderMaxAudioSources != null)
                 {

@@ -129,11 +129,22 @@ namespace OpenLipSync.Inference
             }
         }
 
+        private const int ResampleBlock = 2048;
+
         public void ProcessAudio(ReadOnlySpan<float> audioSamples)
         {
             if (_disposed) return;
-            if (_resampler == null) _ringBuffer.Write(audioSamples);
-            else _ringBuffer.Write(_resampler.Resample(audioSamples));
+            if (_resampler == null)
+            {
+                _ringBuffer.Write(audioSamples);
+                return;
+            }
+            while (audioSamples.Length > ResampleBlock)
+            {
+                _ringBuffer.Write(_resampler.Resample(audioSamples.Slice(0, ResampleBlock)));
+                audioSamples = audioSamples.Slice(ResampleBlock);
+            }
+            _ringBuffer.Write(_resampler.Resample(audioSamples));
         }
 
         public bool TryGetNextMelFrame(out float[] melFeatures)

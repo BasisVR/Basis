@@ -77,6 +77,8 @@ public class BasisFrameRateVisualization : MonoBehaviour
 
     private void OnEnable()
     {
+        // The line and the header's height are there before the panel can be seen.
+        _redrawTimer = RedrawInterval;
         BasisFrameClock.AddRequest();
         BasisFrameClock.OnTick += OnFrameTick;
     }

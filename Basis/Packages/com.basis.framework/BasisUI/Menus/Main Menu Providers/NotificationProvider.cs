@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
 using TMPro;
+using Basis.BasisUI.Styling;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -344,6 +345,7 @@ namespace Basis.BasisUI
             Image background = chipGo.AddComponent<Image>();
             background.color = new Color(0f, 0f, 0f, 0.6f);
             background.raycastTarget = false;
+            UiShape.Round(background);
 
             LayoutElement layoutElement = chipGo.AddComponent<LayoutElement>();
             layoutElement.ignoreLayout = true;
@@ -402,6 +404,7 @@ namespace Basis.BasisUI
             Image trackImage = trackGo.AddComponent<Image>();
             trackImage.color = ProgressTrackTint;
             trackImage.raycastTarget = false;
+            UiShape.Round(trackImage);
 
             LayoutElement layoutElement = trackGo.AddComponent<LayoutElement>();
             layoutElement.ignoreLayout = true;
@@ -418,6 +421,7 @@ namespace Basis.BasisUI
             Image fillImage = fillGo.AddComponent<Image>();
             fillImage.color = PendingTint;
             fillImage.raycastTarget = false;
+            UiShape.Round(fillImage);
             return fillImage;
         }
 

@@ -1,7 +1,10 @@
 using Unity.Scripting.LifecycleManagement;
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using Basis.Scripts.Drivers;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Basis.BasisUI
 {
@@ -56,7 +59,7 @@ namespace Basis.BasisUI
 
             group.gameObject.SetActive(effectiveOpen);
             sectionToggle.SetExpandedWithoutNotify(effectiveOpen);
-            if (effectiveOpen)
+            if (effectiveOpen && !LeaveOpenRows)
             {
                 sectionToggle.BuildDeferredContent();
             }
@@ -69,6 +72,288 @@ namespace Basis.BasisUI
                 }
                 onExpandedChanged?.Invoke(visible);
             };
+        }
+
+        // ---- Rows made on first need -----------------------------------------------------------
+
+        private const int FirstRows = 8, RowsPerFrame = 2;
+
+        private sealed class RowBuild
+        {
+            public PanelSectionToggle Section;
+            public PanelElementDescriptor Group;
+            public Func<RectTransform, IEnumerator> Rows;
+            public IEnumerator Steps;
+            public Action Build;
+            public int Start;
+            public bool HasReset, Finish;
+        }
+
+        /// <summary>While set, a section that starts open keeps its rows for later too, for a page nobody looks at yet. <see cref="BuildOpenRows"/> makes them.</summary>
+        internal static bool LeaveOpenRows;
+
+        private static readonly List<RowBuild> _unfinished = new();
+        private static bool _ticking;
+
+        /// <summary>
+        /// Leaves the rows of a section's own group unmade until the section opens, or search, a reset or a
+        /// shared link needs them. They are made once and then kept. The rows go into the transform handed to
+        /// <paramref name="build"/>, which must not hold sections of its own: those would not be remembered.
+        /// Call before <see cref="FinalizeCollapsibleGroup"/>. <paramref name="cost"/> is what the bottleneck
+        /// readout may point the closed header at.
+        /// </summary>
+        public static void DeferRows(PanelSectionToggle section, PanelElementDescriptor group, Action<RectTransform> build,
+            bool hasReset = true, BasisFrameCostSide cost = BasisFrameCostSide.None)
+        {
+            DeferLongRows(section, group, content => AllAtOnce(build, content), hasReset, cost);
+        }
+
+        /// <summary>
+        /// The same for a section longer than the page is high. <paramref name="rows"/> yields after each row:
+        /// opening makes the first ones at once, which fills the page, and the rest over the next frames.
+        /// </summary>
+        public static void DeferLongRows(PanelSectionToggle section, PanelElementDescriptor group, Func<RectTransform, IEnumerator> rows,
+            bool hasReset = true, BasisFrameCostSide cost = BasisFrameCostSide.None)
+        {
+            RowBuild build = new RowBuild { Section = section, Group = group, Rows = rows, HasReset = hasReset };
+            build.Build = () => MakeRows(build);
+            section.DeferredCost = cost;
+            section.DeferContent(build.Build, hasReset);
+        }
+
+        private static IEnumerator AllAtOnce(Action<RectTransform> build, RectTransform content)
+        {
+            build(content);
+            yield break;
+        }
+
+        private static void MakeRows(RowBuild build)
+        {
+            // A page being built with the section open needs its full height at once, to scroll back to where it was.
+            bool first = build.Steps == null, finish = first ? !build.Section.Expanded || BasisMenuStateMemory.HasScope : build.Finish;
+            int left = first ? FirstRows : RowsPerFrame;
+            bool done = false;
+            List<GameObject> raised = Raise(build.Group.transform);
+            RectTransform content = build.Group.ContentParent;
+            if (first)
+            {
+                build.Start = content.childCount;
+            }
+            try
+            {
+                build.Steps ??= build.Rows(content);
+                while (!(done = !build.Steps.MoveNext()) && (finish || --left > 0))
+                {
+                }
+            }
+            catch
+            {
+                for (int Index = content.childCount - 1; Index >= build.Start; Index--)
+                {
+                    GameObject row = content.GetChild(Index).gameObject;
+                    row.SetActive(false);
+                    row.transform.SetParent(null, false);
+                    UnityEngine.Object.Destroy(row);
+                }
+                build.Steps = null;
+                throw;
+            }
+            finally
+            {
+                Lower(raised, build.Section.Expanded ? build.Group.gameObject : null);
+            }
+
+            if (!done)
+            {
+                build.Finish = true;
+                build.Section.DeferContent(build.Build, build.HasReset);
+                KeepBuilding(build);
+            }
+            if ((first || done) && build.Section.DeferredCost != BasisFrameCostSide.None)
+            {
+                SettingsProviderBottleneckHints.RowsMade(build.Section);
+            }
+        }
+
+        /// <summary>Makes every row under <paramref name="root"/> that is still to be made, for a caller that looks at all of them. True when there were any.</summary>
+        internal static bool BuildAllRows(Component root)
+        {
+            bool built = false, found = true;
+            List<PanelSectionToggle> sections = new();
+            List<GameObject> raised = null;
+            try
+            {
+                while (found)
+                {
+                    found = false;
+                    root.GetComponentsInChildren(true, sections);
+                    for (int Index = 0; Index < sections.Count; Index++)
+                    {
+                        if (!sections[Index].HasDeferredContent)
+                        {
+                            continue;
+                        }
+                        raised ??= Raise(root.transform);
+                        found |= sections[Index].BuildDeferredContent();
+                    }
+                    built |= found;
+                }
+            }
+            finally
+            {
+                if (raised != null)
+                {
+                    Lower(raised, null);
+                }
+            }
+            return built;
+        }
+
+        /// <summary>Makes the rows of the next section under <paramref name="root"/> that still has some to make. False when there is none.</summary>
+        internal static bool BuildNextRows(Component root)
+        {
+            List<PanelSectionToggle> sections = new();
+            root.GetComponentsInChildren(true, sections);
+            for (int Index = 0; Index < sections.Count; Index++)
+            {
+                if (sections[Index].BuildDeferredContent())
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Makes all rows of the sections under <paramref name="root"/> that are open, for a page that was built with <see cref="LeaveOpenRows"/> and is shown now.</summary>
+        internal static void BuildOpenRows(Component root)
+        {
+            List<PanelSectionToggle> sections = new();
+            bool built = true;
+            while (built)
+            {
+                built = false;
+                root.GetComponentsInChildren(true, sections);
+                for (int Index = 0; Index < sections.Count; Index++)
+                {
+                    while (sections[Index].Expanded && sections[Index].BuildDeferredContent())
+                    {
+                        built = true;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// A row only starts up, and later hears of its release, when it is made under a parent that is switched
+        /// on. A closed group and a page that is not shown are, for as long as that takes.
+        /// </summary>
+        private static List<GameObject> Raise(Transform node)
+        {
+            List<GameObject> raised = new();
+            bool page = false;
+            while (node != null && !page && !node.gameObject.activeInHierarchy)
+            {
+                page = node.TryGetComponent(out PanelTabPage _);
+                if (!node.gameObject.activeSelf)
+                {
+                    node.gameObject.SetActive(true);
+                    raised.Add(node.gameObject);
+                }
+                node = node.parent;
+            }
+            return raised;
+        }
+
+        private static void Lower(List<GameObject> raised, GameObject keep)
+        {
+            for (int Index = raised.Count - 1; Index >= 0; Index--)
+            {
+                if (raised[Index] != keep)
+                {
+                    raised[Index].SetActive(false);
+                }
+            }
+        }
+
+        private static void KeepBuilding(RowBuild build)
+        {
+            if (!_unfinished.Contains(build))
+            {
+                _unfinished.Add(build);
+            }
+            if (!_ticking)
+            {
+                _ticking = true;
+                BasisFrameClock.AddRequest();
+                BasisFrameClock.OnTick += MakeNextRows;
+            }
+        }
+
+        private static void MakeNextRows()
+        {
+            for (int Index = 0; Index < _unfinished.Count; Index++)
+            {
+                RowBuild build = _unfinished[Index];
+                // Closed half way, the section makes what is left when it opens again.
+                if (build.Section == null || build.Group == null || !build.Section.HasDeferredContent || !build.Section.Expanded)
+                {
+                    _unfinished.RemoveAt(Index--);
+                    continue;
+                }
+                if (!build.Group.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+
+                build.Finish = false;
+                bool made = build.Section.BuildDeferredContent();
+                build.Finish = true;
+                if (!made)
+                {
+                    _unfinished.RemoveAt(Index);
+                }
+                else
+                {
+                    ScrollRect scroll = build.Group.GetComponentInParent<ScrollRect>();
+                    PanelElementDescriptor.RebuildLayoutChain(build.Group.ContentParent, scroll != null ? scroll.content : null);
+                }
+                break;
+            }
+
+            if (_unfinished.Count == 0)
+            {
+                _ticking = false;
+                BasisFrameClock.OnTick -= MakeNextRows;
+                BasisFrameClock.RemoveRequest();
+            }
+        }
+
+        /// <summary>
+        /// <see cref="CreateCollapsibleBoxedSection"/> with rows that are made on first need, see <see cref="DeferRows"/>.
+        /// </summary>
+        public static PanelSectionToggle CreateDeferredBoxedSection(
+            RectTransform container,
+            string title,
+            Action<RectTransform> buildContent,
+            Action<bool> onExpandedChanged = null,
+            BasisFrameCostSide cost = BasisFrameCostSide.None)
+        {
+            return CreateDeferredLongSection(container, title, content => AllAtOnce(buildContent, content), onExpandedChanged, cost);
+        }
+
+        /// <summary>The same for a long section, see <see cref="DeferLongRows"/>.</summary>
+        public static PanelSectionToggle CreateDeferredLongSection(
+            RectTransform container,
+            string title,
+            Func<RectTransform, IEnumerator> rows,
+            Action<bool> onExpandedChanged = null,
+            BasisFrameCostSide cost = BasisFrameCostSide.None)
+        {
+            PanelSectionToggle section = PanelSectionToggle.CreateNewEntry(container);
+            PanelElementDescriptor box = CreateCollapsibleContentGroup(section, container, title, false);
+            DeferLongRows(section, box, rows, true, cost);
+            FinalizeCollapsibleGroup(section, box, false, onExpandedChanged);
+            return section;
         }
 
         /// <summary>

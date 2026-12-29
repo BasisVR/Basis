@@ -16,6 +16,8 @@ namespace Basis.BasisUI
         /// </summary>
         Compact,
         Hz,
-        PercentageFromZeroTwoDecimals
+        PercentageFromZeroTwoDecimals,
+        /// <summary>The value is already in percent and is shown as it is, wherever the slider starts and ends.</summary>
+        PercentageAsSet
     }
 }

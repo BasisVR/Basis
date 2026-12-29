@@ -1,3 +1,4 @@
+using Basis.BasisUI.Styling;
 using UnityEngine;
 
 namespace Basis.BTween
@@ -38,6 +39,11 @@ namespace Basis.BTween
         {
             if (!Application.isPlaying || target == null) return;
 
+            if (UiLook.IsNew)
+            {
+                UiMotion.Open(target.transform, delay: delay);
+                return;
+            }
            // FadeIn(target, duration, delay, Easing.OutCubic);
             ScaleIn(target.transform, duration, 0.9f, delay, Easing.OutBack);
         }
@@ -49,8 +55,28 @@ namespace Basis.BTween
         {
             if (!Application.isPlaying || target == null) return;
 
+            if (UiLook.IsNew)
+            {
+                UiMotion.Open(target.transform, delay: delay);
+                return;
+            }
           //  FadeIn(target, 0.2f, delay, Easing.OutCubic);
             ScaleIn(target.transform, 0.25f, 0.97f, delay, Easing.OutCubic);
+        }
+
+        /// <summary>
+        /// Page entrance. A page is built in the press that opens it, so that frame is a long one: movement would start with a jump.
+        /// </summary>
+        public static void PageIn(Component target)
+        {
+            if (!Application.isPlaying || target == null) return;
+
+            if (UiLook.IsNew)
+            {
+                UiMotion.Reveal(GetOrAddCanvasGroup(target.gameObject));
+                return;
+            }
+            PanelIn(target);
         }
 
         /// <summary>
@@ -72,6 +98,11 @@ namespace Basis.BTween
         {
             if (!Application.isPlaying || target == null) return;
 
+            if (UiLook.IsNew)
+            {
+                UiMotion.Kick(target, 1f - punchScale);
+                return;
+            }
             target.TweenScale(downDuration, target.localScale, Vector3.one * punchScale)
                 .SetEase(Easing.OutCubic)
                 .AddCallback(() =>
@@ -96,6 +127,11 @@ namespace Basis.BTween
                 RectTransform target = targets[i];
                 if (target == null) continue;
 
+                if (UiLook.IsNew)
+                {
+                    UiMotion.SlideIn(target, new Vector2(0f, slideOffset), delay: i * UiLook.Stagger);
+                    continue;
+                }
                 float delay = i * staggerDelay;
              //  FadeIn(target, duration, delay, Easing.OutCubic);
                 SlideIn(target, new Vector2(0, slideOffset), duration + 0.05f, delay, Easing.OutCubic);
@@ -110,6 +146,11 @@ namespace Basis.BTween
         {
             if (!Application.isPlaying || target == null) return;
 
+            if (UiLook.IsNew)
+            {
+                UiMotion.Scale(target, scaleAmount);
+                return;
+            }
             target.TweenScale(duration, Vector3.one * scaleAmount).SetEase(Easing.OutCubic);
         }
 
@@ -120,6 +161,11 @@ namespace Basis.BTween
         {
             if (!Application.isPlaying || target == null) return;
 
+            if (UiLook.IsNew)
+            {
+                UiMotion.Scale(target, 1f);
+                return;
+            }
             target.TweenScale(duration, Vector3.one).SetEase(Easing.OutCubic);
         }
 

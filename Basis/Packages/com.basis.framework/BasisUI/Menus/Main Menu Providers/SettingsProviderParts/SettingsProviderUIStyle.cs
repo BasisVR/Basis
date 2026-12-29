@@ -20,11 +20,27 @@ public static partial class SettingsProviderUIStyle
         UiStyleSettings.UpdateAllStyleComponents();
     }
 
+    public static void ApplyMenuStyle(string style)
+    {
+        UiLook.IsNew = style != BasisSettingsDefaults.MenuStyleClassic;
+        UiStyleSettings.UpdateAllStyleComponents();
+        if (!UiLook.IsNew)
+        {
+            return;
+        }
+        foreach (UiStyleImage image in UnityEngine.Object.FindObjectsByType<UiStyleImage>(FindObjectsInactive.Include))
+        {
+            UiShape.Dress(image.gameObject);
+        }
+    }
+
     [RuntimeInitializeOnLoadMethod]
     private static async void Init()
     {
         await Basis.Scripts.Platform.BasisWebAddressables.WhenReady();
         CacheOriginals();
+        UiLook.ReducedMotion = BasisSettingsDefaults.MenuReducedMotion.RawValue;
+        UiLook.IsNew = BasisSettingsDefaults.MenuStyle.RawValue != BasisSettingsDefaults.MenuStyleClassic;
         ApplySavedPaletteColors();
     }
 
@@ -284,7 +300,10 @@ public static partial class SettingsProviderUIStyle
         BasisSettingsDefaults.UIPaletteDanger.ResetToDefault();
         BasisSettingsDefaults.UIPaletteScrollbar.ResetToDefault();
         BasisSettingsDefaults.MenuEdgeWhite.ResetToDefault();
+        BasisSettingsDefaults.MenuStyle.ResetToDefault();
+        BasisSettingsDefaults.MenuReducedMotion.ResetToDefault();
 
-        UiStyleSettings.UpdateAllStyleComponents();
+        UiLook.ReducedMotion = BasisSettingsDefaults.MenuReducedMotion.RawValue;
+        ApplyMenuStyle(BasisSettingsDefaults.MenuStyle.RawValue);
     }
 }

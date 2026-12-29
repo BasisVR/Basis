@@ -101,6 +101,7 @@ namespace Basis.BasisUI
             base.OnCreateEvent();
             BasisPanelInputDelay.Arm(gameObject);
         }
+        internal override void OnLeaving() => BasisPanelGhost.Leave(this);
 
         /// <summary>
         /// Instantiate a new Panel and load in the corresponding panel data.

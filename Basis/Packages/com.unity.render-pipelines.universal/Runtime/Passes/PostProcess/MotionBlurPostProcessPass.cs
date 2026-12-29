@@ -133,6 +133,8 @@ namespace UnityEngine.Rendering.Universal
             if (motionData == null)
                 return;
 
+            material.SetFloat(ShaderConstants._FramesPerPicture, motionData.framesPerPicture);
+
 #if ENABLE_VR && ENABLE_XR_MODULE
             if (xr.enabled && xr.singlePassEnabled)
             {
@@ -170,6 +172,7 @@ namespace UnityEngine.Rendering.Universal
 
             public static readonly int _Intensity = Shader.PropertyToID("_Intensity");
             public static readonly int _Clamp = Shader.PropertyToID("_Clamp");
+            public static readonly int _FramesPerPicture = Shader.PropertyToID("_FramesPerPicture");
             public static readonly int _SourceSize = Shader.PropertyToID("_SourceSize");
         }
 

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using TMPro;
+using Basis.BTween;
+using Basis.BasisUI.Styling;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -38,6 +40,7 @@ namespace Basis.BasisUI
 
         private bool _created;
         private bool _compactHeightApplied;
+        private bool _animateArrow;
 
         protected override Selectable InteractableTarget => ToggleComponent;
         internal PanelSectionDividerManager DividerManager => _dividerManager ??= new PanelSectionDividerManager(this, _contentMarkers);
@@ -124,6 +127,8 @@ namespace Basis.BasisUI
 
         public override void SetValue(bool value)
         {
+            bool opens = value && !Value, animate = UiLook.IsNew && value != Value && isActiveAndEnabled && !BasisMenuStateMemory.SuppressSectionWrites;
+            _animateArrow = animate;
             ToggleComponent?.SetIsOnWithoutNotify(value);
             base.SetValue(value);
             if (value)
@@ -132,6 +137,26 @@ namespace Basis.BasisUI
             }
             OnExpandedChanged?.Invoke(value);
             RefreshVisualState();
+            _animateArrow = false;
+            if (animate && opens)
+            {
+                AnimateContent();
+            }
+        }
+
+        /// <summary>The rows are in place from the first frame. They only come the last bit of the way from under the header.</summary>
+        private void AnimateContent()
+        {
+            for (int Index = 0; Index < _contentMarkers.Count; Index++)
+            {
+                PanelSectionContentMarker content = _contentMarkers[Index];
+                if (content == null || !content.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+                UIAnimations.FadeIn(content, UiLook.FadeIn);
+                UiMotion.SlideIn((RectTransform)content.transform, new Vector2(0f, UiLook.SectionSlide));
+            }
         }
 
         public override void SetValueWithoutNotify(bool value)
@@ -230,6 +255,10 @@ namespace Basis.BasisUI
         private Action _deferredContent;
         private bool _deferredHasReset;
         private bool _deferredFailed;
+
+        /// <summary>Whether rows of this section are still to be made, and what they cost once they are.</summary>
+        internal bool HasDeferredContent => _deferredContent != null;
+        internal BasisFrameCostSide DeferredCost { get; set; }
 
         /// <summary>
         /// Leaves the rows of a registered container unmade until something needs them: the section
@@ -720,7 +749,7 @@ namespace Basis.BasisUI
                 return;
             }
             _arrowLabel.SetText(ArrowGlyph);
-            _arrowLabel.transform.localRotation = Quaternion.Euler(0f, 0f, Expanded ? 0f : CollapsedArrowAngle);
+            UiMotion.Turn(_arrowLabel.transform, Expanded ? 0f : CollapsedArrowAngle, _animateArrow);
         }
     }
 

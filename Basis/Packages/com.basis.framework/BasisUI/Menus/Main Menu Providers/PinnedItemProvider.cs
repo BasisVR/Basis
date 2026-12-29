@@ -17,12 +17,13 @@ namespace Basis.BasisUI
         {
             _key = item;
             _meta = cachedItemData;
-            _iconAddress = (item.EmbeddedSettings.IsEmbedded && item.EmbeddedSettings.SourceType == BasisDataStoreItemKeys.EmbeddedSource.Addressable) ? EmbeddedItems.GetAddressableSpriteForEmbeddedItem(item) : AddressableAssets.Sprites.Items;
+            _iconAddress = IconFor(item);
         }
 
         public override string Title => _meta.Name;
         public override string IconAddress => _iconAddress;
         public override int Order => 50; // after static items
+        public override BasisMenuGroup MenuGroup => BasisMenuGroup.Props;
         public override bool Hidden => false;
         public override string FavouriteKey => PinnedFavouriteKey(_key.Url);
         public override bool FavouriteIsToggle => true;
@@ -67,7 +68,7 @@ namespace Basis.BasisUI
 
         /// <summary>
         /// One process-wide hook refreshes every pinned button, rather than each provider
-        /// subscribing — <see cref="RefreshPinnedProviders"/> replaces providers wholesale and
+        /// subscribing — <see cref="RefreshPinnedProviders"/> replaces providers and
         /// per-instance subscriptions would leak the discarded ones.
         /// </summary>
         private static void EnsureRegistryHook()
@@ -140,24 +141,24 @@ namespace Basis.BasisUI
             var existing = new List<BasisMenuActionProvider<BasisMainMenu>>(
                 BasisMenuBase<BasisMainMenu>.Providers);
 
-            // Remove old pinned providers
-            foreach (var provider in existing)
-            {
-                if (provider is PinnedItemProvider)
-                {
-                    BasisMenuBase<BasisMainMenu>.RemoveProvider(provider);
-                }
-            }
+            existing.RemoveAll(provider => provider is not PinnedItemProvider);
 
-            // Add new ones
+            // Items that are still pinned keep their provider and with it their button.
+            var added = new List<PinnedItemProvider>();
             foreach (var key in keys)
             {
                 if (key.PinnedSettings.IsPinned)
                 {
                     if (CachedMetaData.TryGetMeta(key.Url, out CachedMetaData.CachedContent cachedMeta))
                     {
-                        var provider = new PinnedItemProvider(key, cachedMeta);
-                        BasisMenuBase<BasisMainMenu>.AddProvider(provider);
+                        int kept = existing.FindIndex(provider => ((PinnedItemProvider)provider).Shows(key, cachedMeta));
+                        if (kept < 0)
+                        {
+                            added.Add(new PinnedItemProvider(key, cachedMeta));
+                            continue;
+                        }
+                        ((PinnedItemProvider)existing[kept])._key = key;
+                        existing.RemoveAt(kept);
                     }
                     else
                     {
@@ -165,7 +166,20 @@ namespace Basis.BasisUI
                     }
                 }
             }
+            foreach (var provider in existing)
+            {
+                BasisMenuBase<BasisMainMenu>.RemoveProvider(provider);
+            }
+            foreach (var provider in added)
+            {
+                BasisMenuBase<BasisMainMenu>.AddProvider(provider);
+            }
         }
+
+        private bool Shows(BasisDataStoreItemKeys.ItemKey key, CachedMetaData.CachedContent meta)
+            => _key != null && _key.Url == key.Url && ReferenceEquals(_meta, meta) && _iconAddress == IconFor(key);
+        private static string IconFor(BasisDataStoreItemKeys.ItemKey item)
+            => item.EmbeddedSettings.IsEmbedded && item.EmbeddedSettings.SourceType == BasisDataStoreItemKeys.EmbeddedSource.Addressable ? EmbeddedItems.GetAddressableSpriteForEmbeddedItem(item) : AddressableAssets.Sprites.Items;
 
         private static async void BuildWhenCached(BasisDataStoreItemKeys.ItemKey key)
         {

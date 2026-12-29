@@ -1,4 +1,5 @@
 using Basis.BTween;
+using Basis.BasisUI.Styling;
 using UnityEngine;
 
 namespace Basis.BasisUI
@@ -40,6 +41,11 @@ namespace Basis.BasisUI
             if (!Application.isPlaying || !_icon || _hovered == hovered) return;
             _hovered = hovered;
 
+            if (UiLook.IsNew)
+            {
+                UiMotion.Scale(_icon, hovered ? UiLook.IconHoverScale : 1f);
+                return;
+            }
             KillTweens();
 
             float duration = hovered ? EnterDuration : ExitDuration;
@@ -61,6 +67,7 @@ namespace Basis.BasisUI
             if (!_icon) return;
 
             KillTweens();
+            UiMotion.Settle(_icon);
             _icon.localScale = Vector3.one;
             _icon.anchoredPosition = _restPosition;
         }

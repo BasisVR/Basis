@@ -72,7 +72,7 @@ namespace OpenLipSync.Inference.Audio
             }
             else
             {
-                _coeffTable = new float[_numPhases * _filterTaps];
+                _coeffTable = new float[(_numPhases + 1) * _filterTaps];
                 double fc = 0.5 * Math.Min(1.0, (double)_outputSampleRate / _inputSampleRate) * cutoffScale;
                 BuildCoefficientTable(fc);
                 _coeffCache.TryAdd(key, _coeffTable);
@@ -146,8 +146,11 @@ namespace OpenLipSync.Inference.Audio
 
             // Grow only — never shrink. The returned span carries the exact
             // sample count, so the backing array is allowed to be larger.
+            // Rounded up, because the count changes by one from call to call.
             if (_outputArray.Length < outCount)
-                _outputArray = new float[outCount];
+            {
+                _outputArray = new float[Math.Max(256, (outCount + 255) & ~255)];
+            }
 
             float[] coeffs = _coeffTable;
             float[] buf = _buf;
@@ -170,7 +173,6 @@ namespace OpenLipSync.Inference.Audio
 
                     double frac = _time - center;
                     int phaseIndex = (int)Math.Round(frac * phases);
-                    if (phaseIndex == phases) phaseIndex = 0;
                     int coeffBase = phaseIndex * taps;
                     int bufBase = bufHead + leftIndex;
 
@@ -236,7 +238,8 @@ namespace OpenLipSync.Inference.Audio
 
         private void BuildCoefficientTable(double fc)
         {
-            for (int p = 0; p < _numPhases; p++)
+            // The last row is a whole sample on, for a time that rounds up to the next one.
+            for (int p = 0; p <= _numPhases; p++)
             {
                 double frac = (double)p / _numPhases;
                 double sum = 0.0;

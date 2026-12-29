@@ -261,6 +261,7 @@ The `ENABLE_UPSCALER_FRAMEWORK` scripting define is still set for Standalone in 
 - `UniversalRendererRenderGraph` has one comment explaining why depth priming needs single-sample targets. No behaviour change.
 - `Runtime/Materials/Lit.mat` defaults to white with zero smoothness and has motion vector flags set.
 - `.gitattributes` is Basis's own. `Textures/2D/Sparkle.png.meta` differs only by importer churn, so taking upstream for it is harmless. `Editor/SceneTemplates/Indoors.scenetemplate` used to as well and went back to stock in b10, when upstream rewrote it and the churn conflicted.
+- `MotionVectors.cs`, `MotionBlurPostProcessPass.cs` and `CameraMotionBlur.shader` count the engine frames since a camera's last picture, so Camera And Objects motion blur is right for cameras that do not render every frame.
 
 ## Other places Basis differs from stock packages
 

@@ -1,5 +1,6 @@
 using Unity.Scripting.LifecycleManagement;
 using Basis.BasisUI;
+using Basis.BasisUI.Styling;
 using Basis.Scripts.BasisSdk.Players;
 using Basis.Scripts.Drivers;
 using Basis.Scripts.Networking.NetworkedAvatar;
@@ -12,6 +13,7 @@ namespace Basis.Scripts.UI
 {
     /// <summary>
     /// Displays join/leave notifications below the microphone icon on the player's HUD.
+    /// The menu's new look is drawn by BasisJoinLeaveLook, everything else here is the classic one:
     /// Uses TextMeshPro + MeshFilter/MeshRenderer with a generated rounded-corner quad.
     /// Parented under BasisLocalCameraDriver.ParentOfUI for VR and desktop.
     ///
@@ -44,6 +46,7 @@ namespace Basis.Scripts.UI
         private static readonly Stack<NotificationSlot> pool = new Stack<NotificationSlot>();
         private static readonly Dictionary<long, Mesh> meshCache = new Dictionary<long, Mesh>();
         private static Transform root;
+        private static BasisJoinLeaveLook look;
         private static bool initialized;
         private static MaterialPropertyBlock mpb;
         private static Material cachedMaterial;
@@ -81,7 +84,10 @@ namespace Basis.Scripts.UI
             mpb = new MaterialPropertyBlock();
             initialized = true;
 
-            PrewarmPool();
+            if (!UiLook.IsNew)
+            {
+                PrewarmPool();
+            }
 
             BasisNetworkPlayer.OnRemotePlayerJoined += OnRemotePlayerJoined;
             BasisNetworkPlayer.OnRemotePlayerLeft += OnRemotePlayerLeft;
@@ -104,6 +110,8 @@ namespace Basis.Scripts.UI
             BasisNetworkPlayer.OnRemotePlayerLeft -= OnRemotePlayerLeft;
             BasisLocalCameraDriver.InstanceExists -= AttachToCamera;
 
+            look?.Release();
+            look = null;
             activeSlots.Clear();
             pool.Clear();
 
@@ -135,7 +143,12 @@ namespace Basis.Scripts.UI
         /// </summary>
         public static void Simulate(double now)
         {
-            if (!initialized || activeSlots.Count == 0)
+            if (!initialized)
+            {
+                return;
+            }
+            look?.Simulate(now);
+            if (activeSlots.Count == 0)
             {
                 return;
             }
@@ -287,13 +300,7 @@ namespace Basis.Scripts.UI
             if (!BasisSettingsDefaults.JoinNotifications.RawValue)
                 return;
 
-            string name = networkPlayer.displayName;
-            if (string.IsNullOrEmpty(name))
-            {
-                name = "Unknown";
-            }
-
-            ShowNotification(name + " joined", Color.white);
+            Announce(networkPlayer, true);
         }
 
         private static void OnRemotePlayerLeft(BasisNetworkPlayer networkPlayer, BasisRemotePlayer remotePlayer)
@@ -301,19 +308,49 @@ namespace Basis.Scripts.UI
             if (!BasisSettingsDefaults.LeaveNotifications.RawValue)
                 return;
 
-            string name = networkPlayer.displayName;
-            if (string.IsNullOrEmpty(name))
+            Announce(networkPlayer, false);
+        }
+
+        private static void Announce(BasisNetworkPlayer networkPlayer, bool joined)
+        {
+            if (!initialized)
             {
-                name = "Unknown";
+                return;
             }
 
-            ShowNotification(name + " left", Color.white);
+            string name = networkPlayer.SafeDisplayName;
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                name = BasisLocalization.Get("ui.unknown");
+            }
+
+            if (UsesNewLook())
+            {
+                look.Announce(joined, name, Time.timeAsDouble);
+                return;
+            }
+            ShowNotification(BasisLocalization.Get(joined ? BasisJoinLeaveLook.JoinedKey : BasisJoinLeaveLook.LeftKey, name), Color.white);
+        }
+
+        private static bool UsesNewLook()
+        {
+            if (!UiLook.IsNew)
+            {
+                return false;
+            }
+            look ??= BasisJoinLeaveLook.Create(root, LocalPosition, hudLayer);
+            return look != null;
         }
 
         public static void ShowNotification(string message, Color color)
         {
             if (!initialized)
             {
+                return;
+            }
+            if (UsesNewLook())
+            {
+                look.Note(message, color, Time.timeAsDouble);
                 return;
             }
 

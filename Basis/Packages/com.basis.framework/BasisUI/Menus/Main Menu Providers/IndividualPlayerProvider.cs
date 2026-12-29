@@ -470,8 +470,9 @@ namespace Basis.BasisUI
             if (titleLabel != null) titleLabel.text = target.DisplayName;
             BasisMenuPanelBack.SetTitle(panel, target.SafeDisplayName);
 
-            // Each page is populated before it is handed to the group, so its rows are built while
-            // the page is still active and their deferred Awake cannot overwrite the titles here.
+            // All tabs stand at once with empty pages; the pages behind the first are filled one per
+            // frame. Rows are made while their page is active, so that a deferred Awake cannot
+            // overwrite the titles set here.
             PanelTabGroup tabGroup = PanelTabGroup.CreateNew(panel.Descriptor.ContentParent, LayoutDirection.Vertical);
 
             PanelTabPage NewPage(string tabKey, string iconAddress)
@@ -479,12 +480,31 @@ namespace Basis.BasisUI
                 PanelTabPage page = PanelTabPage.CreateVertical(tabGroup.Descriptor.ContentParent);
                 page.Descriptor.SetIcon(iconAddress);
                 page.Descriptor.SetTitle(BasisLocalization.Get(tabKey));
+                tabGroup.AddTab(BasisLocalization.Get(tabKey), () => { }, page);
+                if (tabGroup.Pages.Count > 1)
+                {
+                    page.HideImmediate();
+                }
                 return page;
             }
 
-            void AddPage(string tabKey, PanelTabPage page)
+            async Task<bool> BeginPage(PanelTabPage page)
             {
-                tabGroup.AddTab(BasisLocalization.Get(tabKey), () => { }, page);
+                await Awaitable.NextFrameAsync();
+                if (panel == null || panel.IsReleased || remotePlayer != target)
+                {
+                    return false;
+                }
+                page.gameObject.SetActive(true);
+                return true;
+            }
+
+            void EndPage(PanelTabPage page)
+            {
+                if (tabGroup.Pages.IndexOf(page) != tabGroup.Value)
+                {
+                    page.gameObject.SetActive(false);
+                }
             }
 
             void RebuildSection(PanelElementDescriptor group, PanelTabPage page)
@@ -502,11 +522,19 @@ namespace Basis.BasisUI
             // a row on either side leaves the other side showing the truth.
             PlayerActionSync sync = new PlayerActionSync();
 
+            PanelTabPage actionsPage = NewPage("menu.individualPlayer.actions", AddressableAssets.Sprites.List);
+            PanelTabPage playerPage = NewPage("menu.individualPlayer.player", AddressableAssets.Sprites.Information);
+            PanelTabPage audioPage = NewPage("settings.tab.audio", AddressableAssets.Sprites.Microphone);
+            PanelTabPage chatPage = NewPage("settings.tab.chat", AddressableAssets.Sprites.Clock);
+            PanelTabPage networkPage = NewPage("menu.individualPlayer.network", AddressableAssets.Sprites.Network);
+            PanelTabPage avatarPage = NewPage("menu.individualPlayer.avatar", AddressableAssets.Sprites.Avatars);
+            PanelTabPage blockPage = NewPage("menu.individualPlayer.block", AddressableAssets.Sprites.Locked);
+            PanelTabPage adminPage = BasisNetworkManagement.LocalPermissions.Contains(PermNodes.PermissionsView) ? NewPage("settings.tab.admin", AddressableAssets.Sprites.Admin) : null;
+            PanelTabPage debugPage = NewPage("menu.individualPlayer.debug", AddressableAssets.Sprites.Settings);
+
             // ================= Actions =================
             // First tab, and therefore the landing page: the panel opens on the things people
             // came here to do rather than on a page of read-only metadata.
-            const string actionsTabKey = "menu.individualPlayer.actions";
-            PanelTabPage actionsPage = NewPage(actionsTabKey, AddressableAssets.Sprites.List);
 
             // Ahead of every action, because the usual reason for opening this panel off a
             // nameplate is "why can I not see this person?" — that answer leads instead of being
@@ -523,11 +551,12 @@ namespace Basis.BasisUI
             PaintAvatarStatus(remotePlayer, avatarStatusField, avatarStatusTint, false);
 
             BuildActionsPage(actionsPage, remotePlayer, settings, sync);
-            AddPage(actionsTabKey, actionsPage);
 
             // ================= Player =================
-            const string playerTabKey = "menu.individualPlayer.player";
-            PanelTabPage playerPage = NewPage(playerTabKey, AddressableAssets.Sprites.Information);
+            if (!await BeginPage(playerPage))
+            {
+                return;
+            }
             RectTransform root = playerPage.Descriptor.ContentParent;
 
             var infoGroup = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, root);
@@ -597,11 +626,13 @@ namespace Basis.BasisUI
             uuidField.SetValueWithoutNotify(remotePlayer.UUID);
             uuidField._inputField.readOnly = true;
 
-            AddPage(playerTabKey, playerPage);
+            EndPage(playerPage);
 
             // ================= Audio =================
-            const string audioTabKey = "settings.tab.audio";
-            PanelTabPage audioPage = NewPage(audioTabKey, AddressableAssets.Sprites.Microphone);
+            if (!await BeginPage(audioPage))
+            {
+                return;
+            }
             root = audioPage.Descriptor.ContentParent;
 
             var audioGroup = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, root);
@@ -659,6 +690,7 @@ namespace Basis.BasisUI
             // ---- Create meter UI (Addressables sprite) ----
             MeterRefs meter = await CreateVolumeMeterUIAsync(audioGroup.ContentParent);
             if (panel == null || panel.IsReleased || meter.Root == null) return;
+            audioPage.gameObject.SetActive(true);
 
             // ---- Add sampler and wire UI refs ----
             var sampler = meter.Root.AddComponent<BasisUIVolumeSampler>();
@@ -917,17 +949,21 @@ namespace Basis.BasisUI
                 sync.TalkModes?.Invoke();
             };
 
-            AddPage(audioTabKey, audioPage);
+            EndPage(audioPage);
 
-            const string chatTabKey = "settings.tab.chat";
-            PanelTabPage chatPage = NewPage(chatTabKey, AddressableAssets.Sprites.Clock);
+            if (!await BeginPage(chatPage))
+            {
+                return;
+            }
             ChatHistoryView chatHistoryView = BuildChatHistory(chatPage.Descriptor.ContentParent);
             PaintChatHistory(remotePlayer, chatHistoryView);
-            AddPage(chatTabKey, chatPage);
+            EndPage(chatPage);
 
             // ================= Network =================
-            const string networkTabKey = "menu.individualPlayer.network";
-            PanelTabPage networkPage = NewPage(networkTabKey, AddressableAssets.Sprites.Network);
+            if (!await BeginPage(networkPage))
+            {
+                return;
+            }
             root = networkPage.Descriptor.ContentParent;
 
             // ---- Direct Connection (P2P) controls ----
@@ -1142,11 +1178,13 @@ namespace Basis.BasisUI
             // The live per-player network readouts that used to sit here now live on the Debug
             // tab, next to the other polled diagnostics. The Network tab is the place you come
             // to change how you are connected to this player, not to watch numbers move.
-            AddPage(networkTabKey, networkPage);
+            EndPage(networkPage);
 
             // ================= Avatar =================
-            const string avatarTabKey = "menu.individualPlayer.avatar";
-            PanelTabPage avatarPage = NewPage(avatarTabKey, AddressableAssets.Sprites.Avatars);
+            if (!await BeginPage(avatarPage))
+            {
+                return;
+            }
             root = avatarPage.Descriptor.ContentParent;
 
             var avatarGroup = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, root);
@@ -1322,11 +1360,13 @@ namespace Basis.BasisUI
                 }
             };
 
-            AddPage(avatarTabKey, avatarPage);
+            EndPage(avatarPage);
 
             // ================= Block =================
-            const string blockTabKey = "menu.individualPlayer.block";
-            PanelTabPage blockPage = NewPage(blockTabKey, AddressableAssets.Sprites.Locked);
+            if (!await BeginPage(blockPage))
+            {
+                return;
+            }
             root = blockPage.Descriptor.ContentParent;
 
             // ---- Block group ----
@@ -1371,14 +1411,16 @@ namespace Basis.BasisUI
                 }
             };
 
-            AddPage(blockTabKey, blockPage);
+            EndPage(blockPage);
 
             // ---- Admin moderation section (only visible to admins) ----
-            if (BasisNetworkManagement.LocalPermissions.Contains(PermNodes.PermissionsView))
+            if (adminPage != null)
             {
                 // ================= Admin =================
-                const string adminTabKey = "settings.tab.admin";
-                PanelTabPage adminPage = NewPage(adminTabKey, AddressableAssets.Sprites.Admin);
+                if (!await BeginPage(adminPage))
+                {
+                    return;
+                }
                 root = adminPage.Descriptor.ContentParent;
 
                 string targetUUID = remotePlayer.UUID;
@@ -1783,12 +1825,14 @@ namespace Basis.BasisUI
                     BasisNetworkModeration.SetUserGroup(targetUUID, group, false);
                 };
 
-                AddPage(adminTabKey, adminPage);
+                EndPage(adminPage);
             }
 
             // ================= Debug =================
-            const string debugTabKey = "menu.individualPlayer.debug";
-            PanelTabPage debugPage = NewPage(debugTabKey, AddressableAssets.Sprites.Settings);
+            if (!await BeginPage(debugPage))
+            {
+                return;
+            }
             root = debugPage.Descriptor.ContentParent;
 
             var debugGroup = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, root);
@@ -1857,7 +1901,7 @@ namespace Basis.BasisUI
                 BuildRemoteDebug(debugPage, updater);
             }
 
-            AddPage(debugTabKey, debugPage);
+            EndPage(debugPage);
 
             // Announce is a server round trip, so the button cannot repaint from its own click —
             // the local driver still reports the old state at that point. Wait for the change

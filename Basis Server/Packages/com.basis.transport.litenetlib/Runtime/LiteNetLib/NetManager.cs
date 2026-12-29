@@ -20,11 +20,13 @@ namespace LiteNetLib
         private NetPacket _packet;
         private readonly NetManager _manager;
         private readonly NetEvent _evt;
+        internal readonly Action RecycleAction;
 
         internal NetPacketReader(NetManager manager, NetEvent evt)
         {
             _manager = manager;
             _evt = evt;
+            RecycleAction = Recycle;
         }
 
         // RecycleEvent pushes onto the free list unconditionally, so recycling the same event

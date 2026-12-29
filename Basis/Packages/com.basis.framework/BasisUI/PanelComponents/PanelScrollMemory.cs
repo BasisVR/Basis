@@ -8,6 +8,7 @@ namespace Basis.BasisUI
         private ScrollRect _scroll;
         private string _key = string.Empty;
         private int _restoreFramesLeft;
+        private bool _unsettled;
 
         public static PanelScrollMemory Attach(RectTransform anyChild, string key)
         {
@@ -56,8 +57,26 @@ namespace Basis.BasisUI
             }
         }
 
+        /// <summary>Puts a page that is shown for the first time in order in the very frame that shows it, at its remembered place.</summary>
+        internal static void SettleNow(RectTransform anyChild)
+        {
+            ScrollRect scroll = anyChild != null ? anyChild.GetComponentInParent<ScrollRect>() : null;
+            if (scroll == null)
+            {
+                return;
+            }
+            PanelElementDescriptor.SettleLayout(scroll);
+            if (scroll.TryGetComponent(out PanelScrollMemory memory) && memory._restoreFramesLeft > 0 && memory.IsScrollable())
+            {
+                memory.Restore();
+            }
+        }
+
+        private void Restore() => _scroll.verticalNormalizedPosition = Mathf.Clamp01(BasisMenuStateMemory.GetScroll(_key, 1f));
+
         private void OnEnable()
         {
+            _unsettled = true;
             if (!BasisMenuStateMemory.Enabled)
             {
                 return;
@@ -67,6 +86,11 @@ namespace Basis.BasisUI
 
         private void LateUpdate()
         {
+            if (_unsettled)
+            {
+                _unsettled = false;
+                PanelElementDescriptor.SettleLayout(_scroll);
+            }
             if (_restoreFramesLeft <= 0)
             {
                 return;
@@ -77,7 +101,7 @@ namespace Basis.BasisUI
             {
                 return;
             }
-            _scroll.verticalNormalizedPosition = Mathf.Clamp01(BasisMenuStateMemory.GetScroll(_key, 1f));
+            Restore();
         }
 
         private void OnDisable()

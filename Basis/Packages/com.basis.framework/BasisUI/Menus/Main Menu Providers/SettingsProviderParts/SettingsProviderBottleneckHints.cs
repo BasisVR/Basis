@@ -22,6 +22,7 @@ namespace Basis.BasisUI
         private static readonly List<PanelElementDescriptor> Order = new();
         private static readonly Dictionary<PanelElementDescriptor, BasisFrameCostSide> Marked = new();
         private static readonly HashSet<PanelElementDescriptor> Headers = new();
+        private static readonly List<PanelSectionToggle> Sections = new();
 
         private static Dictionary<string, BasisFrameCostSide> _table;
         private static BasisFrameCostSide _shown = BasisFrameCostSide.None;
@@ -71,13 +72,64 @@ namespace Basis.BasisUI
 
             Drop(page);
 
+            Collect(page);
+            LightMarked(page);
+            Forget();
+
+            Show(SettingsProviderFrameBottleneck.Verdict, false);
+        }
+
+        /// <summary>Rows of a section on a bound page were just made. They join the page's hints, lit if it is showing any.</summary>
+        internal static void RowsMade(PanelSectionToggle section)
+        {
+            PanelElementDescriptor page = null;
+            for (int index = 0; index < Lit.Count && page == null; index++)
+            {
+                PanelElementDescriptor owner = Lit[index].Page;
+                if (owner != null && section.transform.IsChildOf(owner.transform))
+                {
+                    page = owner;
+                }
+            }
+            if (page == null)
+            {
+                return;
+            }
+
+            Collect(page);
+            for (int index = 0; index < Lit.Count; index++)
+            {
+                if (ReferenceEquals(Lit[index].Page, page) && Lit[index].Element != null)
+                {
+                    Marked.Remove(Lit[index].Element);
+                }
+            }
+
+            int first = Lit.Count;
+            LightMarked(page);
+            for (int index = first; index < Lit.Count; index++)
+            {
+                if ((Lit[index].Side & _shown) != 0)
+                {
+                    BasisPanelTint.Apply(Lit[index].Tint, BasisPanelTint.Hint, Lit[index].Strength, false);
+                }
+            }
+            Forget();
+        }
+
+        private static void Collect(PanelElementDescriptor page)
+        {
             CollectBoundControls(page.ContentParent);
             CollectSections(page.ContentParent);
+            CollectUnmadeSections(page.ContentParent);
+        }
 
+        private static void LightMarked(PanelElementDescriptor page)
+        {
             for (int index = 0; index < Order.Count; index++)
             {
                 PanelElementDescriptor element = Order[index];
-                if (element == null)
+                if (element == null || !Marked.TryGetValue(element, out BasisFrameCostSide side))
                 {
                     continue;
                 }
@@ -87,14 +139,10 @@ namespace Basis.BasisUI
                     Page = page,
                     Element = element,
                     Tint = BasisPanelTint.Capture(element),
-                    Side = Marked[element],
+                    Side = side,
                     Strength = Headers.Contains(element) ? 0f : BasisPanelTint.Strength
                 });
             }
-
-            Forget();
-
-            Show(SettingsProviderFrameBottleneck.Verdict, false);
         }
 
         public static void Release(PanelElementDescriptor page)
@@ -226,6 +274,35 @@ namespace Basis.BasisUI
                     }
                 }
             }
+        }
+
+        /// <summary>A section whose rows are not made yet says itself what they cost, so its header lights up all the same.</summary>
+        private static void CollectUnmadeSections(RectTransform root)
+        {
+            root.GetComponentsInChildren(true, Sections);
+            for (int index = 0; index < Sections.Count; index++)
+            {
+                PanelSectionToggle section = Sections[index];
+                if (!section.HasDeferredContent || section.DeferredCost == BasisFrameCostSide.None)
+                {
+                    continue;
+                }
+
+                for (PanelSectionToggle step = section; step != null; step = PanelSectionToggle.GetOwningSection(step.transform))
+                {
+                    PanelElementDescriptor header = step.Descriptor;
+                    if (header == null)
+                    {
+                        break;
+                    }
+                    if (!Marked.ContainsKey(header))
+                    {
+                        Headers.Add(header);
+                    }
+                    Mark(header, section.DeferredCost);
+                }
+            }
+            Sections.Clear();
         }
 
         private static Dictionary<string, BasisFrameCostSide> BuildTable()

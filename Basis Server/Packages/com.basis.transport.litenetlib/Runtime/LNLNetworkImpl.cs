@@ -22,12 +22,12 @@ namespace Basis.Network.Core
 
         void LiteNetLib.INetEventListener.OnPeerDisconnected(LiteNetLib.NetPeer peer, LiteNetLib.DisconnectInfo disconnectInfo)
         {
-            PeerDisconnectedEvent?.Invoke(new LNLNetPeer(peer), new DisconnectInfo(disconnectInfo));
+            PeerDisconnectedEvent?.Invoke(peer.BasisPeer, new DisconnectInfo(disconnectInfo));
         }
 
         void LiteNetLib.INetEventListener.OnPeerConnected(LiteNetLib.NetPeer peer)
         {
-            PeerConnectedEvent?.Invoke(new LNLNetPeer(peer));
+            PeerConnectedEvent?.Invoke(peer.BasisPeer);
         }
 
         void LiteNetLib.INetEventListener.OnNetworkError(IPEndPoint endPoint, SocketError socketError)
@@ -44,7 +44,7 @@ namespace Basis.Network.Core
             read.method = (DeliveryMethod)(byte)deliveryMethod;
 #endif
 
-            NetworkReceiveEvent?.Invoke(new LNLNetPeer(peer), read, channelNumber, (DeliveryMethod)(byte)deliveryMethod);
+            NetworkReceiveEvent?.Invoke(peer.BasisPeer, read, channelNumber, (DeliveryMethod)(byte)deliveryMethod);
         }
 
         void LiteNetLib.INetEventListener.OnNetworkReceiveUnconnected(IPEndPoint remoteEndPoint, LiteNetLib.NetPacketReader reader, LiteNetLib.UnconnectedMessageType messageType)
@@ -95,7 +95,8 @@ namespace Basis.Network.Core
     {
         internal NetPacketReader(LiteNetLib.NetPacketReader reader) : base((LiteNetLib.Utils.NetDataReader)reader)
         {
-            RecycleInternal = () => reader.Recycle();
+            // This object stays one per message, so that recycling it twice cannot reach the pooled reader's next message.
+            RecycleInternal = reader.RecycleAction;
         }
     }
 

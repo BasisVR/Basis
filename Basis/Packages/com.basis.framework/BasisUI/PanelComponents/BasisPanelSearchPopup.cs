@@ -58,6 +58,9 @@ namespace Basis.BasisUI
         /// <summary>Quiet time after the last keystroke before the query runs. Collecting is not free.</summary>
         private const float QueryDelay = 0.2f;
 
+        /// <summary>The rows that fill the panel come with the answer, the ones below them over the next frames.</summary>
+        private const int FirstRows = 14, RowsPerFrame = 3;
+
         /// <summary>Cap on listed rows. Past this the footer says how many were left off.</summary>
         private const int MaxResults = 60;
 
@@ -78,6 +81,9 @@ namespace Basis.BasisUI
         private RectTransform _resultRoot;
         private PanelElementDescriptor _status;
         private readonly List<PanelButton> _rows = new();
+        private int _shown;
+        private Coroutine _fillRoutine;
+        private float _nextAnswer;
         private readonly List<BasisPanelSearchResult> _results = new();
         private Coroutine _queryRoutine;
         private string _pendingQuery = string.Empty;
@@ -127,6 +133,9 @@ namespace Basis.BasisUI
             UIAnimations.PopIn(panel);
 
             Instance = popup;
+            // Lets the source get ready while the user reaches for the field.
+            query.Invoke(string.Empty, popup._results);
+            popup._results.Clear();
             return popup;
         }
 
@@ -146,15 +155,36 @@ namespace Basis.BasisUI
         }
 
         /// <summary>
-        /// Tells an open palette its source has more to offer than last time — Settings finishing a
-        /// background page, say — so the list is collected again. No-op when nothing is open.
+        /// Tells an open palette its source has more to offer than last time (Settings finishing a
+        /// background page, say), so the list is collected again, a few times a second at most.
+        /// No-op when nothing is open.
         /// </summary>
         public static void MarkDirty()
         {
-            if (HasInstance)
+            // With an answer on its way already, that one will have it.
+            if (!HasInstance || Instance._queryRoutine != null)
+            {
+                return;
+            }
+            if (Instance.isActiveAndEnabled)
+            {
+                Instance._queryRoutine = Instance.StartCoroutine(Instance.RunQueryWhenDue());
+            }
+            else
             {
                 Instance.RunQuery();
             }
+        }
+
+        private IEnumerator RunQueryWhenDue()
+        {
+            do
+            {
+                yield return null;
+            }
+            while (Time.realtimeSinceStartup < _nextAnswer);
+            _queryRoutine = null;
+            RunQuery();
         }
 
         /// <summary>For a query delegate whose source is still growing: an empty list then says nothing instead of "no results".</summary>
@@ -169,13 +199,18 @@ namespace Basis.BasisUI
         private void OnPanelReleased()
         {
             StopQueryRoutine();
+            StopFillRoutine();
             if (Instance == this)
             {
                 Instance = null;
             }
         }
 
-        private void OnDisable() => StopQueryRoutine();
+        private void OnDisable()
+        {
+            StopQueryRoutine();
+            StopFillRoutine();
+        }
 
         private void OnDestroy() => OnPanelReleased();
 
@@ -249,8 +284,17 @@ namespace Basis.BasisUI
             _queryRoutine = null;
         }
 
+        private void StopFillRoutine()
+        {
+            if (_fillRoutine == null) return;
+            StopCoroutine(_fillRoutine);
+            _fillRoutine = null;
+        }
+
         private void RunQuery()
         {
+            StopFillRoutine();
+            _nextAnswer = Time.realtimeSinceStartup + QueryDelay;
             _results.Clear();
             _moreToCome = false;
 
@@ -260,13 +304,41 @@ namespace Basis.BasisUI
                 _query?.Invoke(text, _results);
             }
 
-            int shown = Mathf.Min(_results.Count, MaxResults);
-            for (int Index = 0; Index < shown; Index++)
+            int shown = Mathf.Min(_results.Count, MaxResults), ready = Mathf.Min(shown, Mathf.Max(FirstRows, _rows.Count));
+            for (int Index = 0; Index < ready; Index++)
             {
                 SetRow(Index, _results[Index]);
             }
-            ReleaseRowsFrom(shown);
+            HideRowsFrom(ready);
+            if (ready < shown && isActiveAndEnabled)
+            {
+                ShowStatus(null, null);
+                _fillRoutine = StartCoroutine(FillRows(ready, shown));
+                return;
+            }
+            for (int Index = ready; Index < shown; Index++)
+            {
+                SetRow(Index, _results[Index]);
+            }
+            Summarize(text, shown);
+        }
 
+        private IEnumerator FillRows(int from, int shown)
+        {
+            for (int Index = from; Index < shown; Index++)
+            {
+                if ((Index - from) % RowsPerFrame == 0)
+                {
+                    yield return null;
+                }
+                SetRow(Index, _results[Index]);
+            }
+            _fillRoutine = null;
+            Summarize(_pendingQuery.Trim(), shown);
+        }
+
+        private void Summarize(string text, int shown)
+        {
             if (text.Length == 0 || (_results.Count == 0 && _moreToCome))
             {
                 ShowStatus(null, null);
@@ -302,7 +374,11 @@ namespace Basis.BasisUI
             PanelButton row = _rows[index];
             if (row == null) return;
 
-            row.gameObject.SetActive(true);
+            if (index >= _shown)
+            {
+                row.gameObject.SetActive(true);
+                _shown = index + 1;
+            }
             row.Descriptor.SetTitle(result.Title);
             row.Descriptor.SetDescription(result.Detail);
 
@@ -316,17 +392,16 @@ namespace Basis.BasisUI
             };
         }
 
-        private void ReleaseRowsFrom(int index)
+        private void HideRowsFrom(int index)
         {
-            for (int Index = _rows.Count - 1; Index >= index; Index--)
+            for (int Index = index; Index < _shown; Index++)
             {
-                PanelButton row = _rows[Index];
-                if (row != null && !row.IsReleased)
+                if (_rows[Index] != null)
                 {
-                    row.ReleaseInstance();
+                    _rows[Index].gameObject.SetActive(false);
                 }
-                _rows.RemoveAt(Index);
             }
+            _shown = Mathf.Min(_shown, index);
         }
 
         private void ShowStatus(string title, string description)

@@ -23,6 +23,8 @@ namespace Basis.BasisUI.Styling
             image.color = style.Color;
             image.pixelsPerUnitMultiplier = style.PixelsPerUnitMultiplier;
             if (style.Sprite) image.sprite = style.Sprite;
+            if (image.TryGetComponent(out UiRoundMask mask)) mask.Apply();
+            else UiShape.Dress(image);
         }
     }
 

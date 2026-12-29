@@ -102,6 +102,18 @@ namespace Basis.Scripts.Rendering
             }
         }
 
+        /// <summary>What traces the occlusion of the photo being taken, or None.</summary>
+        public static BasisRTAOBackend CaptureBackend => capturing ? BasisRTAOTracing.Resolve(BasisRTAOFeature.TracingModeOverride) : BasisRTAOBackend.None;
+
+        /// <summary>Whether a photo has its occlusion traced. Null for <paramref name="draws"/> follows the player's settings.</summary>
+        public static bool CaptureIsTraced(BasisRTAOCaptureOverride? photoOverride, bool? draws)
+        {
+            if (!installed || BasisLightingSolutions.PicksUnityAmbientOcclusion(BasisSettingsDefaults.AmbientOcclusionSolution.RawValue) || !(draws ?? BasisLightingSolutions.BasisAmbientOcclusion))
+                return false;
+            string mode = photoOverride.HasValue ? photoOverride.Value.Mode : BasisSettingsDefaults.RayTracedAmbientOcclusionMode.RawValue;
+            return BasisRTAOTracing.IsRayTraced(BasisRTAOTracing.Resolve(BasisRTAOSettingsMap.ReadMode(mode)));
+        }
+
         private static void ApplyLook(in BasisRTAOCaptureOverride o)
         {
             BasisRTAOFeature.HasTracingModeOverride = true;

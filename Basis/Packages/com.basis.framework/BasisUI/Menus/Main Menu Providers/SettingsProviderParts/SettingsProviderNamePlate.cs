@@ -68,8 +68,8 @@ namespace Basis.BasisUI
                     tabDescriptor != null ? tabDescriptor.ContentParent : null);
             }
 
-            PanelSectionToggleHelpers.CreateCollapsibleBoxedSection(container,
-                BasisLocalization.Get("settings.nameplates.title"), () =>
+            PanelSectionToggleHelpers.CreateDeferredBoxedSection(container,
+                BasisLocalization.Get("settings.nameplates.title"), container =>
             {
                 PanelToggle toggleEnabled = PanelToggle.CreateNewEntry(container);
                 toggleEnabled.Descriptor.SetTitle(BasisLocalization.Get("settings.nameplates.show"));
@@ -116,7 +116,7 @@ namespace Basis.BasisUI
                     ApplyAppearanceVisibility(val);
                     RebuildAroundRows();
                 };
-            }, false, visible =>
+            }, visible =>
             {
                 // Section expand re-shows every row; re-apply the enabled gate.
                 if (visible)
@@ -125,7 +125,7 @@ namespace Basis.BasisUI
                     RebuildAroundRows();
                 }
                 tabDescriptor?.ForceRebuild();
-            });
+            }, BasisFrameCostSide.Both);
         }
 
         public static void ResetNamePlateDefaults()

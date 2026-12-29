@@ -121,7 +121,6 @@ namespace Basis.Scripts.Networking.Receivers
                 int center = (int)Unity.Mathematics.math.floor(t);
                 double frac = t - center;
                 int phaseIndex = (int)Unity.Mathematics.math.round(frac * phases);
-                if (phaseIndex == phases) phaseIndex = 0;
 
                 float* src = buf + bufHead + (center - halfMinus1);
                 float* k = coeffs + phaseIndex * taps;

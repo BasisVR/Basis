@@ -402,6 +402,8 @@ namespace Basis.BasisUI
             BasisMenuStateMemory.SuppressSectionWrites = true;
             try
             {
+                expanded = PanelSectionToggleHelpers.BuildAllRows(_page);
+
                 // Opening a lazy section builds rows that carry sections of their own, and those are
                 // collapsed as they land, so one pass only ever reaches the outermost layer. Repeats
                 // until a pass finds nothing left to open.
@@ -596,7 +598,7 @@ namespace Basis.BasisUI
         /// Everything a query is matched against, lowercased once here so a keystroke is an ordinal
         /// substring test rather than a case-insensitive scan per row per character.
         /// </summary>
-        private static string BuildHaystack(PanelElementDescriptor descriptor)
+        internal static string BuildHaystack(PanelElementDescriptor descriptor)
         {
             if (descriptor == null) return null;
 
@@ -1000,22 +1002,79 @@ namespace Basis.BasisUI
         /// than by reference: a lazy section rebuilds its rows when it reopens, so the descriptor a
         /// result was collected from is usually gone by the time the user gets there.
         /// </summary>
-        public void ScrollTo(string title)
+        public void ScrollTo(string title) => GoToRow(title, null);
+
+        /// <summary>
+        /// Opens the sections named in <paramref name="sections"/>, outermost first, and goes to the row under the last one.
+        /// For a result that was read from rows which may not exist any more, or not yet.
+        /// </summary>
+        internal void ScrollTo(string title, string[] sections)
+        {
+            PanelSectionToggle section = null;
+            for (int Index = 0; sections != null && Index < sections.Length; Index++)
+            {
+                PanelSectionToggle next = FindSection(sections[Index], section);
+                if (next == null)
+                {
+                    break;
+                }
+                section = next;
+                if (!section.Expanded)
+                {
+                    section.SetExpanded(true);
+                }
+                // The row to go to may be one of those that would only come over the next frames.
+                while (section.BuildDeferredContent())
+                {
+                }
+            }
+            GoToRow(title, section);
+        }
+
+        private PanelSectionToggle FindSection(string title, PanelSectionToggle within)
+        {
+            List<Transform> places = new();
+            if (within != null)
+            {
+                within.GetContentContainers(places);
+            }
+            else
+            {
+                places.Add(_page);
+            }
+            PanelSectionToggle found = null;
+            for (int Place = 0; Place < places.Count && found == null; Place++)
+            {
+                places[Place].GetComponentsInChildren(true, _sectionBuffer);
+                for (int Index = 0; Index < _sectionBuffer.Count && found == null; Index++)
+                {
+                    PanelSectionToggle section = _sectionBuffer[Index];
+                    if (section.Descriptor != null && string.Equals(section.Descriptor.Title, title, StringComparison.Ordinal))
+                    {
+                        found = section;
+                    }
+                }
+            }
+            _sectionBuffer.Clear();
+            return found;
+        }
+
+        private void GoToRow(string title, PanelSectionToggle within)
         {
             if (string.IsNullOrEmpty(title)) return;
 
             MonoBehaviour host = CoroutineHost;
             if (host != null)
             {
-                host.StartCoroutine(ScrollToDeferred(title));
+                host.StartCoroutine(ScrollToDeferred(title, within));
                 return;
             }
 
-            RevealRow(title);
-            ScrollToNow(title);
+            RevealRow(title, within);
+            ScrollToNow(title, within);
         }
 
-        private IEnumerator ScrollToDeferred(string title)
+        private IEnumerator ScrollToDeferred(string title, PanelSectionToggle within)
         {
             // The page was only just switched to and the section holding the row may have rebuilt it,
             // so let the layout those changes queued settle before asking where anything is.
@@ -1023,23 +1082,23 @@ namespace Basis.BasisUI
 
             // Whatever the result was filed under, the row itself is the last word on which sections
             // are still closed over it — a stale hit can name a section that no longer holds it.
-            if (RevealRow(title)) yield return null;
+            if (RevealRow(title, within)) yield return null;
 
-            ScrollToNow(title);
+            ScrollToNow(title, within);
         }
 
-        private bool RevealRow(string title)
+        private bool RevealRow(string title, PanelSectionToggle within)
         {
-            RectTransform row = FindRow(title);
+            RectTransform row = FindRow(title, within);
             if (row == null || row.gameObject.activeInHierarchy) return false;
 
             RevealSection(PanelSectionToggle.GetOwningSection(row));
             return true;
         }
 
-        private void ScrollToNow(string title)
+        private void ScrollToNow(string title, PanelSectionToggle within)
         {
-            ScrollToRow(_page, FindRow(title), 0.5f);
+            ScrollToRow(_page, FindRow(title, within), 0.5f);
         }
 
         public static void ScrollToRow(RectTransform page, RectTransform row, float viewFraction)
@@ -1083,9 +1142,31 @@ namespace Basis.BasisUI
         /// actually on screen, but falls back to a hidden one so a caller can open whatever is closed
         /// over it rather than give up on a row that is there.
         /// </summary>
-        private RectTransform FindRow(string title)
+        private RectTransform FindRow(string title, PanelSectionToggle within)
         {
-            _page.GetComponentsInChildren(true, _descriptorBuffer);
+            if (within != null)
+            {
+                if (within.Descriptor != null && string.Equals(within.Descriptor.Title, title, StringComparison.OrdinalIgnoreCase))
+                {
+                    return within.rectTransform;
+                }
+                List<Transform> contents = new();
+                within.GetContentContainers(contents);
+                for (int Index = 0; Index < contents.Count; Index++)
+                {
+                    RectTransform row = FindRow(title, contents[Index]);
+                    if (row != null)
+                    {
+                        return row;
+                    }
+                }
+            }
+            return FindRow(title, _page);
+        }
+
+        private RectTransform FindRow(string title, Transform under)
+        {
+            under.GetComponentsInChildren(true, _descriptorBuffer);
 
             RectTransform match = null;
             RectTransform hidden = null;

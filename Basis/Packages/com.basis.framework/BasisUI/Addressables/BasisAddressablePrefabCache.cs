@@ -1,6 +1,7 @@
 using Unity.Scripting.LifecycleManagement;
 using System;
 using System.Collections.Generic;
+using Basis.BasisUI.Styling;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
@@ -91,9 +92,11 @@ namespace Basis.BasisUI
                 return null;
             }
 
-            return parent
+            GameObject instance = parent
                 ? UnityEngine.Object.Instantiate(prefab, parent, false)
                 : UnityEngine.Object.Instantiate(prefab);
+            UiShape.Dress(instance);
+            return instance;
         }
 
         public static void DestroyInstance(GameObject instance)

@@ -200,7 +200,7 @@ public static partial class SettingsProviderKeyboardBindings
 
     /// <summary>
     /// Creates a collapsible section with a toggle header.
-    /// Content is built lazily on first expand so it always initializes on an active group.
+    /// Its rows are made when they are first needed, see <see cref="PanelSectionToggleHelpers.DeferRows"/>.
     /// </summary>
     public static void CreateCollapsibleSection(
         RectTransform container, string title, string description,
@@ -211,14 +211,17 @@ public static partial class SettingsProviderKeyboardBindings
             sectionToggle, container, title, false);
         group.SetBackgroundVisible(false);
 
-        if (!string.IsNullOrEmpty(description))
+        PanelSectionToggleHelpers.DeferRows(sectionToggle, group, _ =>
         {
-            PanelElementDescriptor descGroup = PanelElementDescriptor.CreateNew(
-                PanelElementDescriptor.ElementStyles.Group, group.ContentParent);
-            descGroup.SetDescription(description);
-        }
+            if (!string.IsNullOrEmpty(description))
+            {
+                PanelElementDescriptor descGroup = PanelElementDescriptor.CreateNew(
+                    PanelElementDescriptor.ElementStyles.Group, group.ContentParent);
+                descGroup.SetDescription(description);
+            }
 
-        buildContent(group);
+            buildContent(group);
+        });
 
         PanelSectionToggleHelpers.FinalizeCollapsibleGroup(sectionToggle, group, startExpanded, _ =>
         {

@@ -454,6 +454,42 @@ namespace Basis.BasisUI
             LayoutRebuilder.ForceRebuildLayoutImmediate(rectTransform);
         }
 
+        private const int MostLayoutPasses = 8;
+        private static readonly List<ContentSizeFitter> _fitters = new();
+
+        /// <summary>
+        /// Lays out a page that was just switched on until nothing on it changes size any more. A container measures its rows
+        /// before they have taken their own height, so every level of nesting takes a pass more, and left to the canvas
+        /// there is one pass per frame: the rows are seen to move apart.
+        /// </summary>
+        internal static void SettleLayout(ScrollRect scroll)
+        {
+            RectTransform page = scroll != null ? scroll.content : null;
+            if (page == null || !page.gameObject.activeInHierarchy)
+            {
+                return;
+            }
+            // The view gives the rows their width.
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)scroll.transform);
+            page.GetComponentsInChildren(false, _fitters);
+            float before = float.NaN;
+            for (int Pass = 0; Pass < MostLayoutPasses; Pass++)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(page);
+                float height = 0f;
+                for (int Index = 0; Index < _fitters.Count; Index++)
+                {
+                    height += ((RectTransform)_fitters[Index].transform).rect.height;
+                }
+                if (Mathf.Approximately(height, before))
+                {
+                    break;
+                }
+                before = height;
+            }
+            _fitters.Clear();
+        }
+
         /// <summary>
         /// Rebuilds outward from a container whose contents just changed height, hitting every ancestor
         /// that actually carries a layout controller, innermost first, so each outer pass sees the

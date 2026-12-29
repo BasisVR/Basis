@@ -400,9 +400,9 @@ namespace Basis.BasisUI
             var result = new WorldButton();
             result.Background = CreateStyledImage("Button", parent, position, size, null, new Color(0.43f, 0.41f, 0.57f, 1f), true);
             result.Background.pixelsPerUnitMultiplier = 4f;
-            result.SetStyle(styleId);
             GameObject go = result.Background.gameObject;
             var button = go.AddComponent<Button>();
+            result.SetStyle(styleId);
             button.targetGraphic = result.Background;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             ColorBlock colors = button.colors;

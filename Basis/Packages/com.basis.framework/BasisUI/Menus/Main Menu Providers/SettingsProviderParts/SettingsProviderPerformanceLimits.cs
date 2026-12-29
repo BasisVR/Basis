@@ -1,3 +1,4 @@
+using System.Collections;
 using Unity.Scripting.LifecycleManagement;
 using Basis;
 using Basis.BasisUI;
@@ -65,32 +66,35 @@ public static partial class SettingsProviderPerformanceLimits
             contentParent,
             BasisLocalization.Get("settings.perf.group.geometry"));
 
-        AddLimitPair(geometry.ContentParent,
-            BasisLocalization.Get("settings.perf.triangles.toggle"),
-            BasisLocalization.Get("settings.perf.triangles.slider"),
-            BasisSettingsDefaults.UsePerfLimitTriangles,
-            BasisSettingsDefaults.MaxPerfTriangles,
-            1000, 2_000_000, true, displayMode: ValueDisplayMode.Compact,
-            toggleTooltip: BasisLocalization.Get("settings.perf.triangles.toggle.tooltip"),
-            sliderTooltip: BasisLocalization.Get("settings.perf.triangles.slider.tooltip"));
+        PanelSectionToggleHelpers.DeferRows(geometryToggle, geometry, _ =>
+        {
+            AddLimitPair(geometry.ContentParent,
+                BasisLocalization.Get("settings.perf.triangles.toggle"),
+                BasisLocalization.Get("settings.perf.triangles.slider"),
+                BasisSettingsDefaults.UsePerfLimitTriangles,
+                BasisSettingsDefaults.MaxPerfTriangles,
+                1000, 2_000_000, true, displayMode: ValueDisplayMode.Compact,
+                toggleTooltip: BasisLocalization.Get("settings.perf.triangles.toggle.tooltip"),
+                sliderTooltip: BasisLocalization.Get("settings.perf.triangles.slider.tooltip"));
 
-        AddLimitPair(geometry.ContentParent,
-            BasisLocalization.Get("settings.perf.boundsSize.toggle"),
-            BasisLocalization.Get("settings.perf.boundsSize.slider"),
-            BasisSettingsDefaults.UsePerfLimitBoundsSize,
-            BasisSettingsDefaults.MaxPerfBoundsSize,
-            10f, 50f, false, decimals: 1,
-            toggleTooltip: BasisLocalization.Get("settings.perf.boundsSize.toggle.tooltip"),
-            sliderTooltip: BasisLocalization.Get("settings.perf.boundsSize.slider.tooltip"));
+            AddLimitPair(geometry.ContentParent,
+                BasisLocalization.Get("settings.perf.boundsSize.toggle"),
+                BasisLocalization.Get("settings.perf.boundsSize.slider"),
+                BasisSettingsDefaults.UsePerfLimitBoundsSize,
+                BasisSettingsDefaults.MaxPerfBoundsSize,
+                10f, 50f, false, decimals: 1,
+                toggleTooltip: BasisLocalization.Get("settings.perf.boundsSize.toggle.tooltip"),
+                sliderTooltip: BasisLocalization.Get("settings.perf.boundsSize.slider.tooltip"));
 
-        AddLimitPair(geometry.ContentParent,
-            BasisLocalization.Get("settings.perf.bones.toggle"),
-            BasisLocalization.Get("settings.perf.bones.slider"),
-            BasisSettingsDefaults.UsePerfLimitBones,
-            BasisSettingsDefaults.MaxPerfBones,
-            16, 16384, true, displayMode: ValueDisplayMode.Compact,
-            toggleTooltip: BasisLocalization.Get("settings.perf.bones.toggle.tooltip"),
-            sliderTooltip: BasisLocalization.Get("settings.perf.bones.slider.tooltip"));
+            AddLimitPair(geometry.ContentParent,
+                BasisLocalization.Get("settings.perf.bones.toggle"),
+                BasisLocalization.Get("settings.perf.bones.slider"),
+                BasisSettingsDefaults.UsePerfLimitBones,
+                BasisSettingsDefaults.MaxPerfBones,
+                16, 16384, true, displayMode: ValueDisplayMode.Compact,
+                toggleTooltip: BasisLocalization.Get("settings.perf.bones.toggle.tooltip"),
+                sliderTooltip: BasisLocalization.Get("settings.perf.bones.slider.tooltip"));
+        }, cost: BasisFrameCostSide.Both);
 
         PanelSectionToggleHelpers.FinalizeCollapsibleGroup(geometryToggle, geometry, false, _ => ForceLayout(geometry.ContentParent));
 
@@ -100,41 +104,44 @@ public static partial class SettingsProviderPerformanceLimits
             contentParent,
             BasisLocalization.Get("settings.perf.group.meshesMaterials"));
 
-        AddLimitPair(meshes.ContentParent,
-            BasisLocalization.Get("settings.perf.skinnedMeshes.toggle"),
-            BasisLocalization.Get("settings.perf.skinnedMeshes.slider"),
-            BasisSettingsDefaults.UsePerfLimitSkinnedMeshes,
-            BasisSettingsDefaults.MaxPerfSkinnedMeshes,
-            1, 64, true,
-            toggleTooltip: BasisLocalization.Get("settings.perf.skinnedMeshes.toggle.tooltip"),
-            sliderTooltip: BasisLocalization.Get("settings.perf.skinnedMeshes.slider.tooltip"));
+        PanelSectionToggleHelpers.DeferRows(meshesToggle, meshes, _ =>
+        {
+            AddLimitPair(meshes.ContentParent,
+                BasisLocalization.Get("settings.perf.skinnedMeshes.toggle"),
+                BasisLocalization.Get("settings.perf.skinnedMeshes.slider"),
+                BasisSettingsDefaults.UsePerfLimitSkinnedMeshes,
+                BasisSettingsDefaults.MaxPerfSkinnedMeshes,
+                1, 64, true,
+                toggleTooltip: BasisLocalization.Get("settings.perf.skinnedMeshes.toggle.tooltip"),
+                sliderTooltip: BasisLocalization.Get("settings.perf.skinnedMeshes.slider.tooltip"));
 
-        AddLimitPair(meshes.ContentParent,
-            BasisLocalization.Get("settings.perf.basicMeshes.toggle"),
-            BasisLocalization.Get("settings.perf.basicMeshes.slider"),
-            BasisSettingsDefaults.UsePerfLimitBasicMeshes,
-            BasisSettingsDefaults.MaxPerfBasicMeshes,
-            1, 128, true,
-            toggleTooltip: BasisLocalization.Get("settings.perf.basicMeshes.toggle.tooltip"),
-            sliderTooltip: BasisLocalization.Get("settings.perf.basicMeshes.slider.tooltip"));
+            AddLimitPair(meshes.ContentParent,
+                BasisLocalization.Get("settings.perf.basicMeshes.toggle"),
+                BasisLocalization.Get("settings.perf.basicMeshes.slider"),
+                BasisSettingsDefaults.UsePerfLimitBasicMeshes,
+                BasisSettingsDefaults.MaxPerfBasicMeshes,
+                1, 128, true,
+                toggleTooltip: BasisLocalization.Get("settings.perf.basicMeshes.toggle.tooltip"),
+                sliderTooltip: BasisLocalization.Get("settings.perf.basicMeshes.slider.tooltip"));
 
-        AddLimitPair(meshes.ContentParent,
-            BasisLocalization.Get("settings.perf.materialSlots.toggle"),
-            BasisLocalization.Get("settings.perf.materialSlots.slider"),
-            BasisSettingsDefaults.UsePerfLimitMaterialSlots,
-            BasisSettingsDefaults.MaxPerfMaterialSlots,
-            1, 256, true,
-            toggleTooltip: BasisLocalization.Get("settings.perf.materialSlots.toggle.tooltip"),
-            sliderTooltip: BasisLocalization.Get("settings.perf.materialSlots.slider.tooltip"));
+            AddLimitPair(meshes.ContentParent,
+                BasisLocalization.Get("settings.perf.materialSlots.toggle"),
+                BasisLocalization.Get("settings.perf.materialSlots.slider"),
+                BasisSettingsDefaults.UsePerfLimitMaterialSlots,
+                BasisSettingsDefaults.MaxPerfMaterialSlots,
+                1, 256, true,
+                toggleTooltip: BasisLocalization.Get("settings.perf.materialSlots.toggle.tooltip"),
+                sliderTooltip: BasisLocalization.Get("settings.perf.materialSlots.slider.tooltip"));
 
-        AddLimitPair(meshes.ContentParent,
-            BasisLocalization.Get("settings.perf.textureMemory.toggle"),
-            BasisLocalization.Get("settings.perf.textureMemory.slider"),
-            BasisSettingsDefaults.UsePerfLimitTextureMemory,
-            BasisSettingsDefaults.MaxPerfTextureMemoryMB,
-            8, 4096, true,
-            toggleTooltip: BasisLocalization.Get("settings.perf.textureMemory.toggle.tooltip"),
-            sliderTooltip: BasisLocalization.Get("settings.perf.textureMemory.slider.tooltip"));
+            AddLimitPair(meshes.ContentParent,
+                BasisLocalization.Get("settings.perf.textureMemory.toggle"),
+                BasisLocalization.Get("settings.perf.textureMemory.slider"),
+                BasisSettingsDefaults.UsePerfLimitTextureMemory,
+                BasisSettingsDefaults.MaxPerfTextureMemoryMB,
+                8, 4096, true,
+                toggleTooltip: BasisLocalization.Get("settings.perf.textureMemory.toggle.tooltip"),
+                sliderTooltip: BasisLocalization.Get("settings.perf.textureMemory.slider.tooltip"));
+        }, cost: BasisFrameCostSide.Both);
 
         PanelSectionToggleHelpers.FinalizeCollapsibleGroup(meshesToggle, meshes, false, _ => ForceLayout(meshes.ContentParent));
 
@@ -144,88 +151,7 @@ public static partial class SettingsProviderPerformanceLimits
             contentParent,
             BasisLocalization.Get("settings.perf.group.physics"));
 
-        AddLimitPair(physics.ContentParent,
-            BasisLocalization.Get("settings.perf.jiggleBones.toggle"),
-            BasisLocalization.Get("settings.perf.jiggleBones.slider"),
-            BasisSettingsDefaults.UsePerfLimitJiggleBones,
-            BasisSettingsDefaults.MaxPerfJiggleBones,
-            0, 128, true,
-            toggleTooltip: BasisLocalization.Get("settings.perf.jiggleBones.toggle.tooltip"),
-            sliderTooltip: BasisLocalization.Get("settings.perf.jiggleBones.slider.tooltip"));
-
-        AddLimitPair(physics.ContentParent,
-            BasisLocalization.Get("settings.perf.colliders.toggle"),
-            BasisLocalization.Get("settings.perf.colliders.slider"),
-            BasisSettingsDefaults.UsePerfLimitColliders,
-            BasisSettingsDefaults.MaxPerfColliders,
-            0, 128, true,
-            toggleTooltip: BasisLocalization.Get("settings.perf.colliders.toggle.tooltip"),
-            sliderTooltip: BasisLocalization.Get("settings.perf.colliders.slider.tooltip"));
-
-        AddLimitPair(physics.ContentParent,
-            BasisLocalization.Get("settings.perf.cloth.toggle"),
-            BasisLocalization.Get("settings.perf.cloth.slider"),
-            BasisSettingsDefaults.UsePerfLimitCloth,
-            BasisSettingsDefaults.MaxPerfCloth,
-            0, 16, true,
-            toggleTooltip: BasisLocalization.Get("settings.perf.cloth.toggle.tooltip"),
-            sliderTooltip: BasisLocalization.Get("settings.perf.cloth.slider.tooltip"));
-
-        PanelToggle jiggleFrustumToggle = PanelToggle.CreateNewEntry(physics.ContentParent);
-        jiggleFrustumToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.perf.jiggleFrustumCull.toggle"));
-        jiggleFrustumToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.perf.jiggleFrustumCull.toggle.tooltip"));
-        jiggleFrustumToggle.AssignBinding(BasisSettingsDefaults.UseJiggleCollisionFrustumCull);
-
-        AddLimitPair(physics.ContentParent,
-            BasisLocalization.Get("settings.perf.jiggleDistanceCull.toggle"),
-            BasisLocalization.Get("settings.perf.jiggleDistanceCull.slider"),
-            BasisSettingsDefaults.UseJiggleCollisionDistanceCull,
-            BasisSettingsDefaults.JiggleCollisionCullDistance,
-            2f, 100f, false, decimals: 0,
-            toggleTooltip: BasisLocalization.Get("settings.perf.jiggleDistanceCull.toggle.tooltip"),
-            sliderTooltip: BasisLocalization.Get("settings.perf.jiggleDistanceCull.slider.tooltip"));
-
-        PanelSlider jiggleCullExpansion = PanelSlider.CreateEntryAndBind(physics.ContentParent,
-            PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.perf.jiggleCullExpansion"), 1f, 2f, false, 2, ValueDisplayMode.Raw),
-            BasisSettingsDefaults.JiggleCullFrustumExpansion);
-        if (jiggleCullExpansion != null) jiggleCullExpansion.Descriptor.SetTooltip(BasisLocalization.Get("settings.perf.jiggleCullExpansion.tooltip"));
-
-        PanelSlider jiggleCullNearKeep = PanelSlider.CreateEntryAndBind(physics.ContentParent,
-            PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.perf.jiggleCullNearKeep"), 0f, 15f, false, 1, ValueDisplayMode.Meters),
-            BasisSettingsDefaults.JiggleCullNearKeepRadius);
-        if (jiggleCullNearKeep != null) jiggleCullNearKeep.Descriptor.SetTooltip(BasisLocalization.Get("settings.perf.jiggleCullNearKeep.tooltip"));
-
-        PanelSlider jiggleCellSize = PanelSlider.CreateEntryAndBind(physics.ContentParent,
-            PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.perf.jiggleBroadPhaseCellSize"), 0.25f, 2f, false, 2, ValueDisplayMode.Meters),
-            BasisSettingsDefaults.JiggleBroadPhaseCellSize);
-        if (jiggleCellSize != null)
-        {
-            jiggleCellSize.Descriptor.SetTooltip(BasisLocalization.Get("settings.perf.jiggleBroadPhaseCellSize.tooltip"));
-
-            void SyncCellSizeRestartNotice(float _)
-            {
-                jiggleCellSize.Descriptor.SetTitle(SettingsProvider.JiggleBroadPhaseCellSizeNeedsRestart
-                    ? BasisLocalization.Get("settings.perf.jiggleBroadPhaseCellSize.restart")
-                    : BasisLocalization.Get("settings.perf.jiggleBroadPhaseCellSize"));
-            }
-
-            SyncCellSizeRestartNotice(0f);
-            BasisSettingsDefaults.JiggleBroadPhaseCellSize.OnChanged += SyncCellSizeRestartNotice;
-            jiggleCellSize.OnInstanceReleased += () => BasisSettingsDefaults.JiggleBroadPhaseCellSize.OnChanged -= SyncCellSizeRestartNotice;
-        }
-
-        AddJiggleColliderLodControls(physics.ContentParent);
-
-        AddLimitPair(physics.ContentParent,
-            BasisLocalization.Get("settings.perf.jiggleSimulationLod.toggle"),
-            BasisLocalization.Get("settings.perf.jiggleSimulationLod.slider"),
-            BasisSettingsDefaults.UseJiggleSimulationDistanceLod,
-            BasisSettingsDefaults.JiggleSimulationLodDistance,
-            0f, 200f, false, decimals: 0, displayMode: ValueDisplayMode.Meters,
-            toggleTooltip: BasisLocalization.Get("settings.perf.jiggleSimulationLod.toggle.tooltip"),
-            sliderTooltip: BasisLocalization.Get("settings.perf.jiggleSimulationLod.slider.tooltip"));
-
-        SettingsProvider.AddDeveloperGizmoToggle(physics.ContentParent, "settings.developer.jiggleVisuals", BasisSettingsDefaults.GizmoJiggleVisuals);
+        PanelSectionToggleHelpers.DeferLongRows(physicsToggle, physics, PhysicsRows, cost: BasisFrameCostSide.Cpu);
 
         PanelSectionToggleHelpers.FinalizeCollapsibleGroup(physicsToggle, physics, false, _ => ForceLayout(physics.ContentParent));
 
@@ -235,32 +161,35 @@ public static partial class SettingsProviderPerformanceLimits
             contentParent,
             BasisLocalization.Get("settings.perf.group.effects"));
 
-        AddLimitPair(effects.ContentParent,
-            BasisLocalization.Get("settings.perf.particleSystems.toggle"),
-            BasisLocalization.Get("settings.perf.particleSystems.slider"),
-            BasisSettingsDefaults.UsePerfLimitParticleSystems,
-            BasisSettingsDefaults.MaxPerfParticleSystems,
-            0, 128, true,
-            toggleTooltip: BasisLocalization.Get("settings.perf.particleSystems.toggle.tooltip"),
-            sliderTooltip: BasisLocalization.Get("settings.perf.particleSystems.slider.tooltip"));
+        PanelSectionToggleHelpers.DeferRows(effectsToggle, effects, _ =>
+        {
+            AddLimitPair(effects.ContentParent,
+                BasisLocalization.Get("settings.perf.particleSystems.toggle"),
+                BasisLocalization.Get("settings.perf.particleSystems.slider"),
+                BasisSettingsDefaults.UsePerfLimitParticleSystems,
+                BasisSettingsDefaults.MaxPerfParticleSystems,
+                0, 128, true,
+                toggleTooltip: BasisLocalization.Get("settings.perf.particleSystems.toggle.tooltip"),
+                sliderTooltip: BasisLocalization.Get("settings.perf.particleSystems.slider.tooltip"));
 
-        AddLimitPair(effects.ContentParent,
-            BasisLocalization.Get("settings.perf.trailRenderers.toggle"),
-            BasisLocalization.Get("settings.perf.trailRenderers.slider"),
-            BasisSettingsDefaults.UsePerfLimitTrailRenderers,
-            BasisSettingsDefaults.MaxPerfTrailRenderers,
-            0, 64, true,
-            toggleTooltip: BasisLocalization.Get("settings.perf.trailRenderers.toggle.tooltip"),
-            sliderTooltip: BasisLocalization.Get("settings.perf.trailRenderers.slider.tooltip"));
+            AddLimitPair(effects.ContentParent,
+                BasisLocalization.Get("settings.perf.trailRenderers.toggle"),
+                BasisLocalization.Get("settings.perf.trailRenderers.slider"),
+                BasisSettingsDefaults.UsePerfLimitTrailRenderers,
+                BasisSettingsDefaults.MaxPerfTrailRenderers,
+                0, 64, true,
+                toggleTooltip: BasisLocalization.Get("settings.perf.trailRenderers.toggle.tooltip"),
+                sliderTooltip: BasisLocalization.Get("settings.perf.trailRenderers.slider.tooltip"));
 
-        AddLimitPair(effects.ContentParent,
-            BasisLocalization.Get("settings.perf.lineRenderers.toggle"),
-            BasisLocalization.Get("settings.perf.lineRenderers.slider"),
-            BasisSettingsDefaults.UsePerfLimitLineRenderers,
-            BasisSettingsDefaults.MaxPerfLineRenderers,
-            0, 64, true,
-            toggleTooltip: BasisLocalization.Get("settings.perf.lineRenderers.toggle.tooltip"),
-            sliderTooltip: BasisLocalization.Get("settings.perf.lineRenderers.slider.tooltip"));
+            AddLimitPair(effects.ContentParent,
+                BasisLocalization.Get("settings.perf.lineRenderers.toggle"),
+                BasisLocalization.Get("settings.perf.lineRenderers.slider"),
+                BasisSettingsDefaults.UsePerfLimitLineRenderers,
+                BasisSettingsDefaults.MaxPerfLineRenderers,
+                0, 64, true,
+                toggleTooltip: BasisLocalization.Get("settings.perf.lineRenderers.toggle.tooltip"),
+                sliderTooltip: BasisLocalization.Get("settings.perf.lineRenderers.slider.tooltip"));
+        }, cost: BasisFrameCostSide.Both);
 
         PanelSectionToggleHelpers.FinalizeCollapsibleGroup(effectsToggle, effects, false, _ => ForceLayout(effects.ContentParent));
 
@@ -270,23 +199,26 @@ public static partial class SettingsProviderPerformanceLimits
             contentParent,
             BasisLocalization.Get("settings.perf.group.runtime"));
 
-        AddLimitPair(runtime.ContentParent,
-            BasisLocalization.Get("settings.perf.animators.toggle"),
-            BasisLocalization.Get("settings.perf.animators.slider"),
-            BasisSettingsDefaults.UsePerfLimitAnimators,
-            BasisSettingsDefaults.MaxPerfAnimators,
-            1, 32, true,
-            toggleTooltip: BasisLocalization.Get("settings.perf.animators.toggle.tooltip"),
-            sliderTooltip: BasisLocalization.Get("settings.perf.animators.slider.tooltip"));
+        PanelSectionToggleHelpers.DeferRows(runtimeToggle, runtime, _ =>
+        {
+            AddLimitPair(runtime.ContentParent,
+                BasisLocalization.Get("settings.perf.animators.toggle"),
+                BasisLocalization.Get("settings.perf.animators.slider"),
+                BasisSettingsDefaults.UsePerfLimitAnimators,
+                BasisSettingsDefaults.MaxPerfAnimators,
+                1, 32, true,
+                toggleTooltip: BasisLocalization.Get("settings.perf.animators.toggle.tooltip"),
+                sliderTooltip: BasisLocalization.Get("settings.perf.animators.slider.tooltip"));
 
-        AddLimitPair(runtime.ContentParent,
-            BasisLocalization.Get("settings.perf.cilboxBehaviours.toggle"),
-            BasisLocalization.Get("settings.perf.cilboxBehaviours.slider"),
-            BasisSettingsDefaults.UsePerfLimitCilboxBehaviours,
-            BasisSettingsDefaults.MaxPerfCilboxBehaviours,
-            0, 64, true,
-            toggleTooltip: BasisLocalization.Get("settings.perf.cilboxBehaviours.toggle.tooltip"),
-            sliderTooltip: BasisLocalization.Get("settings.perf.cilboxBehaviours.slider.tooltip"));
+            AddLimitPair(runtime.ContentParent,
+                BasisLocalization.Get("settings.perf.cilboxBehaviours.toggle"),
+                BasisLocalization.Get("settings.perf.cilboxBehaviours.slider"),
+                BasisSettingsDefaults.UsePerfLimitCilboxBehaviours,
+                BasisSettingsDefaults.MaxPerfCilboxBehaviours,
+                0, 64, true,
+                toggleTooltip: BasisLocalization.Get("settings.perf.cilboxBehaviours.toggle.tooltip"),
+                sliderTooltip: BasisLocalization.Get("settings.perf.cilboxBehaviours.slider.tooltip"));
+        }, cost: BasisFrameCostSide.Cpu);
 
         PanelSectionToggleHelpers.FinalizeCollapsibleGroup(runtimeToggle, runtime, false, _ => ForceLayout(runtime.ContentParent));
 
@@ -349,6 +281,103 @@ public static partial class SettingsProviderPerformanceLimits
 
     // Master toggle + three distance thresholds for distance-based jiggle collider reduction.
     // The sliders only show while the feature is on, matching AddLimitPair's reveal behaviour.
+    private static IEnumerator PhysicsRows(RectTransform rows)
+    {
+        AddLimitPair(rows,
+            BasisLocalization.Get("settings.perf.jiggleBones.toggle"),
+            BasisLocalization.Get("settings.perf.jiggleBones.slider"),
+            BasisSettingsDefaults.UsePerfLimitJiggleBones,
+            BasisSettingsDefaults.MaxPerfJiggleBones,
+            0, 128, true,
+            toggleTooltip: BasisLocalization.Get("settings.perf.jiggleBones.toggle.tooltip"),
+            sliderTooltip: BasisLocalization.Get("settings.perf.jiggleBones.slider.tooltip"));
+        yield return null;
+
+        AddLimitPair(rows,
+            BasisLocalization.Get("settings.perf.colliders.toggle"),
+            BasisLocalization.Get("settings.perf.colliders.slider"),
+            BasisSettingsDefaults.UsePerfLimitColliders,
+            BasisSettingsDefaults.MaxPerfColliders,
+            0, 128, true,
+            toggleTooltip: BasisLocalization.Get("settings.perf.colliders.toggle.tooltip"),
+            sliderTooltip: BasisLocalization.Get("settings.perf.colliders.slider.tooltip"));
+        yield return null;
+
+        AddLimitPair(rows,
+            BasisLocalization.Get("settings.perf.cloth.toggle"),
+            BasisLocalization.Get("settings.perf.cloth.slider"),
+            BasisSettingsDefaults.UsePerfLimitCloth,
+            BasisSettingsDefaults.MaxPerfCloth,
+            0, 16, true,
+            toggleTooltip: BasisLocalization.Get("settings.perf.cloth.toggle.tooltip"),
+            sliderTooltip: BasisLocalization.Get("settings.perf.cloth.slider.tooltip"));
+        yield return null;
+
+        PanelToggle jiggleFrustumToggle = PanelToggle.CreateNewEntry(rows);
+        jiggleFrustumToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.perf.jiggleFrustumCull.toggle"));
+        jiggleFrustumToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.perf.jiggleFrustumCull.toggle.tooltip"));
+        jiggleFrustumToggle.AssignBinding(BasisSettingsDefaults.UseJiggleCollisionFrustumCull);
+        yield return null;
+
+        AddLimitPair(rows,
+            BasisLocalization.Get("settings.perf.jiggleDistanceCull.toggle"),
+            BasisLocalization.Get("settings.perf.jiggleDistanceCull.slider"),
+            BasisSettingsDefaults.UseJiggleCollisionDistanceCull,
+            BasisSettingsDefaults.JiggleCollisionCullDistance,
+            2f, 100f, false, decimals: 0,
+            toggleTooltip: BasisLocalization.Get("settings.perf.jiggleDistanceCull.toggle.tooltip"),
+            sliderTooltip: BasisLocalization.Get("settings.perf.jiggleDistanceCull.slider.tooltip"));
+        yield return null;
+
+        PanelSlider jiggleCullExpansion = PanelSlider.CreateEntryAndBind(rows,
+            PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.perf.jiggleCullExpansion"), 1f, 2f, false, 2, ValueDisplayMode.Raw),
+            BasisSettingsDefaults.JiggleCullFrustumExpansion);
+        if (jiggleCullExpansion != null) jiggleCullExpansion.Descriptor.SetTooltip(BasisLocalization.Get("settings.perf.jiggleCullExpansion.tooltip"));
+        yield return null;
+
+        PanelSlider jiggleCullNearKeep = PanelSlider.CreateEntryAndBind(rows,
+            PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.perf.jiggleCullNearKeep"), 0f, 15f, false, 1, ValueDisplayMode.Meters),
+            BasisSettingsDefaults.JiggleCullNearKeepRadius);
+        if (jiggleCullNearKeep != null) jiggleCullNearKeep.Descriptor.SetTooltip(BasisLocalization.Get("settings.perf.jiggleCullNearKeep.tooltip"));
+        yield return null;
+
+        PanelSlider jiggleCellSize = PanelSlider.CreateEntryAndBind(rows,
+            PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.perf.jiggleBroadPhaseCellSize"), 0.25f, 2f, false, 2, ValueDisplayMode.Meters),
+            BasisSettingsDefaults.JiggleBroadPhaseCellSize);
+        if (jiggleCellSize != null)
+        {
+            jiggleCellSize.Descriptor.SetTooltip(BasisLocalization.Get("settings.perf.jiggleBroadPhaseCellSize.tooltip"));
+
+            void SyncCellSizeRestartNotice(float _)
+            {
+                jiggleCellSize.Descriptor.SetTitle(SettingsProvider.JiggleBroadPhaseCellSizeNeedsRestart
+                    ? BasisLocalization.Get("settings.perf.jiggleBroadPhaseCellSize.restart")
+                    : BasisLocalization.Get("settings.perf.jiggleBroadPhaseCellSize"));
+            }
+
+            SyncCellSizeRestartNotice(0f);
+            BasisSettingsDefaults.JiggleBroadPhaseCellSize.OnChanged += SyncCellSizeRestartNotice;
+            jiggleCellSize.OnInstanceReleased += () => BasisSettingsDefaults.JiggleBroadPhaseCellSize.OnChanged -= SyncCellSizeRestartNotice;
+        }
+        yield return null;
+
+        AddJiggleColliderLodControls(rows);
+        yield return null;
+
+        AddLimitPair(rows,
+            BasisLocalization.Get("settings.perf.jiggleSimulationLod.toggle"),
+            BasisLocalization.Get("settings.perf.jiggleSimulationLod.slider"),
+            BasisSettingsDefaults.UseJiggleSimulationDistanceLod,
+            BasisSettingsDefaults.JiggleSimulationLodDistance,
+            0f, 200f, false, decimals: 0, displayMode: ValueDisplayMode.Meters,
+            toggleTooltip: BasisLocalization.Get("settings.perf.jiggleSimulationLod.toggle.tooltip"),
+            sliderTooltip: BasisLocalization.Get("settings.perf.jiggleSimulationLod.slider.tooltip"));
+        yield return null;
+
+        SettingsProvider.AddDeveloperGizmoToggle(rows, "settings.developer.jiggleVisuals", BasisSettingsDefaults.GizmoJiggleVisuals);
+        yield return null;
+    }
+
     private static void AddJiggleColliderLodControls(Component parent)
     {
         PanelToggle toggle = PanelToggle.CreateNewEntry(parent);

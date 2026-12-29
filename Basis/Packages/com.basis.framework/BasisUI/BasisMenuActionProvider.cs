@@ -3,6 +3,19 @@ using UnityEngine;
 
 namespace Basis.BasisUI
 {
+    /// <summary>The part of the main menu a provider's button belongs to, in the order they are shown.</summary>
+    public enum BasisMenuGroup
+    {
+        /// <summary>The bar itself, for what is always there.</summary>
+        Core,
+        /// <summary>Items the player pinned.</summary>
+        Props,
+        /// <summary>What is in the world right now, such as a camera or a mirror.</summary>
+        World,
+        /// <summary>What packages and content add.</summary>
+        AddOns,
+    }
+
     public abstract class BasisMenuActionProvider<TMenu> :
         IComparable<BasisMenuActionProvider<TMenu>>
         where TMenu : BasisMenuBase<TMenu>
@@ -18,6 +31,8 @@ namespace Basis.BasisUI
         public abstract string IconAddress { get; }
         public abstract int Order { get; }
         public abstract void RunAction();
+        /// <summary>Where the button goes. What the framework brings itself is on the bar, everything else is an add-on unless it says otherwise.</summary>
+        public virtual BasisMenuGroup MenuGroup => GetType().Assembly == typeof(BasisMenuGroup).Assembly ? BasisMenuGroup.Core : BasisMenuGroup.AddOns;
 
         public BasisMenuBase<TMenu> BoundMenu { get; private set; }
         public PanelButton BoundButton { get; private set; }

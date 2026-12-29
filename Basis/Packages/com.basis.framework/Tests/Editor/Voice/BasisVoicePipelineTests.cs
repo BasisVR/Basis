@@ -291,6 +291,32 @@ public class BasisResamplerKernelTests
         }
     }
 
+    [TestCase(48000, 44100, 32, 512)]
+    [TestCase(44100, 16000, 48, 1024)]
+    [TestCase(44100, 48000, 32, 512)]
+    public void EverySampleLiesOnTheTone(int inRate, int outRate, int taps, int phases)
+    {
+        double step = 2.0 * Math.PI * 1000.0 / inRate;
+        using var resampler = new OpenLipSync.Inference.Audio.AudioResampler(inRate, outRate, taps, phases);
+        float[] input = new float[512];
+        int read = 0, written = 0;
+        for (int block = 0; block < 2000; block++)
+        {
+            for (int i = 0; i < input.Length; i++)
+            {
+                input[i] = (float)Math.Sin(step * read++);
+            }
+            foreach (float sample in resampler.Resample(input))
+            {
+                double expected = Math.Sin(step * ((double)written * inRate / outRate - 1.0));
+                if (written++ > taps)
+                {
+                    Assert.AreEqual(expected, sample, 0.01, $"sample {written}");
+                }
+            }
+        }
+    }
+
     private static float[] Run(int inRate, int outRate, int taps, int phases)
     {
         var resampler = new OpenLipSync.Inference.Audio.AudioResampler(inRate, outRate, taps, phases);

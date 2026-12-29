@@ -20,6 +20,15 @@ namespace Basis.BasisUI
 
         private Action<T> _followBinding;
 
+        public override void OnReleaseEvent()
+        {
+            if (SettingsBinding != null && _followBinding != null)
+            {
+                SettingsBinding.OnChanged -= _followBinding;
+            }
+            base.OnReleaseEvent();
+        }
+
         private void FollowBinding(T value)
         {
             if (this == null)

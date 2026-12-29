@@ -85,7 +85,7 @@ namespace Basis.BasisUI
         {
             pointerInside = true;
             bar.color = Color.white;
-            BasisMainMenu.ShowTooltip(TooltipText());
+            BasisMainMenu.ShowTooltip(TooltipText(), owner != null ? owner.rectTransform : (RectTransform)transform);
         }
         public void OnPointerExit(PointerEventData eventData)
         {

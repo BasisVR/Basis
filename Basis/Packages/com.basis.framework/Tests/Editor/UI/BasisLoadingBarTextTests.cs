@@ -25,5 +25,13 @@ namespace Basis.Tests.UI
             Assert.AreEqual("38%", BasisUILoadingBar.FormatDisplay(38f, string.Empty));
             Assert.AreEqual("1:05", BasisUILoadingBar.FormatDuration(65.9d));
         }
+
+        [Test]
+        public void PercentageOnlyGoesBackForANewStart()
+        {
+            Assert.AreEqual(60f, LoadingOperationData.Hold(60f, 41f));
+            Assert.AreEqual(61f, LoadingOperationData.Hold(60f, 61f));
+            Assert.AreEqual(0f, LoadingOperationData.Hold(60f, 0f));
+        }
     }
 }

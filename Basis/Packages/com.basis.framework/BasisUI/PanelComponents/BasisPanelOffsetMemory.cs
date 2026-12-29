@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Basis.BasisUI
 {
     /// <summary>
-    /// Remembers where the user dragged each provider panel. The stored value is a delta from the
+    /// Remembers where the user dragged a panel. The menu's pages share one placement. The stored value is a delta from the
     /// position the provider authored for that panel, not an absolute placement, so a later change
     /// to a provider's default still lands and the user's nudge is applied on top of it.
     /// <para>
@@ -66,6 +66,21 @@ namespace Basis.BasisUI
             }
 
             BasisSettingsSystem.SaveStringQuiet(BuildKey(panelKey, platform), Format(Clamp(offset)));
+        }
+
+        /// <summary>Starts a key that was never used off with the placement another one has.</summary>
+        public static void Adopt(string panelKey, string from)
+        {
+            if (BasisSettingsSystem.HasSaveData(BuildKey(panelKey, ActivePlatform)))
+            {
+                return;
+            }
+
+            Vector3 offset = Get(from);
+            if (offset != Vector3.zero)
+            {
+                Set(panelKey, offset);
+            }
         }
 
         /// <summary>Puts a panel back where its provider asked for it, on the current platform only.</summary>

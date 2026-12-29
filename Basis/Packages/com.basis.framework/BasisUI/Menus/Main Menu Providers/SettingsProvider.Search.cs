@@ -10,21 +10,18 @@ namespace Basis.BasisUI
     /// <summary>
     /// Search across the whole Settings menu, driven from the panel header's Search button rather
     /// than a field on every page. The popup owns the typing and the result list; this side owns the
-    /// index — every tab is walked for matches, including the ones the user never opened, so a
-    /// setting can be found from wherever they happen to be.
+    /// index: the words of every control on every tab, the ones nobody opened and the rows of closed
+    /// sections included, so a setting can be found from wherever the user happens to be.
     ///
-    /// <para>Building the tabs nobody has opened — and expanding their lazy sections so their rows
-    /// exist to be found — instantiates a page worth of prefabs each, so it runs one page per frame
-    /// in the background and tells the popup to ask again as each one lands.</para>
+    /// <para>The words can only be read from built rows, so the tabs are built out of sight while the
+    /// popup is open, a few milliseconds of it per frame. Typing only looks through the words. They are
+    /// kept when the menu closes and answer at once the next time, until each tab has been read again.</para>
     /// </summary>
     [NoAutoStaticsCleanup]
     public partial class SettingsProvider
     {
-        /// <summary>
-        /// Query length before the unopened tabs get built. Building a tab runs its whole setup —
-        /// pollers start, lists fetch — so a single stray character should not trigger all of it.
-        /// </summary>
-        private const int MinIndexQueryLength = 2;
+        /// <summary>How long the popup gets to open before the reading starts, and what of it a frame may hold.</summary>
+        private const float ReadDelay = 0.3f, ReadSecondsPerFrame = 0.003f;
 
         private sealed class TabSearch
         {
@@ -32,11 +29,18 @@ namespace Basis.BasisUI
             public int Index;
             public PanelTabPage Page;
             public BasisPanelSearch Search;
-            public bool Prepared;
+        }
+
+        private sealed class TabWords
+        {
+            public List<BasisPanelSearchEntry> Entries;
+            /// <summary>Read since the menu opened, and the user has not been on the tab since.</summary>
+            public bool Current;
         }
 
         private static readonly List<TabSearch> _tabSearches = new();
-        private static readonly List<BasisPanelSearchHit> _hitBuffer = new();
+        private static readonly Dictionary<string, TabWords> _searchIndex = new();
+        private static string _searchIndexLanguage;
 
         private static PanelTabGroup _searchTabGroup;
         private static string _searchQuery = string.Empty;
@@ -51,7 +55,10 @@ namespace Basis.BasisUI
             StopSearchRoutines();
             _tabSearches.Clear();
             _lazyTabs.Clear();
-            _hitBuffer.Clear();
+            foreach (TabWords words in _searchIndex.Values)
+            {
+                words.Current = false;
+            }
             _searchQuery = string.Empty;
             _searchTabGroup = tabGroup;
         }
@@ -91,43 +98,56 @@ namespace Basis.BasisUI
         // ------------------
 
         /// <summary>
-        /// Everything matching, across every tab indexed so far. Kicks off indexing for the tabs that
-        /// have not been walked yet; each one calls the popup back as it lands, so an answer arrives
-        /// immediately and fills in rather than blocking on the whole menu being built.
+        /// Everything matching, in the order of the tabs, from what has been read so far. An empty query only starts the reading:
+        /// the popup asks with one when it opens. The popup is told to ask again when there is more for its query.
         /// </summary>
         private static void CollectSearchResults(string query, List<BasisPanelSearchResult> results)
         {
-            _searchQuery = BasisPanelSearch.Normalize(query);
-            if (_searchQuery.Length == 0) return;
-
-            StartSearchIndexing();
-
-            for (int i = 0; i < _tabSearches.Count; i++)
+            _searchQuery = BasisPanelSearch.Normalize(query).ToLowerInvariant();
+            if (_searchQuery.Length == 0)
             {
-                TabSearch tab = _tabSearches[i];
-                if (!tab.Prepared || tab.Search == null) continue;
-                if (!IsTabButtonActive(tab.Index)) continue;
-
-                tab.Search.CollectHits(_searchQuery, _hitBuffer);
-
-                string tabName = TabLabel(tab.Key);
-                for (int h = 0; h < _hitBuffer.Count; h++)
+                // Rows may have come and gone on the tabs the user has been on.
+                StopSearchRoutines();
+                for (int i = 0; i < _lazyTabs.Count; i++)
                 {
-                    BasisPanelSearchHit hit = _hitBuffer[h];
-                    string title = hit.Title;
-                    string section = hit.SectionTitle;
+                    if (_lazyTabs[i].Shown && _searchIndex.TryGetValue(_lazyTabs[i].Key, out TabWords read))
+                    {
+                        read.Current = false;
+                    }
+                }
+                StartReadingTabs();
+                return;
+            }
+            StartReadingTabs();
 
-                    string tabKey = tab.Key;
-                    PanelSectionToggle targetSection = hit.Section;
+            for (int i = 0; i < _lazyTabs.Count; i++)
+            {
+                LazyTab tab = _lazyTabs[i];
+                if (!IsTabButtonActive(tab.Index) || !_searchIndex.TryGetValue(tab.Key, out TabWords words))
+                {
+                    continue;
+                }
 
+                string tabKey = tab.Key, tabName = TabLabel(tabKey);
+                for (int h = 0; h < words.Entries.Count; h++)
+                {
+                    BasisPanelSearchEntry entry = words.Entries[h];
+                    if (!entry.Matches(_searchQuery))
+                    {
+                        continue;
+                    }
+                    string section = entry.Section;
                     results.Add(new BasisPanelSearchResult(
-                        title,
-                        string.IsNullOrEmpty(section) || section == title ? tabName : $"{tabName} › {section}",
-                        () => OpenSearchResult(tabKey, targetSection, title)));
+                        entry.Title,
+                        string.IsNullOrEmpty(section) || section == entry.Title ? tabName : $"{tabName} › {section}",
+                        () => OpenSearchResult(tabKey, entry)));
                 }
             }
 
-            _hitBuffer.Clear();
+            if (_searchIndexRoutine != null)
+            {
+                BasisPanelSearchPopup.ExpectMoreResults();
+            }
         }
 
         private static TabSearch FindTabSearch(string tabKey)
@@ -157,57 +177,112 @@ namespace Basis.BasisUI
         }
 
         // ------------------
-        // BACKGROUND INDEXING
+        // READING THE TABS
         // ------------------
 
-        private static void StartSearchIndexing()
-        {
-            if (_searchIndexRoutine != null) return;
-            if (_searchQuery.Length < MinIndexQueryLength) return;
-            if (_searchTabGroup == null || !_searchTabGroup.isActiveAndEnabled) return;
+        private static bool NeedsReading(LazyTab tab) =>
+            IsTabButtonActive(tab.Index) && !(_searchIndex.TryGetValue(tab.Key, out TabWords words) && words.Current);
 
-            _searchIndexRoutine = _searchTabGroup.StartCoroutine(IndexRemainingTabs());
+        private static void StartReadingTabs()
+        {
+            if (_searchTabGroup == null || !_searchTabGroup.isActiveAndEnabled)
+            {
+                return;
+            }
+            string language = BasisLocalization.CurrentLanguage;
+            if (_searchIndexLanguage != language)
+            {
+                _searchIndexLanguage = language;
+                _searchIndex.Clear();
+            }
+            if (_searchIndexRoutine != null || !_lazyTabs.Exists(NeedsReading))
+            {
+                return;
+            }
+            _searchIndexRoutine = _searchTabGroup.StartCoroutine(ReadTabs());
         }
 
         /// <summary>
-        /// Makes the tabs the user never opened searchable — building the page, then opening the lazy
-        /// sections whose rows only exist while expanded. Both instantiate prefabs, so it is one page
-        /// per frame, and the popup is told to ask again after each so results arrive as they are found.
+        /// Reads every tab that is not known yet, building the ones nobody opened. Between two steps the frame ends once its
+        /// share is used up. Closing the popup ends it, and what was not read by then is read the next time.
         /// </summary>
-        private static IEnumerator IndexRemainingTabs()
+        private static IEnumerator ReadTabs()
         {
-            for (int i = 0; i < _lazyTabs.Count; i++)
+            PanelTabGroup group = _searchTabGroup;
+            yield return new WaitForSecondsRealtime(ReadDelay);
+            double start = Time.realtimeSinceStartupAsDouble;
+            for (int i = 0; i < _lazyTabs.Count && BasisPanelSearchPopup.HasInstance; i++)
             {
-                if (_searchTabGroup == null || _searchQuery.Length == 0) break;
-                if (_lazyTabs[i].Built) continue;
-                if (!IsTabButtonActive(_lazyTabs[i].Index)) continue;
+                LazyTab tab = _lazyTabs[i];
+                if (!NeedsReading(tab))
+                {
+                    continue;
+                }
 
-                RealizeTab(_searchTabGroup, _lazyTabs[i], forSearch: true);
-                yield return null;
-            }
+                bool built = tab.Built;
+                PanelTabPage page = RealizeTab(group, tab, forSearch: true);
+                List<BasisPanelSearchEntry> entries = new();
+                if (page != null && !page.IsReleased)
+                {
+                    if (!built)
+                    {
+                        // What a page only does in its first frame may add rows.
+                        yield return null;
+                        start = Time.realtimeSinceStartupAsDouble;
+                    }
+                    IEnumerator steps = BasisPanelSearchIndex.Read(page.Descriptor.ContentParent, entries);
+                    while (BasisPanelSearchPopup.HasInstance && !page.IsReleased && steps.MoveNext())
+                    {
+                        if (Time.realtimeSinceStartupAsDouble - start >= ReadSecondsPerFrame)
+                        {
+                            yield return null;
+                            start = Time.realtimeSinceStartupAsDouble;
+                        }
+                    }
+                    if (!tab.Shown && !page.IsReleased)
+                    {
+                        page.HideImmediate();
+                    }
+                }
+                if (!BasisPanelSearchPopup.HasInstance)
+                {
+                    break;
+                }
 
-            // _tabSearches grows while the loop above runs, so this walks it by index rather than
-            // snapshotting a count that is already stale.
-            for (int i = 0; i < _tabSearches.Count; i++)
-            {
-                if (_searchTabGroup == null || _searchQuery.Length == 0) break;
-
-                TabSearch entry = _tabSearches[i];
-                if (entry.Search == null) continue;
-
-                // Re-prepared rather than skipped once indexed: a section the user has collapsed since
-                // took its rows with it, and search that cannot see them is answering for a page that
-                // is no longer there. Costs a walk when nothing has moved.
-                bool first = !entry.Prepared;
-                bool changed = entry.Search.Prepare(rescan: true);
-                entry.Prepared = true;
-                if (!first && !changed) continue;
-
-                BasisPanelSearchPopup.MarkDirty();
-                yield return null;
+                bool news = !_searchIndex.TryGetValue(tab.Key, out TabWords old) || AnswerDiffers(old.Entries, entries);
+                _searchIndex[tab.Key] = new TabWords { Entries = entries, Current = true };
+                if (news && _searchQuery.Length > 0)
+                {
+                    BasisPanelSearchPopup.MarkDirty();
+                }
             }
 
             _searchIndexRoutine = null;
+            if (_searchQuery.Length > 0)
+            {
+                BasisPanelSearchPopup.MarkDirty();
+            }
+        }
+
+        /// <summary>Whether the open query gets other rows from <paramref name="now"/> than it got from <paramref name="before"/>.</summary>
+        private static bool AnswerDiffers(List<BasisPanelSearchEntry> before, List<BasisPanelSearchEntry> now)
+        {
+            int a = 0, b = 0;
+            while (true)
+            {
+                while (a < before.Count && !before[a].Matches(_searchQuery)) a++;
+                while (b < now.Count && !now[b].Matches(_searchQuery)) b++;
+                if (a == before.Count || b == now.Count)
+                {
+                    return a != before.Count || b != now.Count;
+                }
+                if (before[a].Title != now[b].Title || before[a].Section != now[b].Section)
+                {
+                    return true;
+                }
+                a++;
+                b++;
+            }
         }
 
         // ------------------
@@ -215,20 +290,13 @@ namespace Basis.BasisUI
         // ------------------
 
         /// <summary>
-        /// Jumps to the tab a result lives on. The popup has already closed itself by the time this
+        /// Jumps to the tab a result lives on, building it if need be. The popup has already closed itself by the time this
         /// runs, so the page the user lands on is the one they were looking for with nothing over it.
         /// </summary>
-        private static void OpenSearchResult(string tabKey, PanelSectionToggle section, string title)
+        private static void OpenSearchResult(string tabKey, BasisPanelSearchEntry entry)
         {
             NavigateToTab(_searchTabGroup, tabKey);
-
-            // A lazy section rebuilds its rows when it reopens, so expanding has to come after the
-            // navigation rather than with the hit. That also means the row is a new object, which is
-            // why ScrollTo finds it by title. Every section over the hit is opened, not just the one
-            // it is filed under — that one is no use while the section holding it is still closed.
-            BasisPanelSearch.RevealSection(section);
-
-            FindTabSearch(tabKey)?.Search?.ScrollTo(title);
+            FindTabSearch(tabKey)?.Search?.ScrollTo(entry.Title, entry.Sections);
         }
 
         public static async Task<PanelComponent> RevealSetting(string bindingKey)
@@ -246,6 +314,16 @@ namespace Basis.BasisUI
                 PanelTabGroup group = _searchTabGroup;
                 if (group == null || BasisMainMenu.ActiveMenuTitle != StaticTitle) return null;
                 Predicate<PanelComponent> match = control => control != null && control.BoundSettingKey == bindingKey;
+                // The tab a search has read it on comes first, which saves building all those before it.
+                foreach (KeyValuePair<string, TabWords> known in _searchIndex)
+                {
+                    LazyTab tab = _lazyTabs.Find(lazy => lazy.Key == known.Key);
+                    if (tab == null || !IsTabButtonActive(tab.Index) || !known.Value.Entries.Exists(entry => entry.Binding == bindingKey)) continue;
+                    PanelTabPage page = tab.Built ? null : RealizeTab(group, tab, forSearch: true);
+                    if (page != null && !page.IsReleased) page.HideImmediate();
+                    if (TryRevealOnTab(group, tab.Key, match, out PanelComponent found)) return await BasisMenuLocation.ShowControl(found);
+                    break;
+                }
                 for (int i = 0; i < _tabSearches.Count; i++)
                 {
                     if (_searchTabGroup != group) return null;
@@ -256,7 +334,8 @@ namespace Basis.BasisUI
                     if (_searchTabGroup != group) return null;
                     LazyTab lazy = _lazyTabs[i];
                     if (lazy.Built || !IsTabButtonActive(lazy.Index)) continue;
-                    RealizeTab(group, lazy, forSearch: true);
+                    PanelTabPage page = RealizeTab(group, lazy, forSearch: true);
+                    if (page != null && !page.IsReleased) page.HideImmediate();
                     await Awaitable.NextFrameAsync();
                     if (_searchTabGroup != group) return null;
                     if (TryRevealOnTab(group, lazy.Key, match, out PanelComponent found)) return await BasisMenuLocation.ShowControl(found);

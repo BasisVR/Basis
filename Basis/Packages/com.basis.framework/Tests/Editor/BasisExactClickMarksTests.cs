@@ -55,7 +55,7 @@ namespace Basis.Framework.Tests
         [TestCase("SettingsProviderParts/SettingsProviderBackup.cs", "revealButton pathField refreshButton")]
         [TestCase("SettingsProviderParts/SettingsProviderStorage.cs", "avatarDownloadSize maxDownloads maxDiscLoads maxAddressables cacheSizeSlider loadDataButton")]
         [TestCase("SettingsProviderParts/SettingsProviderSpawnAnchors.cs", "target handlesToggle seatToggle positionSnapToggle positionSnapSlider rotationSnapToggle rotationSnapSlider nameField scaleOverrideToggle placeButton addAtPlayerButton fileField folderButton field")]
-        [TestCase("SettingsProviderParts/SettingsProviderDeviceOffsets.cs", "deviceDropdown slider button")]
+        [TestCase("SettingsProviderParts/SettingsProviderDeviceOffsets.cs", "slider button")]
         public void EveryControlIsMarkedOrHarmless(string file, string harmless)
         {
             string text = File.ReadAllText(Root + file);
@@ -159,6 +159,7 @@ namespace Basis.Framework.Tests
             "SettingsProviderConsoleTab.cs",
             "SettingsProviderContentTags.cs",
             "SettingsProviderControllerConfig.cs",
+            "SettingsProviderDeviceList.cs",
             "SettingsProviderDeviceOffsets.cs",
             "SettingsProviderDeviceOverrides.cs",
             "SettingsProviderFrameBottleneck.cs",
@@ -167,6 +168,7 @@ namespace Basis.Framework.Tests
             "SettingsProviderMicrophoneTest.cs",
             "SettingsProviderModeratorTab.cs",
             "SettingsProviderNamePlate.cs",
+            "SettingsProviderPairTuning.cs",
             "SettingsProviderPerformanceLimits.cs",
             "SettingsProviderPermissionsTab.cs",
             "SettingsProviderPlatform.cs",

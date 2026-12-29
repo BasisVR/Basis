@@ -221,6 +221,121 @@ namespace Basis.Tests.Devices
             Assert.That(s.EmaVelA, Is.LessThan(0.01f));
         }
 
+        private static readonly Vector3 GapHalfA = new Vector3(0.09f, 1f, 0f);
+        private static readonly Vector3 GapHalfB = new Vector3(-0.09f, 1f, 0f);
+
+        private static Vector3 Noise(System.Random random, float size)
+        {
+            return new Vector3((float)random.NextDouble() * 2f - 1f, (float)random.NextDouble() * 2f - 1f, (float)random.NextDouble() * 2f - 1f) * size;
+        }
+
+        private static Result StillFrames(ref BasisMidpointFusionState s, Vector3 a, Vector3 b, System.Random random, int frames, float fps)
+        {
+            Result r = default;
+            for (int frame = 0; frame < frames; frame++)
+            {
+                r = Step(ref s, a + Noise(random, 0.0003f), b + Noise(random, 0.0003f), Quaternion.identity, Quaternion.identity, Defaults, 1f / fps);
+            }
+            return r;
+        }
+
+        [TestCase(90f)]
+        [TestCase(45f)]
+        public void WhenOneHalfLosesTrustTheMiddleStaysWhereItWas(float fps)
+        {
+            System.Random random = new System.Random(1);
+            BasisMidpointFusionState s = BasisMidpointFusionState.Fresh();
+            Result r = StillFrames(ref s, GapHalfA, GapHalfB, random, 60, fps);
+            Vector3 centre = (GapHalfA + GapHalfB) * 0.5f;
+            Vector3 last = r.Mid;
+            float lowest = 1f;
+            for (int frame = 0; frame < 60; frame++)
+            {
+                // Jumps of 15 cm to and fro. The plain blend would slide 9 cm onto the other half.
+                Vector3 glitched = GapHalfB + new Vector3(0f, 0f, frame % 2 == 0 ? 0.15f : -0.15f);
+                r = Step(ref s, GapHalfA + Noise(random, 0.0003f), glitched, Quaternion.identity, Quaternion.identity, Defaults, 1f / fps);
+                lowest = Mathf.Min(lowest, r.T);
+                if (frame > 20)
+                {
+                    Assert.That(Vector3.Distance(r.Mid, centre), Is.LessThan(0.012f), $"frame {frame}");
+                }
+            }
+            Assert.That(lowest, Is.LessThan(0.05f));
+            last = r.Mid;
+            for (int frame = 0; frame < 60; frame++)
+            {
+                r = StillFrames(ref s, GapHalfA, GapHalfB, random, 1, fps);
+                Assert.That(Vector3.Distance(r.Mid, last), Is.LessThan(0.012f), $"back, frame {frame}");
+                last = r.Mid;
+            }
+            Assert.That(Vector3.Distance(r.Mid, centre), Is.LessThan(0.001f));
+        }
+
+        [Test]
+        public void TheMiddleTurnsWithTheTrustedHalf()
+        {
+            System.Random random = new System.Random(2);
+            BasisMidpointFusionState s = BasisMidpointFusionState.Fresh();
+            StillFrames(ref s, GapHalfA, GapHalfB, random, 60, 90f);
+            Vector3 centre = (GapHalfA + GapHalfB) * 0.5f;
+            Result r = default;
+            for (int frame = 1; frame <= 45; frame++)
+            {
+                Quaternion body = Yaw(frame * 2f);
+                Vector3 a = centre + body * (GapHalfA - centre) + Noise(random, 0.0003f);
+                Vector3 glitched = centre + body * (GapHalfB - centre) + new Vector3(0f, frame % 2 == 0 ? 0.3f : -0.3f, 0f);
+                r = Step(ref s, a, glitched, body, body);
+            }
+            Assert.That(r.T, Is.LessThan(0.05f));
+            Assert.That(Vector3.Distance(r.Mid, centre), Is.LessThan(0.02f));
+        }
+
+        [Test]
+        public void EqualTrustGivesThePlainMiddleWhateverWasLearned()
+        {
+            BasisMidpointFusionState s = BasisMidpointFusionState.Fresh();
+            Step(ref s, GapHalfA, GapHalfB, Quaternion.identity, Quaternion.identity);
+            s.GapA = new Vector3(5f, 5f, 5f);
+            s.GapB = new Vector3(-7f, 0f, 3f);
+            Result r = Step(ref s, GapHalfA, GapHalfB, Quaternion.identity, Quaternion.identity);
+            Assert.That(r.T, Is.EqualTo(0.5f));
+            Assert.That(Vector3.Distance(r.Mid, (GapHalfA + GapHalfB) * 0.5f), Is.LessThan(1e-6f));
+        }
+
+        [Test]
+        public void AfterARealSlipTheNewPlaceIsTheOneThatIsKept()
+        {
+            System.Random random = new System.Random(3);
+            BasisMidpointFusionState s = BasisMidpointFusionState.Fresh();
+            StillFrames(ref s, GapHalfA, GapHalfB, random, 60, 90f);
+            // Further than the lockstep allows, so the distance itself is not learned again.
+            Vector3 slipped = GapHalfB + new Vector3(-0.1f, 0f, 0f);
+            Result settled = StillFrames(ref s, GapHalfA, slipped, random, 450, 90f);
+            Assert.That(Vector3.Distance(settled.Mid, (GapHalfA + slipped) * 0.5f), Is.LessThan(0.001f));
+            Result r = default;
+            for (int frame = 0; frame < 45; frame++)
+            {
+                r = Step(ref s, GapHalfA + Noise(random, 0.0003f), slipped + new Vector3(0f, 0f, frame % 2 == 0 ? 0.15f : -0.15f), Quaternion.identity, Quaternion.identity);
+            }
+            Assert.That(r.T, Is.LessThan(0.05f));
+            Assert.That(Vector3.Distance(r.Mid, settled.Mid), Is.LessThan(0.012f));
+        }
+
+        [Test]
+        public void ALossBeforeAnythingWasLearnedKeepsTheFirstMiddle()
+        {
+            System.Random random = new System.Random(4);
+            BasisMidpointFusionState s = BasisMidpointFusionState.Fresh();
+            Vector3 centre = Step(ref s, GapHalfA, GapHalfB, Quaternion.identity, Quaternion.identity).Mid;
+            Result r = default;
+            for (int frame = 0; frame < 30; frame++)
+            {
+                r = Step(ref s, GapHalfA + Noise(random, 0.0003f), GapHalfB + new Vector3(0f, 0f, frame % 2 == 0 ? 0.15f : -0.15f), Quaternion.identity, Quaternion.identity);
+            }
+            Assert.That(r.T, Is.LessThan(0.05f));
+            Assert.That(Vector3.Distance(r.Mid, centre), Is.LessThan(0.012f));
+        }
+
         [Test]
         public void ADroppedPartnerIsFollowedFromWhereItWasWithoutAJump()
         {

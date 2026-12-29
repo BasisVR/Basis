@@ -556,13 +556,48 @@ namespace Basis.BasisUI
             return tab;
         }
 
+        private const int FirstCards = 40, CardsPerFrame = 8;
+        private static int _cardBuild;
+
+        /// <summary>Fills the page at once and adds the cards below it over the next frames, so a big library does not hold up a frame.</summary>
         private static void BuildItemsList(List<List<BasisDataStoreItemKeys.ItemKey>> stacks, PanelTabPage tab)
         {
             RectTransform container = tab.Descriptor.ContentParent;
-            // List entries
-            for (int Index = 0; Index < stacks.Count; Index++)
+            // A list the player has scrolled down is filled whole, or it would be too short to stay where it is.
+            int build = ++_cardBuild, first = container.anchoredPosition.y > 1f ? stacks.Count : Mathf.Min(stacks.Count, FirstCards);
+            for (int Index = 0; Index < first; Index++)
             {
                 CreateItemCard(stacks[Index], container);
+            }
+            if (first < stacks.Count)
+            {
+                _ = BuildRemainingCards(stacks, first, container, build);
+            }
+        }
+
+        private static async Task BuildRemainingCards(List<List<BasisDataStoreItemKeys.ItemKey>> stacks, int next, RectTransform container, int build)
+        {
+            try
+            {
+                while (next < stacks.Count)
+                {
+                    await Awaitable.NextFrameAsync();
+                    if (build != _cardBuild || !PanelAlive || container == null)
+                    {
+                        return;
+                    }
+                    for (int Count = 0; Count < CardsPerFrame && next < stacks.Count; Count++)
+                    {
+                        CreateItemCard(stacks[next++], container);
+                    }
+                }
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (Exception e)
+            {
+                BasisDebug.LogError(e);
             }
         }
 
@@ -757,6 +792,7 @@ namespace Basis.BasisUI
             // If a different tab was previously active, clear its content when switching
             if (_currentTab != null && _currentTab != tab)
             {
+                _cardBuild++;
                 try
                 {
                     ClearTabContent(_currentTab.Descriptor.ContentParent);
@@ -1177,25 +1213,9 @@ namespace Basis.BasisUI
             RectTransform iconRt = desc.IconBackground.transform as RectTransform;
             if (iconRt == null || iconRt.parent == null) return;
 
-            Sprite faceSprite = null;
-            if (CachedMetaData.TryGetMeta(stack[0].Url ?? string.Empty, out var faceMeta))
-            {
-                faceSprite = CachedMetaData.CreateSpriteFromMetaData(faceMeta);
-            }
-
             int layers = Mathf.Min(stack.Count - 1, 2);
             for (int Index = layers; Index >= 1; Index--)
             {
-                Sprite layerSprite = null;
-                if (CachedMetaData.TryGetMeta(stack[Index].Url ?? string.Empty, out var layerMeta))
-                {
-                    layerSprite = CachedMetaData.CreateSpriteFromMetaData(layerMeta);
-                }
-                if (layerSprite == null)
-                {
-                    layerSprite = faceSprite;
-                }
-
                 GameObject layerGo = new GameObject($"Stack Layer {Index}", typeof(RectTransform));
                 RectTransform rt = (RectTransform)layerGo.transform;
                 rt.SetParent(iconRt.parent, false);
@@ -1208,7 +1228,6 @@ namespace Basis.BasisUI
                 rt.localScale = Vector3.one * (1f - 0.05f * Index);
 
                 Image layerImage = layerGo.AddComponent<Image>();
-                layerImage.sprite = layerSprite;
                 float shade = 1f - 0.22f * Index;
                 layerImage.color = new Color(shade, shade, shade, 1f);
                 layerImage.raycastTarget = false;
@@ -1217,7 +1236,38 @@ namespace Basis.BasisUI
                 layoutElement.ignoreLayout = true;
 
                 rt.SetSiblingIndex(iconRt.GetSiblingIndex());
+                _ = ShowStackPicture(layerImage, stack[Index], stack[0]);
             }
+        }
+
+        /// <summary>The picture of one older version, or of the newest where it has none. Unpacked off the main thread like the card's own.</summary>
+        private static async Task ShowStackPicture(Image layer, BasisDataStoreItemKeys.ItemKey version, BasisDataStoreItemKeys.ItemKey newest)
+        {
+            layer.enabled = false;
+            Sprite sprite = null;
+            try
+            {
+                sprite = await PictureOf(version);
+                if (sprite == null)
+                {
+                    sprite = await PictureOf(newest);
+                }
+            }
+            catch (Exception e)
+            {
+                BasisDebug.LogError(e);
+            }
+            if (layer != null)
+            {
+                layer.sprite = sprite;
+                layer.enabled = true;
+            }
+        }
+
+        private static async Task<Sprite> PictureOf(BasisDataStoreItemKeys.ItemKey item)
+        {
+            string url = item.Url ?? string.Empty;
+            return CachedMetaData.TryGetMeta(url, out CachedMetaData.CachedContent meta) ? await CachedMetaData.CreateSpriteFromMetaDataAsync(meta, url) : null;
         }
 
         /// <summary>
@@ -1240,6 +1290,7 @@ namespace Basis.BasisUI
             Image background = badgeGo.AddComponent<Image>();
             background.color = new Color(0f, 0f, 0f, 0.6f);
             background.raycastTarget = false;
+            UiShape.Round(background);
 
             LayoutElement layoutElement = badgeGo.AddComponent<LayoutElement>();
             layoutElement.ignoreLayout = true;
@@ -2144,6 +2195,25 @@ namespace Basis.BasisUI
                     }
                 }
             };
+            FitPicture(existingItemDialog.Descriptor, itemIcon, overlaySize.y);
+        }
+
+        private const float SmallestPicture = 260f;
+
+        /// <summary>The window's height is fixed and its rows are not always the same ones: the picture leaves them the room they need.</summary>
+        private static void FitPicture(PanelElementDescriptor window, PanelElementDescriptor picture, float height)
+        {
+            if (window == null || !window.TryGetComponent(out LayoutGroup rows))
+            {
+                return;
+            }
+            window.ForceRebuild();
+            float over = rows.preferredHeight - height;
+            if (over > 0f)
+            {
+                picture.Layout.minHeight = picture.Layout.preferredHeight = Mathf.Max(SmallestPicture, picture.Layout.preferredHeight - over);
+                window.ForceRebuild();
+            }
         }
 
         private static async void ApplyMetaDataToButton(PanelButton buttonPanel, CachedMetaData.CachedContent cachedMeta, string urlKey)
@@ -2677,6 +2747,34 @@ namespace Basis.BasisUI
             page.Descriptor.ForceRebuild();
         }
 
+        private static bool _instantiatedTabQueued;
+
+        /// <summary>One rebuild for all the changes of a frame: a world that spawns many items reports each of them.</summary>
+        private static async void QueueInstantiatedTab()
+        {
+            if (_instantiatedTabQueued || !PanelAlive)
+            {
+                return;
+            }
+            _instantiatedTabQueued = true;
+            try
+            {
+                await Awaitable.NextFrameAsync();
+                if (PanelAlive && _currentPage == Page.Instantiated)
+                {
+                    UpdateInstantiatedTab();
+                }
+            }
+            catch (Exception e)
+            {
+                BasisDebug.LogError(e);
+            }
+            finally
+            {
+                _instantiatedTabQueued = false;
+            }
+        }
+
         private static void OnRegistryChanged(BasisRuntimeSpawnRegistry.RegistryChangeType changeType, BasisRuntimeSpawnRegistry.SpawnInstance instance)
         {
             switch (changeType)
@@ -2687,13 +2785,13 @@ namespace Basis.BasisUI
                 case BasisRuntimeSpawnRegistry.RegistryChangeType.Added:
 
                     // invoke the update for the this tab
-                    UpdateInstantiatedTab();
+                    QueueInstantiatedTab();
 
                     break;
                 case BasisRuntimeSpawnRegistry.RegistryChangeType.Removed:
 
                     // invoke the update for the this tab
-                    UpdateInstantiatedTab();
+                    QueueInstantiatedTab();
 
                     // remove the instance that was removed if it was selected
                     PlacementManager.RemoveSelectionSpawnInstanceID(instance);
@@ -2702,7 +2800,7 @@ namespace Basis.BasisUI
                 case BasisRuntimeSpawnRegistry.RegistryChangeType.Modified:
 
                     // a per-item flag changed (e.g. Static) — rebuild so the row reflects it
-                    UpdateInstantiatedTab();
+                    QueueInstantiatedTab();
 
                     break;
                 case BasisRuntimeSpawnRegistry.RegistryChangeType.ClearedAll:
@@ -2731,11 +2829,11 @@ namespace Basis.BasisUI
             }
         }
 
-        private static void OnShareablesRegistryChanged() => UpdateInstantiatedTab();
+        private static void OnShareablesRegistryChanged() => QueueInstantiatedTab();
 
         private static readonly Dictionary<string, PanelElementDescriptor> _pendingLoadRowInfo = new();
 
-        private static void OnPendingLoadsChanged() => UpdateInstantiatedTab();
+        private static void OnPendingLoadsChanged() => QueueInstantiatedTab();
 
         private static void OnPendingLoadProgress(BasisRuntimeSpawnRegistry.PendingLoad pending)
         {
@@ -2965,7 +3063,7 @@ namespace Basis.BasisUI
             bool show = ShowPredownloadRow(status);
             if (listed && show && info != null && _predownloadRowTitle.TryGetValue(status.LoadedNetID, out string shownTitle) && !string.Equals(shownTitle, PredownloadTitle(status), StringComparison.Ordinal))
             {
-                UpdateInstantiatedTab();
+                QueueInstantiatedTab();
                 return;
             }
             if (listed && show)
@@ -2980,7 +3078,7 @@ namespace Basis.BasisUI
             {
                 return;
             }
-            UpdateInstantiatedTab();
+            QueueInstantiatedTab();
         }
 
         private static string PredownloadTitle(BasisNetworkPreloadManager.PredownloadStatus status)
@@ -3092,7 +3190,7 @@ namespace Basis.BasisUI
             });
         }
 
-        private static void OnFailedLoadsChanged() => UpdateInstantiatedTab();
+        private static void OnFailedLoadsChanged() => QueueInstantiatedTab();
 
         private static string FailedLoadTitle(BasisRuntimeSpawnRegistry.FailedLoad failed)
         {

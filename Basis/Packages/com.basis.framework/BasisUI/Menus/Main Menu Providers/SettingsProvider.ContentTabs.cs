@@ -53,6 +53,7 @@ namespace Basis.BasisUI
             _tabKeyToIndex.Remove(key);
             _lazyTabs.RemoveAll(lazy => lazy.Key == key);
             _tabSearches.RemoveAll(search => search.Key == key);
+            _searchIndex.Remove(key);
         }
 
         public static void RenameContentTab(string key, string label)

@@ -22,6 +22,9 @@ namespace Basis.BasisUI.Styling
         [SerializeField] protected UiStyleImage Indicator;
         [SerializeField] protected UiStyleLabel Label;
 
+        /// <summary>The mark that shows the button is the one in use.</summary>
+        public RectTransform IndicatorRect => Indicator ? (RectTransform)Indicator.transform : null;
+
         private string _indicatorStyleOverride;
 
         public void SetStyle(string styleId)

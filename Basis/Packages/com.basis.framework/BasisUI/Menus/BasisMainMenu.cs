@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Basis.BasisUI.Styling;
 using Basis.BTween;
 using Basis.Scripts.Drivers;
@@ -46,11 +47,183 @@ namespace Basis.BasisUI
         private const float TooltipProgressHeight = 8f;
 
         private string _hoverTooltipText;
+        private RectTransform _hoverAnchor;
         private string _progressText = string.Empty;
         private float _progressPercentage;
         private bool _progressActive;
 
         public override Component ProviderButtonParent => HorizontalLayout ? HorizontalLayout.ContentParent : null;
+
+        private const float WidestStretch = 1.8f, ExitWidth = 140f;
+        private BasisMenuPlates _plates;
+        private RectTransform _exitSpot;
+
+        /// <summary>
+        /// The classic look has one bar for everything. The other one keeps the bar for what is always there, with the way out
+        /// always at its right end, and the rest on plates below.
+        /// </summary>
+        private static bool Grouped => UiLook.IsNew;
+        private static BasisMenuGroup GroupOf(BasisMenuActionProvider<BasisMainMenu> provider) => Grouped ? provider.MenuGroup : BasisMenuGroup.Core;
+        private static bool IsExit(BasisMenuActionProvider<BasisMainMenu> provider) => Grouped && provider is ExitProvider;
+
+        /// <summary>The right end of the bar. The other buttons scroll beside it.</summary>
+        private Component ExitSpot()
+        {
+            if (_exitSpot == null)
+            {
+                RectTransform inside = HotbarMenu.Descriptor.ContentParent;
+                _exitSpot = BasisWorldPanelKit.CreateRect("Exit", inside.parent, Vector2.zero, Vector2.zero);
+                _exitSpot.anchorMin = new Vector2(1f, 0f);
+                _exitSpot.anchorMax = Vector2.one;
+                _exitSpot.offsetMax = inside.offsetMax;
+                _exitSpot.offsetMin = new Vector2(inside.offsetMax.x - ExitWidth, inside.offsetMin.y);
+                inside.offsetMax -= new Vector2(ExitWidth, 0f);
+            }
+            return _exitSpot;
+        }
+        private void RemoveExitSpot()
+        {
+            if (_exitSpot != null)
+            {
+                HotbarMenu.Descriptor.ContentParent.offsetMax += new Vector2(ExitWidth, 0f);
+                UnityEngine.Object.Destroy(_exitSpot.gameObject);
+                _exitSpot = null;
+            }
+        }
+
+        /// <summary>The menu's look was changed while it is open: the buttons move to where the other one has them.</summary>
+        private void Regroup()
+        {
+            if (!HotbarMenu || !HorizontalLayout)
+            {
+                return;
+            }
+            foreach (BoundButton bound in BoundButtons)
+            {
+                if (bound.Button)
+                {
+                    bound.Button.ReleaseInstance();
+                }
+            }
+            BoundButtons.Clear();
+            BindProvidersToButtons();
+            _chips?.Release();
+            _chips = null;
+            if (_tooltipCanvasGroup != null)
+            {
+                KillTooltipTween();
+                UnityEngine.Object.Destroy(_tooltipCanvasGroup.gameObject);
+                _tooltipCanvasGroup = null;
+                _tooltipLabel = null;
+            }
+            if (!Grouped)
+            {
+                CreateTooltipArea();
+            }
+            RefreshTooltip();
+            PanelButton active = ActiveMenu ? ActivePanelProvider?.BoundButton : null;
+            if (active != null && !active.IsReleased)
+            {
+                active.BindActiveStateToAddressablesInstance(ActiveMenu);
+            }
+        }
+
+        protected override Component ButtonParentOf(BasisMenuActionProvider<BasisMainMenu> provider)
+        {
+            if (IsExit(provider))
+            {
+                return ExitSpot();
+            }
+            BasisMenuGroup group = GroupOf(provider);
+            if (group == BasisMenuGroup.Core)
+            {
+                return ProviderButtonParent;
+            }
+            _plates ??= new BasisMenuPlates(MenuObjectInstance.PanelRoot);
+            return _plates.ParentOf(group);
+        }
+        protected override void DressButton(BasisMenuActionProvider<BasisMainMenu> provider, PanelButton button)
+        {
+            if (GroupOf(provider) != BasisMenuGroup.Core)
+            {
+                BasisMenuPlates.Dress(button);
+            }
+        }
+        protected override void OnButtonsBound(bool changed)
+        {
+            if (!changed)
+            {
+                return;
+            }
+            if (!BoundButtons.Exists(bound => IsExit(bound.Provider)))
+            {
+                RemoveExitSpot();
+            }
+            FitBar();
+            if (_plates == null)
+            {
+                return;
+            }
+            _plates.Clear();
+            foreach (BoundButton bound in BoundButtons)
+            {
+                BasisMenuGroup group = GroupOf(bound.Provider);
+                if (group != BasisMenuGroup.Core)
+                {
+                    _plates.Add(group, bound.Button);
+                }
+            }
+            _plates.Arrange();
+            _chips?.Wake();
+        }
+
+        /// <summary>The bar's own buttons share its width. They only change places when one of them comes or goes.</summary>
+        internal void FitBar()
+        {
+            if (!Grouped)
+            {
+                return;
+            }
+            float room = HotbarMenu.Data.PanelSize.x + HotbarMenu.Descriptor.ContentParent.sizeDelta.x, needed = 0f;
+            foreach (BoundButton bound in BoundButtons)
+            {
+                if (OnBar(bound))
+                {
+                    needed += bound.Width;
+                }
+                else if (IsExit(bound.Provider) && bound.Button)
+                {
+                    RectTransform exit = bound.Button.rectTransform;
+                    exit.anchorMin = Vector2.zero;
+                    exit.anchorMax = Vector2.one;
+                    exit.offsetMin = exit.offsetMax = Vector2.zero;
+                }
+            }
+            float stretch = needed > 0f ? Mathf.Clamp(room / needed, 1f, WidestStretch) : 1f;
+            foreach (BoundButton bound in BoundButtons)
+            {
+                float width = bound.Width * stretch;
+                if (OnBar(bound) && !Mathf.Approximately(bound.Button.Layout.minWidth, width))
+                {
+                    bound.Button.SetWidth(width);
+                }
+            }
+        }
+        private static bool OnBar(BoundButton bound) => GroupOf(bound.Provider) == BasisMenuGroup.Core && !IsExit(bound.Provider) && bound.Button && bound.Button.gameObject.activeSelf;
+
+        private BasisMenuChips _chips;
+        private BasisMenuChips Chips
+        {
+            get
+            {
+                if (_chips == null)
+                {
+                    Transform face = HotbarMenu.transform.Find("Background");
+                    _chips = new BasisMenuChips(MenuObjectInstance.PanelRoot, face != null && face.TryGetComponent(out Image look) ? look.material : null, () => _plates != null && _plates.Any);
+                }
+                return _chips;
+            }
+        }
 
         public BasisMainMenu()
         {
@@ -72,8 +245,12 @@ namespace Basis.BasisUI
                 BasisDebug.LogError("Unable to find Horizontal Spacing!");
             }
             BindProvidersToButtons();
-            CreateTooltipArea();
+            if (!Grouped)
+            {
+                CreateTooltipArea();
+            }
             BasisUILoadingBar.OnDisplayChanged += OnLoadingProgressChanged;
+            UiLook.Changed += Regroup;
             OnLoadingProgressChanged(BasisUILoadingBar.CurrentDisplay, BasisUILoadingBar.CurrentPercentage, BasisUILoadingBar.HasDisplay);
             AnimateMenuEntrance();
         }
@@ -81,11 +258,18 @@ namespace Basis.BasisUI
         public override void Release()
         {
             BasisUILoadingBar.OnDisplayChanged -= OnLoadingProgressChanged;
+            UiLook.Changed -= Regroup;
+            _chips?.Release();
             base.Release();
         }
 
         private void AnimateMenuEntrance()
         {
+            if (UiLook.IsNew)
+            {
+                UIAnimations.PanelIn(HotbarMenu);
+            }
+            _plates?.Entrance();
             // Fade in the hotbar panel
            // UIAnimations.FadeIn(HotbarMenu, 0.2f, 0f, Easing.OutCubic);
 
@@ -96,12 +280,15 @@ namespace Basis.BasisUI
             if (ProviderButtons.Count > 0)
             {
                 PanelElementDescriptor.RebuildLayoutChain(HorizontalLayout.ContentParent, HotbarMenu.Descriptor.rectTransform);
-                RectTransform[] buttonTransforms = new RectTransform[ProviderButtons.Count];
-                for (int i = 0; i < ProviderButtons.Count; i++)
+                List<RectTransform> buttonTransforms = new List<RectTransform>(ProviderButtons.Count);
+                foreach (PanelButton button in ProviderButtons)
                 {
-                    buttonTransforms[i] = ProviderButtons[i].rectTransform;
+                    if (button.transform.parent == HorizontalLayout.ContentParent)
+                    {
+                        buttonTransforms.Add(button.rectTransform);
+                    }
                 }
-                UIAnimations.StaggerEntrance(buttonTransforms, 0.04f, 0.2f, -15f);
+                UIAnimations.StaggerEntrance(buttonTransforms.ToArray(), 0.04f, 0.2f, -15f);
             }
         }
 
@@ -200,7 +387,7 @@ namespace Basis.BasisUI
                 background.sprite = source.sprite;
                 background.color = source.color;
                 background.type = source.type;
-                background.pixelsPerUnitMultiplier = source.pixelsPerUnitMultiplier;
+                background.pixelsPerUnitMultiplier = UiRoundMask.SizeOf(source);
             }
 
             // Ui Style Image keeps the panel coloured by the active theme.
@@ -293,6 +480,8 @@ namespace Basis.BasisUI
             _tooltipLabel.fontSize = 18f;
             _tooltipLabel.raycastTarget = false;
 
+            UiShape.Dress(areaObject);
+
             // Start fully hidden (inactive) so the masked background never lingers as white.
             areaObject.SetActive(false);
         }
@@ -301,11 +490,20 @@ namespace Basis.BasisUI
         /// Show the hover tooltip bar with the given text, fading it in. Empty text fades it out.
         /// A hovered tooltip always outranks the loading progress that otherwise occupies the bar.
         /// </summary>
-        public static void ShowTooltip(string text)
+        public static void ShowTooltip(string text) => ShowTooltip(text, null);
+
+        /// <summary>The same for the control at <paramref name="anchor"/>, so that the text can be shown beside it.</summary>
+        public static void ShowTooltip(string text, RectTransform anchor)
         {
             if (!Instance) return;
             BasisMainMenu menu = (BasisMainMenu)Instance;
             menu._hoverTooltipText = string.IsNullOrEmpty(text) ? null : text;
+            menu._hoverAnchor = anchor;
+            if (Grouped)
+            {
+                menu.ShowHoverChip();
+                return;
+            }
             menu.RefreshTooltip();
         }
 
@@ -318,6 +516,12 @@ namespace Basis.BasisUI
             if (!Instance) return;
             BasisMainMenu menu = (BasisMainMenu)Instance;
             menu._hoverTooltipText = null;
+            menu._hoverAnchor = null;
+            if (Grouped)
+            {
+                menu._chips?.Hide();
+                return;
+            }
             menu.RefreshTooltip();
         }
 
@@ -329,8 +533,25 @@ namespace Basis.BasisUI
             RefreshTooltip();
         }
 
+        private void ShowHoverChip()
+        {
+            if (_chips != null || _hoverTooltipText != null)
+            {
+                Chips.Show(_hoverTooltipText, _hoverAnchor);
+            }
+        }
+
         private void RefreshTooltip()
         {
+            if (Grouped)
+            {
+                // Only what is loading: a text that went away with its control must not come back with the next step of a load.
+                if (_chips != null || _progressActive)
+                {
+                    Chips.ShowLoading(BasisUILoadingBar.CurrentDisplay, _progressPercentage, BasisUILoadingBar.CurrentUnknown, _progressActive);
+                }
+                return;
+            }
             if (!string.IsNullOrEmpty(_hoverTooltipText))
             {
                 ApplyTooltip(_hoverTooltipText, -1f);
@@ -353,6 +574,10 @@ namespace Basis.BasisUI
             }
 
             KillTooltipTween();
+            if (UiLook.IsNew && !_tooltipCanvasGroup.gameObject.activeSelf)
+            {
+                UiMotion.SlideIn((RectTransform)_tooltipCanvasGroup.transform, new Vector2(0f, UiLook.TooltipSlide));
+            }
             _tooltipCanvasGroup.gameObject.SetActive(true);
             if (_tooltipEdge != null) _tooltipEdge.color = _tooltipEdgeColor;
             if (_tooltipBackgroundStyle != null) _tooltipBackgroundStyle.ApplyActiveStyle();
@@ -436,7 +661,15 @@ namespace Basis.BasisUI
                 // keyboard with it. Snapshot them so an unsolicited prompt that forced the
                 // menu open can put them back when it closes.
                 BasisMenuPromptRestore.Capture();
-                Instance.Release();
+                BasisPanelGhost.Rebuilding = true;
+                try
+                {
+                    Instance.Release();
+                }
+                finally
+                {
+                    BasisPanelGhost.Rebuilding = false;
+                }
             }
             IsTemporarilyHidden = false;
             _hiddenToggleRequested = null;
@@ -597,6 +830,8 @@ namespace Basis.BasisUI
             {
                 Instance.Dialogue.ReleaseInstance();
             }
+            // Some providers close the page before theirs themselves, in the same frame.
+            bool replaces = Instance.ActiveMenu || _pageClosedFrame == Time.frameCount;
             if (Instance.ActiveMenu)
             {
                 if (Instance.ActiveMenu.Data.Title == data.Title)
@@ -619,18 +854,25 @@ namespace Basis.BasisUI
             Instance.ActiveProvider = provider;
             BasisMenuStateMemory.ActiveProviderTitle = data.Title;
 
-            // Every provider panel gets the move handle, which also restores where the user last
-            // dragged this one to.
-            BasisPanelMoveHandle.Attach(Instance.ActiveMenu, ResolvePanelOffsetKey(data.Title, provider));
+            // Every provider panel gets the move handle. They all open where the user last left one, so going from
+            // one page to another does not move the menu.
+            BasisPanelOffsetMemory.Adopt(SharedPanelOffsetKey, ResolvePanelOffsetKey(data.Title, provider));
+            BasisPanelMoveHandle.Attach(Instance.ActiveMenu, SharedPanelOffsetKey);
 
-            // Animate content panel entrance
-            UIAnimations.PanelIn(Instance.ActiveMenu);
+            // A page that takes another one's place is simply there: fading it in would leave a gap between the two.
+            if (!replaces || !UiLook.IsNew)
+            {
+                UIAnimations.PageIn(Instance.ActiveMenu);
+            }
 
             return Instance.ActiveMenu;
         }
 
+        private const string SharedPanelOffsetKey = "page";
+        private static int _pageClosedFrame = -1;
+
         /// <summary>
-        /// Stable per-provider key for remembered panel placement. Most providers do not hand
+        /// Stable per-provider key under which placements were remembered before the pages shared one. Most providers do not hand
         /// themselves to <see cref="CreateActiveMenu"/>, so the one whose title built this panel is
         /// looked up instead — its type name survives a language change, which the localized title
         /// on <see cref="BasisMenuPanel.PanelData"/> would not.
@@ -653,6 +895,7 @@ namespace Basis.BasisUI
                 Instance.ActiveProvider.OnReleaseEvent();
             }
 
+            _pageClosedFrame = Time.frameCount;
             Instance.ActiveMenu.ReleaseInstance();
             Instance.ActiveMenu = null;
             Instance.ActiveProvider = null;

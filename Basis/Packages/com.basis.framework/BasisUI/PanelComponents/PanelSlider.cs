@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using Basis.BTween;
 using TMPro;
+using Basis.BasisUI.Styling;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -226,6 +227,7 @@ namespace Basis.BasisUI
 
             // After the graphics are cached — ApplySliderSettings paints the fill and value label,
             // and can only do that once it knows what to paint.
+            UiShape.Attach(_handleRect != null ? _handleRect.GetComponent<Graphic>() : null, UiShape.Finish.Knob);
             ApplySliderSettings();
             SliderComponent.onValueChanged.AddListener(OnSliderValueChanged);
             SliderConfirmedListener.OnValueConfirmed += OnSliderConfirmed;
@@ -303,6 +305,11 @@ namespace Basis.BasisUI
             }
             if (_handleRect != null)
             {
+                if (UiLook.IsNew)
+                {
+                    UiMotion.Scale(_handleRect, UiLook.GrabScale);
+                    return;
+                }
                 if (_handleScaleTween != null && _handleScaleTween.Active && _handleScaleTween.Target == _handleRect) _handleScaleTween.Reset();
                 _handleScaleTween = _handleRect.TweenScale(0.12f, _handleRect.localScale, Vector3.one * 1.25f)
                     .SetEase(Easing.OutBack);
@@ -315,6 +322,11 @@ namespace Basis.BasisUI
             _isDragging = false;
             if (_handleRect != null)
             {
+                if (UiLook.IsNew)
+                {
+                    UiMotion.Scale(_handleRect, 1f);
+                    return;
+                }
                 if (_handleScaleTween != null && _handleScaleTween.Active && _handleScaleTween.Target == _handleRect) _handleScaleTween.Reset();
                 _handleScaleTween = _handleRect.TweenScale(0.2f, _handleRect.localScale, Vector3.one)
                     .SetEase(Easing.OutBack);
@@ -408,6 +420,11 @@ namespace Basis.BasisUI
             // Punch the value label when user confirms
             if (Application.isPlaying && CurrentValueLabel != null)
             {
+                if (UiLook.IsNew)
+                {
+                    UiMotion.Kick(CurrentValueLabel.transform);
+                    return;
+                }
                 if (_labelPunchTween != null && _labelPunchTween.Active && _labelPunchTween.Target == CurrentValueLabel.transform) _labelPunchTween.Reset();
                 Transform labelTransform = CurrentValueLabel.transform;
                 _labelPunchTween = labelTransform.TweenScale(0.06f, labelTransform.localScale, Vector3.one * 1.15f)
@@ -732,6 +749,8 @@ namespace Basis.BasisUI
                     float range = settings.SliderMax - settings.SliderMin;
                     float normalized = (range > 0f) ? (value - settings.SliderMin) / range : 0f;
                     return $"{Mathf.RoundToInt(normalized * 100f)}%";
+                case ValueDisplayMode.PercentageAsSet:
+                    return $"{Mathf.RoundToInt(value)}%";
                 case ValueDisplayMode.percentageFromZero:
                     return $"{Mathf.RoundToInt(value * 100f)}%";
                 case ValueDisplayMode.PercentageFromZeroTwoDecimals:
