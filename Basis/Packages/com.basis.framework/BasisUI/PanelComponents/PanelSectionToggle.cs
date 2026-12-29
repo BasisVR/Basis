@@ -11,13 +11,15 @@ namespace Basis.BasisUI
     public sealed class PanelSectionToggle : PanelDataComponent<bool>
     {
         private const string ArrowGlyph = "\u25bc";
-        internal const float CollapsedArrowAngle = 90f;
+        private const float CollapsedArrowAngle = 90f;
         private const float CompactHeightScale = 0.8f;
 
         // Avoid scaling inappropriately large or sentinel preferred-height values.
         private const float MaxPreferredHeightThreshold = 1000f;
 
         private const int MaxSectionDepth = 16;
+
+        private const float MaxStateWidth = 330f, StateTextScale = 0.75f, StateGap = 12f;
 
         public static class Styles
         {
@@ -33,6 +35,9 @@ namespace Basis.BasisUI
 
         private TextMeshProUGUI _arrowLabel;
         private GameObject _generatedArrowObject;
+        private TextMeshProUGUI _stateLabel;
+        private LayoutElement _stateLayout;
+        private GameObject _stateObject;
         private string _title = string.Empty;
         private PanelSectionToggleMarker _marker;
         private readonly List<PanelSectionContentMarker> _contentMarkers = new();
@@ -95,6 +100,13 @@ namespace Basis.BasisUI
             {
                 DestroyGeneratedObject(ref _generatedArrowObject);
                 _arrowLabel = null;
+            }
+
+            if (_stateObject != null)
+            {
+                DestroyGeneratedObject(ref _stateObject);
+                _stateLabel = null;
+                _stateLayout = null;
             }
 
             if (_marker != null)
@@ -176,6 +188,69 @@ namespace Basis.BasisUI
         {
             _title = title ?? string.Empty;
             Descriptor?.SetTitle(_title);
+        }
+
+        /// <summary>
+        /// A few dim words between the title and the arrow that say how the section is set, so it need not be opened to
+        /// see that. They take their width from the title and are no part of it: search, shares and the remembered open
+        /// state go by the title alone. Empty takes them away.
+        /// </summary>
+        public void SetState(string text)
+        {
+            bool shown = !string.IsNullOrEmpty(text);
+            if (_stateLabel == null && (!shown || !CreateStateLabel()))
+            {
+                return;
+            }
+
+            _stateObject.SetActive(shown);
+            if (!shown || string.Equals(_stateLabel.text, text))
+            {
+                return;
+            }
+
+            _stateLabel.SetText(text);
+            float width = Mathf.Ceil(_stateLabel.GetPreferredValues(text, float.PositiveInfinity, float.PositiveInfinity).x) + StateGap;
+            _stateLayout.minWidth = _stateLayout.preferredWidth = Mathf.Min(MaxStateWidth, width);
+        }
+
+        internal string StateText => _stateObject != null && _stateObject.activeSelf ? _stateLabel.text : null;
+
+        private bool CreateStateLabel()
+        {
+            TextMeshProUGUI title = Descriptor != null ? Descriptor.TitleLabel : null;
+            RectTransform arrow = ResolveArrowParent();
+            if (title == null || arrow == rectTransform || !(arrow.parent is RectTransform slot) || !(slot.parent is RectTransform row) || !row.TryGetComponent(out HorizontalLayoutGroup _))
+            {
+                return false;
+            }
+
+            // The slot is as wide as a row's control. A heading only has its arrow there.
+            if (slot.TryGetComponent(out LayoutElement slotLayout))
+            {
+                slotLayout.minWidth = slotLayout.preferredWidth = arrow.rect.width;
+            }
+
+            _stateObject = new GameObject("Section State", typeof(RectTransform));
+            _stateObject.layer = row.gameObject.layer;
+            _stateObject.transform.SetParent(row, false);
+            _stateObject.transform.SetSiblingIndex(slot.GetSiblingIndex());
+
+            _stateLabel = _stateObject.AddComponent<TextMeshProUGUI>();
+            _stateLabel.raycastTarget = false;
+            _stateLabel.richText = false;
+            _stateLabel.alignment = TextAlignmentOptions.MidlineRight;
+            _stateLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            _stateLabel.overflowMode = TextOverflowModes.Ellipsis;
+            _stateLabel.font = title.font;
+            _stateLabel.fontSharedMaterial = title.fontSharedMaterial;
+            _stateLabel.fontSize = title.fontSize * StateTextScale;
+            Color color = title.color;
+            color.a *= 0.7f;
+            _stateLabel.color = color;
+
+            _stateLayout = _stateObject.AddComponent<LayoutElement>();
+            return true;
         }
 
         public void BindToToggle(BasisSettingsBinding<bool> binding)
@@ -633,40 +708,32 @@ namespace Basis.BasisUI
                 Background.gameObject.SetActive(false);
             }
 
-            _arrowLabel = CreateArrow(arrowParent, Descriptor?.TitleLabel);
-            _generatedArrowObject = _arrowLabel.gameObject;
-        }
+            _generatedArrowObject = new GameObject("Section Arrow", typeof(RectTransform));
+            _generatedArrowObject.layer = arrowParent.gameObject.layer;
 
-        /// <summary>The arrow of a section's header, filling <paramref name="parent"/> and pointing down.</summary>
-        internal static TextMeshProUGUI CreateArrow(RectTransform parent, TextMeshProUGUI titleLabel)
-        {
-            GameObject arrowObject = new GameObject("Section Arrow", typeof(RectTransform));
-            arrowObject.layer = parent.gameObject.layer;
-
-            arrowObject.TryGetComponent(out RectTransform arrowTransform);
-            arrowTransform.SetParent(parent, false);
+            _generatedArrowObject.TryGetComponent(out RectTransform arrowTransform);
+            arrowTransform.SetParent(arrowParent, false);
             arrowTransform.anchorMin = Vector2.zero;
             arrowTransform.anchorMax = Vector2.one;
             arrowTransform.offsetMin = Vector2.zero;
             arrowTransform.offsetMax = Vector2.zero;
 
-            TextMeshProUGUI arrow = arrowObject.AddComponent<TextMeshProUGUI>();
-            arrow.raycastTarget = false;
-            arrow.alignment = TextAlignmentOptions.Center;
-            arrow.textWrappingMode = TextWrappingModes.NoWrap;
-            arrow.SetText(ArrowGlyph);
+            _arrowLabel = _generatedArrowObject.AddComponent<TextMeshProUGUI>();
+            _arrowLabel.raycastTarget = false;
+            _arrowLabel.alignment = TextAlignmentOptions.Center;
+            _arrowLabel.textWrappingMode = TextWrappingModes.NoWrap;
 
+            TextMeshProUGUI titleLabel = Descriptor?.TitleLabel;
             if (titleLabel != null)
             {
-                arrow.font = titleLabel.font;
-                arrow.fontSharedMaterial = titleLabel.fontSharedMaterial;
+                _arrowLabel.font = titleLabel.font;
+                _arrowLabel.fontSharedMaterial = titleLabel.fontSharedMaterial;
                 Color arrowColor = titleLabel.color;
                 arrowColor.a *= 0.7f;
-                arrow.color = arrowColor;
-                arrow.fontSize = titleLabel.fontSize * 0.8f;
-                arrow.fontStyle = titleLabel.fontStyle;
+                _arrowLabel.color = arrowColor;
+                _arrowLabel.fontSize = titleLabel.fontSize * 0.8f;
+                _arrowLabel.fontStyle = titleLabel.fontStyle;
             }
-            return arrow;
         }
 
         private void ApplyCompactHeightOnce()

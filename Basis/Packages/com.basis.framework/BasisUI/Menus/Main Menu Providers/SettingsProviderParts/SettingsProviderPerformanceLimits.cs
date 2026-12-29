@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using Unity.Scripting.LifecycleManagement;
 using Basis;
 using Basis.BasisUI;
@@ -30,27 +31,30 @@ public static partial class SettingsProviderPerformanceLimits
         _layoutRoot = container;
         RectTransform contentParent = container;
 
-        PanelSectionToggle performanceToggle = null;
-        PanelElementDescriptor performanceGroup = null;
+        PanelSectionToggle limitsSection = null;
+        PanelElementDescriptor limitsBox = null;
+        PanelElementDescriptor bypassGroup;
         if (wrapInSection)
         {
-            performanceToggle = PanelSectionToggle.CreateNewEntry(container);
-            performanceGroup = PanelSectionToggleHelpers.CreateCollapsibleContentGroup(
-                performanceToggle,
+            limitsSection = PanelSectionToggle.CreateNewEntry(container);
+            limitsBox = PanelSectionToggleHelpers.CreateCollapsibleContentGroup(
+                limitsSection,
                 container,
-                BasisLocalization.Get("settings.perf.intro.title"),
+                BasisLocalization.Get("settings.graphics.group.limits"),
                 false);
-            contentParent = performanceGroup.ContentParent;
+            limitsSection.Descriptor.AddOldTitles("settings.perf.intro.title");
+            contentParent = limitsBox.ContentParent;
+            bypassGroup = SettingsProviderGraphicsRows.AddCard(limitsBox);
         }
-
-        PanelElementDescriptor bypassGroup =
-            PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, contentParent);
-        bypassGroup.SetTitle(BasisLocalization.Get("settings.perf.sessionBypass.title"));
+        else
+        {
+            bypassGroup = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, contentParent);
+            bypassGroup.SetTitle(BasisLocalization.Get("settings.perf.sessionBypass.title"));
+        }
 
         PanelToggle bypassToggle = PanelToggle.CreateNewEntry(bypassGroup.ContentParent);
         Basis.Scripts.UI.BasisExactClick.Mark(bypassToggle);
-        bypassToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.perf.sessionBypass.toggle"));
-        bypassToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.perf.sessionBypass.toggle.tooltip"));
+        SettingsProviderGraphicsRows.Name(bypassToggle, "settings.perf.sessionBypass.toggle");
         bypassToggle.SetValueWithoutNotify(BasisAvatarPerformanceLimits.BypassAllLimits);
         bypassToggle.OnValueChanged += on =>
         {
@@ -64,7 +68,7 @@ public static partial class SettingsProviderPerformanceLimits
         PanelElementDescriptor geometry = PanelSectionToggleHelpers.CreateCollapsibleContentGroup(
             geometryToggle,
             contentParent,
-            BasisLocalization.Get("settings.perf.group.geometry"));
+            BasisLocalization.Get("settings.perf.group.geometry"), false);
 
         PanelSectionToggleHelpers.DeferRows(geometryToggle, geometry, _ =>
         {
@@ -97,12 +101,13 @@ public static partial class SettingsProviderPerformanceLimits
         }, cost: BasisFrameCostSide.Both);
 
         PanelSectionToggleHelpers.FinalizeCollapsibleGroup(geometryToggle, geometry, false, _ => ForceLayout(geometry.ContentParent));
+        ShowCount(geometryToggle, GeometryLimits);
 
         PanelSectionToggle meshesToggle = PanelSectionToggle.CreateNewEntry(contentParent);
         PanelElementDescriptor meshes = PanelSectionToggleHelpers.CreateCollapsibleContentGroup(
             meshesToggle,
             contentParent,
-            BasisLocalization.Get("settings.perf.group.meshesMaterials"));
+            BasisLocalization.Get("settings.perf.group.meshesMaterials"), false);
 
         PanelSectionToggleHelpers.DeferRows(meshesToggle, meshes, _ =>
         {
@@ -144,22 +149,24 @@ public static partial class SettingsProviderPerformanceLimits
         }, cost: BasisFrameCostSide.Both);
 
         PanelSectionToggleHelpers.FinalizeCollapsibleGroup(meshesToggle, meshes, false, _ => ForceLayout(meshes.ContentParent));
+        ShowCount(meshesToggle, MeshesLimits);
 
         PanelSectionToggle physicsToggle = PanelSectionToggle.CreateNewEntry(contentParent);
         PanelElementDescriptor physics = PanelSectionToggleHelpers.CreateCollapsibleContentGroup(
             physicsToggle,
             contentParent,
-            BasisLocalization.Get("settings.perf.group.physics"));
+            BasisLocalization.Get("settings.perf.group.physics"), false);
 
         PanelSectionToggleHelpers.DeferLongRows(physicsToggle, physics, PhysicsRows, cost: BasisFrameCostSide.Cpu);
 
         PanelSectionToggleHelpers.FinalizeCollapsibleGroup(physicsToggle, physics, false, _ => ForceLayout(physics.ContentParent));
+        ShowCount(physicsToggle, PhysicsLimits);
 
         PanelSectionToggle effectsToggle = PanelSectionToggle.CreateNewEntry(contentParent);
         PanelElementDescriptor effects = PanelSectionToggleHelpers.CreateCollapsibleContentGroup(
             effectsToggle,
             contentParent,
-            BasisLocalization.Get("settings.perf.group.effects"));
+            BasisLocalization.Get("settings.perf.group.effects"), false);
 
         PanelSectionToggleHelpers.DeferRows(effectsToggle, effects, _ =>
         {
@@ -192,12 +199,13 @@ public static partial class SettingsProviderPerformanceLimits
         }, cost: BasisFrameCostSide.Both);
 
         PanelSectionToggleHelpers.FinalizeCollapsibleGroup(effectsToggle, effects, false, _ => ForceLayout(effects.ContentParent));
+        ShowCount(effectsToggle, EffectsLimits);
 
         PanelSectionToggle runtimeToggle = PanelSectionToggle.CreateNewEntry(contentParent);
         PanelElementDescriptor runtime = PanelSectionToggleHelpers.CreateCollapsibleContentGroup(
             runtimeToggle,
             contentParent,
-            BasisLocalization.Get("settings.perf.group.runtime"));
+            BasisLocalization.Get("settings.perf.group.runtime"), false);
 
         PanelSectionToggleHelpers.DeferRows(runtimeToggle, runtime, _ =>
         {
@@ -221,13 +229,62 @@ public static partial class SettingsProviderPerformanceLimits
         }, cost: BasisFrameCostSide.Cpu);
 
         PanelSectionToggleHelpers.FinalizeCollapsibleGroup(runtimeToggle, runtime, false, _ => ForceLayout(runtime.ContentParent));
+        ShowCount(runtimeToggle, RuntimeLimits);
 
-        SettingsProviderContentTags.BuildContentTagsContent(container);
-
-        if (performanceToggle != null)
+        if (!wrapInSection)
         {
-            PanelSectionToggleHelpers.FinalizeCollapsibleGroup(performanceToggle, performanceGroup, false, _ => ForceLayout(performanceGroup.ContentParent));
+            BuildJiggleSection(contentParent, container);
         }
+        SettingsProviderContentTags.BuildContentTagsContent(contentParent, container);
+
+        if (limitsSection != null)
+        {
+            PanelSectionToggleHelpers.FinalizeCollapsibleGroup(limitsSection, limitsBox, false, visible =>
+            {
+                ForceLayout(limitsBox.ContentParent);
+                if (visible)
+                {
+                    PanelElementDescriptor.SettleLayout(container.GetComponentInParent<ScrollRect>());
+                }
+            });
+            ShowLimitsState(limitsSection);
+        }
+    }
+
+    // ---- What the headings say ----------------------------------------------------------------
+
+    private static BasisSettingsBinding<bool>[] GeometryLimits => new[] { BasisSettingsDefaults.UsePerfLimitTriangles, BasisSettingsDefaults.UsePerfLimitBoundsSize, BasisSettingsDefaults.UsePerfLimitBones };
+    private static BasisSettingsBinding<bool>[] MeshesLimits => new[] { BasisSettingsDefaults.UsePerfLimitSkinnedMeshes, BasisSettingsDefaults.UsePerfLimitBasicMeshes, BasisSettingsDefaults.UsePerfLimitMaterialSlots, BasisSettingsDefaults.UsePerfLimitTextureMemory };
+    private static BasisSettingsBinding<bool>[] PhysicsLimits => new[] { BasisSettingsDefaults.UsePerfLimitJiggleBones, BasisSettingsDefaults.UsePerfLimitColliders, BasisSettingsDefaults.UsePerfLimitCloth };
+    private static BasisSettingsBinding<bool>[] EffectsLimits => new[] { BasisSettingsDefaults.UsePerfLimitParticleSystems, BasisSettingsDefaults.UsePerfLimitTrailRenderers, BasisSettingsDefaults.UsePerfLimitLineRenderers };
+    private static BasisSettingsBinding<bool>[] RuntimeLimits => new[] { BasisSettingsDefaults.UsePerfLimitAnimators, BasisSettingsDefaults.UsePerfLimitCilboxBehaviours };
+
+    private static void ShowCount(PanelSectionToggle section, BasisSettingsBinding<bool>[] limits)
+    {
+        SettingsProviderGraphicsRows.ShowState(section, () => SettingsProviderGraphicsRows.CountOn(limits), limits);
+    }
+
+    private static void ShowLimitsState(PanelSectionToggle section)
+    {
+        BasisSettingsBinding<bool>[] limits = GeometryLimits.Concat(MeshesLimits).Concat(PhysicsLimits).Concat(EffectsLimits).Concat(RuntimeLimits).ToArray();
+        string State() => BasisAvatarPerformanceLimits.BypassAllLimits
+            ? BasisLocalization.Get("settings.graphics.state.paused")
+            : BasisLocalization.Get("settings.graphics.state.limits", SettingsProviderGraphicsRows.On(limits));
+        void Show() => section.SetState(State());
+
+        SettingsProviderGraphicsRows.ShowState(section, State, limits);
+        BasisAvatarPerformanceLimits.OnBypassChanged += Show;
+        section.OnInstanceReleased += () => BasisAvatarPerformanceLimits.OnBypassChanged -= Show;
+    }
+
+    /// <summary>What saves work on jiggle bones by distance. None of it blocks anything, so it belongs to the avatars and not to the limits.</summary>
+    internal static void BuildJiggleSection(RectTransform parent, RectTransform page)
+    {
+        _layoutRoot = page;
+        PanelSectionToggle section = null;
+        section = PanelSectionToggleHelpers.CreateDeferredLongSection(parent, BasisLocalization.Get("settings.graphics.group.jiggle"), JiggleRows,
+            _ => PanelSectionToggleHelpers.RebuildSectionLayout(section, page), BasisFrameCostSide.Cpu);
+        section.Descriptor.AddSearchWords("settings.perf.intro.title");
     }
 
     // Walks out from the card that changed to the page, so each nested group (limits sit two
@@ -279,8 +336,6 @@ public static partial class SettingsProviderPerformanceLimits
         }
     }
 
-    // Master toggle + three distance thresholds for distance-based jiggle collider reduction.
-    // The sliders only show while the feature is on, matching AddLimitPair's reveal behaviour.
     private static IEnumerator PhysicsRows(RectTransform rows)
     {
         AddLimitPair(rows,
@@ -312,7 +367,10 @@ public static partial class SettingsProviderPerformanceLimits
             toggleTooltip: BasisLocalization.Get("settings.perf.cloth.toggle.tooltip"),
             sliderTooltip: BasisLocalization.Get("settings.perf.cloth.slider.tooltip"));
         yield return null;
+    }
 
+    private static IEnumerator JiggleRows(RectTransform rows)
+    {
         PanelToggle jiggleFrustumToggle = PanelToggle.CreateNewEntry(rows);
         jiggleFrustumToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.perf.jiggleFrustumCull.toggle"));
         jiggleFrustumToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.perf.jiggleFrustumCull.toggle.tooltip"));
@@ -378,6 +436,8 @@ public static partial class SettingsProviderPerformanceLimits
         yield return null;
     }
 
+    // Master toggle + three distance thresholds for distance-based jiggle collider reduction.
+    // The sliders only show while the feature is on, matching AddLimitPair's reveal behaviour.
     private static void AddJiggleColliderLodControls(Component parent)
     {
         PanelToggle toggle = PanelToggle.CreateNewEntry(parent);

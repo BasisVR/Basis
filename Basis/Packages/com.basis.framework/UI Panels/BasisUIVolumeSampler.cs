@@ -67,19 +67,9 @@ public class BasisUIVolumeSampler : MonoBehaviour
 
         TryUnsubscribe(); // in case we were already wired
 
-        if (RemotePlayer == null ||RemotePlayer.NetworkReceiver == null ||
-            RemotePlayer.NetworkReceiver.AudioReceiverModule == null ||
-            RemotePlayer.NetworkReceiver.AudioReceiverModule.BasisRemoteVisemeAudioDriver == null)
-        {
-            // Remote stream not available (yet).
-            return;
-        }
         // Drive UI
         fill.fillAmount = smoothed;
         fill.color = colorByLevel.Evaluate(smoothed);
-
-        RemotePlayer.NetworkReceiver.AudioReceiverModule.BasisRemoteVisemeAudioDriver.AudioData += OnAudio;
-        subscribed = true;
 
         float span = Mathf.Max(0.0001f, slider.maxValue - slider.minValue);
 
@@ -114,6 +104,19 @@ public class BasisUIVolumeSampler : MonoBehaviour
             rt.anchoredPosition = Vector2.zero;
             // Make sure DefaultTick has a LayoutElement or fixed width so it’s visible.
         }
+    }
+    // A page behind another tab is switched off, which ends the subscription, and the stream can come after the page.
+    void TrySubscribe()
+    {
+        if (subscribed || RemotePlayer == null || RemotePlayer.NetworkReceiver == null ||
+            RemotePlayer.NetworkReceiver.AudioReceiverModule == null ||
+            RemotePlayer.NetworkReceiver.AudioReceiverModule.BasisRemoteVisemeAudioDriver == null)
+        {
+            return;
+        }
+        instantaneousRms = instantaneousPeak = 0f;
+        RemotePlayer.NetworkReceiver.AudioReceiverModule.BasisRemoteVisemeAudioDriver.AudioData += OnAudio;
+        subscribed = true;
     }
     void OnDisable() => TryUnsubscribe();
     void OnDestroy() => TryUnsubscribe();
@@ -159,6 +162,8 @@ public class BasisUIVolumeSampler : MonoBehaviour
 
     void Update()
     {
+        TrySubscribe();
+
         // Map current measurement to target normalized 0..1 (can exceed 1 before clamp for overdrive detection)
         float targetUnit = RmsToUnit(instantaneousRms);
         float targetClamped = Mathf.Clamp01(targetUnit);

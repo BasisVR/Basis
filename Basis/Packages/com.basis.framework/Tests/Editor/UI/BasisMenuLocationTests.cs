@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Basis.BasisUI;
-using Basis.Scripts.BasisSdk.Players;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -60,7 +59,7 @@ namespace Basis.Tests.UI
         {
             Assert.That(BasisMenuLocation.MenuKey(typeof(Basis.BasisUI.SettingsProvider)), Is.EqualTo("settings"));
             Assert.That(BasisMenuLocation.MenuKey(typeof(CalibrationProvider)), Is.EqualTo("calibration"));
-            Assert.That(BasisMenuLocation.MenuKey(typeof(IndividualPlayerProvider)), Is.EqualTo("individualplayer"));
+            Assert.That(BasisMenuLocation.MenuKey(typeof(UserListProvider)), Is.EqualTo("userlist"));
             Assert.That(BasisMenuLocation.MenuKey(typeof(BasisSampleFeaturePanelProvider)), Is.EqualTo("samplefeature"));
             Assert.That(BasisMenuLocation.MenuKey(null), Is.Null);
         }
@@ -245,11 +244,14 @@ namespace Basis.Tests.UI
         [Test]
         public void NothingOnAPlayersPageCanBeShared()
         {
-            WithOpenPanel(new IndividualPlayerProvider(), () =>
+            WithOpenPanel(new UserListProvider(), () =>
             {
-                AssertNoShare(Toggle(_content, BasisLocalization.Get(RowKey)));
-                AssertNoShare(Toggle(_content, SomebodysName));
-                AssertNoShare(PanelSectionToggleHelpers.CreateDeferredBoxedSection(_content, BasisLocalization.Get(SectionKey), _ => { }, _ => { }));
+                RectTransform page = (RectTransform)IndividualPlayerProvider.PlayerPage.Create(_content, 0f).transform;
+                AssertNoShare(Toggle(page, BasisLocalization.Get(RowKey)));
+                AssertNoShare(Toggle(page, SomebodysName));
+                AssertNoShare(PanelSectionToggleHelpers.CreateDeferredBoxedSection(page, BasisLocalization.Get(SectionKey), _ => { }, _ => { }));
+
+                Assert.That(BasisMenuLocation.IsOnOpenPanel(Toggle(_content, BasisLocalization.Get(RowKey))), Is.True, "the list beside it still can");
             });
         }
 
@@ -287,11 +289,10 @@ namespace Basis.Tests.UI
             Assert.That(sent, Does.Not.Contain(SomebodysName));
         }
 
-        /// <summary>The menu with a bare panel around the content of these tests, as if the provider had opened it for somebody.</summary>
+        /// <summary>The menu with a bare panel around the content of these tests, as if the provider had opened it.</summary>
         private void WithOpenPanel(BasisMenuActionProvider<BasisMainMenu> provider, Action body)
         {
             BasisMenuBase<BasisMainMenu> previous = BasisMenuBase<BasisMainMenu>.Instance;
-            BasisRemotePlayer previousPlayer = IndividualPlayerProvider.remotePlayer;
             BasisMainMenu menu = (BasisMainMenu)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(BasisMainMenu));
             GameObject panelObject = new GameObject("Panel", typeof(RectTransform));
             _roots.Add(panelObject);
@@ -300,7 +301,6 @@ namespace Basis.Tests.UI
             panel.Descriptor.ContentParent = _content;
             try
             {
-                IndividualPlayerProvider.remotePlayer = new BasisRemotePlayer { UUID = SomebodysUuid, DisplayName = SomebodysName, SafeDisplayName = SomebodysName };
                 menu.ActiveMenu = panel;
                 menu.ActiveProvider = provider;
                 BasisMenuBase<BasisMainMenu>.Instance = menu;
@@ -309,7 +309,6 @@ namespace Basis.Tests.UI
             finally
             {
                 BasisMenuBase<BasisMainMenu>.Instance = previous;
-                IndividualPlayerProvider.remotePlayer = previousPlayer;
             }
         }
 

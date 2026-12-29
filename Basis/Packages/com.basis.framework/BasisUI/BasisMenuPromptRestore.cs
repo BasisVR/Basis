@@ -1,5 +1,6 @@
 using Unity.Scripting.LifecycleManagement;
 using System.Collections.Generic;
+using Basis.Scripts.BasisSdk.Players;
 using TMPro;
 using UnityEngine.UI;
 
@@ -23,6 +24,7 @@ namespace Basis.BasisUI
     {
         private static BasisMenuInstance _owner;
         private static string _providerTitle = string.Empty;
+        private static IBasisPlayer _player;
         private static bool _keyboardWasOpen;
         private static InputField _keyboardInputField;
         private static TMP_InputField _keyboardTMPInputField;
@@ -45,6 +47,7 @@ namespace Basis.BasisUI
             if (!keyboard && string.IsNullOrEmpty(providerTitle) && HasSnapshot) return;
 
             _providerTitle = providerTitle;
+            _player = UserListProvider.ChosenPlayer;
             _keyboardWasOpen = keyboard;
             _keyboardInputField = keyboard ? BasisMenuVirtualKeyboardPanel.Instance.InputField : null;
             _keyboardTMPInputField = keyboard ? BasisMenuVirtualKeyboardPanel.Instance.TMPInputField : null;
@@ -65,6 +68,7 @@ namespace Basis.BasisUI
         {
             _owner = null;
             _providerTitle = string.Empty;
+            _player = null;
             _keyboardWasOpen = false;
             _keyboardInputField = null;
             _keyboardTMPInputField = null;
@@ -83,6 +87,7 @@ namespace Basis.BasisUI
             if (live == null || live != _owner || live.PanelRoot == null) return;
 
             string providerTitle = _providerTitle;
+            IBasisPlayer player = _player;
             bool keyboard = _keyboardWasOpen;
             InputField inputField = _keyboardInputField;
             TMP_InputField tmpInputField = _keyboardTMPInputField;
@@ -92,6 +97,10 @@ namespace Basis.BasisUI
             // types into — the order the user had them in.
             if (!string.IsNullOrEmpty(providerTitle) && BasisMainMenu.ActiveMenuTitle != providerTitle)
             {
+                if (player != null && !player.IsDestroyed)
+                {
+                    UserListProvider.OpenNextOn(player);
+                }
                 RunProvider(providerTitle);
             }
 

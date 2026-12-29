@@ -11,8 +11,7 @@ namespace Basis.BasisUI
     public partial class UserListProvider
     {
         /// <summary>
-        /// What only a moderator has in this window: a row of tools above the players, their own card to click,
-        /// and announcing players marked. All of it comes and goes with the permission while the window is open.
+        /// What only a moderator has in this window: a row of tools above the players and announcing players marked. All of it comes and goes with the permission while the window is open.
         /// </summary>
         private sealed partial class UserListController
         {
@@ -93,10 +92,6 @@ namespace Basis.BasisUI
                     return;
                 }
 
-                foreach (var kvp in _entries)
-                {
-                    if (kvp.Value.Button != null) ApplyInteractable(kvp.Value);
-                }
                 _titlesDirty = true;
                 _rosterDirty = true;
                 RebuildGridLayout();
@@ -121,7 +116,7 @@ namespace Basis.BasisUI
                 {
                     PanelButton byUuid = CreateTool(row, AddressableAssets.Sprites.Admin, "settings.moderator.byUuid");
                     byUuid.Descriptor.SetTooltip(BasisLocalization.Get("settings.moderator.byUuid.tooltip"));
-                    byUuid.OnClicked += () => _ = ShowPlayerDialogAsync(null);
+                    byUuid.OnClicked += () => _ = ShowPlayerDialogAsync();
                 }
 
                 _autoRefreshTool = CreateTool(row, AddressableAssets.Sprites.Clock, "settings.moderator.autoRefresh");
@@ -141,6 +136,7 @@ namespace Basis.BasisUI
 
                 SettingsProvider.BuildPackageSections(SettingsPackageSlot.Moderator, _tools.Rect, page);
                 _tools.Relayout();
+                _tools.gameObject.SetActive(_chosen == null);
             }
 
             private void ShowAutoRefresh()
@@ -194,17 +190,11 @@ namespace Basis.BasisUI
                     PlayerModerationTools.BuildEveryoneRows);
             }
 
-            /// <summary>For a UUID to type in, for the local player, and for a card whose player has left.</summary>
-            private Task ShowPlayerDialogAsync(BasisNetworkPlayer player)
+            /// <summary>For a UUID to type in.</summary>
+            private Task ShowPlayerDialogAsync()
             {
-                string title = player != null ? player.SafeDisplayName : BasisLocalization.Get("settings.admin.target");
-                string uuid = player != null ? player.Player.UUID : string.Empty;
-                if (uuid.Length > 0)
-                {
-                    SettingsProviderAdminTab.SelectedPlayerUuid = uuid;
-                }
-                return ShowToolDialogAsync(string.IsNullOrEmpty(title) ? BasisLocalization.Get("ui.unknown") : title,
-                    AddressableAssets.Sprites.Admin, column => PlayerModerationTools.BuildPlayerRows(column, uuid, true));
+                return ShowToolDialogAsync(BasisLocalization.Get("settings.admin.target"), AddressableAssets.Sprites.Admin,
+                    column => PlayerModerationTools.BuildPlayerRows(column, string.Empty, PlayerModerationTools.PlayerRows.Typed));
             }
 
             private async Task ShowToolDialogAsync(string title, string icon, System.Action<PlayerModerationTools.ModerationColumn> build)

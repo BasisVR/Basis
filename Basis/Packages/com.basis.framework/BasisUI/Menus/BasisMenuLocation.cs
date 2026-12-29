@@ -332,15 +332,25 @@ namespace Basis.BasisUI
         private static bool IsTitled(PanelComponent control, string[] texts)
         {
             int last = texts.Length - 1;
-            if (TitleOf(control) != texts[last]) return false;
+            if (TitleOf(control) != texts[last] && !WasTitled(control, texts)) return false;
             Transform node = control.transform;
             for (int i = last - 1; i >= 0; i--)
             {
                 PanelSectionToggle section = PanelSectionToggle.GetOwningSection(node);
-                if (TitleOf(section) != texts[i]) return false;
+                if (TitleOf(section) != texts[i] && (section == null || section.Descriptor == null || !section.Descriptor.WasTitled(texts[i]))) return false;
                 node = section.transform;
             }
             return true;
+        }
+
+        /// <summary>
+        /// A link from before a row or a section got a new name. The old name of a nested section, which may be as plain as
+        /// Advanced, only counts together with the section it was in.
+        /// </summary>
+        private static bool WasTitled(PanelComponent control, string[] texts)
+        {
+            return control != null && control.Descriptor != null && control.Descriptor.WasTitled(texts[texts.Length - 1])
+                && (texts.Length > 1 || !(control is PanelSectionToggle) || PanelSectionToggle.GetOwningSection(control.transform) == null);
         }
 
         internal static string TitleOf(PanelComponent component)

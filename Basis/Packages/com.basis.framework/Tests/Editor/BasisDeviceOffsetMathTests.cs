@@ -1,4 +1,7 @@
+using System.Runtime.CompilerServices;
 using Basis.Scripts.Device_Management;
+using Basis.Scripts.Device_Management.Devices;
+using Basis.Scripts.Device_Management.Devices.Simulation;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -27,6 +30,28 @@ namespace Basis.Tests.Devices
         {
             float dot = Mathf.Abs((expected.x * actual.x) + (expected.y * actual.y) + (expected.z * actual.z) + (expected.w * actual.w));
             Assert.That(dot, Is.GreaterThan(1f - RotationTolerance), $"expected ({expected.x}, {expected.y}, {expected.z}, {expected.w}) but was ({actual.x}, {actual.y}, {actual.z}, {actual.w})");
+        }
+
+        private sealed class StubController : BasisInputController
+        {
+            public override void LateDoPollData() { }
+            public override void ShowTrackedVisual() { }
+            public override void PlayHaptic(float duration = 0.25f, float amplitude = 0.5f, float frequency = 0.5f) { }
+            public override void PlaySoundEffect(string SoundEffectName, float Volume) { }
+        }
+
+        [Test]
+        public void OnlyAControllerHasAHandAndAPointerOffset()
+        {
+            // Never touched as components, only asked what they are.
+            BasisInput controller = (BasisInput)RuntimeHelpers.GetUninitializedObject(typeof(StubController));
+            BasisInput tracker = (BasisInput)RuntimeHelpers.GetUninitializedObject(typeof(BasisInputXRSimulate));
+            Assert.That(BasisDeviceOffsets.HandKey(controller, "touch|LeftHand"), Is.EqualTo("touch|LeftHand|AvatarHand"));
+            Assert.That(BasisDeviceOffsets.PointerKey(controller, "touch|LeftHand"), Is.EqualTo("touch|LeftHand|Pointer"));
+            Assert.That(BasisDeviceOffsets.HandKey(tracker, "tracker|Hips"), Is.Null);
+            Assert.That(BasisDeviceOffsets.PointerKey(tracker, "tracker|Hips"), Is.Null);
+            Assert.That(BasisDeviceOffsets.HandKey(controller, null), Is.Null);
+            Assert.That(BasisDeviceOffsets.PointerKey(controller, null), Is.Null);
         }
 
         // The wrist bones of SteamVR's own rest pose, and what BasisOpenVRInputController turns them by for the avatar.

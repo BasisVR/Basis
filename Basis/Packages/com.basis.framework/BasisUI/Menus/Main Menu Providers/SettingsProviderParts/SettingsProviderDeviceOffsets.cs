@@ -213,6 +213,7 @@ namespace Basis.BasisUI
             {
                 PanelButton button = PanelButton.CreateNew(PanelButton.ButtonStyles.StandardButton, row.TabButtonParent);
                 button.Descriptor.SetTitle("<b><color=#" + ColorUtility.ToHtmlStringRGB(BasisDeviceOffsetEditor.AxisColor(axis)) + ">" + AxisNames[axis] + "</color></b>");
+                button.ButtonStyling.SetIndicatorStyle("Indicator");
                 button.Descriptor.SetTooltip(tooltip);
                 buttons[axis] = button;
             }

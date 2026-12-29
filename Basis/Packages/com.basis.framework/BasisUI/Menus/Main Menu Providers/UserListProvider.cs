@@ -18,7 +18,7 @@ namespace Basis.BasisUI
     /// <summary>
     /// Main menu provider that displays a searchable grid of all connected players.
     /// Search matches against both display name and UUID.
-    /// Clicking a remote player opens their IndividualPlayerProvider panel.
+    /// Clicking a player opens their page beside the list.
     /// </summary>
     public partial class UserListProvider : BasisMenuActionProvider<BasisMainMenu>
     {
@@ -36,9 +36,12 @@ namespace Basis.BasisUI
         public override bool Hidden => !BasisNetworkConnection.LocalPlayerIsConnected;
 
         private UserListController _controller;
+        private IBasisPlayer _openOn;
 
         public override void RunAction()
         {
+            IBasisPlayer openOn = _openOn;
+            _openOn = null;
             if (BasisMainMenu.ActiveMenuTitle == Title)
             {
                 BasisMainMenu.Instance.ActiveMenu.ReleaseInstance();
@@ -50,7 +53,6 @@ namespace Basis.BasisUI
                 BasisMenuPanel.PanelStyles.Page);
             BoundButton?.BindActiveStateToAddressablesInstance(panel);
 
-            // Vertical scrollable page (same pattern as IndividualPlayerProvider)
             PanelTabPage tab = PanelTabPage.CreateVertical(panel.Descriptor.ContentParent);
             tab.Descriptor.SetTitle(BasisLocalization.Get("menu.provider.players"));
             tab.Descriptor.SetIcon(AddressableAssets.Sprites.Avatars);
@@ -84,7 +86,8 @@ namespace Basis.BasisUI
             _controller.SortDropdown = sortDropdown;
             _controller.TabDescriptor = tab.Descriptor;
             _controller.Panel = panel;
-            _controller.Initialize();
+            _controller.List = tab.rectTransform;
+            _controller.Initialize(openOn);
 
             panel.Descriptor.ForceRebuild();
         }
@@ -96,6 +99,31 @@ namespace Basis.BasisUI
 
         // ======== Helpers ========
 
+        /// <summary>
+        /// Connector of the avatar this player is really running, or null while they are on the
+        /// loading or fallback avatar (out of range, blocked, hidden, still downloading), which
+        /// costs the same for everyone and should not rank against real avatars.
+        /// </summary>
+        private static BasisBundleConnector LoadedAvatarConnector(IBasisPlayer p)
+        {
+            if (p == null || p.IsConsideredFallBackAvatar || p.AvatarMetaData == null) return null;
+            if (p is BasisRemotePlayer remote && remote.IsBlockedByPerformance) return null;
+            return p.AvatarMetaData.BasisBundleConnector;
+        }
+
+        /// <summary>What the avatar this player is running is made of, or nothing.</summary>
+        internal static string AvatarCostText(IBasisPlayer player)
+        {
+            BasisBundleConnector connector = LoadedAvatarConnector(player);
+            if (connector == null)
+            {
+                return string.Empty;
+            }
+            BasisBundleConnector.BasisMetaData meta = connector.MetaData;
+            return BasisLocalization.Get("menu.players.avatarCost",
+                meta.TrianglesCount.ToString("N0"), meta.MaterialCount, BasisAvatarTextureStats.FormatBytes(meta.TextureMemoryBytes));
+        }
+
         // A player has no thumbnail, so the cards are sized for an icon and a name
         // rather than for the library's 200x250 cover art.
         private static readonly Vector2 CardSize = new Vector2(300f, 100f);
@@ -105,9 +133,11 @@ namespace Basis.BasisUI
         // rather than being centred on top of it.
         private const float CardIconStripWidth = 68f;
 
-        // Right-hand strip of the card reserved for the distance chip and the arrow, and the pin's place left of it.
-        private const float CardInfoStripWidth = 112f;
-        private const float CardPinStripWidth = 32f;
+        private const float CardEdge = 12f;
+
+        // The line under the name reserved for the distance chip and the pin. Two lines of a name fit above it.
+        private const float CardInfoLineHeight = 33f;
+        private const float CardNameTop = 3f;
 
         private static RectTransform BuildPlayerGrid(RectTransform parent)
         {
@@ -136,30 +166,29 @@ namespace Basis.BasisUI
             return gridRect;
         }
 
-        /// <summary>
-        /// Distance chip in the card's top-left corner, the same overlay treatment
-        /// LibraryProvider gives its stack count. Returns the label so the refresh
-        /// tick can rewrite it without walking the hierarchy.
-        /// </summary>
-        private static TextMeshProUGUI AddInfoChip(PanelButton buttonPanel)
+        /// <summary>Distance chip under the name. Returns the label so the refresh tick can rewrite it without walking the hierarchy.</summary>
+        private static TextMeshProUGUI AddInfoChip(PanelButton buttonPanel) =>
+            AddCardLabel(buttonPanel, "Info Chip", new Vector2(0f, 0f), new Vector2(109f, 20f), new Vector2(82f, 24f), new Color(0f, 0f, 0f, 0.6f), UiLook.ChipRadius, 17f);
+
+        private static TextMeshProUGUI AddCardLabel(PanelButton buttonPanel, string name, Vector2 anchor, Vector2 position, Vector2 size, Color color, float radius, float fontSize)
         {
             PanelElementDescriptor desc = buttonPanel.Descriptor;
 
-            GameObject chipGo = new GameObject("Info Chip", typeof(RectTransform));
-            RectTransform rt = (RectTransform)chipGo.transform;
+            GameObject boxGo = new GameObject(name, typeof(RectTransform));
+            RectTransform rt = (RectTransform)boxGo.transform;
             rt.SetParent(desc.rectTransform, false);
-            rt.anchorMin = new Vector2(1, 0.5f);
-            rt.anchorMax = new Vector2(1, 0.5f);
+            rt.anchorMin = anchor;
+            rt.anchorMax = anchor;
             rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(-68, 0);
-            rt.sizeDelta = new Vector2(76, 34);
+            rt.anchoredPosition = position;
+            rt.sizeDelta = size;
 
-            Image background = chipGo.AddComponent<Image>();
-            background.color = new Color(0f, 0f, 0f, 0.6f);
+            Image background = boxGo.AddComponent<Image>();
+            background.color = color;
             background.raycastTarget = false;
-            UiShape.Round(background);
+            UiShape.Round(background, radius);
 
-            LayoutElement layoutElement = chipGo.AddComponent<LayoutElement>();
+            LayoutElement layoutElement = boxGo.AddComponent<LayoutElement>();
             layoutElement.ignoreLayout = true;
 
             GameObject textGo = new GameObject("Value", typeof(RectTransform));
@@ -167,8 +196,8 @@ namespace Basis.BasisUI
             textRt.SetParent(rt, false);
             textRt.anchorMin = Vector2.zero;
             textRt.anchorMax = Vector2.one;
-            textRt.offsetMin = Vector2.zero;
-            textRt.offsetMax = Vector2.zero;
+            textRt.offsetMin = new Vector2(6f, 0f);
+            textRt.offsetMax = new Vector2(-6f, 0f);
 
             TextMeshProUGUI label = textGo.AddComponent<TextMeshProUGUI>();
             if (desc.TitleLabel != null)
@@ -177,10 +206,10 @@ namespace Basis.BasisUI
                 label.fontSharedMaterial = desc.TitleLabel.fontSharedMaterial;
                 label.color = desc.TitleLabel.color;
             }
-            label.fontSize = 22;
+            label.fontSize = fontSize;
             label.enableAutoSizing = true;
-            label.fontSizeMin = 14;
-            label.fontSizeMax = 22;
+            label.fontSizeMin = 12f;
+            label.fontSizeMax = fontSize;
             label.alignment = TextAlignmentOptions.Center;
             label.raycastTarget = false;
             label.richText = false;
@@ -205,24 +234,7 @@ namespace Basis.BasisUI
             AddOverlayIcon(buttonPanel, spriteAddress, new Vector2(0, 0.5f), new Vector2(36, 0), 40f);
 
         private static PanelImage AddPinIcon(PanelButton buttonPanel) =>
-            AddOverlayIcon(buttonPanel, AddressableAssets.Sprites.Pin, new Vector2(1, 0.5f), new Vector2(-124, 0), 28f);
-
-        /// <summary>The arrow at the right end of a card that opens something.</summary>
-        private static GameObject AddOpenArrow(PanelButton buttonPanel)
-        {
-            PanelElementDescriptor desc = buttonPanel.Descriptor;
-            TextMeshProUGUI arrow = PanelSectionToggle.CreateArrow(desc.rectTransform, desc.TitleLabel);
-            arrow.gameObject.name = "Open Arrow";
-            RectTransform rect = arrow.rectTransform;
-            rect.anchorMin = new Vector2(1, 0.5f);
-            rect.anchorMax = new Vector2(1, 0.5f);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = new Vector2(-16, 0);
-            rect.sizeDelta = new Vector2(24, 24);
-            rect.localRotation = Quaternion.Euler(0f, 0f, PanelSectionToggle.CollapsedArrowAngle);
-            arrow.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            return arrow.gameObject;
-        }
+            AddOverlayIcon(buttonPanel, AddressableAssets.Sprites.Pin, new Vector2(0, 0), new Vector2(168, 20), 22f);
 
         [NoAutoStaticsCleanup] private static readonly Dictionary<string, (string IconAddress, string LabelKey)> registeredPlatforms = new Dictionary<string, (string IconAddress, string LabelKey)>(StringComparer.OrdinalIgnoreCase);
         public static void RegisterPlatform(string platform, string iconAddress, string labelKey)
@@ -283,8 +295,6 @@ namespace Basis.BasisUI
             public PanelButton Button;
             public GameObject ChipRoot;
             public TextMeshProUGUI InfoLabel;
-            public GameObject OpenArrow;
-            public CanvasGroup CanvasGroup;
 
             // Both overlays are created on demand: the pin is off for almost every player, and
             // an unknown platform has no sprite at all. Creating them up front and hiding them
@@ -354,7 +364,7 @@ namespace Basis.BasisUI
             private float _refreshTimer;
             private const float RefreshInterval = 0.5f;
 
-            public void Initialize()
+            public void Initialize(IBasisPlayer openOn)
             {
                 _comparison = CompareForCurrentSort;
 
@@ -369,6 +379,7 @@ namespace Basis.BasisUI
 
                 _rosterDirty = true;
                 _headerDirty = true;
+                Choose(openOn);
                 Flush();
             }
 
@@ -435,6 +446,7 @@ namespace Basis.BasisUI
                 _headerDirty = false;
 
                 if (rosterChanged || orderChanged || filterChanged) RebuildGridLayout();
+                if (_revealChosen) RevealChosenCard();
             }
 
             private void OnRemoteJoined(BasisNetworkPlayer netPlayer, BasisRemotePlayer _) => OnRosterChanged();
@@ -450,6 +462,7 @@ namespace Basis.BasisUI
             {
                 if (!_entries.TryGetValue(playerId, out PlayerEntry entry) || entry.Button == null || entry.NetPlayer == null) return;
                 ApplyTitle(entry);
+                if (IsChosen(entry)) ShowWindowTitle();
                 if (_sortMode == SortMode.Name) _orderDirty = true;
                 _filterDirty = true;
             }
@@ -561,7 +574,7 @@ namespace Basis.BasisUI
                 // same frame.
                 int budget = _lastAddFrame == Time.frameCount
                     ? 0
-                    : _entries.Count == 0 ? FirstFrameCards : CardsPerFrame;
+                    : _entries.Count == 0 && _chosen == null ? FirstFrameCards : CardsPerFrame;
 
                 bool complete = true;
                 for (int i = 0; i < _orderBuffer.Count; i++)
@@ -631,10 +644,11 @@ namespace Basis.BasisUI
             {
                 PanelButton btn = PanelButton.CreateNew(GridParent);
                 if (btn == null) return null;
+                btn.ButtonStyling.SetIndicatorStyle("Indicator");
 
                 if (btn.Descriptor.TitleLabel != null)
                 {
-                    btn.Descriptor.TitleLabel.margin = new Vector4(CardIconStripWidth, 0f, CardInfoStripWidth, 0f);
+                    btn.Descriptor.TitleLabel.margin = new Vector4(CardIconStripWidth, 0f, CardEdge, 0f);
                     btn.Descriptor.TitleLabel.alignment = TextAlignmentOptions.Left;
                     btn.Descriptor.TitleLabel.overflowMode = TextOverflowModes.Ellipsis;
                 }
@@ -643,7 +657,6 @@ namespace Basis.BasisUI
                 {
                     Button = btn,
                     InfoLabel = AddInfoChip(btn),
-                    OpenArrow = AddOpenArrow(btn),
                     LastDistanceTenths = int.MinValue,
                 };
                 // Its title is somebody's name, also where the menu happens to have the same word.
@@ -674,7 +687,8 @@ namespace Basis.BasisUI
 
                 ApplyPlatformIcon(entry, GetPlatformIconAddress(p != null ? p.PlayerPlatform : string.Empty));
 
-                ApplyInteractable(entry);
+                ApplyChosen(entry);
+                if (IsChosen(entry)) _revealChosen = true;
 
                 entry.Visible = true;
                 entry.Button.gameObject.SetActive(true);
@@ -682,23 +696,9 @@ namespace Basis.BasisUI
                 RefreshCard(entry);
             }
 
-            private void ApplyInteractable(PlayerEntry entry)
+            private void ApplyChosen(PlayerEntry entry)
             {
-                // Nobody has a page about themselves, but a moderator can act on themselves too.
-                bool usable = !entry.IsLocal || _canActByUuid;
-                entry.Button.ButtonComponent.interactable = usable;
-                entry.OpenArrow.SetActive(usable);
-                if (!usable) EnsureCanvasGroup(entry).alpha = 0.4f;
-                else if (entry.CanvasGroup != null) entry.CanvasGroup.alpha = 1f;
-            }
-
-            private static CanvasGroup EnsureCanvasGroup(PlayerEntry entry)
-            {
-                if (entry.CanvasGroup != null) return entry.CanvasGroup;
-                if (!entry.Button.TryGetComponent(out CanvasGroup group))
-                    group = entry.Button.gameObject.AddComponent<CanvasGroup>();
-                entry.CanvasGroup = group;
-                return group;
+                entry.Button.ButtonStyling.ShowIndicator(IsChosen(entry));
             }
 
             private static void ApplyPlatformIcon(PlayerEntry entry, string address)
@@ -792,12 +792,10 @@ namespace Basis.BasisUI
                     AppendPart(FormatJoinedAgo(netPlayer.JoinTime));
                 }
 
-                BasisBundleConnector connector = LoadedAvatarConnector(p);
-                if (connector != null)
+                string avatarCost = AvatarCostText(p);
+                if (avatarCost.Length > 0)
                 {
-                    BasisBundleConnector.BasisMetaData meta = connector.MetaData;
-                    AppendPart(BasisLocalization.Get("menu.players.avatarCost",
-                        meta.TrianglesCount.ToString("N0"), meta.MaterialCount, BasisAvatarTextureStats.FormatBytes(meta.TextureMemoryBytes)));
+                    AppendPart(avatarCost);
                 }
 
                 if (p != null && BasisNetworkModeration.LocalPlayerIsModerator())
@@ -857,18 +855,13 @@ namespace Basis.BasisUI
                 }
             }
 
-            private static void RefreshCard(PlayerEntry entry)
+            private void RefreshCard(PlayerEntry entry)
             {
                 if (entry.Button == null || entry.NetPlayer == null) return;
 
                 if (entry.IsPinned && entry.PinIcon == null) entry.PinIcon = AddPinIcon(entry.Button);
                 if (entry.PinIcon != null && entry.PinIcon.gameObject.activeSelf != entry.IsPinned)
                     entry.PinIcon.gameObject.SetActive(entry.IsPinned);
-                if (entry.Button.Descriptor.TitleLabel != null)
-                {
-                    entry.Button.Descriptor.TitleLabel.margin = new Vector4(CardIconStripWidth, 0f, CardInfoStripWidth + (entry.IsPinned ? CardPinStripWidth : 0f), 0f);
-                }
-
                 if (entry.ChipRoot == null) return;
 
                 IBasisPlayer p = entry.NetPlayer.Player;
@@ -876,6 +869,11 @@ namespace Basis.BasisUI
                 bool showChip = !entry.IsLocal && BasisLocalCameraDriver.HasInstance
                     && TryGetRemotePosition(p, out remotePos);
                 if (entry.ChipRoot.activeSelf != showChip) entry.ChipRoot.SetActive(showChip);
+                if (entry.Button.Descriptor.TitleLabel != null)
+                {
+                    bool infoLine = showChip || entry.IsPinned;
+                    entry.Button.Descriptor.TitleLabel.margin = new Vector4(CardIconStripWidth, infoLine ? CardNameTop : 0f, CardEdge, infoLine ? CardInfoLineHeight : 0f);
+                }
                 if (!showChip) return;
 
                 float dist = Vector3.Distance(BasisLocalCameraDriver.Position, remotePos);
@@ -919,18 +917,6 @@ namespace Basis.BasisUI
             private readonly Dictionary<int, float> _sortDistanceKeys = new Dictionary<int, float>();
             private readonly Dictionary<int, string> _sortPlatformKeys = new Dictionary<int, string>();
             private readonly Dictionary<int, float> _sortCostKeys = new Dictionary<int, float>();
-
-            /// <summary>
-            /// Connector of the avatar this player is really running, or null while they are on the
-            /// loading or fallback avatar (out of range, blocked, hidden, still downloading), which
-            /// costs the same for everyone and should not rank against real avatars.
-            /// </summary>
-            private static BasisBundleConnector LoadedAvatarConnector(IBasisPlayer p)
-            {
-                if (p == null || p.IsConsideredFallBackAvatar || p.AvatarMetaData == null) return null;
-                if (p is BasisRemotePlayer remote && remote.IsBlockedByPerformance) return null;
-                return p.AvatarMetaData.BasisBundleConnector;
-            }
 
             private static float AvatarCost(IBasisPlayer p)
             {
@@ -1118,16 +1104,8 @@ namespace Basis.BasisUI
             {
                 if (netPlayer == null || netPlayer.Player == null) return;
 
-                if (netPlayer.Player.IsLocal || (_canActByUuid && !IsHere(netPlayer)))
-                {
-                    if (_canActByUuid) _ = ShowPlayerDialogAsync(netPlayer);
-                }
-                else
-                {
-                    if (_moderator) SettingsProviderAdminTab.SelectedPlayerUuid = netPlayer.Player.UUID;
-                    IndividualPlayerProvider.remotePlayer = (BasisRemotePlayer)netPlayer.Player;
-                    BasisMainMenu.OpenWithProvider(IndividualPlayerProvider.StaticTitle);
-                }
+                if (_moderator) SettingsProviderAdminTab.SelectedPlayerUuid = netPlayer.Player.UUID;
+                Choose(netPlayer.Player, _canActByUuid && !IsHere(netPlayer));
             }
         }
     }

@@ -103,6 +103,7 @@ namespace Basis.BasisUI
         public string Description => _description;
         public string Title => _title;
         public string Tooltip => _tooltip;
+        private List<string> _oldTitles;
         public string SearchWords => _searchWords;
         public bool HasHeader => Header;
         public RectTransform ContentParent
@@ -318,6 +319,19 @@ namespace Basis.BasisUI
         {
             _searchWords = _searchWords == null ? words : _searchWords + "\n" + words;
         }
+
+        /// <summary>Text keys this element was titled by before. Search finds it by them, and so does a link shared back then.</summary>
+        public void AddOldTitles(params string[] textKeys)
+        {
+            _oldTitles ??= new List<string>(textKeys.Length);
+            for (int Index = 0; Index < textKeys.Length; Index++)
+            {
+                _oldTitles.Add(BasisLocalization.Get(textKeys[Index]));
+            }
+            AddSearchWords(textKeys);
+        }
+
+        internal bool WasTitled(string text) => _oldTitles != null && _oldTitles.Contains(text);
 
         /// <summary>The row a search result leads to while this one is switched off, such as the choice that shows it.</summary>
         public PanelElementDescriptor SearchStandIn { get; set; }

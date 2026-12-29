@@ -20,38 +20,10 @@ using P2PState = Basis.Scripts.Networking.BasisP2PManager.P2PSessionState;
 
 namespace Basis.BasisUI
 {
+    /// <summary>Everything about one other player: what can be done with them, and the page in the Players window for it.</summary>
     [AutoStaticsCleanup]
-    public partial class IndividualPlayerProvider : BasisMenuActionProvider<BasisMainMenu>, IBasisMenuSharePlace
+    public static partial class IndividualPlayerProvider
     {
-        [RuntimeInitializeOnLoadMethod]
-        public static void AddToMenu()
-        {
-            BasisMenuBase<BasisMainMenu>.AddProvider(new IndividualPlayerProvider());
-        }
-
-        public const string StaticTitleKey = "menu.provider.individualPlayer";
-        public static string StaticTitle => BasisLocalization.Get(StaticTitleKey);
-        public override string Title => StaticTitle;
-        public override string IconAddress => AddressableAssets.Sprites.Calibrate;
-        public override int Order => 80;
-        public override bool Hidden => true;
-
-        // ---- Context (who are we editing?) ----
-        public static BasisRemotePlayer remotePlayer;
-
-        /// <summary>
-        /// Nothing on this page can be shared: where a control is would say who it is about, by name and UUID.
-        /// </summary>
-        public string DescribeSharePlace(PanelComponent control, out string label)
-        {
-            label = null;
-            return BasisMenuLocation.NoSharePlace;
-        }
-
-        public bool OpenSharePlace(string place) => false;
-
-        public RectTransform SharePlaceRoot(string place) => null;
-
         // ======== Static Highlight Beacon (persists across UI open/close) ========
 
         private const float BeaconHeight = 20f;
@@ -76,7 +48,7 @@ namespace Basis.BasisUI
         private const float DefaultVolume = 1.0f;
         private const float UnmuteFallbackVolume = DefaultVolume;
 
-        // ===== Shared player action helpers (used by this panel and UserListProvider rows) =====
+        // ===== Shared player action helpers (used by the page of a player) =====
 
         /// <summary>
         /// Toggle mute for the given player. When muting, the prior volume is snapshotted
@@ -440,53 +412,37 @@ namespace Basis.BasisUI
             };
         }
 
-        public async override void RunAction()
+        /// <summary>
+        /// Fills <paramref name="owner"/>, which shows itself once its first tab stands. All tabs stand at once with empty
+        /// pages; the pages behind the first are filled one per frame. Rows are made while their page is active, so that a
+        /// deferred Awake cannot overwrite the titles set here.
+        /// </summary>
+        internal static async void BuildPage(PlayerPage owner, BasisRemotePlayer remotePlayer)
         {
-            if (BasisMainMenu.ActiveMenuTitle == Title)
+            // The list beside it changes its shape in the frame of the click.
+            await Awaitable.NextFrameAsync();
+            if (IsGone(owner))
             {
-                BasisMainMenu.CloseActivePanel();
                 return;
             }
 
-            var target = remotePlayer;
-            if (target == null)
+            // Per-player settings are read once up front because the Actions tab needs them
+            // before any of the detail tabs that own the same toggles have been built.
+            var settings = await BasisPlayerSettingsManager.RequestPlayerSettings(remotePlayer.UUID);
+            if (IsGone(owner))
             {
-                BasisDebug.LogError("Missing Remote Player Assign Before Calling this Panels Creation!");
                 return;
             }
 
-            BasisMenuPanel panel = BasisMainMenu.CreateActiveMenu(
-                BasisMenuPanel.PanelData.Standard(Title),
-                BasisMenuPanel.PanelStyles.Page);
+            PanelTabGroup tabGroup = PanelTabGroup.CreateNew(owner.transform, LayoutDirection.Vertical);
+            NarrowTabs(tabGroup);
 
-            BoundButton?.BindActiveStateToAddressablesInstance(panel);
-
-            TextMeshProUGUI titleLabel = panel.Descriptor.TitleLabel;
-            if (titleLabel != null) titleLabel.text = target.DisplayName;
-            BasisMenuPanelBack.SetTitle(panel, target.SafeDisplayName);
-
-            // All tabs stand at once with empty pages; the pages behind the first are filled one per
-            // frame. Rows are made while their page is active, so that a deferred Awake cannot
-            // overwrite the titles set here.
-            PanelTabGroup tabGroup = PanelTabGroup.CreateNew(panel.Descriptor.ContentParent, LayoutDirection.Vertical);
-
-            PanelTabPage NewPage(string tabKey, string iconAddress)
-            {
-                PanelTabPage page = PanelTabPage.CreateVertical(tabGroup.Descriptor.ContentParent);
-                page.Descriptor.SetIcon(iconAddress);
-                page.Descriptor.SetTitle(BasisLocalization.Get(tabKey));
-                tabGroup.AddTab(BasisLocalization.Get(tabKey), () => { }, page);
-                if (tabGroup.Pages.Count > 1)
-                {
-                    page.HideImmediate();
-                }
-                return page;
-            }
+            PanelTabPage NewPage(string tabKey, string iconAddress) => AddPage(tabGroup, tabKey, iconAddress);
 
             async Task<bool> BeginPage(PanelTabPage page)
             {
                 await Awaitable.NextFrameAsync();
-                if (panel == null || panel.IsReleased || remotePlayer != target)
+                if (IsGone(owner))
                 {
                     return false;
                 }
@@ -500,6 +456,10 @@ namespace Basis.BasisUI
                 {
                     page.gameObject.SetActive(false);
                 }
+                else
+                {
+                    PanelElementDescriptor.SettleLayout(page.GetComponentInChildren<ScrollRect>(true));
+                }
             }
 
             void RebuildSection(PanelElementDescriptor group, PanelTabPage page)
@@ -508,23 +468,18 @@ namespace Basis.BasisUI
                 PanelElementDescriptor.RebuildLayoutChain(group.ContentParent, page.Descriptor.ContentParent);
             }
 
-            // Per-player settings are read once up front because the Actions tab needs them
-            // before any of the detail tabs that own the same toggles have been built.
-            var settings = await BasisPlayerSettingsManager.RequestPlayerSettings(remotePlayer.UUID);
-            if (panel == null || panel.IsReleased) return;
-
             // Every control the Actions tab duplicates registers its repaint here, so pressing
             // a row on either side leaves the other side showing the truth.
             PlayerActionSync sync = new PlayerActionSync();
 
             PanelTabPage actionsPage = NewPage("menu.individualPlayer.actions", AddressableAssets.Sprites.List);
+            ModerationTab moderation = new ModerationTab(tabGroup, remotePlayer.UUID, PlayerModerationTools.PlayerRows.Here, () => NewPage("settings.tab.moderator", AddressableAssets.Sprites.Admin));
             PanelTabPage playerPage = NewPage("menu.individualPlayer.player", AddressableAssets.Sprites.Information);
             PanelTabPage audioPage = NewPage("settings.tab.audio", AddressableAssets.Sprites.Microphone);
             PanelTabPage chatPage = NewPage("settings.tab.chat", AddressableAssets.Sprites.Clock);
             PanelTabPage networkPage = NewPage("menu.individualPlayer.network", AddressableAssets.Sprites.Network);
             PanelTabPage avatarPage = NewPage("menu.individualPlayer.avatar", AddressableAssets.Sprites.Avatars);
             PanelTabPage blockPage = NewPage("menu.individualPlayer.block", AddressableAssets.Sprites.Locked);
-            ModerationTab moderation = new ModerationTab(tabGroup, target.UUID, () => NewPage("settings.tab.moderator", AddressableAssets.Sprites.Admin));
             PanelTabPage debugPage = NewPage("menu.individualPlayer.debug", AddressableAssets.Sprites.Settings);
 
             // ================= Actions =================
@@ -546,6 +501,21 @@ namespace Basis.BasisUI
             PaintAvatarStatus(remotePlayer, avatarStatusField, avatarStatusTint, false);
 
             BuildActionsPage(actionsPage, remotePlayer, settings, sync);
+            tabGroup.Descriptor.ForceRebuild();
+            PanelElementDescriptor.SettleLayout(actionsPage.GetComponentInChildren<ScrollRect>(true));
+            owner.Show();
+
+            // ================= Moderator =================
+            await Awaitable.NextFrameAsync();
+            if (IsGone(owner))
+            {
+                return;
+            }
+            moderation.Follow(owner, () =>
+            {
+                sync.Announce?.Invoke();
+                sync.Shout?.Invoke();
+            });
 
             // ================= Player =================
             if (!await BeginPage(playerPage))
@@ -684,7 +654,7 @@ namespace Basis.BasisUI
 
             // ---- Create meter UI (Addressables sprite) ----
             MeterRefs meter = await CreateVolumeMeterUIAsync(audioGroup.ContentParent);
-            if (panel == null || panel.IsReleased || meter.Root == null) return;
+            if (IsGone(owner) || meter.Root == null) return;
             audioPage.gameObject.SetActive(true);
 
             // ---- Add sampler and wire UI refs ----
@@ -754,13 +724,6 @@ namespace Basis.BasisUI
                         remotePlayer.IsEffectivelyBlocked ? 0f : value);
                 }
 
-                // remotePlayer is the shared "who are we editing" context, not a capture - it can
-                // have gone null (target left) between this panel opening and the slider firing.
-                if (remotePlayer == null)
-                {
-                    BasisDebug.LogWarning("Individual player volume change dropped: remotePlayer is null (target likely left before the slider fired).");
-                    return;
-                }
                 var s = await BasisPlayerSettingsManager.RequestPlayerSettings(remotePlayer.UUID);
                 s.VolumeLevel = value;
                 await BasisPlayerSettingsManager.SetPlayerSettings(s);
@@ -781,11 +744,6 @@ namespace Basis.BasisUI
 
             normalizeToggle.OnValueChanged += async enabled =>
             {
-                if (remotePlayer == null)
-                {
-                    BasisDebug.LogWarning("Individual player normalize-loudness change dropped: remotePlayer is null (target likely left before the toggle fired).");
-                    return;
-                }
                 var s = await BasisPlayerSettingsManager.RequestPlayerSettings(remotePlayer.UUID);
                 s.NormalizeLoudness = enabled;
                 await BasisPlayerSettingsManager.SetPlayerSettings(s);
@@ -1408,18 +1366,6 @@ namespace Basis.BasisUI
 
             EndPage(blockPage);
 
-            // ================= Moderator =================
-            await Awaitable.NextFrameAsync();
-            if (panel == null || panel.IsReleased || remotePlayer != target)
-            {
-                return;
-            }
-            moderation.Follow(panel, () =>
-            {
-                sync.Announce?.Invoke();
-                sync.Shout?.Invoke();
-            });
-
             // ================= Debug =================
             if (!await BeginPage(debugPage))
             {
@@ -1472,9 +1418,9 @@ namespace Basis.BasisUI
 
             networkGroup.IsolateAsCanvas();
 
-            var updater = panel.gameObject.AddComponent<IndividualPlayerPanelUpdater>();
+            var updater = owner.gameObject.AddComponent<IndividualPlayerPanelUpdater>();
             updater.RemotePlayer = remotePlayer;
-            updater.PanelDescriptor = panel.Descriptor;
+            updater.PanelDescriptor = tabGroup.Descriptor;
             updater.DebugField = debugField;
             updater.DistanceField = distanceField;
             updater.LodField = lodField;
@@ -1497,7 +1443,7 @@ namespace Basis.BasisUI
 
             // Announce is a server round trip, so the button cannot repaint from its own click —
             // the local driver still reports the old state at that point. Wait for the change
-            // to come back instead, and drop the subscription once the panel is gone.
+            // to come back instead, and drop the subscription once the page is gone.
             Action<ushort, bool> announceHandler = null;
             announceHandler = (changedId, _) =>
             {
@@ -1508,7 +1454,7 @@ namespace Basis.BasisUI
                 }
                 BasisDeviceManagement.EnqueueOnMainThread(() =>
                 {
-                    if (panel == null || panel.Descriptor == null)
+                    if (owner == null)
                     {
                         BasisNetworkModeration.OnAnnounceModeChanged -= announceHandler;
                         return;
@@ -1528,7 +1474,7 @@ namespace Basis.BasisUI
                 }
                 BasisDeviceManagement.EnqueueOnMainThread(() =>
                 {
-                    if (panel == null || panel.Descriptor == null)
+                    if (owner == null)
                     {
                         BasisNetworkModeration.OnShoutModeChanged -= shoutHandler;
                         return;
@@ -1541,7 +1487,7 @@ namespace Basis.BasisUI
             Action talkModeHandler = null;
             talkModeHandler = () => BasisDeviceManagement.EnqueueOnMainThread(() =>
             {
-                if (panel == null || panel.Descriptor == null)
+                if (owner == null)
                 {
                     BasisTalkModeManager.OnLocalTalkModeChanged -= talkModeHandler;
                     return;
@@ -1550,8 +1496,64 @@ namespace Basis.BasisUI
             });
             BasisTalkModeManager.OnLocalTalkModeChanged += talkModeHandler;
 
-            panel.Descriptor.ForceRebuild();
-            panel.Descriptor.ForceRebuild();
+            tabGroup.Descriptor.ForceRebuild();
+            tabGroup.Descriptor.ForceRebuild();
+        }
+
+        private static bool IsGone(PlayerPage owner) => owner == null || owner.Left;
+
+        private const float TabColumnWidth = 240f;
+        private const float TabFontMin = 16f;
+
+        /// <summary>The list of players stands beside the page, and the tabs give way so that the rows keep their room.</summary>
+        private static void NarrowTabs(PanelTabGroup tabs)
+        {
+            if (tabs.TryGetComponent(out HorizontalOrVerticalLayoutGroup row))
+            {
+                row.padding = new RectOffset(0, row.padding.right, row.padding.top, row.padding.bottom);
+            }
+            SetTabWidth(tabs.TabButtonParent);
+            SetTabWidth(tabs.ExtrasContainer);
+            SetTabWidth(tabs.TabButtonParent.parent);
+        }
+
+        private static void SetTabWidth(Component column)
+        {
+            if (column != null && column.TryGetComponent(out LayoutElement layout))
+            {
+                layout.minWidth = layout.preferredWidth = TabColumnWidth;
+            }
+        }
+
+        private static PanelTabPage AddPage(PanelTabGroup tabs, string tabKey, string iconAddress)
+        {
+            PanelTabPage page = PanelTabPage.CreateVertical(tabs.Descriptor.ContentParent);
+            page.Descriptor.SetIcon(iconAddress);
+            page.Descriptor.SetTitle(BasisLocalization.Get(tabKey));
+            tabs.AddTab(BasisLocalization.Get(tabKey), () => { }, page);
+            PanelButton tab = tabs.SelectionButtons[tabs.SelectionButtons.Count - 1];
+            FitTabLabel(tab);
+            // The rows were made while the page was only on for a moment, too short for their heights to settle.
+            tab.OnClicked += () => PanelElementDescriptor.SettleLayout(page.GetComponentInChildren<ScrollRect>(true));
+            if (tabs.Pages.Count > 1)
+            {
+                page.HideImmediate();
+            }
+            return page;
+        }
+
+        private static void FitTabLabel(PanelButton tab)
+        {
+            TextMeshProUGUI label = tab.Descriptor.TitleLabel;
+            if (label == null)
+            {
+                return;
+            }
+            label.fontSizeMax = label.fontSize;
+            label.fontSizeMin = TabFontMin;
+            label.enableAutoSizing = true;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Ellipsis;
         }
 
         private static void BuildRemoteDebug(PanelTabPage debugPage, IndividualPlayerPanelUpdater updater)

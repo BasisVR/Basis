@@ -1066,12 +1066,10 @@ namespace Basis.Scripts.UI.NamePlate
         }
         public void WasPressed(BasisInput input)
         {
-            if (BasisRemotePlayer != null && BasisMainMenu.ActiveMenuTitle != IndividualPlayerProvider.StaticTitle)
+            if (BasisRemotePlayer != null && UserListProvider.ChosenPlayer != BasisRemotePlayer)
             {
-                BasisMainMenu.Close();
                 input.PlaySoundEffect("hover", SMModuleAudio.ActiveMenusVolume);
-                IndividualPlayerProvider.remotePlayer = BasisRemotePlayer;
-                BasisMainMenu.OpenWithProvider(IndividualPlayerProvider.StaticTitle);
+                UserListProvider.OpenPlayer(BasisRemotePlayer);
             }
         }
         public override bool IsInteractingWith(BasisInput input)

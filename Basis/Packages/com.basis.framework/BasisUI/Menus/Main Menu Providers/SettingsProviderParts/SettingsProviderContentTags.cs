@@ -40,9 +40,10 @@ public static partial class SettingsProviderContentTags
     // group before it has resized (same fix as the Graphics tab's Overrides/GI/RTAO sections).
     private static RectTransform _tagsGroupContent;
 
-    public static void BuildContentTagsContent(RectTransform container)
+    /// <summary>Builds the tags into <paramref name="container"/>. A relayout ends at <paramref name="page"/>.</summary>
+    public static void BuildContentTagsContent(RectTransform container, RectTransform page = null)
     {
-        _layoutRoot = container;
+        _layoutRoot = page != null ? page : container;
         _customRows.Clear();
         _presetRows.Clear();
 
@@ -55,9 +56,7 @@ public static partial class SettingsProviderContentTags
         RectTransform tagsContent = tagsGroup.ContentParent;
         _tagsGroupContent = tagsContent;
 
-        PanelElementDescriptor group =
-            PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, tagsContent);
-        group.SetTitle(BasisLocalization.Get("settings.perf.contentTags.title"));
+        PanelElementDescriptor group = SettingsProviderGraphicsRows.AddCard(tagsGroup);
 
         // Preset toggles: each one's checked state is "is this preset on the user's
         // blocklist". Order matches BasisContentTagPresets so the SDK inspector and
@@ -110,6 +109,11 @@ public static partial class SettingsProviderContentTags
         PanelSectionToggleHelpers.FinalizeCollapsibleGroup(customToggle, customGroup, true, _ => ForceLayout());
 
         PanelSectionToggleHelpers.FinalizeCollapsibleGroup(contentTagsToggle, tagsGroup, false, _ => ForceLayout());
+
+        void ShowCount() => contentTagsToggle.SetState(BasisLocalization.Get("settings.graphics.state.blocked", BasisContentTagFilter.GetBlockedTags().Length));
+        ShowCount();
+        BasisContentTagFilter.OnChanged += ShowCount;
+        contentTagsToggle.OnInstanceReleased += () => BasisContentTagFilter.OnChanged -= ShowCount;
 
         ForceLayout();
     }

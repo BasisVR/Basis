@@ -44,6 +44,23 @@ namespace Basis.BasisUI
             PermNodes.ModerationMessageAll, PermNodes.ModerationForceAvatar, PermNodes.ModerationLocomotion,
         };
 
+        /// <summary>What makes sense for the local player too. The rest is there for them under By UUID.</summary>
+        private static readonly string[] s_ownNodes =
+        {
+            PermNodes.ModerationTeleport, PermNodes.ModerationAnnounce, PermNodes.ModerationFullQualityBroadcast,
+            PermNodes.ModerationMute, PermNodes.ModerationRename, PermNodes.ModerationOpusBitrate,
+            PermNodes.ModerationForceAvatar, PermNodes.ModerationLocomotion,
+        };
+
+        /// <summary>Whom the rows for one player are about.</summary>
+        internal enum PlayerRows
+        {
+            Here,
+            Own,
+            Left,
+            Typed,
+        }
+
         // ---- Who may do what ----
 
         private static bool Has(string node) => BasisNetworkModeration.LocalPlayerHasNode(node);
@@ -62,6 +79,20 @@ namespace Basis.BasisUI
 
         public static bool CanActOnPlayers() => HasAny(s_playerNodes);
         public static bool CanActOnAbsentPlayers() => CanActOnPlayers() || HasAny(s_unbanNodes);
+        internal static bool HasRowsFor(PlayerRows rows)
+        {
+            if (CanEditPermissions())
+            {
+                return true;
+            }
+            return rows switch
+            {
+                PlayerRows.Here => CanActOnPlayers(),
+                PlayerRows.Own => HasAny(s_ownNodes),
+                _ => CanActOnAbsentPlayers(),
+            };
+        }
+
         public static bool CanActOnEveryone() => HasAny(s_everyoneNodes);
         public static bool CanEditPermissions() => Has(PermNodes.PermissionsView) && Has(PermNodes.PermissionsEdit);
 
@@ -91,9 +122,13 @@ namespace Basis.BasisUI
                 : BasisAnnounceAudioDriver.IsInAnnounceMode(player.playerId);
         }
 
-        /// <summary>Whether the control stands among the rows for one player, which are never shared.</summary>
+        /// <summary>Whether the control stands on a player's page or among the rows for one player, which are never shared.</summary>
         internal static bool IsAboutOnePlayer(PanelComponent control)
         {
+            if (control.GetComponentInParent<IndividualPlayerProvider.PlayerPage>(true) != null)
+            {
+                return true;
+            }
             ModerationColumn column = control.GetComponentInParent<ModerationColumn>(true);
             return column != null && column.HasTarget;
         }
@@ -280,27 +315,31 @@ namespace Basis.BasisUI
         };
 
         /// <summary>
-        /// The rows for one player. With <paramref name="typed"/> the UUID can be typed in, for somebody who is not
-        /// here. What only works on a connected player shows while the UUID belongs to one.
+        /// The rows for one player. What only works on a connected player shows while the UUID belongs to one.
         /// </summary>
-        internal static void BuildPlayerRows(ModerationColumn column, string uuid, bool typed)
+        internal static void BuildPlayerRows(ModerationColumn column, string uuid, PlayerRows kind)
         {
+            bool typed = kind == PlayerRows.Typed;
+            bool own = kind == PlayerRows.Own;
             PanelTextField uuidField = null;
             if (typed)
             {
                 uuidField = TextField(column.Rect, "settings.admin.uuidTarget", "settings.admin.uuidTarget.tooltip");
                 uuidField.SetValueWithoutNotify(uuid ?? string.Empty);
             }
-            PanelTextField reason = HasAny(s_reasonNodes) ? ReasonField(column.Rect) : null;
-            BuildRemovalRow(column, reason);
-            if (typed)
+            PanelTextField reason = !own && HasAny(s_reasonNodes) ? ReasonField(column.Rect) : null;
+            if (!own)
+            {
+                BuildRemovalRow(column, reason);
+            }
+            if (typed || kind == PlayerRows.Left)
             {
                 BuildUnbanRow(column);
             }
 
             RectTransform here = column.Here = PlainColumn(column);
             column.OnlyHere.Add(here.gameObject);
-            BuildHereRows(column, here, reason);
+            BuildHereRows(column, here, reason, own);
             if (CanEditPermissions())
             {
                 Section(column, column.Rect, "menu.individualPlayer.permissions", rows => BuildPermissionRows(column, rows));
@@ -408,9 +447,9 @@ namespace Basis.BasisUI
         }
 
         /// <summary>Everything that is sent to the runtime player id and so needs the player to be connected.</summary>
-        private static void BuildHereRows(ModerationColumn column, RectTransform parent, PanelTextField reason)
+        private static void BuildHereRows(ModerationColumn column, RectTransform parent, PanelTextField reason, bool own)
         {
-            if (Has(PermNodes.ModerationMessage))
+            if (!own && Has(PermNodes.ModerationMessage))
             {
                 RectTransform messageRow = PanelElementDescriptor.BuildActionRow(parent, "MessageRow");
                 RowButton(messageRow, "menu.individualPlayer.sendMessage", "menu.individualPlayer.sendMessage.description", () =>
@@ -431,10 +470,13 @@ namespace Basis.BasisUI
             if (Has(PermNodes.ModerationTeleport))
             {
                 RectTransform teleportRow = PanelElementDescriptor.BuildActionRow(parent, "TeleportRow");
-                RowButton(teleportRow, "menu.individualPlayer.teleportTo", "menu.individualPlayer.teleportTo.description", () =>
-                    column.WithPlayer("settings.admin.confirm.teleportTo", player => BasisNetworkModeration.TryTeleportToPlayer(player.playerId)));
-                RowButton(teleportRow, "menu.individualPlayer.teleportHere", "menu.individualPlayer.teleportHere.description", () =>
-                    column.WithPlayer("settings.admin.confirm.teleportHere", player => BasisNetworkModeration.TeleportHere(player.playerId)));
+                if (!own)
+                {
+                    RowButton(teleportRow, "menu.individualPlayer.teleportTo", "menu.individualPlayer.teleportTo.description", () =>
+                        column.WithPlayer("settings.admin.confirm.teleportTo", player => BasisNetworkModeration.TryTeleportToPlayer(player.playerId)));
+                    RowButton(teleportRow, "menu.individualPlayer.teleportHere", "menu.individualPlayer.teleportHere.description", () =>
+                        column.WithPlayer("settings.admin.confirm.teleportHere", player => BasisNetworkModeration.TeleportHere(player.playerId)));
+                }
                 RowButton(teleportRow, "settings.admin.teleportAll", "settings.admin.teleportAll.tooltip", () =>
                     column.WithPlayer("settings.admin.confirm.teleportAll", player => BasisNetworkModeration.TeleportAll(player.playerId)));
             }
