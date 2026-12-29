@@ -678,8 +678,24 @@ namespace Basis.BasisUI
             }
             CurrentValueLabel.textWrappingMode = TextWrappingModes.NoWrap;
             float widest = Mathf.Max(MeasureValueLabel(Settings.SliderMin), MeasureValueLabel(Settings.SliderMax), MeasureValueLabel(SliderComponent.value));
-            valueLabelLayout.minWidth = Mathf.Max(valueLabelBaseMin, Mathf.Ceil(widest) + 4f);
+            if (!Settings.UseWholeNumbers && Settings.DecimalPlaces > 0)
+            {
+                // The ends are often round numbers, the values between them have all their decimals.
+                float smallest = Mathf.Pow(10f, -Settings.DecimalPlaces);
+                widest = Mathf.Max(widest, MeasureValueLabel(Settings.SliderMin + smallest), MeasureValueLabel(Settings.SliderMax - smallest));
+            }
+            float room = 4f;
+            Transform row = CurrentValueLabel.transform.parent;
+            if (SliderComponent.transform.parent == row && row.TryGetComponent(out HorizontalLayoutGroup beside))
+            {
+                room = Mathf.Max(room, BarGap - beside.spacing);
+                CurrentValueLabel.horizontalAlignment = HorizontalAlignmentOptions.Right;
+            }
+            valueLabelLayout.minWidth = Mathf.Max(valueLabelBaseMin, Mathf.Ceil(widest) + room);
         }
+
+        /// <summary>The bar ends this far before the widest value its row can show.</summary>
+        private const float BarGap = 24f;
 
         private float MeasureValueLabel(float value)
         {

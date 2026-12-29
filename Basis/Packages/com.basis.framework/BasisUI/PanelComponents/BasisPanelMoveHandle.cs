@@ -149,6 +149,21 @@ namespace Basis.BasisUI
             }
         }
 
+        /// <summary>
+        /// Gives a panel another place to be at while nobody has moved it. What the user moved it by stays, measured from there.
+        /// </summary>
+        public static void SetDefaultPosition(BasisMenuPanel panel, Vector3 position)
+        {
+            BasisPanelMoveHandle handle = panel != null ? panel.GetComponentInChildren<BasisPanelMoveHandle>(true) : null;
+            if (handle == null || handle._defaultLocalPosition == position)
+            {
+                return;
+            }
+            handle.EndDrag();
+            handle._defaultLocalPosition = position;
+            handle.ApplyStoredOffset();
+        }
+
         private string _searchTitle;
         private BasisPanelSearchQuery _search;
 

@@ -270,6 +270,10 @@ namespace Basis.Scripts.Device_Management
                 using (BasisSettingsSystem.Batch())
                 {
                     BasisSettingsDefaults.LoadAll();
+                    if (!BasisSettingsDefaults.ShowDeveloperTab.RawValue)
+                    {
+                        SMModuleDebugOptions.TurnOffDeveloperDrawings();
+                    }
                 }
                 BasisSafeBoot.ApplySettings();
                 BasisSafeBoot.Step("settings loaded");

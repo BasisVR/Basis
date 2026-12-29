@@ -498,13 +498,19 @@ public partial class SMModuleDebugOptions : BasisSettingsBase
     // Their switches are gone along with the developer options, so whatever is still drawn could not be turned off.
     private static void OnDeveloperChanged(bool shown)
     {
-        if (shown)
+        if (!shown)
         {
-            return;
+            TurnOffDeveloperDrawings();
         }
+    }
+
+    /// <summary>Also asked once after the settings are read: the developer options may have been off for long with a drawing still on.</summary>
+    public static void TurnOffDeveloperDrawings()
+    {
         TurnOffAllGizmos();
         TurnOff(BasisSettingsDefaults.DevRtaoDebugView);
         TurnOff(BasisSettingsDefaults.DevShowCalibrationDebug);
+        TurnOff(BasisSettingsDefaults.DevAlwaysShowCalibration);
     }
 
     private static void TurnOff(BasisSettingsBinding<bool> binding)

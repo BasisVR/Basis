@@ -7349,15 +7349,19 @@
     },
     {
       "key": "library.dialog.add.description",
-      "value": "Please provide the URL and password for your BEE file. Ensure your url and pass are correct or the item wont be included in your library."
+      "value": "Paste the link of a BEE file or a path on this computer."
+    },
+    {
+      "key": "library.dialog.add.urlTitle",
+      "value": "Link or Path"
     },
     {
       "key": "library.dialog.add.urlPlaceholder",
-      "value": "URL or local file path"
+      "value": "https://... or C:\\..."
     },
     {
-      "key": "library.dialog.add.passwordPlaceholder",
-      "value": "Enter password"
+      "key": "library.dialog.add.passwordTitle",
+      "value": "Password"
     },
     {
       "key": "library.dialog.add.urlDescription",
@@ -12878,6 +12882,10 @@
     {
       "key": "settings.bodyTracking.smoothing.preset.optical",
       "value": "Optical"
+    },
+    {
+      "key": "settings.bodyTracking.smoothing.preset.inertial",
+      "value": "Inertial"
     },
     {
       "key": "settings.bodyTracking.smoothing.preset.custom",
@@ -20904,6 +20912,10 @@
     {
       "key": "settings.bodyTracking.smoothing.preset.optical.tooltip",
       "value": "Tuned for camera-based tracking, which drifts and jumps more than it shakes."
+    },
+    {
+      "key": "settings.bodyTracking.smoothing.preset.inertial.tooltip",
+      "value": "Tuned for trackers with motion sensors, such as SlimeVR. Calm at rest, and quick to follow a movement."
     },
     {
       "key": "settings.bodyTracking.smoothing.preset.custom.tooltip",

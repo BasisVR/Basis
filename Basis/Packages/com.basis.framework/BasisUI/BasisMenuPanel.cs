@@ -59,8 +59,11 @@ namespace Basis.BasisUI
             /// <summary>Raised over a page and meant to cover it: keyboard, dialogues, prompts, search.</summary>
             Overlay = 100,
 
-            /// <summary>The hotbar. Nothing covers the way back out of the menu.</summary>
+            /// <summary>The hotbar. Nothing but the keyboard covers the way back out of the menu.</summary>
             MainMenu = 200,
+
+            /// <summary>The keyboard, which lies over the hotbar and has a key to close it. Under the menu's hover texts.</summary>
+            Keyboard = 240,
         }
 
         public PanelData Data;
@@ -90,6 +93,10 @@ namespace Basis.BasisUI
                 canvas.sortingOrder = (int)layer;
             }
             BasisMenuPanelBack.Show(this);
+            if (layer == PanelLayer.Overlay)
+            {
+                BasisMenuVirtualKeyboardPanel.StepBackFor(this);
+            }
         }
 
 

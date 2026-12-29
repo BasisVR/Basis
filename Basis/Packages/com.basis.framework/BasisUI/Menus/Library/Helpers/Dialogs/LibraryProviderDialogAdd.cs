@@ -5,6 +5,7 @@ using Basis.BasisUI.Styling;
 using Basis.Scripts.UI.UI_Panels;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using static Basis.BasisUI.LibraryProvider;
 using static Basis.BasisUI.PanelButton;
 using static Basis.BasisUI.PanelPasswordField;
@@ -14,6 +15,8 @@ namespace Basis.BasisUI
 {
     public class LibraryProviderDialogAdd
     {
+        private const float FieldNameWidth = 260f, CancelWidth = 220f, AddWidth = 300f, ActionHeight = 60f;
+
         #region PromptUserForNewContent, AddNewNewItemKey, ChangeInputFieldStyle
 
         private static void ChangeInputFieldStyle(GameObject inputFieldObject, bool isError)
@@ -88,38 +91,31 @@ namespace Basis.BasisUI
             button.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 50);
             button.OnClicked += () => newItemDialogBox.Cancel(null);
 
-            // panel group for the fields
-            PanelTabGroup panelGroup = PanelTabGroup.CreateNew(PanelTabGroup.TabGroupStyles.VerticalStackedNoBackground, newItemDialogBox.Descriptor.ContentParent);
-            panelGroup.Descriptor.SetHeight(400);
-            panelGroup.Descriptor.SetWidth(900);
+            RectTransform rows = newItemDialogBox.Descriptor.ContentParent;
+            string urlName = Basis.BasisUI.BasisLocalization.Get("library.dialog.add.urlTitle");
+            string passwordName = Basis.BasisUI.BasisLocalization.Get("library.dialog.add.passwordTitle");
 
             // BEE file URL field
-            PanelTextField URL = PanelTextField.CreateNew(TextFieldStyles.EntryVertical, panelGroup.TabButtonParent);
+            PanelTextField URL = PanelTextField.CreateNew(TextFieldStyles.Entry, rows);
             URL._placeholderLabel.text = Basis.BasisUI.BasisLocalization.Get("library.dialog.add.urlPlaceholder");
             URL._inputField.contentType = TMP_InputField.ContentType.Standard;
             // Pasted links arrive wrapped in quotes often enough — Windows' "Copy as path", chat
             // clients — that dropping them as they land is worth it, so the box shows the URL that
             // will actually be fetched. ValidateEntry strips them again for the paths this misses.
             URL._inputField.onValidateInput = InputValidation.RejectQuoteCharacter;
-            URL.Descriptor.SetHeight(115);
-            URL.Descriptor.SetWidth(700);
-            URL.Descriptor.SetTitle(Basis.BasisUI.BasisLocalization.Get("library.beeFileUrl"));
-            URL.Descriptor.SetIcon(AddressableAssets.Sprites.Network);
-            URL.Descriptor.SetDescription(Basis.BasisUI.BasisLocalization.Get("library.dialog.add.urlDescription"));
-            URL.SetRequired(Basis.BasisUI.BasisLocalization.Get("ui.validation.requiredNamed",
-                Basis.BasisUI.BasisLocalization.Get("library.beeFileUrl")), gradeImmediately: false);
+            URL.Descriptor.SetNameWidth(FieldNameWidth);
+            URL.Descriptor.SetTitle(urlName);
+            URL.Descriptor.SetTooltip(Basis.BasisUI.BasisLocalization.Get("library.dialog.add.urlDescription"));
+            URL.SetRequired(Basis.BasisUI.BasisLocalization.Get("ui.validation.requiredNamed", urlName), gradeImmediately: false);
 
-            PanelPasswordField Password = PanelPasswordField.CreateNew(PasswordFieldStyles.EntryVertical, panelGroup.TabButtonParent);
-            Password._placeholderField.text = Basis.BasisUI.BasisLocalization.Get("library.dialog.add.passwordPlaceholder");
-            Password.Descriptor.SetHeight(115);
-            Password.Descriptor.SetWidth(700);
-
-            Password.Descriptor.SetTitle(Basis.BasisUI.BasisLocalization.Get("library.beeFilePassword"));
-            Password.Descriptor.SetIcon(AddressableAssets.Sprites.Unlocked);
-            Password.Descriptor.SetDescription(Basis.BasisUI.BasisLocalization.Get("library.beeFilePassword.description"));
+            PanelPasswordField Password = PanelPasswordField.CreateNew(PasswordFieldStyles.Entry, rows);
+            Password._placeholderField.text = passwordName;
+            Password.Descriptor.SetNameWidth(FieldNameWidth);
+            Password.Descriptor.SetTitle(passwordName);
+            Password.Descriptor.SetTooltip(Basis.BasisUI.BasisLocalization.Get("library.beeFilePassword.description"));
 
             // create a text field to show validation error messages, initially empty
-            PanelTextField validationMessageField = PanelTextField.CreateNew(TextFieldStyles.EntryWarning, panelGroup.TabButtonParent);
+            PanelTextField validationMessageField = PanelTextField.CreateNew(TextFieldStyles.EntryWarning, rows);
             validationMessageField.Descriptor.gameObject.SetActive(false);
             validationMessageField._inputField.gameObject.SetActive(false); // disable the text input field box
             validationMessageField.Descriptor.SetTitle("AWAITING_INPUT");
@@ -127,8 +123,7 @@ namespace Basis.BasisUI
             validationMessageField.Descriptor.TitleLabel.color = UiColors.Or(UiPaletteStyle.CautionColor, Color.yellow);
             validationMessageField.Descriptor.DescriptionLabel.color = UiColors.Or(UiPaletteStyle.CautionColor, Color.yellow);
 
-            validationMessageField.Descriptor.SetHeight(50);
-            validationMessageField.Descriptor.SetWidth(700);
+            validationMessageField.Descriptor.HideControlSlot();
 
             // A drop opens this dialog with what it already worked out. Assigning the input text
             // runs the fields' own change handlers, so Value/Password and the required-field
@@ -162,15 +157,25 @@ namespace Basis.BasisUI
             // };
 
             // Add and Cancel buttons
-            PanelTabGroup acceptOrDenyPanel = PanelTabGroup.CreateNew(newItemDialogBox.Descriptor, LayoutDirection.HorizontalNoBackground);
+            RectTransform actions = PanelElementDescriptor.BuildActionRow(rows, "Actions");
+            if (actions.TryGetComponent(out HorizontalLayoutGroup actionsLayout))
+            {
+                actionsLayout.childForceExpandWidth = false;
+                actionsLayout.childAlignment = TextAnchor.MiddleRight;
+                actionsLayout.spacing = 16f;
+                actionsLayout.padding = new RectOffset(0, 0, 8, 0);
+            }
 
-            acceptOrDenyPanel.Descriptor.SetHeight(50);
-            acceptOrDenyPanel.Descriptor.SetWidth(900);
+            PanelButton cancelPanel = PanelButton.CreateNew(ButtonStyles.StandardButton, actions);
+            cancelPanel.Descriptor.SetTitle(Basis.BasisUI.BasisLocalization.Get("ui.cancel"));
+            cancelPanel.SetSize(new Vector2(CancelWidth, ActionHeight));
+            cancelPanel.OnClicked += () => newItemDialogBox.Cancel(null);
 
-            PanelButton yesPanel = PanelButton.CreateNew(ButtonStyles.AcceptButton, acceptOrDenyPanel.TabButtonParent); //ButtonStyles.Cancel
+            PanelButton yesPanel = PanelButton.CreateNew(ButtonStyles.AcceptButton, actions);
             yesPanel.Descriptor.SetTitle(Basis.BasisUI.BasisLocalization.Get("library.dialog.add.addButton"));
-            yesPanel.Descriptor.SetWidth(900);
-            yesPanel.Descriptor.SetHeight(60);
+            yesPanel.SetSize(new Vector2(AddWidth, ActionHeight));
+
+            newItemDialogBox.FitHeight();
 
             // Add does the async work, then closes.
             yesPanel.OnClicked += async () =>

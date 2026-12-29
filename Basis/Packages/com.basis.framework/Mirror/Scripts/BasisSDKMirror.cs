@@ -709,6 +709,25 @@ public partial class BasisSDKMirror : MonoBehaviour
         transform.localRotation = deltaRotation * transform.localRotation;
     }
 
+    /// <summary>Belongs to another window, so it gets no page of its own and no button on the menu bar.</summary>
+    public bool Unlisted
+    {
+        get => unlisted;
+        set
+        {
+            unlisted = value;
+            if (value)
+            {
+                BasisMirrorRegistry.Remove(this);
+            }
+            else if (isActiveAndEnabled)
+            {
+                BasisMirrorRegistry.Add(this);
+            }
+        }
+    }
+    private bool unlisted;
+
     private void OnEnable() => Enable(true);
 
     private void Enable(bool applySettings)
@@ -762,7 +781,10 @@ public partial class BasisSDKMirror : MonoBehaviour
         Application.onBeforeRender += OnBeforeRender;
         RenderPipeline.beginCameraRendering += OnBeginCameraRendering;
 
-        BasisMirrorRegistry.Add(this);
+        if (!unlisted)
+        {
+            BasisMirrorRegistry.Add(this);
+        }
     }
 
     private void OnDisable()

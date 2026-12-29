@@ -100,6 +100,26 @@ namespace Basis.BasisUI
         public UiStyleButton ButtonStyling;
 
         protected override Selectable InteractableTarget => ButtonComponent;
+
+        /// <summary>See <see cref="UiStyleButton.KeepsFrame"/>.</summary>
+        public void KeepFrameWhenDisabled()
+        {
+            if (ButtonStyling != null)
+            {
+                ButtonStyling.KeepsFrame = true;
+                ButtonStyling.ApplyActiveStyle();
+            }
+        }
+
+        public override void SetInteractable(bool interactable, string disabledReason = null)
+        {
+            base.SetInteractable(interactable, disabledReason);
+            if (ButtonStyling != null && ButtonStyling.KeepsFrame)
+            {
+                ButtonStyling.ApplyActiveStyle();
+            }
+        }
+
         public Action OnClicked;
         public Action OnPressed;
         public Action OnReleased;

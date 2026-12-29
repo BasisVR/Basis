@@ -1162,7 +1162,7 @@ namespace Basis.BasisUI
                 {
                     desc.SetTitle(BasisLocalization.Get("library.loading"));
                     desc.SetDescription(urlKey);
-                    ShowCardFallback(buttonPanel, false);
+                    HideCardFallback(buttonPanel);
                     desc.ForceRebuild();
 
                     _ = FillCardWhenLoaded(buttonPanel, item, urlKey, stack);
@@ -1200,7 +1200,7 @@ namespace Basis.BasisUI
 
         private static void ApplyLoadedCard(PanelButton buttonPanel, CachedMetaData.CachedContent cachedMeta, string urlKey, List<BasisDataStoreItemKeys.ItemKey> stack)
         {
-            ApplyMetaDataToButton(buttonPanel, cachedMeta, urlKey);
+            ApplyMetaDataToButton(buttonPanel, cachedMeta, urlKey, stack[0].Mode);
             if (stack.Count <= 1) return;
             var desc = buttonPanel.Descriptor;
             desc.SetDescription(string.Format(BasisLocalization.Get("library.stack.versions"), stack.Count));
@@ -1214,7 +1214,7 @@ namespace Basis.BasisUI
             var desc = buttonPanel.Descriptor;
             desc.SetTitle(CachedMetaData.DisplayNameFor(item));
             desc.SetDescription(BasisLocalization.Get("library.notWorking"));
-            ShowCardFallback(buttonPanel, true);
+            ShowCardFallback(buttonPanel, item.Mode);
             desc.ForceRebuild();
         }
 
@@ -1347,7 +1347,7 @@ namespace Basis.BasisUI
         }
 
         /// <summary>Smallest size for the item card's button texts; what is too long even then ends in an ellipsis.</summary>
-        private const float ActionTextMinSize = 14f;
+        private const float ActionTextMinSize = 14f, ActionTextSize = 26f;
 
         /// <summary>Kept free above and below such a text: the lowest marks of some scripts would lie on the button's border.</summary>
         private const float ActionTextEdge = 4f;
@@ -1364,10 +1364,35 @@ namespace Basis.BasisUI
             margin.y += ActionTextEdge;
             margin.w += ActionTextEdge;
             label.margin = margin;
-            label.fontSizeMax = label.fontSize;
-            label.fontSizeMin = Mathf.Min(ActionTextMinSize, label.fontSize);
+            label.fontSizeMax = ActionTextSize;
+            label.fontSizeMin = ActionTextMinSize;
             label.enableAutoSizing = true;
             label.overflowMode = TextOverflowModes.Ellipsis;
+        }
+
+        /// <summary>Draws the texts of a row of buttons in one size: the largest at which every one of them fits.</summary>
+        private static void EvenTextSize(params PanelButton[] buttons)
+        {
+            float size = float.MaxValue;
+            for (int Index = 0; Index < buttons.Length; Index++)
+            {
+                TextMeshProUGUI label = buttons[Index] != null ? buttons[Index].Descriptor.TitleLabel : null;
+                if (label != null)
+                {
+                    label.fontSizeMax = ActionTextSize;
+                    label.ForceMeshUpdate(true);
+                    size = Mathf.Min(size, label.fontSize);
+                }
+            }
+            for (int Index = 0; Index < buttons.Length; Index++)
+            {
+                TextMeshProUGUI label = buttons[Index] != null ? buttons[Index].Descriptor.TitleLabel : null;
+                if (label != null)
+                {
+                    label.fontSizeMax = size;
+                    label.ForceMeshUpdate(true);
+                }
+            }
         }
 
         private static BasisDataStoreItemKeys.ItemKey _activeItem;
@@ -1468,6 +1493,7 @@ namespace Basis.BasisUI
             #region ITEM OVERLAY SETUP
 
             Vector2 overlaySize = new Vector2(1200, 995);
+            Action evenActionText = null;
 
             // grab the content from the cache
             CachedMetaData.CachedContent metadata;
@@ -1901,6 +1927,7 @@ namespace Basis.BasisUI
                                         : worldAlreadyExists ? BasisLocalization.Get("library.sceneAlreadyLoaded") : BasisLocalization.Get("library.load"));
                                     break;
                             }
+                            evenActionText?.Invoke();
                         }
                     }
                     else
@@ -1976,12 +2003,13 @@ namespace Basis.BasisUI
 
             actionsPanel.Descriptor.SetHeight(60);
             //actionsPanel.Descriptor.SetWidth(900);
-            if (actionsPanel.TabButtonParent.TryGetComponent(out HorizontalLayoutGroup actionsLayout)) actionsLayout.spacing = 30;
+            if (actionsPanel.TabButtonParent.TryGetComponent(out HorizontalLayoutGroup actionsLayout)) actionsLayout.spacing = 16;
 
             PanelButton deletePanelButton = PanelButton.CreateNew(ButtonStyles.CancelButton, actionsPanel.TabButtonParent); //ButtonStyles.Cancel
             deletePanelButton.Descriptor.SetTitle(BasisLocalization.Get("library.delete"));
             deletePanelButton.Descriptor.SetWidth(170);
             deletePanelButton.Descriptor.SetHeight(60);
+            deletePanelButton.KeepFrameWhenDisabled();
             KeepTextInside(deletePanelButton);
 
             // Embedded items can never be deleted. Server-provided items CAN — the
@@ -2034,8 +2062,9 @@ namespace Basis.BasisUI
             // this asks the host whether the bytes changed and evicts the stale copy if they did.
             PanelButton updatePanelButton = PanelButton.CreateNew(ButtonStyles.StandardButton, actionsPanel.TabButtonParent);
             updatePanelButton.Descriptor.SetTitle(BasisLocalization.Get("library.checkForUpdate"));
-            updatePanelButton.Descriptor.SetWidth(200);
+            updatePanelButton.Descriptor.SetWidth(236);
             updatePanelButton.Descriptor.SetHeight(60);
+            updatePanelButton.KeepFrameWhenDisabled();
             KeepTextInside(updatePanelButton);
 
             bool updateCheckSupported = LibraryProviderDialogCheckForUpdate.IsSupported(item);
@@ -2077,7 +2106,7 @@ namespace Basis.BasisUI
 
             PanelButton folderPanelButton = PanelButton.CreateNew(ButtonStyles.StandardButton, actionsPanel.TabButtonParent);
             ApplyFolderMembership(folderPanelButton, item);
-            folderPanelButton.Descriptor.SetWidth(200);
+            folderPanelButton.Descriptor.SetWidth(220);
             folderPanelButton.Descriptor.SetHeight(60);
             KeepTextInside(folderPanelButton);
             folderPanelButton.OnClicked += async () =>
@@ -2089,6 +2118,7 @@ namespace Basis.BasisUI
                     if (await LibraryProviderDialogItemFolders.PromptUserToFileItem(panel, item))
                     {
                         ApplyFolderMembership(folderPanelButton, item);
+                        evenActionText?.Invoke();
                         await RefreshCurrentTab();
                     }
                 }
@@ -2103,6 +2133,7 @@ namespace Basis.BasisUI
             sharePanelButton.Descriptor.SetTitle(BasisLocalization.Get("library.share"));
             sharePanelButton.Descriptor.SetWidth(140);
             sharePanelButton.Descriptor.SetHeight(60);
+            sharePanelButton.KeepFrameWhenDisabled();
             KeepTextInside(sharePanelButton);
             // Known only by its name in this build: there is no address another player could load it from.
             bool shareHasNoAddress = IsEmbeddedAddressable(item);
@@ -2173,6 +2204,8 @@ namespace Basis.BasisUI
             loadPanelButton.Descriptor.SetWidth(340);
             loadPanelButton.Descriptor.SetHeight(60);
             KeepTextInside(loadPanelButton);
+            loadPanelButton.KeepFrameWhenDisabled();
+            evenActionText = () => EvenTextSize(deletePanelButton, updatePanelButton, folderPanelButton, sharePanelButton, loadPanelButton);
             bool predownloadTooltipShown = false;
             void ShowPredownloadTooltip(BasisNetworkPreloadManager.PredownloadStatus changed)
             {
@@ -2229,6 +2262,7 @@ namespace Basis.BasisUI
                 }
             };
             FitPicture(existingItemDialog.Descriptor, itemIcon, overlaySize.y);
+            evenActionText();
         }
 
         private static async void ApplyPictureWhenDecoded(PanelElementDescriptor picture, BasisDataStoreItemKeys.ItemKey item)
@@ -2256,19 +2290,19 @@ namespace Basis.BasisUI
             }
         }
 
-        private static async void ApplyMetaDataToButton(PanelButton buttonPanel, CachedMetaData.CachedContent cachedMeta, string urlKey)
+        private static async void ApplyMetaDataToButton(PanelButton buttonPanel, CachedMetaData.CachedContent cachedMeta, string urlKey, BundledContentHolder.Mode mode)
         {
             var desc = buttonPanel.Descriptor;
             desc.SetTitle(!string.IsNullOrEmpty(cachedMeta.Name) ? cachedMeta.Name : urlKey);
             desc.SetDescription(urlKey);
             desc.ForceRebuild();
 
-            ShowCardFallback(buttonPanel, false);
+            HideCardFallback(buttonPanel);
             Sprite iconSprite = cachedMeta.CachedSprite != null
                 ? cachedMeta.CachedSprite
                 : await CachedMetaData.CreateSpriteFromMetaDataAsync(cachedMeta, urlKey);
             if (buttonPanel == null) return;
-            SetCardFace(buttonPanel, iconSprite);
+            SetCardFace(buttonPanel, iconSprite, false, mode);
         }
 
         #endregion

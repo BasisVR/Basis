@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static class SettingsProviderStorage
 {
-    private const string TabKey = "settings.tab.downloadsurls";
+    internal const string TabKey = "settings.tab.downloadsurls";
 
     public static PanelTabPage DownloadsUrlsTab(PanelTabGroup tabGroup)
     {
@@ -83,6 +83,8 @@ public static class SettingsProviderStorage
                 PanelElementDescriptor.RebuildLayoutChain(rows, container);
             };
         }, true, _ => descriptor.ForceRebuild());
+
+        SettingsProviderContentTags.BuildContentTagsContent(container);
 
         SettingsProviderTrustedUrls.Populate(container, TabKey, descriptor);
 

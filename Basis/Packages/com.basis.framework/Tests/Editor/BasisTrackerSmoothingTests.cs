@@ -105,6 +105,29 @@ namespace Basis.Tests.Devices
             Assert.That(position.x, Is.EqualTo(3f));
         }
         [Test]
+        public void MotionSensorsAreCalmAtRestAndFollowQuickly()
+        {
+            float Largest(string preset, System.Func<int, float> path)
+            {
+                BasisSmoothingProfile profile = Preset(preset);
+                BasisTrackerSmoothing.TryGetTuning(in profile, BasisSmoothingValues.Default.Amount, FrameTime, out float4 positionTuning, out float4 rotationTuning);
+                BasisDeviceFilterState state = default;
+                float largest = 0f;
+                for (int frame = 1; frame <= 180; frame++)
+                {
+                    Vector3 position = new Vector3(path(frame), 0f, 0f);
+                    Quaternion rotation = Quaternion.identity;
+                    BasisTrackerSmoothing.Filter(ref state, frame, FrameTime, positionTuning, rotationTuning, ref position, ref rotation);
+                    largest = frame > 90 ? Mathf.Max(largest, Mathf.Abs(position.x - (path(frame) + path(frame - 1)) * 0.5f)) : largest;
+                }
+                return largest;
+            }
+            float Moving(int frame) => frame * FrameTime;
+            float Trembling(int frame) => frame % 2 == 0 ? 0.0005f : -0.0005f;
+            Assert.That(Largest(BasisSmoothingProfiles.PresetInertial, Moving), Is.LessThan(Largest(BasisSmoothingProfiles.PresetHeavy, Moving) * 0.6f), "trails a movement of 1 m/s");
+            Assert.That(Largest(BasisSmoothingProfiles.PresetInertial, Trembling), Is.LessThan(0.0002f), "keeps less than half of 0.5 mm");
+        }
+        [Test]
         public void StrengthZeroTurnsItOff()
         {
             BasisSmoothingProfile light = Preset(BasisSmoothingProfiles.PresetLight);

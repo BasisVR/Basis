@@ -97,6 +97,18 @@ namespace Basis.BasisUI
             return box;
         }
 
+        /// <summary>The window is as high as what is in it from now on, instead of the height it was made with.</summary>
+        public void FitHeight()
+        {
+            if (_descriptor == null)
+            {
+                return;
+            }
+            _descriptor.Layout.minHeight = -1f;
+            _descriptor.Layout.preferredHeight = -1f;
+            _descriptor.ForceRebuild();
+        }
+
         public Task<T> WaitAsync()
         {
             return _tcs.Task;

@@ -235,7 +235,6 @@ public static partial class SettingsProviderPerformanceLimits
         {
             BuildJiggleSection(contentParent, container);
         }
-        SettingsProviderContentTags.BuildContentTagsContent(contentParent, container);
 
         if (limitsSection != null)
         {

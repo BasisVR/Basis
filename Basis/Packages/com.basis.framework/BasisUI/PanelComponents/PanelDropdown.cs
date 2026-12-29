@@ -10,6 +10,9 @@ namespace Basis.BasisUI
     public class PanelDropdown : PanelDataComponent<string>
     {
 
+        /// <summary>How wide the <see cref="DropdownStyles.Entry"/> prefab draws the choice, for other controls in the same column.</summary>
+        public const float EntryWidth = 500f;
+
         public static class DropdownStyles
         {
             public static string Default => "Packages/com.basis.sdk/Prefabs/Panel Elements/PE Dropdown.prefab";

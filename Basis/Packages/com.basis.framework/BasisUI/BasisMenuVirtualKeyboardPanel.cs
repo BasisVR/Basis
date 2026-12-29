@@ -57,10 +57,14 @@ namespace Basis.BasisUI
         {
             Title = Title,
             PanelSize = new Vector2(1500, 660),
-            PanelPosition = new Vector3(0, -100, -5),
+            // Down to the lower edge of the bar, which leaves the upper half of the menu to what is being typed for.
+            PanelPosition = new Vector3(0, -370, -5),
         };
 
-        public const float HeaderRowHeight = 70f;
+        /// <summary>The least the text field's own prefab asks for; a lower row lets it spill onto the keys.</summary>
+        public const float HeaderRowHeight = 80f;
+        /// <summary>Added to the space between rows, so the text stands apart from the keys.</summary>
+        private const int HeaderGap = 8;
         public const float FunctionRowHeight = 90f;
         public const float KeySpacing = 6f;
         public const float RowSpacing = 6f;
@@ -167,7 +171,11 @@ namespace Basis.BasisUI
         {
             EndTextRequest(false, true);
             StopDeleteHold();
-            if (Instance == this) Instance = null;
+            if (Instance == this)
+            {
+                Instance = null;
+                BasisPanelSearchPopup.MakeRoomFor(null);
+            }
             BasisLocalization.OnLanguageChanged -= HandleLocaleChanged;
             BasisCursorManagement.LockCursor(nameof(BasisMenuVirtualKeyboardPanel));
         }
@@ -262,15 +270,41 @@ namespace Basis.BasisUI
             panel.InputField = inputField;
             panel.TMPInputField = tmpInputField;
 
-            panel.SetLayer(PanelLayer.Overlay);
+            panel.SetLayer(PanelLayer.Keyboard);
             panel.BuildPanel();
-            BasisPanelMoveHandle.Attach(panel, nameof(BasisMenuVirtualKeyboardPanel));
+            BasisPanelMoveHandle.Attach(panel, PlacementKey);
 
             UIAnimations.PopIn(panel);
             BasisCursorManagement.UnlockCursor(nameof(BasisMenuVirtualKeyboardPanel));
 
             Instance = panel;
+            BasisPanelSearchPopup.MakeRoomFor(panel);
             return panel;
+        }
+
+        /// <summary>Not the panel's name: placements were kept under that when the keyboard opened higher up.</summary>
+        private const string PlacementKey = "BasisMenuVirtualKeyboardPanel.Low";
+
+        /// <summary>
+        /// A question or another panel that opens while someone types is not left under the keyboard. The keyboard is in front
+        /// again once that panel is gone, or as soon as a field of it is chosen.
+        /// </summary>
+        internal static void StepBackFor(BasisMenuPanel panel)
+        {
+            if (!HasInstance || panel == Instance)
+            {
+                return;
+            }
+            Instance.SetLayer(PanelLayer.Overlay);
+            panel.OnInstanceReleased += ComeForward;
+        }
+
+        private static void ComeForward()
+        {
+            if (HasInstance && Instance.Layer != PanelLayer.Keyboard)
+            {
+                Instance.SetLayer(PanelLayer.Keyboard);
+            }
         }
 
         public static void Close()
@@ -285,6 +319,10 @@ namespace Basis.BasisUI
         public void RetargetInput(InputField inputField, TMP_InputField tmpInputField)
         {
             if (requestOwner != null && (inputField != null || tmpInputField != RequestField)) EndTextRequest(true, true);
+            if (InputField != inputField || TMPInputField != tmpInputField)
+            {
+                ComeForward();
+            }
             InputField = inputField;
             TMPInputField = tmpInputField;
             UpdateDisplay();
@@ -419,6 +457,10 @@ namespace Basis.BasisUI
                 DisplayField._placeholderLabel.text = BasisLocalization.Get(DisplayPlaceholderKey);
             }
             SetWeight(DisplayField.gameObject, 1f);
+            if (DisplayField.TryGetComponent(out ContentSizeFitter fitter))
+            {
+                fitter.enabled = false;
+            }
 
             // Beside the text and away from the keys, where a missed press cannot empty the field.
             ClearButton = PanelButton.CreateNew(PanelButton.ButtonStyles.StandardButton, rowTransform);
@@ -530,6 +572,7 @@ namespace Basis.BasisUI
             vertical.childControlHeight = true;
             vertical.childControlWidth = true;
             vertical.spacing = RowSpacing;
+            vertical.padding = new RectOffset(0, 0, HeaderGap, 0);
 
             LayoutElement areaLayout = KeyboardArea.AddComponent<LayoutElement>();
             areaLayout.flexibleHeight = 1f;

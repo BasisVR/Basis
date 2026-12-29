@@ -7,7 +7,7 @@ namespace Basis.BasisUI
     /// <summary>Where a share from before a setting moved to another page leads to now.</summary>
     public static class BasisMovedSettings
     {
-        private const string BodyTracking = "settings.tab.bodytracking";
+        private const string BodyTracking = "settings.tab.bodytracking", Graphics = "settings.tab.graphics", ContentTags = "settings.perf.contentTags.title";
         private const string Smoothing = "settings.bodyTracking.section.filter", Parts = "trackerLinking.parts.title", Devices = "trackerLinking.group.trackersDevices", SmoothingParts = "settings.smoothing.parts";
         private const string Steadiness = ".steadiness";
         private const string TrackerPairs = "trackerLinking.pairs";
@@ -33,6 +33,17 @@ namespace Basis.BasisUI
             if (string.IsNullOrEmpty(key))
             {
                 return false;
+            }
+            if (tab == Graphics)
+            {
+                // The limits stayed on this page, the tags they stood with are on the page for downloads.
+                int tags = key[0] == '#' ? Array.IndexOf(key.Substring(1).Split('>'), ContentTags) : -1;
+                if (tags < 0)
+                {
+                    return false;
+                }
+                newTab = SettingsProviderStorage.TabKey;
+                return Set(out newKey, "#" + key.Substring(key.IndexOf(ContentTags, StringComparison.Ordinal)));
             }
             bool followed = (tab == BodyTracking || tab == SettingsProviderTrackerSettings.TabKey) && TryFollowValue(key, out newKey);
             if (followed)

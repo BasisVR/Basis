@@ -133,11 +133,64 @@ namespace Basis.BasisUI
             UIAnimations.PopIn(panel);
 
             Instance = popup;
+            if (BasisMenuVirtualKeyboardPanel.HasInstance)
+            {
+                MakeRoomFor(BasisMenuVirtualKeyboardPanel.Instance);
+            }
             // Lets the source get ready while the user reaches for the field.
             query.Invoke(string.Empty, popup._results);
             popup._results.Clear();
             return popup;
         }
+
+        /// <summary>The top of a menu page, the gap to the keyboard, and the least height the list keeps.</summary>
+        private const float HighestEdge = 540f, KeyboardGap = 14f, LeastHeight = 420f;
+
+        /// <summary>
+        /// The window's place while <paramref name="keyboard"/> is open: it ends above the keyboard and goes up instead, to
+        /// <paramref name="highest"/> at most. A window beside the keyboard stays as it is.
+        /// </summary>
+        public static Rect PlaceAbove(Rect window, Rect keyboard, float highest, float gap, float leastHeight)
+        {
+            float bottom = keyboard.yMax + gap;
+            if (window.yMin >= bottom || !window.Overlaps(keyboard))
+            {
+                return window;
+            }
+            float top = Mathf.Max(window.yMax, Mathf.Min(highest, bottom + window.height));
+            bottom = Mathf.Min(bottom, top - leastHeight);
+            return Rect.MinMaxRect(window.xMin, bottom, window.xMax, top);
+        }
+
+        /// <summary>Puts an open search above the keyboard, and back where it was when there is none.</summary>
+        internal static void MakeRoomFor(BasisMenuPanel keyboard)
+        {
+            if (!HasInstance || Instance._panel == null || Instance._panel.IsReleased)
+            {
+                return;
+            }
+            BasisMenuPanel panel = Instance._panel;
+            BasisMenuPanel.PanelData usual = SearchPanelData;
+            Vector2 size = usual.PanelSize;
+            Vector3 position = usual.PanelPosition;
+            if (keyboard != null)
+            {
+                Vector2 moved = panel.transform.localPosition - panel.Data.PanelPosition;
+                Rect place = PlaceAbove(Around((Vector2)position + moved, size), Around(keyboard.transform.localPosition, keyboard.rectTransform.sizeDelta), HighestEdge, KeyboardGap, LeastHeight);
+                size = place.size;
+                position = new Vector3(place.center.x - moved.x, place.center.y - moved.y, position.z);
+            }
+            if (panel.rectTransform.sizeDelta == size && panel.Data.PanelPosition == position)
+            {
+                return;
+            }
+            panel.Data.PanelSize = panel.rectTransform.sizeDelta = size;
+            panel.Data.PanelPosition = position;
+            Basis.Scripts.UI.BasisGraphicUIRayCaster.SetBoxColliderToRectTransform(panel.gameObject);
+            BasisPanelMoveHandle.SetDefaultPosition(panel, position);
+        }
+
+        private static Rect Around(Vector2 centre, Vector2 size) => new Rect(centre - size * 0.5f, size);
 
         public static void Close()
         {

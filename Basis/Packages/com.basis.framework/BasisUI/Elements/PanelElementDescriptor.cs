@@ -444,6 +444,47 @@ namespace Basis.BasisUI
             Layout.preferredWidth = size.x;
             Layout.preferredHeight = size.y;
         }
+        /// <summary>The place at the right of a row's name that holds its control, or null.</summary>
+        private LayoutElement ControlSlot
+        {
+            get
+            {
+                Transform slot = Header != null ? Header.Find("Title/Element") : null;
+                return slot != null && slot.TryGetComponent(out LayoutElement layout) ? layout : null;
+            }
+        }
+
+        /// <summary>For a row: its control gets this width and the name the rest.</summary>
+        public void SetControlWidth(float width)
+        {
+            LayoutElement slot = ControlSlot;
+            if (slot != null)
+            {
+                slot.minWidth = slot.preferredWidth = width;
+            }
+        }
+
+        /// <summary>For a row: its name gets this width and the control the rest.</summary>
+        public void SetNameWidth(float width)
+        {
+            LayoutElement slot = ControlSlot;
+            if (slot != null && TitleLabel != null && TitleLabel.transform.parent.TryGetComponent(out LayoutElement name))
+            {
+                name.minWidth = name.preferredWidth = width;
+                slot.preferredWidth = 9999f;
+            }
+        }
+
+        /// <summary>For a row that only tells something: its text gets the whole width.</summary>
+        public void HideControlSlot()
+        {
+            LayoutElement slot = ControlSlot;
+            if (slot != null)
+            {
+                slot.gameObject.SetActive(false);
+            }
+        }
+
         public void SetSizeOfHeader(Vector2 size)
         {
             Header.sizeDelta = size;

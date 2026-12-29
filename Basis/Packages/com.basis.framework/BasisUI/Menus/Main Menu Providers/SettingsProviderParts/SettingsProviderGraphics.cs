@@ -293,6 +293,7 @@ namespace Basis.BasisUI
                     Name(fpsCapField, Gfx + "frameRateCap");
                     fpsCapField.AssignBinding(BasisSettingsDefaults.VSyncCapFps);
                     fpsCapField.Descriptor.SearchStandIn = dropdownVSync.Descriptor;
+                    fpsCapField.Descriptor.SetControlWidth(PanelDropdown.EntryWidth);
 
                     TMP_InputField fpsInput = fpsCapField._inputField;
                     if (fpsInput != null)

@@ -109,28 +109,53 @@ namespace Basis.BasisUI
             icon.rectTransform.sizeDelta = new Vector2(40, 40);
         }
 
-        public static void SetCardFace(PanelButton card, Sprite sprite, bool isAddressable = false)
+        public static void SetCardFace(PanelButton card, Sprite sprite, bool isAddressable = false, BundledContentHolder.Mode mode = BundledContentHolder.Mode.Prop)
         {
-            PanelElementDescriptor desc = card.Descriptor;
             card.SetIcon(sprite, isAddressable);
-            ShowCardFallback(card, sprite == null);
+            if (sprite == null)
+            {
+                ShowCardFallback(card, mode);
+            }
+            else
+            {
+                HideCardFallback(card);
+            }
         }
 
-        /// <summary>
-        /// The plain white figure of a card without a picture. It stays off while a picture is on its way: a page full of them
-        /// lights up for a moment otherwise.
-        /// </summary>
-        internal static void ShowCardFallback(PanelButton card, bool value)
+        /// <summary>The stand-in's edge, and how far below the card's upper edge its middle is: between that edge and the name.</summary>
+        private const float FallbackSize = 116f, FallbackDepth = 80f;
+
+        private static Image FallbackOf(PanelButton card)
         {
             PanelElementDescriptor desc = card.Descriptor;
             RectTransform backdrop = desc.ContentParent;
-            if (backdrop == null || backdrop == desc.rectTransform)
+            return backdrop != null && backdrop != desc.rectTransform && backdrop.TryGetComponent(out Image fallback) && fallback != desc.IconImage ? fallback : null;
+        }
+
+        /// <summary>The plain white sign of a card without a picture: what kind of item it is.</summary>
+        internal static void ShowCardFallback(PanelButton card, BundledContentHolder.Mode mode)
+        {
+            Image fallback = FallbackOf(card);
+            if (fallback == null)
             {
                 return;
             }
-            if (backdrop.TryGetComponent(out Image fallback) && fallback != desc.IconImage)
+            RectTransform place = fallback.rectTransform;
+            place.anchorMin = place.anchorMax = new Vector2(0.5f, 1f);
+            place.pivot = new Vector2(0.5f, 0.5f);
+            place.anchoredPosition = new Vector2(0f, -FallbackDepth);
+            place.sizeDelta = new Vector2(FallbackSize, FallbackSize);
+            fallback.sprite = AddressableAssets.GetSprite(ModeSprite(mode));
+            fallback.enabled = true;
+        }
+
+        /// <summary>For while a picture is on its way: a page full of stand-ins lights up for a moment otherwise.</summary>
+        internal static void HideCardFallback(PanelButton card)
+        {
+            Image fallback = FallbackOf(card);
+            if (fallback != null)
             {
-                fallback.enabled = value;
+                fallback.enabled = false;
             }
         }
 
@@ -142,11 +167,15 @@ namespace Basis.BasisUI
                 if (embedded != null) SetCardFace(card, embedded, true);
                 return;
             }
-            if (!CachedMetaData.TryGetMeta(item.Url ?? string.Empty, out CachedMetaData.CachedContent meta) || meta?.BasisBundleConnector == null) return;
-            ShowCardFallback(card, false);
+            if (!CachedMetaData.TryGetMeta(item.Url ?? string.Empty, out CachedMetaData.CachedContent meta) || meta?.BasisBundleConnector == null)
+            {
+                ShowCardFallback(card, item.Mode);
+                return;
+            }
+            HideCardFallback(card);
             Sprite sprite = meta.CachedSprite != null ? meta.CachedSprite : await CachedMetaData.CreateSpriteFromMetaDataAsync(meta, item.Url);
             if (card == null) return;
-            SetCardFace(card, sprite);
+            SetCardFace(card, sprite, false, item.Mode);
         }
 
         private static async void NotifyWhenClosed<T>(DialogBox<T> dialog, Action onClosed)

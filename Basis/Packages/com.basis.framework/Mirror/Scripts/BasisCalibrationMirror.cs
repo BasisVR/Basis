@@ -112,6 +112,11 @@ public static partial class BasisCalibrationMirror
 
         _instance.transform.localScale = Vector3.one * MirrorScale;
 
+        foreach (BasisSDKMirror mirror in _instance.GetComponentsInChildren<BasisSDKMirror>(true))
+        {
+            mirror.Unlisted = true;
+        }
+
         OptimizeForLocalAvatar(_instance);
 
         // The reflection cameras are culled to LocalPlayerAvatar (above), but the calibration

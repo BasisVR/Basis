@@ -95,6 +95,16 @@ namespace Basis.Tests.Devices
             Assert.AreEqual(expected, now);
         }
 
+        [TestCase("#settings.graphics.group.limits>settings.perf.contentTags.title", "#settings.perf.contentTags.title")]
+        [TestCase("#settings.perf.contentTags.title>settings.perf.contentTags.custom.title", "#settings.perf.contentTags.title>settings.perf.contentTags.custom.title")]
+        public void SharesOfTheContentTagsLeadToTheDownloadsPage(string key, string expected)
+        {
+            Assert.IsTrue(BasisMovedSettings.TryFollow("settings.tab.graphics", key, out string tab, out string now));
+            Assert.AreEqual("settings.tab.downloadsurls", tab);
+            Assert.AreEqual(expected, now);
+        }
+
+        [TestCase("settings.tab.graphics", "#settings.graphics.group.limits")]
         [TestCase(Old, "#ui.advanced")]
         [TestCase(SettingsProviderTrackerSettings.TabKey, "#trackerLinking.pairs")]
         [TestCase(Old, "sitstand")]

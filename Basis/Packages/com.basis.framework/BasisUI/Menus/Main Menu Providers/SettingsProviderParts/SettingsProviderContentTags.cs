@@ -7,8 +7,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Content-tag block list for the user-side filter. Sits beneath the performance
-/// limits in the Settings tab and lets the user refuse content carrying any of a
+/// Content-tag block list for the user-side filter. Sits on the Downloads
+/// page of the settings and lets the user refuse content carrying any of a
 /// curated preset list (18+, Horror, Gore, …) plus arbitrary custom tags. Mirror
 /// of the SDK-side inspector authoring helper — same preset list, same string
 /// matching, so a creator's "Gore" tag and a viewer's "Gore" block line up.

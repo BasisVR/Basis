@@ -25,6 +25,14 @@ namespace Basis.BasisUI.Styling
         /// <summary>The mark that shows the button is the one in use.</summary>
         public RectTransform IndicatorRect => Indicator ? (RectTransform)Indicator.transform : null;
 
+        private const float DisabledFrame = 0.35f, DisabledLabel = 0.45f;
+
+        /// <summary>
+        /// The button still shows its frame, faintly, while it cannot be used. For a row of buttons in which a missing frame
+        /// reads as a gap. Set it before the button is switched off or restyle it afterwards.
+        /// </summary>
+        public bool KeepsFrame { get; set; }
+
         private string _indicatorStyleOverride;
 
         public void SetStyle(string styleId)
@@ -62,6 +70,16 @@ namespace Basis.BasisUI.Styling
                     ? style.IndicatorStyle
                     : _indicatorStyleOverride);
                 if (Label) Label.SetStyle(style.LabelStyle);
+                if (KeepsFrame)
+                {
+                    ColorBlock colors = button.colors;
+                    colors.disabledColor = new Color(1f, 1f, 1f, DisabledFrame);
+                    button.colors = colors;
+                    if (Label && Label.TryGetComponent(out TMPro.TextMeshProUGUI text))
+                    {
+                        text.alpha = button.interactable ? 1f : DisabledLabel;
+                    }
+                }
             }
         }
 

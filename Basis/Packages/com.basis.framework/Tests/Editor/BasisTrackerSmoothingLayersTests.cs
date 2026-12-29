@@ -10,7 +10,7 @@ namespace Basis.Tests.Devices
     /// <summary>What a saved choice comes to, what is taken over from an older build, and what the menu's readout says.</summary>
     public class BasisTrackerSmoothingLayersTests
     {
-        private const string Auto = BasisSmoothingProfiles.PresetAuto, Off = BasisSmoothingProfiles.PresetOff, Light = BasisSmoothingProfiles.PresetLight, Heavy = BasisSmoothingProfiles.PresetHeavy, Optical = BasisSmoothingProfiles.PresetOptical, Standard = BasisSmoothingProfiles.PresetStandard, Custom = BasisSmoothingProfiles.PresetCustom;
+        private const string Auto = BasisSmoothingProfiles.PresetAuto, Off = BasisSmoothingProfiles.PresetOff, Light = BasisSmoothingProfiles.PresetLight, Heavy = BasisSmoothingProfiles.PresetHeavy, Optical = BasisSmoothingProfiles.PresetOptical, Inertial = BasisSmoothingProfiles.PresetInertial, Standard = BasisSmoothingProfiles.PresetStandard, Custom = BasisSmoothingProfiles.PresetCustom;
         private static Dictionary<string, string> TakeOver(params string[] pairs)
         {
             Dictionary<string, string> saved = new Dictionary<string, string>();
@@ -82,7 +82,7 @@ namespace Basis.Tests.Devices
             Assert.That(Device(true, Lighthouse, null, "fbiksmoothpresethands_v2", Heavy).Preset, Is.EqualTo(Heavy));
             Assert.That(Device(true, Lighthouse, Light, "fbiksmoothpresethands_v2", Heavy, "trackersmoothingamount", "6").Preset, Is.EqualTo(Light));
             Assert.That(Device(true, Lighthouse, Light, "trackersmoothingamount", "6").Values.Amount, Is.EqualTo(6f));
-            Assert.That(Device(false, BasisTrackingHardware.Inertial, null, "trackersmoothingpreset", Auto).Preset, Is.EqualTo(Heavy));
+            Assert.That(Device(false, BasisTrackingHardware.Inertial, null, "trackersmoothingpreset", Auto).Preset, Is.EqualTo(Inertial));
             BasisDeviceSmoothing shared = Device(true, Lighthouse, null, "fbiksmoothpresethands_v2", Standard, "fbikmincutoff", "4", "trackersmoothingamount", "3");
             Assert.That(shared.Preset, Is.EqualTo(Custom));
             Assert.That(shared.Values.MinCutoff, Is.EqualTo(4f));
@@ -93,7 +93,7 @@ namespace Basis.Tests.Devices
         [TestCase(BasisTrackingHardware.InsideOut, Light)]
         [TestCase(BasisTrackingHardware.Optical, Optical)]
         [TestCase(BasisTrackingHardware.Estimated, Heavy)]
-        [TestCase(BasisTrackingHardware.Inertial, Heavy)]
+        [TestCase(BasisTrackingHardware.Inertial, Inertial)]
         [TestCase(BasisTrackingHardware.Simulated, Off)]
         [TestCase(BasisTrackingHardware.Unknown, Standard)]
         public void AutomaticGoesByTheKindOfDevice(BasisTrackingHardware hardware, string expected)
