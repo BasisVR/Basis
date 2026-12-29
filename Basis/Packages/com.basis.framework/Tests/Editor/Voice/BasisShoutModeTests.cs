@@ -10,8 +10,8 @@ using System.Reflection;
 /// Shout is the proximity loud mode: twice the microphone range, a broadband boost, and still on
 /// the ordinary spatialized voice path. It is the counterpart to Announce, which leaves the world
 /// entirely and is heard by everyone at the same level — so the two must not be confused for each
-/// other anywhere in the mode machinery. Both are opted into from the Admin tab and both are
-/// therefore gated on the same permission that tab is.
+/// other anywhere in the mode machinery. Both are opted into in the audio settings, where only
+/// admins see the switches, and both are therefore gated on the same permission.
 /// </summary>
 public class BasisShoutModeTests
 {

@@ -1278,71 +1278,21 @@
     { "key": "settings.console.openLogsFolder.tooltip", "value": "Open de map waar logbestanden op je computer worden opgeslagen." },
     { "key": "settings.console.openCrashFolder.tooltip", "value": "Open de map waar alle crashrapporten op je computer worden bewaard." },
     { "key": "settings.admin.title.showAnnounceOnMenuBar.tooltip", "value": "Toon de Omroep-optie op de microfoonmodusknop van je menubalk." },
-    { "key": "settings.admin.title.showAnnounceOnMenuBar.description", "value": "Voegt de Omroep-optie toe aan de microfoonmodusknop op je hoofdmenubalk. Standaard uit, dus de knop blijft verborgen tot je hem hier inschakelt." },
-    { "key": "settings.admin.title.lockAvatars.tooltip", "value": "Voorkom dat iedereen behalve admins avatars laadt op deze server." },
-    { "key": "settings.admin.title.lockAvatars.description", "value": "Voorkomt het laden van alle avatars via het netwerk door niet-beheerders." },
-    { "key": "settings.admin.title.lockProps.tooltip", "value": "Voorkom dat iedereen behalve admins props laadt op deze server." },
-    { "key": "settings.admin.title.lockProps.description", "value": "Voorkomt het laden van alle props via het netwerk door niet-beheerders." },
-    { "key": "settings.admin.title.lockWorlds.tooltip", "value": "Voorkom dat iedereen behalve admins werelden laadt op deze server." },
-    { "key": "settings.admin.title.lockWorlds.description", "value": "Voorkomt het laden van alle werelden via het netwerk door niet-beheerders." },
-    { "key": "settings.admin.title.lockServerSharing.tooltip", "value": "Voorkom dat niet-admin-spelers opgeslagen serveritems met anderen delen." },
-    { "key": "settings.admin.title.lockServerSharing.description", "value": "Voorkomt dat niet-beheerders opgeslagen serveritems delen via het systeem voor het delen van content." },
-    { "key": "settings.admin.title.headlessAudioOff.tooltip", "value": "Demp audio afkomstig van headless clients die met deze server zijn verbonden." },
-    { "key": "settings.admin.title.headlessAudioOff.description", "value": "Dempt headless BasisAudioClipPlayer-clients op het netwerk." },
-    { "key": "settings.admin.title.disallowHeadless.tooltip", "value": "Schop bestaande headless clients en blokkeer dat nieuwe zich aansluiten." },
-    { "key": "settings.admin.title.disallowHeadless.description", "value": "Verbreekt de verbinding met headless clients en blokkeert nieuwe zolang dit aan staat." },
-    { "key": "settings.admin.title.disableThirdPersonCamera.tooltip", "value": "Schakel de desktopcamera in derde persoon uit voor elke verbonden speler." },
-    { "key": "settings.admin.title.disableThirdPersonCamera.description", "value": "Schakelt de desktop-derdepersoonscamera uit voor alle verbonden spelers. Wie in derde persoon speelt, gaat terug naar eerste persoon." },
-    { "key": "settings.admin.title.stripAdditionalAvatarData.tooltip", "value": "Verwijder blendshapes en aangepaste parameters uit de avatarsync van elke speler." },
-    { "key": "settings.admin.title.stripAdditionalAvatarData.description", "value": "Verwijdert aanvullende avatargegevens (blendshapes, parameters voor aangepast gedrag) uit de netwerkuitzending van elke speler. Spier-, positie- en rotatiegegevens blijven normaal synchroniseren." },
     { "key": "settings.admin.opusFecLoss.tooltip", "value": "Hoeveel extra spraakgegevens worden verzonden om te herstellen van pakketverlies." },
-    { "key": "settings.admin.opusFecLoss.description", "value": "Stelt OPUS_SET_PACKET_LOSS_PERC in op de spraakencoder van elke client. Hoger = meer bitrate voor redundante FEC-gegevens en beter herstel bij pakketverlies." },
     { "key": "settings.admin.opusBitrate.override.tooltip", "value": "Forceert een spraakbitrate op de encoder van elke speler." },
-    { "key": "settings.admin.opusBitrate.override.description", "value": "Forceert een specifieke Opus-spraakbitrate op de encoder van elke client. Uit = clients gebruiken hun standaardwaarde (32k). Bitrate-overschrijvingen per gebruiker blijven voorrang houden." },
     { "key": "settings.admin.opusBitrate.tooltip", "value": "Spraakbitrate waarmee elke speler zendt zolang de overschrijving actief is." },
-    { "key": "settings.admin.opusBitrate.description", "value": "Bitrate (bits per seconde) waarmee elke client spraak codeert zolang de overschrijving aan staat." },
     { "key": "settings.admin.maxMicrophoneRange.tooltip", "value": "Beperk hoe ver de stem van een speler kan uitzenden, in meters." },
-    { "key": "settings.admin.maxMicrophoneRange.description", "value": "Maximaal microfoonbereik (spraakverzending) in meters dat een client mag instellen. De schuifregelaar Microfoonbereik en het effectieve bereik van elke client worden hierop begrensd." },
     { "key": "settings.admin.maxHearingRange.tooltip", "value": "Beperk hoe ver een speler anderen kan horen, in meters." },
-    { "key": "settings.admin.maxHearingRange.description", "value": "Maximaal gehoorbereik (audio-ontvangst) in meters dat een client mag instellen. De schuifregelaar Gehoorbereik en het effectieve bereik van elke client worden hierop begrensd." },
-    { "key": "settings.admin.title.disallowTaggingPeople.tooltip", "value": "Voorkom dat foto's de namen en omtrekken van getagde personen insluiten." },
-    { "key": "settings.admin.title.disallowTaggingPeople.description", "value": "Blokkeert het insluiten van namen en kaders van personen in foto's." },
-    { "key": "settings.admin.title.disallowPerPersonDetails.tooltip", "value": "Voorkom dat foto's de naam, het platform en de positie van elke persoon insluiten." },
-    { "key": "settings.admin.title.disallowPerPersonDetails.description", "value": "Blokkeert het insluiten van avatarnaam, UUID, platform, afstand en 3D-positie per persoon." },
-    { "key": "settings.admin.title.disallowCameraSettingsExif.tooltip", "value": "Voorkom dat foto's camera-instellingen zoals brandpuntsafstand en ISO insluiten." },
-    { "key": "settings.admin.title.disallowCameraSettingsExif.description", "value": "Blokkeert het insluiten van brandpuntsafstand, diafragma, sluitertijd en ISO." },
-    { "key": "settings.admin.title.disallowCaptureInfo.tooltip", "value": "Voorkom dat foto's de app-versie en opnamedatum insluiten." },
-    { "key": "settings.admin.title.disallowCaptureInfo.description", "value": "Blokkeert het insluiten van app/versie en opnamedatum." },
-    { "key": "settings.admin.title.disallowPhotographer.tooltip", "value": "Voorkom dat foto's de naam en identifier van de fotograaf insluiten." },
-    { "key": "settings.admin.title.disallowPhotographer.description", "value": "Blokkeert het insluiten van de naam en UUID van de fotograaf." },
-    { "key": "settings.admin.title.disallowWorldViewpoint.tooltip", "value": "Voorkom dat foto's de wereldnaam en het camerastandpunt insluiten." },
-    { "key": "settings.admin.title.disallowWorldViewpoint.description", "value": "Blokkeert het insluiten van de wereldnaam en camerapositie/-rotatie." },
     { "key": "settings.admin.title.serverName.tooltip", "value": "De openbare servernaam die spelers in de serverlijst te zien krijgen." },
-    { "key": "settings.admin.title.serverName.description", "value": "Openbare naam die aan clients in de serverlijst wordt teruggegeven." },
-    { "key": "settings.admin.title.applyServerName.tooltip", "value": "Sla de getypte servernaam op en pas hem toe op de server." },
     { "key": "settings.admin.title.motd.tooltip", "value": "Een kort bericht van de dag dat naast de servernaam wordt weergegeven." },
-    { "key": "settings.admin.title.motd.description", "value": "Korte bericht-van-de-dag naast de servernaam. Laat leeg om te wissen." },
-    { "key": "settings.admin.title.applyMotd.tooltip", "value": "Sla het getypte bericht van de dag op en pas het toe op de server." },
-    { "key": "settings.admin.title.allowlistOnly.tooltip", "value": "Sta alleen spelers op de toegangslijst toe om verbinding te maken met deze server." },
-    { "key": "settings.admin.title.allowlistOnly.description", "value": "Indien aan, mogen alleen UUID's uit BasisAllowList.txt verbinden. De instelling wordt opgeslagen in config.xml." },
-    { "key": "settings.admin.title.rejoinLockOnly.tooltip", "value": "Vergrendel de server voor de spelers die nu verbonden zijn — zij kunnen opnieuw verbinden, maar niemand nieuw kan deelnemen. Beheerders kunnen nog steeds deelnemen; wordt gewist bij herstart." },
-    { "key": "settings.admin.title.rejoinLockOnly.description", "value": "Vergrendelt de server op de nu verbonden spelers: zij kunnen de verbinding verbreken en opnieuw deelnemen, maar niemand nieuw kan erbij. Beheerders kunnen altijd deelnemen en een serverherstart heft dit op. Het inschakelen van de allowlist zet dit uit. Wordt opgeslagen in config.xml." },
-    { "key": "settings.admin.title.allowlistUuid.tooltip", "value": "De speler-identificatie om aan de toegangslijst toe te voegen of eruit te verwijderen." },
-    { "key": "settings.admin.title.allowlistUuid.description", "value": "Speler-UUID om toe te voegen aan of te verwijderen uit BasisAllowList.txt." },
     { "key": "settings.admin.title.addToAllowList.tooltip", "value": "Voeg de ingevoerde speler-identificatie toe aan de toegangslijst van de server." },
     { "key": "settings.admin.title.removeFromAllowList.tooltip", "value": "Verwijder de ingevoerde speler-identificatie uit de toegangslijst van de server." },
     { "key": "settings.admin.title.requestAllLogs.tooltip", "value": "Download de logs en crashrapporten van de server naar je apparaat." },
-    { "key": "settings.admin.title.requestAllLogs.description", "value": "Vraagt de server om alle logboeken en crashrapporten te bundelen en te verzenden. Vereist de rechten basis.admin.logs." },
     { "key": "settings.admin.title.beeUrl.tooltip", "value": "De downloadlink voor de content die de server aan iedereen aanbiedt." },
-    { "key": "settings.admin.title.beeUrl.description", "value": "Directe URL naar het .bee-bestand dat de server moet uitdelen. Als je een deelreeks url#password plakt, wordt die automatisch gesplitst." },
     { "key": "settings.admin.title.password.tooltip", "value": "Een optioneel wachtwoord om versleutelde contentbundels te ontgrendelen." },
-    { "key": "settings.admin.title.password.description", "value": "Optioneel ontgrendelwachtwoord voor versleutelde bundels. Laat leeg als er geen is of als de URL al een #password-fragment bevat." },
     { "key": "settings.admin.title.type.tooltip", "value": "Onder welk bibliotheektabblad dit standaarditem verschijnt." },
-    { "key": "settings.admin.title.type.description", "value": "In welk bibliotheektabblad het item verschijnt. Wordt indien mogelijk automatisch bepaald uit de BEE-metadata; deze keuzelijst wordt alleen als terugval voor oudere bundels gebruikt." },
     { "key": "settings.admin.title.addToServerDefaults.tooltip", "value": "Voeg dit item toe aan de standaardwaarden die de server aan elke speler aanbiedt." },
-    { "key": "settings.admin.title.addToServerDefaults.description", "value": "Slaat dit item op de server op en pusht het naar elke verbonden client." },
     { "key": "settings.admin.title.removeFromServerDefaults.tooltip", "value": "Verwijder overeenkomende items uit de standaardbibliotheek van de server voor iedereen." },
-    { "key": "settings.admin.title.removeFromServerDefaults.description", "value": "Verwijdert elk standaardbibliotheekitem waarvan de URL overeenkomt met het BEE-URL-veld hierboven. Het item wordt van schijf verwijderd en bij elke verbonden client weggehaald." },
     { "key": "ui.search.label.tooltip", "value": "Filter de spelerslijst door een deel van een spelersnaam te typen." },
     { "key": "settings.admin.refreshPlayers.tooltip", "value": "Bouw de spelerslijst opnieuw op om iedereen te tonen die momenteel verbonden is." },
     { "key": "settings.admin.autoRefresh.tooltip", "value": "Werk de spelerslijst automatisch bij wanneer iemand zich aansluit of vertrekt." },
@@ -1356,7 +1306,6 @@
     { "key": "settings.permissions.refresh.tooltip", "value": "Haal de nieuwste machtigingsgroepen en gebruikerstoewijzingen op van de server." },
     { "key": "menu.individualPlayer.groupName.tooltip", "value": "Naam van de machtigingsgroep om aan te maken of te verwijderen." },
     { "key": "settings.permissions.createGroup.tooltip", "value": "Maak een nieuwe machtigingsgroep aan met de hierboven ingevoerde naam." },
-    { "key": "settings.permissions.deleteGroup.tooltip", "value": "Verwijder de genoemde machtigingsgroep permanent van de server." },
     { "key": "settings.permissions.userUuid.tooltip", "value": "Unieke ID van de speler die je aan een groep wilt toewijzen." },
     { "key": "settings.permissions.targetGroup.tooltip", "value": "Naam van de groep waaraan je de speler toevoegt of waaruit je hem verwijdert." },
     { "key": "settings.permissions.addUserToGroup.tooltip", "value": "Voeg de opgegeven speler toe aan de gekozen machtigingsgroep." },
@@ -1365,7 +1314,6 @@
     { "key": "menu.individualPlayer.permissionNode.tooltip", "value": "Het machtigingsknooppunt om aan de groep toe te voegen of eruit te verwijderen." },
     { "key": "settings.permissions.addNodeToGroup.tooltip", "value": "Verleen het opgegeven machtigingsknooppunt aan de gekozen groep." },
     { "key": "settings.permissions.removeNodeFromGroup.tooltip", "value": "Trek het opgegeven machtigingsknooppunt in van de gekozen groep." },
-    { "key": "settings.permissions.childGroup.tooltip", "value": "Naam van de groep die van een oudergroep zal erven." },
     { "key": "settings.permissions.parentGroup.tooltip", "value": "Naam van de oudergroep wiens machtigingen worden geërfd." },
     { "key": "settings.permissions.addParentToGroup.tooltip", "value": "Laat de kindgroep machtigingen erven van de oudergroep." },
     { "key": "settings.permissions.removeParentFromGroup.tooltip", "value": "Stop dat de kindgroep van de oudergroep erft." },
@@ -1437,62 +1385,35 @@
     { "key": "settings.admin.maxMicrophoneRange", "value": "Max. Microfoonbereik" },
     { "key": "settings.admin.maxHearingRange", "value": "Max. Hoorbereik" },
     { "key": "settings.admin.title.lockPlayspaceMover", "value": "Speelruimteverplaatser Vergrendelen" },
-    { "key": "settings.admin.title.lockPlayspaceMover.tooltip", "value": "Voorkom dat niet-beheerders hun speelruimte vastpakken en verslepen. Beheerders worden niet beïnvloed." },
-    { "key": "settings.admin.title.lockPlayspaceMover.description", "value": "Belet niet-beheerders hun speelruimte te pakken, slepen, draaien of schalen met de playspace-mover. Beheerders worden niet beïnvloed." },
     { "key": "settings.admin.title.lockDirectConnect", "value": "Directe Verbindingen Vergrendelen" },
-    { "key": "settings.admin.title.lockDirectConnect.tooltip", "value": "Voorkom dat niet-beheerders directe peer-to-peer-verbindingen openen. Beheerders worden niet beïnvloed." },
-    { "key": "settings.admin.title.lockDirectConnect.description", "value": "Belet niet-beheerders directe (peer-to-peer)verbindingen te openen; de server bemiddelt geen P2P voor hen. Beheerders worden niet beïnvloed." },
     { "key": "settings.admin.title.lockCilbox", "value": "Avatar-scripts Vergrendelen (Cilbox)" },
-    { "key": "settings.admin.title.lockCilbox.tooltip", "value": "Verwijder sandboxed Cilbox-code uit avatars terwijl ze laden zodat hun scripts niet kunnen draaien. Geldt voor avatars die worden geladen terwijl dit aanstaat; iedereen die al geladen is behoudt de zijne tot ze opnieuw laden. Props en werelden worden niet beïnvloed. Beheerders zijn niet uitgezonderd." },
-    { "key": "settings.admin.title.lockCilbox.description", "value": "Verwijder sandboxed Cilbox-code uit avatars terwijl ze laden zodat hun scripts niet kunnen draaien. Geldt voor avatars die worden geladen terwijl dit aanstaat; iedereen die al geladen is behoudt de zijne tot ze opnieuw laden. Props en werelden worden niet beïnvloed. Beheerders zijn niet uitgezonderd." },
     { "key": "settings.admin.title.lockSharedImages", "value": "Gedeelde Afbeeldingen Vergrendelen" },
-    { "key": "settings.admin.title.lockSharedImages.tooltip", "value": "Voorkom dat niet-beheerders nieuwe afbeeldings-pickups delen en dat ze afbeeldingen ontvangen die worden gedeeld terwijl dit aanstaat. Beheerders worden niet beïnvloed." },
     { "key": "settings.admin.title.imageMaxResolution", "value": "Maximale resolutie gedeelde afbeeldingen" },
     { "key": "settings.admin.title.imageMaxResolution.tooltip", "value": "Langste zijde die een gedeelde afbeelding mag hebben, van 1K (1024) tot 16K (16384). Grotere afbeeldingen worden verkleind voordat ze worden gedeeld. Spelers van wie de GPU de gekozen grootte niet aankan, slaan afbeeldingen over die groter zijn dan ondersteund. Standaard 4K." },
-    { "key": "settings.admin.title.lockSharedImages.description", "value": "Voorkom dat niet-beheerders nieuwe afbeeldings-pickups delen en dat ze afbeeldingen ontvangen die worden gedeeld terwijl dit aanstaat. Beheerders worden niet beïnvloed." },
     { "key": "settings.admin.title.lockGifs", "value": "GIF's Vergrendelen" },
-    { "key": "settings.admin.title.lockGifs.tooltip", "value": "Stopt GIF-animatie voor niet-beheerders. Zij zien het eerste frame van elke GIF, en de animatie hervat wanneer dit wordt uitgezet. Beheerders worden niet beïnvloed." },
-    { "key": "settings.admin.title.lockGifs.description", "value": "Stopt GIF-animatie voor niet-beheerders: elke GIF toont zijn eerste frame, GIF's die zij delen blijven stilstaan tot de vergrendeling wordt opgeheven, en de server stopt met het doorsturen van GIF-animatiegegevens van hen. De animatie hervat wanneer dit wordt uitgezet. Beheerders worden niet beïnvloed." },
     { "key": "settings.admin.title.lockTextChat", "value": "Tekstchat vergrendelen" },
-    { "key": "settings.admin.title.lockTextChat.tooltip", "value": "Voorkomt dat niet-beheerders tekstchat versturen en de typindicator tonen. Wordt afgedwongen door de server. Admins zijn niet getroffen." },
-    { "key": "settings.admin.title.lockTextChat.description", "value": "Voorkomt dat niet-beheerders tekstchat versturen en de typindicator tonen. Wordt afgedwongen door de server, dus een aangepaste client kan er niet omheen. Berichten die al in beeld staan blijven tot ze verlopen. Admins zijn niet getroffen." },
     { "key": "settings.admin.title.lockVoiceChat", "value": "Spraakchat vergrendelen" },
-    { "key": "settings.admin.title.lockVoiceChat.tooltip", "value": "Voorkomt dat niet-beheerders spraak uitzenden, inclusief roepen en directe verbinding. Wordt afgedwongen door de server. Admins zijn niet getroffen." },
-    { "key": "settings.admin.title.lockVoiceChat.description", "value": "Voorkomt dat niet-beheerders spraak uitzenden, inclusief roepen en directe verbinding. Wordt afgedwongen door de server, dus een aangepaste client kan er niet omheen. Admins zijn niet getroffen." },
     { "key": "settings.admin.title.lockMediaPlayer", "value": "Mediaspelers vergrendelen" },
-    { "key": "settings.admin.title.lockMediaPlayer.tooltip", "value": "Voorkomt dat niet-beheerders nieuwe mediaspeler-URL's laden en dat ze URL's accepteren die worden gedeeld terwijl dit aan staat. Media die al speelt, blijft spelen. Admins zijn niet getroffen." },
-    { "key": "settings.admin.title.lockMediaPlayer.description", "value": "Voorkomt dat niet-beheerders nieuwe mediaspeler-URL's laden en dat ze URL's accepteren die worden gedeeld terwijl dit aan staat. Media die al speelt, blijft spelen tot het vervangen wordt. Admins zijn niet getroffen." },
     { "key": "settings.admin.title.lockVideoClips", "value": "Videoclips vergrendelen" },
-    { "key": "settings.admin.title.lockVideoClips.tooltip", "value": "Voorkomt dat spelers zonder beheerrechten videobestanden delen die ze in de wereld plakken of slepen. Clips die al zijn aangekomen blijven spelen. Beheerders worden niet beperkt." },
     { "key": "settings.admin.title.videoClipMaxSize", "value": "Maximale grootte gedeelde clips" },
     { "key": "settings.admin.title.videoClipMaxSize.tooltip", "value": "Grootste video- of audiobestand dat spelers in de wereld kunnen plakken of slepen, van 16 MB tot 1 GB. Grotere bestanden worden geweigerd bij het delen en spelers slaan clips over die groter zijn. Grote clips doen er langer over om iedereen te bereiken en gebruiken meer serverbandbreedte. Standaard 96 MB." },
     { "key": "settings.admin.title.videoClipMaxPerPlayer", "value": "Max. gedeelde clips per speler" },
     { "key": "settings.admin.title.videoClipMaxPerPlayer.tooltip", "value": "Hoeveel video- of audioclips elke speler tegelijk gedeeld kan hebben, van 1 tot 16. Daarboven moet een speler er eerst een verwijderen. Elke clip die speelt kost kijkers bandbreedte en framerate. Standaard 3." },
     { "key": "settings.admin.title.lockCameraCapture", "value": "Cameraopname vergrendelen" },
-    { "key": "settings.admin.title.lockCameraCapture.tooltip", "value": "Voorkomt dat niet-beheerders foto's maken met de handcamera. Staat los van het beleid voor fotometadata, dat alleen gegevens verwijdert uit foto's die toch worden gemaakt. Admins zijn niet getroffen." },
-    { "key": "settings.admin.title.lockCameraCapture.description", "value": "Voorkomt dat niet-beheerders foto's maken met de handcamera. Staat los van het beleid voor fotometadata hieronder, dat alleen gegevens verwijdert uit foto's die toch worden gemaakt. Admins zijn niet getroffen." },
     { "key": "settings.admin.title.lockPropGrabbing", "value": "Props oppakken vergrendelen" },
-    { "key": "settings.admin.title.lockPropGrabbing.tooltip", "value": "Voorkomt dat niet-beheerders props oppakken of vastgrijpen. Staat los van de propvergrendeling, die juist het laden van nieuwe props blokkeert. Admins zijn niet getroffen." },
-    { "key": "settings.admin.title.lockPropGrabbing.description", "value": "Voorkomt dat niet-beheerders props oppakken of vastgrijpen. Staat los van de propvergrendeling hierboven, die het laden van nieuwe props blokkeert in plaats van het hanteren van reeds verschenen props. Admins zijn niet getroffen." },
     { "key": "settings.admin.title.safeDisplayNames", "value": "Veilige Weergavenamen" },
-    { "key": "settings.admin.title.safeDisplayNames.tooltip", "value": "Toon namen van andere spelers als platte tekst, waarbij opmaak met rich text wordt verwijderd. Geldt voor iedereen, ook admins." },
-    { "key": "settings.admin.title.safeDisplayNames.description", "value": "Geeft de naam van elke speler weer als platte tekst, waarbij rich-text-tags zoals grootte, kleur en offset worden verwijderd. Zet dit aan als namen worden gebruikt om over je beeld heen te tekenen. Geldt voor iedereen, ook admins, omdat het bepaalt wat aan jou wordt getoond in plaats van wat anderen mogen doen." },
     { "key": "settings.admin.title.remoteEndEffectorIK", "value": "Externe eind-effector-IK" },
     { "key": "settings.admin.title.remoteEndEffectorIK.tooltip", "value": "Past twee-bot-IK toe op de getrackte handen en voeten van externe avatars op de wereld-doelen die ze verzenden, zodat ze niet meer wegglijden. Standaard aan; zet uit om voor iedereen terug te vallen op pure FK-weergave." },
-    { "key": "settings.admin.title.remoteEndEffectorIK.description", "value": "De getrackte handen en voeten van externe avatars worden met twee-bots-IK op hun verzonden wereldtargets gezet, zodat ze niet meer glijden. Standaard aan; zet uit om elke client terug te laten vallen op pure FK-weergave voor externe avatars." },
     { "key": "settings.admin.minAvatarHeight", "value": "Min. Avatarhoogte" },
     { "key": "settings.admin.minAvatarHeight.tooltip", "value": "De kleinste avatar-ooghoogte waarnaar niet-beheerders mogen schalen. 0,1 m = in feite geen minimum." },
-    { "key": "settings.admin.minAvatarHeight.description", "value": "Kleinste ooghoogte van de avatar (meter) waarnaar een niet-beheerder mag schalen; hun avatarschaal wordt tot deze waarde opgetrokken. 0,1 = feitelijk geen minimum. Beheerders omzeilen dit." },
     { "key": "settings.admin.maxAvatarHeight", "value": "Max. Avatarhoogte" },
     { "key": "settings.admin.maxAvatarHeight.tooltip", "value": "De grootste avatar-ooghoogte waarnaar niet-beheerders mogen schalen. 100 m = in feite geen maximum." },
-    { "key": "settings.admin.maxAvatarHeight.description", "value": "Grootste ooghoogte van de avatar (meter) waarnaar een niet-beheerder mag schalen; hun avatarschaal wordt tot deze waarde begrensd. 100 = feitelijk geen maximum. Beheerders omzeilen dit." },
     { "key": "settings.admin.title.resourceLimits", "value": "Bronlimieten" },
     { "key": "settings.admin.title.networkProtection", "value": "Netwerkbescherming" },
-    { "key": "settings.admin.networkProtection.description", "value": "Limieten die deze server beschermen tegen verbindingsvloeden en misbruik. Wijzigingen gelden direct en worden opgeslagen in de serverconfiguratie." },
+    { "key": "settings.admin.networkProtection.description", "value": "Limieten die deze server beschermen tegen overbelasting door verbindingen en misbruik." },
     { "key": "settings.admin.networkProtection.empty", "value": "Verbind met deze server met de rechten om de configuratie te bewerken om deze instellingen te zien." },
     { "key": "settings.admin.title.maxContentSpheresPerPlayer", "value": "Max. contentsferen per speler" },
     { "key": "settings.admin.title.maxContentSpheresPerPlayer.description", "value": "Maximaal aantal actieve content-deelsferen dat één speler tegelijk mag hebben." },
-    { "key": "settings.admin.title.applyResourceLimits", "value": "Bronlimieten toepassen" },
     { "key": "settings.admin.title.avatarReductionSystem", "value": "Avatarreductiesysteem" },
     { "key": "settings.admin.title.imageBandwidth", "value": "Afbeelding- en GIF-bandbreedte" },
     { "key": "settings.admin.title.imageUploadMbps", "value": "Upload (Mb/s per deler)" },
@@ -1523,15 +1444,12 @@
     { "key": "settings.admin.title.bundleMinBytes.description", "value": "Minimale ongecomprimeerde bundelgrootte in bytes voordat LZ4-compressie wordt geprobeerd." },
     { "key": "settings.admin.title.bsrProfiling", "value": "BSR-profilering" },
     { "key": "settings.admin.title.bsrProfiling.description", "value": "Schakelt profileringstellers van het reductiesysteem op de server in." },
-    { "key": "settings.admin.title.applyReductionSettings", "value": "Reductie-instellingen toepassen" },
-    { "key": "settings.admin.title.announce", "value": "Omroep" },
     { "key": "settings.admin.title.audioModes", "value": "Audiomodi" },
     { "key": "settings.admin.title.showAnnounceOnMenuBar", "value": "Omroep Tonen op Menubalk" },
     { "key": "settings.admin.title.serverLogs", "value": "Serverlogs" },
     { "key": "settings.admin.title.requestAllLogs", "value": "Alle logs opvragen" },
     { "key": "settings.admin.title.resetAllLogs", "value": "Alle logs resetten" },
     { "key": "settings.admin.title.resetAllLogs.tooltip", "value": "Verwijder de logs en crashrapporten van de server permanent." },
-    { "key": "settings.admin.title.resetAllLogs.description", "value": "Verwijdert alle serverlogboeken en crashrapporten definitief. Dit kan niet ongedaan worden gemaakt. Vereist de rechten basis.admin.logs." },
     { "key": "menu.main.title", "value": "Hoofdmenu" },
 
     { "key": "menu.group.props", "value": "Props" },
@@ -2258,25 +2176,20 @@
     { "key": "camera.showGuides", "value": "Kadreringshulplijnen tonen" },
     { "key": "camera.showGuides.description", "value": "Tekent de vrije zone, de grenszone en het doelpunt over het voorbeeld, zodat de kadreringswaarden op het oog ingesteld kunnen worden." },
     { "key": "settings.admin.apply", "value": "Toepassen" },
-    { "key": "settings.admin.apply.tooltip", "value": "Stuurt de wijzigingen van deze sectie naar de server en slaat ze op in de serverconfiguratie." },
-    { "key": "settings.admin.apply.nothingToSave", "value": "Geen niet-opgeslagen wijzigingen in deze sectie." },
-    { "key": "settings.admin.unsavedSuffix", "value": "(niet opgeslagen)" },
+    { "key": "settings.admin.apply.tooltip", "value": "Stuurt alle wijzigingen naar de server, die ze opslaat." },
     { "key": "settings.admin.title.voiceAudioLimits", "value": "Spraak- en audiolimieten" },
     { "key": "settings.admin.title.avatarLimits", "value": "Avatarlimieten" },
     { "key": "settings.admin.title.locomotionPolicy", "value": "Instantiebeweging" },
     { "key": "settings.admin.title.locomotionPolicy.description", "value": "Bewegingswaarden waarmee elke speler in deze instantie beweegt. Ze worden opgeslagen op de server en naar elke speler gestuurd zodra die zich aansluit, zodat wie later arriveert ze ook krijgt. Laat een veld uitgeschakeld zodat spelers hun eigen waarde behouden. Een moderator-override op één speler heeft nog steeds voorrang hierop." },
     { "key": "settings.admin.opusFrameDuration", "value": "Opus-frameduur" },
     { "key": "settings.admin.opusFrameDuration.tooltip", "value": "Hoeveel audio elke client in één spraakpakket stopt." },
-    { "key": "settings.admin.opusFrameDuration.description", "value": "Langere frames verlagen de pakketoverhead en bandbreedte, maar voegen evenveel latentie toe aan elke spraakstroom. Alleen 20 ms en 40 ms worden ondersteund." },
     { "key": "settings.admin.title.joinRestriction", "value": "Toegangsbeperking" },
     { "key": "settings.admin.title.joinRestriction.tooltip", "value": "Wie verbinding mag maken met deze server." },
-    { "key": "settings.admin.title.joinRestriction.description", "value": "Normaal laat iedereen toe die niet verbannen is. Alleen toegangslijst laat alleen UUID's uit BasisAllowList.txt toe. Alleen opnieuw verbinden laat alleen de spelers toe die aanwezig waren toen de modus werd ingesteld, zodat een lopend evenement gesloten blijft zonder iemand te verbannen." },
     { "key": "settings.admin.joinRestriction.normal", "value": "Normaal" },
     { "key": "settings.admin.joinRestriction.allowList", "value": "Alleen toegangslijst" },
     { "key": "settings.admin.joinRestriction.rejoinOnly", "value": "Alleen opnieuw verbinden" },
     { "key": "settings.admin.title.crashReporting", "value": "Crashrapportage van clients" },
     { "key": "settings.admin.title.crashReporting.tooltip", "value": "Staat verbonden clients toe hun fouten en uitzonderingen naar deze server te sturen." },
-    { "key": "settings.admin.title.crashReporting.description", "value": "Standaard uit. Wanneer aan, melden clients onafgehandelde fouten, zodat die in de map CrashReports van de server terechtkomen naast de eigen fouten." },
     { "key": "settings.admin.unIpBanUuid", "value": "IP-ban opheffen (UUID)" },
     { "key": "settings.admin.unIpBanUuid.tooltip", "value": "Heft de IP-ban op die voor deze UUID is vastgelegd. Een gewone unban laat het adres geblokkeerd." },
     { "key": "settings.admin.playerVoice", "value": "Spelerstem" },
@@ -2809,6 +2722,394 @@
     { "key": "settings.tab.nameplates", "value": "Naamplaten" },
     { "key": "settings.tab.myavatar", "value": "Mijn Avatar" },
     { "key": "settings.tab.downloadsurls", "value": "Downloads & URL's" },
+    {
+      "key": "settings.admin.section.server",
+      "value": "Server"
+    },
+    {
+      "key": "settings.admin.section.locks",
+      "value": "Vergrendelingen"
+    },
+    {
+      "key": "settings.admin.section.limits",
+      "value": "Limieten"
+    },
+    {
+      "key": "settings.admin.section.movement",
+      "value": "Bewegingsregels"
+    },
+    {
+      "key": "settings.admin.section.people",
+      "value": "Personen"
+    },
+    {
+      "key": "settings.admin.section.rates",
+      "value": "Verzendsnelheden van avatars"
+    },
+    {
+      "key": "settings.admin.section.voice",
+      "value": "Spraakkwaliteit"
+    },
+    {
+      "key": "settings.admin.server.motd",
+      "value": "Bericht van de dag"
+    },
+    {
+      "key": "settings.admin.server.playerLimit",
+      "value": "Spelerslimiet"
+    },
+    {
+      "key": "settings.admin.server.whoMayJoin",
+      "value": "Wie mag meedoen"
+    },
+    {
+      "key": "settings.admin.limits.orbs",
+      "value": "Gedeelde bollen per speler"
+    },
+    {
+      "key": "settings.admin.limits.orbStay",
+      "value": "Bollen blijven na vertrek"
+    },
+    {
+      "key": "settings.admin.limits.orbVanish",
+      "value": "Bollen verdwijnen na"
+    },
+    {
+      "key": "settings.admin.voice.packetLoss",
+      "value": "Bescherming tegen pakketverlies"
+    },
+    {
+      "key": "settings.admin.voice.packetLength",
+      "value": "Lengte van spraakpakketten"
+    },
+    {
+      "key": "settings.admin.locks.joining",
+      "value": "Toegang en headless"
+    },
+    {
+      "key": "settings.admin.locks.avatars",
+      "value": "Avatars"
+    },
+    {
+      "key": "settings.admin.locks.props",
+      "value": "Props en werelden"
+    },
+    {
+      "key": "settings.admin.locks.media",
+      "value": "Afbeeldingen en media"
+    },
+    {
+      "key": "settings.admin.locks.chat",
+      "value": "Spraak en chat"
+    },
+    {
+      "key": "settings.admin.locks.movement",
+      "value": "Beweging en camera"
+    },
+    {
+      "key": "settings.admin.locks.photos",
+      "value": "Fotogegevens"
+    },
+    {
+      "key": "settings.admin.locked",
+      "value": "{0} vergrendeld"
+    },
+    {
+      "key": "settings.admin.person",
+      "value": "Persoon"
+    },
+    {
+      "key": "settings.admin.person.tooltip",
+      "value": "Iemand die hier is, of wie dan ook via de UUID."
+    },
+    {
+      "key": "settings.admin.pick",
+      "value": "Kiezen"
+    },
+    {
+      "key": "settings.admin.onTheList",
+      "value": "Op de lijst"
+    },
+    {
+      "key": "settings.admin.group",
+      "value": "Groep"
+    },
+    {
+      "key": "settings.admin.newGroup",
+      "value": "Naam van nieuwe groep"
+    },
+    {
+      "key": "settings.admin.newGroup.tooltip",
+      "value": "Naam van de groep die wordt gemaakt."
+    },
+    {
+      "key": "settings.admin.deleteGroup.tooltip",
+      "value": "Verwijdert de hierboven gekozen groep van de server."
+    },
+    {
+      "key": "settings.admin.typeValue",
+      "value": "Waarde typen"
+    },
+    {
+      "key": "settings.admin.typedValue",
+      "value": "Waarde"
+    },
+    {
+      "key": "settings.admin.typeNumber",
+      "value": "Voer een getal in tussen {0} en {1}."
+    },
+    {
+      "key": "settings.admin.typeAtLeast",
+      "value": "Voer een getal in van minstens {0}."
+    },
+    {
+      "key": "settings.admin.showsValue",
+      "value": "Toont de waarde zolang dit aanstaat."
+    },
+    {
+      "key": "settings.admin.onServer",
+      "value": "Op de server: {0}"
+    },
+    {
+      "key": "settings.admin.changedMeanwhile",
+      "value": "Intussen op de server gewijzigd: {0}"
+    },
+    {
+      "key": "settings.admin.notApplied",
+      "value": "Niet toegepast: {0}"
+    },
+    {
+      "key": "settings.admin.sending",
+      "value": "Verzenden..."
+    },
+    {
+      "key": "settings.admin.undo",
+      "value": "Ongedaan maken"
+    },
+    {
+      "key": "settings.admin.undo.tooltip",
+      "value": "Zet alle wijzigingen terug naar wat de server heeft."
+    },
+    {
+      "key": "settings.admin.notTaken",
+      "value": "De server accepteerde niet: {0}"
+    },
+    {
+      "key": "settings.admin.lost.connection",
+      "value": "De verbinding met de server is weg. Niet opgeslagen: {0}"
+    },
+    {
+      "key": "settings.admin.lost.permission",
+      "value": "Je mag dit niet meer wijzigen. Niet opgeslagen: {0}"
+    },
+    {
+      "key": "settings.admin.leave.title",
+      "value": "Wijzigingen opslaan?"
+    },
+    {
+      "key": "settings.admin.leave.titleOne",
+      "value": "{0} opslaan?"
+    },
+    {
+      "key": "settings.admin.leave.body",
+      "value": "De server heeft deze wijzigingen nog niet."
+    },
+    {
+      "key": "settings.admin.leave.drop",
+      "value": "Niet opslaan"
+    },
+    {
+      "key": "settings.admin.leave.keep",
+      "value": "Verder bewerken"
+    },
+    {
+      "key": "settings.admin.leave.fromTo",
+      "value": "{0} naar {1}"
+    },
+    {
+      "key": "settings.admin.leave.more",
+      "value": "en nog {0}"
+    },
+    {
+      "key": "settings.admin.lock.on",
+      "value": "Aan: {0} {1}"
+    },
+    {
+      "key": "settings.admin.lock.admins",
+      "value": "Admins worden niet beïnvloed."
+    },
+    {
+      "key": "settings.admin.lock.everybody",
+      "value": "Geldt voor iedereen, ook voor admins."
+    },
+    {
+      "key": "settings.admin.lock.bypass",
+      "value": "Niet beïnvloed: spelers met de machtiging {0}."
+    },
+    {
+      "key": "settings.admin.title.lockHeadlessAudio",
+      "value": "Headless audio vergrendelen"
+    },
+    {
+      "key": "settings.admin.title.lockHeadlessPlayers",
+      "value": "Headless spelers vergrendelen"
+    },
+    {
+      "key": "settings.admin.title.lockThirdPersonCamera",
+      "value": "Camera derde persoon vergrendelen"
+    },
+    {
+      "key": "settings.admin.title.lockExtraAvatarData",
+      "value": "Extra avatargegevens vergrendelen"
+    },
+    {
+      "key": "settings.admin.title.lockStyledNames",
+      "value": "Opgemaakte namen vergrendelen"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoTags",
+      "value": "Tags in foto's vergrendelen"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoPeople",
+      "value": "Persoonsgegevens in foto's vergrendelen"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoCamera",
+      "value": "Cameragegevens in foto's vergrendelen"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoCapture",
+      "value": "Datum en versie in foto's vergrendelen"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoPhotographer",
+      "value": "Fotograaf in foto's vergrendelen"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoWorld",
+      "value": "Wereld in foto's vergrendelen"
+    },
+    {
+      "key": "settings.admin.lock.lockServerSharing.on",
+      "value": "spelers kunnen geen opgeslagen servers delen."
+    },
+    {
+      "key": "settings.admin.lock.lockHeadlessAudio.on",
+      "value": "headless spelers maken geen geluid."
+    },
+    {
+      "key": "settings.admin.lock.lockHeadlessPlayers.on",
+      "value": "headless spelers worden losgekoppeld en kunnen niet meedoen."
+    },
+    {
+      "key": "settings.admin.lock.lockDirectConnect.on",
+      "value": "spelers kunnen geen directe verbindingen met elkaar openen."
+    },
+    {
+      "key": "settings.admin.lock.lockAvatars.on",
+      "value": "spelers kunnen geen avatars laden."
+    },
+    {
+      "key": "settings.admin.lock.lockCilbox.on",
+      "value": "scripts op avatars draaien niet. Avatars die al geladen zijn, houden de hunne tot ze opnieuw laden."
+    },
+    {
+      "key": "settings.admin.lock.lockAvatarHosting.on",
+      "value": "spelers kunnen geen avatar uit een bestand op hun computer delen, en wat ze al delen stopt."
+    },
+    {
+      "key": "settings.admin.lock.lockAvatarShareRequests.on",
+      "value": "spelers kunnen anderen niet vragen een avatar te delen die ze niet konden downloaden."
+    },
+    {
+      "key": "settings.admin.lock.lockExtraAvatarData.on",
+      "value": "gezichtsbewegingen en eigen avatarwaarden worden niet naar anderen verzonden."
+    },
+    {
+      "key": "settings.admin.lock.lockProps.on",
+      "value": "spelers kunnen geen props laden."
+    },
+    {
+      "key": "settings.admin.lock.lockWorlds.on",
+      "value": "spelers kunnen geen werelden laden."
+    },
+    {
+      "key": "settings.admin.lock.lockPropGrabbing.on",
+      "value": "spelers kunnen geen props oppakken."
+    },
+    {
+      "key": "settings.admin.lock.lockContentRemoval.on",
+      "value": "alleen wie iets heeft gedeeld of gespawnd kan het verwijderen. Uit: iedereen kan dat, behalve bij wat van een beveiligde speler is."
+    },
+    {
+      "key": "settings.admin.lock.lockSharedImages.on",
+      "value": "spelers kunnen geen afbeeldingen delen en ontvangen geen nieuwe."
+    },
+    {
+      "key": "settings.admin.lock.lockGifs.on",
+      "value": "GIF's blijven stilstaan op hun eerste beeld."
+    },
+    {
+      "key": "settings.admin.lock.lockMediaPlayer.on",
+      "value": "spelers kunnen geen nieuwe medialinks laden. Wat speelt, gaat door."
+    },
+    {
+      "key": "settings.admin.lock.lockVideoClips.on",
+      "value": "spelers kunnen geen video- en audiobestanden delen. Clips die er al zijn, blijven spelen."
+    },
+    {
+      "key": "settings.admin.lock.lockExternalLinks.on",
+      "value": "werelden en props kunnen niet vragen een webpagina te openen. Links die als bollen zijn gedeeld, werken nog."
+    },
+    {
+      "key": "settings.admin.lock.lockTextChat.on",
+      "value": "spelers kunnen geen tekstchat versturen."
+    },
+    {
+      "key": "settings.admin.lock.lockVoiceChat.on",
+      "value": "spelers kunnen niet praten, roepen of spraak via directe verbindingen gebruiken."
+    },
+    {
+      "key": "settings.admin.lock.lockStyledNames.on",
+      "value": "namen worden als gewone tekst getoond, zonder kleuren of groottes."
+    },
+    {
+      "key": "settings.admin.lock.lockPlayspaceMover.on",
+      "value": "spelers kunnen hun speelruimte niet vastpakken en verslepen."
+    },
+    {
+      "key": "settings.admin.lock.lockThirdPersonCamera.on",
+      "value": "niemand kan de camera in derde persoon op desktop gebruiken."
+    },
+    {
+      "key": "settings.admin.lock.lockCameraCapture.on",
+      "value": "spelers kunnen geen foto's maken met de handcamera."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoTags.on",
+      "value": "foto's slaan niet op wie waar op de foto staat."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoPeople.on",
+      "value": "foto's slaan avatar, identificatie, platform en positie van personen niet op."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoCamera.on",
+      "value": "foto's slaan geen camera-instellingen zoals brandpuntsafstand en ISO op."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoCapture.on",
+      "value": "foto's slaan de appversie en datum niet op."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoPhotographer.on",
+      "value": "foto's slaan niet op wie ze heeft gemaakt."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoWorld.on",
+      "value": "foto's slaan de naam van de wereld en de camerapositie niet op."
+    },
     { "key": "settings.tab.admin", "value": "Beheer" },
     { "key": "settings.tab.moderator", "value": "Moderator" },
     { "key": "settings.tab.uistyle", "value": "UI Stijl" },
@@ -4502,7 +4803,6 @@
     { "key": "settings.network.serverMetadata", "value": "Servermetadata" },
 
     { "key": "settings.admin.title", "value": "Beheer & Moderatie" },
-    { "key": "settings.admin.description", "value": "Moderatiehulpmiddelen en snelle hulpprogramma's." },
     { "key": "settings.admin.target", "value": "Doel" },
     { "key": "settings.admin.uuidTarget", "value": "UUID / Doel" },
     { "key": "settings.admin.reason", "value": "Reden / Bericht" },
@@ -4510,35 +4810,22 @@
     { "key": "settings.admin.unbanUuid", "value": "Verbanning Opheffen (UUID)" },
     { "key": "settings.admin.sendAll", "value": "Bericht naar Allen Verzenden" },
 
-    { "key": "settings.permissions.status", "value": "Status" },
-    { "key": "settings.permissions.status.description", "value": "Vraag de nieuwste machtigingsgegevens op van de server." },
     { "key": "settings.permissions.refresh", "value": "Machtigingen Vernieuwen" },
-    { "key": "settings.permissions.refresh.description", "value": "Haalt de huidige machtigingssnapshot op van de server." },
-    { "key": "settings.permissions.groups.description", "value": "Machtigingsgroepen gedefinieerd op de server." },
     { "key": "settings.permissions.users", "value": "Gebruikers" },
-    { "key": "settings.permissions.users.description", "value": "Gebruikers met expliciete machtigingsinvoer." },
     { "key": "settings.permissions.adminActions", "value": "Beheerdersacties" },
-    { "key": "settings.permissions.adminActions.description", "value": "Vereist beheerdersrechten. Maak of verwijder groepen, wijs gebruikers toe." },
-    { "key": "settings.permissions.groupName.description", "value": "Naam voor nieuwe groep, of groep om te verwijderen." },
     { "key": "settings.permissions.createGroup", "value": "Groep Aanmaken" },
     { "key": "settings.permissions.deleteGroup", "value": "Groep Verwijderen" },
     { "key": "settings.permissions.deleteGroup.title", "value": "Groep Verwijderen?" },
     { "key": "settings.permissions.deleteGroup.confirm", "value": "Weet je zeker dat je groep '{0}' wilt verwijderen? Dit verwijdert deze uit alle gebruikers." },
     { "key": "settings.permissions.userUuid", "value": "Gebruikers-UUID" },
-    { "key": "settings.permissions.userUuid.description", "value": "UUID van de gebruiker om toe te wijzen/verwijderen uit een groep." },
     { "key": "settings.permissions.targetGroup", "value": "Doelgroep" },
-    { "key": "settings.permissions.targetGroup.description", "value": "Groep om de gebruiker aan toe te voegen/uit te verwijderen." },
     { "key": "settings.permissions.addUserToGroup", "value": "Gebruiker Toevoegen Aan Groep" },
     { "key": "settings.permissions.removeUserFromGroup", "value": "Gebruiker Verwijderen Uit Groep" },
     { "key": "settings.permissions.nodeGroup", "value": "Groep (voor knooppuntbewerking)" },
-    { "key": "settings.permissions.nodeGroup.description", "value": "Groep om een machtigingsknooppunt aan toe te voegen/uit te verwijderen." },
-    { "key": "settings.permissions.permissionNode.description", "value": "bijv. basis.resource.load, basis.server.stats, * (wildcard)" },
     { "key": "settings.permissions.addNodeToGroup", "value": "Knooppunt Toevoegen Aan Groep" },
     { "key": "settings.permissions.removeNodeFromGroup", "value": "Knooppunt Verwijderen Uit Groep" },
     { "key": "settings.permissions.childGroup", "value": "Ondergeschikte Groep" },
-    { "key": "settings.permissions.childGroup.description", "value": "Groep die overerft van de ouder." },
     { "key": "settings.permissions.parentGroup", "value": "Oudergroep" },
-    { "key": "settings.permissions.parentGroup.description", "value": "Groep om machtigingen van te erven." },
     { "key": "settings.permissions.addParentToGroup", "value": "Ouder Toevoegen Aan Groep" },
     { "key": "settings.permissions.removeParentFromGroup", "value": "Ouder Verwijderen Uit Groep" },
 
@@ -5044,11 +5331,7 @@
     { "key": "settings.admin.title.maxPlayers.tooltip", "value": "Maximaal aantal spelers dat tegelijk op deze server is toegestaan (1 tot 65535). Wordt opgeslagen in de serverconfiguratie. Geldt vanaf de volgende keer dat iemand verbindt — dit lager instellen dan het huidige aantal spelers verbreekt nooit iemands verbinding." },
     { "key": "settings.admin.title.serverConfiguration", "value": "Serverconfiguratie" },
     { "key": "settings.admin.title.serverName", "value": "Servernaam" },
-    { "key": "settings.admin.title.applyServerName", "value": "Servernaam Toepassen" },
     { "key": "settings.admin.title.motd", "value": "MOTD" },
-    { "key": "settings.admin.title.applyMotd", "value": "MOTD Toepassen" },
-    { "key": "settings.admin.title.allowlistOnly", "value": "Alleen Toegangslijst" },
-    { "key": "settings.admin.title.rejoinLockOnly", "value": "Lockdown — Alleen Opnieuw Verbinden" },
     { "key": "settings.admin.title.allowlistUuid", "value": "Toegangslijst-UUID" },
     { "key": "settings.admin.title.addToAllowList", "value": "Toevoegen aan Toegangslijst" },
     { "key": "settings.admin.title.removeFromAllowList", "value": "Verwijderen uit Toegangslijst" },
@@ -5074,9 +5357,6 @@
     { "key": "settings.ik.title.smoothRotation", "value": "Rotatie Smoothen" },
     { "key": "settings.ik.title.euroFilteringPosition", "value": "Euro Filtering (Positie)" },
     { "key": "settings.ik.title.euroFilteringRotation", "value": "Euro Filtering (Rotatie)" },
-    { "key": "settings.perm.title.select", "value": "Selecteren" },
-    { "key": "settings.perm.title.select.group.description", "value": "Vul deze groepsnaam in bij de beheerdersvelden hieronder." },
-    { "key": "settings.perm.title.select.user.description", "value": "Vul de UUID van deze gebruiker in bij de beheerdersvelden hieronder." },
     { "key": "settings.microphone.noiseGate.auto", "value": "Automatische drempel" },
     { "key": "settings.microphone.noiseGate.auto.tooltip", "value": "Stelt de gate-drempel in op basis van het gemeten kamergeluid in plaats van een vaste waarde." },
     { "key": "settings.microphone.processing.title", "value": "Spraakverwerking" },
@@ -5963,10 +6243,8 @@
     { "key": "settings.myAvatar.uniqueTextures", "value": "{0} unieke texturen gevonden." },
     { "key": "settings.perm.default", "value": "(standaard)" },
     { "key": "settings.perm.groupEntry", "value": "Knooppunten: {0}\nErft van: {1}" },
-    { "key": "settings.perm.groupsOnServer", "value": "{0} groep(en) op de server." },
     { "key": "settings.perm.none", "value": "(geen)" },
     { "key": "settings.perm.userEntry", "value": "Groepen: {0}\nKnooppunten: {1}" },
-    { "key": "settings.perm.usersWithEntries", "value": "{0} gebruiker(s) met expliciete vermeldingen." },
     { "key": "settings.platform.activeTag", "value": "ACTIEF" },
     { "key": "settings.platform.mode.desktop.description", "value": "Desktopmodus (geen VR). Sneltoets: F9" },
     { "key": "settings.platform.mode.openvr.description", "value": "SteamVR/OpenVR-runtime. Sneltoets: F11" },
@@ -6113,7 +6391,6 @@
     { "key": "content.share.link.warning.unencrypted.title", "value": "Niet versleuteld" },
     { "key": "content.share.link.warning.unencrypted", "value": "Deze pagina is niet versleuteld (http), dus vul daar geen wachtwoorden of persoonlijke gegevens in." },
     { "key": "settings.admin.title.lockContentRemoval", "value": "Verwijderen van content vergrendelen" },
-    { "key": "settings.admin.title.lockContentRemoval.tooltip", "value": "Alleen de speler die iets heeft gedeeld of gespawnd, kan het verwijderen. Staat dit uit, dan kan iedereen alles verwijderen, behalve wat een beveiligde speler heeft gedeeld of gespawnd. Admins zijn niet getroffen." },
     { "key": "library.disabled.removalLocked", "value": "Een beheerder heeft het verwijderen van content van andere spelers vergrendeld." },
     { "key": "externalLinks.prompt.title", "value": "Webpagina openen?" },
     { "key": "externalLinks.prompt.body", "value": "“{0}” ({1}) wil deze pagina openen in je webbrowser. Open hem alleen als je de bestemming vertrouwt." },
@@ -6154,11 +6431,8 @@
     { "key": "settings.general.externalLinkRequests", "value": "Verzoeken voor webpagina's" },
     { "key": "settings.general.externalLinkRequests.tooltip", "value": "Laat werelden en props vragen om webpagina's in je browser te openen. Je ziet altijd het adres en beslist zelf of je het opent. Zet uit om elk verzoek te weigeren." },
     { "key": "settings.admin.title.lockExternalLinks", "value": "Verzoeken voor webpagina's vergrendelen" },
-    { "key": "settings.admin.title.lockExternalLinks.tooltip", "value": "Werelden en props kunnen spelers niet vragen om webpagina's in hun browser te openen. Links die spelers als bollen delen, worden niet beïnvloed. Admins zijn niet getroffen." },
     { "key": "settings.admin.title.lockAvatarHosting", "value": "Delen van Lokale Avatars Vergrendelen" },
-    { "key": "settings.admin.title.lockAvatarHosting.tooltip", "value": "Spelers kunnen geen avatar uit een bestand op hun computer via deze server delen, en wat ze al delen stopt. Wie hem al geladen heeft, houdt hem. Admins worden niet beïnvloed. Grootte- en geheugenlimieten staan onder Netwerkbescherming." },
     { "key": "settings.admin.title.lockAvatarShareRequests", "value": "Avatar-deelverzoeken vergrendelen" },
-    { "key": "settings.admin.title.lockAvatarShareRequests.tooltip", "value": "Voorkomt dat spelers zonder adminrechten iemand van wie ze de avatar niet konden downloaden vragen om die via de server te delen. De drager krijgt nooit de vraag. Admins worden niet beïnvloed." },
     { "key": "library.shareable.portal", "value": "Gedeeld portaal" },
     { "key": "content.share.type.portal", "value": "Portaal" },
     { "key": "content.share.portal.go", "value": "Ga" },
@@ -6185,10 +6459,6 @@
     {
       "key": "settings.admin.title.allowlistEntries",
       "value": "Toegangslijst"
-    },
-    {
-      "key": "settings.admin.title.allowlistEntries.count",
-      "value": "Toegangslijst ({0})"
     },
     {
       "key": "settings.admin.title.allowlistEntries.tooltip",

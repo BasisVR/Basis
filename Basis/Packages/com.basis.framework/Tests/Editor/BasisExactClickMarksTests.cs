@@ -40,11 +40,13 @@ namespace Basis.Framework.Tests
             Assert.AreEqual(1, Regex.Matches(text, @"PanelTabPage\.Create\w*\(tabGroup").Count, "every page made in this file is marked");
         }
 
-        [TestCase("SettingsProviderParts/SettingsProviderPermissionsTab.cs", "AdminTab.cs")]
-        public void ItIsOnlyBuiltIntoAMarkedPage(string file, string page)
+        [TestCase("AdminPage.cs")]
+        [TestCase("AdminPage.Sections.cs")]
+        [TestCase("AdminPage.Permissions.cs")]
+        public void ItIsOnlyBuiltIntoAMarkedPage(string file)
         {
-            Assert.IsFalse(File.ReadAllText(Root + file).Contains("PanelTabPage.Create"));
-            StringAssert.Contains(Path.GetFileNameWithoutExtension(file), File.ReadAllText(Root + "SettingsProviderParts/SettingsProvider" + page));
+            Assert.IsFalse(File.ReadAllText(Root + "SettingsProviderParts/" + file).Contains("PanelTabPage.Create"));
+            StringAssert.Contains("AddComponent<AdminPage>().Build(tab)", File.ReadAllText(Root + "SettingsProviderParts/SettingsProviderAdminTab.cs"));
         }
 
         [Test]
@@ -133,6 +135,9 @@ namespace Basis.Framework.Tests
 
         private static readonly string[] s_known =
         {
+            "AdminPage.Permissions.cs",
+            "AdminPage.Sections.cs",
+            "AdminPage.cs",
             "BasisDirectConnectionPrompt.cs",
             "BasisFeatureDetectedPrompt.cs",
             "BasisHighPlayerCapPerformanceMode.cs",
@@ -144,6 +149,7 @@ namespace Basis.Framework.Tests
             "BasisPanelMoveHandle.cs",
             "BasisPanelSearch.cs",
             "BasisPanelSearchPopup.cs",
+            "BasisReadoutWindow.cs",
             "CalibrationProvider.cs",
             "IndividualPlayerProvider.Actions.cs",
             "IndividualPlayerProvider.cs",
@@ -169,7 +175,6 @@ namespace Basis.Framework.Tests
             "PlayerModerationTools.cs",
             "SettingsProvider.ContentTabs.cs",
             "SettingsProvider.cs",
-            "SettingsProviderAdminTab.cs",
             "SettingsProviderBackup.cs",
             "SettingsProviderCilboxPermissions.cs",
             "SettingsProviderConsoleTab.cs",
@@ -185,7 +190,6 @@ namespace Basis.Framework.Tests
             "SettingsProviderNamePlate.cs",
             "SettingsProviderPairTuning.cs",
             "SettingsProviderPerformanceLimits.cs",
-            "SettingsProviderPermissionsTab.cs",
             "SettingsProviderPlatform.cs",
             "SettingsProviderRemoteAudio.cs",
             "SettingsProviderSpawnAnchors.cs",

@@ -913,7 +913,7 @@ namespace Basis.BasisUI
         }
 
         /// <summary>The state at the right of a row, in the free space beside its arrow.</summary>
-        private static TextMeshProUGUI CreateState(PanelElementDescriptor header)
+        internal static TextMeshProUGUI CreateState(PanelElementDescriptor header)
         {
             Transform titles = header.TitleLabel.transform.parent;
             Transform line = titles.parent;
@@ -937,7 +937,7 @@ namespace Basis.BasisUI
         }
 
         /// <summary>Grabbing a device reports its offset every frame, and the label lays itself out again for the same text.</summary>
-        private static void SetLabel(TextMeshProUGUI label, string text)
+        internal static void SetLabel(TextMeshProUGUI label, string text)
         {
             if (label.text != text)
             {

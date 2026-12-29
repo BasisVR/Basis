@@ -28,6 +28,36 @@ namespace Basis.BasisUI
             BasisSettingsSystem.OnSettingsFinishedChanges += ApplyHrtfProfile;
         }
 
+        /// <summary>
+        /// The microphone modes only admins may put on their menu bar. Nobody else sees them, and an admin gets or loses them
+        /// while the page is open.
+        /// </summary>
+        private static void AddAdminModes(PanelElementDescriptor group, Action rebuildLayout)
+        {
+            PanelToggle announceToggle = PanelToggle.CreateNewEntry(group);
+            announceToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.admin.title.showAnnounceOnMenuBar"));
+            announceToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.admin.title.showAnnounceOnMenuBar.tooltip"));
+            announceToggle.Descriptor.AddSearchWords("settings.admin.title.audioModes");
+            announceToggle.AssignBinding(BasisSettingsDefaults.AnnounceShowOnMenuBar);
+
+            PanelToggle shoutToggle = PanelToggle.CreateNewEntry(group);
+            shoutToggle.Descriptor.SetTitle(BasisLocalization.Get("settings.admin.title.showShoutOnMenuBar"));
+            shoutToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.admin.title.showShoutOnMenuBar.tooltip"));
+            shoutToggle.Descriptor.AddSearchWords("settings.admin.title.audioModes");
+            shoutToggle.AssignBinding(BasisSettingsDefaults.ShoutMode);
+
+            void ShowForAdmins()
+            {
+                announceToggle.Descriptor.SetActive(BasisTalkModeManager.LocalCanAnnounce());
+                shoutToggle.Descriptor.SetActive(BasisTalkModeManager.LocalCanShout());
+                rebuildLayout();
+            }
+
+            BasisNetworkManagement.OnlocalPermissionsChanged += ShowForAdmins;
+            announceToggle.OnInstanceReleased += () => BasisNetworkManagement.OnlocalPermissionsChanged -= ShowForAdmins;
+            ShowForAdmins();
+        }
+
         public static void BuildRemoteAudioUI(RectTransform container)
         {
             RectTransform layoutRoot = container;
@@ -98,6 +128,8 @@ namespace Basis.BasisUI
                 sliderListenerDampenAmount.Descriptor.SetActive(val < 360f);
                 RebuildLayout();
             };
+
+            AddAdminModes(listenerDampenGroup, RebuildLayout);
 
             SettingsProvider.AddDeveloperGizmoToggle(listenerDampenGroup, "settings.developer.audioRanges", BasisSettingsDefaults.GizmoAudioRanges);
             SettingsProvider.AddDeveloperGizmoToggle(listenerDampenGroup, "settings.developer.audioListenerCone", BasisSettingsDefaults.GizmoAudioListenerCone);

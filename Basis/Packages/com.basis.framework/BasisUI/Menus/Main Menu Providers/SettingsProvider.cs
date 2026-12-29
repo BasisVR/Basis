@@ -209,6 +209,17 @@ namespace Basis.BasisUI
             BasisMainMenu.OpenWithProvider(StaticTitle);
         }
 
+        /// <summary>The same, but in the Settings window that is open, if one is.</summary>
+        internal static void ShowTab(string tabKey)
+        {
+            if (BasisMainMenu.ActiveMenuTitle == StaticTitle && _searchTabGroup != null)
+            {
+                NavigateToTab(_searchTabGroup, tabKey);
+                return;
+            }
+            OpenToTab(tabKey);
+        }
+
         /// <summary>
         /// Opens the Settings menu and navigates directly to the Body Tracking tab.
         /// </summary>
@@ -251,7 +262,7 @@ namespace Basis.BasisUI
 
         /// <summary>A tab of this menu once; its tools are in the Players window, where whatever still names it is sent.</summary>
         internal const string ModeratorTabKey = "settings.tab.moderator";
-        private const string AdminTabKey = "settings.tab.admin";
+        internal const string AdminTabKey = "settings.tab.admin";
 
         /// <summary>
         /// Shows or hides the permission-gated tabs to match the local player's current
@@ -1580,6 +1591,8 @@ namespace Basis.BasisUI
 
         private static void ResetAudioDefaults()
         {
+            BasisSettingsDefaults.AnnounceShowOnMenuBar.ResetToDefault();
+            BasisSettingsDefaults.ShoutMode.ResetToDefault();
             BasisSettingsDefaults.HearingRangeIndicator.ResetToDefault();
             BasisSettingsDefaults.MainVolume.ResetToDefault();
             BasisSettingsDefaults.MenuVolume.ResetToDefault();
@@ -2075,7 +2088,6 @@ namespace Basis.BasisUI
             BasisSettingsDefaults.TalkToNoOne.ResetToDefault();
             BasisSettingsDefaults.SoundMicrophone.ResetToDefault();
             BasisSettingsDefaults.SoundMicrophonePushToTalk.ResetToDefault();
-            BasisSettingsDefaults.ShoutMode.ResetToDefault();
             BasisSettingsDefaults.MicrophoneIcon.ResetToDefault();
             BasisSettingsDefaults.MicrophoneIconLevelRing.ResetToDefault();
             BasisSettingsDefaults.MicrophoneIconOffsetX.ResetToDefault();

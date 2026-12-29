@@ -1162,6 +1162,7 @@ namespace Basis.BasisUI
                 {
                     desc.SetTitle(BasisLocalization.Get("library.loading"));
                     desc.SetDescription(urlKey);
+                    ShowCardFallback(buttonPanel, false);
                     desc.ForceRebuild();
 
                     _ = FillCardWhenLoaded(buttonPanel, item, urlKey, stack);
@@ -1213,6 +1214,7 @@ namespace Basis.BasisUI
             var desc = buttonPanel.Descriptor;
             desc.SetTitle(CachedMetaData.DisplayNameFor(item));
             desc.SetDescription(BasisLocalization.Get("library.notWorking"));
+            ShowCardFallback(buttonPanel, true);
             desc.ForceRebuild();
         }
 
@@ -2260,6 +2262,7 @@ namespace Basis.BasisUI
             desc.SetDescription(urlKey);
             desc.ForceRebuild();
 
+            ShowCardFallback(buttonPanel, false);
             Sprite iconSprite = cachedMeta.CachedSprite != null
                 ? cachedMeta.CachedSprite
                 : await CachedMetaData.CreateSpriteFromMetaDataAsync(cachedMeta, urlKey);

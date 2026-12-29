@@ -1278,71 +1278,21 @@
     { "key": "settings.console.openLogsFolder.tooltip", "value": "اپنے کمپیوٹر پر وہ فولڈر کھولیں جہاں لاگ فائلیں محفوظ ہوتی ہیں۔" },
     { "key": "settings.console.openCrashFolder.tooltip", "value": "اپنے کمپیوٹر پر وہ فولڈر کھولیں جہاں تمام کریش رپورٹس محفوظ ہوتی ہیں۔" },
     { "key": "settings.admin.title.showAnnounceOnMenuBar.tooltip", "value": "اپنے مینیو بار کے مائیکروفون موڈ بٹن پر اعلان آپشن دکھائیں۔" },
-    { "key": "settings.admin.title.showAnnounceOnMenuBar.description", "value": "آپ کے مین مینو بار کے مائیک موڈ بٹن میں اعلان کا آپشن شامل کرتا ہے۔ بطور ڈیفالٹ بند، اس لیے یہاں فعال کرنے تک بٹن چھپا رہتا ہے۔" },
-    { "key": "settings.admin.title.lockAvatars.tooltip", "value": "ایڈمنز کے علاوہ سب کو اس سرور پر اوتار لوڈ کرنے سے روکیں۔" },
-    { "key": "settings.admin.title.lockAvatars.description", "value": "نیٹ ورک پر تمام غیر ایڈمن اوتار لوڈنگ روکتا ہے۔" },
-    { "key": "settings.admin.title.lockProps.tooltip", "value": "ایڈمنز کے علاوہ سب کو اس سرور پر پراپس لوڈ کرنے سے روکیں۔" },
-    { "key": "settings.admin.title.lockProps.description", "value": "نیٹ ورک پر تمام غیر ایڈمن پروپ لوڈنگ روکتا ہے۔" },
-    { "key": "settings.admin.title.lockWorlds.tooltip", "value": "ایڈمنز کے علاوہ سب کو اس سرور پر دنیائیں لوڈ کرنے سے روکیں۔" },
-    { "key": "settings.admin.title.lockWorlds.description", "value": "نیٹ ورک پر تمام غیر ایڈمن ورلڈ لوڈنگ روکتا ہے۔" },
-    { "key": "settings.admin.title.lockServerSharing.tooltip", "value": "غیر ایڈمن کھلاڑیوں کو محفوظ شدہ سرور اندراجات دوسروں کے ساتھ شیئر کرنے سے روکیں۔" },
-    { "key": "settings.admin.title.lockServerSharing.description", "value": "غیر ایڈمن کھلاڑیوں کو کنٹینٹ شیئر سسٹم کے ذریعے محفوظ سرور اندراجات شیئر کرنے سے روکتا ہے۔" },
-    { "key": "settings.admin.title.headlessAudioOff.tooltip", "value": "اس سرور سے منسلک ہیڈ لیس کلائنٹس سے آنے والی آڈیو خاموش کریں۔" },
-    { "key": "settings.admin.title.headlessAudioOff.description", "value": "نیٹ ورک پر ہیڈ لیس BasisAudioClipPlayer کلائنٹس کو خاموش کرتا ہے۔" },
-    { "key": "settings.admin.title.disallowHeadless.tooltip", "value": "موجودہ ہیڈ لیس کلائنٹس نکال دیں اور کسی نئے کو شامل ہونے سے روکیں۔" },
-    { "key": "settings.admin.title.disallowHeadless.description", "value": "فعال ہونے پر منسلک ہیڈ لیس کلائنٹس کو منقطع کرتا ہے اور نئے ہیڈ لیس کلائنٹس کو روکتا ہے۔" },
-    { "key": "settings.admin.title.disableThirdPersonCamera.tooltip", "value": "ہر منسلک کھلاڑی کے لیے ڈیسک ٹاپ تھرڈ پرسن کیمرہ بند کریں۔" },
-    { "key": "settings.admin.title.disableThirdPersonCamera.description", "value": "تمام منسلک کھلاڑیوں کے لیے ڈیسک ٹاپ تھرڈ پرسن کیمرہ غیر فعال کرتا ہے۔ جو اس وقت تھرڈ پرسن میں ہیں انہیں فرسٹ پرسن پر واپس لے آتا ہے۔" },
-    { "key": "settings.admin.title.stripAdditionalAvatarData.tooltip", "value": "ہر کھلاڑی کے اوتار سنک سے بلینڈ شیپس اور اپنی مرضی کے پیرامیٹرز ہٹا دیں۔" },
-    { "key": "settings.admin.title.stripAdditionalAvatarData.description", "value": "ہر کھلاڑی کے نیٹ ورک نشریے سے اضافی اوتار ڈیٹا (بلینڈ شیپس، کسٹم رویے کے پیرامیٹرز) ہٹا دیتا ہے۔ مسل، پوزیشن اور روٹیشن معمول کے مطابق سنک ہوتے رہتے ہیں۔" },
     { "key": "settings.admin.opusFecLoss.tooltip", "value": "پیکٹ نقصان سے بحالی کے لیے کتنا اضافی وائس ڈیٹا بھیجا جاتا ہے۔" },
-    { "key": "settings.admin.opusFecLoss.description", "value": "ہر کلائنٹ کے وائس اینکوڈر پر OPUS_SET_PACKET_LOSS_PERC مقرر کرتا ہے۔ زیادہ = فالتو FEC ڈیٹا پر زیادہ بٹ ریٹ، پیکٹ ضائع ہونے پر بہتر بحالی۔" },
     { "key": "settings.admin.opusBitrate.override.tooltip", "value": "ہر کھلاڑی کے اینکوڈر پر وائس بٹ ریٹ نافذ کرتا ہے۔" },
-    { "key": "settings.admin.opusBitrate.override.description", "value": "ہر کلائنٹ کے اینکوڈر پر مخصوص Opus وائس بٹ ریٹ نافذ کرتا ہے۔ آف = کلائنٹس اپنی ڈیفالٹ قدر (32k) استعمال کرتے ہیں۔ فی صارف بٹ ریٹ اوور رائیڈ پھر بھی مقدم رہتے ہیں۔" },
     { "key": "settings.admin.opusBitrate.tooltip", "value": "اوور رائیڈ فعال رہنے کے دوران ہر کھلاڑی جس وائس بٹ ریٹ سے بھیجتا ہے۔" },
-    { "key": "settings.admin.opusBitrate.description", "value": "اوور رائیڈ فعال ہونے کے دوران ہر کلائنٹ جس بٹ ریٹ (بٹس فی سیکنڈ) پر آواز اینکوڈ کرتا ہے۔" },
     { "key": "settings.admin.maxMicrophoneRange.tooltip", "value": "کسی بھی کھلاڑی کی آواز کتنی دور منتقل ہو سکتی ہے اس کی حد مقرر کریں، میٹر میں۔" },
-    { "key": "settings.admin.maxMicrophoneRange.description", "value": "زیادہ سے زیادہ مائیکروفون (وائس ٹرانسمٹ) رینج میٹروں میں جو کوئی بھی کلائنٹ مقرر کر سکتا ہے۔ ہر کلائنٹ کا مائیکروفون رینج سلائیڈر اور مؤثر رینج اسی تک محدود رہتی ہے۔" },
     { "key": "settings.admin.maxHearingRange.tooltip", "value": "کوئی بھی کھلاڑی دوسروں کو کتنا دور سن سکتا ہے اس کی حد مقرر کریں، میٹر میں۔" },
-    { "key": "settings.admin.maxHearingRange.description", "value": "زیادہ سے زیادہ سماعت (آڈیو وصولی) رینج میٹروں میں جو کوئی بھی کلائنٹ مقرر کر سکتا ہے۔ ہر کلائنٹ کا ہیئرنگ رینج سلائیڈر اور مؤثر رینج اسی تک محدود رہتی ہے۔" },
-    { "key": "settings.admin.title.disallowTaggingPeople.tooltip", "value": "تصاویر کو ٹیگ شدہ لوگوں کے نام اور خاکے سرایت کرنے سے روکیں۔" },
-    { "key": "settings.admin.title.disallowTaggingPeople.description", "value": "تصاویر میں لوگوں کے نام اور خانے شامل کرنے سے روکتا ہے۔" },
-    { "key": "settings.admin.title.disallowPerPersonDetails.tooltip", "value": "تصاویر کو ہر شخص کا نام، پلیٹ فارم، اور پوزیشن سرایت کرنے سے روکیں۔" },
-    { "key": "settings.admin.title.disallowPerPersonDetails.description", "value": "فی شخص اوتار کا نام، UUID، پلیٹ فارم، فاصلہ اور 3D پوزیشن شامل کرنے سے روکتا ہے۔" },
-    { "key": "settings.admin.title.disallowCameraSettingsExif.tooltip", "value": "تصاویر کو فوکل لمبائی اور ISO جیسی کیمرہ ترتیبات سرایت کرنے سے روکیں۔" },
-    { "key": "settings.admin.title.disallowCameraSettingsExif.description", "value": "فوکل لینتھ، ایف اسٹاپ، شٹر اور ISO شامل کرنے سے روکتا ہے۔" },
-    { "key": "settings.admin.title.disallowCaptureInfo.tooltip", "value": "تصاویر کو ایپ ورژن اور کیپچر تاریخ سرایت کرنے سے روکیں۔" },
-    { "key": "settings.admin.title.disallowCaptureInfo.description", "value": "ایپ/ورژن اور کیپچر کی تاریخ شامل کرنے سے روکتا ہے۔" },
-    { "key": "settings.admin.title.disallowPhotographer.tooltip", "value": "تصاویر کو فوٹوگرافر کا نام اور شناخت کنندہ سرایت کرنے سے روکیں۔" },
-    { "key": "settings.admin.title.disallowPhotographer.description", "value": "فوٹوگرافر کا نام اور UUID شامل کرنے سے روکتا ہے۔" },
-    { "key": "settings.admin.title.disallowWorldViewpoint.tooltip", "value": "تصاویر کو دنیا کا نام اور کیمرہ نقطہ نظر سرایت کرنے سے روکیں۔" },
-    { "key": "settings.admin.title.disallowWorldViewpoint.description", "value": "ورلڈ کا نام اور کیمرے کی پوزیشن/گردش شامل کرنے سے روکتا ہے۔" },
     { "key": "settings.admin.title.serverName.tooltip", "value": "سرور فہرست میں کھلاڑیوں کو دکھایا جانے والا عوامی سرور نام۔" },
-    { "key": "settings.admin.title.serverName.description", "value": "سرور فہرست میں کلائنٹس کو واپس دیا جانے والا عوامی نام۔" },
-    { "key": "settings.admin.title.applyServerName.tooltip", "value": "ٹائپ کیا گیا سرور نام محفوظ کریں اور اسے سرور پر لاگو کریں۔" },
     { "key": "settings.admin.title.motd.tooltip", "value": "سرور نام کے ساتھ دکھایا جانے والا ایک مختصر روزِ پیغام۔" },
-    { "key": "settings.admin.title.motd.description", "value": "سرور کے نام کے ساتھ دکھایا جانے والا مختصر پیغامِ روز۔ صاف کرنے کے لیے خالی چھوڑ دیں۔" },
-    { "key": "settings.admin.title.applyMotd.tooltip", "value": "ٹائپ کیا گیا روزِ پیغام محفوظ کریں اور اسے سرور پر لاگو کریں۔" },
-    { "key": "settings.admin.title.allowlistOnly.tooltip", "value": "صرف اجازت فہرست میں شامل کھلاڑیوں کو اس سرور سے منسلک ہونے دیں۔" },
-    { "key": "settings.admin.title.allowlistOnly.description", "value": "آن ہونے پر صرف BasisAllowList.txt میں موجود UUIDs ہی منسلک ہو سکتے ہیں۔ ترتیب config.xml میں محفوظ ہوتی ہے۔" },
-    { "key": "settings.admin.title.rejoinLockOnly.tooltip", "value": "سرور کو ابھی منسلک کھلاڑیوں تک مقفل کریں — وہ دوبارہ شامل ہو سکتے ہیں، لیکن کوئی نیا شامل نہیں ہو سکتا۔ ایڈمن پھر بھی شامل ہو سکتے ہیں؛ ری اسٹارٹ پر صاف ہو جاتا ہے۔" },
-    { "key": "settings.admin.title.rejoinLockOnly.description", "value": "سرور کو ابھی منسلک کھلاڑیوں تک محدود کر دیتا ہے: وہ منقطع ہو کر دوبارہ شامل ہو سکتے ہیں، لیکن کوئی نیا شامل نہیں ہو سکتا۔ ایڈمنز ہمیشہ شامل ہو سکتے ہیں، اور سرور دوبارہ شروع ہونے پر یہ ختم ہو جاتا ہے۔ اجازت فہرست آن کرنے سے یہ بند ہو جاتا ہے۔ config.xml میں محفوظ ہوتا ہے۔" },
-    { "key": "settings.admin.title.allowlistUuid.tooltip", "value": "اجازت فہرست میں شامل کرنے یا ہٹانے کے لیے کھلاڑی کا شناخت کنندہ۔" },
-    { "key": "settings.admin.title.allowlistUuid.description", "value": "BasisAllowList.txt میں شامل کرنے یا ہٹانے کے لیے کھلاڑی کا UUID۔" },
     { "key": "settings.admin.title.addToAllowList.tooltip", "value": "درج کردہ کھلاڑی شناخت کنندہ کو سرور اجازت فہرست میں شامل کریں۔" },
     { "key": "settings.admin.title.removeFromAllowList.tooltip", "value": "درج کردہ کھلاڑی شناخت کنندہ کو سرور اجازت فہرست سے ہٹائیں۔" },
     { "key": "settings.admin.title.requestAllLogs.tooltip", "value": "سرور کے لاگ اور کریش رپورٹس اپنی ڈیوائس پر ڈاؤن لوڈ کریں۔" },
-    { "key": "settings.admin.title.requestAllLogs.description", "value": "سرور سے تمام لاگز اور کریش رپورٹس اکٹھا کر کے بھیجنے کو کہتا ہے۔ basis.admin.logs اجازت درکار ہے۔" },
     { "key": "settings.admin.title.beeUrl.tooltip", "value": "اس مواد کا ڈاؤن لوڈ لنک جو سرور ہر کسی کو پیش کرے گا۔" },
-    { "key": "settings.admin.title.beeUrl.description", "value": "اس .bee فائل کا براہ راست URL جو سرور فراہم کرے گا۔ url#password شیئر اسٹرنگ چسپاں کرنے پر وہ خودکار طور پر تقسیم ہو جائے گی۔" },
     { "key": "settings.admin.title.password.tooltip", "value": "خفیہ کردہ مواد بنڈلز کھولنے کے لیے ایک اختیاری پاس ورڈ۔" },
-    { "key": "settings.admin.title.password.description", "value": "انکرپٹڈ بنڈلز کے لیے اختیاری ان لاک پاس ورڈ۔ اگر کوئی نہ ہو، یا URL میں پہلے ہی #password کا حصہ موجود ہو تو خالی چھوڑ دیں۔" },
     { "key": "settings.admin.title.type.tooltip", "value": "یہ ڈیفالٹ اندراج کس لائبریری ٹیب کے تحت ظاہر ہوگا۔" },
-    { "key": "settings.admin.title.type.description", "value": "اندراج لائبریری کے کس ٹیب میں ظاہر ہوگا۔ ممکن ہونے پر BEE میٹا ڈیٹا سے خودکار طور پر معلوم کیا جاتا ہے؛ یہ ڈراپ ڈاؤن صرف پرانے بنڈلز کے لیے متبادل کے طور پر استعمال ہوتا ہے۔" },
     { "key": "settings.admin.title.addToServerDefaults.tooltip", "value": "یہ اندراج سرور کے ڈیفالٹس میں شامل کریں جو ہر کھلاڑی کو پیش کیے جاتے ہیں۔" },
-    { "key": "settings.admin.title.addToServerDefaults.description", "value": "اس اندراج کو سرور پر محفوظ کرتا ہے اور ہر منسلک کلائنٹ کو بھیجتا ہے۔" },
     { "key": "settings.admin.title.removeFromServerDefaults.tooltip", "value": "ہر کسی کے لیے سرور کی ڈیفالٹ لائبریری سے مطابقت رکھنے والے اندراجات ہٹا دیں۔" },
-    { "key": "settings.admin.title.removeFromServerDefaults.description", "value": "ہر اس ڈیفالٹ لائبریری اندراج کو ہٹا دیتا ہے جس کا URL اوپر کے BEE URL فیلڈ سے میل کھاتا ہو۔ اندراج ڈسک سے حذف ہو جاتا ہے اور ہر منسلک کلائنٹ سے ہٹا دیا جاتا ہے۔" },
     { "key": "ui.search.label.tooltip", "value": "کسی کھلاڑی کے نام کا حصہ ٹائپ کر کے کھلاڑی فہرست فلٹر کریں۔" },
     { "key": "settings.admin.refreshPlayers.tooltip", "value": "اس وقت منسلک ہر شخص کو دکھانے کے لیے کھلاڑی فہرست دوبارہ بنائیں۔" },
     { "key": "settings.admin.autoRefresh.tooltip", "value": "جب کوئی شامل ہو یا نکلے تو کھلاڑی فہرست خودکار طور پر اپڈیٹ کریں۔" },
@@ -1356,7 +1306,6 @@
     { "key": "settings.permissions.refresh.tooltip", "value": "سرور سے تازہ ترین اجازت گروپس اور صارف تفویضات حاصل کریں۔" },
     { "key": "menu.individualPlayer.groupName.tooltip", "value": "بنانے یا حذف کرنے کے لیے اجازت گروپ کا نام۔" },
     { "key": "settings.permissions.createGroup.tooltip", "value": "اوپر درج کردہ نام استعمال کرتے ہوئے ایک نیا اجازت گروپ بنائیں۔" },
-    { "key": "settings.permissions.deleteGroup.tooltip", "value": "نامزد اجازت گروپ کو سرور سے مستقل طور پر حذف کریں۔" },
     { "key": "settings.permissions.userUuid.tooltip", "value": "اس کھلاڑی کا منفرد ID جسے آپ کسی گروپ میں تفویض کرنا چاہتے ہیں۔" },
     { "key": "settings.permissions.targetGroup.tooltip", "value": "کھلاڑی کو شامل کرنے یا ہٹانے کے لیے گروپ کا نام۔" },
     { "key": "settings.permissions.addUserToGroup.tooltip", "value": "مخصوص کھلاڑی کو منتخب اجازت گروپ میں شامل کریں۔" },
@@ -1365,7 +1314,6 @@
     { "key": "menu.individualPlayer.permissionNode.tooltip", "value": "گروپ میں شامل کرنے یا اس سے ہٹانے کے لیے اجازت نوڈ۔" },
     { "key": "settings.permissions.addNodeToGroup.tooltip", "value": "مخصوص اجازت نوڈ منتخب گروپ کو دیں۔" },
     { "key": "settings.permissions.removeNodeFromGroup.tooltip", "value": "مخصوص اجازت نوڈ منتخب گروپ سے واپس لیں۔" },
-    { "key": "settings.permissions.childGroup.tooltip", "value": "اس گروپ کا نام جو کسی والدین گروپ سے وراثت پائے گا۔" },
     { "key": "settings.permissions.parentGroup.tooltip", "value": "اس والدین گروپ کا نام جس کی اجازتیں وراثت میں ملتی ہیں۔" },
     { "key": "settings.permissions.addParentToGroup.tooltip", "value": "چائلڈ گروپ کو والدین گروپ سے اجازتیں وراثت میں دلوائیں۔" },
     { "key": "settings.permissions.removeParentFromGroup.tooltip", "value": "چائلڈ گروپ کو والدین گروپ سے وراثت پانے سے روکیں۔" },
@@ -1437,62 +1385,35 @@
     { "key": "settings.admin.maxMicrophoneRange", "value": "زیادہ سے زیادہ مائیکروفون دائرہ" },
     { "key": "settings.admin.maxHearingRange", "value": "زیادہ سے زیادہ سننے کا دائرہ" },
     { "key": "settings.admin.title.lockPlayspaceMover", "value": "پلے اسپیس موور مقفل کریں" },
-    { "key": "settings.admin.title.lockPlayspaceMover.tooltip", "value": "غیر-ایڈمن کھلاڑیوں کو اپنی پلے اسپیس پکڑنے اور گھسیٹنے سے روکیں۔ ایڈمنز متاثر نہیں ہوتے۔" },
-    { "key": "settings.admin.title.lockPlayspaceMover.description", "value": "غیر ایڈمن کھلاڑیوں کو پلے اسپیس موور سے اپنی پلے اسپیس پکڑنے/گھسیٹنے/گھمانے/سائز بدلنے سے روکتا ہے۔ ایڈمنز متاثر نہیں ہوتے۔" },
     { "key": "settings.admin.title.lockDirectConnect", "value": "براہ راست کنکشنز مقفل کریں" },
-    { "key": "settings.admin.title.lockDirectConnect.tooltip", "value": "غیر-ایڈمن کھلاڑیوں کو براہ راست peer-to-peer کنکشنز کھولنے سے روکیں۔ ایڈمنز متاثر نہیں ہوتے۔" },
-    { "key": "settings.admin.title.lockDirectConnect.description", "value": "غیر ایڈمن کھلاڑیوں کو براہ راست (پیئر ٹو پیئر) کنکشن کھولنے سے روکتا ہے؛ سرور ان کے لیے P2P کی ثالثی سے انکار کرتا ہے۔ ایڈمنز متاثر نہیں ہوتے۔" },
     { "key": "settings.admin.title.lockCilbox", "value": "اوتار اسکرپٹس مقفل کریں (Cilbox)" },
-    { "key": "settings.admin.title.lockCilbox.tooltip", "value": "اوتاروں کے لوڈ ہوتے وقت ان سے سینڈ باکسڈ Cilbox کوڈ ہٹا دیں تاکہ ان کی اسکرپٹس نہ چل سکیں۔ اس کے آن ہونے کے دوران لوڈ ہونے والے اوتاروں پر لاگو ہوتا ہے؛ پہلے سے لوڈ شدہ کوئی بھی شخص دوبارہ لوڈ کرنے تک اپنی رکھتا ہے۔ پراپس اور دنیائیں متاثر نہیں ہوتیں۔ ایڈمنز مستثنیٰ نہیں ہیں۔" },
-    { "key": "settings.admin.title.lockCilbox.description", "value": "اوتاروں کے لوڈ ہوتے وقت ان سے سینڈ باکسڈ Cilbox کوڈ ہٹا دیں تاکہ ان کی اسکرپٹس نہ چل سکیں۔ اس کے آن ہونے کے دوران لوڈ ہونے والے اوتاروں پر لاگو ہوتا ہے؛ پہلے سے لوڈ شدہ کوئی بھی شخص دوبارہ لوڈ کرنے تک اپنی رکھتا ہے۔ پراپس اور دنیائیں متاثر نہیں ہوتیں۔ ایڈمنز مستثنیٰ نہیں ہیں۔" },
     { "key": "settings.admin.title.lockSharedImages", "value": "مشترکہ تصاویر مقفل کریں" },
-    { "key": "settings.admin.title.lockSharedImages.tooltip", "value": "غیر-ایڈمن کھلاڑیوں کو نئی تصویر پک اپس شیئر کرنے سے، اور اس کے آن ہونے کے دوران شیئر کی گئی تصاویر وصول کرنے سے روکیں۔ ایڈمنز متاثر نہیں ہوتے۔" },
     { "key": "settings.admin.title.imageMaxResolution", "value": "شیئر کی گئی تصویر کی زیادہ سے زیادہ ریزولوشن" },
     { "key": "settings.admin.title.imageMaxResolution.tooltip", "value": "شیئر کی گئی تصویر کا سب سے بڑا رخ، 1K (1024) سے 16K (16384) تک۔ بڑی تصاویر شیئر کرنے سے پہلے چھوٹی کر دی جاتی ہیں۔ جن کھلاڑیوں کا GPU منتخب سائز نہیں سنبھال سکتا وہ اس سے بڑی تصاویر چھوڑ دیتے ہیں۔ ڈیفالٹ 4K۔" },
-    { "key": "settings.admin.title.lockSharedImages.description", "value": "غیر-ایڈمن کھلاڑیوں کو نئی تصویر پک اپس شیئر کرنے سے، اور اس کے آن ہونے کے دوران شیئر کی گئی تصاویر وصول کرنے سے روکیں۔ ایڈمنز متاثر نہیں ہوتے۔" },
     { "key": "settings.admin.title.lockGifs", "value": "GIFs لاک کریں" },
-    { "key": "settings.admin.title.lockGifs.tooltip", "value": "غیر ایڈمن کھلاڑیوں کے لیے GIFs کو متحرک ہونے سے روکیں۔ وہ ہر GIF کا پہلا فریم دیکھتے ہیں، اور یہ بند ہونے پر اینیمیشن دوبارہ شروع ہو جاتی ہے۔ ایڈمنز متاثر نہیں ہوتے۔" },
-    { "key": "settings.admin.title.lockGifs.description", "value": "غیر ایڈمن کھلاڑیوں کے لیے GIFs کو متحرک ہونے سے روکتا ہے: ہر GIF اپنا پہلا فریم دکھاتا ہے، وہ GIFs جو وہ شیئر کرتے ہیں لاک ہٹنے تک ساکن رہتی ہیں، اور سرور ان سے GIF اینیمیشن ڈیٹا ری لے کرنا بند کر دیتا ہے۔ یہ بند ہونے پر اینیمیشن دوبارہ شروع ہو جاتی ہے۔ ایڈمنز متاثر نہیں ہوتے۔" },
     { "key": "settings.admin.title.lockTextChat", "value": "ٹیکسٹ چیٹ لاک کریں" },
-    { "key": "settings.admin.title.lockTextChat.tooltip", "value": "غیر ایڈمن کھلاڑیوں کو ٹیکسٹ چیٹ بھیجنے اور ٹائپنگ انڈیکیٹر دکھانے سے روکتا ہے۔ سرور کی جانب سے نافذ۔ ایڈمنز متاثر نہیں ہوتے۔" },
-    { "key": "settings.admin.title.lockTextChat.description", "value": "غیر ایڈمن کھلاڑیوں کو ٹیکسٹ چیٹ بھیجنے اور ٹائپنگ انڈیکیٹر دکھانے سے روکتا ہے۔ سرور کی جانب سے نافذ، اس لیے تبدیل شدہ کلائنٹ بھی اسے نظرانداز نہیں کر سکتا۔ اسکرین پر پہلے سے موجود پیغامات وقت ختم ہونے تک رہتے ہیں۔ ایڈمنز متاثر نہیں ہوتے۔" },
     { "key": "settings.admin.title.lockVoiceChat", "value": "وائس چیٹ لاک کریں" },
-    { "key": "settings.admin.title.lockVoiceChat.tooltip", "value": "غیر ایڈمن کھلاڑیوں کو وائس بھیجنے سے روکتا ہے، بشمول شاؤٹ اور ڈائریکٹ کنیکٹ۔ سرور کی جانب سے نافذ۔ ایڈمنز متاثر نہیں ہوتے۔" },
-    { "key": "settings.admin.title.lockVoiceChat.description", "value": "غیر ایڈمن کھلاڑیوں کو وائس بھیجنے سے روکتا ہے، بشمول شاؤٹ اور ڈائریکٹ کنیکٹ۔ سرور کی جانب سے نافذ، اس لیے تبدیل شدہ کلائنٹ بھی اسے نظرانداز نہیں کر سکتا۔ ایڈمنز متاثر نہیں ہوتے۔" },
     { "key": "settings.admin.title.lockMediaPlayer", "value": "میڈیا پلیئرز لاک کریں" },
-    { "key": "settings.admin.title.lockMediaPlayer.tooltip", "value": "غیر ایڈمن کھلاڑیوں کو نئے میڈیا پلیئر URLs لوڈ کرنے سے، اور اس کے آن رہتے شیئر کیے گئے URLs قبول کرنے سے روکتا ہے۔ پہلے سے چلتا میڈیا چلتا رہتا ہے۔ ایڈمنز متاثر نہیں ہوتے۔" },
-    { "key": "settings.admin.title.lockMediaPlayer.description", "value": "غیر ایڈمن کھلاڑیوں کو نئے میڈیا پلیئر URLs لوڈ کرنے سے، اور اس کے آن رہتے شیئر کیے گئے URLs قبول کرنے سے روکتا ہے۔ پہلے سے چلتا میڈیا تبدیل ہونے تک چلتا رہتا ہے۔ ایڈمنز متاثر نہیں ہوتے۔" },
     { "key": "settings.admin.title.lockVideoClips", "value": "ویڈیو کلپس لاک کریں" },
-    { "key": "settings.admin.title.lockVideoClips.tooltip", "value": "غیر ایڈمن کھلاڑیوں کو دنیا میں چسپاں یا ڈراپ کی گئی ویڈیو فائلیں شیئر کرنے سے روکتا ہے۔ جو کلپس پہلے ہی پہنچ چکے ہیں وہ چلتے رہتے ہیں۔ ایڈمنز متاثر نہیں ہوتے۔" },
     { "key": "settings.admin.title.videoClipMaxSize", "value": "شیئر کردہ کلپ کا زیادہ سے زیادہ سائز" },
     { "key": "settings.admin.title.videoClipMaxSize.tooltip", "value": "سب سے بڑی ویڈیو یا آڈیو فائل جسے کھلاڑی دنیا میں پیسٹ یا ڈراپ کر سکتے ہیں، 16 MB سے 1 GB تک۔ اس سے بڑی فائلیں شیئر کرتے وقت مسترد ہو جاتی ہیں، اور کھلاڑی اس سے بڑے کلپ چھوڑ دیتے ہیں۔ بڑے کلپ سب تک پہنچنے میں زیادہ وقت لیتے ہیں اور سرور کی زیادہ بینڈوڈتھ استعمال کرتے ہیں۔ ڈیفالٹ 96 MB۔" },
     { "key": "settings.admin.title.videoClipMaxPerPlayer", "value": "فی کھلاڑی زیادہ سے زیادہ شیئر کلپس" },
     { "key": "settings.admin.title.videoClipMaxPerPlayer.tooltip", "value": "ہر کھلاڑی ایک وقت میں کتنے ویڈیو یا آڈیو کلپس شیئر رکھ سکتا ہے، 1 سے 16 تک۔ اس سے آگے نیا شیئر کرنے کے لیے پہلے ایک ہٹانا ہوگا۔ ہر چلتا کلپ دیکھنے والوں کی بینڈوڈتھ اور فریم ریٹ استعمال کرتا ہے۔ ڈیفالٹ 3۔" },
     { "key": "settings.admin.title.lockCameraCapture", "value": "کیمرہ کیپچر لاک کریں" },
-    { "key": "settings.admin.title.lockCameraCapture.tooltip", "value": "غیر ایڈمن کھلاڑیوں کو ہینڈ ہیلڈ کیمرے سے تصاویر لینے سے روکتا ہے۔ یہ فوٹو میٹا ڈیٹا پالیسی سے الگ ہے، جو صرف لی گئی تصاویر سے ڈیٹا ہٹاتی ہے۔ ایڈمنز متاثر نہیں ہوتے۔" },
-    { "key": "settings.admin.title.lockCameraCapture.description", "value": "غیر ایڈمن کھلاڑیوں کو ہینڈ ہیلڈ کیمرے سے تصاویر لینے سے روکتا ہے۔ یہ نیچے دی گئی فوٹو میٹا ڈیٹا پالیسی سے الگ ہے، جو صرف لی گئی تصاویر سے ڈیٹا ہٹاتی ہے۔ ایڈمنز متاثر نہیں ہوتے۔" },
     { "key": "settings.admin.title.lockPropGrabbing", "value": "پروپ پکڑنا لاک کریں" },
-    { "key": "settings.admin.title.lockPropGrabbing.tooltip", "value": "غیر ایڈمن کھلاڑیوں کو پروپس اٹھانے یا پکڑنے سے روکتا ہے۔ یہ پروپ لاک سے الگ ہے، جو اس کے بجائے نئے پروپس لوڈ کرنا روکتا ہے۔ ایڈمنز متاثر نہیں ہوتے۔" },
-    { "key": "settings.admin.title.lockPropGrabbing.description", "value": "غیر ایڈمن کھلاڑیوں کو پروپس اٹھانے یا پکڑنے سے روکتا ہے۔ یہ اوپر دیے گئے پروپ لاک سے الگ ہے، جو پہلے سے موجود پروپس کو سنبھالنے کے بجائے نئے پروپس لوڈ کرنا روکتا ہے۔ ایڈمنز متاثر نہیں ہوتے۔" },
     { "key": "settings.admin.title.safeDisplayNames", "value": "محفوظ ڈسپلے نام" },
-    { "key": "settings.admin.title.safeDisplayNames.tooltip", "value": "دوسرے کھلاڑیوں کے نام سادہ متن کے طور پر دکھائیں، رچ ٹیکسٹ فارمیٹنگ ہٹا کر۔ ایڈمنز سمیت سب پر لاگو ہوتا ہے۔" },
-    { "key": "settings.admin.title.safeDisplayNames.description", "value": "ہر کھلاڑی کے نام کو سادہ متن کے طور پر رینڈر کرتا ہے، سائز، رنگ اور آفسیٹ جیسے رچ ٹیکسٹ ٹیگز ہٹاتے ہوئے۔ اسے آن کریں اگر نام آپ کے منظر پر لکھنے کے لیے استعمال ہو رہے ہوں۔ ایڈمنز سمیت سب پر لاگو ہوتا ہے، کیونکہ یہ کنٹرول کرتا ہے کہ آپ کو کیا دکھایا جاتا ہے نہ کہ دوسرے کیا کر سکتے ہیں۔" },
     { "key": "settings.admin.title.remoteEndEffectorIK", "value": "ریموٹ اینڈ-ایفیکٹر IK" },
     { "key": "settings.admin.title.remoteEndEffectorIK.tooltip", "value": "ریموٹ اوتار کے ٹریک شدہ ہاتھوں اور پیروں پر ٹو-بون IK لاگو کرتا ہے تاکہ وہ بھیجے گئے ورلڈ ٹارگٹس پر ٹک جائیں اور پھسلنا بند کر دیں۔ بطورِ ڈیفالٹ آن؛ اسے بند کرنے پر سب کے لیے خالص FK پلے بیک پر واپس آ جاتا ہے۔" },
-    { "key": "settings.admin.title.remoteEndEffectorIK.description", "value": "ریموٹ اوتاروں کے ٹریک کیے گئے ہاتھ اور پاؤں ان کے بھیجے گئے ورلڈ ٹارگٹس پر ٹو بون IK سے لگائے جاتے ہیں تاکہ وہ پھسلنا بند کر دیں۔ بطور ڈیفالٹ آن؛ بند کرنے پر ہر کلائنٹ ریموٹ کے لیے خالص FK پلے بیک پر واپس آ جاتا ہے۔" },
     { "key": "settings.admin.minAvatarHeight", "value": "کم از کم اوتار اونچائی" },
     { "key": "settings.admin.minAvatarHeight.tooltip", "value": "سب سے چھوٹی اوتار آنکھ کی اونچائی جس تک غیر-ایڈمن کھلاڑی اسکیل کر سکتے ہیں۔ 0.1 م = عملی طور پر کوئی کم از کم نہیں۔" },
-    { "key": "settings.admin.minAvatarHeight.description", "value": "کم سے کم اوتار آئی ہائٹ (میٹر) جس تک کوئی غیر ایڈمن کھلاڑی سائز کر سکتا ہے؛ ان کا اوتار اسکیل اسی تک اٹھا دیا جاتا ہے۔ 0.1 = عملاً کوئی کم از کم نہیں۔ ایڈمنز اس سے مستثنیٰ ہیں۔" },
     { "key": "settings.admin.maxAvatarHeight", "value": "زیادہ سے زیادہ اوتار اونچائی" },
     { "key": "settings.admin.maxAvatarHeight.tooltip", "value": "سب سے بڑی اوتار آنکھ کی اونچائی جس تک غیر-ایڈمن کھلاڑی اسکیل کر سکتے ہیں۔ 100 م = عملی طور پر کوئی زیادہ سے زیادہ نہیں۔" },
-    { "key": "settings.admin.maxAvatarHeight.description", "value": "زیادہ سے زیادہ اوتار آئی ہائٹ (میٹر) جس تک کوئی غیر ایڈمن کھلاڑی سائز کر سکتا ہے؛ ان کا اوتار اسکیل اسی تک نیچے کر دیا جاتا ہے۔ 100 = عملاً کوئی زیادہ سے زیادہ نہیں۔ ایڈمنز اس سے مستثنیٰ ہیں۔" },
     { "key": "settings.admin.title.resourceLimits", "value": "وسائل کی حدود" },
     { "key": "settings.admin.title.networkProtection", "value": "نیٹ ورک تحفظ" },
-    { "key": "settings.admin.networkProtection.description", "value": "وہ حدیں جو اس سرور کو کنکشنز کے سیلاب اور غلط استعمال سے بچاتی ہیں۔ تبدیلیاں فوراً لاگو ہوتی ہیں اور سرور کنفیگ میں محفوظ ہو جاتی ہیں۔" },
+    { "key": "settings.admin.networkProtection.description", "value": "حدود جو اس سرور کو رابطوں کے سیلاب اور غلط استعمال سے بچاتی ہیں۔" },
     { "key": "settings.admin.networkProtection.empty", "value": "یہ ترتیبات دیکھنے کے لیے کنفیگ میں ترمیم کی اجازت کے ساتھ اس سرور میں شامل ہوں۔" },
     { "key": "settings.admin.title.maxContentSpheresPerPlayer", "value": "فی کھلاڑی زیادہ سے زیادہ کنٹینٹ اسفیئرز" },
     { "key": "settings.admin.title.maxContentSpheresPerPlayer.description", "value": "ایک کھلاڑی بیک وقت زیادہ سے زیادہ کتنے فعال کنٹینٹ شیئر اسفیئرز رکھ سکتا ہے۔" },
-    { "key": "settings.admin.title.applyResourceLimits", "value": "وسائل کی حدود لاگو کریں" },
     { "key": "settings.admin.title.avatarReductionSystem", "value": "اوتار ریڈکشن سسٹم" },
     { "key": "settings.admin.title.imageBandwidth", "value": "امیج اور GIF بینڈوڈتھ" },
     { "key": "settings.admin.title.imageUploadMbps", "value": "اپ لوڈ (Mb/s فی شیئرر)" },
@@ -1523,15 +1444,12 @@
     { "key": "settings.admin.title.bundleMinBytes.description", "value": "LZ4 کمپریشن کی کوشش سے پہلے غیر کمپریسڈ بنڈل کا کم از کم سائز (بائٹس میں)۔" },
     { "key": "settings.admin.title.bsrProfiling", "value": "BSR پروفائلنگ" },
     { "key": "settings.admin.title.bsrProfiling.description", "value": "سرور پر ریڈکشن سسٹم پروفائلنگ کاؤنٹرز فعال کرتا ہے۔" },
-    { "key": "settings.admin.title.applyReductionSettings", "value": "ریڈکشن ترتیبات لاگو کریں" },
-    { "key": "settings.admin.title.announce", "value": "اعلان" },
     { "key": "settings.admin.title.audioModes", "value": "آڈیو موڈز" },
     { "key": "settings.admin.title.showAnnounceOnMenuBar", "value": "مینیو بار پر اعلان دکھائیں" },
     { "key": "settings.admin.title.serverLogs", "value": "سرور لاگ" },
     { "key": "settings.admin.title.requestAllLogs", "value": "تمام لاگ کی درخواست کریں" },
     { "key": "settings.admin.title.resetAllLogs", "value": "تمام لاگ ری سیٹ کریں" },
     { "key": "settings.admin.title.resetAllLogs.tooltip", "value": "سرور کے لاگ اور کریش رپورٹس کو مستقل طور پر حذف کریں۔" },
-    { "key": "settings.admin.title.resetAllLogs.description", "value": "سرور کے تمام لاگز اور کریش رپورٹس مستقل طور پر حذف کر دیتا ہے۔ اسے واپس نہیں کیا جا سکتا۔ basis.admin.logs اجازت درکار ہے۔" },
     { "key": "menu.main.title", "value": "مرکزی مینیو" },
 
     { "key": "menu.group.props", "value": "پروپس" },
@@ -2258,25 +2176,20 @@
     { "key": "camera.showGuides", "value": "فریمنگ گائیڈز دکھائیں" },
     { "key": "camera.showGuides.description", "value": "پیش منظر پر آزاد علاقہ، حد کا علاقہ اور ہدف نقطہ کھینچتا ہے تاکہ فریمنگ کے اعداد نظر سے طے کیے جا سکیں۔" },
     { "key": "settings.admin.apply", "value": "لاگو کریں" },
-    { "key": "settings.admin.apply.tooltip", "value": "اس حصے کی تبدیلیاں سرور کو بھیجتا ہے اور انہیں سرور کنفگ میں محفوظ کرتا ہے۔" },
-    { "key": "settings.admin.apply.nothingToSave", "value": "اس حصے میں کوئی غیر محفوظ تبدیلی نہیں ہے۔" },
-    { "key": "settings.admin.unsavedSuffix", "value": "(غیر محفوظ)" },
+    { "key": "settings.admin.apply.tooltip", "value": "تمام تبدیلیاں سرور کو بھیجتا ہے، جو انہیں محفوظ کرتا ہے۔" },
     { "key": "settings.admin.title.voiceAudioLimits", "value": "وائس اور آڈیو کی حدود" },
     { "key": "settings.admin.title.avatarLimits", "value": "اوتار کی حدود" },
     { "key": "settings.admin.title.locomotionPolicy", "value": "انسٹینس لوکوموشن" },
     { "key": "settings.admin.title.locomotionPolicy.description", "value": "حرکت کی وہ قدریں جن کے مطابق اس انسٹینس کا ہر کھلاڑی چلتا ہے۔ یہ سرور پر محفوظ کی جاتی ہیں اور شمولیت کے وقت ہر کھلاڑی کو بھیجی جاتی ہیں، اس لیے بعد میں آنے والے کھلاڑیوں کو بھی یہ مل جاتی ہیں۔ کسی فیلڈ کو بند چھوڑ دیں تاکہ کھلاڑی اپنی قدر برقرار رکھ سکیں۔ کسی ایک کھلاڑی پر ماڈریٹر کا اوور رائیڈ اب بھی اس پر غالب رہتا ہے۔" },
     { "key": "settings.admin.opusFrameDuration", "value": "Opus فریم دورانیہ" },
     { "key": "settings.admin.opusFrameDuration.tooltip", "value": "ہر کلائنٹ ایک وائس پیکٹ میں کتنا آڈیو پیک کرتا ہے۔" },
-    { "key": "settings.admin.opusFrameDuration.description", "value": "لمبے فریم پیکٹ اوور ہیڈ اور بینڈوڈتھ کم کرتے ہیں، مگر ہر وائس اسٹریم میں اتنی ہی تاخیر بڑھا دیتے ہیں۔ صرف 20 ms اور 40 ms معاون ہیں۔" },
     { "key": "settings.admin.title.joinRestriction", "value": "شمولیت کی پابندی" },
     { "key": "settings.admin.title.joinRestriction.tooltip", "value": "اس سرور سے کون منسلک ہو سکتا ہے۔" },
-    { "key": "settings.admin.title.joinRestriction.description", "value": "«عام» کسی بھی غیر پابند شخص کو شامل ہونے دیتا ہے۔ «صرف اجازت فہرست» صرف BasisAllowList.txt میں موجود UUIDs کو داخلہ دیتا ہے۔ «صرف دوبارہ شمولیت» صرف اُن کھلاڑیوں کو داخلہ دیتا ہے جو موڈ سیٹ کرتے وقت موجود تھے، یوں جاری تقریب کسی کو پابند کیے بغیر بند رہتی ہے۔" },
     { "key": "settings.admin.joinRestriction.normal", "value": "عام" },
     { "key": "settings.admin.joinRestriction.allowList", "value": "صرف اجازت فہرست" },
     { "key": "settings.admin.joinRestriction.rejoinOnly", "value": "صرف دوبارہ شمولیت" },
     { "key": "settings.admin.title.crashReporting", "value": "کلائنٹ کریش رپورٹنگ" },
     { "key": "settings.admin.title.crashReporting.tooltip", "value": "منسلک کلائنٹس کو اپنی خامیاں اور استثنائیں اس سرور کو بھیجنے دیتا ہے۔" },
-    { "key": "settings.admin.title.crashReporting.description", "value": "بطورِ ڈیفالٹ بند۔ آن رہنے پر کلائنٹس غیر سنبھالی گئی خامیاں رپورٹ کرتے ہیں، جو سرور کی اپنی خامیوں کے ساتھ سرور کے CrashReports فولڈر میں جاتی ہیں۔" },
     { "key": "settings.admin.unIpBanUuid", "value": "IP پابندی ہٹائیں (UUID)" },
     { "key": "settings.admin.unIpBanUuid.tooltip", "value": "اس UUID کے خلاف درج IP پابندی ہٹاتا ہے۔ عام اَن بین سے پتہ بلاک ہی رہتا ہے۔" },
     { "key": "settings.admin.playerVoice", "value": "کھلاڑی کی وائس" },
@@ -2809,6 +2722,394 @@
     { "key": "settings.tab.nameplates", "value": "نیم پلیٹس" },
     { "key": "settings.tab.myavatar", "value": "میرا اواتار" },
     { "key": "settings.tab.downloadsurls", "value": "ڈاؤن لوڈز اور URLs" },
+    {
+      "key": "settings.admin.section.server",
+      "value": "سرور"
+    },
+    {
+      "key": "settings.admin.section.locks",
+      "value": "لاکس"
+    },
+    {
+      "key": "settings.admin.section.limits",
+      "value": "حدود"
+    },
+    {
+      "key": "settings.admin.section.movement",
+      "value": "حرکت کے اصول"
+    },
+    {
+      "key": "settings.admin.section.people",
+      "value": "لوگ"
+    },
+    {
+      "key": "settings.admin.section.rates",
+      "value": "اواتار بھیجنے کی شرحیں"
+    },
+    {
+      "key": "settings.admin.section.voice",
+      "value": "آواز کا معیار"
+    },
+    {
+      "key": "settings.admin.server.motd",
+      "value": "آج کا پیغام"
+    },
+    {
+      "key": "settings.admin.server.playerLimit",
+      "value": "کھلاڑیوں کی حد"
+    },
+    {
+      "key": "settings.admin.server.whoMayJoin",
+      "value": "کون شامل ہو سکتا ہے"
+    },
+    {
+      "key": "settings.admin.limits.orbs",
+      "value": "فی کھلاڑی شیئر کردہ اوربز"
+    },
+    {
+      "key": "settings.admin.limits.orbStay",
+      "value": "جانے کے بعد اوربز رہتے ہیں"
+    },
+    {
+      "key": "settings.admin.limits.orbVanish",
+      "value": "اوربز غائب ہوتے ہیں"
+    },
+    {
+      "key": "settings.admin.voice.packetLoss",
+      "value": "پیکٹ ضائع ہونے سے تحفظ"
+    },
+    {
+      "key": "settings.admin.voice.packetLength",
+      "value": "آواز کے پیکٹ کی لمبائی"
+    },
+    {
+      "key": "settings.admin.locks.joining",
+      "value": "شمولیت اور ہیڈ لیس"
+    },
+    {
+      "key": "settings.admin.locks.avatars",
+      "value": "اواتار"
+    },
+    {
+      "key": "settings.admin.locks.props",
+      "value": "پروپس اور دنیائیں"
+    },
+    {
+      "key": "settings.admin.locks.media",
+      "value": "تصاویر اور میڈیا"
+    },
+    {
+      "key": "settings.admin.locks.chat",
+      "value": "آواز اور چیٹ"
+    },
+    {
+      "key": "settings.admin.locks.movement",
+      "value": "حرکت اور کیمرہ"
+    },
+    {
+      "key": "settings.admin.locks.photos",
+      "value": "تصویر کی تفصیلات"
+    },
+    {
+      "key": "settings.admin.locked",
+      "value": "{0} لاک"
+    },
+    {
+      "key": "settings.admin.person",
+      "value": "شخص"
+    },
+    {
+      "key": "settings.admin.person.tooltip",
+      "value": "یہاں موجود کوئی، یا UUID سے کوئی بھی۔"
+    },
+    {
+      "key": "settings.admin.pick",
+      "value": "منتخب کریں"
+    },
+    {
+      "key": "settings.admin.onTheList",
+      "value": "فہرست میں"
+    },
+    {
+      "key": "settings.admin.group",
+      "value": "گروپ"
+    },
+    {
+      "key": "settings.admin.newGroup",
+      "value": "نئے گروپ کا نام"
+    },
+    {
+      "key": "settings.admin.newGroup.tooltip",
+      "value": "بنائے جانے والے گروپ کا نام۔"
+    },
+    {
+      "key": "settings.admin.deleteGroup.tooltip",
+      "value": "اوپر منتخب کردہ گروپ کو سرور سے حذف کرتا ہے۔"
+    },
+    {
+      "key": "settings.admin.typeValue",
+      "value": "قدر لکھیں"
+    },
+    {
+      "key": "settings.admin.typedValue",
+      "value": "قدر"
+    },
+    {
+      "key": "settings.admin.typeNumber",
+      "value": "{0} اور {1} کے درمیان کوئی عدد درج کریں۔"
+    },
+    {
+      "key": "settings.admin.typeAtLeast",
+      "value": "کم از کم {0} کا عدد درج کریں۔"
+    },
+    {
+      "key": "settings.admin.showsValue",
+      "value": "آن ہونے پر اپنی قدر دکھاتا ہے۔"
+    },
+    {
+      "key": "settings.admin.onServer",
+      "value": "سرور پر: {0}"
+    },
+    {
+      "key": "settings.admin.changedMeanwhile",
+      "value": "اس دوران سرور پر بدلا: {0}"
+    },
+    {
+      "key": "settings.admin.notApplied",
+      "value": "لاگو نہیں ہوا: {0}"
+    },
+    {
+      "key": "settings.admin.sending",
+      "value": "بھیجا جا رہا ہے..."
+    },
+    {
+      "key": "settings.admin.undo",
+      "value": "واپس کریں"
+    },
+    {
+      "key": "settings.admin.undo.tooltip",
+      "value": "تمام تبدیلیاں سرور کی حالت پر واپس لاتا ہے۔"
+    },
+    {
+      "key": "settings.admin.notTaken",
+      "value": "سرور نے قبول نہیں کیا: {0}"
+    },
+    {
+      "key": "settings.admin.lost.connection",
+      "value": "سرور سے رابطہ ختم ہو گیا۔ محفوظ نہیں ہوا: {0}"
+    },
+    {
+      "key": "settings.admin.lost.permission",
+      "value": "اب آپ کو اسے بدلنے کی اجازت نہیں۔ محفوظ نہیں ہوا: {0}"
+    },
+    {
+      "key": "settings.admin.leave.title",
+      "value": "تبدیلیاں محفوظ کریں؟"
+    },
+    {
+      "key": "settings.admin.leave.titleOne",
+      "value": "{0} محفوظ کریں؟"
+    },
+    {
+      "key": "settings.admin.leave.body",
+      "value": "سرور کے پاس یہ تبدیلیاں ابھی نہیں ہیں۔"
+    },
+    {
+      "key": "settings.admin.leave.drop",
+      "value": "محفوظ نہ کریں"
+    },
+    {
+      "key": "settings.admin.leave.keep",
+      "value": "ترمیم جاری رکھیں"
+    },
+    {
+      "key": "settings.admin.leave.fromTo",
+      "value": "{0} سے {1}"
+    },
+    {
+      "key": "settings.admin.leave.more",
+      "value": "اور {0} مزید"
+    },
+    {
+      "key": "settings.admin.lock.on",
+      "value": "آن: {0} {1}"
+    },
+    {
+      "key": "settings.admin.lock.admins",
+      "value": "ایڈمنز متاثر نہیں ہوتے۔"
+    },
+    {
+      "key": "settings.admin.lock.everybody",
+      "value": "سب پر لاگو، ایڈمنز پر بھی۔"
+    },
+    {
+      "key": "settings.admin.lock.bypass",
+      "value": "متاثر نہیں: {0} اجازت والے کھلاڑی۔"
+    },
+    {
+      "key": "settings.admin.title.lockHeadlessAudio",
+      "value": "ہیڈ لیس آڈیو لاک کریں"
+    },
+    {
+      "key": "settings.admin.title.lockHeadlessPlayers",
+      "value": "ہیڈ لیس کھلاڑی لاک کریں"
+    },
+    {
+      "key": "settings.admin.title.lockThirdPersonCamera",
+      "value": "تھرڈ پرسن کیمرہ لاک کریں"
+    },
+    {
+      "key": "settings.admin.title.lockExtraAvatarData",
+      "value": "اضافی اواتار ڈیٹا لاک کریں"
+    },
+    {
+      "key": "settings.admin.title.lockStyledNames",
+      "value": "سجائے گئے نام لاک کریں"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoTags",
+      "value": "تصاویر میں ٹیگ لاک کریں"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoPeople",
+      "value": "تصاویر میں افراد کی تفصیلات لاک کریں"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoCamera",
+      "value": "تصاویر میں کیمرے کی تفصیلات لاک کریں"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoCapture",
+      "value": "تصاویر میں تاریخ اور ورژن لاک کریں"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoPhotographer",
+      "value": "تصاویر میں فوٹوگرافر لاک کریں"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoWorld",
+      "value": "تصاویر میں دنیا لاک کریں"
+    },
+    {
+      "key": "settings.admin.lock.lockServerSharing.on",
+      "value": "کھلاڑی محفوظ کردہ سرورز شیئر نہیں کر سکتے۔"
+    },
+    {
+      "key": "settings.admin.lock.lockHeadlessAudio.on",
+      "value": "ہیڈ لیس کھلاڑیوں سے کوئی آواز نہیں آتی۔"
+    },
+    {
+      "key": "settings.admin.lock.lockHeadlessPlayers.on",
+      "value": "ہیڈ لیس کھلاڑی منقطع ہو جاتے ہیں اور شامل نہیں ہو سکتے۔"
+    },
+    {
+      "key": "settings.admin.lock.lockDirectConnect.on",
+      "value": "کھلاڑی ایک دوسرے سے براہ راست رابطے نہیں کھول سکتے۔"
+    },
+    {
+      "key": "settings.admin.lock.lockAvatars.on",
+      "value": "کھلاڑی اواتار لوڈ نہیں کر سکتے۔"
+    },
+    {
+      "key": "settings.admin.lock.lockCilbox.on",
+      "value": "اواتار کی اسکرپٹس نہیں چلتیں۔ پہلے سے لوڈ شدہ اواتار دوبارہ لوڈ ہونے تک اپنی رکھتے ہیں۔"
+    },
+    {
+      "key": "settings.admin.lock.lockAvatarHosting.on",
+      "value": "کھلاڑی اپنے کمپیوٹر کی فائل سے اواتار شیئر نہیں کر سکتے، اور جو شیئر کر رہے ہیں وہ رک جاتا ہے۔"
+    },
+    {
+      "key": "settings.admin.lock.lockAvatarShareRequests.on",
+      "value": "کھلاڑی دوسروں سے وہ اواتار شیئر کرنے کو نہیں کہہ سکتے جو ڈاؤن لوڈ نہ ہو سکا۔"
+    },
+    {
+      "key": "settings.admin.lock.lockExtraAvatarData.on",
+      "value": "چہرے کی حرکات اور اواتار کی اپنی قدریں دوسروں کو نہیں بھیجی جاتیں۔"
+    },
+    {
+      "key": "settings.admin.lock.lockProps.on",
+      "value": "کھلاڑی پروپس لوڈ نہیں کر سکتے۔"
+    },
+    {
+      "key": "settings.admin.lock.lockWorlds.on",
+      "value": "کھلاڑی دنیائیں لوڈ نہیں کر سکتے۔"
+    },
+    {
+      "key": "settings.admin.lock.lockPropGrabbing.on",
+      "value": "کھلاڑی پروپس نہیں اٹھا سکتے۔"
+    },
+    {
+      "key": "settings.admin.lock.lockContentRemoval.on",
+      "value": "جس نے کچھ شیئر یا اسپان کیا صرف وہی اسے ہٹا سکتا ہے۔ بند: کوئی بھی ہٹا سکتا ہے، سوائے محفوظ کھلاڑی کی چیزوں کے۔"
+    },
+    {
+      "key": "settings.admin.lock.lockSharedImages.on",
+      "value": "کھلاڑی تصاویر شیئر نہیں کر سکتے اور نئی شیئر کردہ تصاویر وصول نہیں کرتے۔"
+    },
+    {
+      "key": "settings.admin.lock.lockGifs.on",
+      "value": "GIFs اپنی پہلی تصویر پر رکی رہتی ہیں۔"
+    },
+    {
+      "key": "settings.admin.lock.lockMediaPlayer.on",
+      "value": "کھلاڑی نئے میڈیا لنکس لوڈ نہیں کر سکتے۔ جو چل رہا ہے وہ جاری رہتا ہے۔"
+    },
+    {
+      "key": "settings.admin.lock.lockVideoClips.on",
+      "value": "کھلاڑی ویڈیو اور آڈیو فائلیں شیئر نہیں کر سکتے۔ پہلے سے موجود کلپس چلتے رہتے ہیں۔"
+    },
+    {
+      "key": "settings.admin.lock.lockExternalLinks.on",
+      "value": "دنیائیں اور پروپس ویب صفحہ کھولنے کو نہیں کہہ سکتے۔ اورب کے طور پر شیئر کردہ لنکس کام کرتے ہیں۔"
+    },
+    {
+      "key": "settings.admin.lock.lockTextChat.on",
+      "value": "کھلاڑی ٹیکسٹ چیٹ نہیں بھیج سکتے۔"
+    },
+    {
+      "key": "settings.admin.lock.lockVoiceChat.on",
+      "value": "کھلاڑی بول، چلا یا براہ راست رابطوں پر آواز استعمال نہیں کر سکتے۔"
+    },
+    {
+      "key": "settings.admin.lock.lockStyledNames.on",
+      "value": "نام رنگ یا سائز کے بغیر سادہ متن میں دکھائے جاتے ہیں۔"
+    },
+    {
+      "key": "settings.admin.lock.lockPlayspaceMover.on",
+      "value": "کھلاڑی اپنی کھیل کی جگہ پکڑ کر نہیں کھینچ سکتے۔"
+    },
+    {
+      "key": "settings.admin.lock.lockThirdPersonCamera.on",
+      "value": "ڈیسک ٹاپ پر کوئی تھرڈ پرسن کیمرہ استعمال نہیں کر سکتا۔"
+    },
+    {
+      "key": "settings.admin.lock.lockCameraCapture.on",
+      "value": "کھلاڑی ہاتھ والے کیمرے سے تصاویر نہیں لے سکتے۔"
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoTags.on",
+      "value": "تصاویر میں یہ نہیں رہتا کہ کون کہاں ہے۔"
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoPeople.on",
+      "value": "تصاویر میں لوگوں کا اواتار، شناخت کنندہ، پلیٹ فارم اور مقام نہیں رہتا۔"
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoCamera.on",
+      "value": "تصاویر میں فوکل لمبائی اور ISO جیسی کیمرہ ترتیبات نہیں رہتیں۔"
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoCapture.on",
+      "value": "تصاویر میں ایپ کا ورژن اور تاریخ نہیں رہتی۔"
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoPhotographer.on",
+      "value": "تصاویر میں یہ نہیں رہتا کہ کس نے لی۔"
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoWorld.on",
+      "value": "تصاویر میں دنیا کا نام اور کیمرے کا مقام نہیں رہتا۔"
+    },
     { "key": "settings.tab.admin", "value": "ایڈمن" },
     { "key": "settings.tab.moderator", "value": "ماڈریٹر" },
     { "key": "settings.tab.uistyle", "value": "UI اسٹائل" },
@@ -4502,7 +4803,6 @@
     { "key": "settings.network.serverMetadata", "value": "سرور میٹا ڈیٹا" },
 
     { "key": "settings.admin.title", "value": "ایڈمن اور اعتدال" },
-    { "key": "settings.admin.description", "value": "اعتدال ٹولز اور فوری اجزاء۔" },
     { "key": "settings.admin.target", "value": "ہدف" },
     { "key": "settings.admin.uuidTarget", "value": "UUID / ہدف" },
     { "key": "settings.admin.reason", "value": "وجہ / پیغام" },
@@ -4510,35 +4810,22 @@
     { "key": "settings.admin.unbanUuid", "value": "پابندی ہٹائیں (UUID)" },
     { "key": "settings.admin.sendAll", "value": "تمام کو پیغام بھیجیں" },
 
-    { "key": "settings.permissions.status", "value": "حیثیت" },
-    { "key": "settings.permissions.status.description", "value": "سرور سے تازہ ترین اجازت کا ڈیٹا درخواست کریں۔" },
     { "key": "settings.permissions.refresh", "value": "اجازتیں تازہ کریں" },
-    { "key": "settings.permissions.refresh.description", "value": "سرور سے موجودہ اجازت اسنیپ شاٹ حاصل کرتا ہے۔" },
-    { "key": "settings.permissions.groups.description", "value": "سرور پر متعین اجازت گروپس۔" },
     { "key": "settings.permissions.users", "value": "صارفین" },
-    { "key": "settings.permissions.users.description", "value": "واضح اجازت اندراجات والے صارفین۔" },
     { "key": "settings.permissions.adminActions", "value": "ایڈمن کارروائیاں" },
-    { "key": "settings.permissions.adminActions.description", "value": "ایڈمن مراعات درکار ہیں۔ گروپس بنائیں یا حذف کریں، صارفین کو تفویض کریں۔" },
-    { "key": "settings.permissions.groupName.description", "value": "نئے گروپ کا نام، یا حذف کرنے کے لیے گروپ۔" },
     { "key": "settings.permissions.createGroup", "value": "گروپ بنائیں" },
     { "key": "settings.permissions.deleteGroup", "value": "گروپ حذف کریں" },
     { "key": "settings.permissions.deleteGroup.title", "value": "گروپ حذف کریں؟" },
     { "key": "settings.permissions.deleteGroup.confirm", "value": "کیا آپ واقعی گروپ '{0}' کو حذف کرنا چاہتے ہیں؟ یہ اسے تمام صارفین سے ہٹا دے گا۔" },
     { "key": "settings.permissions.userUuid", "value": "صارف UUID" },
-    { "key": "settings.permissions.userUuid.description", "value": "گروپ سے تفویض/ہٹانے کے لیے صارف کا UUID۔" },
     { "key": "settings.permissions.targetGroup", "value": "ہدف گروپ" },
-    { "key": "settings.permissions.targetGroup.description", "value": "صارف کو شامل/ہٹانے کے لیے گروپ۔" },
     { "key": "settings.permissions.addUserToGroup", "value": "صارف کو گروپ میں شامل کریں" },
     { "key": "settings.permissions.removeUserFromGroup", "value": "صارف کو گروپ سے ہٹائیں" },
     { "key": "settings.permissions.nodeGroup", "value": "گروپ (نوڈ ترمیم کے لیے)" },
-    { "key": "settings.permissions.nodeGroup.description", "value": "اجازت نوڈ شامل/ہٹانے کے لیے گروپ۔" },
-    { "key": "settings.permissions.permissionNode.description", "value": "مثال کے طور پر basis.resource.load، basis.server.stats، * (wildcard)" },
     { "key": "settings.permissions.addNodeToGroup", "value": "گروپ میں نوڈ شامل کریں" },
     { "key": "settings.permissions.removeNodeFromGroup", "value": "گروپ سے نوڈ ہٹائیں" },
     { "key": "settings.permissions.childGroup", "value": "چائلڈ گروپ" },
-    { "key": "settings.permissions.childGroup.description", "value": "گروپ جو پیرنٹ سے وراثت میں ملتا ہے۔" },
     { "key": "settings.permissions.parentGroup", "value": "پیرنٹ گروپ" },
-    { "key": "settings.permissions.parentGroup.description", "value": "اجازتیں وراثت میں لینے کے لیے گروپ۔" },
     { "key": "settings.permissions.addParentToGroup", "value": "گروپ میں پیرنٹ شامل کریں" },
     { "key": "settings.permissions.removeParentFromGroup", "value": "گروپ سے پیرنٹ ہٹائیں" },
 
@@ -5044,11 +5331,7 @@
     { "key": "settings.admin.title.maxPlayers.tooltip", "value": "اس سرور پر ایک وقت میں زیادہ سے زیادہ کتنے کھلاڑیوں کی اجازت ہے (1 سے 65535)۔ سرور کنفیگ میں محفوظ ہوتا ہے۔ اگلی شمولیت سے لاگو ہوتا ہے — اسے موجودہ کھلاڑیوں کی تعداد سے کم سیٹ کرنا کسی کو ڈسکنیکٹ نہیں کرتا۔" },
     { "key": "settings.admin.title.serverConfiguration", "value": "سرور کنفیگریشن" },
     { "key": "settings.admin.title.serverName", "value": "سرور کا نام" },
-    { "key": "settings.admin.title.applyServerName", "value": "سرور کا نام لاگو کریں" },
     { "key": "settings.admin.title.motd", "value": "MOTD" },
-    { "key": "settings.admin.title.applyMotd", "value": "MOTD لاگو کریں" },
-    { "key": "settings.admin.title.allowlistOnly", "value": "صرف اجازت فہرست" },
-    { "key": "settings.admin.title.rejoinLockOnly", "value": "لاک ڈاؤن — صرف دوبارہ شمولیت" },
     { "key": "settings.admin.title.allowlistUuid", "value": "اجازت فہرست UUID" },
     { "key": "settings.admin.title.addToAllowList", "value": "اجازت فہرست میں شامل کریں" },
     { "key": "settings.admin.title.removeFromAllowList", "value": "اجازت فہرست سے ہٹائیں" },
@@ -5074,9 +5357,6 @@
     { "key": "settings.ik.title.smoothRotation", "value": "گردش ہموار کریں" },
     { "key": "settings.ik.title.euroFilteringPosition", "value": "Euro فلٹرنگ (پوزیشن)" },
     { "key": "settings.ik.title.euroFilteringRotation", "value": "Euro فلٹرنگ (گردش)" },
-    { "key": "settings.perm.title.select", "value": "منتخب کریں" },
-    { "key": "settings.perm.title.select.group.description", "value": "اس گروپ کا نام نیچے دیے گئے ایڈمن فیلڈز میں بھریں۔" },
-    { "key": "settings.perm.title.select.user.description", "value": "اس صارف کا UUID نیچے دیے گئے ایڈمن فیلڈز میں بھریں۔" },
     { "key": "settings.microphone.noiseGate.auto", "value": "خودکار حد" },
     { "key": "settings.microphone.noiseGate.auto.tooltip", "value": "مقررہ عدد کے بجائے آپ کے ناپے گئے کمرے کے شور سے گیٹ کی حد مقرر کریں۔" },
     { "key": "settings.microphone.processing.title", "value": "آواز کی پروسیسنگ" },
@@ -5963,10 +6243,8 @@
     { "key": "settings.myAvatar.uniqueTextures", "value": "{0} منفرد ٹیکسچرز ملے۔" },
     { "key": "settings.perm.default", "value": "(ڈیفالٹ)" },
     { "key": "settings.perm.groupEntry", "value": "نوڈز: {0}\nوراثت: {1}" },
-    { "key": "settings.perm.groupsOnServer", "value": "سرور پر {0} گروپ۔" },
     { "key": "settings.perm.none", "value": "(کوئی نہیں)" },
     { "key": "settings.perm.userEntry", "value": "گروپس: {0}\nنوڈز: {1}" },
-    { "key": "settings.perm.usersWithEntries", "value": "{0} صارفین جن کے واضح اندراجات ہیں۔" },
     { "key": "settings.platform.activeTag", "value": "فعال" },
     { "key": "settings.platform.mode.desktop.description", "value": "ڈیسک ٹاپ موڈ (VR کے بغیر)۔ شارٹ کٹ: F9" },
     { "key": "settings.platform.mode.openvr.description", "value": "SteamVR / OpenVR رن ٹائم۔ شارٹ کٹ: F11" },
@@ -6113,7 +6391,6 @@
     { "key": "content.share.link.warning.unencrypted.title", "value": "غیر انکرپٹڈ" },
     { "key": "content.share.link.warning.unencrypted", "value": "یہ صفحہ انکرپٹڈ نہیں ہے (http)، اس لیے اس پر پاس ورڈ یا ذاتی معلومات درج نہ کریں۔" },
     { "key": "settings.admin.title.lockContentRemoval", "value": "مواد ہٹانا لاک کریں" },
-    { "key": "settings.admin.title.lockContentRemoval.tooltip", "value": "صرف وہی کھلاڑی کسی چیز کو ہٹا سکتا ہے جس نے اسے شیئر یا اسپان کیا ہو۔ بند ہونے پر، کوئی بھی کچھ بھی ہٹا سکتا ہے، سوائے اس کے جو کسی محفوظ کھلاڑی نے شیئر یا اسپان کیا ہو۔ ایڈمنز متاثر نہیں ہوتے۔" },
     { "key": "library.disabled.removalLocked", "value": "ایک ایڈمن نے دوسرے کھلاڑیوں کا مواد ہٹانا لاک کر دیا ہے۔" },
     { "key": "externalLinks.prompt.title", "value": "ویب صفحہ کھولیں؟" },
     { "key": "externalLinks.prompt.body", "value": "“{0}” ({1}) یہ صفحہ آپ کے ویب براؤزر میں کھولنا چاہتا ہے۔ اسے صرف اسی صورت میں کھولیں جب آپ کو اس کی منزل پر بھروسہ ہو۔" },
@@ -6154,11 +6431,8 @@
     { "key": "settings.general.externalLinkRequests", "value": "ویب صفحات کی درخواستیں" },
     { "key": "settings.general.externalLinkRequests.tooltip", "value": "دنیاؤں اور پراپس کو آپ کے براؤزر میں ویب صفحات کھولنے کی درخواست کرنے دیں۔ آپ کو ہمیشہ پتہ نظر آتا ہے اور آپ ہی فیصلہ کرتے ہیں کہ اسے کھولنا ہے یا نہیں۔ ہر درخواست رد کرنے کے لیے بند کریں۔" },
     { "key": "settings.admin.title.lockExternalLinks", "value": "ویب صفحات کی درخواستیں لاک کریں" },
-    { "key": "settings.admin.title.lockExternalLinks.tooltip", "value": "دنیائیں اور پراپس کھلاڑیوں سے ان کے براؤزر میں ویب صفحات کھولنے کو نہیں کہہ سکتے۔ کھلاڑی جو لنکس اورب کے طور پر شیئر کرتے ہیں وہ متاثر نہیں ہوتے۔ ایڈمنز متاثر نہیں ہوتے۔" },
     { "key": "settings.admin.title.lockAvatarHosting", "value": "مقامی اوتار شیئرنگ لاک کریں" },
-    { "key": "settings.admin.title.lockAvatarHosting.tooltip", "value": "کھلاڑی اپنے کمپیوٹر کی فائل والا اوتار اس سرور کے ذریعے شیئر نہیں کر سکتے، اور جو پہلے سے شیئر ہو رہا ہے وہ رک جاتا ہے۔ جو اسے پہلے لوڈ کر چکے ہیں ان کے پاس رہتا ہے۔ ایڈمنز متاثر نہیں ہوتے۔ سائز اور میموری کی حدیں نیٹ ورک تحفظ میں ہیں۔" },
     { "key": "settings.admin.title.lockAvatarShareRequests", "value": "اوتار شیئر کرنے کی درخواستیں لاک کریں" },
-    { "key": "settings.admin.title.lockAvatarShareRequests.tooltip", "value": "غیر ایڈمن کھلاڑیوں کو اس شخص سے سرور کے ذریعے اوتار شیئر کرنے کو کہنے سے روکتا ہے جس کا اوتار وہ ڈاؤن لوڈ نہیں کر سکے۔ پہننے والے سے کبھی نہیں پوچھا جاتا۔ ایڈمنز متاثر نہیں ہوتے۔" },
     { "key": "library.shareable.portal", "value": "مشترکہ پورٹل" },
     { "key": "content.share.type.portal", "value": "پورٹل" },
     { "key": "content.share.portal.go", "value": "جائیں" },
@@ -6185,10 +6459,6 @@
     {
       "key": "settings.admin.title.allowlistEntries",
       "value": "اجازت کی فہرست"
-    },
-    {
-      "key": "settings.admin.title.allowlistEntries.count",
-      "value": "اجازت کی فہرست ({0})"
     },
     {
       "key": "settings.admin.title.allowlistEntries.tooltip",

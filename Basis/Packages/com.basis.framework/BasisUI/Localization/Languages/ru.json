@@ -1278,71 +1278,21 @@
     { "key": "settings.console.openLogsFolder.tooltip", "value": "Открыть на вашем компьютере папку, где сохраняются файлы журналов." },
     { "key": "settings.console.openCrashFolder.tooltip", "value": "Открыть на вашем компьютере папку, где хранятся все отчёты о сбоях." },
     { "key": "settings.admin.title.showAnnounceOnMenuBar.tooltip", "value": "Показывать вариант «Объявление» на кнопке режима микрофона в панели меню." },
-    { "key": "settings.admin.title.showAnnounceOnMenuBar.description", "value": "Добавляет параметр «Объявление» к кнопке режима микрофона на главной панели меню. По умолчанию выключено, поэтому кнопка скрыта, пока вы не включите её здесь." },
-    { "key": "settings.admin.title.lockAvatars.tooltip", "value": "Запретить всем, кроме админов, загружать аватары на этом сервере." },
-    { "key": "settings.admin.title.lockAvatars.description", "value": "Запрещает загрузку любых аватаров по сети для не-администраторов." },
-    { "key": "settings.admin.title.lockProps.tooltip", "value": "Запретить всем, кроме админов, загружать реквизит на этом сервере." },
-    { "key": "settings.admin.title.lockProps.description", "value": "Запрещает загрузку любых пропов по сети для не-администраторов." },
-    { "key": "settings.admin.title.lockWorlds.tooltip", "value": "Запретить всем, кроме админов, загружать миры на этом сервере." },
-    { "key": "settings.admin.title.lockWorlds.description", "value": "Запрещает загрузку любых миров по сети для не-администраторов." },
-    { "key": "settings.admin.title.lockServerSharing.tooltip", "value": "Запретить игрокам без прав админа делиться сохранёнными записями сервера с другими." },
-    { "key": "settings.admin.title.lockServerSharing.description", "value": "Запрещает игрокам без прав администратора делиться сохранёнными записями серверов через систему обмена контентом." },
-    { "key": "settings.admin.title.headlessAudioOff.tooltip", "value": "Заглушать звук от безголовых клиентов, подключённых к этому серверу." },
-    { "key": "settings.admin.title.headlessAudioOff.description", "value": "Отключает звук headless-клиентов BasisAudioClipPlayer в сети." },
-    { "key": "settings.admin.title.disallowHeadless.tooltip", "value": "Отключить существующих безголовых клиентов и заблокировать подключение новых." },
-    { "key": "settings.admin.title.disallowHeadless.description", "value": "Отключает подключённых headless-клиентов и блокирует новых, пока включено." },
-    { "key": "settings.admin.title.disableThirdPersonCamera.tooltip", "value": "Отключить настольную камеру от третьего лица для каждого подключённого игрока." },
-    { "key": "settings.admin.title.disableThirdPersonCamera.description", "value": "Отключает настольную камеру от третьего лица для всех подключённых игроков. Тех, кто сейчас в режиме от третьего лица, возвращает к виду от первого лица." },
-    { "key": "settings.admin.title.stripAdditionalAvatarData.tooltip", "value": "Удалять blendshape'ы и пользовательские параметры из синхронизации аватара каждого игрока." },
-    { "key": "settings.admin.title.stripAdditionalAvatarData.description", "value": "Удаляет дополнительные данные аватара (блендшейпы, параметры пользовательского поведения) из сетевой передачи каждого игрока. Мышцы, положение и поворот синхронизируются как обычно." },
     { "key": "settings.admin.opusFecLoss.tooltip", "value": "Сколько дополнительных голосовых данных отправляется для восстановления при потере пакетов." },
-    { "key": "settings.admin.opusFecLoss.description", "value": "Задаёт OPUS_SET_PACKET_LOSS_PERC в голосовом кодировщике каждого клиента. Выше — больше битрейта уходит на избыточные данные FEC и лучше восстановление при потере пакетов." },
     { "key": "settings.admin.opusBitrate.override.tooltip", "value": "Принудительно задаёт битрейт голоса для кодировщика каждого игрока." },
-    { "key": "settings.admin.opusBitrate.override.description", "value": "Принудительно задаёт определённый битрейт голоса Opus в кодировщике каждого клиента. Выкл. — клиенты используют своё значение по умолчанию (32k). Индивидуальные переопределения битрейта по-прежнему имеют приоритет." },
     { "key": "settings.admin.opusBitrate.tooltip", "value": "Битрейт голоса, с которым передаёт каждый игрок, пока переопределение включено." },
-    { "key": "settings.admin.opusBitrate.description", "value": "Битрейт (бит/с), с которым каждый клиент кодирует голос, пока включено переопределение." },
     { "key": "settings.admin.maxMicrophoneRange.tooltip", "value": "Ограничить, как далеко может передавать голос любой игрок, в метрах." },
-    { "key": "settings.admin.maxMicrophoneRange.description", "value": "Максимальная дальность микрофона (передачи голоса) в метрах, которую может задать любой клиент. Ползунок «Дальность микрофона» и фактическая дальность каждого клиента ограничиваются этим значением." },
     { "key": "settings.admin.maxHearingRange.tooltip", "value": "Ограничить, как далеко любой игрок может слышать других, в метрах." },
-    { "key": "settings.admin.maxHearingRange.description", "value": "Максимальная дальность слышимости (приёма звука) в метрах, которую может задать любой клиент. Ползунок «Дальность слышимости» и фактическая дальность каждого клиента ограничиваются этим значением." },
-    { "key": "settings.admin.title.disallowTaggingPeople.tooltip", "value": "Запретить фотографиям встраивать имена и контуры отмеченных людей." },
-    { "key": "settings.admin.title.disallowTaggingPeople.description", "value": "Запрещает встраивать в фотографии имена людей и рамки вокруг них." },
-    { "key": "settings.admin.title.disallowPerPersonDetails.tooltip", "value": "Запретить фотографиям встраивать имя, платформу и положение каждого человека." },
-    { "key": "settings.admin.title.disallowPerPersonDetails.description", "value": "Запрещает встраивать имя аватара, UUID, платформу, расстояние и 3D-позицию по каждому человеку." },
-    { "key": "settings.admin.title.disallowCameraSettingsExif.tooltip", "value": "Запретить фотографиям встраивать настройки камеры, такие как фокусное расстояние и ISO." },
-    { "key": "settings.admin.title.disallowCameraSettingsExif.description", "value": "Запрещает встраивать фокусное расстояние, диафрагму, выдержку и ISO." },
-    { "key": "settings.admin.title.disallowCaptureInfo.tooltip", "value": "Запретить фотографиям встраивать версию приложения и дату съёмки." },
-    { "key": "settings.admin.title.disallowCaptureInfo.description", "value": "Запрещает встраивать приложение/версию и дату съёмки." },
-    { "key": "settings.admin.title.disallowPhotographer.tooltip", "value": "Запретить фотографиям встраивать имя и идентификатор фотографа." },
-    { "key": "settings.admin.title.disallowPhotographer.description", "value": "Запрещает встраивать имя и UUID фотографа." },
-    { "key": "settings.admin.title.disallowWorldViewpoint.tooltip", "value": "Запретить фотографиям встраивать название мира и точку обзора камеры." },
-    { "key": "settings.admin.title.disallowWorldViewpoint.description", "value": "Запрещает встраивать название мира и позицию/поворот камеры." },
     { "key": "settings.admin.title.serverName.tooltip", "value": "Публичное имя сервера, показываемое игрокам в списке серверов." },
-    { "key": "settings.admin.title.serverName.description", "value": "Публичное имя, возвращаемое клиентам в списке серверов." },
-    { "key": "settings.admin.title.applyServerName.tooltip", "value": "Сохранить введённое имя сервера и применить его на сервере." },
     { "key": "settings.admin.title.motd.tooltip", "value": "Короткое сообщение дня, отображаемое рядом с именем сервера." },
-    { "key": "settings.admin.title.motd.description", "value": "Короткое сообщение дня, отображаемое рядом с именем сервера. Оставьте пустым, чтобы очистить." },
-    { "key": "settings.admin.title.applyMotd.tooltip", "value": "Сохранить введённое сообщение дня и применить его на сервере." },
-    { "key": "settings.admin.title.allowlistOnly.tooltip", "value": "Разрешить подключаться к этому серверу только игрокам из белого списка." },
-    { "key": "settings.admin.title.allowlistOnly.description", "value": "Когда включено, подключаться могут только UUID из BasisAllowList.txt. Настройка сохраняется в config.xml." },
-    { "key": "settings.admin.title.rejoinLockOnly.tooltip", "value": "Заблокировать сервер для подключённых сейчас игроков — они могут переподключаться, но новые присоединиться не смогут. Администраторы всё равно могут входить; сбрасывается при перезапуске." },
-    { "key": "settings.admin.title.rejoinLockOnly.description", "value": "Блокирует сервер на игроках, подключённых прямо сейчас: они могут отключиться и вернуться, но новые подключиться не смогут. Администраторы могут подключаться всегда, а перезапуск сервера снимает блокировку. Включение списка разрешённых отключает эту опцию. Сохраняется в config.xml." },
-    { "key": "settings.admin.title.allowlistUuid.tooltip", "value": "Идентификатор игрока для добавления в белый список или удаления из него." },
-    { "key": "settings.admin.title.allowlistUuid.description", "value": "UUID игрока для добавления в BasisAllowList.txt или удаления из него." },
     { "key": "settings.admin.title.addToAllowList.tooltip", "value": "Добавить введённый идентификатор игрока в белый список сервера." },
     { "key": "settings.admin.title.removeFromAllowList.tooltip", "value": "Удалить введённый идентификатор игрока из белого списка сервера." },
     { "key": "settings.admin.title.requestAllLogs.tooltip", "value": "Загрузить журналы сервера и отчёты о сбоях на ваше устройство." },
-    { "key": "settings.admin.title.requestAllLogs.description", "value": "Просит сервер собрать и отправить все журналы и отчёты о сбоях. Требуется разрешение basis.admin.logs." },
     { "key": "settings.admin.title.beeUrl.tooltip", "value": "Ссылка для загрузки контента, который сервер предложит всем." },
-    { "key": "settings.admin.title.beeUrl.description", "value": "Прямой URL к файлу .bee, который должен раздавать сервер. Вставленная строка вида url#password будет разделена автоматически." },
     { "key": "settings.admin.title.password.tooltip", "value": "Необязательный пароль для разблокировки зашифрованных пакетов контента." },
-    { "key": "settings.admin.title.password.description", "value": "Необязательный пароль для разблокировки зашифрованных бандлов. Оставьте пустым, если пароля нет или URL уже содержит фрагмент #password." },
     { "key": "settings.admin.title.type.tooltip", "value": "Под какой вкладкой библиотеки появится эта запись по умолчанию." },
-    { "key": "settings.admin.title.type.description", "value": "В какой вкладке библиотеки появится запись. По возможности определяется автоматически из метаданных BEE; этот список используется только как запасной вариант для устаревших бандлов." },
     { "key": "settings.admin.title.addToServerDefaults.tooltip", "value": "Добавить эту запись в стандартный набор сервера, предлагаемый каждому игроку." },
-    { "key": "settings.admin.title.addToServerDefaults.description", "value": "Сохраняет эту запись на сервере и отправляет её всем подключённым клиентам." },
     { "key": "settings.admin.title.removeFromServerDefaults.tooltip", "value": "Удалить соответствующие записи из стандартной библиотеки сервера для всех." },
-    { "key": "settings.admin.title.removeFromServerDefaults.description", "value": "Удаляет все записи стандартной библиотеки, URL которых совпадает с полем BEE URL выше. Запись удаляется с диска и убирается у всех подключённых клиентов." },
     { "key": "ui.search.label.tooltip", "value": "Фильтровать список игроков, вводя часть имени игрока." },
     { "key": "settings.admin.refreshPlayers.tooltip", "value": "Перестроить список игроков, чтобы показать всех, кто сейчас подключён." },
     { "key": "settings.admin.autoRefresh.tooltip", "value": "Автоматически обновлять список игроков, когда кто-то заходит или выходит." },
@@ -1356,7 +1306,6 @@
     { "key": "settings.permissions.refresh.tooltip", "value": "Получить с сервера актуальные группы разрешений и назначения пользователей." },
     { "key": "menu.individualPlayer.groupName.tooltip", "value": "Имя группы разрешений для создания или удаления." },
     { "key": "settings.permissions.createGroup.tooltip", "value": "Создать новую группу разрешений с введённым выше именем." },
-    { "key": "settings.permissions.deleteGroup.tooltip", "value": "Навсегда удалить названную группу разрешений с сервера." },
     { "key": "settings.permissions.userUuid.tooltip", "value": "Уникальный ID игрока, которого вы хотите назначить в группу." },
     { "key": "settings.permissions.targetGroup.tooltip", "value": "Имя группы, в которую добавить игрока или из которой его удалить." },
     { "key": "settings.permissions.addUserToGroup.tooltip", "value": "Добавить указанного игрока в выбранную группу разрешений." },
@@ -1365,7 +1314,6 @@
     { "key": "menu.individualPlayer.permissionNode.tooltip", "value": "Узел разрешения для добавления в группу или удаления из неё." },
     { "key": "settings.permissions.addNodeToGroup.tooltip", "value": "Выдать указанный узел разрешения выбранной группе." },
     { "key": "settings.permissions.removeNodeFromGroup.tooltip", "value": "Отозвать указанный узел разрешения у выбранной группы." },
-    { "key": "settings.permissions.childGroup.tooltip", "value": "Имя группы, которая будет наследовать от родительской группы." },
     { "key": "settings.permissions.parentGroup.tooltip", "value": "Имя родительской группы, чьи разрешения наследуются." },
     { "key": "settings.permissions.addParentToGroup.tooltip", "value": "Сделать так, чтобы дочерняя группа наследовала разрешения от родительской группы." },
     { "key": "settings.permissions.removeParentFromGroup.tooltip", "value": "Прекратить наследование дочерней группой от родительской группы." },
@@ -1437,62 +1385,35 @@
     { "key": "settings.admin.maxMicrophoneRange", "value": "Макс. диапазон микрофона" },
     { "key": "settings.admin.maxHearingRange", "value": "Макс. диапазон слышимости" },
     { "key": "settings.admin.title.lockPlayspaceMover", "value": "Заблокировать перемещение игрового пространства" },
-    { "key": "settings.admin.title.lockPlayspaceMover.tooltip", "value": "Запретить игрокам без прав администратора хватать и перетаскивать своё игровое пространство. На администраторов не влияет." },
-    { "key": "settings.admin.title.lockPlayspaceMover.description", "value": "Запрещает игрокам без прав администратора захватывать, перетаскивать, вращать и масштабировать своё игровое пространство с помощью playspace mover. На администраторов не влияет." },
     { "key": "settings.admin.title.lockDirectConnect", "value": "Заблокировать прямые соединения" },
-    { "key": "settings.admin.title.lockDirectConnect.tooltip", "value": "Запретить игрокам без прав администратора открывать прямые одноранговые (peer-to-peer) соединения. На администраторов не влияет." },
-    { "key": "settings.admin.title.lockDirectConnect.description", "value": "Запрещает игрокам без прав администратора открывать прямые (пиринговые) соединения; сервер отказывается посредничать в P2P для них. На администраторов не влияет." },
     { "key": "settings.admin.title.lockCilbox", "value": "Заблокировать скрипты аватаров (Cilbox)" },
-    { "key": "settings.admin.title.lockCilbox.tooltip", "value": "Удалять изолированный код Cilbox из аватаров при их загрузке, чтобы их скрипты не запускались. Применяется к аватарам, загруженным пока это включено; у уже загруженных код сохраняется до перезагрузки. Пропы и миры не затрагиваются. Администраторы не исключение." },
-    { "key": "settings.admin.title.lockCilbox.description", "value": "Удалять изолированный код Cilbox из аватаров при их загрузке, чтобы их скрипты не запускались. Применяется к аватарам, загруженным пока это включено; у уже загруженных код сохраняется до перезагрузки. Пропы и миры не затрагиваются. Администраторы не исключение." },
     { "key": "settings.admin.title.lockSharedImages", "value": "Заблокировать общие изображения" },
-    { "key": "settings.admin.title.lockSharedImages.tooltip", "value": "Запретить игрокам без прав администратора делиться новыми изображениями и получать изображения, которыми поделились пока это включено. На администраторов не влияет." },
     { "key": "settings.admin.title.imageMaxResolution", "value": "Макс. разрешение общих изображений" },
     { "key": "settings.admin.title.imageMaxResolution.tooltip", "value": "Наибольшая сторона общего изображения, от 1K (1024) до 16K (16384). Изображения большего размера уменьшаются перед отправкой. Игроки, чья видеокарта не поддерживает выбранный размер, пропускают изображения крупнее поддерживаемого. По умолчанию 4K." },
-    { "key": "settings.admin.title.lockSharedImages.description", "value": "Запретить игрокам без прав администратора делиться новыми изображениями и получать изображения, которыми поделились пока это включено. На администраторов не влияет." },
     { "key": "settings.admin.title.lockGifs", "value": "Заблокировать GIF" },
-    { "key": "settings.admin.title.lockGifs.tooltip", "value": "Останавливает анимацию GIF для игроков без прав администратора. Они видят первый кадр каждого GIF, а анимация возобновляется при отключении этой настройки. На администраторов не влияет." },
-    { "key": "settings.admin.title.lockGifs.description", "value": "Останавливает анимацию GIF для игроков без прав администратора: каждый GIF показывает только первый кадр, отправляемые ими GIF остаются неподвижными до снятия блокировки, а сервер перестаёт ретранслировать данные их анимации. Анимация возобновляется при отключении этой настройки. На администраторов не влияет." },
     { "key": "settings.admin.title.lockTextChat", "value": "Заблокировать текстовый чат" },
-    { "key": "settings.admin.title.lockTextChat.tooltip", "value": "Запрещает не-администраторам отправлять текстовые сообщения и показывать индикатор набора. Обеспечивается сервером. На админов не действует." },
-    { "key": "settings.admin.title.lockTextChat.description", "value": "Запрещает не-администраторам отправлять текстовые сообщения и показывать индикатор набора. Обеспечивается сервером, поэтому изменённый клиент это не обойдёт. Уже показанные сообщения остаются до истечения их времени. На админов не действует." },
     { "key": "settings.admin.title.lockVoiceChat", "value": "Заблокировать голосовой чат" },
-    { "key": "settings.admin.title.lockVoiceChat.tooltip", "value": "Запрещает не-администраторам передавать голос, включая крик и прямое подключение. Обеспечивается сервером. На админов не действует." },
-    { "key": "settings.admin.title.lockVoiceChat.description", "value": "Запрещает не-администраторам передавать голос, включая крик и прямое подключение. Обеспечивается сервером, поэтому изменённый клиент это не обойдёт. На админов не действует." },
     { "key": "settings.admin.title.lockMediaPlayer", "value": "Заблокировать медиаплееры" },
-    { "key": "settings.admin.title.lockMediaPlayer.tooltip", "value": "Запрещает не-администраторам загружать новые URL медиаплеера и принимать те, которыми делятся, пока опция включена. Уже воспроизводимое продолжает играть. На админов не действует." },
-    { "key": "settings.admin.title.lockMediaPlayer.description", "value": "Запрещает не-администраторам загружать новые URL медиаплеера и принимать те, которыми делятся, пока опция включена. Уже воспроизводимое продолжает играть, пока его не заменят. На админов не действует." },
     { "key": "settings.admin.title.lockVideoClips", "value": "Заблокировать видеоклипы" },
-    { "key": "settings.admin.title.lockVideoClips.tooltip", "value": "Не позволяет игрокам без прав администратора делиться видеофайлами, которые они вставляют или перетаскивают в мир. Уже полученные клипы продолжают воспроизводиться. На администраторов это не влияет." },
     { "key": "settings.admin.title.videoClipMaxSize", "value": "Максимальный размер клипов" },
     { "key": "settings.admin.title.videoClipMaxSize.tooltip", "value": "Самый большой видео- или аудиофайл, который игроки могут вставить или перетащить в мир, от 16 МБ до 1 ГБ. Файлы большего размера не будут отправлены, а игроки пропускают клипы больше этого размера. Большие клипы дольше доходят до всех и сильнее нагружают канал сервера. По умолчанию 96 МБ." },
     { "key": "settings.admin.title.videoClipMaxPerPlayer", "value": "Макс. клипов на игрока" },
     { "key": "settings.admin.title.videoClipMaxPerPlayer.tooltip", "value": "Сколько видео- или аудиоклипов каждый игрок может держать в общем доступе одновременно, от 1 до 16. Чтобы поделиться ещё одним, игроку придётся убрать один из своих. Каждый воспроизводимый клип расходует трафик и частоту кадров зрителей. По умолчанию 3." },
     { "key": "settings.admin.title.lockCameraCapture", "value": "Заблокировать съёмку камерой" },
-    { "key": "settings.admin.title.lockCameraCapture.tooltip", "value": "Запрещает не-администраторам делать снимки ручной камерой. Не связано с политикой метаданных фото, которая лишь удаляет данные из всё же сделанных снимков. На админов не действует." },
-    { "key": "settings.admin.title.lockCameraCapture.description", "value": "Запрещает не-администраторам делать снимки ручной камерой. Не связано с политикой метаданных фото ниже, которая лишь удаляет данные из всё же сделанных снимков. На админов не действует." },
     { "key": "settings.admin.title.lockPropGrabbing", "value": "Заблокировать захват реквизита" },
-    { "key": "settings.admin.title.lockPropGrabbing.tooltip", "value": "Запрещает не-администраторам подбирать и хватать реквизит. Не связано с блокировкой реквизита, которая вместо этого запрещает загрузку новых пропов. На админов не действует." },
-    { "key": "settings.admin.title.lockPropGrabbing.description", "value": "Запрещает не-администраторам подбирать и хватать реквизит. Не связано с блокировкой реквизита выше, которая запрещает загрузку новых пропов, а не обращение с уже созданными. На админов не действует." },
     { "key": "settings.admin.title.safeDisplayNames", "value": "Безопасные отображаемые имена" },
-    { "key": "settings.admin.title.safeDisplayNames.tooltip", "value": "Показывать имена других игроков как обычный текст, удаляя форматирование rich-text. Применяется ко всем, включая администраторов." },
-    { "key": "settings.admin.title.safeDisplayNames.description", "value": "Отображает имя каждого игрока как обычный текст, удаляя теги rich-text — размер, цвет и смещение. Включите это, если имена используются, чтобы рисовать поверх вашего обзора. Применяется ко всем, включая администраторов, так как настройка управляет тем, что показывается вам, а не тем, что могут делать другие." },
     { "key": "settings.admin.title.remoteEndEffectorIK", "value": "IK удалённого концевого эффектора" },
     { "key": "settings.admin.title.remoteEndEffectorIK.tooltip", "value": "Применяет IK по двум костям к отслеживаемым кистям и стопам удалённых аватаров на присланные ими мировые цели, чтобы они перестали скользить. По умолчанию вкл.; выключите, чтобы вернуться к чистому FK-воспроизведению для всех." },
-    { "key": "settings.admin.title.remoteEndEffectorIK.description", "value": "Отслеживаемые кисти и стопы удалённых аватаров подгоняются двухкостным IK к передаваемым мировым целям, чтобы они не скользили. По умолчанию включено; отключите, чтобы все клиенты вернулись к чистому FK-воспроизведению удалённых аватаров." },
     { "key": "settings.admin.minAvatarHeight", "value": "Мин. высота аватара" },
     { "key": "settings.admin.minAvatarHeight.tooltip", "value": "Наименьшая высота глаз аватара, до которой могут масштабироваться игроки без прав администратора. 0,1 м = фактически без минимума." },
-    { "key": "settings.admin.minAvatarHeight.description", "value": "Наименьшая высота глаз аватара (в метрах), до которой может уменьшиться игрок без прав администратора; масштаб его аватара поднимается до этого значения. 0,1 — фактически без минимума. Администраторов не касается." },
     { "key": "settings.admin.maxAvatarHeight", "value": "Макс. высота аватара" },
     { "key": "settings.admin.maxAvatarHeight.tooltip", "value": "Наибольшая высота глаз аватара, до которой могут масштабироваться игроки без прав администратора. 100 м = фактически без максимума." },
-    { "key": "settings.admin.maxAvatarHeight.description", "value": "Наибольшая высота глаз аватара (в метрах), до которой может увеличиться игрок без прав администратора; масштаб его аватара ограничивается этим значением. 100 — фактически без максимума. Администраторов не касается." },
     { "key": "settings.admin.title.resourceLimits", "value": "Ограничения ресурсов" },
     { "key": "settings.admin.title.networkProtection", "value": "Защита сети" },
-    { "key": "settings.admin.networkProtection.description", "value": "Ограничения, защищающие этот сервер от потоков подключений и злоупотреблений. Изменения применяются сразу и сохраняются в конфигурации сервера." },
+    { "key": "settings.admin.networkProtection.description", "value": "Ограничения, которые защищают этот сервер от наплыва соединений и злоупотреблений." },
     { "key": "settings.admin.networkProtection.empty", "value": "Подключитесь к этому серверу с правом изменения конфигурации, чтобы увидеть эти настройки." },
     { "key": "settings.admin.title.maxContentSpheresPerPlayer", "value": "Макс. сфер контента на игрока" },
     { "key": "settings.admin.title.maxContentSpheresPerPlayer.description", "value": "Максимальное число активных сфер обмена контентом у одного игрока одновременно." },
-    { "key": "settings.admin.title.applyResourceLimits", "value": "Применить ограничения ресурсов" },
     { "key": "settings.admin.title.avatarReductionSystem", "value": "Система упрощения аватаров" },
     { "key": "settings.admin.title.imageBandwidth", "value": "Пропускная способность изображений и GIF" },
     { "key": "settings.admin.title.imageUploadMbps", "value": "Загрузка (Мбит/с на отправителя)" },
@@ -1523,15 +1444,12 @@
     { "key": "settings.admin.title.bundleMinBytes.description", "value": "Минимальный размер несжатого пакета в байтах, прежде чем будет предпринята попытка сжатия LZ4." },
     { "key": "settings.admin.title.bsrProfiling", "value": "Профилирование BSR" },
     { "key": "settings.admin.title.bsrProfiling.description", "value": "Включает счётчики профилирования системы упрощения на сервере." },
-    { "key": "settings.admin.title.applyReductionSettings", "value": "Применить настройки упрощения" },
-    { "key": "settings.admin.title.announce", "value": "Объявление" },
     { "key": "settings.admin.title.audioModes", "value": "Режимы звука" },
     { "key": "settings.admin.title.showAnnounceOnMenuBar", "value": "Показывать «Объявление» в панели меню" },
     { "key": "settings.admin.title.serverLogs", "value": "Журналы сервера" },
     { "key": "settings.admin.title.requestAllLogs", "value": "Запросить все журналы" },
     { "key": "settings.admin.title.resetAllLogs", "value": "Сбросить все журналы" },
     { "key": "settings.admin.title.resetAllLogs.tooltip", "value": "Безвозвратно удалить журналы сервера и отчёты о сбоях." },
-    { "key": "settings.admin.title.resetAllLogs.description", "value": "Безвозвратно удаляет все журналы сервера и отчёты о сбоях. Отменить невозможно. Требуется разрешение basis.admin.logs." },
     { "key": "menu.main.title", "value": "Главное меню" },
 
     { "key": "menu.group.props", "value": "Реквизит" },
@@ -2258,25 +2176,20 @@
     { "key": "camera.showGuides", "value": "Показывать направляющие кадрирования" },
     { "key": "camera.showGuides.description", "value": "Рисует свободную зону, предельную зону и целевую точку поверх предпросмотра, чтобы значения кадрирования можно было выставить на глаз." },
     { "key": "settings.admin.apply", "value": "Применить" },
-    { "key": "settings.admin.apply.tooltip", "value": "Отправляет изменения этого раздела на сервер и сохраняет их в конфигурации сервера." },
-    { "key": "settings.admin.apply.nothingToSave", "value": "В этом разделе нет несохранённых изменений." },
-    { "key": "settings.admin.unsavedSuffix", "value": "(не сохранено)" },
+    { "key": "settings.admin.apply.tooltip", "value": "Отправляет все изменения на сервер, который их сохраняет." },
     { "key": "settings.admin.title.voiceAudioLimits", "value": "Ограничения голоса и звука" },
     { "key": "settings.admin.title.avatarLimits", "value": "Ограничения аватаров" },
     { "key": "settings.admin.title.locomotionPolicy", "value": "Передвижение инстанса" },
     { "key": "settings.admin.title.locomotionPolicy.description", "value": "Значения передвижения, которые действуют для каждого игрока в этом инстансе. Сохраняются на сервере и отправляются каждому игроку при входе, поэтому присоединившиеся позже тоже их получат. Оставьте поле выключенным, чтобы игроки сохраняли своё значение. Переопределение модератором для отдельного игрока всё равно имеет приоритет над этим." },
     { "key": "settings.admin.opusFrameDuration", "value": "Длительность кадра Opus" },
     { "key": "settings.admin.opusFrameDuration.tooltip", "value": "Сколько звука каждый клиент помещает в один голосовой пакет." },
-    { "key": "settings.admin.opusFrameDuration.description", "value": "Более длинные кадры снижают накладные расходы на пакеты и трафик, но добавляют ровно столько же задержки каждому голосовому потоку. Поддерживаются только 20 ms и 40 ms." },
     { "key": "settings.admin.title.joinRestriction", "value": "Ограничение входа" },
     { "key": "settings.admin.title.joinRestriction.tooltip", "value": "Кому разрешено подключаться к этому серверу." },
-    { "key": "settings.admin.title.joinRestriction.description", "value": "«Обычный» пускает всех, кто не забанен. «Только белый список» допускает лишь UUID из BasisAllowList.txt. «Только возврат» допускает лишь игроков, присутствовавших в момент включения режима, так что идущее мероприятие остаётся закрытым и никого не приходится банить." },
     { "key": "settings.admin.joinRestriction.normal", "value": "Обычный" },
     { "key": "settings.admin.joinRestriction.allowList", "value": "Только белый список" },
     { "key": "settings.admin.joinRestriction.rejoinOnly", "value": "Только возврат" },
     { "key": "settings.admin.title.crashReporting", "value": "Отчёты о сбоях клиентов" },
     { "key": "settings.admin.title.crashReporting.tooltip", "value": "Позволяет подключённым клиентам отправлять свои ошибки и исключения на этот сервер." },
-    { "key": "settings.admin.title.crashReporting.description", "value": "По умолчанию выключено. Когда включено, клиенты сообщают о необработанных ошибках, и те попадают в папку CrashReports сервера вместе с его собственными." },
     { "key": "settings.admin.unIpBanUuid", "value": "Снять бан по IP (UUID)" },
     { "key": "settings.admin.unIpBanUuid.tooltip", "value": "Снимает бан по IP, записанный для этого UUID. Обычный разбан оставляет адрес заблокированным." },
     { "key": "settings.admin.playerVoice", "value": "Голос игрока" },
@@ -2809,6 +2722,394 @@
     { "key": "settings.tab.nameplates", "value": "Таблички" },
     { "key": "settings.tab.myavatar", "value": "Мой аватар" },
     { "key": "settings.tab.downloadsurls", "value": "Загрузки и URL" },
+    {
+      "key": "settings.admin.section.server",
+      "value": "Сервер"
+    },
+    {
+      "key": "settings.admin.section.locks",
+      "value": "Блокировки"
+    },
+    {
+      "key": "settings.admin.section.limits",
+      "value": "Ограничения"
+    },
+    {
+      "key": "settings.admin.section.movement",
+      "value": "Правила движения"
+    },
+    {
+      "key": "settings.admin.section.people",
+      "value": "Люди"
+    },
+    {
+      "key": "settings.admin.section.rates",
+      "value": "Частота отправки аватаров"
+    },
+    {
+      "key": "settings.admin.section.voice",
+      "value": "Качество голоса"
+    },
+    {
+      "key": "settings.admin.server.motd",
+      "value": "Сообщение дня"
+    },
+    {
+      "key": "settings.admin.server.playerLimit",
+      "value": "Лимит игроков"
+    },
+    {
+      "key": "settings.admin.server.whoMayJoin",
+      "value": "Кто может войти"
+    },
+    {
+      "key": "settings.admin.limits.orbs",
+      "value": "Сфер на игрока"
+    },
+    {
+      "key": "settings.admin.limits.orbStay",
+      "value": "Сферы остаются после ухода"
+    },
+    {
+      "key": "settings.admin.limits.orbVanish",
+      "value": "Сферы исчезают через"
+    },
+    {
+      "key": "settings.admin.voice.packetLoss",
+      "value": "Защита от потери пакетов"
+    },
+    {
+      "key": "settings.admin.voice.packetLength",
+      "value": "Длина голосового пакета"
+    },
+    {
+      "key": "settings.admin.locks.joining",
+      "value": "Вход и headless"
+    },
+    {
+      "key": "settings.admin.locks.avatars",
+      "value": "Аватары"
+    },
+    {
+      "key": "settings.admin.locks.props",
+      "value": "Реквизит и миры"
+    },
+    {
+      "key": "settings.admin.locks.media",
+      "value": "Изображения и медиа"
+    },
+    {
+      "key": "settings.admin.locks.chat",
+      "value": "Голос и чат"
+    },
+    {
+      "key": "settings.admin.locks.movement",
+      "value": "Движение и камера"
+    },
+    {
+      "key": "settings.admin.locks.photos",
+      "value": "Данные в фото"
+    },
+    {
+      "key": "settings.admin.locked",
+      "value": "Заблокировано: {0}"
+    },
+    {
+      "key": "settings.admin.person",
+      "value": "Человек"
+    },
+    {
+      "key": "settings.admin.person.tooltip",
+      "value": "Кто-то из присутствующих или любой по его UUID."
+    },
+    {
+      "key": "settings.admin.pick",
+      "value": "Выбрать"
+    },
+    {
+      "key": "settings.admin.onTheList",
+      "value": "В списке"
+    },
+    {
+      "key": "settings.admin.group",
+      "value": "Группа"
+    },
+    {
+      "key": "settings.admin.newGroup",
+      "value": "Имя новой группы"
+    },
+    {
+      "key": "settings.admin.newGroup.tooltip",
+      "value": "Имя создаваемой группы."
+    },
+    {
+      "key": "settings.admin.deleteGroup.tooltip",
+      "value": "Удаляет с сервера группу, выбранную выше."
+    },
+    {
+      "key": "settings.admin.typeValue",
+      "value": "Ввести значение"
+    },
+    {
+      "key": "settings.admin.typedValue",
+      "value": "Значение"
+    },
+    {
+      "key": "settings.admin.typeNumber",
+      "value": "Введите число от {0} до {1}."
+    },
+    {
+      "key": "settings.admin.typeAtLeast",
+      "value": "Введите число не меньше {0}."
+    },
+    {
+      "key": "settings.admin.showsValue",
+      "value": "Показывает значение, пока включено."
+    },
+    {
+      "key": "settings.admin.onServer",
+      "value": "На сервере: {0}"
+    },
+    {
+      "key": "settings.admin.changedMeanwhile",
+      "value": "Тем временем изменено на сервере: {0}"
+    },
+    {
+      "key": "settings.admin.notApplied",
+      "value": "Не применено: {0}"
+    },
+    {
+      "key": "settings.admin.sending",
+      "value": "Отправка..."
+    },
+    {
+      "key": "settings.admin.undo",
+      "value": "Отменить"
+    },
+    {
+      "key": "settings.admin.undo.tooltip",
+      "value": "Возвращает все изменения к тому, что есть на сервере."
+    },
+    {
+      "key": "settings.admin.notTaken",
+      "value": "Сервер не принял: {0}"
+    },
+    {
+      "key": "settings.admin.lost.connection",
+      "value": "Соединение с сервером потеряно. Не сохранено: {0}"
+    },
+    {
+      "key": "settings.admin.lost.permission",
+      "value": "У вас больше нет прав менять это. Не сохранено: {0}"
+    },
+    {
+      "key": "settings.admin.leave.title",
+      "value": "Сохранить изменения?"
+    },
+    {
+      "key": "settings.admin.leave.titleOne",
+      "value": "Сохранить {0}?"
+    },
+    {
+      "key": "settings.admin.leave.body",
+      "value": "На сервере этих изменений ещё нет."
+    },
+    {
+      "key": "settings.admin.leave.drop",
+      "value": "Не сохранять"
+    },
+    {
+      "key": "settings.admin.leave.keep",
+      "value": "Продолжить правку"
+    },
+    {
+      "key": "settings.admin.leave.fromTo",
+      "value": "{0} на {1}"
+    },
+    {
+      "key": "settings.admin.leave.more",
+      "value": "и ещё {0}"
+    },
+    {
+      "key": "settings.admin.lock.on",
+      "value": "Вкл.: {0} {1}"
+    },
+    {
+      "key": "settings.admin.lock.admins",
+      "value": "На администраторов не влияет."
+    },
+    {
+      "key": "settings.admin.lock.everybody",
+      "value": "Действует на всех, включая администраторов."
+    },
+    {
+      "key": "settings.admin.lock.bypass",
+      "value": "Не влияет на игроков с разрешением {0}."
+    },
+    {
+      "key": "settings.admin.title.lockHeadlessAudio",
+      "value": "Заблокировать звук headless"
+    },
+    {
+      "key": "settings.admin.title.lockHeadlessPlayers",
+      "value": "Заблокировать headless-игроков"
+    },
+    {
+      "key": "settings.admin.title.lockThirdPersonCamera",
+      "value": "Заблокировать камеру от третьего лица"
+    },
+    {
+      "key": "settings.admin.title.lockExtraAvatarData",
+      "value": "Заблокировать доп. данные аватара"
+    },
+    {
+      "key": "settings.admin.title.lockStyledNames",
+      "value": "Заблокировать оформленные имена"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoTags",
+      "value": "Заблокировать отметки в фото"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoPeople",
+      "value": "Заблокировать данные людей в фото"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoCamera",
+      "value": "Заблокировать данные камеры в фото"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoCapture",
+      "value": "Заблокировать дату и версию в фото"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoPhotographer",
+      "value": "Заблокировать автора в фото"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoWorld",
+      "value": "Заблокировать мир в фото"
+    },
+    {
+      "key": "settings.admin.lock.lockServerSharing.on",
+      "value": "игроки не могут делиться сохранёнными серверами."
+    },
+    {
+      "key": "settings.admin.lock.lockHeadlessAudio.on",
+      "value": "headless-игроки не издают звуков."
+    },
+    {
+      "key": "settings.admin.lock.lockHeadlessPlayers.on",
+      "value": "headless-игроки отключаются и не могут войти."
+    },
+    {
+      "key": "settings.admin.lock.lockDirectConnect.on",
+      "value": "игроки не могут открывать прямые соединения друг с другом."
+    },
+    {
+      "key": "settings.admin.lock.lockAvatars.on",
+      "value": "игроки не могут загружать аватары."
+    },
+    {
+      "key": "settings.admin.lock.lockCilbox.on",
+      "value": "скрипты аватаров не работают. У уже загруженных аватаров они остаются до перезагрузки."
+    },
+    {
+      "key": "settings.admin.lock.lockAvatarHosting.on",
+      "value": "игроки не могут делиться аватаром из файла на своём компьютере, а то, чем уже делятся, прекращается."
+    },
+    {
+      "key": "settings.admin.lock.lockAvatarShareRequests.on",
+      "value": "игроки не могут просить других поделиться аватаром, который не удалось скачать."
+    },
+    {
+      "key": "settings.admin.lock.lockExtraAvatarData.on",
+      "value": "мимика и собственные значения аватара не отправляются другим."
+    },
+    {
+      "key": "settings.admin.lock.lockProps.on",
+      "value": "игроки не могут загружать реквизит."
+    },
+    {
+      "key": "settings.admin.lock.lockWorlds.on",
+      "value": "игроки не могут загружать миры."
+    },
+    {
+      "key": "settings.admin.lock.lockPropGrabbing.on",
+      "value": "игроки не могут брать реквизит."
+    },
+    {
+      "key": "settings.admin.lock.lockContentRemoval.on",
+      "value": "удалить что-либо может только тот, кто этим поделился или создал это. Выкл.: может любой, кроме вещей защищённого игрока."
+    },
+    {
+      "key": "settings.admin.lock.lockSharedImages.on",
+      "value": "игроки не могут делиться изображениями и не получают новые."
+    },
+    {
+      "key": "settings.admin.lock.lockGifs.on",
+      "value": "GIF стоят на первом кадре."
+    },
+    {
+      "key": "settings.admin.lock.lockMediaPlayer.on",
+      "value": "игроки не могут загружать новые медиассылки. То, что играет, продолжается."
+    },
+    {
+      "key": "settings.admin.lock.lockVideoClips.on",
+      "value": "игроки не могут делиться видео и аудиофайлами. Уже имеющиеся клипы продолжают играть."
+    },
+    {
+      "key": "settings.admin.lock.lockExternalLinks.on",
+      "value": "миры и реквизит не могут просить открыть веб-страницу. Ссылки в виде сфер работают."
+    },
+    {
+      "key": "settings.admin.lock.lockTextChat.on",
+      "value": "игроки не могут писать в текстовый чат."
+    },
+    {
+      "key": "settings.admin.lock.lockVoiceChat.on",
+      "value": "игроки не могут говорить, кричать и использовать голос через прямые соединения."
+    },
+    {
+      "key": "settings.admin.lock.lockStyledNames.on",
+      "value": "имена показываются простым текстом, без цветов и размеров."
+    },
+    {
+      "key": "settings.admin.lock.lockPlayspaceMover.on",
+      "value": "игроки не могут хватать и перетаскивать своё игровое пространство."
+    },
+    {
+      "key": "settings.admin.lock.lockThirdPersonCamera.on",
+      "value": "никто не может пользоваться камерой от третьего лица на компьютере."
+    },
+    {
+      "key": "settings.admin.lock.lockCameraCapture.on",
+      "value": "игроки не могут снимать фото ручной камерой."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoTags.on",
+      "value": "фото не хранят, кто и где на снимке."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoPeople.on",
+      "value": "фото не хранят аватар, идентификатор, платформу и положение людей."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoCamera.on",
+      "value": "фото не хранят настройки камеры, такие как фокусное расстояние и ISO."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoCapture.on",
+      "value": "фото не хранят версию приложения и дату."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoPhotographer.on",
+      "value": "фото не хранят, кто их сделал."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoWorld.on",
+      "value": "фото не хранят название мира и положение камеры."
+    },
     { "key": "settings.tab.admin", "value": "Админ" },
     { "key": "settings.tab.moderator", "value": "Модератор" },
     { "key": "settings.tab.uistyle", "value": "Стиль интерфейса" },
@@ -4502,7 +4803,6 @@
     { "key": "settings.network.serverMetadata", "value": "Метаданные сервера" },
 
     { "key": "settings.admin.title", "value": "Админ и модерация" },
-    { "key": "settings.admin.description", "value": "Инструменты модерации и быстрые утилиты." },
     { "key": "settings.admin.target", "value": "Цель" },
     { "key": "settings.admin.uuidTarget", "value": "UUID / Цель" },
     { "key": "settings.admin.reason", "value": "Причина / Сообщение" },
@@ -4510,35 +4810,22 @@
     { "key": "settings.admin.unbanUuid", "value": "Разбан (UUID)" },
     { "key": "settings.admin.sendAll", "value": "Отправить сообщение всем" },
 
-    { "key": "settings.permissions.status", "value": "Статус" },
-    { "key": "settings.permissions.status.description", "value": "Запросить последние данные разрешений с сервера." },
     { "key": "settings.permissions.refresh", "value": "Обновить разрешения" },
-    { "key": "settings.permissions.refresh.description", "value": "Получает текущий снимок разрешений с сервера." },
-    { "key": "settings.permissions.groups.description", "value": "Группы разрешений, определённые на сервере." },
     { "key": "settings.permissions.users", "value": "Пользователи" },
-    { "key": "settings.permissions.users.description", "value": "Пользователи с явными записями разрешений." },
     { "key": "settings.permissions.adminActions", "value": "Действия администратора" },
-    { "key": "settings.permissions.adminActions.description", "value": "Требуются права администратора. Создавайте и удаляйте группы, назначайте пользователей." },
-    { "key": "settings.permissions.groupName.description", "value": "Название для новой группы или группа для удаления." },
     { "key": "settings.permissions.createGroup", "value": "Создать группу" },
     { "key": "settings.permissions.deleteGroup", "value": "Удалить группу" },
     { "key": "settings.permissions.deleteGroup.title", "value": "Удалить группу?" },
     { "key": "settings.permissions.deleteGroup.confirm", "value": "Вы уверены, что хотите удалить группу '{0}'? Это удалит её у всех пользователей." },
     { "key": "settings.permissions.userUuid", "value": "UUID пользователя" },
-    { "key": "settings.permissions.userUuid.description", "value": "UUID пользователя для назначения/удаления из группы." },
     { "key": "settings.permissions.targetGroup", "value": "Целевая группа" },
-    { "key": "settings.permissions.targetGroup.description", "value": "Группа для добавления/удаления пользователя." },
     { "key": "settings.permissions.addUserToGroup", "value": "Добавить пользователя в группу" },
     { "key": "settings.permissions.removeUserFromGroup", "value": "Удалить пользователя из группы" },
     { "key": "settings.permissions.nodeGroup", "value": "Группа (для редактирования узла)" },
-    { "key": "settings.permissions.nodeGroup.description", "value": "Группа для добавления/удаления узла разрешения." },
-    { "key": "settings.permissions.permissionNode.description", "value": "напр. basis.resource.load, basis.server.stats, * (подстановочный знак)" },
     { "key": "settings.permissions.addNodeToGroup", "value": "Добавить узел в группу" },
     { "key": "settings.permissions.removeNodeFromGroup", "value": "Удалить узел из группы" },
     { "key": "settings.permissions.childGroup", "value": "Дочерняя группа" },
-    { "key": "settings.permissions.childGroup.description", "value": "Группа, наследующая от родительской." },
     { "key": "settings.permissions.parentGroup", "value": "Родительская группа" },
-    { "key": "settings.permissions.parentGroup.description", "value": "Группа для наследования разрешений." },
     { "key": "settings.permissions.addParentToGroup", "value": "Добавить родителя в группу" },
     { "key": "settings.permissions.removeParentFromGroup", "value": "Удалить родителя из группы" },
 
@@ -5044,11 +5331,7 @@
     { "key": "settings.admin.title.maxPlayers.tooltip", "value": "Максимальное число игроков, одновременно допускаемых на этот сервер (от 1 до 65535). Сохраняется в конфигурации сервера. Применяется с момента следующего подключения — установка значения ниже текущего числа игроков никого не отключает." },
     { "key": "settings.admin.title.serverConfiguration", "value": "Конфигурация сервера" },
     { "key": "settings.admin.title.serverName", "value": "Имя сервера" },
-    { "key": "settings.admin.title.applyServerName", "value": "Применить имя сервера" },
     { "key": "settings.admin.title.motd", "value": "MOTD" },
-    { "key": "settings.admin.title.applyMotd", "value": "Применить MOTD" },
-    { "key": "settings.admin.title.allowlistOnly", "value": "Только белый список" },
-    { "key": "settings.admin.title.rejoinLockOnly", "value": "Блокировка — только переподключение" },
     { "key": "settings.admin.title.allowlistUuid", "value": "UUID для белого списка" },
     { "key": "settings.admin.title.addToAllowList", "value": "Добавить в белый список" },
     { "key": "settings.admin.title.removeFromAllowList", "value": "Удалить из белого списка" },
@@ -5074,9 +5357,6 @@
     { "key": "settings.ik.title.smoothRotation", "value": "Сглаживать вращение" },
     { "key": "settings.ik.title.euroFilteringPosition", "value": "Euro-фильтрация (позиция)" },
     { "key": "settings.ik.title.euroFilteringRotation", "value": "Euro-фильтрация (вращение)" },
-    { "key": "settings.perm.title.select", "value": "Выбрать" },
-    { "key": "settings.perm.title.select.group.description", "value": "Подставить это имя группы в поля администрирования ниже." },
-    { "key": "settings.perm.title.select.user.description", "value": "Подставить UUID этого пользователя в поля администрирования ниже." },
     { "key": "settings.microphone.noiseGate.auto", "value": "Автоматический порог" },
     { "key": "settings.microphone.noiseGate.auto.tooltip", "value": "Задаёт порог гейта по измеренному шуму комнаты вместо фиксированного значения." },
     { "key": "settings.microphone.processing.title", "value": "Обработка голоса" },
@@ -5963,10 +6243,8 @@
     { "key": "settings.myAvatar.uniqueTextures", "value": "Найдено уникальных текстур: {0}." },
     { "key": "settings.perm.default", "value": "(по умолчанию)" },
     { "key": "settings.perm.groupEntry", "value": "Узлы: {0}\nНаследует: {1}" },
-    { "key": "settings.perm.groupsOnServer", "value": "Групп на сервере: {0}." },
     { "key": "settings.perm.none", "value": "(нет)" },
     { "key": "settings.perm.userEntry", "value": "Группы: {0}\nУзлы: {1}" },
-    { "key": "settings.perm.usersWithEntries", "value": "Пользователей с явными записями: {0}." },
     { "key": "settings.platform.activeTag", "value": "АКТИВЕН" },
     { "key": "settings.platform.mode.desktop.description", "value": "Режим рабочего стола (без VR). Горячая клавиша: F9" },
     { "key": "settings.platform.mode.openvr.description", "value": "Среда выполнения SteamVR / OpenVR. Горячая клавиша: F11" },
@@ -6113,7 +6391,6 @@
     { "key": "content.share.link.warning.unencrypted.title", "value": "Без шифрования" },
     { "key": "content.share.link.warning.unencrypted", "value": "Эта страница не зашифрована (http), поэтому не вводите на ней пароли и личные данные." },
     { "key": "settings.admin.title.lockContentRemoval", "value": "Заблокировать удаление контента" },
-    { "key": "settings.admin.title.lockContentRemoval.tooltip", "value": "Удалить что-либо может только игрок, который этим поделился или создал это. Если выключено, любой может удалить что угодно, кроме того, чем поделился или что создал защищённый игрок. На админов не действует." },
     { "key": "library.disabled.removalLocked", "value": "Администратор запретил удалять контент других игроков." },
     { "key": "externalLinks.prompt.title", "value": "Открыть веб-страницу?" },
     { "key": "externalLinks.prompt.body", "value": "«{0}» ({1}) хочет открыть эту страницу в вашем браузере. Открывайте её, только если доверяете этому адресу." },
@@ -6154,11 +6431,8 @@
     { "key": "settings.general.externalLinkRequests", "value": "Запросы на открытие веб-страниц" },
     { "key": "settings.general.externalLinkRequests.tooltip", "value": "Разрешить мирам и пропам просить открыть веб-страницы в вашем браузере. Вы всегда видите адрес и сами решаете, открывать ли его. Выключите, чтобы отклонять все запросы." },
     { "key": "settings.admin.title.lockExternalLinks", "value": "Заблокировать запросы веб-страниц" },
-    { "key": "settings.admin.title.lockExternalLinks.tooltip", "value": "Миры и пропы не могут просить игроков открыть веб-страницы в браузере. Ссылки, которыми игроки делятся в виде сфер, не затрагиваются. На админов не действует." },
     { "key": "settings.admin.title.lockAvatarHosting", "value": "Запретить раздачу локальных аватаров" },
-    { "key": "settings.admin.title.lockAvatarHosting.tooltip", "value": "Игроки не могут раздавать через этот сервер аватар из файла на своём компьютере, а то, что уже раздаётся, прекращается. У тех, кто уже загрузил аватар, он останется. На администраторов не действует. Ограничения размера и памяти находятся в разделе «Защита сети»." },
     { "key": "settings.admin.title.lockAvatarShareRequests", "value": "Запретить запросы на передачу аватара" },
-    { "key": "settings.admin.title.lockAvatarShareRequests.tooltip", "value": "Игроки без прав администратора не могут попросить того, чей аватар им не удалось скачать, поделиться им через сервер. Владельцу аватара запрос не приходит. На администраторов не влияет." },
     { "key": "library.shareable.portal", "value": "Общий портал" },
     { "key": "content.share.type.portal", "value": "Портал" },
     { "key": "content.share.portal.go", "value": "Перейти" },
@@ -6185,10 +6459,6 @@
     {
       "key": "settings.admin.title.allowlistEntries",
       "value": "Белый список"
-    },
-    {
-      "key": "settings.admin.title.allowlistEntries.count",
-      "value": "Белый список ({0})"
     },
     {
       "key": "settings.admin.title.allowlistEntries.tooltip",

@@ -461,7 +461,9 @@ public static partial class BasisNetworkModeration
         {
             case AdminRequestMode.Message:
             case AdminRequestMode.MessageAll:
-                DisplayMessage(reader.GetString());
+                string text = reader.GetString();
+                OnServerMessage?.Invoke(text);
+                DisplayMessage(text);
                 break;
 
             case AdminRequestMode.TeleportPlayer:
@@ -592,7 +594,20 @@ public static partial class BasisNetworkModeration
                 BasisDebug.LogError($"Unhandled admin command: {mode}", BasisDebug.LogTag.Networking);
                 break;
         }
+        OnServerStateReceived?.Invoke();
     }
+
+    /// <summary>A message the server sent to this player, before it is shown. Refusals start with <see cref="RefusalPrefix"/>.</summary>
+    public static event Action<string> OnServerMessage;
+
+    /// <summary>What the server puts before the permission that was missing.</summary>
+    public const string RefusalPrefix = "No permission: ";
+
+    /// <summary>Any moderation message was read. For whoever shows many of the values at once.</summary>
+    public static event Action OnServerStateReceived;
+
+    /// <summary>The connection is gone and every value of the server is about to be forgotten.</summary>
+    public static event Action OnServerStateLost;
 
     #region Announce Mode
 
@@ -1843,6 +1858,7 @@ public static partial class BasisNetworkModeration
     /// </summary>
     public static void ResetGlobalLockState()
     {
+        OnServerStateLost?.Invoke();
         bool contentLocksChanged = GlobalAvatarsLocked || GlobalPropsLocked || GlobalWorldsLocked || GlobalServersLocked;
         GlobalAvatarsLocked = false;
         GlobalPropsLocked = false;

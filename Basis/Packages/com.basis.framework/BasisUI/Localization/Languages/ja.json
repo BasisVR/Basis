@@ -1278,71 +1278,21 @@
     { "key": "settings.console.openLogsFolder.tooltip", "value": "コンピューター上でログファイルが保存されているフォルダーを開きます。" },
     { "key": "settings.console.openCrashFolder.tooltip", "value": "コンピューター上ですべてのクラッシュレポートが保存されているフォルダーを開きます。" },
     { "key": "settings.admin.title.showAnnounceOnMenuBar.tooltip", "value": "メニューバーのマイクモードボタンにアナウンスのオプションを表示します。" },
-    { "key": "settings.admin.title.showAnnounceOnMenuBar.description", "value": "メインメニューバーのマイクモードボタンにアナウンスのオプションを追加します。既定ではオフで、ここで有効にするまでボタンは表示されません。" },
-    { "key": "settings.admin.title.lockAvatars.tooltip", "value": "このサーバーで管理者以外の全員がアバターを読み込めないようにします。" },
-    { "key": "settings.admin.title.lockAvatars.description", "value": "ネットワーク経由での管理者以外のアバター読み込みをすべて禁止します。" },
-    { "key": "settings.admin.title.lockProps.tooltip", "value": "このサーバーで管理者以外の全員がプロップを読み込めないようにします。" },
-    { "key": "settings.admin.title.lockProps.description", "value": "ネットワーク経由での管理者以外のプロップ読み込みをすべて禁止します。" },
-    { "key": "settings.admin.title.lockWorlds.tooltip", "value": "このサーバーで管理者以外の全員がワールドを読み込めないようにします。" },
-    { "key": "settings.admin.title.lockWorlds.description", "value": "ネットワーク経由での管理者以外のワールド読み込みをすべて禁止します。" },
-    { "key": "settings.admin.title.lockServerSharing.tooltip", "value": "管理者以外のプレイヤーが、保存したサーバーエントリを他者と共有できないようにします。" },
-    { "key": "settings.admin.title.lockServerSharing.description", "value": "管理者以外のプレイヤーが、コンテンツ共有システムを通じて保存済みサーバーの項目を共有することを禁止します。" },
-    { "key": "settings.admin.title.headlessAudioOff.tooltip", "value": "このサーバーに接続しているヘッドレスクライアントからの音声をミュートします。" },
-    { "key": "settings.admin.title.headlessAudioOff.description", "value": "ネットワーク上のヘッドレス BasisAudioClipPlayer クライアントをミュートします。" },
-    { "key": "settings.admin.title.disallowHeadless.tooltip", "value": "既存のヘッドレスクライアントをキックし、新規参加もブロックします。" },
-    { "key": "settings.admin.title.disallowHeadless.description", "value": "有効な間、接続中のヘッドレスクライアントを切断し、新規のヘッドレスクライアントをブロックします。" },
-    { "key": "settings.admin.title.disableThirdPersonCamera.tooltip", "value": "接続中のすべてのプレイヤーのデスクトップ三人称カメラをオフにします。" },
-    { "key": "settings.admin.title.disableThirdPersonCamera.description", "value": "接続中のすべてのプレイヤーでデスクトップの三人称カメラを無効にします。現在三人称視点のプレイヤーは一人称視点に戻されます。" },
-    { "key": "settings.admin.title.stripAdditionalAvatarData.tooltip", "value": "すべてのプレイヤーのアバター同期からブレンドシェイプとカスタムパラメーターを除去します。" },
-    { "key": "settings.admin.title.stripAdditionalAvatarData.description", "value": "各プレイヤーのネットワーク送信から追加のアバターデータ（ブレンドシェイプ、カスタム動作パラメーター）を取り除きます。マッスル・位置・回転は通常どおり同期されます。" },
     { "key": "settings.admin.opusFecLoss.tooltip", "value": "パケット損失から回復するために、どれだけ追加の音声データを送信するか。" },
-    { "key": "settings.admin.opusFecLoss.description", "value": "各クライアントの音声エンコーダーに OPUS_SET_PACKET_LOSS_PERC を設定します。値が大きいほど冗長な FEC データにビットレートを割き、パケットロス時の回復性が高まります。" },
     { "key": "settings.admin.opusBitrate.override.tooltip", "value": "全プレイヤーのエンコーダーに音声ビットレートを強制します。" },
-    { "key": "settings.admin.opusBitrate.override.description", "value": "各クライアントのエンコーダーに特定の Opus 音声ビットレートを強制します。オフ＝クライアントは既定値（32k）を使用します。ユーザーごとのビットレート上書きは引き続き優先されます。" },
     { "key": "settings.admin.opusBitrate.tooltip", "value": "上書きが有効な間、各プレイヤーが送信に使う音声ビットレート。" },
-    { "key": "settings.admin.opusBitrate.description", "value": "上書きが有効な間、各クライアントが音声をエンコードするビットレート（ビット/秒）です。" },
     { "key": "settings.admin.maxMicrophoneRange.tooltip", "value": "どのプレイヤーの声も送信できる最大距離(メートル)を制限します。" },
-    { "key": "settings.admin.maxMicrophoneRange.description", "value": "クライアントが設定できるマイク（音声送信）範囲の最大値（メートル）です。各クライアントのマイク範囲スライダーと実効範囲はこの値に制限されます。" },
     { "key": "settings.admin.maxHearingRange.tooltip", "value": "どのプレイヤーも他者を聞ける最大距離(メートル)を制限します。" },
-    { "key": "settings.admin.maxHearingRange.description", "value": "クライアントが設定できる可聴（音声受信）範囲の最大値（メートル）です。各クライアントの可聴範囲スライダーと実効範囲はこの値に制限されます。" },
-    { "key": "settings.admin.title.disallowTaggingPeople.tooltip", "value": "写真にタグ付けされた人の名前や輪郭を埋め込まないようにします。" },
-    { "key": "settings.admin.title.disallowTaggingPeople.description", "value": "写真に人物の名前と枠を埋め込むことを禁止します。" },
-    { "key": "settings.admin.title.disallowPerPersonDetails.tooltip", "value": "写真に各人の名前、プラットフォーム、位置を埋め込まないようにします。" },
-    { "key": "settings.admin.title.disallowPerPersonDetails.description", "value": "人物ごとのアバター名、UUID、プラットフォーム、距離、3D 位置の埋め込みを禁止します。" },
-    { "key": "settings.admin.title.disallowCameraSettingsExif.tooltip", "value": "写真に焦点距離や ISO などのカメラ設定を埋め込まないようにします。" },
-    { "key": "settings.admin.title.disallowCameraSettingsExif.description", "value": "焦点距離、F 値、シャッター、ISO の埋め込みを禁止します。" },
-    { "key": "settings.admin.title.disallowCaptureInfo.tooltip", "value": "写真にアプリのバージョンや撮影日を埋め込まないようにします。" },
-    { "key": "settings.admin.title.disallowCaptureInfo.description", "value": "アプリ/バージョンと撮影日の埋め込みを禁止します。" },
-    { "key": "settings.admin.title.disallowPhotographer.tooltip", "value": "写真に撮影者の名前や識別子を埋め込まないようにします。" },
-    { "key": "settings.admin.title.disallowPhotographer.description", "value": "撮影者の名前と UUID の埋め込みを禁止します。" },
-    { "key": "settings.admin.title.disallowWorldViewpoint.tooltip", "value": "写真にワールド名やカメラの視点を埋め込まないようにします。" },
-    { "key": "settings.admin.title.disallowWorldViewpoint.description", "value": "ワールド名とカメラの位置/回転の埋め込みを禁止します。" },
     { "key": "settings.admin.title.serverName.tooltip", "value": "サーバー一覧でプレイヤーに表示される公開サーバー名。" },
-    { "key": "settings.admin.title.serverName.description", "value": "サーバーリストでクライアントに返される公開名です。" },
-    { "key": "settings.admin.title.applyServerName.tooltip", "value": "入力したサーバー名を保存し、サーバーに適用します。" },
     { "key": "settings.admin.title.motd.tooltip", "value": "サーバー名の横に表示される短い本日のメッセージ。" },
-    { "key": "settings.admin.title.motd.description", "value": "サーバー名の横に表示される短い今日のメッセージです。空欄にするとクリアされます。" },
-    { "key": "settings.admin.title.applyMotd.tooltip", "value": "入力した本日のメッセージを保存し、サーバーに適用します。" },
-    { "key": "settings.admin.title.allowlistOnly.tooltip", "value": "許可リストに登録されたプレイヤーのみがこのサーバーに接続できるようにします。" },
-    { "key": "settings.admin.title.allowlistOnly.description", "value": "オンの場合、BasisAllowList.txt にある UUID のみが接続できます。設定は config.xml に保存されます。" },
-    { "key": "settings.admin.title.rejoinLockOnly.tooltip", "value": "現在接続しているプレイヤーにサーバーをロックします。再参加はできますが、新しいプレイヤーは参加できません。管理者は引き続き参加できます。再起動でクリアされます。" },
-    { "key": "settings.admin.title.rejoinLockOnly.description", "value": "現在接続中のプレイヤーにサーバーをロックします。切断して再参加はできますが、新規の参加はできません。管理者は常に参加でき、サーバーを再起動すると解除されます。許可リストを有効にすると、この設定はオフになります。config.xml に保存されます。" },
-    { "key": "settings.admin.title.allowlistUuid.tooltip", "value": "許可リストに追加または削除するプレイヤー識別子。" },
-    { "key": "settings.admin.title.allowlistUuid.description", "value": "BasisAllowList.txt に追加または削除するプレイヤーの UUID です。" },
     { "key": "settings.admin.title.addToAllowList.tooltip", "value": "入力したプレイヤー識別子をサーバーの許可リストに追加します。" },
     { "key": "settings.admin.title.removeFromAllowList.tooltip", "value": "入力したプレイヤー識別子をサーバーの許可リストから削除します。" },
     { "key": "settings.admin.title.requestAllLogs.tooltip", "value": "サーバーのログとクラッシュレポートを自分のデバイスにダウンロードします。" },
-    { "key": "settings.admin.title.requestAllLogs.description", "value": "すべてのログとクラッシュレポートをまとめて送信するようサーバーに要求します。basis.admin.logs 権限が必要です。" },
     { "key": "settings.admin.title.beeUrl.tooltip", "value": "サーバーが全員に提供するコンテンツのダウンロードリンク。" },
-    { "key": "settings.admin.title.beeUrl.description", "value": "サーバーが配布する .bee ファイルへの直接 URL です。url#password 形式の共有文字列を貼り付けると自動的に分割されます。" },
     { "key": "settings.admin.title.password.tooltip", "value": "暗号化されたコンテンツバンドルを解除するための任意のパスワード。" },
-    { "key": "settings.admin.title.password.description", "value": "暗号化されたバンドルの任意の解除パスワードです。パスワードがない場合、または URL に既に #password 断片が含まれている場合は空欄にしてください。" },
     { "key": "settings.admin.title.type.tooltip", "value": "このデフォルトエントリが表示されるライブラリタブ。" },
-    { "key": "settings.admin.title.type.description", "value": "この項目が表示されるライブラリのタブです。可能な場合は BEE のメタデータから自動判定されます。このドロップダウンは従来のバンドル向けのフォールバックとしてのみ使用されます。" },
     { "key": "settings.admin.title.addToServerDefaults.tooltip", "value": "このエントリを、全プレイヤーに提供されるサーバーのデフォルトに追加します。" },
-    { "key": "settings.admin.title.addToServerDefaults.description", "value": "この項目をサーバーに保存し、接続中のすべてのクライアントに配信します。" },
     { "key": "settings.admin.title.removeFromServerDefaults.tooltip", "value": "一致するエントリを、全員に対するサーバーのデフォルトライブラリから削除します。" },
-    { "key": "settings.admin.title.removeFromServerDefaults.description", "value": "上の BEE URL 欄と一致する URL を持つ既定ライブラリ項目をすべて削除します。項目はディスクから削除され、接続中のすべてのクライアントからも取り除かれます。" },
     { "key": "ui.search.label.tooltip", "value": "プレイヤー名の一部を入力して、プレイヤー一覧を絞り込みます。" },
     { "key": "settings.admin.refreshPlayers.tooltip", "value": "プレイヤー一覧を再構築し、現在接続中の全員を表示します。" },
     { "key": "settings.admin.autoRefresh.tooltip", "value": "誰かが参加または退出するたびに、プレイヤー一覧を自動的に更新します。" },
@@ -1356,7 +1306,6 @@
     { "key": "settings.permissions.refresh.tooltip", "value": "サーバーから最新の権限グループとユーザー割り当てを取得します。" },
     { "key": "menu.individualPlayer.groupName.tooltip", "value": "作成または削除する権限グループの名前。" },
     { "key": "settings.permissions.createGroup.tooltip", "value": "上で入力した名前を使って新しい権限グループを作成します。" },
-    { "key": "settings.permissions.deleteGroup.tooltip", "value": "指定した名前の権限グループをサーバーから永久に削除します。" },
     { "key": "settings.permissions.userUuid.tooltip", "value": "グループに割り当てたいプレイヤーの一意の ID。" },
     { "key": "settings.permissions.targetGroup.tooltip", "value": "プレイヤーを追加または削除するグループの名前。" },
     { "key": "settings.permissions.addUserToGroup.tooltip", "value": "指定したプレイヤーを選択した権限グループに追加します。" },
@@ -1365,7 +1314,6 @@
     { "key": "menu.individualPlayer.permissionNode.tooltip", "value": "グループに追加または削除する権限ノード。" },
     { "key": "settings.permissions.addNodeToGroup.tooltip", "value": "指定した権限ノードを選択したグループに付与します。" },
     { "key": "settings.permissions.removeNodeFromGroup.tooltip", "value": "指定した権限ノードを選択したグループから取り消します。" },
-    { "key": "settings.permissions.childGroup.tooltip", "value": "親グループから継承する子グループの名前。" },
     { "key": "settings.permissions.parentGroup.tooltip", "value": "権限が継承される親グループの名前。" },
     { "key": "settings.permissions.addParentToGroup.tooltip", "value": "子グループが親グループから権限を継承するようにします。" },
     { "key": "settings.permissions.removeParentFromGroup.tooltip", "value": "子グループが親グループから継承するのを停止します。" },
@@ -1437,62 +1385,35 @@
     { "key": "settings.admin.maxMicrophoneRange", "value": "最大マイク範囲" },
     { "key": "settings.admin.maxHearingRange", "value": "最大聴取範囲" },
     { "key": "settings.admin.title.lockPlayspaceMover", "value": "プレイスペースムーバーをロック" },
-    { "key": "settings.admin.title.lockPlayspaceMover.tooltip", "value": "管理者以外のプレイヤーがプレイスペースを掴んでドラッグするのを防ぎます。管理者は影響を受けません。" },
-    { "key": "settings.admin.title.lockPlayspaceMover.description", "value": "管理者以外のプレイヤーがプレイスペースムーバーでプレイスペースをつかむ・動かす・回転する・拡大縮小することを禁止します。管理者は影響を受けません。" },
     { "key": "settings.admin.title.lockDirectConnect", "value": "ダイレクト接続をロック" },
-    { "key": "settings.admin.title.lockDirectConnect.tooltip", "value": "管理者以外のプレイヤーがダイレクトなピアツーピア接続を開くのを防ぎます。管理者は影響を受けません。" },
-    { "key": "settings.admin.title.lockDirectConnect.description", "value": "管理者以外のプレイヤーがダイレクト（ピアツーピア）接続を開くことを禁止します。サーバーは彼らの P2P 仲介を拒否します。管理者は影響を受けません。" },
     { "key": "settings.admin.title.lockCilbox", "value": "アバタースクリプトをロック（Cilbox）" },
-    { "key": "settings.admin.title.lockCilbox.tooltip", "value": "アバターの読み込み時にサンドボックス化されたCilboxコードを除去し、スクリプトが実行されないようにします。これがオンの間に読み込まれたアバターに適用されます。すでに読み込まれているアバターは、再読み込みするまで保持されます。プロップとワールドは影響を受けません。管理者も対象外ではありません。" },
-    { "key": "settings.admin.title.lockCilbox.description", "value": "アバターの読み込み時にサンドボックス化されたCilboxコードを除去し、スクリプトが実行されないようにします。これがオンの間に読み込まれたアバターに適用されます。すでに読み込まれているアバターは、再読み込みするまで保持されます。プロップとワールドは影響を受けません。管理者も対象外ではありません。" },
     { "key": "settings.admin.title.lockSharedImages", "value": "共有画像をロック" },
-    { "key": "settings.admin.title.lockSharedImages.tooltip", "value": "管理者以外のプレイヤーが新しい画像ピックアップを共有すること、およびこれがオンの間に共有された画像を受信することを防ぎます。管理者は影響を受けません。" },
     { "key": "settings.admin.title.imageMaxResolution", "value": "共有画像の最大解像度" },
     { "key": "settings.admin.title.imageMaxResolution.tooltip", "value": "共有画像の長辺の上限です。1K (1024) から 16K (16384) まで選べます。これより大きい画像は共有前に縮小されます。GPU が選択したサイズを扱えないプレイヤーは、対応サイズを超える画像をスキップします。既定は 4K です。" },
-    { "key": "settings.admin.title.lockSharedImages.description", "value": "管理者以外のプレイヤーが新しい画像ピックアップを共有すること、およびこれがオンの間に共有された画像を受信することを防ぎます。管理者は影響を受けません。" },
     { "key": "settings.admin.title.lockGifs", "value": "GIFをロック" },
-    { "key": "settings.admin.title.lockGifs.tooltip", "value": "管理者以外のプレイヤーに対してGIFのアニメーションを停止します。各GIFの最初のフレームが表示され、オフにするとアニメーションが再開されます。管理者は影響を受けません。" },
-    { "key": "settings.admin.title.lockGifs.description", "value": "管理者以外のプレイヤーに対してGIFのアニメーションを停止します。すべてのGIFは最初のフレームを表示し、彼らが共有するGIFはロックが解除されるまで静止したままとなり、サーバーは彼らからのGIFアニメーションデータの中継を停止します。オフにするとアニメーションが再開されます。管理者は影響を受けません。" },
     { "key": "settings.admin.title.lockTextChat", "value": "テキストチャットをロック" },
-    { "key": "settings.admin.title.lockTextChat.tooltip", "value": "管理者以外のプレイヤーがテキストチャットを送信すること、入力中インジケーターを表示することを禁止します。サーバー側で強制されます。管理者は影響を受けません。" },
-    { "key": "settings.admin.title.lockTextChat.description", "value": "管理者以外のプレイヤーがテキストチャットを送信すること、入力中インジケーターを表示することを禁止します。サーバー側で強制されるため、改造クライアントでも回避できません。すでに画面上にあるメッセージは時間切れになるまで残ります。管理者は影響を受けません。" },
     { "key": "settings.admin.title.lockVoiceChat", "value": "ボイスチャットをロック" },
-    { "key": "settings.admin.title.lockVoiceChat.tooltip", "value": "管理者以外のプレイヤーによる音声送信を、シャウトやダイレクト接続も含めて禁止します。サーバー側で強制されます。管理者は影響を受けません。" },
-    { "key": "settings.admin.title.lockVoiceChat.description", "value": "管理者以外のプレイヤーによる音声送信を、シャウトやダイレクト接続も含めて禁止します。サーバー側で強制されるため、改造クライアントでも回避できません。管理者は影響を受けません。" },
     { "key": "settings.admin.title.lockMediaPlayer", "value": "メディアプレイヤーをロック" },
-    { "key": "settings.admin.title.lockMediaPlayer.tooltip", "value": "管理者以外のプレイヤーが新しいメディアプレイヤーの URL を読み込むこと、およびこの設定が有効な間に共有された URL を受け入れることを禁止します。すでに再生中のメディアはそのまま続きます。管理者は影響を受けません。" },
-    { "key": "settings.admin.title.lockMediaPlayer.description", "value": "管理者以外のプレイヤーが新しいメディアプレイヤーの URL を読み込むこと、およびこの設定が有効な間に共有された URL を受け入れることを禁止します。すでに再生中のメディアは差し替えられるまでそのまま続きます。管理者は影響を受けません。" },
     { "key": "settings.admin.title.lockVideoClips", "value": "動画クリップをロック" },
-    { "key": "settings.admin.title.lockVideoClips.tooltip", "value": "管理者以外のプレイヤーが、ワールドに貼り付けたりドロップしたりした動画ファイルを共有できないようにします。すでに届いたクリップは再生を続けます。管理者には影響しません。" },
     { "key": "settings.admin.title.videoClipMaxSize", "value": "共有クリップの最大サイズ" },
     { "key": "settings.admin.title.videoClipMaxSize.tooltip", "value": "プレイヤーがワールドに貼り付けたりドロップしたりできる動画・音声ファイルの上限です。16 MB から 1 GB まで選べます。これより大きいファイルは共有できず、プレイヤーはこのサイズを超えるクリップをスキップします。大きなクリップは全員に届くまで時間がかかり、サーバーの帯域も多く使います。既定は 96 MB です。" },
     { "key": "settings.admin.title.videoClipMaxPerPlayer", "value": "プレイヤーごとの共有クリップ上限" },
     { "key": "settings.admin.title.videoClipMaxPerPlayer.tooltip", "value": "各プレイヤーが同時に共有できる動画・音声クリップの数です。1 から 16 まで選べます。上限に達すると、1 つ削除しないと次を共有できません。再生中のクリップはそれぞれ視聴者の帯域とフレームレートを消費します。既定は 3 です。" },
     { "key": "settings.admin.title.lockCameraCapture", "value": "カメラ撮影をロック" },
-    { "key": "settings.admin.title.lockCameraCapture.tooltip", "value": "管理者以外のプレイヤーがハンドヘルドカメラで写真を撮ることを禁止します。写真のメタデータポリシー（撮影された写真から情報を取り除くだけのもの）とは別の設定です。管理者は影響を受けません。" },
-    { "key": "settings.admin.title.lockCameraCapture.description", "value": "管理者以外のプレイヤーがハンドヘルドカメラで写真を撮ることを禁止します。下にある写真のメタデータポリシー（撮影された写真から情報を取り除くだけのもの）とは別の設定です。管理者は影響を受けません。" },
     { "key": "settings.admin.title.lockPropGrabbing", "value": "プロップの掴みをロック" },
-    { "key": "settings.admin.title.lockPropGrabbing.tooltip", "value": "管理者以外のプレイヤーがプロップを拾ったり掴んだりすることを禁止します。新しいプロップの読み込みを禁止するプロップロックとは別の設定です。管理者は影響を受けません。" },
-    { "key": "settings.admin.title.lockPropGrabbing.description", "value": "管理者以外のプレイヤーがプロップを拾ったり掴んだりすることを禁止します。上にあるプロップロックとは別の設定で、あちらはすでに出ているプロップの扱いではなく新しいプロップの読み込みを禁止します。管理者は影響を受けません。" },
     { "key": "settings.admin.title.safeDisplayNames", "value": "安全な表示名" },
-    { "key": "settings.admin.title.safeDisplayNames.tooltip", "value": "他のプレイヤーの名前をリッチテキスト書式を除いたプレーンテキストで表示します。管理者を含む全員に適用されます。" },
-    { "key": "settings.admin.title.safeDisplayNames.description", "value": "すべてのプレイヤーの名前を、サイズ・色・オフセットなどのリッチテキストタグを除いたプレーンテキストとして表示します。名前を使って視界を妨げるような表示が行われている場合はオンにしてください。これは他人の行動ではなく、あなたに何が表示されるかを制御する設定のため、管理者を含む全員に適用されます。" },
     { "key": "settings.admin.title.remoteEndEffectorIK", "value": "リモートエンドエフェクター IK" },
     { "key": "settings.admin.title.remoteEndEffectorIK.tooltip", "value": "リモートアバターのトラッキングされた手足に 2 ボーン IK を適用し、送信されたワールドターゲットに合わせて滑りを止めます。デフォルトはオン。オフにすると全員が純粋な FK 再生に戻ります。" },
-    { "key": "settings.admin.title.remoteEndEffectorIK.description", "value": "リモートアバターのトラッキングされた手足は、送信されたワールドターゲットに 2 ボーン IK で合わせられ、滑りがなくなります。既定ではオン。オフにすると、すべてのクライアントがリモートに対して純粋な FK 再生に戻ります。" },
     { "key": "settings.admin.minAvatarHeight", "value": "最小アバター身長" },
     { "key": "settings.admin.minAvatarHeight.tooltip", "value": "管理者以外のプレイヤーがスケールできる最小のアバターの目の高さ。0.1 m = 実質的に下限なし。" },
-    { "key": "settings.admin.minAvatarHeight.description", "value": "管理者以外のプレイヤーが縮小できるアバターの目の高さの下限（メートル）です。アバタースケールはこの値まで引き上げられます。0.1 は実質的に下限なしです。管理者はこれを回避します。" },
     { "key": "settings.admin.maxAvatarHeight", "value": "最大アバター身長" },
     { "key": "settings.admin.maxAvatarHeight.tooltip", "value": "管理者以外のプレイヤーがスケールできる最大のアバターの目の高さ。100 m = 実質的に上限なし。" },
-    { "key": "settings.admin.maxAvatarHeight.description", "value": "管理者以外のプレイヤーが拡大できるアバターの目の高さの上限（メートル）です。アバタースケールはこの値まで引き下げられます。100 は実質的に上限なしです。管理者はこれを回避します。" },
     { "key": "settings.admin.title.resourceLimits", "value": "リソース制限" },
     { "key": "settings.admin.title.networkProtection", "value": "ネットワーク保護" },
-    { "key": "settings.admin.networkProtection.description", "value": "接続の殺到や悪用からこのサーバーを守る制限です。変更はすぐに反映され、サーバー設定に保存されます。" },
+    { "key": "settings.admin.networkProtection.description", "value": "大量接続や悪用からこのサーバーを守る制限です。" },
     { "key": "settings.admin.networkProtection.empty", "value": "これらの設定を見るには、設定編集の権限でこのサーバーに参加してください。" },
     { "key": "settings.admin.title.maxContentSpheresPerPlayer", "value": "プレイヤーごとのコンテンツスフィア最大数" },
     { "key": "settings.admin.title.maxContentSpheresPerPlayer.description", "value": "1 人のプレイヤーが同時に持てるアクティブなコンテンツ共有スフィアの最大数です。" },
-    { "key": "settings.admin.title.applyResourceLimits", "value": "リソース制限を適用" },
     { "key": "settings.admin.title.avatarReductionSystem", "value": "アバター削減システム" },
     { "key": "settings.admin.title.imageBandwidth", "value": "画像・GIF の帯域幅" },
     { "key": "settings.admin.title.imageUploadMbps", "value": "アップロード（共有者ごとの Mb/s）" },
@@ -1523,15 +1444,12 @@
     { "key": "settings.admin.title.bundleMinBytes.description", "value": "LZ4 圧縮を試みる前の、未圧縮バンドルの最小サイズ（バイト）です。" },
     { "key": "settings.admin.title.bsrProfiling", "value": "BSR プロファイリング" },
     { "key": "settings.admin.title.bsrProfiling.description", "value": "サーバー上で削減システムのプロファイリングカウンターを有効にします。" },
-    { "key": "settings.admin.title.applyReductionSettings", "value": "削減設定を適用" },
-    { "key": "settings.admin.title.announce", "value": "アナウンス" },
     { "key": "settings.admin.title.audioModes", "value": "オーディオモード" },
     { "key": "settings.admin.title.showAnnounceOnMenuBar", "value": "メニューバーにアナウンスを表示" },
     { "key": "settings.admin.title.serverLogs", "value": "サーバーログ" },
     { "key": "settings.admin.title.requestAllLogs", "value": "すべてのログを要求" },
     { "key": "settings.admin.title.resetAllLogs", "value": "すべてのログをリセット" },
     { "key": "settings.admin.title.resetAllLogs.tooltip", "value": "サーバーのログとクラッシュレポートを完全に削除します。" },
-    { "key": "settings.admin.title.resetAllLogs.description", "value": "サーバーのログとクラッシュレポートをすべて完全に削除します。元に戻せません。basis.admin.logs 権限が必要です。" },
     { "key": "menu.main.title", "value": "メインメニュー" },
 
     { "key": "menu.group.props", "value": "プロップ" },
@@ -2258,25 +2176,20 @@
     { "key": "camera.showGuides", "value": "構図ガイドを表示" },
     { "key": "camera.showGuides.description", "value": "フリーエリア、リミット、ターゲット点をプレビューに重ねて描画するので、構図の数値を目視で決められます。" },
     { "key": "settings.admin.apply", "value": "適用" },
-    { "key": "settings.admin.apply.tooltip", "value": "このセクションの変更をサーバーに送信し、サーバー設定に保存します。" },
-    { "key": "settings.admin.apply.nothingToSave", "value": "このセクションに未保存の変更はありません。" },
-    { "key": "settings.admin.unsavedSuffix", "value": "（未保存）" },
+    { "key": "settings.admin.apply.tooltip", "value": "すべての変更をサーバーに送信し、サーバーが保存します。" },
     { "key": "settings.admin.title.voiceAudioLimits", "value": "音声・オーディオの上限" },
     { "key": "settings.admin.title.avatarLimits", "value": "アバターの上限" },
     { "key": "settings.admin.title.locomotionPolicy", "value": "インスタンス移動" },
     { "key": "settings.admin.title.locomotionPolicy.description", "value": "このインスタンス内のすべてのプレイヤーが使用する移動の値です。サーバーに保存され、参加時に各プレイヤーへ送信されるため、後から参加するプレイヤーにも適用されます。項目をオフのままにすると、プレイヤーは自分の値を維持できます。1人のプレイヤーに対するモデレーターの上書きは、これより優先されます。" },
     { "key": "settings.admin.opusFrameDuration", "value": "Opus フレーム長" },
     { "key": "settings.admin.opusFrameDuration.tooltip", "value": "各クライアントが 1 つの音声パケットにまとめる音声の長さです。" },
-    { "key": "settings.admin.opusFrameDuration.description", "value": "フレームを長くするとパケットのオーバーヘッドと帯域が減りますが、その分だけすべての音声ストリームに遅延が加わります。対応しているのは 20 ms と 40 ms のみです。" },
     { "key": "settings.admin.title.joinRestriction", "value": "参加制限" },
     { "key": "settings.admin.title.joinRestriction.tooltip", "value": "このサーバーへの接続を許可する対象です。" },
-    { "key": "settings.admin.title.joinRestriction.description", "value": "「通常」は BAN されていない全員の参加を許可します。「許可リストのみ」は BasisAllowList.txt にある UUID だけを通します。「再参加のみ」はモードを設定した時点で参加していたプレイヤーだけを通すため、誰も BAN せずに進行中のイベントを締め切れます。" },
     { "key": "settings.admin.joinRestriction.normal", "value": "通常" },
     { "key": "settings.admin.joinRestriction.allowList", "value": "許可リストのみ" },
     { "key": "settings.admin.joinRestriction.rejoinOnly", "value": "再参加のみ" },
     { "key": "settings.admin.title.crashReporting", "value": "クライアントのクラッシュ報告" },
     { "key": "settings.admin.title.crashReporting.tooltip", "value": "接続中のクライアントが、自身のエラーや例外をこのサーバーに送信できるようにします。" },
-    { "key": "settings.admin.title.crashReporting.description", "value": "既定ではオフです。オンの間、クライアントは未処理のエラーを報告し、サーバー自身のものと並んでサーバーの CrashReports フォルダーに保存されます。" },
     { "key": "settings.admin.unIpBanUuid", "value": "IP BAN を解除 (UUID)" },
     { "key": "settings.admin.unIpBanUuid.tooltip", "value": "この UUID に対して記録された IP BAN を解除します。通常の BAN 解除ではアドレスはブロックされたままです。" },
     { "key": "settings.admin.playerVoice", "value": "プレイヤーの音声" },
@@ -2809,6 +2722,394 @@
     { "key": "settings.tab.nameplates", "value": "ネームプレート" },
     { "key": "settings.tab.myavatar", "value": "マイアバター" },
     { "key": "settings.tab.downloadsurls", "value": "ダウンロードとURL" },
+    {
+      "key": "settings.admin.section.server",
+      "value": "サーバー"
+    },
+    {
+      "key": "settings.admin.section.locks",
+      "value": "ロック"
+    },
+    {
+      "key": "settings.admin.section.limits",
+      "value": "制限"
+    },
+    {
+      "key": "settings.admin.section.movement",
+      "value": "移動ルール"
+    },
+    {
+      "key": "settings.admin.section.people",
+      "value": "人物"
+    },
+    {
+      "key": "settings.admin.section.rates",
+      "value": "アバターの送信頻度"
+    },
+    {
+      "key": "settings.admin.section.voice",
+      "value": "音声品質"
+    },
+    {
+      "key": "settings.admin.server.motd",
+      "value": "今日のメッセージ"
+    },
+    {
+      "key": "settings.admin.server.playerLimit",
+      "value": "プレイヤー数の上限"
+    },
+    {
+      "key": "settings.admin.server.whoMayJoin",
+      "value": "参加できる人"
+    },
+    {
+      "key": "settings.admin.limits.orbs",
+      "value": "プレイヤーごとの共有オーブ数"
+    },
+    {
+      "key": "settings.admin.limits.orbStay",
+      "value": "退出後もオーブを残す時間"
+    },
+    {
+      "key": "settings.admin.limits.orbVanish",
+      "value": "オーブが消えるまでの時間"
+    },
+    {
+      "key": "settings.admin.voice.packetLoss",
+      "value": "パケット損失への対策"
+    },
+    {
+      "key": "settings.admin.voice.packetLength",
+      "value": "音声パケットの長さ"
+    },
+    {
+      "key": "settings.admin.locks.joining",
+      "value": "参加とヘッドレス"
+    },
+    {
+      "key": "settings.admin.locks.avatars",
+      "value": "アバター"
+    },
+    {
+      "key": "settings.admin.locks.props",
+      "value": "プロップとワールド"
+    },
+    {
+      "key": "settings.admin.locks.media",
+      "value": "画像とメディア"
+    },
+    {
+      "key": "settings.admin.locks.chat",
+      "value": "音声とチャット"
+    },
+    {
+      "key": "settings.admin.locks.movement",
+      "value": "移動とカメラ"
+    },
+    {
+      "key": "settings.admin.locks.photos",
+      "value": "写真の情報"
+    },
+    {
+      "key": "settings.admin.locked",
+      "value": "{0}件ロック中"
+    },
+    {
+      "key": "settings.admin.person",
+      "value": "人物"
+    },
+    {
+      "key": "settings.admin.person.tooltip",
+      "value": "ここにいる人、またはUUIDで指定した人。"
+    },
+    {
+      "key": "settings.admin.pick",
+      "value": "選択"
+    },
+    {
+      "key": "settings.admin.onTheList",
+      "value": "リスト内"
+    },
+    {
+      "key": "settings.admin.group",
+      "value": "グループ"
+    },
+    {
+      "key": "settings.admin.newGroup",
+      "value": "新しいグループ名"
+    },
+    {
+      "key": "settings.admin.newGroup.tooltip",
+      "value": "作成するグループの名前。"
+    },
+    {
+      "key": "settings.admin.deleteGroup.tooltip",
+      "value": "上で選んだグループをサーバーから削除します。"
+    },
+    {
+      "key": "settings.admin.typeValue",
+      "value": "値を入力"
+    },
+    {
+      "key": "settings.admin.typedValue",
+      "value": "値"
+    },
+    {
+      "key": "settings.admin.typeNumber",
+      "value": "{0}から{1}までの数値を入力してください。"
+    },
+    {
+      "key": "settings.admin.typeAtLeast",
+      "value": "{0}以上の数値を入力してください。"
+    },
+    {
+      "key": "settings.admin.showsValue",
+      "value": "オンの間は値を表示します。"
+    },
+    {
+      "key": "settings.admin.onServer",
+      "value": "サーバー上: {0}"
+    },
+    {
+      "key": "settings.admin.changedMeanwhile",
+      "value": "その間にサーバーで変更: {0}"
+    },
+    {
+      "key": "settings.admin.notApplied",
+      "value": "未適用: {0}"
+    },
+    {
+      "key": "settings.admin.sending",
+      "value": "送信中..."
+    },
+    {
+      "key": "settings.admin.undo",
+      "value": "元に戻す"
+    },
+    {
+      "key": "settings.admin.undo.tooltip",
+      "value": "すべての変更をサーバーの値に戻します。"
+    },
+    {
+      "key": "settings.admin.notTaken",
+      "value": "サーバーが受け付けませんでした: {0}"
+    },
+    {
+      "key": "settings.admin.lost.connection",
+      "value": "サーバーとの接続が切れました。未保存: {0}"
+    },
+    {
+      "key": "settings.admin.lost.permission",
+      "value": "これを変更する権限がなくなりました。未保存: {0}"
+    },
+    {
+      "key": "settings.admin.leave.title",
+      "value": "変更を保存しますか？"
+    },
+    {
+      "key": "settings.admin.leave.titleOne",
+      "value": "{0}を保存しますか？"
+    },
+    {
+      "key": "settings.admin.leave.body",
+      "value": "これらの変更はまだサーバーにありません。"
+    },
+    {
+      "key": "settings.admin.leave.drop",
+      "value": "保存しない"
+    },
+    {
+      "key": "settings.admin.leave.keep",
+      "value": "編集を続ける"
+    },
+    {
+      "key": "settings.admin.leave.fromTo",
+      "value": "{0}から{1}"
+    },
+    {
+      "key": "settings.admin.leave.more",
+      "value": "ほか{0}件"
+    },
+    {
+      "key": "settings.admin.lock.on",
+      "value": "オン: {0} {1}"
+    },
+    {
+      "key": "settings.admin.lock.admins",
+      "value": "管理者は影響を受けません。"
+    },
+    {
+      "key": "settings.admin.lock.everybody",
+      "value": "管理者を含む全員に適用されます。"
+    },
+    {
+      "key": "settings.admin.lock.bypass",
+      "value": "対象外: 権限{0}を持つプレイヤー。"
+    },
+    {
+      "key": "settings.admin.title.lockHeadlessAudio",
+      "value": "ヘッドレス音声をロック"
+    },
+    {
+      "key": "settings.admin.title.lockHeadlessPlayers",
+      "value": "ヘッドレスプレイヤーをロック"
+    },
+    {
+      "key": "settings.admin.title.lockThirdPersonCamera",
+      "value": "三人称カメラをロック"
+    },
+    {
+      "key": "settings.admin.title.lockExtraAvatarData",
+      "value": "追加アバターデータをロック"
+    },
+    {
+      "key": "settings.admin.title.lockStyledNames",
+      "value": "装飾された名前をロック"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoTags",
+      "value": "写真のタグをロック"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoPeople",
+      "value": "写真の人物情報をロック"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoCamera",
+      "value": "写真のカメラ情報をロック"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoCapture",
+      "value": "写真の日付とバージョンをロック"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoPhotographer",
+      "value": "写真の撮影者をロック"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoWorld",
+      "value": "写真のワールドをロック"
+    },
+    {
+      "key": "settings.admin.lock.lockServerSharing.on",
+      "value": "プレイヤーは保存したサーバーを共有できません。"
+    },
+    {
+      "key": "settings.admin.lock.lockHeadlessAudio.on",
+      "value": "ヘッドレスプレイヤーは音を出しません。"
+    },
+    {
+      "key": "settings.admin.lock.lockHeadlessPlayers.on",
+      "value": "ヘッドレスプレイヤーは切断され、参加できません。"
+    },
+    {
+      "key": "settings.admin.lock.lockDirectConnect.on",
+      "value": "プレイヤー同士で直接接続を開けません。"
+    },
+    {
+      "key": "settings.admin.lock.lockAvatars.on",
+      "value": "プレイヤーはアバターを読み込めません。"
+    },
+    {
+      "key": "settings.admin.lock.lockCilbox.on",
+      "value": "アバターのスクリプトは動きません。読み込み済みのアバターは再読み込みまでそのままです。"
+    },
+    {
+      "key": "settings.admin.lock.lockAvatarHosting.on",
+      "value": "プレイヤーは自分のコンピューターのファイルからアバターを共有できず、共有中のものは停止します。"
+    },
+    {
+      "key": "settings.admin.lock.lockAvatarShareRequests.on",
+      "value": "プレイヤーはダウンロードできなかったアバターの共有を他の人に頼めません。"
+    },
+    {
+      "key": "settings.admin.lock.lockExtraAvatarData.on",
+      "value": "顔の動きやアバター独自の値は他の人に送信されません。"
+    },
+    {
+      "key": "settings.admin.lock.lockProps.on",
+      "value": "プレイヤーはプロップを読み込めません。"
+    },
+    {
+      "key": "settings.admin.lock.lockWorlds.on",
+      "value": "プレイヤーはワールドを読み込めません。"
+    },
+    {
+      "key": "settings.admin.lock.lockPropGrabbing.on",
+      "value": "プレイヤーはプロップを持てません。"
+    },
+    {
+      "key": "settings.admin.lock.lockContentRemoval.on",
+      "value": "共有またはスポーンした人だけが削除できます。オフ: 保護されたプレイヤーのもの以外は誰でも削除できます。"
+    },
+    {
+      "key": "settings.admin.lock.lockSharedImages.on",
+      "value": "プレイヤーは画像を共有できず、新しく共有された画像も受信しません。"
+    },
+    {
+      "key": "settings.admin.lock.lockGifs.on",
+      "value": "GIFは最初の画像で止まります。"
+    },
+    {
+      "key": "settings.admin.lock.lockMediaPlayer.on",
+      "value": "プレイヤーは新しいメディアリンクを読み込めません。再生中のものは続きます。"
+    },
+    {
+      "key": "settings.admin.lock.lockVideoClips.on",
+      "value": "プレイヤーは動画や音声ファイルを共有できません。すでにあるクリップは再生が続きます。"
+    },
+    {
+      "key": "settings.admin.lock.lockExternalLinks.on",
+      "value": "ワールドやプロップはウェブページを開くよう求められません。オーブで共有したリンクは使えます。"
+    },
+    {
+      "key": "settings.admin.lock.lockTextChat.on",
+      "value": "プレイヤーはテキストチャットを送信できません。"
+    },
+    {
+      "key": "settings.admin.lock.lockVoiceChat.on",
+      "value": "プレイヤーは話す、叫ぶ、直接接続で音声を使うことができません。"
+    },
+    {
+      "key": "settings.admin.lock.lockStyledNames.on",
+      "value": "名前は色やサイズのない通常の文字で表示されます。"
+    },
+    {
+      "key": "settings.admin.lock.lockPlayspaceMover.on",
+      "value": "プレイヤーは自分のプレイスペースをつかんで動かせません。"
+    },
+    {
+      "key": "settings.admin.lock.lockThirdPersonCamera.on",
+      "value": "デスクトップで誰も三人称カメラを使えません。"
+    },
+    {
+      "key": "settings.admin.lock.lockCameraCapture.on",
+      "value": "プレイヤーは手持ちカメラで写真を撮れません。"
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoTags.on",
+      "value": "写真に誰がどこに写っているかを保存しません。"
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoPeople.on",
+      "value": "写真に人物のアバター、識別子、プラットフォーム、位置を保存しません。"
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoCamera.on",
+      "value": "写真に焦点距離やISOなどのカメラ設定を保存しません。"
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoCapture.on",
+      "value": "写真にアプリのバージョンと日付を保存しません。"
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoPhotographer.on",
+      "value": "写真に撮影者を保存しません。"
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoWorld.on",
+      "value": "写真にワールド名とカメラの位置を保存しません。"
+    },
     { "key": "settings.tab.admin", "value": "管理者" },
     { "key": "settings.tab.moderator", "value": "モデレーター" },
     { "key": "settings.tab.uistyle", "value": "UIスタイル" },
@@ -4502,7 +4803,6 @@
     { "key": "settings.network.serverMetadata", "value": "サーバーメタデータ" },
 
     { "key": "settings.admin.title", "value": "管理とモデレーション" },
-    { "key": "settings.admin.description", "value": "モデレーションツールとユーティリティ。" },
     { "key": "settings.admin.target", "value": "対象" },
     { "key": "settings.admin.uuidTarget", "value": "UUID / 対象" },
     { "key": "settings.admin.reason", "value": "理由 / メッセージ" },
@@ -4510,35 +4810,22 @@
     { "key": "settings.admin.unbanUuid", "value": "BAN解除 (UUID)" },
     { "key": "settings.admin.sendAll", "value": "全員にメッセージ送信" },
 
-    { "key": "settings.permissions.status", "value": "ステータス" },
-    { "key": "settings.permissions.status.description", "value": "サーバーから最新の権限データを要求。" },
     { "key": "settings.permissions.refresh", "value": "権限を更新" },
-    { "key": "settings.permissions.refresh.description", "value": "サーバーから現在の権限スナップショットを取得。" },
-    { "key": "settings.permissions.groups.description", "value": "サーバーで定義された権限グループ。" },
     { "key": "settings.permissions.users", "value": "ユーザー" },
-    { "key": "settings.permissions.users.description", "value": "明示的な権限エントリを持つユーザー。" },
     { "key": "settings.permissions.adminActions", "value": "管理アクション" },
-    { "key": "settings.permissions.adminActions.description", "value": "管理者権限が必要。グループの作成・削除、ユーザー割り当て。" },
-    { "key": "settings.permissions.groupName.description", "value": "新規グループの名前、または削除するグループ名。" },
     { "key": "settings.permissions.createGroup", "value": "グループを作成" },
     { "key": "settings.permissions.deleteGroup", "value": "グループを削除" },
     { "key": "settings.permissions.deleteGroup.title", "value": "グループを削除しますか？" },
     { "key": "settings.permissions.deleteGroup.confirm", "value": "グループ'{0}'を削除してもよろしいですか？ すべてのユーザーから削除されます。" },
     { "key": "settings.permissions.userUuid", "value": "ユーザーUUID" },
-    { "key": "settings.permissions.userUuid.description", "value": "グループに追加/削除するユーザーのUUID。" },
     { "key": "settings.permissions.targetGroup", "value": "対象グループ" },
-    { "key": "settings.permissions.targetGroup.description", "value": "ユーザーを追加/削除するグループ。" },
     { "key": "settings.permissions.addUserToGroup", "value": "ユーザーをグループに追加" },
     { "key": "settings.permissions.removeUserFromGroup", "value": "ユーザーをグループから削除" },
     { "key": "settings.permissions.nodeGroup", "value": "グループ（ノード編集用）" },
-    { "key": "settings.permissions.nodeGroup.description", "value": "権限ノードを追加/削除するグループ。" },
-    { "key": "settings.permissions.permissionNode.description", "value": "例: basis.resource.load, basis.server.stats, *（ワイルドカード）" },
     { "key": "settings.permissions.addNodeToGroup", "value": "グループにノードを追加" },
     { "key": "settings.permissions.removeNodeFromGroup", "value": "グループからノードを削除" },
     { "key": "settings.permissions.childGroup", "value": "子グループ" },
-    { "key": "settings.permissions.childGroup.description", "value": "親から継承するグループ。" },
     { "key": "settings.permissions.parentGroup", "value": "親グループ" },
-    { "key": "settings.permissions.parentGroup.description", "value": "権限を継承する元のグループ。" },
     { "key": "settings.permissions.addParentToGroup", "value": "親をグループに追加" },
     { "key": "settings.permissions.removeParentFromGroup", "value": "親をグループから削除" },
 
@@ -5044,11 +5331,7 @@
     { "key": "settings.admin.title.maxPlayers.tooltip", "value": "このサーバーに同時に参加できる最大プレイヤー数です（1～65535）。サーバー設定に保存されます。次回の参加から適用され、現在の人数より低く設定しても誰かが切断されることはありません。" },
     { "key": "settings.admin.title.serverConfiguration", "value": "サーバー設定" },
     { "key": "settings.admin.title.serverName", "value": "サーバー名" },
-    { "key": "settings.admin.title.applyServerName", "value": "サーバー名を適用" },
     { "key": "settings.admin.title.motd", "value": "MOTD" },
-    { "key": "settings.admin.title.applyMotd", "value": "MOTD を適用" },
-    { "key": "settings.admin.title.allowlistOnly", "value": "許可リストのみ" },
-    { "key": "settings.admin.title.rejoinLockOnly", "value": "ロックダウン — 再参加のみ" },
     { "key": "settings.admin.title.allowlistUuid", "value": "許可リストUUID" },
     { "key": "settings.admin.title.addToAllowList", "value": "許可リストに追加" },
     { "key": "settings.admin.title.removeFromAllowList", "value": "許可リストから削除" },
@@ -5074,9 +5357,6 @@
     { "key": "settings.ik.title.smoothRotation", "value": "回転をスムージング" },
     { "key": "settings.ik.title.euroFilteringPosition", "value": "Euro フィルタリング（位置）" },
     { "key": "settings.ik.title.euroFilteringRotation", "value": "Euro フィルタリング（回転）" },
-    { "key": "settings.perm.title.select", "value": "選択" },
-    { "key": "settings.perm.title.select.group.description", "value": "このグループ名を下の管理者フィールドに入力します。" },
-    { "key": "settings.perm.title.select.user.description", "value": "このユーザーの UUID を下の管理者フィールドに入力します。" },
     { "key": "settings.microphone.noiseGate.auto", "value": "自動しきい値" },
     { "key": "settings.microphone.noiseGate.auto.tooltip", "value": "固定値ではなく、測定した部屋のノイズからゲートのしきい値を設定します。" },
     { "key": "settings.microphone.processing.title", "value": "音声処理" },
@@ -5963,10 +6243,8 @@
     { "key": "settings.myAvatar.uniqueTextures", "value": "{0} 枚の固有テクスチャが見つかりました。" },
     { "key": "settings.perm.default", "value": "（デフォルト）" },
     { "key": "settings.perm.groupEntry", "value": "ノード: {0}\n継承元: {1}" },
-    { "key": "settings.perm.groupsOnServer", "value": "サーバー上のグループ: {0} 件。" },
     { "key": "settings.perm.none", "value": "（なし）" },
     { "key": "settings.perm.userEntry", "value": "グループ: {0}\nノード: {1}" },
-    { "key": "settings.perm.usersWithEntries", "value": "明示的なエントリを持つユーザー: {0} 人。" },
     { "key": "settings.platform.activeTag", "value": "使用中" },
     { "key": "settings.platform.mode.desktop.description", "value": "デスクトップモード（VR なし）。ショートカット: F9" },
     { "key": "settings.platform.mode.openvr.description", "value": "SteamVR / OpenVR ランタイム。ショートカット: F11" },
@@ -6113,7 +6391,6 @@
     { "key": "content.share.link.warning.unencrypted.title", "value": "暗号化されていません" },
     { "key": "content.share.link.warning.unencrypted", "value": "このページは暗号化されていません (http)。パスワードや個人情報を入力しないでください。" },
     { "key": "settings.admin.title.lockContentRemoval", "value": "コンテンツの削除をロック" },
-    { "key": "settings.admin.title.lockContentRemoval.tooltip", "value": "共有またはスポーンしたプレイヤーだけがそれを削除できます。オフの場合、保護されたプレイヤーが共有またはスポーンしたもの以外は誰でも削除できます。管理者は影響を受けません。" },
     { "key": "library.disabled.removalLocked", "value": "管理者が他のプレイヤーのコンテンツの削除をロックしています。" },
     { "key": "externalLinks.prompt.title", "value": "ウェブページを開きますか？" },
     { "key": "externalLinks.prompt.body", "value": "「{0}」（{1}）がこのページをウェブブラウザーで開こうとしています。移動先を信頼できる場合にのみ開いてください。" },
@@ -6154,11 +6431,8 @@
     { "key": "settings.general.externalLinkRequests", "value": "ウェブページのリクエスト" },
     { "key": "settings.general.externalLinkRequests.tooltip", "value": "ワールドやプロップがブラウザーでウェブページを開くよう求めることを許可します。アドレスは必ず表示され、開くかどうかはあなたが決めます。オフにするとすべてのリクエストを拒否します。" },
     { "key": "settings.admin.title.lockExternalLinks", "value": "ウェブページのリクエストをロック" },
-    { "key": "settings.admin.title.lockExternalLinks.tooltip", "value": "ワールドやプロップはプレイヤーにブラウザーでウェブページを開くよう求めることができません。プレイヤーがオーブとして共有したリンクには影響しません。管理者は影響を受けません。" },
     { "key": "settings.admin.title.lockAvatarHosting", "value": "ローカルアバター共有をロック" },
-    { "key": "settings.admin.title.lockAvatarHosting.tooltip", "value": "プレイヤーは自分のコンピューター上のファイルのアバターをこのサーバー経由で共有できなくなり、すでに共有中のものも停止します。すでに読み込んだ人はそのまま使えます。管理者には影響しません。サイズとメモリの上限はネットワーク保護にあります。" },
     { "key": "settings.admin.title.lockAvatarShareRequests", "value": "アバター共有リクエストをロック" },
-    { "key": "settings.admin.title.lockAvatarShareRequests.tooltip", "value": "管理者以外のプレイヤーが、ダウンロードできなかったアバターの着用者にサーバー経由での共有を依頼できないようにします。着用者には依頼が届きません。管理者には影響しません。" },
     { "key": "library.shareable.portal", "value": "共有ポータル" },
     { "key": "content.share.type.portal", "value": "ポータル" },
     { "key": "content.share.portal.go", "value": "移動" },
@@ -6185,10 +6459,6 @@
     {
       "key": "settings.admin.title.allowlistEntries",
       "value": "許可リスト"
-    },
-    {
-      "key": "settings.admin.title.allowlistEntries.count",
-      "value": "許可リスト ({0})"
     },
     {
       "key": "settings.admin.title.allowlistEntries.tooltip",

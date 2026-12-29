@@ -448,6 +448,11 @@ namespace Basis.BasisUI
         {
             EndDrag();
             BasisPanelOffsetMemory.Clear(_panelKey);
+            // The question can outlive the panel it was asked for.
+            if (_panelRect == null)
+            {
+                return;
+            }
             SetPanelLocalPosition(_defaultLocalPosition);
             RefreshResetAvailability();
         }

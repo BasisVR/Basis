@@ -1278,71 +1278,21 @@
     { "key": "settings.console.openLogsFolder.tooltip", "value": "在你的计算机上打开日志文件保存所在的文件夹。" },
     { "key": "settings.console.openCrashFolder.tooltip", "value": "在你的计算机上打开存放所有崩溃报告的文件夹。" },
     { "key": "settings.admin.title.showAnnounceOnMenuBar.tooltip", "value": "在你菜单栏的麦克风模式按钮上显示广播选项。" },
-    { "key": "settings.admin.title.showAnnounceOnMenuBar.description", "value": "在主菜单栏的麦克风模式按钮上添加“广播”选项。默认关闭，因此在此启用前该按钮保持隐藏。" },
-    { "key": "settings.admin.title.lockAvatars.tooltip", "value": "阻止管理员以外的所有人在此服务器上加载虚拟形象。" },
-    { "key": "settings.admin.title.lockAvatars.description", "value": "阻止所有非管理员通过网络加载模型。" },
-    { "key": "settings.admin.title.lockProps.tooltip", "value": "阻止管理员以外的所有人在此服务器上加载道具。" },
-    { "key": "settings.admin.title.lockProps.description", "value": "阻止所有非管理员通过网络加载道具。" },
-    { "key": "settings.admin.title.lockWorlds.tooltip", "value": "阻止管理员以外的所有人在此服务器上加载世界。" },
-    { "key": "settings.admin.title.lockWorlds.description", "value": "阻止所有非管理员通过网络加载世界。" },
-    { "key": "settings.admin.title.lockServerSharing.tooltip", "value": "阻止非管理员玩家与他人分享已保存的服务器条目。" },
-    { "key": "settings.admin.title.lockServerSharing.description", "value": "阻止非管理员玩家通过内容共享系统分享已保存的服务器条目。" },
-    { "key": "settings.admin.title.headlessAudioOff.tooltip", "value": "将连接到此服务器的无头客户端发出的音频静音。" },
-    { "key": "settings.admin.title.headlessAudioOff.description", "value": "在网络上将无头 BasisAudioClipPlayer 客户端静音。" },
-    { "key": "settings.admin.title.disallowHeadless.tooltip", "value": "踢出现有无头客户端，并阻止任何新的无头客户端加入。" },
-    { "key": "settings.admin.title.disallowHeadless.description", "value": "启用时断开已连接的无头客户端，并阻止新的无头客户端接入。" },
-    { "key": "settings.admin.title.disableThirdPersonCamera.tooltip", "value": "为每个已连接的玩家关闭桌面第三人称摄像机。" },
-    { "key": "settings.admin.title.disableThirdPersonCamera.description", "value": "为所有已连接玩家禁用桌面第三人称摄像机，并将当前处于第三人称的玩家切回第一人称。" },
-    { "key": "settings.admin.title.stripAdditionalAvatarData.tooltip", "value": "从每位玩家的虚拟形象同步中移除混合形状和自定义参数。" },
-    { "key": "settings.admin.title.stripAdditionalAvatarData.description", "value": "从每位玩家的网络广播中剥离额外的模型数据（混合形状、自定义行为参数）。肌肉、位置和旋转仍正常同步。" },
     { "key": "settings.admin.opusFecLoss.tooltip", "value": "为从丢包中恢复而额外发送的语音数据量。" },
-    { "key": "settings.admin.opusFecLoss.description", "value": "在每个客户端的语音编码器上设置 OPUS_SET_PACKET_LOSS_PERC。数值越高，用于冗余 FEC 数据的码率越多，丢包时恢复越好。" },
     { "key": "settings.admin.opusBitrate.override.tooltip", "value": "强制所有玩家的编码器使用指定语音比特率。" },
-    { "key": "settings.admin.opusBitrate.override.description", "value": "在每个客户端的编码器上强制使用指定的 Opus 语音码率。关闭＝客户端使用其默认值（32k）。按用户设置的码率覆盖仍然优先。" },
     { "key": "settings.admin.opusBitrate.tooltip", "value": "覆盖生效期间每个玩家发送语音所用的比特率。" },
-    { "key": "settings.admin.opusBitrate.description", "value": "覆盖开启时每个客户端编码语音所用的码率（比特/秒）。" },
     { "key": "settings.admin.maxMicrophoneRange.tooltip", "value": "限制任何玩家语音可传输的最远距离，单位为米。" },
-    { "key": "settings.admin.maxMicrophoneRange.description", "value": "任何客户端可设置的最大麦克风（语音发送）范围（米）。每个客户端的麦克风范围滑块及实际范围都会被限制到该值。" },
     { "key": "settings.admin.maxHearingRange.tooltip", "value": "限制任何玩家可听到他人的最远距离，单位为米。" },
-    { "key": "settings.admin.maxHearingRange.description", "value": "任何客户端可设置的最大聆听（音频接收）范围（米）。每个客户端的聆听范围滑块及实际范围都会被限制到该值。" },
-    { "key": "settings.admin.title.disallowTaggingPeople.tooltip", "value": "阻止照片嵌入被标记人物的姓名和轮廓。" },
-    { "key": "settings.admin.title.disallowTaggingPeople.description", "value": "禁止在照片中嵌入人物姓名和标注框。" },
-    { "key": "settings.admin.title.disallowPerPersonDetails.tooltip", "value": "阻止照片嵌入每个人的姓名、平台和位置。" },
-    { "key": "settings.admin.title.disallowPerPersonDetails.description", "value": "禁止逐人嵌入模型名称、UUID、平台、距离和三维位置。" },
-    { "key": "settings.admin.title.disallowCameraSettingsExif.tooltip", "value": "阻止照片嵌入焦距和 ISO 等相机设置。" },
-    { "key": "settings.admin.title.disallowCameraSettingsExif.description", "value": "禁止嵌入焦距、光圈、快门和 ISO。" },
-    { "key": "settings.admin.title.disallowCaptureInfo.tooltip", "value": "阻止照片嵌入应用版本和拍摄日期。" },
-    { "key": "settings.admin.title.disallowCaptureInfo.description", "value": "禁止嵌入应用/版本和拍摄日期。" },
-    { "key": "settings.admin.title.disallowPhotographer.tooltip", "value": "阻止照片嵌入摄影师的姓名和标识符。" },
-    { "key": "settings.admin.title.disallowPhotographer.description", "value": "禁止嵌入拍摄者的姓名和 UUID。" },
-    { "key": "settings.admin.title.disallowWorldViewpoint.tooltip", "value": "阻止照片嵌入世界名称和摄像机视角。" },
-    { "key": "settings.admin.title.disallowWorldViewpoint.description", "value": "禁止嵌入世界名称和摄像机位置/旋转。" },
     { "key": "settings.admin.title.serverName.tooltip", "value": "在服务器列表中向玩家显示的公开服务器名称。" },
-    { "key": "settings.admin.title.serverName.description", "value": "在服务器列表中返回给客户端的公开名称。" },
-    { "key": "settings.admin.title.applyServerName.tooltip", "value": "保存输入的服务器名称并在服务器上应用。" },
     { "key": "settings.admin.title.motd.tooltip", "value": "显示在服务器名称旁的简短每日消息。" },
-    { "key": "settings.admin.title.motd.description", "value": "显示在服务器名称旁的简短每日消息。留空即可清除。" },
-    { "key": "settings.admin.title.applyMotd.tooltip", "value": "保存输入的每日消息并在服务器上应用。" },
-    { "key": "settings.admin.title.allowlistOnly.tooltip", "value": "仅允许在允许列表中的玩家连接到此服务器。" },
-    { "key": "settings.admin.title.allowlistOnly.description", "value": "开启后，只有 BasisAllowList.txt 中的 UUID 才能连接。该设置会保存到 config.xml。" },
-    { "key": "settings.admin.title.rejoinLockOnly.tooltip", "value": "将服务器锁定为当前已连接的玩家——他们可以重新加入，但新玩家无法加入。管理员仍可加入；重启后清除。" },
-    { "key": "settings.admin.title.rejoinLockOnly.description", "value": "将服务器锁定为当前已连接的玩家：他们可以断开后重新加入，但新玩家无法加入。管理员始终可以加入，重启服务器会清除该状态。启用白名单会关闭此项。保存到 config.xml。" },
-    { "key": "settings.admin.title.allowlistUuid.tooltip", "value": "要添加到允许列表或从中移除的玩家标识符。" },
-    { "key": "settings.admin.title.allowlistUuid.description", "value": "要在 BasisAllowList.txt 中添加或移除的玩家 UUID。" },
     { "key": "settings.admin.title.addToAllowList.tooltip", "value": "将输入的玩家标识符添加到服务器允许列表。" },
     { "key": "settings.admin.title.removeFromAllowList.tooltip", "value": "从服务器允许列表中移除输入的玩家标识符。" },
     { "key": "settings.admin.title.requestAllLogs.tooltip", "value": "将服务器的日志和崩溃报告下载到你的设备。" },
-    { "key": "settings.admin.title.requestAllLogs.description", "value": "请求服务器打包并发送所有日志和崩溃报告。需要 basis.admin.logs 权限。" },
     { "key": "settings.admin.title.beeUrl.tooltip", "value": "服务器将提供给所有人的内容的下载链接。" },
-    { "key": "settings.admin.title.beeUrl.description", "value": "服务器要分发的 .bee 文件的直接链接。粘贴 url#password 形式的分享字符串会被自动拆分。" },
     { "key": "settings.admin.title.password.tooltip", "value": "用于解锁加密内容包的可选密码。" },
-    { "key": "settings.admin.title.password.description", "value": "加密包的可选解锁密码。若没有密码，或链接中已带有 #password 片段，请留空。" },
     { "key": "settings.admin.title.type.tooltip", "value": "此默认条目将出现在哪个资源库选项卡下。" },
-    { "key": "settings.admin.title.type.description", "value": "该条目将出现在库的哪个标签页中。可能时会从 BEE 元数据自动检测；此下拉框仅作为旧版包的回退选项。" },
     { "key": "settings.admin.title.addToServerDefaults.tooltip", "value": "将此条目添加到服务器为每位玩家提供的默认项中。" },
-    { "key": "settings.admin.title.addToServerDefaults.description", "value": "将该条目保存在服务器上，并推送给所有已连接的客户端。" },
     { "key": "settings.admin.title.removeFromServerDefaults.tooltip", "value": "为所有人从服务器的默认资源库中移除匹配的条目。" },
-    { "key": "settings.admin.title.removeFromServerDefaults.description", "value": "删除 URL 与上方 BEE URL 字段匹配的所有默认库条目。该条目会从磁盘删除，并从所有已连接的客户端移除。" },
     { "key": "ui.search.label.tooltip", "value": "通过输入玩家姓名的一部分来筛选玩家列表。" },
     { "key": "settings.admin.refreshPlayers.tooltip", "value": "重建玩家列表以显示当前所有已连接的玩家。" },
     { "key": "settings.admin.autoRefresh.tooltip", "value": "每当有人加入或离开时自动更新玩家列表。" },
@@ -1356,7 +1306,6 @@
     { "key": "settings.permissions.refresh.tooltip", "value": "从服务器获取最新的权限组和用户分配。" },
     { "key": "menu.individualPlayer.groupName.tooltip", "value": "要创建或删除的权限组的名称。" },
     { "key": "settings.permissions.createGroup.tooltip", "value": "使用上方输入的名称创建一个新的权限组。" },
-    { "key": "settings.permissions.deleteGroup.tooltip", "value": "从服务器永久删除指定名称的权限组。" },
     { "key": "settings.permissions.userUuid.tooltip", "value": "你想分配到某个组的玩家的唯一 ID。" },
     { "key": "settings.permissions.targetGroup.tooltip", "value": "要将玩家添加到或从中移除的组的名称。" },
     { "key": "settings.permissions.addUserToGroup.tooltip", "value": "将指定玩家添加到所选权限组。" },
@@ -1365,7 +1314,6 @@
     { "key": "menu.individualPlayer.permissionNode.tooltip", "value": "要添加到组或从组中移除的权限节点。" },
     { "key": "settings.permissions.addNodeToGroup.tooltip", "value": "将指定的权限节点授予所选组。" },
     { "key": "settings.permissions.removeNodeFromGroup.tooltip", "value": "从所选组中撤销指定的权限节点。" },
-    { "key": "settings.permissions.childGroup.tooltip", "value": "将从父组继承的子组的名称。" },
     { "key": "settings.permissions.parentGroup.tooltip", "value": "其权限被继承的父组的名称。" },
     { "key": "settings.permissions.addParentToGroup.tooltip", "value": "让子组从父组继承权限。" },
     { "key": "settings.permissions.removeParentFromGroup.tooltip", "value": "停止子组从父组继承。" },
@@ -1437,62 +1385,35 @@
     { "key": "settings.admin.maxMicrophoneRange", "value": "最大麦克风范围" },
     { "key": "settings.admin.maxHearingRange", "value": "最大听觉范围" },
     { "key": "settings.admin.title.lockPlayspaceMover", "value": "锁定游玩空间移动器" },
-    { "key": "settings.admin.title.lockPlayspaceMover.tooltip", "value": "阻止非管理员玩家抓取并拖动其游玩空间。管理员不受影响。" },
-    { "key": "settings.admin.title.lockPlayspaceMover.description", "value": "阻止非管理员玩家使用游玩空间移动器抓取、拖动、旋转或缩放自己的游玩空间。管理员不受影响。" },
     { "key": "settings.admin.title.lockDirectConnect", "value": "锁定直接连接" },
-    { "key": "settings.admin.title.lockDirectConnect.tooltip", "value": "阻止非管理员玩家建立直接的点对点连接。管理员不受影响。" },
-    { "key": "settings.admin.title.lockDirectConnect.description", "value": "阻止非管理员玩家建立直连（点对点）连接；服务器拒绝为其中转 P2P。管理员不受影响。" },
     { "key": "settings.admin.title.lockCilbox", "value": "锁定虚拟形象脚本（Cilbox）" },
-    { "key": "settings.admin.title.lockCilbox.tooltip", "value": "在虚拟形象加载时剥离其沙盒化的 Cilbox 代码，使其脚本无法运行。适用于此项开启期间加载的虚拟形象；已加载的形象在重新加载前仍保留其脚本。道具和世界不受影响。管理员也不例外。" },
-    { "key": "settings.admin.title.lockCilbox.description", "value": "在虚拟形象加载时剥离其沙盒化的 Cilbox 代码，使其脚本无法运行。适用于此项开启期间加载的虚拟形象；已加载的形象在重新加载前仍保留其脚本。道具和世界不受影响。管理员也不例外。" },
     { "key": "settings.admin.title.lockSharedImages", "value": "锁定共享图片" },
-    { "key": "settings.admin.title.lockSharedImages.tooltip", "value": "阻止非管理员玩家共享新的图片拾取物，以及在此项开启期间接收共享的图片。管理员不受影响。" },
     { "key": "settings.admin.title.imageMaxResolution", "value": "共享图片最大分辨率" },
     { "key": "settings.admin.title.imageMaxResolution.tooltip", "value": "共享图片最长边的上限，可选 1K (1024) 到 16K (16384)。更大的图片会在共享前缩小。GPU 无法容纳所选尺寸的玩家会跳过超出其支持范围的图片。默认 4K。" },
-    { "key": "settings.admin.title.lockSharedImages.description", "value": "阻止非管理员玩家共享新的图片拾取物，以及在此项开启期间接收共享的图片。管理员不受影响。" },
     { "key": "settings.admin.title.lockGifs", "value": "锁定 GIF" },
-    { "key": "settings.admin.title.lockGifs.tooltip", "value": "阻止非管理员玩家看到 GIF 动画。他们只会看到每个 GIF 的第一帧，关闭此选项后动画会恢复播放。管理员不受影响。" },
-    { "key": "settings.admin.title.lockGifs.description", "value": "阻止非管理员玩家看到 GIF 动画：每个 GIF 都只显示第一帧，他们分享的 GIF 在解除锁定前保持静止，服务器也会停止转发他们的 GIF 动画数据。关闭此选项后动画会恢复播放。管理员不受影响。" },
     { "key": "settings.admin.title.lockTextChat", "value": "锁定文字聊天" },
-    { "key": "settings.admin.title.lockTextChat.tooltip", "value": "阻止非管理员玩家发送文字聊天和显示正在输入提示。由服务器强制执行。管理员不受影响。" },
-    { "key": "settings.admin.title.lockTextChat.description", "value": "阻止非管理员玩家发送文字聊天和显示正在输入提示。由服务器强制执行，因此修改过的客户端也无法绕过。已显示在屏幕上的消息会保留到超时为止。管理员不受影响。" },
     { "key": "settings.admin.title.lockVoiceChat", "value": "锁定语音聊天" },
-    { "key": "settings.admin.title.lockVoiceChat.tooltip", "value": "阻止非管理员玩家传输语音，包括喊话和直连。由服务器强制执行。管理员不受影响。" },
-    { "key": "settings.admin.title.lockVoiceChat.description", "value": "阻止非管理员玩家传输语音，包括喊话和直连。由服务器强制执行，因此修改过的客户端也无法绕过。管理员不受影响。" },
     { "key": "settings.admin.title.lockMediaPlayer", "value": "锁定媒体播放器" },
-    { "key": "settings.admin.title.lockMediaPlayer.tooltip", "value": "阻止非管理员玩家加载新的媒体播放器 URL，也不接受在此开启期间被分享的 URL。已在播放的媒体会继续播放。管理员不受影响。" },
-    { "key": "settings.admin.title.lockMediaPlayer.description", "value": "阻止非管理员玩家加载新的媒体播放器 URL，也不接受在此开启期间被分享的 URL。已在播放的媒体会继续播放，直到被替换。管理员不受影响。" },
     { "key": "settings.admin.title.lockVideoClips", "value": "锁定视频片段" },
-    { "key": "settings.admin.title.lockVideoClips.tooltip", "value": "阻止非管理员玩家分享他们粘贴或拖入世界的视频文件。已经收到的片段会继续播放。管理员不受影响。" },
     { "key": "settings.admin.title.videoClipMaxSize", "value": "共享片段最大大小" },
     { "key": "settings.admin.title.videoClipMaxSize.tooltip", "value": "玩家可粘贴或拖入世界的视频或音频文件的最大大小，可选 16 MB 到 1 GB。更大的文件无法共享，玩家也会跳过超过此大小的片段。较大的片段需要更长时间才能传给所有人，并占用更多服务器带宽。默认 96 MB。" },
     { "key": "settings.admin.title.videoClipMaxPerPlayer", "value": "每位玩家共享片段上限" },
     { "key": "settings.admin.title.videoClipMaxPerPlayer.tooltip", "value": "每位玩家同时可共享的视频或音频片段数量，可选 1 到 16。达到上限后需先移除一个才能再共享。每个正在播放的片段都会占用观看者的带宽和帧率。默认 3。" },
     { "key": "settings.admin.title.lockCameraCapture", "value": "锁定相机拍摄" },
-    { "key": "settings.admin.title.lockCameraCapture.tooltip", "value": "阻止非管理员玩家使用手持相机拍照。与照片元数据策略不同，后者只是从仍会拍下的照片中剥离数据。管理员不受影响。" },
-    { "key": "settings.admin.title.lockCameraCapture.description", "value": "阻止非管理员玩家使用手持相机拍照。与下方的照片元数据策略不同，后者只是从仍会拍下的照片中剥离数据。管理员不受影响。" },
     { "key": "settings.admin.title.lockPropGrabbing", "value": "锁定道具抓取" },
-    { "key": "settings.admin.title.lockPropGrabbing.tooltip", "value": "阻止非管理员玩家拾取或抓取道具。与道具锁定不同，后者阻止的是加载新道具。管理员不受影响。" },
-    { "key": "settings.admin.title.lockPropGrabbing.description", "value": "阻止非管理员玩家拾取或抓取道具。与上方的道具锁定不同，后者阻止的是加载新道具，而非操作已生成的道具。管理员不受影响。" },
     { "key": "settings.admin.title.safeDisplayNames", "value": "安全显示名称" },
-    { "key": "settings.admin.title.safeDisplayNames.tooltip", "value": "以纯文本显示其他玩家的名称，去除富文本格式。此设置对所有人生效，包括管理员。" },
-    { "key": "settings.admin.title.safeDisplayNames.description", "value": "以纯文本渲染每位玩家的名称，移除大小、颜色和偏移等富文本标签。如果有人利用名称在你的视野上作画，请开启此选项。此设置对所有人生效，包括管理员，因为它控制的是你所看到的内容，而非他人的行为权限。" },
     { "key": "settings.admin.title.remoteEndEffectorIK", "value": "远程末端执行器 IK" },
     { "key": "settings.admin.title.remoteEndEffectorIK.tooltip", "value": "对远程虚拟形象被追踪的手和脚应用双骨骼 IK，使其对准所发送的世界目标，从而不再滑动。默认开启；关闭后所有人都回退到纯 FK 回放。" },
-    { "key": "settings.admin.title.remoteEndEffectorIK.description", "value": "远程模型追踪到的手脚会通过双骨骼 IK 对齐到其发送的世界目标，从而不再滑动。默认开启；关闭后所有客户端将对远程玩家回退为纯 FK 播放。" },
     { "key": "settings.admin.minAvatarHeight", "value": "最小虚拟形象高度" },
     { "key": "settings.admin.minAvatarHeight.tooltip", "value": "非管理员玩家可缩放到的最小虚拟形象眼睛高度。0.1 米 = 实际上无最小限制。" },
-    { "key": "settings.admin.minAvatarHeight.description", "value": "非管理员玩家可缩放到的最小模型眼高（米）；其模型缩放会被上调到该值。0.1＝实际上无下限。管理员不受此限制。" },
     { "key": "settings.admin.maxAvatarHeight", "value": "最大虚拟形象高度" },
     { "key": "settings.admin.maxAvatarHeight.tooltip", "value": "非管理员玩家可缩放到的最大虚拟形象眼睛高度。100 米 = 实际上无最大限制。" },
-    { "key": "settings.admin.maxAvatarHeight.description", "value": "非管理员玩家可缩放到的最大模型眼高（米）；其模型缩放会被下调到该值。100＝实际上无上限。管理员不受此限制。" },
     { "key": "settings.admin.title.resourceLimits", "value": "资源限制" },
     { "key": "settings.admin.title.networkProtection", "value": "网络保护" },
-    { "key": "settings.admin.networkProtection.description", "value": "保护此服务器免受连接洪泛和滥用的限制。更改会立即生效并保存到服务器配置中。" },
+    { "key": "settings.admin.networkProtection.description", "value": "保护此服务器免受连接洪泛和滥用的限制。" },
     { "key": "settings.admin.networkProtection.empty", "value": "请以拥有配置编辑权限的身份加入此服务器以查看这些设置。" },
     { "key": "settings.admin.title.maxContentSpheresPerPlayer", "value": "每位玩家的最大内容球体数" },
     { "key": "settings.admin.title.maxContentSpheresPerPlayer.description", "value": "单个玩家同时可拥有的活动内容共享球体上限。" },
-    { "key": "settings.admin.title.applyResourceLimits", "value": "应用资源限制" },
     { "key": "settings.admin.title.avatarReductionSystem", "value": "模型精简系统" },
     { "key": "settings.admin.title.imageBandwidth", "value": "图片与 GIF 带宽" },
     { "key": "settings.admin.title.imageUploadMbps", "value": "上传（每位分享者 Mb/s）" },
@@ -1523,15 +1444,12 @@
     { "key": "settings.admin.title.bundleMinBytes.description", "value": "尝试 LZ4 压缩前，未压缩批量的最小字节数。" },
     { "key": "settings.admin.title.bsrProfiling", "value": "BSR 性能分析" },
     { "key": "settings.admin.title.bsrProfiling.description", "value": "在服务器上启用精简系统的性能分析计数器。" },
-    { "key": "settings.admin.title.applyReductionSettings", "value": "应用精简设置" },
-    { "key": "settings.admin.title.announce", "value": "广播" },
     { "key": "settings.admin.title.audioModes", "value": "音频模式" },
     { "key": "settings.admin.title.showAnnounceOnMenuBar", "value": "在菜单栏显示广播" },
     { "key": "settings.admin.title.serverLogs", "value": "服务器日志" },
     { "key": "settings.admin.title.requestAllLogs", "value": "请求所有日志" },
     { "key": "settings.admin.title.resetAllLogs", "value": "重置所有日志" },
     { "key": "settings.admin.title.resetAllLogs.tooltip", "value": "永久删除服务器的日志和崩溃报告。" },
-    { "key": "settings.admin.title.resetAllLogs.description", "value": "永久删除所有服务器日志和崩溃报告。此操作无法撤销。需要 basis.admin.logs 权限。" },
     { "key": "menu.main.title", "value": "主菜单" },
 
     { "key": "menu.group.props", "value": "道具" },
@@ -2258,25 +2176,20 @@
     { "key": "camera.showGuides", "value": "显示构图辅助线" },
     { "key": "camera.showGuides.description", "value": "在预览上绘制自由区域、限制区域和目标点，便于凭肉眼调整构图数值。" },
     { "key": "settings.admin.apply", "value": "应用" },
-    { "key": "settings.admin.apply.tooltip", "value": "将本节的改动发送到服务器，并保存到服务器配置中。" },
-    { "key": "settings.admin.apply.nothingToSave", "value": "本节没有未保存的更改。" },
-    { "key": "settings.admin.unsavedSuffix", "value": "（未保存）" },
+    { "key": "settings.admin.apply.tooltip", "value": "将所有更改发送到服务器，由服务器保存。" },
     { "key": "settings.admin.title.voiceAudioLimits", "value": "语音与音频限制" },
     { "key": "settings.admin.title.avatarLimits", "value": "虚拟形象限制" },
     { "key": "settings.admin.title.locomotionPolicy", "value": "实例移动方式" },
     { "key": "settings.admin.title.locomotionPolicy.description", "value": "本实例中每位玩家所遵循的移动数值。这些数值会保存在服务器上，并在每位玩家加入时发送给对方，因此之后才加入的人也同样会收到。把某个选项保持关闭，玩家就能保留自己的数值。版主对某位玩家设置的覆盖仍会优先于此。" },
     { "key": "settings.admin.opusFrameDuration", "value": "Opus 帧长" },
     { "key": "settings.admin.opusFrameDuration.tooltip", "value": "每个客户端在一个语音数据包中打包多少音频。" },
-    { "key": "settings.admin.opusFrameDuration.description", "value": "更长的帧可减少数据包开销和带宽，但会给每条语音流增加同等的延迟。仅支持 20 ms 和 40 ms。" },
     { "key": "settings.admin.title.joinRestriction", "value": "加入限制" },
     { "key": "settings.admin.title.joinRestriction.tooltip", "value": "允许哪些人连接到此服务器。" },
-    { "key": "settings.admin.title.joinRestriction.description", "value": "「普通」允许任何未被封禁的人加入。「仅允许列表」只放行 BasisAllowList.txt 中的 UUID。「仅重新加入」只放行设定该模式时在场的玩家，从而在不封禁任何人的情况下让进行中的活动保持封闭。" },
     { "key": "settings.admin.joinRestriction.normal", "value": "普通" },
     { "key": "settings.admin.joinRestriction.allowList", "value": "仅允许列表" },
     { "key": "settings.admin.joinRestriction.rejoinOnly", "value": "仅重新加入" },
     { "key": "settings.admin.title.crashReporting", "value": "客户端崩溃报告" },
     { "key": "settings.admin.title.crashReporting.tooltip", "value": "允许已连接的客户端把它们的错误和异常发送到此服务器。" },
-    { "key": "settings.admin.title.crashReporting.description", "value": "默认关闭。开启时，客户端会上报未处理的错误，这些错误会与服务器自身的报告一同存入服务器的 CrashReports 文件夹。" },
     { "key": "settings.admin.unIpBanUuid", "value": "解除 IP 封禁 (UUID)" },
     { "key": "settings.admin.unIpBanUuid.tooltip", "value": "解除针对此 UUID 记录的 IP 封禁。普通解封会让该地址仍处于屏蔽状态。" },
     { "key": "settings.admin.playerVoice", "value": "玩家语音" },
@@ -2809,6 +2722,394 @@
     { "key": "settings.tab.nameplates", "value": "名牌" },
     { "key": "settings.tab.myavatar", "value": "我的虚拟形象" },
     { "key": "settings.tab.downloadsurls", "value": "下载与 URL" },
+    {
+      "key": "settings.admin.section.server",
+      "value": "服务器"
+    },
+    {
+      "key": "settings.admin.section.locks",
+      "value": "锁定"
+    },
+    {
+      "key": "settings.admin.section.limits",
+      "value": "限制"
+    },
+    {
+      "key": "settings.admin.section.movement",
+      "value": "移动规则"
+    },
+    {
+      "key": "settings.admin.section.people",
+      "value": "人员"
+    },
+    {
+      "key": "settings.admin.section.rates",
+      "value": "虚拟形象发送频率"
+    },
+    {
+      "key": "settings.admin.section.voice",
+      "value": "语音质量"
+    },
+    {
+      "key": "settings.admin.server.motd",
+      "value": "每日消息"
+    },
+    {
+      "key": "settings.admin.server.playerLimit",
+      "value": "玩家上限"
+    },
+    {
+      "key": "settings.admin.server.whoMayJoin",
+      "value": "谁可以加入"
+    },
+    {
+      "key": "settings.admin.limits.orbs",
+      "value": "每位玩家的共享光球数"
+    },
+    {
+      "key": "settings.admin.limits.orbStay",
+      "value": "离开后光球保留时间"
+    },
+    {
+      "key": "settings.admin.limits.orbVanish",
+      "value": "光球消失时间"
+    },
+    {
+      "key": "settings.admin.voice.packetLoss",
+      "value": "丢包保护"
+    },
+    {
+      "key": "settings.admin.voice.packetLength",
+      "value": "语音包时长"
+    },
+    {
+      "key": "settings.admin.locks.joining",
+      "value": "加入与无头模式"
+    },
+    {
+      "key": "settings.admin.locks.avatars",
+      "value": "虚拟形象"
+    },
+    {
+      "key": "settings.admin.locks.props",
+      "value": "道具与世界"
+    },
+    {
+      "key": "settings.admin.locks.media",
+      "value": "图片与媒体"
+    },
+    {
+      "key": "settings.admin.locks.chat",
+      "value": "语音与聊天"
+    },
+    {
+      "key": "settings.admin.locks.movement",
+      "value": "移动与相机"
+    },
+    {
+      "key": "settings.admin.locks.photos",
+      "value": "照片信息"
+    },
+    {
+      "key": "settings.admin.locked",
+      "value": "已锁定 {0} 项"
+    },
+    {
+      "key": "settings.admin.person",
+      "value": "人员"
+    },
+    {
+      "key": "settings.admin.person.tooltip",
+      "value": "在场的人，或通过 UUID 指定的任何人。"
+    },
+    {
+      "key": "settings.admin.pick",
+      "value": "选择"
+    },
+    {
+      "key": "settings.admin.onTheList",
+      "value": "列表中"
+    },
+    {
+      "key": "settings.admin.group",
+      "value": "组"
+    },
+    {
+      "key": "settings.admin.newGroup",
+      "value": "新组名称"
+    },
+    {
+      "key": "settings.admin.newGroup.tooltip",
+      "value": "要创建的组的名称。"
+    },
+    {
+      "key": "settings.admin.deleteGroup.tooltip",
+      "value": "从服务器删除上面选择的组。"
+    },
+    {
+      "key": "settings.admin.typeValue",
+      "value": "输入数值"
+    },
+    {
+      "key": "settings.admin.typedValue",
+      "value": "数值"
+    },
+    {
+      "key": "settings.admin.typeNumber",
+      "value": "请输入 {0} 到 {1} 之间的数字。"
+    },
+    {
+      "key": "settings.admin.typeAtLeast",
+      "value": "请输入不小于 {0} 的数字。"
+    },
+    {
+      "key": "settings.admin.showsValue",
+      "value": "开启时显示其数值。"
+    },
+    {
+      "key": "settings.admin.onServer",
+      "value": "服务器上：{0}"
+    },
+    {
+      "key": "settings.admin.changedMeanwhile",
+      "value": "期间服务器上已改为：{0}"
+    },
+    {
+      "key": "settings.admin.notApplied",
+      "value": "未应用：{0}"
+    },
+    {
+      "key": "settings.admin.sending",
+      "value": "正在发送..."
+    },
+    {
+      "key": "settings.admin.undo",
+      "value": "撤销"
+    },
+    {
+      "key": "settings.admin.undo.tooltip",
+      "value": "将所有更改恢复为服务器上的值。"
+    },
+    {
+      "key": "settings.admin.notTaken",
+      "value": "服务器未接受：{0}"
+    },
+    {
+      "key": "settings.admin.lost.connection",
+      "value": "与服务器的连接已断开。未保存：{0}"
+    },
+    {
+      "key": "settings.admin.lost.permission",
+      "value": "你已无权更改此项。未保存：{0}"
+    },
+    {
+      "key": "settings.admin.leave.title",
+      "value": "保存更改？"
+    },
+    {
+      "key": "settings.admin.leave.titleOne",
+      "value": "保存{0}？"
+    },
+    {
+      "key": "settings.admin.leave.body",
+      "value": "服务器上还没有这些更改。"
+    },
+    {
+      "key": "settings.admin.leave.drop",
+      "value": "不保存"
+    },
+    {
+      "key": "settings.admin.leave.keep",
+      "value": "继续编辑"
+    },
+    {
+      "key": "settings.admin.leave.fromTo",
+      "value": "{0} 改为 {1}"
+    },
+    {
+      "key": "settings.admin.leave.more",
+      "value": "以及另外 {0} 项"
+    },
+    {
+      "key": "settings.admin.lock.on",
+      "value": "开启：{0} {1}"
+    },
+    {
+      "key": "settings.admin.lock.admins",
+      "value": "管理员不受影响。"
+    },
+    {
+      "key": "settings.admin.lock.everybody",
+      "value": "适用于所有人，包括管理员。"
+    },
+    {
+      "key": "settings.admin.lock.bypass",
+      "value": "不受影响：拥有权限 {0} 的玩家。"
+    },
+    {
+      "key": "settings.admin.title.lockHeadlessAudio",
+      "value": "锁定无头模式音频"
+    },
+    {
+      "key": "settings.admin.title.lockHeadlessPlayers",
+      "value": "锁定无头玩家"
+    },
+    {
+      "key": "settings.admin.title.lockThirdPersonCamera",
+      "value": "锁定第三人称摄像机"
+    },
+    {
+      "key": "settings.admin.title.lockExtraAvatarData",
+      "value": "锁定附加虚拟形象数据"
+    },
+    {
+      "key": "settings.admin.title.lockStyledNames",
+      "value": "锁定带样式的名称"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoTags",
+      "value": "锁定照片中的标记"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoPeople",
+      "value": "锁定照片中的人物信息"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoCamera",
+      "value": "锁定照片中的相机信息"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoCapture",
+      "value": "锁定照片中的日期和版本"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoPhotographer",
+      "value": "锁定照片中的拍摄者"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoWorld",
+      "value": "锁定照片中的世界"
+    },
+    {
+      "key": "settings.admin.lock.lockServerSharing.on",
+      "value": "玩家无法分享已保存的服务器。"
+    },
+    {
+      "key": "settings.admin.lock.lockHeadlessAudio.on",
+      "value": "无头玩家不会发出声音。"
+    },
+    {
+      "key": "settings.admin.lock.lockHeadlessPlayers.on",
+      "value": "无头玩家会被断开连接且无法加入。"
+    },
+    {
+      "key": "settings.admin.lock.lockDirectConnect.on",
+      "value": "玩家之间无法建立直接连接。"
+    },
+    {
+      "key": "settings.admin.lock.lockAvatars.on",
+      "value": "玩家无法加载虚拟形象。"
+    },
+    {
+      "key": "settings.admin.lock.lockCilbox.on",
+      "value": "虚拟形象上的脚本不会运行。已加载的虚拟形象在重新加载前保留其脚本。"
+    },
+    {
+      "key": "settings.admin.lock.lockAvatarHosting.on",
+      "value": "玩家无法分享自己电脑文件中的虚拟形象，正在分享的也会停止。"
+    },
+    {
+      "key": "settings.admin.lock.lockAvatarShareRequests.on",
+      "value": "玩家无法请求他人分享自己下载不到的虚拟形象。"
+    },
+    {
+      "key": "settings.admin.lock.lockExtraAvatarData.on",
+      "value": "面部动作和虚拟形象的自定义数值不会发送给他人。"
+    },
+    {
+      "key": "settings.admin.lock.lockProps.on",
+      "value": "玩家无法加载道具。"
+    },
+    {
+      "key": "settings.admin.lock.lockWorlds.on",
+      "value": "玩家无法加载世界。"
+    },
+    {
+      "key": "settings.admin.lock.lockPropGrabbing.on",
+      "value": "玩家无法拿起道具。"
+    },
+    {
+      "key": "settings.admin.lock.lockContentRemoval.on",
+      "value": "只有分享或生成内容的玩家才能移除它。关闭时：任何人都可以，受保护玩家的内容除外。"
+    },
+    {
+      "key": "settings.admin.lock.lockSharedImages.on",
+      "value": "玩家无法分享图片，也不会收到新分享的图片。"
+    },
+    {
+      "key": "settings.admin.lock.lockGifs.on",
+      "value": "GIF 停在第一张画面。"
+    },
+    {
+      "key": "settings.admin.lock.lockMediaPlayer.on",
+      "value": "玩家无法加载新的媒体链接。正在播放的内容会继续。"
+    },
+    {
+      "key": "settings.admin.lock.lockVideoClips.on",
+      "value": "玩家无法分享视频和音频文件。已有的片段会继续播放。"
+    },
+    {
+      "key": "settings.admin.lock.lockExternalLinks.on",
+      "value": "世界和道具无法请求玩家打开网页。以光球分享的链接仍可使用。"
+    },
+    {
+      "key": "settings.admin.lock.lockTextChat.on",
+      "value": "玩家无法发送文字聊天。"
+    },
+    {
+      "key": "settings.admin.lock.lockVoiceChat.on",
+      "value": "玩家无法说话、喊话或通过直接连接使用语音。"
+    },
+    {
+      "key": "settings.admin.lock.lockStyledNames.on",
+      "value": "名称显示为纯文本，没有颜色和大小。"
+    },
+    {
+      "key": "settings.admin.lock.lockPlayspaceMover.on",
+      "value": "玩家无法抓取和拖动自己的游玩空间。"
+    },
+    {
+      "key": "settings.admin.lock.lockThirdPersonCamera.on",
+      "value": "桌面模式下任何人都无法使用第三人称摄像机。"
+    },
+    {
+      "key": "settings.admin.lock.lockCameraCapture.on",
+      "value": "玩家无法用手持相机拍照。"
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoTags.on",
+      "value": "照片不保存谁在画面何处。"
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoPeople.on",
+      "value": "照片不保存人物的虚拟形象、标识符、平台和位置。"
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoCamera.on",
+      "value": "照片不保存焦距和 ISO 等相机设置。"
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoCapture.on",
+      "value": "照片不保存应用版本和日期。"
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoPhotographer.on",
+      "value": "照片不保存拍摄者。"
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoWorld.on",
+      "value": "照片不保存世界名称和相机位置。"
+    },
     { "key": "settings.tab.admin", "value": "管理员" },
     { "key": "settings.tab.moderator", "value": "版主" },
     { "key": "settings.tab.uistyle", "value": "UI 样式" },
@@ -4502,7 +4803,6 @@
     { "key": "settings.network.serverMetadata", "value": "服务器元数据" },
 
     { "key": "settings.admin.title", "value": "管理与审核" },
-    { "key": "settings.admin.description", "value": "审核工具和快捷实用程序。" },
     { "key": "settings.admin.target", "value": "目标" },
     { "key": "settings.admin.uuidTarget", "value": "UUID / 目标" },
     { "key": "settings.admin.reason", "value": "理由 / 消息" },
@@ -4510,35 +4810,22 @@
     { "key": "settings.admin.unbanUuid", "value": "解封 (UUID)" },
     { "key": "settings.admin.sendAll", "value": "向所有人发送消息" },
 
-    { "key": "settings.permissions.status", "value": "状态" },
-    { "key": "settings.permissions.status.description", "value": "向服务器请求最新的权限数据。" },
     { "key": "settings.permissions.refresh", "value": "刷新权限" },
-    { "key": "settings.permissions.refresh.description", "value": "从服务器获取当前的权限快照。" },
-    { "key": "settings.permissions.groups.description", "value": "服务器上定义的权限组。" },
     { "key": "settings.permissions.users", "value": "用户" },
-    { "key": "settings.permissions.users.description", "value": "具有显式权限条目的用户。" },
     { "key": "settings.permissions.adminActions", "value": "管理员操作" },
-    { "key": "settings.permissions.adminActions.description", "value": "需要管理员权限。创建或删除组，分配用户。" },
-    { "key": "settings.permissions.groupName.description", "value": "新组的名称，或要删除的组。" },
     { "key": "settings.permissions.createGroup", "value": "创建组" },
     { "key": "settings.permissions.deleteGroup", "value": "删除组" },
     { "key": "settings.permissions.deleteGroup.title", "value": "删除组？" },
     { "key": "settings.permissions.deleteGroup.confirm", "value": "确定要删除组 '{0}' 吗？这将从所有用户中移除它。" },
     { "key": "settings.permissions.userUuid", "value": "用户 UUID" },
-    { "key": "settings.permissions.userUuid.description", "value": "要从组中分配/移除的用户的 UUID。" },
     { "key": "settings.permissions.targetGroup", "value": "目标组" },
-    { "key": "settings.permissions.targetGroup.description", "value": "要将用户添加到/从中移除的组。" },
     { "key": "settings.permissions.addUserToGroup", "value": "将用户添加到组" },
     { "key": "settings.permissions.removeUserFromGroup", "value": "从组中移除用户" },
     { "key": "settings.permissions.nodeGroup", "value": "组（用于节点编辑）" },
-    { "key": "settings.permissions.nodeGroup.description", "value": "要从中添加/移除权限节点的组。" },
-    { "key": "settings.permissions.permissionNode.description", "value": "例如 basis.resource.load, basis.server.stats, *（通配符）" },
     { "key": "settings.permissions.addNodeToGroup", "value": "向组添加节点" },
     { "key": "settings.permissions.removeNodeFromGroup", "value": "从组移除节点" },
     { "key": "settings.permissions.childGroup", "value": "子组" },
-    { "key": "settings.permissions.childGroup.description", "value": "继承自父组的组。" },
     { "key": "settings.permissions.parentGroup", "value": "父组" },
-    { "key": "settings.permissions.parentGroup.description", "value": "要继承权限的来源组。" },
     { "key": "settings.permissions.addParentToGroup", "value": "向组添加父级" },
     { "key": "settings.permissions.removeParentFromGroup", "value": "从组移除父级" },
 
@@ -5044,11 +5331,7 @@
     { "key": "settings.admin.title.maxPlayers.tooltip", "value": "此服务器同时允许的最大玩家数量（1 至 65535）。会保存到服务器配置中。从下一次加入开始生效——即使设置值低于当前在线人数，也不会导致任何人被断开连接。" },
     { "key": "settings.admin.title.serverConfiguration", "value": "服务器配置" },
     { "key": "settings.admin.title.serverName", "value": "服务器名称" },
-    { "key": "settings.admin.title.applyServerName", "value": "应用服务器名称" },
     { "key": "settings.admin.title.motd", "value": "MOTD" },
-    { "key": "settings.admin.title.applyMotd", "value": "应用 MOTD" },
-    { "key": "settings.admin.title.allowlistOnly", "value": "仅允许列表" },
-    { "key": "settings.admin.title.rejoinLockOnly", "value": "封锁——仅限重新加入" },
     { "key": "settings.admin.title.allowlistUuid", "value": "允许列表 UUID" },
     { "key": "settings.admin.title.addToAllowList", "value": "添加到允许列表" },
     { "key": "settings.admin.title.removeFromAllowList", "value": "从允许列表移除" },
@@ -5074,9 +5357,6 @@
     { "key": "settings.ik.title.smoothRotation", "value": "平滑旋转" },
     { "key": "settings.ik.title.euroFilteringPosition", "value": "Euro 滤波（位置）" },
     { "key": "settings.ik.title.euroFilteringRotation", "value": "Euro 滤波（旋转）" },
-    { "key": "settings.perm.title.select", "value": "选择" },
-    { "key": "settings.perm.title.select.group.description", "value": "将此群组名称填入下方的管理字段。" },
-    { "key": "settings.perm.title.select.user.description", "value": "将该用户的 UUID 填入下方的管理字段。" },
     { "key": "settings.microphone.noiseGate.auto", "value": "自动阈值" },
     { "key": "settings.microphone.noiseGate.auto.tooltip", "value": "根据实测的房间噪声设置门限阈值，而不使用固定数值。" },
     { "key": "settings.microphone.processing.title", "value": "语音处理" },
@@ -5963,10 +6243,8 @@
     { "key": "settings.myAvatar.uniqueTextures", "value": "找到 {0} 张不重复的纹理。" },
     { "key": "settings.perm.default", "value": "（默认）" },
     { "key": "settings.perm.groupEntry", "value": "节点：{0}\n继承：{1}" },
-    { "key": "settings.perm.groupsOnServer", "value": "服务器上有 {0} 个组。" },
     { "key": "settings.perm.none", "value": "（无）" },
     { "key": "settings.perm.userEntry", "value": "组：{0}\n节点：{1}" },
-    { "key": "settings.perm.usersWithEntries", "value": "有 {0} 个用户具有显式条目。" },
     { "key": "settings.platform.activeTag", "value": "使用中" },
     { "key": "settings.platform.mode.desktop.description", "value": "桌面模式（无 VR）。快捷键：F9" },
     { "key": "settings.platform.mode.openvr.description", "value": "SteamVR / OpenVR 运行时。快捷键：F11" },
@@ -6113,7 +6391,6 @@
     { "key": "content.share.link.warning.unencrypted.title", "value": "未加密" },
     { "key": "content.share.link.warning.unencrypted", "value": "此页面未加密 (http)，请不要在上面输入密码或个人信息。" },
     { "key": "settings.admin.title.lockContentRemoval", "value": "锁定内容移除" },
-    { "key": "settings.admin.title.lockContentRemoval.tooltip", "value": "只有分享或生成该内容的玩家才能移除它。关闭时，任何人都可以移除任何内容，但受保护玩家分享或生成的内容除外。管理员不受影响。" },
     { "key": "library.disabled.removalLocked", "value": "管理员已锁定移除其他玩家的内容。" },
     { "key": "externalLinks.prompt.title", "value": "打开网页？" },
     { "key": "externalLinks.prompt.body", "value": "“{0}”（{1}）想在你的网页浏览器中打开此页面。只有在你信任其目标地址时才打开。" },
@@ -6154,11 +6431,8 @@
     { "key": "settings.general.externalLinkRequests", "value": "网页请求" },
     { "key": "settings.general.externalLinkRequests.tooltip", "value": "允许世界和道具请求在你的浏览器中打开网页。你总能看到地址，并自行决定是否打开。关闭后将拒绝所有请求。" },
     { "key": "settings.admin.title.lockExternalLinks", "value": "锁定网页请求" },
-    { "key": "settings.admin.title.lockExternalLinks.tooltip", "value": "世界和道具无法请求玩家在浏览器中打开网页。玩家以光球形式分享的链接不受影响。管理员不受影响。" },
     { "key": "settings.admin.title.lockAvatarHosting", "value": "锁定本地头像共享" },
-    { "key": "settings.admin.title.lockAvatarHosting.tooltip", "value": "玩家无法通过此服务器共享其电脑上文件中的头像，正在共享的也会停止。已经加载的人仍会保留。管理员不受影响。大小和内存限制位于网络保护中。" },
     { "key": "settings.admin.title.lockAvatarShareRequests", "value": "锁定头像共享请求" },
-    { "key": "settings.admin.title.lockAvatarShareRequests.tooltip", "value": "阻止非管理员玩家请求无法下载其头像的玩家通过服务器共享头像。佩戴者不会收到请求。管理员不受影响。" },
     { "key": "library.shareable.portal", "value": "共享传送门" },
     { "key": "content.share.type.portal", "value": "传送门" },
     { "key": "content.share.portal.go", "value": "前往" },
@@ -6185,10 +6459,6 @@
     {
       "key": "settings.admin.title.allowlistEntries",
       "value": "允许列表"
-    },
-    {
-      "key": "settings.admin.title.allowlistEntries.count",
-      "value": "允许列表 ({0})"
     },
     {
       "key": "settings.admin.title.allowlistEntries.tooltip",

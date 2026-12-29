@@ -113,9 +113,25 @@ namespace Basis.BasisUI
         {
             PanelElementDescriptor desc = card.Descriptor;
             card.SetIcon(sprite, isAddressable);
+            ShowCardFallback(card, sprite == null);
+        }
+
+        /// <summary>
+        /// The plain white figure of a card without a picture. It stays off while a picture is on its way: a page full of them
+        /// lights up for a moment otherwise.
+        /// </summary>
+        internal static void ShowCardFallback(PanelButton card, bool value)
+        {
+            PanelElementDescriptor desc = card.Descriptor;
             RectTransform backdrop = desc.ContentParent;
-            if (backdrop == null || backdrop == desc.rectTransform) return;
-            if (backdrop.TryGetComponent(out Image fallback) && fallback != desc.IconImage) fallback.enabled = sprite == null;
+            if (backdrop == null || backdrop == desc.rectTransform)
+            {
+                return;
+            }
+            if (backdrop.TryGetComponent(out Image fallback) && fallback != desc.IconImage)
+            {
+                fallback.enabled = value;
+            }
         }
 
         internal static async void ApplyItemFace(PanelButton card, BasisDataStoreItemKeys.ItemKey item)
@@ -127,8 +143,9 @@ namespace Basis.BasisUI
                 return;
             }
             if (!CachedMetaData.TryGetMeta(item.Url ?? string.Empty, out CachedMetaData.CachedContent meta) || meta?.BasisBundleConnector == null) return;
+            ShowCardFallback(card, false);
             Sprite sprite = meta.CachedSprite != null ? meta.CachedSprite : await CachedMetaData.CreateSpriteFromMetaDataAsync(meta, item.Url);
-            if (card == null || sprite == null) return;
+            if (card == null) return;
             SetCardFace(card, sprite);
         }
 

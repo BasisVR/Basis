@@ -74,7 +74,7 @@ namespace Basis.Scripts.Networking
         }
 
         /// <summary>
-        /// Shout's opt-in toggle lives on the Admin tab, which is itself gated on
+        /// Shout's opt-in toggle stands in the audio settings, only for holders of
         /// <see cref="PermNodes.PermissionsView"/>. Check the permission here too rather than
         /// trusting the UI to be the only way in: a persisted pref outlives the permission that
         /// let someone set it, and a revoked admin would otherwise keep shouting.

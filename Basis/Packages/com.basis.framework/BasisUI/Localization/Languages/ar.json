@@ -1278,71 +1278,21 @@
     { "key": "settings.console.openLogsFolder.tooltip", "value": "افتح المجلد الذي تُحفظ فيه ملفات السجل على حاسوبك." },
     { "key": "settings.console.openCrashFolder.tooltip", "value": "افتح المجلد الذي تُخزَّن فيه كل تقارير التعطّل على حاسوبك." },
     { "key": "settings.admin.title.showAnnounceOnMenuBar.tooltip", "value": "أظهر خيار الإعلان على زر وضع الميكروفون في شريط قائمتك." },
-    { "key": "settings.admin.title.showAnnounceOnMenuBar.description", "value": "يضيف خيار الإعلان إلى زر وضع الميكروفون في شريط القائمة الرئيسية. معطّل افتراضيًا، فيبقى الزر مخفيًا حتى تفعّله هنا." },
-    { "key": "settings.admin.title.lockAvatars.tooltip", "value": "امنع الجميع عدا المشرفين من تحميل الأفاتارات على هذا الخادم." },
-    { "key": "settings.admin.title.lockAvatars.description", "value": "يمنع تحميل جميع الأفاتارات لغير المشرفين عبر الشبكة." },
-    { "key": "settings.admin.title.lockProps.tooltip", "value": "امنع الجميع عدا المشرفين من تحميل الأدوات على هذا الخادم." },
-    { "key": "settings.admin.title.lockProps.description", "value": "يمنع تحميل جميع الدعائم لغير المشرفين عبر الشبكة." },
-    { "key": "settings.admin.title.lockWorlds.tooltip", "value": "امنع الجميع عدا المشرفين من تحميل العوالم على هذا الخادم." },
-    { "key": "settings.admin.title.lockWorlds.description", "value": "يمنع تحميل جميع العوالم لغير المشرفين عبر الشبكة." },
-    { "key": "settings.admin.title.lockServerSharing.tooltip", "value": "امنع اللاعبين غير المشرفين من مشاركة إدخالات الخادم المحفوظة مع الآخرين." },
-    { "key": "settings.admin.title.lockServerSharing.description", "value": "يمنع اللاعبين غير المشرفين من مشاركة إدخالات الخوادم المحفوظة عبر نظام مشاركة المحتوى." },
-    { "key": "settings.admin.title.headlessAudioOff.tooltip", "value": "اكتم الصوت القادم من العملاء بلا واجهة المتصلين بهذا الخادم." },
-    { "key": "settings.admin.title.headlessAudioOff.description", "value": "يكتم عملاء BasisAudioClipPlayer بلا واجهة عبر الشبكة." },
-    { "key": "settings.admin.title.disallowHeadless.tooltip", "value": "اطرد العملاء بلا واجهة الحاليين وامنع أي جدد من الانضمام." },
-    { "key": "settings.admin.title.disallowHeadless.description", "value": "يفصل العملاء بلا واجهة المتصلين ويمنع اتصال عملاء جدد بلا واجهة أثناء تفعيله." },
-    { "key": "settings.admin.title.disableThirdPersonCamera.tooltip", "value": "أوقف كاميرا الشخص الثالث على سطح المكتب لكل لاعب متصل." },
-    { "key": "settings.admin.title.disableThirdPersonCamera.description", "value": "يعطّل كاميرا الشخص الثالث لسطح المكتب لجميع اللاعبين المتصلين، ويعيد كل من هو في وضع الشخص الثالث إلى منظور الشخص الأول." },
-    { "key": "settings.admin.title.stripAdditionalAvatarData.tooltip", "value": "أزل أشكال المزج والمعاملات المخصصة من مزامنة أفاتار كل لاعب." },
-    { "key": "settings.admin.title.stripAdditionalAvatarData.description", "value": "يزيل بيانات الأفاتار الإضافية (أشكال المزج، معاملات السلوك المخصص) من بث كل لاعب عبر الشبكة. تظل بيانات العضلات والموضع والدوران تتزامن كالمعتاد." },
     { "key": "settings.admin.opusFecLoss.tooltip", "value": "مقدار بيانات الصوت الإضافية المرسلة للتعافي من فقدان الحزم." },
-    { "key": "settings.admin.opusFecLoss.description", "value": "يضبط OPUS_SET_PACKET_LOSS_PERC على مُشفِّر الصوت لدى كل عميل. القيمة الأعلى تعني إنفاق معدل بت أكبر على بيانات FEC الزائدة، وتعافيًا أفضل عند فقد الحزم." },
     { "key": "settings.admin.opusBitrate.override.tooltip", "value": "يفرض معدل بت الصوت على مُرمِّز كل لاعب." },
-    { "key": "settings.admin.opusBitrate.override.description", "value": "يفرض معدل بت صوتي محدد لـ Opus على مُشفِّر كل عميل. عند الإيقاف يستخدم العملاء قيمتهم الافتراضية (32k). تظل تجاوزات معدل البت لكل مستخدم لها الأولوية." },
     { "key": "settings.admin.opusBitrate.tooltip", "value": "معدل بت الصوت الذي يرسل به كل لاعب أثناء تفعيل التجاوز." },
-    { "key": "settings.admin.opusBitrate.description", "value": "معدل البت (بت في الثانية) الذي يشفّر به كل عميل الصوت أثناء تفعيل التجاوز." },
     { "key": "settings.admin.maxMicrophoneRange.tooltip", "value": "حدّ أقصى مدى يمكن لصوت أي لاعب أن يُرسَل إليه، بالأمتار." },
-    { "key": "settings.admin.maxMicrophoneRange.description", "value": "أقصى مدى للميكروفون (إرسال الصوت) بالأمتار يمكن لأي عميل ضبطه. يُقيَّد شريط \"مدى الميكروفون\" والمدى الفعلي لكل عميل بهذه القيمة." },
     { "key": "settings.admin.maxHearingRange.tooltip", "value": "حدّ أقصى مدى يمكن لأي لاعب أن يسمع به الآخرين، بالأمتار." },
-    { "key": "settings.admin.maxHearingRange.description", "value": "أقصى مدى للسمع (استقبال الصوت) بالأمتار يمكن لأي عميل ضبطه. يُقيَّد شريط \"مدى السمع\" والمدى الفعلي لكل عميل بهذه القيمة." },
-    { "key": "settings.admin.title.disallowTaggingPeople.tooltip", "value": "امنع الصور من تضمين أسماء الأشخاص الموسومين وحدودهم الخارجية." },
-    { "key": "settings.admin.title.disallowTaggingPeople.description", "value": "يمنع تضمين أسماء الأشخاص وأطرهم في الصور." },
-    { "key": "settings.admin.title.disallowPerPersonDetails.tooltip", "value": "امنع الصور من تضمين اسم كل شخص ومنصته وموضعه." },
-    { "key": "settings.admin.title.disallowPerPersonDetails.description", "value": "يمنع تضمين اسم الأفاتار ومعرّف UUID والمنصة والمسافة والموضع ثلاثي الأبعاد لكل شخص." },
-    { "key": "settings.admin.title.disallowCameraSettingsExif.tooltip", "value": "امنع الصور من تضمين إعدادات الكاميرا مثل البعد البؤري وISO." },
-    { "key": "settings.admin.title.disallowCameraSettingsExif.description", "value": "يمنع تضمين البُعد البؤري وفتحة العدسة وسرعة الغالق و ISO." },
-    { "key": "settings.admin.title.disallowCaptureInfo.tooltip", "value": "امنع الصور من تضمين إصدار التطبيق وتاريخ الالتقاط." },
-    { "key": "settings.admin.title.disallowCaptureInfo.description", "value": "يمنع تضمين التطبيق/الإصدار وتاريخ الالتقاط." },
-    { "key": "settings.admin.title.disallowPhotographer.tooltip", "value": "امنع الصور من تضمين اسم المصوّر ومعرّفه." },
-    { "key": "settings.admin.title.disallowPhotographer.description", "value": "يمنع تضمين اسم المصوّر ومعرّف UUID الخاص به." },
-    { "key": "settings.admin.title.disallowWorldViewpoint.tooltip", "value": "امنع الصور من تضمين اسم العالم ووجهة نظر الكاميرا." },
-    { "key": "settings.admin.title.disallowWorldViewpoint.description", "value": "يمنع تضمين اسم العالم وموضع/دوران الكاميرا." },
     { "key": "settings.admin.title.serverName.tooltip", "value": "اسم الخادم العام الظاهر للاعبين في قائمة الخوادم." },
-    { "key": "settings.admin.title.serverName.description", "value": "الاسم العام الذي يُعاد إلى العملاء في قائمة الخوادم." },
-    { "key": "settings.admin.title.applyServerName.tooltip", "value": "احفظ اسم الخادم المكتوب وطبّقه على الخادم." },
     { "key": "settings.admin.title.motd.tooltip", "value": "رسالة يوم قصيرة تُعرض بجوار اسم الخادم." },
-    { "key": "settings.admin.title.motd.description", "value": "رسالة اليوم القصيرة المعروضة بجوار اسم الخادم. اتركها فارغة للمسح." },
-    { "key": "settings.admin.title.applyMotd.tooltip", "value": "احفظ رسالة اليوم المكتوبة وطبّقها على الخادم." },
-    { "key": "settings.admin.title.allowlistOnly.tooltip", "value": "اسمح فقط للاعبين المدرجين في قائمة السماح بالاتصال بهذا الخادم." },
-    { "key": "settings.admin.title.allowlistOnly.description", "value": "عند التفعيل، لا يمكن الاتصال إلا لمعرّفات UUID الموجودة في BasisAllowList.txt. يُحفظ الإعداد في config.xml." },
-    { "key": "settings.admin.title.rejoinLockOnly.tooltip", "value": "اقفل الخادم على اللاعبين المتصلين الآن — يمكنهم إعادة الانضمام، لكن لا يمكن لأي جديد الانضمام. لا يزال بإمكان المسؤولين الانضمام؛ يُمسح عند إعادة التشغيل." },
-    { "key": "settings.admin.title.rejoinLockOnly.description", "value": "يقفل الخادم على اللاعبين المتصلين الآن: يمكنهم قطع الاتصال والعودة، لكن لا يمكن لأحد جديد الانضمام. يستطيع المشرفون الانضمام دائمًا، وإعادة تشغيل الخادم تلغي ذلك. تفعيل قائمة السماح يعطّل هذا الخيار. يُحفظ في config.xml." },
-    { "key": "settings.admin.title.allowlistUuid.tooltip", "value": "معرّف اللاعب المراد إضافته إلى قائمة السماح أو إزالته منها." },
-    { "key": "settings.admin.title.allowlistUuid.description", "value": "معرّف UUID للاعب لإضافته إلى BasisAllowList.txt أو إزالته منه." },
     { "key": "settings.admin.title.addToAllowList.tooltip", "value": "أضف معرّف اللاعب المُدخل إلى قائمة سماح الخادم." },
     { "key": "settings.admin.title.removeFromAllowList.tooltip", "value": "أزل معرّف اللاعب المُدخل من قائمة سماح الخادم." },
     { "key": "settings.admin.title.requestAllLogs.tooltip", "value": "نزّل سجلات الخادم وتقارير التعطّل إلى جهازك." },
-    { "key": "settings.admin.title.requestAllLogs.description", "value": "يطلب من الخادم تجميع وإرسال كل السجلات وتقارير الأعطال. يتطلب صلاحية basis.admin.logs." },
     { "key": "settings.admin.title.beeUrl.tooltip", "value": "رابط تنزيل المحتوى الذي سيقدّمه الخادم للجميع." },
-    { "key": "settings.admin.title.beeUrl.description", "value": "رابط مباشر إلى ملف .bee الذي يجب أن يوزّعه الخادم. عند لصق نص مشاركة بصيغة url#password سيُقسَّم تلقائيًا." },
     { "key": "settings.admin.title.password.tooltip", "value": "كلمة مرور اختيارية لفتح حزم المحتوى المشفّرة." },
-    { "key": "settings.admin.title.password.description", "value": "كلمة مرور اختيارية لفك تشفير الحزم. اتركها فارغة إن لم توجد، أو إذا كان الرابط يحمل بالفعل جزء ‎#password." },
     { "key": "settings.admin.title.type.tooltip", "value": "تحت أي علامة تبويب في المكتبة سيظهر هذا الإدخال الافتراضي." },
-    { "key": "settings.admin.title.type.description", "value": "علامة تبويب المكتبة التي سيظهر فيها الإدخال. يُكتشف تلقائيًا من بيانات BEE الوصفية عند الإمكان؛ وتُستخدم هذه القائمة كخيار احتياطي للحزم القديمة فقط." },
     { "key": "settings.admin.title.addToServerDefaults.tooltip", "value": "أضف هذا الإدخال إلى افتراضيات الخادم المقدّمة لكل لاعب." },
-    { "key": "settings.admin.title.addToServerDefaults.description", "value": "يحفظ هذا الإدخال على الخادم ويدفعه إلى كل عميل متصل." },
     { "key": "settings.admin.title.removeFromServerDefaults.tooltip", "value": "أزل الإدخالات المطابقة من مكتبة الخادم الافتراضية للجميع." },
-    { "key": "settings.admin.title.removeFromServerDefaults.description", "value": "يحذف كل إدخالات المكتبة الافتراضية التي يطابق رابطها حقل رابط BEE أعلاه. يُحذف الإدخال من القرص ويُزال من كل عميل متصل." },
     { "key": "ui.search.label.tooltip", "value": "صفِّ قائمة اللاعبين بكتابة جزء من اسم لاعب." },
     { "key": "settings.admin.refreshPlayers.tooltip", "value": "أعد بناء قائمة اللاعبين لإظهار كل المتصلين حالياً." },
     { "key": "settings.admin.autoRefresh.tooltip", "value": "حدّث قائمة اللاعبين تلقائياً كلما انضم أحدهم أو غادر." },
@@ -1356,7 +1306,6 @@
     { "key": "settings.permissions.refresh.tooltip", "value": "اجلب أحدث مجموعات الأذونات وتعيينات المستخدمين من الخادم." },
     { "key": "menu.individualPlayer.groupName.tooltip", "value": "اسم مجموعة الأذونات المراد إنشاؤها أو حذفها." },
     { "key": "settings.permissions.createGroup.tooltip", "value": "أنشئ مجموعة أذونات جديدة باستخدام الاسم المُدخل أعلاه." },
-    { "key": "settings.permissions.deleteGroup.tooltip", "value": "احذف نهائياً مجموعة الأذونات المسمّاة من الخادم." },
     { "key": "settings.permissions.userUuid.tooltip", "value": "المعرّف الفريد للاعب الذي تريد تعيينه إلى مجموعة." },
     { "key": "settings.permissions.targetGroup.tooltip", "value": "اسم المجموعة المراد إضافة اللاعب إليها أو إزالته منها." },
     { "key": "settings.permissions.addUserToGroup.tooltip", "value": "أضف اللاعب المحدد إلى مجموعة الأذونات المختارة." },
@@ -1365,7 +1314,6 @@
     { "key": "menu.individualPlayer.permissionNode.tooltip", "value": "عُقدة الإذن المراد إضافتها إلى المجموعة أو إزالتها منها." },
     { "key": "settings.permissions.addNodeToGroup.tooltip", "value": "امنح عُقدة الإذن المحددة للمجموعة المختارة." },
     { "key": "settings.permissions.removeNodeFromGroup.tooltip", "value": "اسحب عُقدة الإذن المحددة من المجموعة المختارة." },
-    { "key": "settings.permissions.childGroup.tooltip", "value": "اسم المجموعة التي سترث من مجموعة أب." },
     { "key": "settings.permissions.parentGroup.tooltip", "value": "اسم المجموعة الأب التي تُورَّث أذوناتها." },
     { "key": "settings.permissions.addParentToGroup.tooltip", "value": "اجعل المجموعة الابن ترث الأذونات من المجموعة الأب." },
     { "key": "settings.permissions.removeParentFromGroup.tooltip", "value": "أوقف وراثة المجموعة الابن من المجموعة الأب." },
@@ -1437,62 +1385,35 @@
     { "key": "settings.admin.maxMicrophoneRange", "value": "أقصى مدى للميكروفون" },
     { "key": "settings.admin.maxHearingRange", "value": "أقصى مدى للسمع" },
     { "key": "settings.admin.title.lockPlayspaceMover", "value": "قفل محرّك مساحة اللعب" },
-    { "key": "settings.admin.title.lockPlayspaceMover.tooltip", "value": "امنع اللاعبين غير المسؤولين من إمساك مساحة لعبهم وسحبها. المسؤولون غير متأثرين." },
-    { "key": "settings.admin.title.lockPlayspaceMover.description", "value": "يمنع اللاعبين غير المشرفين من إمساك مساحة اللعب أو سحبها أو تدويرها أو تغيير حجمها باستخدام محرّك مساحة اللعب. لا يتأثر المشرفون." },
     { "key": "settings.admin.title.lockDirectConnect", "value": "قفل الاتصالات المباشرة" },
-    { "key": "settings.admin.title.lockDirectConnect.tooltip", "value": "امنع اللاعبين غير المسؤولين من فتح اتصالات مباشرة من الند للند. المسؤولون غير متأثرين." },
-    { "key": "settings.admin.title.lockDirectConnect.description", "value": "يمنع اللاعبين غير المشرفين من فتح اتصالات مباشرة (نِدّ لنِدّ)؛ يرفض الخادم التوسط لهم في اتصال P2P. لا يتأثر المشرفون." },
     { "key": "settings.admin.title.lockCilbox", "value": "قفل نصوص الأفاتار البرمجية (Cilbox)" },
-    { "key": "settings.admin.title.lockCilbox.tooltip", "value": "أزل كود Cilbox المعزول من الأفاتار أثناء تحميلها بحيث لا يمكن تشغيل نصوصها البرمجية. يسري على الأفاتار المُحمّلة أثناء تفعيل هذا؛ ومن حُمّل أفاتاره مسبقًا يحتفظ به حتى يعيد التحميل. المجسمات والعوالم غير متأثرة. المسؤولون غير مستثنين." },
-    { "key": "settings.admin.title.lockCilbox.description", "value": "أزل كود Cilbox المعزول من الأفاتار أثناء تحميلها بحيث لا يمكن تشغيل نصوصها البرمجية. يسري على الأفاتار المُحمّلة أثناء تفعيل هذا؛ ومن حُمّل أفاتاره مسبقًا يحتفظ به حتى يعيد التحميل. المجسمات والعوالم غير متأثرة. المسؤولون غير مستثنين." },
     { "key": "settings.admin.title.lockSharedImages", "value": "قفل الصور المشتركة" },
-    { "key": "settings.admin.title.lockSharedImages.tooltip", "value": "امنع اللاعبين غير المسؤولين من مشاركة صور جديدة، ومن استقبال الصور المشتركة أثناء تفعيل هذا. المسؤولون غير متأثرين." },
     { "key": "settings.admin.title.imageMaxResolution", "value": "أقصى دقة للصور المشتركة" },
     { "key": "settings.admin.title.imageMaxResolution.tooltip", "value": "أكبر ضلع يمكن أن تملكه الصورة المشتركة، من 1K (1024) إلى 16K (16384). تُصغَّر الصور الأكبر قبل المشاركة. اللاعبون الذين لا تستطيع بطاقة رسوماتهم حمل الحجم المختار يتخطون الصور الأكبر مما تدعمه. الافتراضي 4K." },
-    { "key": "settings.admin.title.lockSharedImages.description", "value": "امنع اللاعبين غير المسؤولين من مشاركة صور جديدة، ومن استقبال الصور المشتركة أثناء تفعيل هذا. المسؤولون غير متأثرين." },
     { "key": "settings.admin.title.lockGifs", "value": "قفل ملفات GIF" },
-    { "key": "settings.admin.title.lockGifs.tooltip", "value": "يمنع تحريك ملفات GIF للاعبين من غير المشرفين. يرون الإطار الأول لكل GIF، ويستأنف التحريك عند إيقاف هذا الخيار. المشرفون غير متأثرين." },
-    { "key": "settings.admin.title.lockGifs.description", "value": "يمنع تحريك ملفات GIF للاعبين من غير المشرفين: يعرض كل GIF إطاره الأول، وتبقى ملفات GIF التي يشاركونها ثابتة حتى يُرفع القفل، ويتوقف الخادم عن ترحيل بيانات تحريك GIF منهم. يستأنف التحريك عند إيقاف هذا الخيار. المشرفون غير متأثرين." },
     { "key": "settings.admin.title.lockTextChat", "value": "قفل الدردشة النصية" },
-    { "key": "settings.admin.title.lockTextChat.tooltip", "value": "يمنع اللاعبين من غير المشرفين من إرسال الدردشة النصية ومن إظهار مؤشر الكتابة. يُطبَّق من جانب الخادم. المشرفون غير متأثرين." },
-    { "key": "settings.admin.title.lockTextChat.description", "value": "يمنع اللاعبين من غير المشرفين من إرسال الدردشة النصية ومن إظهار مؤشر الكتابة. يُطبَّق من جانب الخادم، فلا يستطيع عميل معدَّل تجاوزه. تبقى الرسائل الظاهرة على الشاشة حتى تنتهي مهلتها. المشرفون غير متأثرين." },
     { "key": "settings.admin.title.lockVoiceChat", "value": "قفل الدردشة الصوتية" },
-    { "key": "settings.admin.title.lockVoiceChat.tooltip", "value": "يمنع اللاعبين من غير المشرفين من بث الصوت، بما في ذلك الصياح والاتصال المباشر. يُطبَّق من جانب الخادم. المشرفون غير متأثرين." },
-    { "key": "settings.admin.title.lockVoiceChat.description", "value": "يمنع اللاعبين من غير المشرفين من بث الصوت، بما في ذلك الصياح والاتصال المباشر. يُطبَّق من جانب الخادم، فلا يستطيع عميل معدَّل تجاوزه. المشرفون غير متأثرين." },
     { "key": "settings.admin.title.lockMediaPlayer", "value": "قفل مشغّلات الوسائط" },
-    { "key": "settings.admin.title.lockMediaPlayer.tooltip", "value": "يمنع اللاعبين من غير المشرفين من تحميل عناوين URL جديدة لمشغّل الوسائط ومن قبول ما يُشارَك منها أثناء تفعيل هذا الخيار. تستمر الوسائط قيد التشغيل بالفعل. المشرفون غير متأثرين." },
-    { "key": "settings.admin.title.lockMediaPlayer.description", "value": "يمنع اللاعبين من غير المشرفين من تحميل عناوين URL جديدة لمشغّل الوسائط ومن قبول ما يُشارَك منها أثناء تفعيل هذا الخيار. تستمر الوسائط قيد التشغيل بالفعل إلى أن يجري استبدالها. المشرفون غير متأثرين." },
     { "key": "settings.admin.title.lockVideoClips", "value": "قفل مقاطع الفيديو" },
-    { "key": "settings.admin.title.lockVideoClips.tooltip", "value": "يمنع اللاعبين غير المشرفين من مشاركة ملفات الفيديو التي يلصقونها أو يسحبونها إلى العالم. تستمر المقاطع التي وصلت بالفعل في التشغيل. لا يتأثر المشرفون." },
     { "key": "settings.admin.title.videoClipMaxSize", "value": "الحد الأقصى لحجم المقاطع المشتركة" },
     { "key": "settings.admin.title.videoClipMaxSize.tooltip", "value": "أكبر ملف فيديو أو صوت يمكن للاعبين لصقه أو إفلاته في العالم، من 16 ميغابايت إلى 1 غيغابايت. تُرفض الملفات الأكبر عند المشاركة، ويتخطى اللاعبون المقاطع الأكبر من هذا الحجم. تستغرق المقاطع الكبيرة وقتًا أطول للوصول إلى الجميع وتستهلك عرض نطاق أكبر من الخادم. الافتراضي 96 ميغابايت." },
     { "key": "settings.admin.title.videoClipMaxPerPlayer", "value": "الحد الأقصى للمقاطع المشتركة لكل لاعب" },
     { "key": "settings.admin.title.videoClipMaxPerPlayer.tooltip", "value": "عدد مقاطع الفيديو أو الصوت التي يمكن لكل لاعب مشاركتها في الوقت نفسه، من 1 إلى 16. بعد ذلك يجب على اللاعب إزالة مقطع ليشارك آخر. كل مقطع قيد التشغيل يستهلك من عرض النطاق ومعدل الإطارات لدى المشاهدين. الافتراضي 3." },
     { "key": "settings.admin.title.lockCameraCapture", "value": "قفل التقاط الكاميرا" },
-    { "key": "settings.admin.title.lockCameraCapture.tooltip", "value": "يمنع اللاعبين من غير المشرفين من التقاط الصور بالكاميرا المحمولة. وهو منفصل عن سياسة بيانات الصور الوصفية التي تكتفي بإزالة البيانات من الصور التي تُلتقط فعلًا. المشرفون غير متأثرين." },
-    { "key": "settings.admin.title.lockCameraCapture.description", "value": "يمنع اللاعبين من غير المشرفين من التقاط الصور بالكاميرا المحمولة. وهو منفصل عن سياسة بيانات الصور الوصفية أدناه التي تكتفي بإزالة البيانات من الصور التي تُلتقط فعلًا. المشرفون غير متأثرين." },
     { "key": "settings.admin.title.lockPropGrabbing", "value": "قفل الإمساك بالمجسمات" },
-    { "key": "settings.admin.title.lockPropGrabbing.tooltip", "value": "يمنع اللاعبين من غير المشرفين من التقاط المجسمات أو الإمساك بها. وهو منفصل عن قفل المجسمات الذي يمنع بدلًا من ذلك تحميل مجسمات جديدة. المشرفون غير متأثرين." },
-    { "key": "settings.admin.title.lockPropGrabbing.description", "value": "يمنع اللاعبين من غير المشرفين من التقاط المجسمات أو الإمساك بها. وهو منفصل عن قفل المجسمات أعلاه الذي يمنع تحميل مجسمات جديدة بدلًا من التعامل مع الموجودة بالفعل. المشرفون غير متأثرين." },
     { "key": "settings.admin.title.safeDisplayNames", "value": "أسماء عرض آمنة" },
-    { "key": "settings.admin.title.safeDisplayNames.tooltip", "value": "أظهر أسماء اللاعبين الآخرين كنص عادي، مع إزالة تنسيق النص المنسق. ينطبق على الجميع، بمن فيهم المسؤولون." },
-    { "key": "settings.admin.title.safeDisplayNames.description", "value": "يعرض اسم كل لاعب كنص عادي، مزيلًا وسوم النص المنسق مثل الحجم واللون والإزاحة. فعّل هذا إذا كانت الأسماء تُستخدم للرسم فوق عرضك. ينطبق على الجميع، بمن فيهم المسؤولون، لأنه يتحكم بما يُعرض لك لا بما يجوز للآخرين فعله." },
     { "key": "settings.admin.title.remoteEndEffectorIK", "value": "IK المُنفّذ الطرفي البعيد" },
     { "key": "settings.admin.title.remoteEndEffectorIK.tooltip", "value": "يطبّق IK بعظمتين على أيدي وأقدام الأفاتار البعيدة المتتبَّعة لتثبيتها على أهداف العالم المُرسَلة فتتوقف عن الانزلاق. مفعّل افتراضياً؛ أوقفه للرجوع إلى تشغيل FK خالص للجميع." },
-    { "key": "settings.admin.title.remoteEndEffectorIK.description", "value": "تُطبَّق حركية عكسية ثنائية العظام على أيدي وأقدام الأفاتارات البعيدة المتتبَّعة لتثبيتها على أهدافها العالمية المرسلة فتتوقف عن الانزلاق. مفعّل افتراضيًا؛ عطّله لجعل كل العملاء يعودون إلى تشغيل FK خالص للأفاتارات البعيدة." },
     { "key": "settings.admin.minAvatarHeight", "value": "أدنى ارتفاع للأفاتار" },
     { "key": "settings.admin.minAvatarHeight.tooltip", "value": "أصغر ارتفاع عين أفاتار يمكن للاعبين غير المسؤولين التحجيم إليه. 0.1 م = بلا حد أدنى فعليًا." },
-    { "key": "settings.admin.minAvatarHeight.description", "value": "أصغر ارتفاع لعين الأفاتار (بالأمتار) يمكن للاعب غير مشرف التحجيم إليه؛ يُرفع مقياس الأفاتار إلى هذه القيمة. 0.1 يعني عمليًا بلا حد أدنى. يتجاوزه المشرفون." },
     { "key": "settings.admin.maxAvatarHeight", "value": "أقصى ارتفاع للأفاتار" },
     { "key": "settings.admin.maxAvatarHeight.tooltip", "value": "أكبر ارتفاع عين أفاتار يمكن للاعبين غير المسؤولين التحجيم إليه. 100 م = بلا حد أقصى فعليًا." },
-    { "key": "settings.admin.maxAvatarHeight.description", "value": "أكبر ارتفاع لعين الأفاتار (بالأمتار) يمكن للاعب غير مشرف التحجيم إليه؛ يُخفض مقياس الأفاتار إلى هذه القيمة. 100 يعني عمليًا بلا حد أقصى. يتجاوزه المشرفون." },
     { "key": "settings.admin.title.resourceLimits", "value": "حدود الموارد" },
     { "key": "settings.admin.title.networkProtection", "value": "حماية الشبكة" },
-    { "key": "settings.admin.networkProtection.description", "value": "حدود تحمي هذا الخادم من فيض الاتصالات وإساءة الاستخدام. تُطبَّق التغييرات فورًا وتُحفظ في إعدادات الخادم." },
+    { "key": "settings.admin.networkProtection.description", "value": "حدود تحمي هذا الخادم من سيول الاتصالات وإساءة الاستخدام." },
     { "key": "settings.admin.networkProtection.empty", "value": "انضم إلى هذا الخادم بصلاحية تعديل الإعدادات لرؤية هذه الخيارات." },
     { "key": "settings.admin.title.maxContentSpheresPerPlayer", "value": "أقصى عدد لمجالات المحتوى لكل لاعب" },
     { "key": "settings.admin.title.maxContentSpheresPerPlayer.description", "value": "أقصى عدد لمجالات مشاركة المحتوى النشطة التي يمكن أن يمتلكها لاعب واحد في وقت واحد." },
-    { "key": "settings.admin.title.applyResourceLimits", "value": "تطبيق حدود الموارد" },
     { "key": "settings.admin.title.avatarReductionSystem", "value": "نظام تقليل الأفاتار" },
     { "key": "settings.admin.title.imageBandwidth", "value": "عرض نطاق الصور وGIF" },
     { "key": "settings.admin.title.imageUploadMbps", "value": "الرفع (ميغابت/ث لكل مشارِك)" },
@@ -1523,15 +1444,12 @@
     { "key": "settings.admin.title.bundleMinBytes.description", "value": "أدنى حجم للحزمة غير المضغوطة بالبايت قبل محاولة الضغط بـ LZ4." },
     { "key": "settings.admin.title.bsrProfiling", "value": "تحليل أداء BSR" },
     { "key": "settings.admin.title.bsrProfiling.description", "value": "يفعّل عدادات تحليل أداء نظام التقليل على الخادم." },
-    { "key": "settings.admin.title.applyReductionSettings", "value": "تطبيق إعدادات التقليل" },
-    { "key": "settings.admin.title.announce", "value": "إعلان" },
     { "key": "settings.admin.title.audioModes", "value": "أوضاع الصوت" },
     { "key": "settings.admin.title.showAnnounceOnMenuBar", "value": "إظهار الإعلان في شريط القائمة" },
     { "key": "settings.admin.title.serverLogs", "value": "سجلات الخادم" },
     { "key": "settings.admin.title.requestAllLogs", "value": "طلب كل السجلات" },
     { "key": "settings.admin.title.resetAllLogs", "value": "إعادة تعيين كل السجلات" },
     { "key": "settings.admin.title.resetAllLogs.tooltip", "value": "احذف نهائيًا سجلات الخادم وتقارير الأعطال." },
-    { "key": "settings.admin.title.resetAllLogs.description", "value": "يحذف نهائيًا كل سجلات الخادم وتقارير الأعطال. لا يمكن التراجع عن هذا. يتطلب صلاحية basis.admin.logs." },
     { "key": "menu.main.title", "value": "القائمة الرئيسية" },
 
     { "key": "menu.group.props", "value": "المجسمات" },
@@ -2258,25 +2176,20 @@
     { "key": "camera.showGuides", "value": "إظهار أدلة التأطير" },
     { "key": "camera.showGuides.description", "value": "يرسم المنطقة الحرة ومنطقة الحد ونقطة الهدف فوق المعاينة، حتى يمكن ضبط أرقام التأطير بالنظر." },
     { "key": "settings.admin.apply", "value": "تطبيق" },
-    { "key": "settings.admin.apply.tooltip", "value": "يرسل تعديلات هذا القسم إلى الخادم ويحفظها في إعدادات الخادم." },
-    { "key": "settings.admin.apply.nothingToSave", "value": "لا توجد تغييرات غير محفوظة في هذا القسم." },
-    { "key": "settings.admin.unsavedSuffix", "value": "(غير محفوظ)" },
+    { "key": "settings.admin.apply.tooltip", "value": "يرسل كل التغييرات إلى الخادم الذي يحفظها." },
     { "key": "settings.admin.title.voiceAudioLimits", "value": "حدود الصوت والصوتيات" },
     { "key": "settings.admin.title.avatarLimits", "value": "حدود الأفاتارات" },
     { "key": "settings.admin.title.locomotionPolicy", "value": "حركة المثيل" },
     { "key": "settings.admin.title.locomotionPolicy.description", "value": "قيم الحركة التي يعمل بها كل لاعب في هذا المثيل. تحفظ على الخادم وترسل إلى كل لاعب عند انضمامه، بحيث يحصل عليها أيضا كل من ينضم لاحقا. اترك الحقل معطلا للسماح للاعبين بالاحتفاظ بقيمتهم الخاصة. يظل تجاوز المراقب على لاعب واحد أقوى من هذا الإعداد." },
     { "key": "settings.admin.opusFrameDuration", "value": "مدة إطار Opus" },
     { "key": "settings.admin.opusFrameDuration.tooltip", "value": "مقدار الصوت الذي يحزمه كل عميل في حزمة صوتية واحدة." },
-    { "key": "settings.admin.opusFrameDuration.description", "value": "الإطارات الأطول تقلّل حِمل الحزم واستهلاك النطاق، لكنها تضيف القدر نفسه من زمن الاستجابة إلى كل تدفق صوتي. المدعوم فقط 20 ms و40 ms." },
     { "key": "settings.admin.title.joinRestriction", "value": "تقييد الانضمام" },
     { "key": "settings.admin.title.joinRestriction.tooltip", "value": "من يُسمح له بالاتصال بهذا الخادم." },
-    { "key": "settings.admin.title.joinRestriction.description", "value": "«عادي» يسمح بانضمام أي شخص غير محظور. «قائمة السماح فقط» لا يقبل إلا معرّفات UUID الموجودة في BasisAllowList.txt. «إعادة الانضمام فقط» لا يقبل إلا اللاعبين الذين كانوا حاضرين عند ضبط الوضع، فيبقى الحدث الجاري مغلقًا دون حظر أحد." },
     { "key": "settings.admin.joinRestriction.normal", "value": "عادي" },
     { "key": "settings.admin.joinRestriction.allowList", "value": "قائمة السماح فقط" },
     { "key": "settings.admin.joinRestriction.rejoinOnly", "value": "إعادة الانضمام فقط" },
     { "key": "settings.admin.title.crashReporting", "value": "تقارير أعطال العملاء" },
     { "key": "settings.admin.title.crashReporting.tooltip", "value": "يسمح للعملاء المتصلين بإرسال أخطائهم واستثناءاتهم إلى هذا الخادم." },
-    { "key": "settings.admin.title.crashReporting.description", "value": "متوقف افتراضيًا. عند التفعيل يبلّغ العملاء عن الأخطاء غير المعالَجة فتُحفظ في مجلد CrashReports الخاص بالخادم إلى جانب أخطائه." },
     { "key": "settings.admin.unIpBanUuid", "value": "إزالة حظر IP ‏(UUID)" },
     { "key": "settings.admin.unIpBanUuid.tooltip", "value": "يرفع حظر IP المسجَّل على معرّف UUID هذا. أما رفع الحظر العادي فيُبقي العنوان محجوبًا." },
     { "key": "settings.admin.playerVoice", "value": "صوت اللاعب" },
@@ -2809,6 +2722,394 @@
     { "key": "settings.tab.nameplates", "value": "لوحات الأسماء" },
     { "key": "settings.tab.myavatar", "value": "أفاتاري" },
     { "key": "settings.tab.downloadsurls", "value": "التنزيلات والروابط" },
+    {
+      "key": "settings.admin.section.server",
+      "value": "الخادم"
+    },
+    {
+      "key": "settings.admin.section.locks",
+      "value": "الأقفال"
+    },
+    {
+      "key": "settings.admin.section.limits",
+      "value": "الحدود"
+    },
+    {
+      "key": "settings.admin.section.movement",
+      "value": "قواعد الحركة"
+    },
+    {
+      "key": "settings.admin.section.people",
+      "value": "الأشخاص"
+    },
+    {
+      "key": "settings.admin.section.rates",
+      "value": "معدلات إرسال الأفاتار"
+    },
+    {
+      "key": "settings.admin.section.voice",
+      "value": "جودة الصوت"
+    },
+    {
+      "key": "settings.admin.server.motd",
+      "value": "رسالة اليوم"
+    },
+    {
+      "key": "settings.admin.server.playerLimit",
+      "value": "حد اللاعبين"
+    },
+    {
+      "key": "settings.admin.server.whoMayJoin",
+      "value": "من يمكنه الانضمام"
+    },
+    {
+      "key": "settings.admin.limits.orbs",
+      "value": "الكرات المشتركة لكل لاعب"
+    },
+    {
+      "key": "settings.admin.limits.orbStay",
+      "value": "بقاء الكرات بعد المغادرة"
+    },
+    {
+      "key": "settings.admin.limits.orbVanish",
+      "value": "اختفاء الكرات بعد"
+    },
+    {
+      "key": "settings.admin.voice.packetLoss",
+      "value": "الحماية من فقدان الحزم"
+    },
+    {
+      "key": "settings.admin.voice.packetLength",
+      "value": "طول حزمة الصوت"
+    },
+    {
+      "key": "settings.admin.locks.joining",
+      "value": "الانضمام وبلا واجهة"
+    },
+    {
+      "key": "settings.admin.locks.avatars",
+      "value": "الأفاتارات"
+    },
+    {
+      "key": "settings.admin.locks.props",
+      "value": "المجسمات والعوالم"
+    },
+    {
+      "key": "settings.admin.locks.media",
+      "value": "الصور والوسائط"
+    },
+    {
+      "key": "settings.admin.locks.chat",
+      "value": "الصوت والدردشة"
+    },
+    {
+      "key": "settings.admin.locks.movement",
+      "value": "الحركة والكاميرا"
+    },
+    {
+      "key": "settings.admin.locks.photos",
+      "value": "تفاصيل الصور"
+    },
+    {
+      "key": "settings.admin.locked",
+      "value": "المقفل: {0}"
+    },
+    {
+      "key": "settings.admin.person",
+      "value": "الشخص"
+    },
+    {
+      "key": "settings.admin.person.tooltip",
+      "value": "شخص موجود هنا، أو أي شخص عبر UUID الخاص به."
+    },
+    {
+      "key": "settings.admin.pick",
+      "value": "اختر"
+    },
+    {
+      "key": "settings.admin.onTheList",
+      "value": "في القائمة"
+    },
+    {
+      "key": "settings.admin.group",
+      "value": "المجموعة"
+    },
+    {
+      "key": "settings.admin.newGroup",
+      "value": "اسم المجموعة الجديدة"
+    },
+    {
+      "key": "settings.admin.newGroup.tooltip",
+      "value": "اسم المجموعة المراد إنشاؤها."
+    },
+    {
+      "key": "settings.admin.deleteGroup.tooltip",
+      "value": "يحذف المجموعة المختارة أعلاه من الخادم."
+    },
+    {
+      "key": "settings.admin.typeValue",
+      "value": "اكتب قيمة"
+    },
+    {
+      "key": "settings.admin.typedValue",
+      "value": "القيمة"
+    },
+    {
+      "key": "settings.admin.typeNumber",
+      "value": "أدخل رقمًا بين {0} و{1}."
+    },
+    {
+      "key": "settings.admin.typeAtLeast",
+      "value": "أدخل رقمًا لا يقل عن {0}."
+    },
+    {
+      "key": "settings.admin.showsValue",
+      "value": "يعرض قيمته أثناء تفعيله."
+    },
+    {
+      "key": "settings.admin.onServer",
+      "value": "على الخادم: {0}"
+    },
+    {
+      "key": "settings.admin.changedMeanwhile",
+      "value": "تغيّر على الخادم في هذه الأثناء: {0}"
+    },
+    {
+      "key": "settings.admin.notApplied",
+      "value": "غير مطبّق: {0}"
+    },
+    {
+      "key": "settings.admin.sending",
+      "value": "جارٍ الإرسال..."
+    },
+    {
+      "key": "settings.admin.undo",
+      "value": "تراجع"
+    },
+    {
+      "key": "settings.admin.undo.tooltip",
+      "value": "يعيد كل التغييرات إلى ما هو على الخادم."
+    },
+    {
+      "key": "settings.admin.notTaken",
+      "value": "لم يقبل الخادم: {0}"
+    },
+    {
+      "key": "settings.admin.lost.connection",
+      "value": "انقطع الاتصال بالخادم. لم يُحفظ: {0}"
+    },
+    {
+      "key": "settings.admin.lost.permission",
+      "value": "لم يعد مسموحًا لك بتغيير هذا. لم يُحفظ: {0}"
+    },
+    {
+      "key": "settings.admin.leave.title",
+      "value": "حفظ التغييرات؟"
+    },
+    {
+      "key": "settings.admin.leave.titleOne",
+      "value": "حفظ {0}؟"
+    },
+    {
+      "key": "settings.admin.leave.body",
+      "value": "هذه التغييرات ليست على الخادم بعد."
+    },
+    {
+      "key": "settings.admin.leave.drop",
+      "value": "عدم الحفظ"
+    },
+    {
+      "key": "settings.admin.leave.keep",
+      "value": "متابعة التعديل"
+    },
+    {
+      "key": "settings.admin.leave.fromTo",
+      "value": "من {0} إلى {1}"
+    },
+    {
+      "key": "settings.admin.leave.more",
+      "value": "و{0} أخرى"
+    },
+    {
+      "key": "settings.admin.lock.on",
+      "value": "مفعّل: {0} {1}"
+    },
+    {
+      "key": "settings.admin.lock.admins",
+      "value": "المشرفون غير متأثرين."
+    },
+    {
+      "key": "settings.admin.lock.everybody",
+      "value": "يسري على الجميع، حتى المشرفين."
+    },
+    {
+      "key": "settings.admin.lock.bypass",
+      "value": "غير متأثرين: اللاعبون ذوو الإذن {0}."
+    },
+    {
+      "key": "settings.admin.title.lockHeadlessAudio",
+      "value": "قفل صوت الوضع بلا واجهة"
+    },
+    {
+      "key": "settings.admin.title.lockHeadlessPlayers",
+      "value": "قفل اللاعبين بلا واجهة"
+    },
+    {
+      "key": "settings.admin.title.lockThirdPersonCamera",
+      "value": "قفل كاميرا الشخص الثالث"
+    },
+    {
+      "key": "settings.admin.title.lockExtraAvatarData",
+      "value": "قفل بيانات الأفاتار الإضافية"
+    },
+    {
+      "key": "settings.admin.title.lockStyledNames",
+      "value": "قفل الأسماء المنسّقة"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoTags",
+      "value": "قفل الوسوم في الصور"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoPeople",
+      "value": "قفل تفاصيل الأشخاص في الصور"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoCamera",
+      "value": "قفل تفاصيل الكاميرا في الصور"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoCapture",
+      "value": "قفل التاريخ والإصدار في الصور"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoPhotographer",
+      "value": "قفل المصوّر في الصور"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoWorld",
+      "value": "قفل العالم في الصور"
+    },
+    {
+      "key": "settings.admin.lock.lockServerSharing.on",
+      "value": "لا يمكن للاعبين مشاركة الخوادم المحفوظة."
+    },
+    {
+      "key": "settings.admin.lock.lockHeadlessAudio.on",
+      "value": "لا يصدر اللاعبون بلا واجهة أي صوت."
+    },
+    {
+      "key": "settings.admin.lock.lockHeadlessPlayers.on",
+      "value": "يُفصل اللاعبون بلا واجهة ولا يمكنهم الانضمام."
+    },
+    {
+      "key": "settings.admin.lock.lockDirectConnect.on",
+      "value": "لا يمكن للاعبين فتح اتصالات مباشرة بينهم."
+    },
+    {
+      "key": "settings.admin.lock.lockAvatars.on",
+      "value": "لا يمكن للاعبين تحميل الأفاتارات."
+    },
+    {
+      "key": "settings.admin.lock.lockCilbox.on",
+      "value": "لا تعمل نصوص الأفاتار البرمجية. الأفاتارات المحمّلة مسبقًا تحتفظ بها حتى إعادة تحميلها."
+    },
+    {
+      "key": "settings.admin.lock.lockAvatarHosting.on",
+      "value": "لا يمكن للاعبين مشاركة أفاتار من ملف على حاسوبهم، ويتوقف ما يشاركونه حاليًا."
+    },
+    {
+      "key": "settings.admin.lock.lockAvatarShareRequests.on",
+      "value": "لا يمكن للاعبين أن يطلبوا من غيرهم مشاركة أفاتار تعذّر عليهم تنزيله."
+    },
+    {
+      "key": "settings.admin.lock.lockExtraAvatarData.on",
+      "value": "لا تُرسل حركات الوجه وقيم الأفاتار الخاصة إلى الآخرين."
+    },
+    {
+      "key": "settings.admin.lock.lockProps.on",
+      "value": "لا يمكن للاعبين تحميل المجسمات."
+    },
+    {
+      "key": "settings.admin.lock.lockWorlds.on",
+      "value": "لا يمكن للاعبين تحميل العوالم."
+    },
+    {
+      "key": "settings.admin.lock.lockPropGrabbing.on",
+      "value": "لا يمكن للاعبين التقاط المجسمات."
+    },
+    {
+      "key": "settings.admin.lock.lockContentRemoval.on",
+      "value": "لا يمكن إزالة شيء إلا لمن شاركه أو أنشأه. عند الإيقاف: يمكن لأي شخص ذلك، باستثناء ما يخص لاعبًا محميًا."
+    },
+    {
+      "key": "settings.admin.lock.lockSharedImages.on",
+      "value": "لا يمكن للاعبين مشاركة الصور ولا يستقبلون الصور الجديدة."
+    },
+    {
+      "key": "settings.admin.lock.lockGifs.on",
+      "value": "تتوقف ملفات GIF عند صورتها الأولى."
+    },
+    {
+      "key": "settings.admin.lock.lockMediaPlayer.on",
+      "value": "لا يمكن للاعبين تحميل روابط وسائط جديدة. ما يعمل حاليًا يستمر."
+    },
+    {
+      "key": "settings.admin.lock.lockVideoClips.on",
+      "value": "لا يمكن للاعبين مشاركة ملفات الفيديو والصوت. المقاطع الموجودة تستمر."
+    },
+    {
+      "key": "settings.admin.lock.lockExternalLinks.on",
+      "value": "لا يمكن للعوالم والمجسمات أن تطلب فتح صفحة ويب. الروابط المشتركة ككرات ما زالت تعمل."
+    },
+    {
+      "key": "settings.admin.lock.lockTextChat.on",
+      "value": "لا يمكن للاعبين إرسال الدردشة النصية."
+    },
+    {
+      "key": "settings.admin.lock.lockVoiceChat.on",
+      "value": "لا يمكن للاعبين التحدث أو الصراخ أو استخدام الصوت عبر الاتصالات المباشرة."
+    },
+    {
+      "key": "settings.admin.lock.lockStyledNames.on",
+      "value": "تظهر الأسماء كنص عادي بلا ألوان أو أحجام."
+    },
+    {
+      "key": "settings.admin.lock.lockPlayspaceMover.on",
+      "value": "لا يمكن للاعبين الإمساك بمساحة لعبهم وسحبها."
+    },
+    {
+      "key": "settings.admin.lock.lockThirdPersonCamera.on",
+      "value": "لا يمكن لأحد استخدام كاميرا الشخص الثالث على سطح المكتب."
+    },
+    {
+      "key": "settings.admin.lock.lockCameraCapture.on",
+      "value": "لا يمكن للاعبين التقاط الصور بالكاميرا المحمولة."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoTags.on",
+      "value": "لا تحفظ الصور من يظهر فيها وأين."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoPeople.on",
+      "value": "لا تحفظ الصور أفاتار الأشخاص ومعرّفهم ومنصتهم وموقعهم."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoCamera.on",
+      "value": "لا تحفظ الصور إعدادات الكاميرا مثل البعد البؤري وISO."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoCapture.on",
+      "value": "لا تحفظ الصور إصدار التطبيق والتاريخ."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoPhotographer.on",
+      "value": "لا تحفظ الصور من التقطها."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoWorld.on",
+      "value": "لا تحفظ الصور اسم العالم وموقع الكاميرا."
+    },
     { "key": "settings.tab.admin", "value": "المشرف" },
     { "key": "settings.tab.moderator", "value": "المراقب" },
     { "key": "settings.tab.uistyle", "value": "نمط الواجهة" },
@@ -4502,7 +4803,6 @@
     { "key": "settings.network.serverMetadata", "value": "بيانات الخادم الوصفية" },
 
     { "key": "settings.admin.title", "value": "الإشراف والإدارة" },
-    { "key": "settings.admin.description", "value": "أدوات الإشراف والأدوات السريعة." },
     { "key": "settings.admin.target", "value": "الهدف" },
     { "key": "settings.admin.uuidTarget", "value": "UUID / الهدف" },
     { "key": "settings.admin.reason", "value": "السبب / الرسالة" },
@@ -4510,35 +4810,22 @@
     { "key": "settings.admin.unbanUuid", "value": "إلغاء الحظر (UUID)" },
     { "key": "settings.admin.sendAll", "value": "إرسال رسالة للجميع" },
 
-    { "key": "settings.permissions.status", "value": "الحالة" },
-    { "key": "settings.permissions.status.description", "value": "طلب أحدث بيانات الأذونات من الخادم." },
     { "key": "settings.permissions.refresh", "value": "تحديث الأذونات" },
-    { "key": "settings.permissions.refresh.description", "value": "يجلب لقطة الأذونات الحالية من الخادم." },
-    { "key": "settings.permissions.groups.description", "value": "مجموعات الأذونات المعرّفة على الخادم." },
     { "key": "settings.permissions.users", "value": "المستخدمون" },
-    { "key": "settings.permissions.users.description", "value": "المستخدمون الذين لديهم إدخالات أذونات صريحة." },
     { "key": "settings.permissions.adminActions", "value": "إجراءات المشرف" },
-    { "key": "settings.permissions.adminActions.description", "value": "يتطلب صلاحيات المشرف. إنشاء أو حذف المجموعات، تعيين المستخدمين." },
-    { "key": "settings.permissions.groupName.description", "value": "اسم المجموعة الجديدة، أو المجموعة المراد حذفها." },
     { "key": "settings.permissions.createGroup", "value": "إنشاء مجموعة" },
     { "key": "settings.permissions.deleteGroup", "value": "حذف مجموعة" },
     { "key": "settings.permissions.deleteGroup.title", "value": "حذف المجموعة؟" },
     { "key": "settings.permissions.deleteGroup.confirm", "value": "هل أنت متأكد من أنك تريد حذف المجموعة '{0}'؟ سيؤدي ذلك إلى إزالتها من جميع المستخدمين." },
     { "key": "settings.permissions.userUuid", "value": "UUID المستخدم" },
-    { "key": "settings.permissions.userUuid.description", "value": "UUID للمستخدم المراد تعيينه/إزالته من مجموعة." },
     { "key": "settings.permissions.targetGroup", "value": "المجموعة المستهدفة" },
-    { "key": "settings.permissions.targetGroup.description", "value": "المجموعة لإضافة/إزالة المستخدم منها." },
     { "key": "settings.permissions.addUserToGroup", "value": "إضافة مستخدم إلى المجموعة" },
     { "key": "settings.permissions.removeUserFromGroup", "value": "إزالة مستخدم من المجموعة" },
     { "key": "settings.permissions.nodeGroup", "value": "المجموعة (لتعديل العقدة)" },
-    { "key": "settings.permissions.nodeGroup.description", "value": "المجموعة لإضافة/إزالة عقدة إذن منها." },
-    { "key": "settings.permissions.permissionNode.description", "value": "مثال: basis.resource.load، basis.server.stats، * (حرف بدل)" },
     { "key": "settings.permissions.addNodeToGroup", "value": "إضافة عقدة إلى المجموعة" },
     { "key": "settings.permissions.removeNodeFromGroup", "value": "إزالة عقدة من المجموعة" },
     { "key": "settings.permissions.childGroup", "value": "المجموعة الفرعية" },
-    { "key": "settings.permissions.childGroup.description", "value": "المجموعة التي ترث من المجموعة الأم." },
     { "key": "settings.permissions.parentGroup", "value": "المجموعة الأم" },
-    { "key": "settings.permissions.parentGroup.description", "value": "المجموعة لوراثة الأذونات منها." },
     { "key": "settings.permissions.addParentToGroup", "value": "إضافة مجموعة أم إلى المجموعة" },
     { "key": "settings.permissions.removeParentFromGroup", "value": "إزالة مجموعة أم من المجموعة" },
 
@@ -5044,11 +5331,7 @@
     { "key": "settings.admin.title.maxPlayers.tooltip", "value": "أقصى عدد لاعبين مسموح به على هذا الخادم في الوقت نفسه (1 إلى 65535). يُحفظ في إعدادات الخادم. ينطبق من الانضمام التالي — ضبطه أقل من عدد اللاعبين الحالي لا يفصل أحدًا أبدًا." },
     { "key": "settings.admin.title.serverConfiguration", "value": "تكوين الخادم" },
     { "key": "settings.admin.title.serverName", "value": "اسم الخادم" },
-    { "key": "settings.admin.title.applyServerName", "value": "تطبيق اسم الخادم" },
     { "key": "settings.admin.title.motd", "value": "MOTD" },
-    { "key": "settings.admin.title.applyMotd", "value": "تطبيق MOTD" },
-    { "key": "settings.admin.title.allowlistOnly", "value": "قائمة السماح فقط" },
-    { "key": "settings.admin.title.rejoinLockOnly", "value": "إغلاق تام — إعادة الانضمام فقط" },
     { "key": "settings.admin.title.allowlistUuid", "value": "UUID قائمة السماح" },
     { "key": "settings.admin.title.addToAllowList", "value": "إضافة إلى قائمة السماح" },
     { "key": "settings.admin.title.removeFromAllowList", "value": "إزالة من قائمة السماح" },
@@ -5074,9 +5357,6 @@
     { "key": "settings.ik.title.smoothRotation", "value": "تنعيم الدوران" },
     { "key": "settings.ik.title.euroFilteringPosition", "value": "ترشيح Euro (الموضع)" },
     { "key": "settings.ik.title.euroFilteringRotation", "value": "ترشيح Euro (الدوران)" },
-    { "key": "settings.perm.title.select", "value": "تحديد" },
-    { "key": "settings.perm.title.select.group.description", "value": "املأ اسم هذه المجموعة في حقول الإدارة أدناه." },
-    { "key": "settings.perm.title.select.user.description", "value": "املأ معرّف UUID لهذا المستخدم في حقول الإدارة أدناه." },
     { "key": "settings.microphone.noiseGate.auto", "value": "عتبة تلقائية" },
     { "key": "settings.microphone.noiseGate.auto.tooltip", "value": "ضبط عتبة البوابة بناءً على ضجيج غرفتك المقاس بدلاً من رقم ثابت." },
     { "key": "settings.microphone.processing.title", "value": "معالجة الصوت" },
@@ -5963,10 +6243,8 @@
     { "key": "settings.myAvatar.uniqueTextures", "value": "عدد الأنسجة الفريدة التي عُثر عليها: {0}." },
     { "key": "settings.perm.default", "value": "(افتراضي)" },
     { "key": "settings.perm.groupEntry", "value": "العُقد: {0}\nيرث من: {1}" },
-    { "key": "settings.perm.groupsOnServer", "value": "عدد المجموعات على الخادم: {0}." },
     { "key": "settings.perm.none", "value": "(لا شيء)" },
     { "key": "settings.perm.userEntry", "value": "المجموعات: {0}\nالعُقد: {1}" },
-    { "key": "settings.perm.usersWithEntries", "value": "عدد المستخدمين ذوي الإدخالات الصريحة: {0}." },
     { "key": "settings.platform.activeTag", "value": "نشط" },
     { "key": "settings.platform.mode.desktop.description", "value": "وضع سطح المكتب (بدون VR). الاختصار: F9" },
     { "key": "settings.platform.mode.openvr.description", "value": "وقت تشغيل SteamVR / OpenVR. الاختصار: F11" },
@@ -6113,7 +6391,6 @@
     { "key": "content.share.link.warning.unencrypted.title", "value": "غير مشفّر" },
     { "key": "content.share.link.warning.unencrypted", "value": "هذه الصفحة غير مشفّرة (http)، لذا لا تُدخل فيها كلمات مرور أو بيانات شخصية." },
     { "key": "settings.admin.title.lockContentRemoval", "value": "قفل إزالة المحتوى" },
-    { "key": "settings.admin.title.lockContentRemoval.tooltip", "value": "لا يمكن إزالة أي شيء إلا بواسطة اللاعب الذي شاركه أو أنشأه. عند إيقافه، يمكن لأي شخص إزالة أي شيء باستثناء ما شاركه أو أنشأه لاعب محمي. المشرفون غير متأثرين." },
     { "key": "library.disabled.removalLocked", "value": "قام مسؤول بقفل إزالة محتوى اللاعبين الآخرين." },
     { "key": "externalLinks.prompt.title", "value": "فتح صفحة ويب؟" },
     { "key": "externalLinks.prompt.body", "value": "يريد «{0}» ({1}) فتح هذه الصفحة في متصفح الويب لديك. لا تفتحها إلا إذا كنت تثق بوجهتها." },
@@ -6154,11 +6431,8 @@
     { "key": "settings.general.externalLinkRequests", "value": "طلبات صفحات الويب" },
     { "key": "settings.general.externalLinkRequests.tooltip", "value": "السماح للعوالم والمجسمات بطلب فتح صفحات ويب في متصفحك. سترى العنوان دائمًا وتقرر بنفسك ما إذا كنت ستفتحه. أوقف التشغيل لرفض كل الطلبات." },
     { "key": "settings.admin.title.lockExternalLinks", "value": "قفل طلبات صفحات الويب" },
-    { "key": "settings.admin.title.lockExternalLinks.tooltip", "value": "لا يمكن للعوالم والمجسمات أن تطلب من اللاعبين فتح صفحات ويب في متصفحاتهم. الروابط التي يشاركها اللاعبون ككرات غير متأثرة. المشرفون غير متأثرين." },
     { "key": "settings.admin.title.lockAvatarHosting", "value": "قفل مشاركة الأفاتارات المحلية" },
-    { "key": "settings.admin.title.lockAvatarHosting.tooltip", "value": "لا يمكن للاعبين مشاركة أفاتار من ملف على أجهزتهم عبر هذا الخادم، وتتوقف أي مشاركة جارية. من حمّله بالفعل يحتفظ به. لا يتأثر المشرفون. حدود الحجم والذاكرة موجودة في حماية الشبكة." },
     { "key": "settings.admin.title.lockAvatarShareRequests", "value": "قفل طلبات مشاركة الأفاتار" },
-    { "key": "settings.admin.title.lockAvatarShareRequests.tooltip", "value": "يمنع اللاعبين غير المشرفين من مطالبة شخص لم يتمكنوا من تنزيل الأفاتار الخاص به بمشاركته عبر الخادم. لا يُسأل صاحب الأفاتار أبدًا. لا يتأثر المشرفون." },
     { "key": "library.shareable.portal", "value": "بوابة مشتركة" },
     { "key": "content.share.type.portal", "value": "بوابة" },
     { "key": "content.share.portal.go", "value": "انطلق" },
@@ -6185,10 +6459,6 @@
     {
       "key": "settings.admin.title.allowlistEntries",
       "value": "قائمة السماح"
-    },
-    {
-      "key": "settings.admin.title.allowlistEntries.count",
-      "value": "قائمة السماح ({0})"
     },
     {
       "key": "settings.admin.title.allowlistEntries.tooltip",

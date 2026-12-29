@@ -1278,71 +1278,21 @@
     { "key": "settings.console.openLogsFolder.tooltip", "value": "Öffnet den Ordner, in dem Log-Dateien auf deinem Computer gespeichert werden." },
     { "key": "settings.console.openCrashFolder.tooltip", "value": "Öffnet den Ordner, in dem alle Absturzberichte auf deinem Computer gespeichert werden." },
     { "key": "settings.admin.title.showAnnounceOnMenuBar.tooltip", "value": "Zeigt die Option Durchsage auf der Mikrofonmodus-Schaltfläche deiner Menüleiste an." },
-    { "key": "settings.admin.title.showAnnounceOnMenuBar.description", "value": "Fügt die Durchsage-Option zur Mikrofonmodus-Schaltfläche in deiner Hauptmenüleiste hinzu. Standardmäßig aus, die Schaltfläche bleibt also verborgen, bis du sie hier aktivierst." },
-    { "key": "settings.admin.title.lockAvatars.tooltip", "value": "Verhindert, dass alle außer Admins Avatare auf diesem Server laden." },
-    { "key": "settings.admin.title.lockAvatars.description", "value": "Verhindert jedes Laden von Avataren über das Netzwerk für Nicht-Admins." },
-    { "key": "settings.admin.title.lockProps.tooltip", "value": "Verhindert, dass alle außer Admins Props auf diesem Server laden." },
-    { "key": "settings.admin.title.lockProps.description", "value": "Verhindert jedes Laden von Props über das Netzwerk für Nicht-Admins." },
-    { "key": "settings.admin.title.lockWorlds.tooltip", "value": "Verhindert, dass alle außer Admins Welten auf diesem Server laden." },
-    { "key": "settings.admin.title.lockWorlds.description", "value": "Verhindert jedes Laden von Welten über das Netzwerk für Nicht-Admins." },
-    { "key": "settings.admin.title.lockServerSharing.tooltip", "value": "Verhindert, dass Nicht-Admin-Spieler gespeicherte Server-Einträge mit anderen teilen." },
-    { "key": "settings.admin.title.lockServerSharing.description", "value": "Verhindert, dass Nicht-Admin-Spieler gespeicherte Servereinträge über das Content-Sharing-System teilen." },
-    { "key": "settings.admin.title.headlessAudioOff.tooltip", "value": "Schaltet Audio von Headless-Clients stumm, die mit diesem Server verbunden sind." },
-    { "key": "settings.admin.title.headlessAudioOff.description", "value": "Schaltet Headless-BasisAudioClipPlayer-Clients im Netzwerk stumm." },
-    { "key": "settings.admin.title.disallowHeadless.tooltip", "value": "Wirft bestehende Headless-Clients hinaus und blockiert jeden neuen Beitritt." },
-    { "key": "settings.admin.title.disallowHeadless.description", "value": "Trennt verbundene Headless-Clients und blockiert neue Headless-Clients, solange aktiv." },
-    { "key": "settings.admin.title.disableThirdPersonCamera.tooltip", "value": "Schaltet die Third-Person-Desktop-Kamera für jeden verbundenen Spieler aus." },
-    { "key": "settings.admin.title.disableThirdPersonCamera.description", "value": "Deaktiviert die Desktop-Third-Person-Kamera für alle verbundenen Spieler. Wer gerade in der Third-Person-Ansicht ist, wird zurück in die First-Person-Ansicht versetzt." },
-    { "key": "settings.admin.title.stripAdditionalAvatarData.tooltip", "value": "Entfernt Blendshapes und benutzerdefinierte Parameter aus dem Avatar-Sync jedes Spielers." },
-    { "key": "settings.admin.title.stripAdditionalAvatarData.description", "value": "Entfernt zusätzliche Avatardaten (Blendshapes, Parameter für benutzerdefiniertes Verhalten) aus der Netzwerkübertragung jedes Spielers. Muskel-, Positions- und Rotationsdaten werden weiterhin normal synchronisiert." },
     { "key": "settings.admin.opusFecLoss.tooltip", "value": "Wie viel zusätzliche Sprachdaten gesendet werden, um Paketverlust auszugleichen." },
-    { "key": "settings.admin.opusFecLoss.description", "value": "Setzt OPUS_SET_PACKET_LOSS_PERC im Sprach-Encoder jedes Clients. Höher = mehr Bitrate für redundante FEC-Daten und bessere Wiederherstellung bei Paketverlust." },
     { "key": "settings.admin.opusBitrate.override.tooltip", "value": "Erzwingt eine Sprach-Bitrate für den Encoder jedes Spielers." },
-    { "key": "settings.admin.opusBitrate.override.description", "value": "Erzwingt eine bestimmte Opus-Sprachbitrate im Encoder jedes Clients. Aus = Clients verwenden ihren Standardwert (32k). Bitraten-Overrides pro Nutzer haben weiterhin Vorrang." },
     { "key": "settings.admin.opusBitrate.tooltip", "value": "Sprach-Bitrate, mit der jeder Spieler sendet, solange die Überschreibung aktiv ist." },
-    { "key": "settings.admin.opusBitrate.description", "value": "Bitrate (Bit pro Sekunde), mit der jeder Client Sprache kodiert, solange die Überschreibung aktiv ist." },
     { "key": "settings.admin.maxMicrophoneRange.tooltip", "value": "Begrenzt, wie weit die Stimme eines Spielers übertragen kann, in Metern." },
-    { "key": "settings.admin.maxMicrophoneRange.description", "value": "Maximale Mikrofonreichweite (Sprachübertragung) in Metern, die ein Client einstellen darf. Der Mikrofonreichweiten-Regler und die tatsächliche Reichweite jedes Clients werden darauf begrenzt." },
     { "key": "settings.admin.maxHearingRange.tooltip", "value": "Begrenzt, wie weit ein Spieler andere hören kann, in Metern." },
-    { "key": "settings.admin.maxHearingRange.description", "value": "Maximale Hörreichweite (Audioempfang) in Metern, die ein Client einstellen darf. Der Hörreichweiten-Regler und die tatsächliche Reichweite jedes Clients werden darauf begrenzt." },
-    { "key": "settings.admin.title.disallowTaggingPeople.tooltip", "value": "Verhindert, dass Fotos die Namen und Umrisse getaggter Personen einbetten." },
-    { "key": "settings.admin.title.disallowTaggingPeople.description", "value": "Verhindert das Einbetten von Namen und Rahmen von Personen in Fotos." },
-    { "key": "settings.admin.title.disallowPerPersonDetails.tooltip", "value": "Verhindert, dass Fotos Name, Plattform und Position jeder Person einbetten." },
-    { "key": "settings.admin.title.disallowPerPersonDetails.description", "value": "Verhindert das Einbetten von Avatarname, UUID, Plattform, Entfernung und 3D-Position pro Person." },
-    { "key": "settings.admin.title.disallowCameraSettingsExif.tooltip", "value": "Verhindert, dass Fotos Kameraeinstellungen wie Brennweite und ISO einbetten." },
-    { "key": "settings.admin.title.disallowCameraSettingsExif.description", "value": "Verhindert das Einbetten von Brennweite, Blende, Verschlusszeit und ISO." },
-    { "key": "settings.admin.title.disallowCaptureInfo.tooltip", "value": "Verhindert, dass Fotos die App-Version und das Aufnahmedatum einbetten." },
-    { "key": "settings.admin.title.disallowCaptureInfo.description", "value": "Verhindert das Einbetten von App/Version und Aufnahmedatum." },
-    { "key": "settings.admin.title.disallowPhotographer.tooltip", "value": "Verhindert, dass Fotos Name und Kennung des Fotografen einbetten." },
-    { "key": "settings.admin.title.disallowPhotographer.description", "value": "Verhindert das Einbetten von Name und UUID des Fotografen." },
-    { "key": "settings.admin.title.disallowWorldViewpoint.tooltip", "value": "Verhindert, dass Fotos den Weltnamen und den Kamerablickpunkt einbetten." },
-    { "key": "settings.admin.title.disallowWorldViewpoint.description", "value": "Verhindert das Einbetten des Weltnamens und der Kameraposition/-drehung." },
     { "key": "settings.admin.title.serverName.tooltip", "value": "Der öffentliche Servername, der Spielern in der Serverliste angezeigt wird." },
-    { "key": "settings.admin.title.serverName.description", "value": "Öffentlicher Name, der Clients in der Serverliste zurückgegeben wird." },
-    { "key": "settings.admin.title.applyServerName.tooltip", "value": "Speichert den eingegebenen Servernamen und wendet ihn auf dem Server an." },
     { "key": "settings.admin.title.motd.tooltip", "value": "Eine kurze Nachricht des Tages, die neben dem Servernamen angezeigt wird." },
-    { "key": "settings.admin.title.motd.description", "value": "Kurze Nachricht des Tages, die neben dem Servernamen angezeigt wird. Zum Löschen leer lassen." },
-    { "key": "settings.admin.title.applyMotd.tooltip", "value": "Speichert die eingegebene Nachricht des Tages und wendet sie auf dem Server an." },
-    { "key": "settings.admin.title.allowlistOnly.tooltip", "value": "Erlaubt nur Spielern auf der Zulassungsliste, sich mit diesem Server zu verbinden." },
-    { "key": "settings.admin.title.allowlistOnly.description", "value": "Wenn aktiv, dürfen sich nur UUIDs aus BasisAllowList.txt verbinden. Die Einstellung wird in config.xml gespeichert." },
-    { "key": "settings.admin.title.rejoinLockOnly.tooltip", "value": "Sperrt den Server auf die aktuell verbundenen Spieler – sie können wieder beitreten, aber niemand Neues kann beitreten. Admins können weiterhin beitreten; wird beim Neustart zurückgesetzt." },
-    { "key": "settings.admin.title.rejoinLockOnly.description", "value": "Sperrt den Server auf die aktuell verbundenen Spieler: Sie können die Verbindung trennen und wieder beitreten, aber niemand Neues kann beitreten. Admins können immer beitreten, und ein Serverneustart hebt es auf. Das Aktivieren der Allowlist schaltet dies aus. Wird in config.xml gespeichert." },
-    { "key": "settings.admin.title.allowlistUuid.tooltip", "value": "Die Spielerkennung, die zur Zulassungsliste hinzugefügt oder daraus entfernt werden soll." },
-    { "key": "settings.admin.title.allowlistUuid.description", "value": "Spieler-UUID, die zu BasisAllowList.txt hinzugefügt oder daraus entfernt werden soll." },
     { "key": "settings.admin.title.addToAllowList.tooltip", "value": "Fügt die eingegebene Spielerkennung zur Server-Zulassungsliste hinzu." },
     { "key": "settings.admin.title.removeFromAllowList.tooltip", "value": "Entfernt die eingegebene Spielerkennung aus der Server-Zulassungsliste." },
     { "key": "settings.admin.title.requestAllLogs.tooltip", "value": "Lädt die Logs und Absturzberichte des Servers auf dein Gerät herunter." },
-    { "key": "settings.admin.title.requestAllLogs.description", "value": "Fordert den Server auf, alle Protokolle und Absturzberichte zu bündeln und zu senden. Erfordert die Berechtigung basis.admin.logs." },
     { "key": "settings.admin.title.beeUrl.tooltip", "value": "Der Download-Link für die Inhalte, die der Server allen anbieten wird." },
-    { "key": "settings.admin.title.beeUrl.description", "value": "Direkte URL zur .bee-Datei, die der Server ausgeben soll. Wird ein Freigabestring der Form url#password eingefügt, wird er automatisch aufgeteilt." },
     { "key": "settings.admin.title.password.tooltip", "value": "Ein optionales Passwort zum Entsperren verschlüsselter Inhaltsbündel." },
-    { "key": "settings.admin.title.password.description", "value": "Optionales Entsperrpasswort für verschlüsselte Bundles. Leer lassen, wenn keines vorhanden ist oder die URL bereits ein #password-Fragment enthält." },
     { "key": "settings.admin.title.type.tooltip", "value": "Unter welchem Bibliotheks-Tab dieser Standardeintrag erscheinen wird." },
-    { "key": "settings.admin.title.type.description", "value": "In welchem Bibliotheks-Tab der Eintrag erscheint. Wird nach Möglichkeit automatisch aus den BEE-Metadaten erkannt; dieses Dropdown dient nur als Rückfalloption für ältere Bundles." },
     { "key": "settings.admin.title.addToServerDefaults.tooltip", "value": "Fügt diesen Eintrag zu den Server-Standards hinzu, die jedem Spieler angeboten werden." },
-    { "key": "settings.admin.title.addToServerDefaults.description", "value": "Speichert diesen Eintrag dauerhaft auf dem Server und überträgt ihn an alle verbundenen Clients." },
     { "key": "settings.admin.title.removeFromServerDefaults.tooltip", "value": "Entfernt passende Einträge für alle aus der Standardbibliothek des Servers." },
-    { "key": "settings.admin.title.removeFromServerDefaults.description", "value": "Entfernt jeden Standardbibliothekseintrag, dessen URL mit dem obigen BEE-URL-Feld übereinstimmt. Der Eintrag wird auf der Festplatte gelöscht und von allen verbundenen Clients entfernt." },
     { "key": "ui.search.label.tooltip", "value": "Filtert die Spielerliste, indem du einen Teil des Namens eines Spielers eingibst." },
     { "key": "settings.admin.refreshPlayers.tooltip", "value": "Baut die Spielerliste neu auf, um alle aktuell Verbundenen anzuzeigen." },
     { "key": "settings.admin.autoRefresh.tooltip", "value": "Aktualisiert die Spielerliste automatisch, sobald jemand beitritt oder geht." },
@@ -1356,7 +1306,6 @@
     { "key": "settings.permissions.refresh.tooltip", "value": "Holt die neuesten Berechtigungsgruppen und Benutzerzuweisungen vom Server." },
     { "key": "menu.individualPlayer.groupName.tooltip", "value": "Name der Berechtigungsgruppe, die erstellt oder gelöscht werden soll." },
     { "key": "settings.permissions.createGroup.tooltip", "value": "Erstellt eine neue Berechtigungsgruppe mit dem oben eingegebenen Namen." },
-    { "key": "settings.permissions.deleteGroup.tooltip", "value": "Löscht die benannte Berechtigungsgruppe dauerhaft vom Server." },
     { "key": "settings.permissions.userUuid.tooltip", "value": "Eindeutige ID des Spielers, den du einer Gruppe zuweisen möchtest." },
     { "key": "settings.permissions.targetGroup.tooltip", "value": "Name der Gruppe, zu der der Spieler hinzugefügt oder aus der er entfernt werden soll." },
     { "key": "settings.permissions.addUserToGroup.tooltip", "value": "Fügt den angegebenen Spieler zur gewählten Berechtigungsgruppe hinzu." },
@@ -1365,7 +1314,6 @@
     { "key": "menu.individualPlayer.permissionNode.tooltip", "value": "Der Berechtigungsknoten, der zur Gruppe hinzugefügt oder aus ihr entfernt werden soll." },
     { "key": "settings.permissions.addNodeToGroup.tooltip", "value": "Gewährt der gewählten Gruppe den angegebenen Berechtigungsknoten." },
     { "key": "settings.permissions.removeNodeFromGroup.tooltip", "value": "Entzieht der gewählten Gruppe den angegebenen Berechtigungsknoten." },
-    { "key": "settings.permissions.childGroup.tooltip", "value": "Name der Gruppe, die von einer übergeordneten Gruppe erben wird." },
     { "key": "settings.permissions.parentGroup.tooltip", "value": "Name der übergeordneten Gruppe, deren Berechtigungen geerbt werden." },
     { "key": "settings.permissions.addParentToGroup.tooltip", "value": "Lässt die untergeordnete Gruppe Berechtigungen von der übergeordneten Gruppe erben." },
     { "key": "settings.permissions.removeParentFromGroup.tooltip", "value": "Verhindert, dass die untergeordnete Gruppe von der übergeordneten Gruppe erbt." },
@@ -1437,62 +1385,35 @@
     { "key": "settings.admin.maxMicrophoneRange", "value": "Max. Mikrofonreichweite" },
     { "key": "settings.admin.maxHearingRange", "value": "Max. Hörreichweite" },
     { "key": "settings.admin.title.lockPlayspaceMover", "value": "Playspace-Mover sperren" },
-    { "key": "settings.admin.title.lockPlayspaceMover.tooltip", "value": "Hindert Nicht-Admin-Spieler daran, ihren Spielbereich zu greifen und zu ziehen. Admins sind nicht betroffen." },
-    { "key": "settings.admin.title.lockPlayspaceMover.description", "value": "Hindert Nicht-Admin-Spieler daran, ihren Spielbereich mit dem Playspace-Mover zu greifen, zu ziehen, zu drehen oder zu skalieren. Admins sind nicht betroffen." },
     { "key": "settings.admin.title.lockDirectConnect", "value": "Direktverbindungen sperren" },
-    { "key": "settings.admin.title.lockDirectConnect.tooltip", "value": "Hindert Nicht-Admin-Spieler daran, direkte Peer-to-Peer-Verbindungen zu öffnen. Admins sind nicht betroffen." },
-    { "key": "settings.admin.title.lockDirectConnect.description", "value": "Hindert Nicht-Admin-Spieler daran, direkte (Peer-to-Peer-)Verbindungen zu öffnen; der Server vermittelt für sie kein P2P. Admins sind nicht betroffen." },
     { "key": "settings.admin.title.lockCilbox", "value": "Avatar-Skripte sperren (Cilbox)" },
-    { "key": "settings.admin.title.lockCilbox.tooltip", "value": "Entfernt sandboxed Cilbox-Code aus Avataren beim Laden, damit ihre Skripte nicht ausgeführt werden können. Gilt für Avatare, die geladen werden, während dies aktiv ist; bereits geladene Avatare behalten ihre, bis sie neu geladen werden. Props und Welten sind nicht betroffen. Admins sind nicht ausgenommen." },
-    { "key": "settings.admin.title.lockCilbox.description", "value": "Entfernt sandboxed Cilbox-Code aus Avataren beim Laden, damit ihre Skripte nicht ausgeführt werden können. Gilt für Avatare, die geladen werden, während dies aktiv ist; bereits geladene Avatare behalten ihre, bis sie neu geladen werden. Props und Welten sind nicht betroffen. Admins sind nicht ausgenommen." },
     { "key": "settings.admin.title.lockSharedImages", "value": "Geteilte Bilder sperren" },
-    { "key": "settings.admin.title.lockSharedImages.tooltip", "value": "Hindert Nicht-Admin-Spieler daran, neue Bild-Pickups zu teilen und Bilder zu empfangen, die geteilt werden, während dies aktiv ist. Admins sind nicht betroffen." },
     { "key": "settings.admin.title.imageMaxResolution", "value": "Maximale Auflösung geteilter Bilder" },
     { "key": "settings.admin.title.imageMaxResolution.tooltip", "value": "Längste Seite, die ein geteiltes Bild haben darf, von 1K (1024) bis 16K (16384). Größere Bilder werden vor dem Teilen verkleinert. Spieler, deren GPU die gewählte Größe nicht halten kann, überspringen Bilder, die größer sind als unterstützt. Standard 4K." },
-    { "key": "settings.admin.title.lockSharedImages.description", "value": "Hindert Nicht-Admin-Spieler daran, neue Bild-Pickups zu teilen und Bilder zu empfangen, die geteilt werden, während dies aktiv ist. Admins sind nicht betroffen." },
     { "key": "settings.admin.title.lockGifs", "value": "GIFs sperren" },
-    { "key": "settings.admin.title.lockGifs.tooltip", "value": "Verhindert, dass GIFs für Nicht-Admins animiert werden. Sie sehen das erste Bild jedes GIFs, und die Animation wird fortgesetzt, sobald dies deaktiviert wird. Admins sind nicht betroffen." },
-    { "key": "settings.admin.title.lockGifs.description", "value": "Verhindert, dass GIFs für Nicht-Admins animiert werden: Jedes GIF zeigt sein erstes Bild, von ihnen geteilte GIFs bleiben bis zur Aufhebung der Sperre still, und der Server leitet deren GIF-Animationsdaten nicht mehr weiter. Die Animation wird fortgesetzt, sobald dies deaktiviert wird. Admins sind nicht betroffen." },
     { "key": "settings.admin.title.lockTextChat", "value": "Textchat sperren" },
-    { "key": "settings.admin.title.lockTextChat.tooltip", "value": "Verhindert, dass Nicht-Admins Textnachrichten senden und die Tippanzeige zeigen. Wird vom Server durchgesetzt. Admins sind nicht betroffen." },
-    { "key": "settings.admin.title.lockTextChat.description", "value": "Verhindert, dass Nicht-Admins Textnachrichten senden und die Tippanzeige zeigen. Wird vom Server durchgesetzt, ein veränderter Client kann sich also nicht darüber hinwegsetzen. Bereits angezeigte Nachrichten bleiben, bis sie ablaufen. Admins sind nicht betroffen." },
     { "key": "settings.admin.title.lockVoiceChat", "value": "Sprachchat sperren" },
-    { "key": "settings.admin.title.lockVoiceChat.tooltip", "value": "Verhindert, dass Nicht-Admins Sprache übertragen, einschließlich Rufen und Direktverbindung. Wird vom Server durchgesetzt. Admins sind nicht betroffen." },
-    { "key": "settings.admin.title.lockVoiceChat.description", "value": "Verhindert, dass Nicht-Admins Sprache übertragen, einschließlich Rufen und Direktverbindung. Wird vom Server durchgesetzt, ein veränderter Client kann sich also nicht darüber hinwegsetzen. Admins sind nicht betroffen." },
     { "key": "settings.admin.title.lockMediaPlayer", "value": "Medienplayer sperren" },
-    { "key": "settings.admin.title.lockMediaPlayer.tooltip", "value": "Verhindert, dass Nicht-Admins neue Medienplayer-URLs laden oder solche annehmen, die währenddessen geteilt werden. Bereits laufende Medien laufen weiter. Admins sind nicht betroffen." },
-    { "key": "settings.admin.title.lockMediaPlayer.description", "value": "Verhindert, dass Nicht-Admins neue Medienplayer-URLs laden oder solche annehmen, die währenddessen geteilt werden. Bereits laufende Medien laufen weiter, bis sie ersetzt werden. Admins sind nicht betroffen." },
     { "key": "settings.admin.title.lockVideoClips", "value": "Videoclips sperren" },
-    { "key": "settings.admin.title.lockVideoClips.tooltip", "value": "Verhindert, dass Spieler ohne Adminrechte Videodateien teilen, die sie in die Welt einfügen oder ziehen. Bereits angekommene Clips laufen weiter. Admins sind nicht betroffen." },
     { "key": "settings.admin.title.videoClipMaxSize", "value": "Maximale Größe geteilter Clips" },
     { "key": "settings.admin.title.videoClipMaxSize.tooltip", "value": "Größte Video- oder Audiodatei, die Spieler in die Welt einfügen oder ziehen können, von 16 MB bis 1 GB. Größere Dateien werden beim Teilen abgelehnt, und Spieler überspringen größere Clips. Große Clips brauchen länger, bis sie alle erreichen, und verbrauchen mehr Serverbandbreite. Standard 96 MB." },
     { "key": "settings.admin.title.videoClipMaxPerPlayer", "value": "Maximale geteilte Clips pro Spieler" },
     { "key": "settings.admin.title.videoClipMaxPerPlayer.tooltip", "value": "Wie viele Video- oder Audioclips jeder Spieler gleichzeitig geteilt haben kann, von 1 bis 16. Darüber hinaus muss ein Spieler erst einen entfernen. Jeder abgespielte Clip kostet Zuschauer Bandbreite und Bildrate. Standard 3." },
     { "key": "settings.admin.title.lockCameraCapture", "value": "Kameraaufnahme sperren" },
-    { "key": "settings.admin.title.lockCameraCapture.tooltip", "value": "Verhindert, dass Nicht-Admins mit der Handkamera Fotos aufnehmen. Getrennt von der Foto-Metadatenrichtlinie, die lediglich Daten aus weiterhin aufgenommenen Fotos entfernt. Admins sind nicht betroffen." },
-    { "key": "settings.admin.title.lockCameraCapture.description", "value": "Verhindert, dass Nicht-Admins mit der Handkamera Fotos aufnehmen. Getrennt von der Foto-Metadatenrichtlinie weiter unten, die lediglich Daten aus weiterhin aufgenommenen Fotos entfernt. Admins sind nicht betroffen." },
     { "key": "settings.admin.title.lockPropGrabbing", "value": "Prop-Greifen sperren" },
-    { "key": "settings.admin.title.lockPropGrabbing.tooltip", "value": "Verhindert, dass Nicht-Admins Props aufheben oder greifen. Getrennt von der Prop-Sperre, die stattdessen das Laden neuer Props unterbindet. Admins sind nicht betroffen." },
-    { "key": "settings.admin.title.lockPropGrabbing.description", "value": "Verhindert, dass Nicht-Admins Props aufheben oder greifen. Getrennt von der Prop-Sperre weiter oben, die das Laden neuer Props unterbindet statt den Umgang mit bereits erzeugten. Admins sind nicht betroffen." },
     { "key": "settings.admin.title.safeDisplayNames", "value": "Sichere Anzeigenamen" },
-    { "key": "settings.admin.title.safeDisplayNames.tooltip", "value": "Zeigt die Namen anderer Spieler als reinen Text an und entfernt Rich-Text-Formatierung. Gilt für alle, auch für Admins." },
-    { "key": "settings.admin.title.safeDisplayNames.description", "value": "Zeigt den Namen jedes Spielers als reinen Text an und entfernt Rich-Text-Tags wie Größe, Farbe und Versatz. Aktiviere dies, wenn Namen genutzt werden, um über deine Sicht zu zeichnen. Gilt für alle, auch für Admins, da es steuert, was dir angezeigt wird, statt was andere tun dürfen." },
     { "key": "settings.admin.title.remoteEndEffectorIK", "value": "Remote-End-Effektor-IK" },
     { "key": "settings.admin.title.remoteEndEffectorIK.tooltip", "value": "Wendet Zwei-Knochen-IK auf die getrackten Hände und Füße entfernter Avatare an, sodass sie auf ihren gesendeten Welt-Zielen sitzen und nicht mehr rutschen. Standardmäßig ein; ausschalten, um für alle auf reine FK-Wiedergabe zurückzufallen." },
-    { "key": "settings.admin.title.remoteEndEffectorIK.description", "value": "Die getrackten Hände und Füße entfernter Avatare werden per Zwei-Knochen-IK auf ihre gesendeten Weltziele gesetzt, damit sie nicht mehr rutschen. Standardmäßig an; ausschalten, damit alle Clients für Remote-Avatare auf reine FK-Wiedergabe zurückfallen." },
     { "key": "settings.admin.minAvatarHeight", "value": "Min. Avatar-Höhe" },
     { "key": "settings.admin.minAvatarHeight.tooltip", "value": "Kleinste Avatar-Augenhöhe, auf die Nicht-Admin-Spieler skalieren dürfen. 0,1 m = praktisch kein Minimum." },
-    { "key": "settings.admin.minAvatarHeight.description", "value": "Kleinste Avatar-Augenhöhe (Meter), auf die ein Nicht-Admin-Spieler skalieren darf; seine Avatarskalierung wird auf diesen Wert angehoben. 0,1 = praktisch kein Minimum. Admins umgehen dies." },
     { "key": "settings.admin.maxAvatarHeight", "value": "Max. Avatar-Höhe" },
     { "key": "settings.admin.maxAvatarHeight.tooltip", "value": "Größte Avatar-Augenhöhe, auf die Nicht-Admin-Spieler skalieren dürfen. 100 m = praktisch kein Maximum." },
-    { "key": "settings.admin.maxAvatarHeight.description", "value": "Größte Avatar-Augenhöhe (Meter), auf die ein Nicht-Admin-Spieler skalieren darf; seine Avatarskalierung wird auf diesen Wert begrenzt. 100 = praktisch kein Maximum. Admins umgehen dies." },
     { "key": "settings.admin.title.resourceLimits", "value": "Ressourcenlimits" },
     { "key": "settings.admin.title.networkProtection", "value": "Netzwerkschutz" },
-    { "key": "settings.admin.networkProtection.description", "value": "Grenzwerte, die diesen Server vor Verbindungsfluten und Missbrauch schützen. Änderungen gelten sofort und werden in der Serverkonfiguration gespeichert." },
+    { "key": "settings.admin.networkProtection.description", "value": "Grenzwerte, die diesen Server vor Verbindungsfluten und Missbrauch schützen." },
     { "key": "settings.admin.networkProtection.empty", "value": "Tritt diesem Server mit der Berechtigung zum Bearbeiten der Konfiguration bei, um diese Einstellungen zu sehen." },
     { "key": "settings.admin.title.maxContentSpheresPerPlayer", "value": "Max. Content-Sphären pro Spieler" },
     { "key": "settings.admin.title.maxContentSpheresPerPlayer.description", "value": "Maximale Anzahl aktiver Content-Sharing-Sphären, die ein einzelner Spieler gleichzeitig haben darf." },
-    { "key": "settings.admin.title.applyResourceLimits", "value": "Ressourcenlimits anwenden" },
     { "key": "settings.admin.title.avatarReductionSystem", "value": "Avatar-Reduktionssystem" },
     { "key": "settings.admin.title.imageBandwidth", "value": "Bild- & GIF-Bandbreite" },
     { "key": "settings.admin.title.imageUploadMbps", "value": "Upload (Mb/s pro Teiler)" },
@@ -1523,15 +1444,12 @@
     { "key": "settings.admin.title.bundleMinBytes.description", "value": "Mindestgröße des unkomprimierten Bündels in Bytes, bevor eine LZ4-Komprimierung versucht wird." },
     { "key": "settings.admin.title.bsrProfiling", "value": "BSR-Profiling" },
     { "key": "settings.admin.title.bsrProfiling.description", "value": "Aktiviert Profiling-Zähler des Reduktionssystems auf dem Server." },
-    { "key": "settings.admin.title.applyReductionSettings", "value": "Reduktionseinstellungen anwenden" },
-    { "key": "settings.admin.title.announce", "value": "Durchsage" },
     { "key": "settings.admin.title.audioModes", "value": "Audiomodi" },
     { "key": "settings.admin.title.showAnnounceOnMenuBar", "value": "Durchsage in Menüleiste anzeigen" },
     { "key": "settings.admin.title.serverLogs", "value": "Server-Logs" },
     { "key": "settings.admin.title.requestAllLogs", "value": "Alle Logs anfordern" },
     { "key": "settings.admin.title.resetAllLogs", "value": "Alle Logs zurücksetzen" },
     { "key": "settings.admin.title.resetAllLogs.tooltip", "value": "Löscht die Logs und Absturzberichte des Servers dauerhaft." },
-    { "key": "settings.admin.title.resetAllLogs.description", "value": "Löscht dauerhaft alle Serverprotokolle und Absturzberichte. Das kann nicht rückgängig gemacht werden. Erfordert die Berechtigung basis.admin.logs." },
     { "key": "menu.main.title", "value": "Hauptmenü" },
 
     { "key": "menu.group.props", "value": "Props" },
@@ -2258,25 +2176,20 @@
     { "key": "camera.showGuides", "value": "Bildaufbau-Hilfslinien anzeigen" },
     { "key": "camera.showGuides.description", "value": "Zeichnet den freien Bereich, die Grenzzone und den Zielpunkt über die Vorschau, damit sich die Bildaufbauwerte nach Augenmaß setzen lassen." },
     { "key": "settings.admin.apply", "value": "Übernehmen" },
-    { "key": "settings.admin.apply.tooltip", "value": "Sendet die Änderungen dieses Abschnitts an den Server und speichert sie in der Serverkonfiguration." },
-    { "key": "settings.admin.apply.nothingToSave", "value": "Keine ungespeicherten Änderungen in diesem Abschnitt." },
-    { "key": "settings.admin.unsavedSuffix", "value": "(ungespeichert)" },
+    { "key": "settings.admin.apply.tooltip", "value": "Sendet alle Änderungen an den Server, der sie speichert." },
     { "key": "settings.admin.title.voiceAudioLimits", "value": "Sprach- und Audiogrenzen" },
     { "key": "settings.admin.title.avatarLimits", "value": "Avatar-Grenzen" },
     { "key": "settings.admin.title.locomotionPolicy", "value": "Instanzbewegung" },
     { "key": "settings.admin.title.locomotionPolicy.description", "value": "Bewegungswerte, die jeder Spieler in dieser Instanz verwendet. Sie werden auf dem Server gespeichert und beim Beitritt an jeden Spieler gesendet, sodass sie auch später beitretende Spieler erhalten. Lassen Sie ein Feld deaktiviert, damit Spieler ihren eigenen Wert behalten können. Ein Moderator-Override für einen einzelnen Spieler hat weiterhin Vorrang vor dieser Einstellung." },
     { "key": "settings.admin.opusFrameDuration", "value": "Opus-Framedauer" },
     { "key": "settings.admin.opusFrameDuration.tooltip", "value": "Wie viel Audio jeder Client in ein Sprachpaket packt." },
-    { "key": "settings.admin.opusFrameDuration.description", "value": "Längere Frames senken Paket-Overhead und Bandbreite, erhöhen aber die Latenz jedes Sprachstreams um genau diesen Betrag. Unterstützt werden nur 20 ms und 40 ms." },
     { "key": "settings.admin.title.joinRestriction", "value": "Beitrittsbeschränkung" },
     { "key": "settings.admin.title.joinRestriction.tooltip", "value": "Wer sich mit diesem Server verbinden darf." },
-    { "key": "settings.admin.title.joinRestriction.description", "value": "Normal lässt jeden beitreten, der nicht gesperrt ist. Nur Zulassungsliste lässt ausschließlich UUIDs aus BasisAllowList.txt zu. Nur Wiederbeitritt lässt nur die Spieler zu, die beim Setzen des Modus anwesend waren, sodass eine laufende Veranstaltung geschlossen bleibt, ohne jemanden zu sperren." },
     { "key": "settings.admin.joinRestriction.normal", "value": "Normal" },
     { "key": "settings.admin.joinRestriction.allowList", "value": "Nur Zulassungsliste" },
     { "key": "settings.admin.joinRestriction.rejoinOnly", "value": "Nur Wiederbeitritt" },
     { "key": "settings.admin.title.crashReporting", "value": "Absturzberichte von Clients" },
     { "key": "settings.admin.title.crashReporting.tooltip", "value": "Erlaubt verbundenen Clients, ihre Fehler und Ausnahmen an diesen Server zu senden." },
-    { "key": "settings.admin.title.crashReporting.description", "value": "Standardmäßig aus. Wenn aktiv, melden Clients unbehandelte Fehler, sodass sie im Ordner CrashReports des Servers neben dessen eigenen landen." },
     { "key": "settings.admin.unIpBanUuid", "value": "IP-Sperre aufheben (UUID)" },
     { "key": "settings.admin.unIpBanUuid.tooltip", "value": "Hebt die für diese UUID eingetragene IP-Sperre auf. Eine einfache Entsperrung lässt die Adresse blockiert." },
     { "key": "settings.admin.playerVoice", "value": "Spielerstimme" },
@@ -2809,6 +2722,394 @@
     { "key": "settings.tab.nameplates", "value": "Namensschilder" },
     { "key": "settings.tab.myavatar", "value": "Avatar-Optionen" },
     { "key": "settings.tab.downloadsurls", "value": "Downloads & URLs" },
+    {
+      "key": "settings.admin.section.server",
+      "value": "Server"
+    },
+    {
+      "key": "settings.admin.section.locks",
+      "value": "Sperren"
+    },
+    {
+      "key": "settings.admin.section.limits",
+      "value": "Grenzen"
+    },
+    {
+      "key": "settings.admin.section.movement",
+      "value": "Bewegungsregeln"
+    },
+    {
+      "key": "settings.admin.section.people",
+      "value": "Personen"
+    },
+    {
+      "key": "settings.admin.section.rates",
+      "value": "Avatar-Senderaten"
+    },
+    {
+      "key": "settings.admin.section.voice",
+      "value": "Sprachqualität"
+    },
+    {
+      "key": "settings.admin.server.motd",
+      "value": "Nachricht des Tages"
+    },
+    {
+      "key": "settings.admin.server.playerLimit",
+      "value": "Spielerlimit"
+    },
+    {
+      "key": "settings.admin.server.whoMayJoin",
+      "value": "Wer beitreten darf"
+    },
+    {
+      "key": "settings.admin.limits.orbs",
+      "value": "Geteilte Kugeln pro Spieler"
+    },
+    {
+      "key": "settings.admin.limits.orbStay",
+      "value": "Kugeln bleiben nach dem Gehen"
+    },
+    {
+      "key": "settings.admin.limits.orbVanish",
+      "value": "Kugeln verschwinden nach"
+    },
+    {
+      "key": "settings.admin.voice.packetLoss",
+      "value": "Schutz vor Paketverlust"
+    },
+    {
+      "key": "settings.admin.voice.packetLength",
+      "value": "Länge der Sprachpakete"
+    },
+    {
+      "key": "settings.admin.locks.joining",
+      "value": "Beitritt & Headless"
+    },
+    {
+      "key": "settings.admin.locks.avatars",
+      "value": "Avatare"
+    },
+    {
+      "key": "settings.admin.locks.props",
+      "value": "Props & Welten"
+    },
+    {
+      "key": "settings.admin.locks.media",
+      "value": "Bilder & Medien"
+    },
+    {
+      "key": "settings.admin.locks.chat",
+      "value": "Stimme & Chat"
+    },
+    {
+      "key": "settings.admin.locks.movement",
+      "value": "Bewegung & Kamera"
+    },
+    {
+      "key": "settings.admin.locks.photos",
+      "value": "Fotodetails"
+    },
+    {
+      "key": "settings.admin.locked",
+      "value": "{0} gesperrt"
+    },
+    {
+      "key": "settings.admin.person",
+      "value": "Person"
+    },
+    {
+      "key": "settings.admin.person.tooltip",
+      "value": "Jemand, der hier ist, oder jeder über seine UUID."
+    },
+    {
+      "key": "settings.admin.pick",
+      "value": "Auswählen"
+    },
+    {
+      "key": "settings.admin.onTheList",
+      "value": "Auf der Liste"
+    },
+    {
+      "key": "settings.admin.group",
+      "value": "Gruppe"
+    },
+    {
+      "key": "settings.admin.newGroup",
+      "value": "Name der neuen Gruppe"
+    },
+    {
+      "key": "settings.admin.newGroup.tooltip",
+      "value": "Name der Gruppe, die erstellt werden soll."
+    },
+    {
+      "key": "settings.admin.deleteGroup.tooltip",
+      "value": "Löscht die oben gewählte Gruppe vom Server."
+    },
+    {
+      "key": "settings.admin.typeValue",
+      "value": "Wert eingeben"
+    },
+    {
+      "key": "settings.admin.typedValue",
+      "value": "Wert"
+    },
+    {
+      "key": "settings.admin.typeNumber",
+      "value": "Gib eine Zahl zwischen {0} und {1} ein."
+    },
+    {
+      "key": "settings.admin.typeAtLeast",
+      "value": "Gib eine Zahl ab {0} ein."
+    },
+    {
+      "key": "settings.admin.showsValue",
+      "value": "Zeigt den Wert, solange es an ist."
+    },
+    {
+      "key": "settings.admin.onServer",
+      "value": "Auf dem Server: {0}"
+    },
+    {
+      "key": "settings.admin.changedMeanwhile",
+      "value": "Inzwischen auf dem Server geändert: {0}"
+    },
+    {
+      "key": "settings.admin.notApplied",
+      "value": "Nicht übernommen: {0}"
+    },
+    {
+      "key": "settings.admin.sending",
+      "value": "Wird gesendet..."
+    },
+    {
+      "key": "settings.admin.undo",
+      "value": "Rückgängig"
+    },
+    {
+      "key": "settings.admin.undo.tooltip",
+      "value": "Setzt alle Änderungen auf den Stand des Servers zurück."
+    },
+    {
+      "key": "settings.admin.notTaken",
+      "value": "Der Server hat nicht angenommen: {0}"
+    },
+    {
+      "key": "settings.admin.lost.connection",
+      "value": "Die Verbindung zum Server ist weg. Nicht gespeichert: {0}"
+    },
+    {
+      "key": "settings.admin.lost.permission",
+      "value": "Du darfst das nicht mehr ändern. Nicht gespeichert: {0}"
+    },
+    {
+      "key": "settings.admin.leave.title",
+      "value": "Änderungen speichern?"
+    },
+    {
+      "key": "settings.admin.leave.titleOne",
+      "value": "{0} speichern?"
+    },
+    {
+      "key": "settings.admin.leave.body",
+      "value": "Der Server hat diese Änderungen noch nicht."
+    },
+    {
+      "key": "settings.admin.leave.drop",
+      "value": "Nicht speichern"
+    },
+    {
+      "key": "settings.admin.leave.keep",
+      "value": "Weiter bearbeiten"
+    },
+    {
+      "key": "settings.admin.leave.fromTo",
+      "value": "{0} auf {1}"
+    },
+    {
+      "key": "settings.admin.leave.more",
+      "value": "und {0} weitere"
+    },
+    {
+      "key": "settings.admin.lock.on",
+      "value": "An: {0} {1}"
+    },
+    {
+      "key": "settings.admin.lock.admins",
+      "value": "Admins sind nicht betroffen."
+    },
+    {
+      "key": "settings.admin.lock.everybody",
+      "value": "Gilt für alle, auch für Admins."
+    },
+    {
+      "key": "settings.admin.lock.bypass",
+      "value": "Nicht betroffen: Spieler mit der Berechtigung {0}."
+    },
+    {
+      "key": "settings.admin.title.lockHeadlessAudio",
+      "value": "Headless-Audio sperren"
+    },
+    {
+      "key": "settings.admin.title.lockHeadlessPlayers",
+      "value": "Headless-Spieler sperren"
+    },
+    {
+      "key": "settings.admin.title.lockThirdPersonCamera",
+      "value": "Third-Person-Kamera sperren"
+    },
+    {
+      "key": "settings.admin.title.lockExtraAvatarData",
+      "value": "Zusätzliche Avatar-Daten sperren"
+    },
+    {
+      "key": "settings.admin.title.lockStyledNames",
+      "value": "Gestaltete Namen sperren"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoTags",
+      "value": "Markierungen in Fotos sperren"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoPeople",
+      "value": "Personendaten in Fotos sperren"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoCamera",
+      "value": "Kameradaten in Fotos sperren"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoCapture",
+      "value": "Datum und Version in Fotos sperren"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoPhotographer",
+      "value": "Fotograf in Fotos sperren"
+    },
+    {
+      "key": "settings.admin.title.lockPhotoWorld",
+      "value": "Welt in Fotos sperren"
+    },
+    {
+      "key": "settings.admin.lock.lockServerSharing.on",
+      "value": "Spieler können keine gespeicherten Server teilen."
+    },
+    {
+      "key": "settings.admin.lock.lockHeadlessAudio.on",
+      "value": "Headless-Spieler geben keinen Ton von sich."
+    },
+    {
+      "key": "settings.admin.lock.lockHeadlessPlayers.on",
+      "value": "Headless-Spieler werden getrennt und können nicht beitreten."
+    },
+    {
+      "key": "settings.admin.lock.lockDirectConnect.on",
+      "value": "Spieler können keine Direktverbindungen zueinander öffnen."
+    },
+    {
+      "key": "settings.admin.lock.lockAvatars.on",
+      "value": "Spieler können keine Avatare laden."
+    },
+    {
+      "key": "settings.admin.lock.lockCilbox.on",
+      "value": "Skripte auf Avataren laufen nicht. Bereits geladene Avatare behalten ihre, bis sie neu geladen werden."
+    },
+    {
+      "key": "settings.admin.lock.lockAvatarHosting.on",
+      "value": "Spieler können keine Avatare aus Dateien auf ihrem Computer teilen, und was sie bereits teilen, wird beendet."
+    },
+    {
+      "key": "settings.admin.lock.lockAvatarShareRequests.on",
+      "value": "Spieler können andere nicht bitten, einen Avatar zu teilen, den sie nicht herunterladen konnten."
+    },
+    {
+      "key": "settings.admin.lock.lockExtraAvatarData.on",
+      "value": "Gesichtsbewegungen und eigene Avatar-Werte werden nicht an andere gesendet."
+    },
+    {
+      "key": "settings.admin.lock.lockProps.on",
+      "value": "Spieler können keine Props laden."
+    },
+    {
+      "key": "settings.admin.lock.lockWorlds.on",
+      "value": "Spieler können keine Welten laden."
+    },
+    {
+      "key": "settings.admin.lock.lockPropGrabbing.on",
+      "value": "Spieler können keine Props aufheben."
+    },
+    {
+      "key": "settings.admin.lock.lockContentRemoval.on",
+      "value": "Nur wer etwas geteilt oder gespawnt hat, kann es entfernen. Aus: Jeder kann das, außer bei Sachen geschützter Spieler."
+    },
+    {
+      "key": "settings.admin.lock.lockSharedImages.on",
+      "value": "Spieler können keine Bilder teilen und empfangen keine neu geteilten."
+    },
+    {
+      "key": "settings.admin.lock.lockGifs.on",
+      "value": "GIFs bleiben auf ihrem ersten Bild stehen."
+    },
+    {
+      "key": "settings.admin.lock.lockMediaPlayer.on",
+      "value": "Spieler können keine neuen Medienlinks laden. Was läuft, läuft weiter."
+    },
+    {
+      "key": "settings.admin.lock.lockVideoClips.on",
+      "value": "Spieler können keine Video- und Audiodateien teilen. Clips, die schon da sind, laufen weiter."
+    },
+    {
+      "key": "settings.admin.lock.lockExternalLinks.on",
+      "value": "Welten und Props können Spieler nicht bitten, eine Webseite zu öffnen. Als Kugeln geteilte Links gehen weiterhin."
+    },
+    {
+      "key": "settings.admin.lock.lockTextChat.on",
+      "value": "Spieler können keinen Textchat senden."
+    },
+    {
+      "key": "settings.admin.lock.lockVoiceChat.on",
+      "value": "Spieler können nicht sprechen, rufen oder Stimme über Direktverbindungen nutzen."
+    },
+    {
+      "key": "settings.admin.lock.lockStyledNames.on",
+      "value": "Namen werden als einfacher Text ohne Farben und Größen angezeigt."
+    },
+    {
+      "key": "settings.admin.lock.lockPlayspaceMover.on",
+      "value": "Spieler können ihren Spielbereich nicht greifen und ziehen."
+    },
+    {
+      "key": "settings.admin.lock.lockThirdPersonCamera.on",
+      "value": "Niemand kann die Third-Person-Kamera am Desktop benutzen."
+    },
+    {
+      "key": "settings.admin.lock.lockCameraCapture.on",
+      "value": "Spieler können keine Fotos mit der Handkamera machen."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoTags.on",
+      "value": "Fotos speichern nicht, wer wo im Bild ist."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoPeople.on",
+      "value": "Fotos speichern Avatar, Kennung, Plattform und Position der Personen nicht."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoCamera.on",
+      "value": "Fotos speichern keine Kameraeinstellungen wie Brennweite und ISO."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoCapture.on",
+      "value": "Fotos speichern App-Version und Datum nicht."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoPhotographer.on",
+      "value": "Fotos speichern nicht, wer sie gemacht hat."
+    },
+    {
+      "key": "settings.admin.lock.lockPhotoWorld.on",
+      "value": "Fotos speichern den Namen der Welt und die Kameraposition nicht."
+    },
     { "key": "settings.tab.admin", "value": "Admin" },
     { "key": "settings.tab.moderator", "value": "Moderator" },
     { "key": "settings.tab.uistyle", "value": "UI-Stil" },
@@ -4502,7 +4803,6 @@
     { "key": "settings.network.serverMetadata", "value": "Server-Metadaten" },
 
     { "key": "settings.admin.title", "value": "Administration & Moderation" },
-    { "key": "settings.admin.description", "value": "Moderationswerkzeuge und schnelle Hilfsfunktionen." },
     { "key": "settings.admin.target", "value": "Ziel" },
     { "key": "settings.admin.uuidTarget", "value": "UUID / Ziel" },
     { "key": "settings.admin.reason", "value": "Grund / Nachricht" },
@@ -4510,35 +4810,22 @@
     { "key": "settings.admin.unbanUuid", "value": "Bann aufheben (UUID)" },
     { "key": "settings.admin.sendAll", "value": "Nachricht an alle senden" },
 
-    { "key": "settings.permissions.status", "value": "Status" },
-    { "key": "settings.permissions.status.description", "value": "Fordert die neuesten Berechtigungsdaten vom Server an." },
     { "key": "settings.permissions.refresh", "value": "Berechtigungen aktualisieren" },
-    { "key": "settings.permissions.refresh.description", "value": "Holt den aktuellen Berechtigungs-Snapshot vom Server." },
-    { "key": "settings.permissions.groups.description", "value": "Auf dem Server definierte Berechtigungsgruppen." },
     { "key": "settings.permissions.users", "value": "Benutzer" },
-    { "key": "settings.permissions.users.description", "value": "Benutzer mit expliziten Berechtigungseinträgen." },
     { "key": "settings.permissions.adminActions", "value": "Admin-Aktionen" },
-    { "key": "settings.permissions.adminActions.description", "value": "Erfordert Admin-Rechte. Gruppen erstellen oder löschen, Benutzer zuweisen." },
-    { "key": "settings.permissions.groupName.description", "value": "Name für eine neue oder zu löschende Gruppe." },
     { "key": "settings.permissions.createGroup", "value": "Gruppe erstellen" },
     { "key": "settings.permissions.deleteGroup", "value": "Gruppe löschen" },
     { "key": "settings.permissions.deleteGroup.title", "value": "Gruppe löschen?" },
     { "key": "settings.permissions.deleteGroup.confirm", "value": "Möchtest du die Gruppe '{0}' wirklich löschen? Sie wird von allen Benutzern entfernt." },
     { "key": "settings.permissions.userUuid", "value": "Benutzer-UUID" },
-    { "key": "settings.permissions.userUuid.description", "value": "UUID des Benutzers, der einer Gruppe zugewiesen oder aus ihr entfernt werden soll." },
     { "key": "settings.permissions.targetGroup", "value": "Zielgruppe" },
-    { "key": "settings.permissions.targetGroup.description", "value": "Gruppe, zu der der Benutzer hinzugefügt oder aus der er entfernt werden soll." },
     { "key": "settings.permissions.addUserToGroup", "value": "Benutzer zur Gruppe hinzufügen" },
     { "key": "settings.permissions.removeUserFromGroup", "value": "Benutzer aus Gruppe entfernen" },
     { "key": "settings.permissions.nodeGroup", "value": "Gruppe (für Knoten-Bearbeitung)" },
-    { "key": "settings.permissions.nodeGroup.description", "value": "Gruppe, zu der ein Berechtigungs-Knoten hinzugefügt oder aus der er entfernt werden soll." },
-    { "key": "settings.permissions.permissionNode.description", "value": "z.B. basis.resource.load, basis.server.stats, * (Wildcard)" },
     { "key": "settings.permissions.addNodeToGroup", "value": "Knoten zur Gruppe hinzufügen" },
     { "key": "settings.permissions.removeNodeFromGroup", "value": "Knoten aus Gruppe entfernen" },
     { "key": "settings.permissions.childGroup", "value": "Untergruppe" },
-    { "key": "settings.permissions.childGroup.description", "value": "Gruppe, die von der übergeordneten Gruppe erbt." },
     { "key": "settings.permissions.parentGroup", "value": "Übergeordnete Gruppe" },
-    { "key": "settings.permissions.parentGroup.description", "value": "Gruppe, von der Berechtigungen geerbt werden sollen." },
     { "key": "settings.permissions.addParentToGroup", "value": "Übergeordnete Gruppe hinzufügen" },
     { "key": "settings.permissions.removeParentFromGroup", "value": "Übergeordnete Gruppe entfernen" },
 
@@ -5044,11 +5331,7 @@
     { "key": "settings.admin.title.maxPlayers.tooltip", "value": "Maximale Anzahl an Spielern, die gleichzeitig auf diesem Server erlaubt sind (1 bis 65535). Wird in der Serverkonfiguration gespeichert. Gilt ab dem nächsten Beitritt – ein Wert unterhalb der aktuellen Spielerzahl trennt niemanden." },
     { "key": "settings.admin.title.serverConfiguration", "value": "Server-Konfiguration" },
     { "key": "settings.admin.title.serverName", "value": "Servername" },
-    { "key": "settings.admin.title.applyServerName", "value": "Servername anwenden" },
     { "key": "settings.admin.title.motd", "value": "MOTD" },
-    { "key": "settings.admin.title.applyMotd", "value": "MOTD anwenden" },
-    { "key": "settings.admin.title.allowlistOnly", "value": "Nur Zulassungsliste" },
-    { "key": "settings.admin.title.rejoinLockOnly", "value": "Sperrung – Nur Wiederbeitritt" },
     { "key": "settings.admin.title.allowlistUuid", "value": "Zulassungslisten-UUID" },
     { "key": "settings.admin.title.addToAllowList", "value": "Zur Zulassungsliste hinzufügen" },
     { "key": "settings.admin.title.removeFromAllowList", "value": "Aus Zulassungsliste entfernen" },
@@ -5074,9 +5357,6 @@
     { "key": "settings.ik.title.smoothRotation", "value": "Rotation glätten" },
     { "key": "settings.ik.title.euroFilteringPosition", "value": "Euro-Filterung (Position)" },
     { "key": "settings.ik.title.euroFilteringRotation", "value": "Euro-Filterung (Rotation)" },
-    { "key": "settings.perm.title.select", "value": "Auswählen" },
-    { "key": "settings.perm.title.select.group.description", "value": "Diesen Gruppennamen in die Admin-Felder unten eintragen." },
-    { "key": "settings.perm.title.select.user.description", "value": "Die UUID dieses Nutzers in die Admin-Felder unten eintragen." },
     { "key": "settings.microphone.noiseGate.auto", "value": "Automatischer Schwellenwert" },
     { "key": "settings.microphone.noiseGate.auto.tooltip", "value": "Setzt den Gate-Schwellenwert anhand des gemessenen Raumgeräuschs statt eines festen Werts." },
     { "key": "settings.microphone.processing.title", "value": "Sprachverarbeitung" },
@@ -5963,10 +6243,8 @@
     { "key": "settings.myAvatar.uniqueTextures", "value": "{0} einzigartige Texturen gefunden." },
     { "key": "settings.perm.default", "value": "(Standard)" },
     { "key": "settings.perm.groupEntry", "value": "Knoten: {0}\nErbt von: {1}" },
-    { "key": "settings.perm.groupsOnServer", "value": "{0} Gruppe(n) auf dem Server." },
     { "key": "settings.perm.none", "value": "(keine)" },
     { "key": "settings.perm.userEntry", "value": "Gruppen: {0}\nKnoten: {1}" },
-    { "key": "settings.perm.usersWithEntries", "value": "{0} Benutzer mit expliziten Einträgen." },
     { "key": "settings.platform.activeTag", "value": "AKTIV" },
     { "key": "settings.platform.mode.desktop.description", "value": "Desktop-Modus (kein VR). Tastenkürzel: F9" },
     { "key": "settings.platform.mode.openvr.description", "value": "SteamVR-/OpenVR-Runtime. Tastenkürzel: F11" },
@@ -6113,7 +6391,6 @@
     { "key": "content.share.link.warning.unencrypted.title", "value": "Nicht verschlüsselt" },
     { "key": "content.share.link.warning.unencrypted", "value": "Diese Seite ist nicht verschlüsselt (http). Gib dort keine Passwörter oder persönlichen Daten ein." },
     { "key": "settings.admin.title.lockContentRemoval", "value": "Entfernen von Inhalten sperren" },
-    { "key": "settings.admin.title.lockContentRemoval.tooltip", "value": "Nur wer etwas geteilt oder gespawnt hat, kann es entfernen. Ist die Sperre aus, kann jeder alles entfernen, außer was ein geschützter Spieler geteilt oder gespawnt hat. Admins sind nicht betroffen." },
     { "key": "library.disabled.removalLocked", "value": "Ein Admin hat das Entfernen von Inhalten anderer Spieler gesperrt." },
     { "key": "externalLinks.prompt.title", "value": "Webseite öffnen?" },
     { "key": "externalLinks.prompt.body", "value": "„{0}“ ({1}) möchte diese Seite in deinem Webbrowser öffnen. Öffne sie nur, wenn du dem Ziel vertraust." },
@@ -6154,11 +6431,8 @@
     { "key": "settings.general.externalLinkRequests", "value": "Webseiten-Anfragen" },
     { "key": "settings.general.externalLinkRequests.tooltip", "value": "Erlaubt Welten und Props, das Öffnen von Webseiten in deinem Browser anzufragen. Du siehst immer die Adresse und entscheidest, ob du sie öffnest. Ausschalten, um jede Anfrage abzulehnen." },
     { "key": "settings.admin.title.lockExternalLinks", "value": "Webseiten-Anfragen sperren" },
-    { "key": "settings.admin.title.lockExternalLinks.tooltip", "value": "Welten und Props können Spieler nicht bitten, Webseiten in ihrem Browser zu öffnen. Links, die Spieler als Kugeln teilen, sind nicht betroffen. Admins sind nicht betroffen." },
     { "key": "settings.admin.title.lockAvatarHosting", "value": "Teilen lokaler Avatare sperren" },
-    { "key": "settings.admin.title.lockAvatarHosting.tooltip", "value": "Spieler können keine Avatare aus Dateien auf ihrem Computer über diesen Server teilen, und was sie bereits teilen, wird beendet. Wer ihn schon geladen hat, behält ihn. Admins sind nicht betroffen. Größen- und Speichergrenzen findest du unter Netzwerkschutz." },
     { "key": "settings.admin.title.lockAvatarShareRequests", "value": "Avatar-Teilanfragen sperren" },
-    { "key": "settings.admin.title.lockAvatarShareRequests.tooltip", "value": "Verhindert, dass Spieler ohne Adminrechte jemanden, dessen Avatar sie nicht herunterladen konnten, bitten, ihn über den Server zu teilen. Der Träger wird nie gefragt. Admins sind nicht betroffen." },
     { "key": "library.shareable.portal", "value": "Geteiltes Portal" },
     { "key": "content.share.type.portal", "value": "Portal" },
     { "key": "content.share.portal.go", "value": "Los" },
@@ -6185,10 +6459,6 @@
     {
       "key": "settings.admin.title.allowlistEntries",
       "value": "Zulassungsliste"
-    },
-    {
-      "key": "settings.admin.title.allowlistEntries.count",
-      "value": "Zulassungsliste ({0})"
     },
     {
       "key": "settings.admin.title.allowlistEntries.tooltip",

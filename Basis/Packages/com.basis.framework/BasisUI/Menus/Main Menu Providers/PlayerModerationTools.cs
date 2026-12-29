@@ -575,7 +575,7 @@ namespace Basis.BasisUI
                 column.WithPlayer("settings.admin.confirm.bitrateClear", player => BasisNetworkModeration.SetUserOpusBitrate(player.playerId, 0)));
         }
 
-        private static readonly List<string> s_grantableNodes = new List<string>
+        internal static readonly List<string> GrantableNodes = new List<string>
         {
             PermNodes.All,
             PermNodes.protection,
@@ -613,7 +613,7 @@ namespace Basis.BasisUI
         {
             PanelDropdown known = PanelDropdown.CreateNewEntry(rows);
             known.Descriptor.SetTitle(BasisLocalization.Get("menu.individualPlayer.permissionNode"));
-            known.AssignEntries(new List<string>(s_grantableNodes));
+            known.AssignEntries(new List<string>(GrantableNodes));
             PanelTextField custom = TextField(rows, "menu.individualPlayer.customNode", "menu.individualPlayer.customNode.description");
 
             void Send(bool add)
