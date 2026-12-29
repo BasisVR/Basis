@@ -258,7 +258,8 @@ namespace Basis.BasisUI
             Action<bool> callback,
             bool divertible = false,
             BasisPanelSeverity severity = BasisPanelSeverity.None,
-            BasisNotificationCategory category = BasisNotificationCategory.System)
+            BasisNotificationCategory category = BasisNotificationCategory.System,
+            bool destructive = false)
         {
             bool route = divertible && BasisNotificationCenter.RouteToNotifications;
             if (!route && Dialogue && !Dialogue.IsReleased)
@@ -274,7 +275,8 @@ namespace Basis.BasisUI
                 callback,
                 divertible,
                 severity,
-                category);
+                category,
+                destructive);
             if (!route) Dialogue = created;
         }
 
@@ -285,7 +287,8 @@ namespace Basis.BasisUI
             Action<bool> callback,
             bool divertible = false,
             BasisPanelSeverity severity = BasisPanelSeverity.None,
-            BasisNotificationCategory category = BasisNotificationCategory.System)
+            BasisNotificationCategory category = BasisNotificationCategory.System,
+            bool destructive = false)
         {
             bool route = divertible && BasisNotificationCenter.RouteToNotifications;
             if (!route && Dialogue && !Dialogue.IsReleased)
@@ -300,7 +303,8 @@ namespace Basis.BasisUI
                 callback,
                 divertible,
                 severity,
-                category);
+                category,
+                destructive);
             if (!route) Dialogue = created;
         }
     }

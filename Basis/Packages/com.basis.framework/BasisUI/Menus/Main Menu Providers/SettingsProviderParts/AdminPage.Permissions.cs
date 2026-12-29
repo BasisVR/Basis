@@ -215,7 +215,7 @@ namespace Basis.BasisUI
                 if (Filled(gone))
                 {
                     Confirm("settings.permissions.deleteGroup.title", BasisLocalization.Get("settings.permissions.deleteGroup.confirm", gone), "library.delete",
-                        () => Change(() => BasisNetworkModeration.DeleteGroup(gone)));
+                        () => Change(() => BasisNetworkModeration.DeleteGroup(gone)), destructive: true);
                 }
             });
         }

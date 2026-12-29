@@ -96,7 +96,7 @@ public static class SettingsProviderTrustedUrls
                         BasisTrustedUrls.Remove(capturedUrl);
                         BasisMainMenu.Close();
                         SettingsProvider.OpenToTab(ownerTabKey);
-                    });
+                    }, destructive: true);
             };
         }
 
@@ -117,7 +117,7 @@ public static class SettingsProviderTrustedUrls
                     BasisTrustedUrls.ClearAll();
                     BasisMainMenu.Close();
                     SettingsProvider.OpenToTab(ownerTabKey);
-                });
+                }, destructive: true);
         };
     }
 

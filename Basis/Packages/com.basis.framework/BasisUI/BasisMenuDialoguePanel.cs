@@ -53,6 +53,9 @@ namespace Basis.BasisUI
         /// </summary>
         public BasisNotificationCategory Category = BasisNotificationCategory.System;
 
+        /// <summary>Accepting deletes or removes something: the colours of the two buttons change places.</summary>
+        public bool Destructive;
+
         public bool BlocksOtherActions;
 
         /// <summary>
@@ -360,6 +363,7 @@ namespace Basis.BasisUI
             string deny = Decline;
             BasisPanelSeverity severity = Severity;
             BasisNotificationCategory category = Category;
+            bool destructive = Destructive;
             Action<bool> callback = Callback;
 
             BasisNotificationCenter.AddPending(
@@ -372,7 +376,7 @@ namespace Basis.BasisUI
                     if (!BasisMainMenu.Instance) return;
                     if (BasisMainMenu.Instance.Dialogue) BasisMainMenu.Instance.Dialogue.ReleaseInstance();
                     // CreateInternal bypasses ignore mode so re-open always shows.
-                    BasisMainMenu.Instance.Dialogue = CreateInternal(title, description, accept, deny, callback, severity, category);
+                    BasisMainMenu.Instance.Dialogue = CreateInternal(title, description, accept, deny, callback, severity, category, destructive);
                 },
                 onDismiss: () => callback?.Invoke(false),
                 category: category);
@@ -391,16 +395,17 @@ namespace Basis.BasisUI
             Action<bool> callback,
             bool divertible = false,
             BasisPanelSeverity severity = BasisPanelSeverity.None,
-            BasisNotificationCategory category = BasisNotificationCategory.System)
+            BasisNotificationCategory category = BasisNotificationCategory.System,
+            bool destructive = false)
         {
             // Only "divertible" (incoming/unsolicited) popups route to the notification
             // list under do-not-disturb or while the admin/moderator panel is open.
             // User-initiated confirmations (the default) always show.
             if (divertible && BasisNotificationCenter.RouteToNotifications)
             {
-                return SuppressToNotifications(title, description, accept, deny, callback, severity, category);
+                return SuppressToNotifications(title, description, accept, deny, callback, severity, category, destructive);
             }
-            return CreateInternal(title, description, accept, deny, callback, severity, category);
+            return CreateInternal(title, description, accept, deny, callback, severity, category, destructive);
         }
 
         /// <summary>
@@ -415,13 +420,14 @@ namespace Basis.BasisUI
             Action<bool> callback,
             bool divertible = false,
             BasisPanelSeverity severity = BasisPanelSeverity.None,
-            BasisNotificationCategory category = BasisNotificationCategory.System)
+            BasisNotificationCategory category = BasisNotificationCategory.System,
+            bool destructive = false)
         {
             if (divertible && BasisNotificationCenter.RouteToNotifications)
             {
-                return SuppressToNotifications(title, description, accept, null, callback, severity, category);
+                return SuppressToNotifications(title, description, accept, null, callback, severity, category, destructive);
             }
-            return CreateInternal(title, description, accept, null, callback, severity, category);
+            return CreateInternal(title, description, accept, null, callback, severity, category, destructive);
         }
 
         /// <summary>
@@ -435,7 +441,8 @@ namespace Basis.BasisUI
             string deny,
             Action<bool> callback,
             BasisPanelSeverity severity = BasisPanelSeverity.None,
-            BasisNotificationCategory category = BasisNotificationCategory.System)
+            BasisNotificationCategory category = BasisNotificationCategory.System,
+            bool destructive = false)
         {
             if (!BasisMainMenu.Instance)
             {
@@ -464,6 +471,12 @@ namespace Basis.BasisUI
             panel.Callback = callback;
             panel.Severity = severity;
             panel.Category = category;
+            panel.Destructive = destructive;
+            if (destructive)
+            {
+                panel.AcceptButton.ButtonStyling.SetStyle("Button Danger");
+                panel.DeclineButton.ButtonStyling.SetStyle("Button Success");
+            }
             panel.SetLayer(PanelLayer.Overlay);
             Basis.Scripts.UI.BasisExactClick.Mark(panel);
             panel.FillDialogue(title, description, accept, deny);
@@ -487,7 +500,8 @@ namespace Basis.BasisUI
             string deny,
             Action<bool> callback,
             BasisPanelSeverity severity = BasisPanelSeverity.None,
-            BasisNotificationCategory category = BasisNotificationCategory.System)
+            BasisNotificationCategory category = BasisNotificationCategory.System,
+            bool destructive = false)
         {
             BasisNotificationCenter.AddPending(
                 title,
@@ -498,7 +512,7 @@ namespace Basis.BasisUI
                     if (!BasisMainMenu.Instance) BasisMainMenu.Open();
                     if (!BasisMainMenu.Instance) return;
                     if (BasisMainMenu.Instance.Dialogue) BasisMainMenu.Instance.Dialogue.ReleaseInstance();
-                    BasisMainMenu.Instance.Dialogue = CreateInternal(title, description, accept, deny, callback, severity, category);
+                    BasisMainMenu.Instance.Dialogue = CreateInternal(title, description, accept, deny, callback, severity, category, destructive);
                 },
                 onDismiss: () => callback?.Invoke(false),
                 category: category);

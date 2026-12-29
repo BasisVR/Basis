@@ -131,6 +131,8 @@ namespace Basis.BasisUI
         // PE Button stacks its icon, label and indicator on the same full-stretch rect,
         // so the platform sprite goes on as an overlay and the label is inset past it
         // rather than being centred on top of it.
+        private const float NameFontMin = 18f;
+
         private const float CardIconStripWidth = 68f;
 
         private const float CardEdge = 12f;
@@ -651,6 +653,11 @@ namespace Basis.BasisUI
                     btn.Descriptor.TitleLabel.margin = new Vector4(CardIconStripWidth, 0f, CardEdge, 0f);
                     btn.Descriptor.TitleLabel.alignment = TextAlignmentOptions.Left;
                     btn.Descriptor.TitleLabel.overflowMode = TextOverflowModes.Ellipsis;
+                    // One line that gets smaller: wrapped, a long name was broken inside a word.
+                    btn.Descriptor.TitleLabel.textWrappingMode = TextWrappingModes.NoWrap;
+                    btn.Descriptor.TitleLabel.fontSizeMax = btn.Descriptor.TitleLabel.fontSize;
+                    btn.Descriptor.TitleLabel.fontSizeMin = NameFontMin;
+                    btn.Descriptor.TitleLabel.enableAutoSizing = true;
                 }
 
                 PlayerEntry entry = new PlayerEntry
@@ -768,6 +775,10 @@ namespace Basis.BasisUI
                 bool isLocal = p != null && p.IsLocal;
 
                 _descriptionBuilder.Clear();
+                if (!string.IsNullOrEmpty(netPlayer.SafeDisplayName))
+                {
+                    _descriptionBuilder.Append(netPlayer.SafeDisplayName).Append(" • ");
+                }
                 _descriptionBuilder.Append(GetPlatformLabel(p != null ? p.PlayerPlatform : ""));
 
                 if (isPinned)

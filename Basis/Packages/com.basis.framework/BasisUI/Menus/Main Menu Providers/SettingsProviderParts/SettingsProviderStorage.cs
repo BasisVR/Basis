@@ -193,7 +193,7 @@ public static class SettingsProviderStorage
                     BasisStorageManagement.ClearAllCache();
                     BasisMainMenu.Close();
                     BasisMainMenu.OpenWithProvider(SettingsProvider.StaticTitle);
-                });
+                }, destructive: true);
         };
 
         // Individual file list group
@@ -229,7 +229,7 @@ public static class SettingsProviderStorage
                             BasisStorageManagement.DeleteStoredFile(remoteUrl);
                             BasisMainMenu.Close();
                             BasisMainMenu.OpenWithProvider(SettingsProvider.StaticTitle);
-                        });
+                        }, destructive: true);
                 };
             }
         }

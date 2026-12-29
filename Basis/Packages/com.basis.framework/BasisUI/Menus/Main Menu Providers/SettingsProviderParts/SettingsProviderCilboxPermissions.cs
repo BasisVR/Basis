@@ -68,7 +68,7 @@ namespace Basis.BasisUI
             BasisMainMenu.Instance.OpenDialogue(title, body, BasisLocalization.Get("settings.cilboxPermissions.remove"), BasisLocalization.Get("ui.cancel"), accepted =>
             {
                 if (accepted) onConfirm?.Invoke();
-            });
+            }, destructive: true);
         }
 
         private sealed class CilboxPermissionsList : MonoBehaviour

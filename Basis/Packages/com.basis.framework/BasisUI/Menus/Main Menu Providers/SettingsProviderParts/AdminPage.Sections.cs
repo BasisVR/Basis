@@ -401,7 +401,7 @@ namespace Basis.BasisUI
             }
             InputValidation.SplitUrlFragmentPassword(rawUrl, string.Empty, out string url, out _);
             Confirm(K + "confirm.removeDefaultLibrary.title", BasisLocalization.Get(K + "confirm.removeDefaultLibrary.body", url),
-                K + "confirm.removeDefaultLibrary.confirm", () => BasisNetworkModeration.RemoveDefaultLibraryItem(url));
+                K + "confirm.removeDefaultLibrary.confirm", () => BasisNetworkModeration.RemoveDefaultLibraryItem(url), destructive: true);
         }
 
         // ---- Advanced ----
@@ -425,7 +425,7 @@ namespace Basis.BasisUI
                     RectTransform row = ButtonRow(rows, "LogRow", PermNodes.AdminLogs);
                     PlayerModerationTools.RowButton(row, K + "title.requestAllLogs", K + "title.requestAllLogs.tooltip", BasisNetworkModeration.RequestAllLogs);
                     PlayerModerationTools.RowButton(row, K + "title.resetAllLogs", K + "title.resetAllLogs.tooltip", () =>
-                        Confirm(K + "title.resetAllLogs", Get(K + "confirm.resetAllLogs.body"), "library.delete", BasisNetworkModeration.DeleteAllLogs));
+                        Confirm(K + "title.resetAllLogs", Get(K + "confirm.resetAllLogs.body"), "library.delete", BasisNetworkModeration.DeleteAllLogs, destructive: true));
                 });
             }, true);
         }

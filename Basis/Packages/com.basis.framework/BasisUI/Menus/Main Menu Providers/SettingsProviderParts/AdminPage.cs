@@ -591,7 +591,7 @@ namespace Basis.BasisUI
             return row;
         }
 
-        internal static void Confirm(string titleKey, string body, string confirmKey, Action onConfirm)
+        internal static void Confirm(string titleKey, string body, string confirmKey, Action onConfirm, bool destructive = false)
         {
             if (BasisMainMenu.Instance == null)
             {
@@ -603,7 +603,7 @@ namespace Basis.BasisUI
                 {
                     onConfirm();
                 }
-            });
+            }, destructive: destructive);
         }
 
         // ---- The bar ----
