@@ -159,8 +159,8 @@ namespace Basis.BasisUI
                 case BasisPropSpawnPlacement.InHand:
                     if (TryResolveHand(meta.Hand, out BasisInput handInput, out _))
                     {
-                        position = handInput.Control.OutgoingWorldData.position;
-                        rotation = handInput.Control.OutgoingWorldData.rotation;
+                        position = handInput.Control.InteractionWorldData.position;
+                        rotation = handInput.Control.InteractionWorldData.rotation;
                         return;
                     }
                     position = head + forward.normalized * distance;

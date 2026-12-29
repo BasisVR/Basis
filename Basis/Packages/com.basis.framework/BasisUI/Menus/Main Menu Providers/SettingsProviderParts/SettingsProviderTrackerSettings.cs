@@ -55,6 +55,7 @@ namespace Basis.BasisUI
             RectTransform tabRoot = tabDesc.ContentParent;
 
             BuildDevicesSection(tabRoot);
+            SettingsProviderSmoothing.BuildTrackerSection(tabRoot);
             BuildEyeFaceSection(tabRoot);
             // Webcam and other tracking added by packages (e.g. MediaPipe).
             SettingsProvider.TrackerSettingsExtraBuilder?.Invoke(tabRoot);
@@ -432,6 +433,7 @@ namespace Basis.BasisUI
             BasisSettingsDefaults.TrackerGizmos.ResetToDefault();
             BasisSettingsDefaults.LinkedTrackerLines.ResetToDefault();
             SettingsProviderPairTuning.ResetToDefaults();
+            SettingsProviderSmoothing.ResetTracker();
             BasisSettingsDefaults.EyeTrackingPreferOsc.ResetToDefault();
             BasisSettingsDefaults.EyeFoveationAutoManage.ResetToDefault();
             BasisSettingsDefaults.DisableLipSyncForFaceTracking.ResetToDefault();

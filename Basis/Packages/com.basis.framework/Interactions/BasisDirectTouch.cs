@@ -452,7 +452,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             // the hand itself is on the front (+forward) side — a fingertip
             // that pierced in from the back must not hover or press.
             Vector3 handPos = input.HasControl && input.Control != null
-                ? input.Control.OutgoingWorldData.position
+                ? input.Control.InteractionWorldData.position
                 : input.RaycastCoord.position;
             if (plane.GetDistanceToPoint(handPos) <= 0f)
             {
@@ -524,7 +524,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             st.Plane = plane;
 
             Vector3 handPos = input.HasControl && input.Control != null
-                ? input.Control.OutgoingWorldData.position
+                ? input.Control.InteractionWorldData.position
                 : input.RaycastCoord.position;
             if (plane.GetDistanceToPoint(handPos) <= 0f)
             {

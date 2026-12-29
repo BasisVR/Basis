@@ -507,7 +507,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
             Ray aim = caster.ray;
             Vector3 handPosition = input.HasControl && input.Control != null
-                ? input.Control.OutgoingWorldData.position
+                ? input.Control.InteractionWorldData.position
                 : aim.origin;
             AimQuery query = new AimQuery(aim, handPosition, AvatarScaledRange(hoverRadius), desktopEye);
             BasisTargetFocus focus = interactInput.focus;
@@ -1017,7 +1017,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             // We only use this function to validate an EXISTING hover
             if (wrapper.GetState() != BasisInteractInputState.Hovering) return false;
 
-            return obj.IsWithinRange(wrapper.BoneControl.OutgoingWorldData.position, obj.InteractRange);
+            return obj.IsWithinRange(wrapper.BoneControl.InteractionWorldData.position, obj.InteractRange);
         }
 
         private void RemoveInput(string uid)
@@ -1088,7 +1088,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
             // Get the hand bone world position
             if (!input.HasControl || input.Control == null) return false;
-            Vector3 handPos = input.Control.OutgoingWorldData.position;
+            Vector3 handPos = input.Control.InteractionWorldData.position;
 
             // Overlap sphere at hand position to find nearby colliders
             int hitCount = Physics.OverlapSphereNonAlloc(handPos, AvatarScaledRange(grabSearchRadius), _grabHitBuffer, Mask, TriggerInteraction);
@@ -1149,7 +1149,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
             interactInput.lastTarget = target;
             interactInput.targetReach = BasisInteractReach.InHand;
-            interactInput.targetPoint = target.GetClosestPoint(input.HasControl && input.Control != null ? input.Control.OutgoingWorldData.position : input.RaycastCoord.position);
+            interactInput.targetPoint = target.GetClosestPoint(input.HasControl && input.Control != null ? input.Control.InteractionWorldData.position : input.RaycastCoord.position);
             interactInput.pressSpent = true;
             interactInput.HasvalidRay = true;
         }

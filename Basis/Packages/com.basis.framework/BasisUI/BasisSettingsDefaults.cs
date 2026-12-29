@@ -1472,6 +1472,28 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<float> FBIKSmoothingStrength =
             new("fbiksmoothingstrength", new BasisPlatformDefault<float>(2.5f));
 
+        // Before the bindings below: loading one stores its default, and the takeover only fills in what is missing.
+        internal static readonly bool SmoothingTakenOver = TakeOverSmoothing();
+        private static bool TakeOverSmoothing()
+        {
+            if (!BasisSettingsSystem.SettingsLoaded)
+            {
+                return false;
+            }
+            using (BasisSettingsSystem.Batch())
+            {
+                BasisSmoothingTakeover.Apply(BasisSettingsSystem.TryLoadString, BasisSettingsSystem.SaveStringQuiet);
+            }
+            return true;
+        }
+
+        // ---------------- THE LAYER IN FRONT OF THE BODY ----------------
+        // The hands have their preset with the groups below, this one is for the models of all other trackers and what is attached to them.
+        public static BasisSettingsBinding<string> TrackerSmoothingPreset = new("trackersmoothingpreset", new BasisPlatformDefault<string>(Basis.Scripts.Drivers.BasisSmoothingProfiles.PresetOff));
+        public static BasisSettingsBinding<float> TrackerSmoothingAmount = new("trackersmoothingamount", FBIKSmoothingStrength.DefaultValue);
+        // What every body part on Auto follows.
+        public static BasisSettingsBinding<string> BodySmoothingProfile = new("bodysmoothingprofile", new BasisPlatformDefault<string>(Basis.Scripts.Drivers.BasisSmoothingProfiles.PresetAuto));
+
         // ---------------- PER-GROUP SMOOTHING PROFILES ----------------
         // One profile per tracker group so hardware with different noise characteristics can be tuned
         // independently. Preset picks a tuning curve, or "Custom" to use the five sliders below instead.
@@ -1537,6 +1559,13 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<float> FBIKSmoothPosHzFeet = new("fbiksmoothposhzfeet", new BasisPlatformDefault<float>(20f));
         public static BasisSettingsBinding<float> FBIKSmoothRotHzFeet = new("fbiksmoothrothzfeet", new BasisPlatformDefault<float>(25f));
 
+        public static BasisSettingsBinding<string> FBIKSmoothPresetShoulders = new("fbiksmoothpresetshoulders", FBIKSmoothPresetHands.DefaultValue);
+        public static BasisSettingsBinding<float> FBIKSmoothMinCutoffShoulders = new("fbiksmoothmincutoffshoulders", FBIKSmoothMinCutoffHands.DefaultValue);
+        public static BasisSettingsBinding<float> FBIKSmoothBetaShoulders = new("fbiksmoothbetashoulders", FBIKSmoothBetaHands.DefaultValue);
+        public static BasisSettingsBinding<float> FBIKSmoothStrengthShoulders = new("fbiksmoothstrengthshoulders", FBIKSmoothStrengthHands.DefaultValue);
+        public static BasisSettingsBinding<float> FBIKSmoothPosHzShoulders = new("fbiksmoothposhzshoulders", FBIKSmoothPosHzHands.DefaultValue);
+        public static BasisSettingsBinding<float> FBIKSmoothRotHzShoulders = new("fbiksmoothrothzshoulders", FBIKSmoothRotHzHands.DefaultValue);
+
         // Order MUST match Basis.Scripts.Drivers.BasisSmoothingGroup.
         public static readonly SmoothingGroupBindings[] FBIKSmoothingGroups =
         {
@@ -1547,6 +1576,7 @@ namespace Basis.BasisUI
             new() { NameKey = "settings.bodyTracking.smoothing.group.hips", Preset = FBIKSmoothPresetHips, MinCutoff = FBIKSmoothMinCutoffHips, Beta = FBIKSmoothBetaHips, Strength = FBIKSmoothStrengthHips, PositionHz = FBIKSmoothPosHzHips, RotationHz = FBIKSmoothRotHzHips },
             new() { NameKey = "settings.bodyTracking.smoothing.group.knees", Preset = FBIKSmoothPresetKnees, MinCutoff = FBIKSmoothMinCutoffKnees, Beta = FBIKSmoothBetaKnees, Strength = FBIKSmoothStrengthKnees, PositionHz = FBIKSmoothPosHzKnees, RotationHz = FBIKSmoothRotHzKnees },
             new() { NameKey = "settings.bodyTracking.smoothing.group.feet", Preset = FBIKSmoothPresetFeet, MinCutoff = FBIKSmoothMinCutoffFeet, Beta = FBIKSmoothBetaFeet, Strength = FBIKSmoothStrengthFeet, PositionHz = FBIKSmoothPosHzFeet, RotationHz = FBIKSmoothRotHzFeet },
+            new() { NameKey = "settings.smoothing.shoulders", Preset = FBIKSmoothPresetShoulders, MinCutoff = FBIKSmoothMinCutoffShoulders, Beta = FBIKSmoothBetaShoulders, Strength = FBIKSmoothStrengthShoulders, PositionHz = FBIKSmoothPosHzShoulders, RotationHz = FBIKSmoothRotHzShoulders },
         };
 
         // ---------------- HIPS ----------------
@@ -2181,6 +2211,21 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<string> UIPaletteCaution = new("ui_palette_caution", new BasisPlatformDefault<string>(""));
         public static BasisSettingsBinding<string> UIPaletteDanger = new("ui_palette_danger", new BasisPlatformDefault<string>(""));
         public static BasisSettingsBinding<string> UIPaletteScrollbar = new("ui_palette_scrollbar", new BasisPlatformDefault<string>(""));
+        public static BasisSettingsBinding<string> UIPaletteEdge = new("ui_palette_edge", new BasisPlatformDefault<string>(""));
+        public static BasisSettingsBinding<string> UIColorSwitchOn = new("ui_color_switchon", new BasisPlatformDefault<string>(""));
+        public static BasisSettingsBinding<string> UIColorSwitchOff = new("ui_color_switchoff", new BasisPlatformDefault<string>(""));
+        public static BasisSettingsBinding<string> UIColorSliderStart = new("ui_color_sliderstart", new BasisPlatformDefault<string>(""));
+        public static BasisSettingsBinding<string> UIColorSliderEnd = new("ui_color_sliderend", new BasisPlatformDefault<string>(""));
+        public static BasisSettingsBinding<string> UIColorChanged = new("ui_color_changed", new BasisPlatformDefault<string>(""));
+        public static BasisSettingsBinding<string> UIColorMuted = new("ui_color_muted", new BasisPlatformDefault<string>(""));
+        public static BasisSettingsBinding<string> UIColorSpeaking = new("ui_color_speaking", new BasisPlatformDefault<string>(""));
+        public static BasisSettingsBinding<string> UIColorPrivate = new("ui_color_private", new BasisPlatformDefault<string>(""));
+        public static BasisSettingsBinding<string> UIColorDirect = new("ui_color_direct", new BasisPlatformDefault<string>(""));
+        public static BasisSettingsBinding<string> UIColorThisPerson = new("ui_color_thisperson", new BasisPlatformDefault<string>(""));
+        public static BasisSettingsBinding<string> UIColorAnnounce = new("ui_color_announce", new BasisPlatformDefault<string>(""));
+        public static BasisSettingsBinding<string> UIColorShout = new("ui_color_shout", new BasisPlatformDefault<string>(""));
+        public static BasisSettingsBinding<string> UIColorNoOne = new("ui_color_noone", new BasisPlatformDefault<string>(""));
+        public static BasisSettingsBinding<string> UIColorRecent = new("ui_color_recent", new BasisPlatformDefault<string>(""));
         public static BasisSettingsBinding<bool> MenuEdgeWhite = new("menu_edge_white", new BasisPlatformDefault<bool>(false));
         public const string MenuStyleModern = "modern", MenuStyleClassic = "classic";
         public static BasisSettingsBinding<string> MenuStyle = new("menu_style", new BasisPlatformDefault<string>(MenuStyleModern));
@@ -2893,6 +2938,10 @@ namespace Basis.BasisUI
             RotationSnapDegrees.LoadBindingValue();
 
             // Global FBIK parameters
+            TakeOverSmoothing();
+            TrackerSmoothingPreset.LoadBindingValue();
+            TrackerSmoothingAmount.LoadBindingValue();
+            BodySmoothingProfile.LoadBindingValue();
             FBIKMinCutoff.LoadBindingValue();
             FBIKBeta.LoadBindingValue();
             FBIKDerivativeCutoff.LoadBindingValue();
@@ -3165,6 +3214,21 @@ namespace Basis.BasisUI
             UIPaletteCaution.LoadBindingValue();
             UIPaletteDanger.LoadBindingValue();
             UIPaletteScrollbar.LoadBindingValue();
+            UIPaletteEdge.LoadBindingValue();
+            UIColorSwitchOn.LoadBindingValue();
+            UIColorSwitchOff.LoadBindingValue();
+            UIColorSliderStart.LoadBindingValue();
+            UIColorSliderEnd.LoadBindingValue();
+            UIColorChanged.LoadBindingValue();
+            UIColorMuted.LoadBindingValue();
+            UIColorSpeaking.LoadBindingValue();
+            UIColorPrivate.LoadBindingValue();
+            UIColorDirect.LoadBindingValue();
+            UIColorThisPerson.LoadBindingValue();
+            UIColorAnnounce.LoadBindingValue();
+            UIColorShout.LoadBindingValue();
+            UIColorNoOne.LoadBindingValue();
+            UIColorRecent.LoadBindingValue();
             MenuEdgeWhite.LoadBindingValue();
             MenuStyle.LoadBindingValue();
             MenuReducedMotion.LoadBindingValue();
@@ -3241,6 +3305,12 @@ namespace Basis.BasisUI
             FBIKSmoothStrengthFeet.LoadBindingValue();
             FBIKSmoothPosHzFeet.LoadBindingValue();
             FBIKSmoothRotHzFeet.LoadBindingValue();
+            FBIKSmoothPresetShoulders.LoadBindingValue();
+            FBIKSmoothMinCutoffShoulders.LoadBindingValue();
+            FBIKSmoothBetaShoulders.LoadBindingValue();
+            FBIKSmoothStrengthShoulders.LoadBindingValue();
+            FBIKSmoothPosHzShoulders.LoadBindingValue();
+            FBIKSmoothRotHzShoulders.LoadBindingValue();
 
             // Holds its binding privately (JSON blob, not a plain primitive) — reload
             // through its own accessor so a pre-load touch can't pin the default blocklist.

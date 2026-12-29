@@ -161,7 +161,7 @@ namespace Basis.BasisUI
         private TweenGraphicColor _fillColorTween;
         private TweenScale _labelPunchTween;
         private bool _isDragging;
-        private bool _fillPainted;
+        private bool _fillPainted, _recoloring;
         private bool _previewed;
         private float _nextPreview;
         private bool _dragOpen;
@@ -390,9 +390,32 @@ namespace Basis.BasisUI
 
         // A menu closing under a drag gets no pointer up. Keep what was previewed rather than
         // leave it in force but unsaved.
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            UiStyleSettings.Updated += Recolor;
+            Recolor();
+        }
+
+        private void Recolor()
+        {
+            if (!_fillPainted || SliderComponent == null)
+            {
+                return;
+            }
+            if (_fillColorTween != null && _fillColorTween.Active && _fillColorTween.Target == FillGraphic)
+            {
+                _fillColorTween.Reset();
+            }
+            _recoloring = true;
+            ApplyValue();
+            _recoloring = false;
+        }
+
         protected override void OnDisable()
         {
             base.OnDisable();
+            UiStyleSettings.Updated -= Recolor;
             _isDragging = false;
             if (_previewed && SliderComponent != null)
             {
@@ -686,11 +709,11 @@ namespace Basis.BasisUI
                 float t = (range > 0f) ? (Value - SliderComponent.minValue) / range : 0f;
                 Color targetFillColor = (UseFillColorGradient && FillColorGradient != null)
                     ? FillColorGradient.Evaluate(t)
-                    : Color.Lerp(FillColorMin, FillColorMax, t);
+                    : Color.Lerp(UiColors.Or(UiColorSlot.SliderStart, FillColorMin), UiColors.Or(UiColorSlot.SliderEnd, FillColorMax), t);
 
                 // Instant color while dragging for responsiveness, and on the first paint —
                 // a panel opening should not show every slider fading up from its prefab colour.
-                if (_isDragging || !_fillPainted)
+                if (_isDragging || !_fillPainted || _recoloring)
                 {
                     _fillPainted = true;
                     FillGraphic.color = targetFillColor;

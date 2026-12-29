@@ -49,7 +49,7 @@ public static partial class BasisContentShareSetting
 
     /// <summary>
     /// Every setting in a section with its value. Names of devices, players and files stay out: a chosen text goes only when it is
-    /// one of the menu's own, or a plain size or count.
+    /// one of the menu's own, a colour, or a plain size or count.
     /// </summary>
     public static ContentShareSetting.Contents CaptureSection(PanelSectionToggle section, ContentShareSetting.Contents location, List<BasisMenuDialoguePanel.DetailRow> rows)
     {
@@ -59,7 +59,7 @@ public static partial class BasisContentShareSetting
         {
             PanelComponent control = controls[Index];
             if (!control.CanShareSetting || !control.TryGetShareValue(out string type, out string value, out string display)) continue;
-            if (type == ContentShareSetting.TextType && !IsTextOfTheMenu(display) && !IsPlainSize(display)) continue;
+            if (type == ContentShareSetting.TextType && !IsTextOfTheMenu(display) && !IsPlainSize(display) && !IsPlainColor(display)) continue;
             string key = BasisMenuLocation.ControlKey(control);
             if (!BasisMenuLocation.IsKeyOfTheMenu(key) || !ContentShareSetting.IsValidKey(key) || !ContentShareSetting.IsValidValue(type, value)) continue;
             items.Add(new ContentShareSetting.Item { Key = key, ValueType = type, Value = value });
@@ -70,6 +70,8 @@ public static partial class BasisContentShareSetting
     }
 
     private static bool IsTextOfTheMenu(string display) => !string.IsNullOrEmpty(display) && BasisLocalization.TryFindKey(display, out _);
+
+    private static bool IsPlainColor(string display) => !string.IsNullOrEmpty(display) && display[0] == '#' && Basis.BasisUI.Styling.UiColorMath.TryParse(display, out _);
 
     private static bool IsPlainSize(string display)
     {

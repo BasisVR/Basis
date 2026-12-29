@@ -98,6 +98,20 @@ namespace Basis.Scripts.TransformBinders.BoneControl
             }
         }
 
+        private BasisCalibratedCoords interactionWorld;
+        private int interactionFrame = -2;
+        /// <summary>
+        /// Where a hand reaches, holds and points from: the smoothed hand the avatar's arm is solved toward, so held things
+        /// and the hand stay together. Equal to <see cref="OutgoingWorldData"/> while the hand is not smoothed, and for every other bone.
+        /// </summary>
+        public BasisCalibratedCoords InteractionWorldData => interactionFrame >= Time.frameCount - 1 && !BasisLocalAvatarDriver.CurrentlyTposing ? interactionWorld : OutgoingWorldData;
+
+        internal void SetInteractionWorld(Vector3 position, Quaternion rotation)
+        {
+            interactionWorld = new BasisCalibratedCoords(position, rotation);
+            interactionFrame = Time.frameCount;
+        }
+
         public unsafe BasisCalibratedCoords IKWorldData
         {
             get

@@ -77,11 +77,11 @@ namespace Basis.BasisUI
         private const float CardIconStripWidth = 68f;
         private const float CardInfoStripWidth = 140f;
 
-        private static readonly Color OnlineTint = new Color(0.45f, 0.85f, 0.5f, 1f);
-        private static readonly Color OfflineTint = new Color(0.95f, 0.4f, 0.4f, 1f);
-        private static readonly Color PendingTint = new Color(1f, 0.62f, 0.2f, 1f);
-        private static readonly Color AcceptedTint = new Color(0.13f, 0.77f, 0.37f, 1f);
-        private static readonly Color DeniedTint = new Color(0.94f, 0.27f, 0.27f, 1f);
+        private static Color OnlineTint => UiColors.Or(UiPaletteStyle.SuccessColor, new Color(0.45f, 0.85f, 0.5f, 1f));
+        private static Color OfflineTint => UiColors.Or(UiPaletteStyle.DangerColor, new Color(0.95f, 0.4f, 0.4f, 1f));
+        private static Color PendingTint => UiColors.Or(UiPaletteStyle.CautionColor, new Color(1f, 0.62f, 0.2f, 1f));
+        private static Color AcceptedTint => UiColors.Or(UiPaletteStyle.SuccessColor, new Color(0.13f, 0.77f, 0.37f, 1f));
+        private static Color DeniedTint => UiColors.Or(UiPaletteStyle.DangerColor, new Color(0.94f, 0.27f, 0.27f, 1f));
         private static readonly Color DismissedTint = new Color(0.61f, 0.64f, 0.69f, 1f);
         private static readonly Color ProgressTrackTint = new Color(0f, 0f, 0f, 0.6f);
 
@@ -402,6 +402,7 @@ namespace Basis.BasisUI
             track.offsetMax = new Vector2(-16f, 16f);
 
             Image trackImage = trackGo.AddComponent<Image>();
+            trackImage.material = BasisWaveformGraphic.ResolveOverlayMaterial();
             trackImage.color = ProgressTrackTint;
             trackImage.raycastTarget = false;
             UiShape.Round(trackImage);
@@ -419,6 +420,7 @@ namespace Basis.BasisUI
             fill.offsetMax = Vector2.zero;
 
             Image fillImage = fillGo.AddComponent<Image>();
+            fillImage.material = trackImage.material;
             fillImage.color = PendingTint;
             fillImage.raycastTarget = false;
             UiShape.Round(fillImage);
@@ -469,7 +471,7 @@ namespace Basis.BasisUI
         {
             public Graphic Target;
 
-            private static readonly Color PulseColor = new Color(1f, 0.62f, 0.2f, 1f);
+            private Color _pulseColor;
             private const float Speed = 3.2f;
 
             private Color _baseColor = Color.white;
@@ -482,6 +484,7 @@ namespace Basis.BasisUI
                 if (!_captured)
                 {
                     _baseColor = Target.color;
+                    _pulseColor = PendingTint;
                     _captured = true;
                 }
 
@@ -490,7 +493,7 @@ namespace Basis.BasisUI
                     float t = (Mathf.Sin(Time.unscaledTime * Speed) + 1f) * 0.5f;
                     // SetColor is a render-only update; Graphic.color calls SetVerticesDirty and
                     // would rebuild + rebatch the whole hotbar canvas every frame while pending.
-                    Target.canvasRenderer.SetColor(Color.Lerp(_baseColor, PulseColor, t));
+                    Target.canvasRenderer.SetColor(Color.Lerp(_baseColor, _pulseColor, t));
                     _pulsing = true;
                 }
                 else if (_pulsing)
@@ -500,8 +503,12 @@ namespace Basis.BasisUI
                 }
             }
 
+            private void OnEnable() => UiStyleSettings.Updated += Recapture;
+            private void Recapture() => _captured = false;
+
             private void OnDisable()
             {
+                UiStyleSettings.Updated -= Recapture;
                 if (Target != null && _captured)
                 {
                     Target.canvasRenderer.SetColor(_baseColor);

@@ -138,6 +138,7 @@ namespace Basis.Framework.Tests
             "AdminPage.Permissions.cs",
             "AdminPage.Sections.cs",
             "AdminPage.cs",
+            "BasisColorPickerWindow.cs",
             "BasisDirectConnectionPrompt.cs",
             "BasisFeatureDetectedPrompt.cs",
             "BasisHighPlayerCapPerformanceMode.cs",

@@ -55,7 +55,7 @@ namespace Basis.Scripts.Device_Management
             string body = $"<b>The last launch died after this step: {Describe(PreviousLastStep)}</b>\n\n" +
                 $"Steps before it:\n{PreviousSteps}\n\n" +
                 $"Host: {(BasisProtonDetection.IsProton ? "Proton" : BasisProtonDetection.IsWine ? "Wine" : "Windows")} {BasisProtonDetection.WineVersion}\n" +
-                "Off for this launch only, settings unchanged: global illumination, ray traced AO, path tracer, D3D11 VRS, graphics API relaunch, webcam prompt.\n" +
+                "Off for this launch only, settings unchanged: global illumination, ray traced AO, path tracer, D3D11 VRS, graphics API relaunch, webcam prompt, own menu colors.\n" +
                 $"Trace: {path}.prev";
             try { BasisFeatureDetectedPrompt.ShowNotice("Safe Mode", body, "BasisSafeBootPrompt", "OK", onClosed); }
             catch (Exception e) { BasisDebug.LogError($"Safe mode popup failed: {e}", BasisDebug.LogTag.Device); onClosed?.Invoke(); }
@@ -78,6 +78,7 @@ namespace Basis.Scripts.Device_Management
             BasisExternalRayTracer.Blocked = true;
 #endif
             BasisVrsD3D11.Blocked = true;
+            Basis.BasisUI.BasisUiColors.PassOverSaved();
             Preview(BasisSettingsDefaults.UseGlobalIllumination);
             Preview(BasisSettingsDefaults.UseRayTracedAmbientOcclusion);
             Preview(BasisSettingsDefaults.DevVariableRateShading);

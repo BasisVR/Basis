@@ -25,7 +25,6 @@ namespace Basis.Scripts.Drivers
     public partial class BasisLocalRigDriver
     {
         public static float MinCutoff = 5.5f, Beta = 3.25f, DerivativeCutoff = 3f, SmoothingStrength = 1f;
-        const float MinSmoothingStrength = 0.001f;
         [System.NonSerialized] public PlayableGraph PlayableGraph;
         [System.NonSerialized] public readonly BasisPoseSkeleton PoseSkeleton = new BasisPoseSkeleton();
         [System.NonSerialized] public readonly BasisLocomotionPoseSystem LocomotionPose = new BasisLocomotionPoseSystem();
@@ -392,12 +391,16 @@ namespace Basis.Scripts.Drivers
         [NoAutoStaticsCleanup] private static readonly float4[] groupPosTuning = new float4[BasisSmoothingProfiles.GroupCount], groupRotTuning = new float4[BasisSmoothingProfiles.GroupCount];
         [NoAutoStaticsCleanup] private static readonly bool[] groupOff = new bool[BasisSmoothingProfiles.GroupCount];
         [NoAutoStaticsCleanup] private static readonly BasisTrackingHardware[] groupHardware = new BasisTrackingHardware[BasisSmoothingProfiles.GroupCount];
-        private static float2 handPosTrail, handRotTrail;
+        [NoAutoStaticsCleanup] private static readonly bool[] groupHasDevice = new bool[BasisSmoothingProfiles.GroupCount];
+        [NoAutoStaticsCleanup] private static readonly float4[] slotPosTuning = new float4[SlotCount], slotRotTuning = new float4[SlotCount];
+        [NoAutoStaticsCleanup] private static readonly float2[] slotPosTrail = new float2[SlotCount], slotRotTrail = new float2[SlotCount];
+        [NoAutoStaticsCleanup] private static readonly bool[] slotOff = new bool[SlotCount];
         private static void ResolveGroupHardware()
         {
             for (int Index = 0; Index < groupHardware.Length; Index++)
             {
                 groupHardware[Index] = BasisTrackingHardware.Unknown;
+                groupHasDevice[Index] = false;
             }
             BasisDeviceManagement manager = BasisDeviceManagement.Instance;
             if (manager == null)
@@ -417,11 +420,15 @@ namespace Basis.Scripts.Drivers
                 {
                     continue;
                 }
+                groupHasDevice[group] = true;
                 if ((byte)device.TrackingHardware > (byte)groupHardware[group])
                 {
                     groupHardware[group] = device.TrackingHardware;
                 }
             }
+            // The shoulders used to be part of the hands, and Auto still goes by the noisier of the two.
+            BasisTrackingHardware hands = groupHardware[(int)BasisSmoothingGroup.Hands], shoulders = groupHardware[(int)BasisSmoothingGroup.Shoulders];
+            groupHardware[(int)BasisSmoothingGroup.Hands] = groupHardware[(int)BasisSmoothingGroup.Shoulders] = (byte)hands > (byte)shoulders ? hands : shoulders;
         }
         private static bool AnyGroupIsAuto(Basis.BasisUI.BasisSettingsDefaults.SmoothingGroupBindings[] groups)
         {
@@ -441,15 +448,12 @@ namespace Basis.Scripts.Drivers
             {
                 ResolveGroupHardware();
             }
+            string bodyProfile = Basis.BasisUI.BasisSettingsDefaults.BodySmoothingProfile.RawValue;
+            float2 handPosTrail = float2.zero, handRotTrail = float2.zero;
             for (int Index = 0; Index < BasisSmoothingProfiles.GroupCount; Index++)
             {
                 var bindings = groups[Index];
-                string preset = bindings.Preset.RawValue;
-
-                if (BasisSmoothingProfiles.IsAuto(preset))
-                {
-                    preset = BasisSmoothingProfiles.PresetForHardware(groupHardware[Index]);
-                }
+                string preset = BasisSmoothingProfiles.Resolve(Index, bindings.Preset.RawValue, bodyProfile, groupHardware[Index]);
                 groupOff[Index] = BasisSmoothingProfiles.IsOff(preset);
                 BasisSmoothingProfile profile;
                 float strength;
@@ -464,23 +468,31 @@ namespace Basis.Scripts.Drivers
                     {
                         profile = new BasisSmoothingProfile(MinCutoff, Beta, DerivativeCutoff, PositionSmoothingHz, RotationSmoothingHz);
                     }
-                    strength = Mathf.Max(0f, SmoothingStrength);
+                    strength = Index == (int)BasisSmoothingGroup.Hands ? TrackerStrength : Mathf.Max(0f, SmoothingStrength);
                 }
-                // Strength 0 turns smoothing off for the group; between 0 and 1 the cutoffs rise and it fades toward pass-through.
-                if (strength <= MinSmoothingStrength)
+                if (!BasisTrackerSmoothing.TryGetTuning(in profile, strength, deltaTime, out groupPosTuning[Index], out groupRotTuning[Index]))
                 {
                     groupOff[Index] = true;
-                    strength = 1f;
                 }
-                float minCutoff = profile.MinCutoff / strength, dCutoff = profile.DerivativeCutoff / strength;
-                groupPosTuning[Index] = new float4(minCutoff, profile.Beta, dCutoff, ExpAlpha(profile.PositionHz / strength, deltaTime));
-                groupRotTuning[Index] = new float4(minCutoff, profile.Beta, dCutoff, ExpAlpha(profile.RotationHz / strength, deltaTime));
                 if (Index == (int)BasisSmoothingGroup.Hands)
                 {
                     // The poses come scaled by the device scale, so the distance a hand may trail is too.
                     handPosTrail = profile.HandPositionTrail * BasisHeightDriver.DeviceScale;
                     handRotTrail = profile.HandRotationTrail;
                 }
+            }
+            for (int Index = 0; Index < SlotCount; Index++)
+            {
+                byte group = BasisSmoothingProfiles.SlotGroup[Index];
+                slotPosTuning[Index] = groupPosTuning[group];
+                slotRotTuning[Index] = groupRotTuning[group];
+                slotOff[Index] = groupOff[group];
+            }
+            slotPosTrail[sLeftHand] = slotPosTrail[sRightHand] = handPosTrail;
+            slotRotTrail[sLeftHand] = slotRotTrail[sRightHand] = handRotTrail;
+            if (BasisDeviceOverrides.AnySmoothing)
+            {
+                ApplyDeviceSmoothing(deltaTime);
             }
         }
         public void OnTPose() => OnTPose(BasisLocalAvatarDriver.CurrentlyTposing);
@@ -644,11 +656,6 @@ namespace Basis.Scripts.Drivers
                 var world = control.OutgoingWorldData;
                 control.SetIKWorldData(world.position, world.rotation);
             }
-        }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static float ExpAlpha(float hz, float dt)
-        {
-            return 1f - Mathf.Exp(-2f * Mathf.PI * Mathf.Max(0.0001f, hz) * Mathf.Max(0.000001f, dt));
         }
         private void OnPlayersHeightChangedNextFrame(HeightModeChange HeightModeChange)
         {
@@ -1104,12 +1111,11 @@ namespace Basis.Scripts.Drivers
                 posPtr[sRightShoulder] = float3.zero;               rotPtr[sRightShoulder] = rightShoulderRot;
                 for (int i = 0; i < SlotCount; i++)
                 {
-                    byte group = BasisSmoothingProfiles.SlotGroup[i];
-                    posTunePtr[i] = groupPosTuning[group];
-                    rotTunePtr[i] = groupRotTuning[group];
+                    posTunePtr[i] = slotPosTuning[i];
+                    rotTunePtr[i] = slotRotTuning[i];
                     byte newPosMode = (byte)BasisFilterMode.Passthrough;
                     byte newRotMode = (byte)BasisFilterMode.Passthrough;
-                    if (!groupOff[group] && SlotTracked(in frameFacts, i))
+                    if (!slotOff[i] && SlotTracked(in frameFacts, i))
                     {
                         newPosMode = PickMode(SmoothPos[i], EuroPos[i]);
                         newRotMode = PickMode(SmoothRot[i], EuroRot[i]);
@@ -1127,8 +1133,10 @@ namespace Basis.Scripts.Drivers
                     posModePtr[i] = newPosMode;
                     rotModePtr[i] = newRotMode;
                 }
-                posTrail[sLeftHand] = posTrail[sRightHand] = handPosTrail;
-                rotTrail[sLeftHand] = rotTrail[sRightHand] = handRotTrail;
+                posTrail[sLeftHand] = slotPosTrail[sLeftHand];
+                posTrail[sRightHand] = slotPosTrail[sRightHand];
+                rotTrail[sLeftHand] = slotRotTrail[sLeftHand];
+                rotTrail[sRightHand] = slotRotTrail[sRightHand];
                 posModePtr[sLeftShoulder] = (byte)BasisFilterMode.Passthrough;
                 posModePtr[sRightShoulder] = (byte)BasisFilterMode.Passthrough;
             }
@@ -1154,6 +1162,11 @@ namespace Basis.Scripts.Drivers
             };
             posJob.Run(SlotCount);
             rotJob.Run(SlotCount);
+            PublishTrackerLayer(safeDt);
+            if (BasisSmoothingMeter.Active.Count > 0)
+            {
+                FeedMeters(safeDt);
+            }
             BasisLocalPlayerMarkers.IKDestFilters.End();
             WatchdogCheckFilterSlots("IKDest/PostFilters");
         }

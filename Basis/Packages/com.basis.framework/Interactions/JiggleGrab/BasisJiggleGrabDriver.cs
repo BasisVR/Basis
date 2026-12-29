@@ -559,7 +559,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 {
                     return ik.position;
                 }
-                return bone.OutgoingWorldData.position;
+                return bone.InteractionWorldData.position;
             }
             return input.RaycastCoord.position;
         }

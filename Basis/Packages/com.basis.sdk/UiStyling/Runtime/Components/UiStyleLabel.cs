@@ -15,6 +15,7 @@ namespace Basis.BasisUI.Styling
         {
             if (style == null) return;
             label.color = style.Color;
+            if (UiStyleSettings.ColorsOnly) return;
             if (style.Font) label.font = style.Font;
             label.fontSize = style.FontSize;
         }

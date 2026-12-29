@@ -87,6 +87,33 @@ namespace Basis.BasisUI.Styling
             }
         }
 
+        public void SetColor(UiPaletteStyle style, Color color)
+        {
+            switch (style)
+            {
+                case UiPaletteStyle.BackgroundColor1: BackgroundColor1 = color; break;
+                case UiPaletteStyle.BackgroundColor2: BackgroundColor2 = color; break;
+                case UiPaletteStyle.BackgroundColor3: BackgroundColor3 = color; break;
+                case UiPaletteStyle.LayerColor: LayerColor = color; break;
+                case UiPaletteStyle.AccentColor: AccentColor = color; break;
+                case UiPaletteStyle.FontColor1: FontColor1 = color; break;
+                case UiPaletteStyle.FontColor2: FontColor2 = color; break;
+                case UiPaletteStyle.FontColor3: FontColor3 = color; break;
+                case UiPaletteStyle.InputFieldColor: InputFieldColor = color; break;
+                case UiPaletteStyle.ButtonColor: ButtonColor = color; break;
+                case UiPaletteStyle.WhiteColor: WhiteColor = color; break;
+                case UiPaletteStyle.ClearColor: ClearColor = color; break;
+                case UiPaletteStyle.BlackColor: BlackColor = color; break;
+                case UiPaletteStyle.SuccessColor: SuccessColor = color; break;
+                case UiPaletteStyle.CautionColor: CautionColor = color; break;
+                case UiPaletteStyle.DangerColor: DangerColor = color; break;
+                case UiPaletteStyle.Scrollbar: Scrollbar = color; break;
+                case UiPaletteStyle.EdgeColor: EdgeColor = color; break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(style), style, null);
+            }
+        }
+
         private void OnValidate()
         {
             if (UiStyleSettings.GetActivePalette() == this)

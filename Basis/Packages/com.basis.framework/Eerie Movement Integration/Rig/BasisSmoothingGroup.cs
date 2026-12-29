@@ -9,5 +9,6 @@ namespace Basis.Scripts.Drivers
         Hips = 4,
         Knees = 5,
         Feet = 6,
+        Shoulders = 7,
     }
 }

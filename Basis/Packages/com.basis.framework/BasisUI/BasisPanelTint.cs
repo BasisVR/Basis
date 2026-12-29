@@ -1,3 +1,4 @@
+using Basis.BasisUI.Styling;
 using Basis.BTween;
 using UnityEngine;
 
@@ -22,16 +23,16 @@ namespace Basis.BasisUI
         public const float Strength = 0.28f;
         public const float Duration = 0.25f;
 
-        public static readonly Color Calm = new Color(0.45f, 0.82f, 0.55f, 1f);
-        public static readonly Color Caution = new Color(1f, 0.78f, 0.35f, 1f);
-        public static readonly Color Hot = new Color(1f, 0.48f, 0.35f, 1f);
+        public static Color Calm => UiColors.Or(UiPaletteStyle.SuccessColor, new Color(0.45f, 0.82f, 0.55f, 1f));
+        public static Color Caution => UiColors.Or(UiPaletteStyle.CautionColor, new Color(1f, 0.78f, 0.35f, 1f));
+        public static Color Hot => UiColors.Or(UiPaletteStyle.DangerColor, new Color(1f, 0.48f, 0.35f, 1f));
 
         /// <summary>
         /// Points at a control worth changing rather than grading a value, so it sits outside the
         /// Calm / Caution / Hot scale — nothing is wrong with a hinted control, it is just the one
         /// that moves whatever the page is currently complaining about.
         /// </summary>
-        public static readonly Color Hint = new Color(0.42f, 0.72f, 1f, 1f);
+        public static Color Hint => UiColors.Or(UiPaletteStyle.AccentColor, new Color(0.42f, 0.72f, 1f, 1f));
 
         public static Color AccentFor(BasisPanelSeverity severity)
         {
@@ -98,6 +99,7 @@ namespace Basis.BasisUI
             internal bool HasBackground;
             internal bool HasTitle;
             internal bool Tinted;
+            internal int Version;
             internal Color Accent;
             internal TweenGraphicColor BackgroundTween;
             internal TweenGraphicColor TitleTween;
@@ -116,9 +118,30 @@ namespace Basis.BasisUI
 
             handle.HasBackground = element.HasElementBaseImage;
             handle.HasTitle = element.HasTitle;
+            handle.Version = UiStyleSettings.Version;
             handle.PlainBackground = handle.HasBackground ? element.ElementBaseImage.color : Color.white;
             handle.PlainTitle = handle.HasTitle ? element.TitleLabel.color : Color.white;
             return handle;
+        }
+
+        /// <summary>New menu colours have replaced the tint as well as the plain colours, so what is there now is the plain one.</summary>
+        private static void FollowPalette(Handle handle)
+        {
+            if (handle.Version == UiStyleSettings.Version)
+            {
+                return;
+            }
+            handle.Version = UiStyleSettings.Version;
+            if (handle.HasBackground && handle.Element.ElementBaseImage != null && handle.Element.ElementBaseImage.TryGetComponent(out UiStyleImage _))
+            {
+                handle.PlainBackground = handle.Element.ElementBaseImage.color;
+                handle.Tinted = false;
+            }
+            if (handle.HasTitle && handle.Element.TitleLabel != null && handle.Element.TitleLabel.TryGetComponent(out UiStyleLabel _))
+            {
+                handle.PlainTitle = handle.Element.TitleLabel.color;
+                handle.Tinted = false;
+            }
         }
 
         /// <summary>
@@ -141,6 +164,7 @@ namespace Basis.BasisUI
                 return;
             }
 
+            FollowPalette(handle);
             if (handle.Tinted && handle.Accent == accent)
             {
                 return;
@@ -163,7 +187,12 @@ namespace Basis.BasisUI
         /// </summary>
         public static void Clear(Handle handle, bool animate = true)
         {
-            if (handle?.Element == null || !handle.Tinted)
+            if (handle?.Element == null)
+            {
+                return;
+            }
+            FollowPalette(handle);
+            if (!handle.Tinted)
             {
                 return;
             }

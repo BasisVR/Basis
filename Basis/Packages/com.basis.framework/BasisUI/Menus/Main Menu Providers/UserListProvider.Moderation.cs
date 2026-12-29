@@ -1,3 +1,4 @@
+using Basis.BasisUI.Styling;
 using Basis.Scripts.Networking;
 using Basis.Scripts.Networking.NetworkedAvatar;
 using System.Threading.Tasks;
@@ -19,8 +20,8 @@ namespace Basis.BasisUI
             private const float ToolIconSize = 32f;
             private const float ToolIconInset = 12f;
 
-            private static readonly Color OnTint = new Color(0.45f, 0.85f, 0.5f, 1f);
-            private static readonly Color OffTint = new Color(0.95f, 0.4f, 0.4f, 1f);
+            private static Color OnTint => UiColors.Or(UiPaletteStyle.SuccessColor, new Color(0.45f, 0.85f, 0.5f, 1f));
+            private static Color OffTint => UiColors.Or(UiPaletteStyle.DangerColor, new Color(0.95f, 0.4f, 0.4f, 1f));
 
             public BasisMenuPanel Panel;
 

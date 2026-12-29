@@ -338,6 +338,12 @@ public static partial class SettingsProviderIK
             resetButton.OnClicked += () => ShowMoverRowsAndLayout(false);
         });
 
+        CreateCollapsibleSection(tabDesc, tabDesc,
+            BasisLocalization.Get("settings.bodyTracking.section.filter"),
+            BasisLocalization.Get("settings.smoothing.body.tooltip"), false,
+            content => SettingsProviderSmoothing.BuildBodySection(content, tabDesc.ContentParent),
+            "settings.smoothing.body", "settings.bodyTracking.section.smoothing.title");
+
         var advancedToggle = PanelSectionToggle.CreateNewEntry(tabDesc.ContentParent);
         advancedToggle.SetTitle(BasisLocalization.Get("ui.advanced"));
         advancedToggle.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.advanced.tooltip"));
@@ -393,7 +399,6 @@ public static partial class SettingsProviderIK
             }
             ShowWhile(shoulderSolveToggle, limbParent, tabDesc, shoulderElevSlider?.Descriptor, shoulderProtSlider?.Descriptor);
 
-            ArmSlider(limbParent, "settings.bodyTracking.armSwivelSmoothTime.title", 0f, 0.3f, 3, BasisSettingsDefaults.FBIKArmSwivelSmoothTime);
             ArmSlider(limbParent, "settings.bodyTracking.armSwivelMaxRate.title", 0f, 3600f, 0, BasisSettingsDefaults.FBIKArmSwivelMaxRate);
             ArmSlider(limbParent, "settings.bodyTracking.elbowReachSoftness.title", 0f, 1f, 2, BasisSettingsDefaults.FBIKElbowReachSoftness);
             ArmSlider(limbParent, "settings.bodyTracking.kneeReachSoftness.title", 0f, 1f, 2, BasisSettingsDefaults.FBIKKneeReachSoftness);
@@ -463,70 +468,6 @@ public static partial class SettingsProviderIK
                 vspineTorsoYawBlend.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.vspineTorsoYawBlend.title.tooltip"));
             }
         }, "settings.bodyTracking.section.spineDynamics.title", "settings.bodyTracking.section.virtualSpine.title", "settings.bodyTracking.section.headSwing.title");
-
-        CreateCollapsibleSection(tabDesc, advancedGroup,
-            BasisLocalization.Get("settings.bodyTracking.section.filter"),
-            BasisLocalization.Get("settings.bodyTracking.section.smoothing.description"), false, smoothingParent =>
-        {
-            var smoothingStrength = PanelSlider.CreateAndBind(
-                smoothingParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.smoothingStrength.title"), 0f, 100f, false, 1, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.FBIKSmoothingStrength);
-            if (smoothingStrength != null)
-            {
-                smoothingStrength.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.smoothingStrength.title.tooltip"));
-            }
-
-            for (int Index = 0; Index < BasisSettingsDefaults.FBIKSmoothingGroups.Length; Index++)
-            {
-                AddSmoothingGroup(tabDesc, smoothingParent, BasisSettingsDefaults.FBIKSmoothingGroups[Index]);
-            }
-
-            var posHz = PanelSlider.CreateAndBind(
-                smoothingParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.posSmoothingHz.title"), 0.01f, 60f, false, 2, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.FBIKPositionSmoothingHz);
-            if (posHz != null)
-            {
-                posHz.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.posSmoothingHz.title.tooltip"));
-            }
-
-            var rotHz = PanelSlider.CreateAndBind(
-                smoothingParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.rotSmoothingHz.title"), 0.01f, 60f, false, 2, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.FBIKRotationSmoothingHz);
-            if (rotHz != null)
-            {
-                rotHz.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.rotSmoothingHz.title.tooltip"));
-            }
-
-            var minCutoff = PanelSlider.CreateAndBind(
-                smoothingParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.minCutoff.title"), 0.1f, 10f, false, 2, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.FBIKMinCutoff);
-            if (minCutoff != null)
-            {
-                minCutoff.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.minCutoff.title.tooltip"));
-            }
-
-            var beta = PanelSlider.CreateAndBind(
-                smoothingParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.beta.title"), 0f, 10f, false, 2, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.FBIKBeta);
-            if (beta != null)
-            {
-                beta.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.beta.title.tooltip"));
-            }
-
-            var derivativeCutoff = PanelSlider.CreateAndBind(
-                smoothingParent,
-                PanelSlider.SliderSettings.Advanced(BasisLocalization.Get("settings.bodyTracking.derivativeCutoff.title"), 0.1f, 10f, false, 2, ValueDisplayMode.Raw),
-                BasisSettingsDefaults.FBIKDerivativeCutoff);
-            if (derivativeCutoff != null)
-            {
-                derivativeCutoff.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.derivativeCutoff.title.tooltip"));
-            }
-        }, "settings.bodyTracking.section.smoothing.title");
 
         if (BasisSettingsDefaults.ShowDeveloperTab.RawValue)
         {
@@ -960,24 +901,7 @@ public static partial class SettingsProviderIK
         BasisSettingsDefaults.PlayspaceGizmoHands.ResetToDefault();
         BasisSettingsDefaults.PlayspaceGizmoReadouts.ResetToDefault();
 
-        // Global One Euro / smoothing parameters
-        BasisSettingsDefaults.FBIKSmoothingStrength.ResetToDefault();
-        BasisSettingsDefaults.FBIKMinCutoff.ResetToDefault();
-        BasisSettingsDefaults.FBIKBeta.ResetToDefault();
-        BasisSettingsDefaults.FBIKDerivativeCutoff.ResetToDefault();
-        BasisSettingsDefaults.FBIKPositionSmoothingHz.ResetToDefault();
-        BasisSettingsDefaults.FBIKRotationSmoothingHz.ResetToDefault();
-
-        for (int Index = 0; Index < BasisSettingsDefaults.FBIKSmoothingGroups.Length; Index++)
-        {
-            BasisSettingsDefaults.SmoothingGroupBindings group = BasisSettingsDefaults.FBIKSmoothingGroups[Index];
-            group.Preset.ResetToDefault();
-            group.MinCutoff.ResetToDefault();
-            group.Beta.ResetToDefault();
-            group.Strength.ResetToDefault();
-            group.PositionHz.ResetToDefault();
-            group.RotationHz.ResetToDefault();
-        }
+        SettingsProviderSmoothing.ResetBody();
 
         // Bone selection UI state (optional, but usually desired)
         BasisSettingsDefaults.SelectedBone.ResetToDefault();
@@ -1169,8 +1093,8 @@ public static partial class SettingsProviderIK
         ShowBoneRows();
     }
 
-    // The filter kind only counts while its smoothing is on, a shoulder is never smoothed in position,
-    // and the sphere scale only changes the size of the drawn regions.
+    // The filter kind only counts while its smoothing is on, the head is never smoothed, a shoulder and a toe not in
+    // position, and the sphere scale only changes the size of the drawn regions.
     private static void ShowBoneRows()
     {
         if (_boneDropdown == null || _bones.Count == 0)
@@ -1178,10 +1102,13 @@ public static partial class SettingsProviderIK
             return;
         }
         BoneBindings bone = _bones[Mathf.Clamp(_boneDropdown.DropdownComponent.value, 0, _bones.Count - 1)];
-        bool position = bone.SmoothPos != BasisSettingsDefaults.FBIKLeftShoulderSmoothPos && bone.SmoothPos != BasisSettingsDefaults.FBIKRightShoulderSmoothPos;
+        bool rotation = bone.SmoothPos != BasisSettingsDefaults.FBIKHeadSmoothPos;
+        bool position = rotation && bone.SmoothPos != BasisSettingsDefaults.FBIKLeftShoulderSmoothPos && bone.SmoothPos != BasisSettingsDefaults.FBIKRightShoulderSmoothPos
+            && bone.SmoothPos != BasisSettingsDefaults.FBIKLeftToeSmoothPos && bone.SmoothPos != BasisSettingsDefaults.FBIKRightToeSmoothPos;
         _uiSmoothPos.Descriptor.SetActive(position);
         _uiEuroPos.Descriptor.SetActive(position && _uiSmoothPos.Value);
-        _uiEuroRot.Descriptor.SetActive(_uiSmoothRot.Value);
+        _uiSmoothRot.Descriptor.SetActive(rotation);
+        _uiEuroRot.Descriptor.SetActive(rotation && _uiSmoothRot.Value);
         _uiCalibSphereScale?.Descriptor.SetActive(bone.CalibSphereScale != null && _uiSpheres != null && _uiSpheres.Value);
         RebuildLayoutChain(_boneRows, _boneTab);
     }
@@ -1242,56 +1169,6 @@ public static partial class SettingsProviderIK
     private static void RebuildLayoutChain(RectTransform from, PanelElementDescriptor tabDesc)
     {
         PanelElementDescriptor.RebuildLayoutChain(from, tabDesc != null ? tabDesc.ContentParent : null);
-    }
-
-    private static void AddSmoothingGroup(PanelElementDescriptor tabDesc, RectTransform parent, BasisSettingsDefaults.SmoothingGroupBindings group)
-    {
-        string groupName = BasisLocalization.Get(group.NameKey);
-
-        var presetDropdown = PanelDropdown.CreateNewEntry(parent);
-        presetDropdown.Descriptor.SetTitle(groupName);
-        presetDropdown.Descriptor.SetTooltip(BasisLocalization.Get("settings.bodyTracking.smoothing.preset.tooltip"));
-        presetDropdown.AssignLocalizedEntries(
-            new List<string>(BasisSmoothingProfiles.PresetOrder),
-            new List<string>(BasisSmoothingProfiles.PresetLocalizationKeys));
-        presetDropdown.AssignBinding(group.Preset);
-
-        // Every group's sliders carry the same five titles, so the group name goes on the row itself —
-        // with two groups tuned by hand the flat list is otherwise ten rows of "Beta" and "Min Cutoff".
-        var sliders = new List<PanelSlider>(5);
-        AddSmoothingGroupSlider(sliders, parent, groupName, "settings.bodyTracking.minCutoff.title", 0.1f, 10f, group.MinCutoff);
-        AddSmoothingGroupSlider(sliders, parent, groupName, "settings.bodyTracking.beta.title", 0f, 10f, group.Beta);
-        AddSmoothingGroupSlider(sliders, parent, groupName, "settings.bodyTracking.smoothingStrength.title", 0f, 100f, group.Strength);
-        AddSmoothingGroupSlider(sliders, parent, groupName, "settings.bodyTracking.posSmoothingHz.title", 0.01f, 60f, group.PositionHz);
-        AddSmoothingGroupSlider(sliders, parent, groupName, "settings.bodyTracking.rotSmoothingHz.title", 0.01f, 60f, group.RotationHz);
-
-        void ApplyCustomVisibility(bool visible)
-        {
-            for (int Index = 0; Index < sliders.Count; Index++)
-            {
-                sliders[Index].Descriptor.SetActive(visible);
-            }
-        }
-
-        ApplyCustomVisibility(BasisSmoothingProfiles.IsCustom(presetDropdown.Value));
-        presetDropdown.OnValueChanged += value =>
-        {
-            ApplyCustomVisibility(BasisSmoothingProfiles.IsCustom(value));
-            RebuildLayoutChain(parent, tabDesc);
-        };
-    }
-
-    private static void AddSmoothingGroupSlider(List<PanelSlider> sliders, RectTransform parent, string groupName, string titleKey, float min, float max, BasisSettingsBinding<float> binding)
-    {
-        string title = $"{groupName}: {BasisLocalization.Get(titleKey)}";
-        var slider = PanelSlider.CreateAndBind(
-            parent,
-            PanelSlider.SliderSettings.Advanced(title, min, max, false, 2, ValueDisplayMode.Raw),
-            binding);
-        if (slider != null)
-        {
-            sliders.Add(slider);
-        }
     }
 
     private static void CreateCollapsibleSection(PanelElementDescriptor tabDesc, PanelElementDescriptor parentGroup, string title, string description, bool defaultOpen, Action<RectTransform> addContent, params string[] oldTitleKeys)

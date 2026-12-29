@@ -130,8 +130,9 @@ namespace Basis.Scripts.UI.UI_Panels
                     // Check if the user is in desktop mode
                     if (!BasisDeviceManagement.IsUserInDesktop())
                     {
-                        position = hand.OutgoingWorldData.position;
-                        rotation = hand.OutgoingWorldData.rotation;
+                        var shownHand = hand.InteractionWorldData;
+                        position = shownHand.position;
+                        rotation = shownHand.rotation;
                         transform.SetPositionAndRotation(position + (menuPosOffset * BasisHeightDriver.AvatarToDefaultRatioScaledWithAvatarScale), rotation * Quaternion.Euler(menuRotOffset));
                     }
                     else

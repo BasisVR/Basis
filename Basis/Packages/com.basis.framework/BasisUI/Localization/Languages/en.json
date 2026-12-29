@@ -3652,7 +3652,7 @@
     },
     {
       "key": "settings.bodyTracking.armSwivelMaxRate.title.tooltip",
-      "value": "Fastest the elbow may swing around the arm, in degrees per second."
+      "value": "Fastest the elbow may swing around the arm, in degrees per second. 0 means no limit."
     },
     {
       "key": "settings.bodyTracking.elbowReachSoftness.title",
@@ -12923,6 +12923,130 @@
       "value": "Custom"
     },
     {
+      "key": "settings.smoothing.tracker",
+      "value": "Tracker Smoothing"
+    },
+    {
+      "key": "settings.smoothing.tracker.tooltip",
+      "value": "Calms the hands, what they hold and the models of the controllers. The body has its own smoothing on the Body Tracking page. Both start from the raw device, so their delays never add up."
+    },
+    {
+      "key": "settings.smoothing.body",
+      "value": "Body Smoothing"
+    },
+    {
+      "key": "settings.smoothing.body.tooltip",
+      "value": "Calms shoulders, elbows, chest, hips, knees and feet. Hands and controllers have their own smoothing on the Tracker Settings page. Both start from the raw device, so their delays never add up."
+    },
+    {
+      "key": "settings.smoothing.device",
+      "value": "Device"
+    },
+    {
+      "key": "settings.smoothing.handsPropsModels",
+      "value": "Hands, props, models"
+    },
+    {
+      "key": "settings.smoothing.bodyResult",
+      "value": "Body"
+    },
+    {
+      "key": "settings.smoothing.thisPage",
+      "value": "this page"
+    },
+    {
+      "key": "settings.smoothing.controllers.tooltip",
+      "value": "Calms your hands, the controller models and whatever you hold. The hand and its controller always move together."
+    },
+    {
+      "key": "settings.smoothing.trackers.tooltip",
+      "value": "Calms the models of all other trackers and what is attached to them, not your body. With this on, a model shows a little later than the tracker moves."
+    },
+    {
+      "key": "settings.smoothing.amount",
+      "value": "Amount"
+    },
+    {
+      "key": "settings.smoothing.amount.tooltip",
+      "value": "0 turns it off and 1 is the plain profile. Higher is calmer, but follows later."
+    },
+    {
+      "key": "settings.smoothing.now",
+      "value": "Right Now"
+    },
+    {
+      "key": "settings.smoothing.now.description",
+      "value": "Hold a device still for a second to see its shaking, then move it to see its delay."
+    },
+    {
+      "key": "settings.smoothing.readout",
+      "value": "Shaking: {0}, delay: {1}"
+    },
+    {
+      "key": "settings.smoothing.sameAsAll",
+      "value": "Same as all"
+    },
+    {
+      "key": "settings.smoothing.sameAsPart",
+      "value": "Same as body part"
+    },
+    {
+      "key": "settings.smoothing.profile",
+      "value": "Profile"
+    },
+    {
+      "key": "settings.smoothing.profile.tooltip",
+      "value": "Counts for every body part that has no choice of its own. Auto picks what suits each kind of tracker."
+    },
+    {
+      "key": "settings.smoothing.elbow",
+      "value": "Elbow Without a Tracker"
+    },
+    {
+      "key": "settings.smoothing.elbow.tooltip",
+      "value": "Seconds an elbow takes to settle while no tracker is on it. The hand always stays on the controller."
+    },
+    {
+      "key": "settings.smoothing.parts",
+      "value": "Body Parts"
+    },
+    {
+      "key": "settings.smoothing.fine",
+      "value": "Fine Tuning"
+    },
+    {
+      "key": "settings.smoothing.fine.tooltip",
+      "value": "The values behind the profile Custom and the choice Standard."
+    },
+    {
+      "key": "settings.smoothing.rest",
+      "value": "Steadiness at Rest"
+    },
+    {
+      "key": "settings.smoothing.rest.tooltip",
+      "value": "How calm things are while you hold still. Higher is calmer, but small movements start later."
+    },
+    {
+      "key": "settings.smoothing.catchUp",
+      "value": "Catch Up When Moving"
+    },
+    {
+      "key": "settings.smoothing.catchUp.tooltip",
+      "value": "How quickly the smoothing lets go as you move faster. Higher means less delay and more shaking on the move."
+    },
+    {
+      "key": "settings.smoothing.shoulders",
+      "value": "Shoulders"
+    },
+    {
+      "key": "settings.smoothing.device.tracker.tooltip",
+      "value": "Only for this device: its hand or its model, and what is attached to it."
+    },
+    {
+      "key": "settings.smoothing.device.body.tooltip",
+      "value": "Only for the body part this device drives."
+    },
+    {
       "key": "settings.nameplates.title",
       "value": "Nameplates"
     },
@@ -20846,11 +20970,11 @@
     },
     {
       "key": "settings.bodyTracking.smoothing.preset.standard.tooltip",
-      "value": "The balanced default for most headsets and trackers."
+      "value": "Uses the values from Fine Tuning on the Body Tracking page. Auto takes these for hardware it does not know."
     },
     {
       "key": "settings.bodyTracking.smoothing.preset.heavy.tooltip",
-      "value": "Strong smoothing for noisy tracking. Calmest motion, most lag."
+      "value": "Strong smoothing for noisy tracking. Calmer at rest than Light, but small movements start later."
     },
     {
       "key": "settings.bodyTracking.smoothing.preset.optical.tooltip",
@@ -24163,6 +24287,170 @@
     {
       "key": "settings.readouts.reducedMotion",
       "value": "Reduced Motion is on, so the style stands still."
+    },
+    {
+      "key": "settings.uiColors.set",
+      "value": "Colour Set"
+    },
+    {
+      "key": "settings.uiColors.set.tooltip",
+      "value": "Colours that fit together. A set replaces all menu colours, the pointer and outline colours stay."
+    },
+    {
+      "key": "settings.uiColors.set.question",
+      "value": "This replaces your own menu colours. Are you sure?"
+    },
+    {
+      "key": "settings.uiColors.set.replace",
+      "value": "Replace"
+    },
+    {
+      "key": "settings.uiColors.default",
+      "value": "Default"
+    },
+    {
+      "key": "settings.uiColors.set.contrast",
+      "value": "High Contrast"
+    },
+    {
+      "key": "settings.uiColors.set.midnight",
+      "value": "Midnight"
+    },
+    {
+      "key": "settings.uiColors.set.forest",
+      "value": "Forest"
+    },
+    {
+      "key": "settings.uiColors.set.ember",
+      "value": "Ember"
+    },
+    {
+      "key": "settings.uiColors.group.backgrounds",
+      "value": "Backgrounds"
+    },
+    {
+      "key": "settings.uiColors.group.buttons",
+      "value": "Buttons & Fields"
+    },
+    {
+      "key": "settings.uiColors.group.text",
+      "value": "Text & Icons"
+    },
+    {
+      "key": "settings.uiColors.group.switches",
+      "value": "Switches & Sliders"
+    },
+    {
+      "key": "settings.uiColors.group.status",
+      "value": "Status"
+    },
+    {
+      "key": "settings.uiColors.group.voice",
+      "value": "Voice"
+    },
+    {
+      "key": "settings.uiColors.group.pointer",
+      "value": "Pointer & Outlines"
+    },
+    {
+      "key": "settings.uiColors.tint",
+      "value": "Menu Tint"
+    },
+    {
+      "key": "settings.uiColors.cards",
+      "value": "Cards"
+    },
+    {
+      "key": "settings.uiColors.dark",
+      "value": "Dark Areas"
+    },
+    {
+      "key": "settings.uiColors.edge",
+      "value": "Menu Edge"
+    },
+    {
+      "key": "settings.uiColors.buttons",
+      "value": "Buttons"
+    },
+    {
+      "key": "settings.uiColors.fields",
+      "value": "Input Fields"
+    },
+    {
+      "key": "settings.uiColors.text",
+      "value": "Text"
+    },
+    {
+      "key": "settings.uiColors.text2",
+      "value": "Second Text"
+    },
+    {
+      "key": "settings.uiColors.icons",
+      "value": "Icons"
+    },
+    {
+      "key": "settings.uiColors.switchOn",
+      "value": "Switch On"
+    },
+    {
+      "key": "settings.uiColors.switchOff",
+      "value": "Switch Off"
+    },
+    {
+      "key": "settings.uiColors.sliderStart",
+      "value": "Slider Start"
+    },
+    {
+      "key": "settings.uiColors.sliderEnd",
+      "value": "Slider End"
+    },
+    {
+      "key": "settings.uiColors.changed",
+      "value": "Changed Mark"
+    },
+    {
+      "key": "settings.uiColors.good",
+      "value": "Good"
+    },
+    {
+      "key": "settings.uiColors.muted",
+      "value": "Muted"
+    },
+    {
+      "key": "settings.uiColors.speaking",
+      "value": "Speaking"
+    },
+    {
+      "key": "settings.uiColors.row.tooltip",
+      "value": "Press to choose this colour."
+    },
+    {
+      "key": "settings.uiColors.before",
+      "value": "Before"
+    },
+    {
+      "key": "settings.uiColors.now",
+      "value": "Now"
+    },
+    {
+      "key": "settings.uiColors.recent",
+      "value": "Recent"
+    },
+    {
+      "key": "settings.uiColors.hex.tooltip",
+      "value": "A colour as six digits, or eight with opacity."
+    },
+    {
+      "key": "settings.uiColors.warning",
+      "value": "Hard to read in the menu"
+    },
+    {
+      "key": "settings.uiColors.warning.fix",
+      "value": "Make Readable"
+    },
+    {
+      "key": "settings.uiColors.done",
+      "value": "Done"
     }
   ]
 }

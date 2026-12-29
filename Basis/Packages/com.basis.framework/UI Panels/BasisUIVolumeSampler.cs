@@ -1,3 +1,4 @@
+using Basis.BasisUI.Styling;
 using Basis.Scripts.BasisSdk.Players;
 using UnityEngine;
 using UnityEngine.UI;
@@ -94,8 +95,8 @@ public class BasisUIVolumeSampler : MonoBehaviour
             rt.offsetMax = Vector2.zero;
         }
 
-        bandRecommended.color = new Color(0f, 0.8f, 0.4f, 0.4f); // semi-transparent green
-        bandOverdrive.color = new Color(0.9f, 0f, 0f, 0.4f); // semi-transparent red
+        bandRecommended.color = UiColors.Or(UiPaletteStyle.SuccessColor, new Color(0f, 0.8f, 0.4f, 0.4f)); // semi-transparent green
+        bandOverdrive.color = UiColors.Or(UiPaletteStyle.DangerColor, new Color(0.9f, 0f, 0f, 0.4f)); // semi-transparent red
 
         float recMinN = (recommendedMin - slider.minValue) / span;
         float defN = (defaultValue - slider.minValue) / span;

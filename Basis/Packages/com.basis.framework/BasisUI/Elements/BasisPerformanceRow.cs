@@ -1,3 +1,4 @@
+using Basis.BasisUI.Styling;
 using System;
 using System.Globalization;
 using TMPro;
@@ -24,7 +25,7 @@ namespace Basis.BasisUI
         private const int Unknown = -1;
 
         private static readonly Color Plain = new Color(0.62f, 0.71f, 0.8f, 1f);
-        private static readonly Color OverBudget = new Color(1f, 0.2f, 0.2f, 1f);
+        private static Color OverBudget => UiColors.Or(UiPaletteStyle.DangerColor, new Color(1f, 0.2f, 0.2f, 1f));
         private static readonly Color BarBackground = new Color(0f, 0f, 0f, 0.25f);
 
         private TextMeshProUGUI _name;
@@ -108,6 +109,7 @@ namespace Basis.BasisUI
             TurnArrow(open);
 
             Image hover = _line.gameObject.AddComponent<Image>();
+            hover.material = BasisWaveformGraphic.ResolveOverlayMaterial();
             hover.color = Color.white;
             Button button = _line.gameObject.AddComponent<Button>();
             button.targetGraphic = hover;
@@ -269,6 +271,7 @@ namespace Basis.BasisUI
         private static Image CreateImage(string name, RectTransform parent, Color color)
         {
             Image image = CreateRect(name, parent).gameObject.AddComponent<Image>();
+            image.material = BasisWaveformGraphic.ResolveOverlayMaterial();
             image.color = color;
             image.raycastTarget = false;
             return image;

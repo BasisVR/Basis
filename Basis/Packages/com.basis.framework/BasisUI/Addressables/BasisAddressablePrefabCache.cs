@@ -96,6 +96,7 @@ namespace Basis.BasisUI
                 ? UnityEngine.Object.Instantiate(prefab, parent, false)
                 : UnityEngine.Object.Instantiate(prefab);
             UiShape.Dress(instance);
+            UiStyleSettings.RecolorNew(instance);
             return instance;
         }
 

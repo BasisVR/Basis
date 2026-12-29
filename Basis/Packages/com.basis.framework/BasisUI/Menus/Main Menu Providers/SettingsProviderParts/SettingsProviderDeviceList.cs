@@ -73,6 +73,7 @@ namespace Basis.BasisUI
             public PanelButton Unlink;
             public SettingsProviderDeviceOverrides.Controls PartsA;
             public SettingsProviderDeviceOverrides.Controls PartsB;
+            public SettingsProviderSmoothing.DeviceControls Smoothing;
             public PanelSectionToggle OffsetHeader;
             public TextMeshProUGUI OffsetState;
             public PanelElementDescriptor OffsetBody;
@@ -280,23 +281,12 @@ namespace Basis.BasisUI
                 }
             }
 
-            /// <summary>Headset and controllers alone need no picture, so it is made with the first body tracker.</summary>
             private void ShowFigure()
             {
-                bool anyTracker = false;
-                for (int Index = 0; Index < _devices.Count && !anyTracker; Index++)
-                {
-                    anyTracker = !_devices[Index].A.IsHandDevice;
-                }
-                if (!anyTracker)
-                {
-                    _figure?.Show(false);
-                    return;
-                }
                 _figure ??= new SettingsProviderBodyFigure(_parent);
                 _figure.Clear();
                 Color head = SettingsProviderTrackerSettings.PaletteColor(p => p.SuccessColor, SuccessFallback);
-                int count = _deviceList.Count;
+                int count = _deviceList != null ? _deviceList.Count : 0;
                 for (int Index = 0; Index < count; Index++)
                 {
                     if (_deviceList[Index] != null && !_deviceList[Index].IgnoresPose && _deviceList[Index].TryGetRole(out BasisBoneTrackedRole role) && role == BasisBoneTrackedRole.CenterEye
@@ -313,7 +303,7 @@ namespace Basis.BasisUI
                         _figure.Mark(role, BasisTrackerIdentifyGizmos.ColorFor(_devices[Index].A));
                     }
                 }
-                _figure.Show(true);
+                _figure.Show();
             }
 
             private void Arrange()
@@ -343,6 +333,10 @@ namespace Basis.BasisUI
 
             private void Settle()
             {
+                if (_figure != null)
+                {
+                    PanelElementDescriptor.RebuildLayoutChain(_figure.Content, _parent);
+                }
                 for (int Index = 0; Index < _rows.Count; Index++)
                 {
                     Row row = _rows[Index];
@@ -577,6 +571,7 @@ namespace Basis.BasisUI
                     row.IdentifyA = CreateIdentifyButton(content, PanelButton.ButtonStyles.Default, device.A);
                 }
 
+                row.Smoothing = new SettingsProviderSmoothing.DeviceControls(content, _page, () => row.Device.Driver);
                 row.PartsA = new SettingsProviderDeviceOverrides.Controls(content, device.A, device.IsPair);
                 if (device.IsPair)
                 {
@@ -637,6 +632,7 @@ namespace Basis.BasisUI
                 }
                 SettingsProviderTrackerSettings.ApplyIdentifyVisual(row.IdentifyA, device.A, device.IsPair);
                 SettingsProviderTrackerSettings.ApplyIdentifyVisual(row.IdentifyB, device.B, device.IsPair);
+                row.Smoothing.Apply();
                 row.PartsA.Apply();
                 row.PartsB?.Apply();
 
@@ -945,7 +941,7 @@ namespace Basis.BasisUI
             }
         }
 
-        private static TextMeshProUGUI CreateLabel(string name, Transform parent, TextMeshProUGUI like)
+        internal static TextMeshProUGUI CreateLabel(string name, Transform parent, TextMeshProUGUI like)
         {
             GameObject labelObject = new GameObject(name, typeof(RectTransform)) { layer = parent.gameObject.layer };
             labelObject.transform.SetParent(parent, false);
@@ -983,18 +979,20 @@ namespace Basis.BasisUI
             group.spacing = 3f;
             group.childControlWidth = group.childControlHeight = true;
             group.childForceExpandWidth = group.childForceExpandHeight = true;
-            row.BarA = CreateBar(bars.transform, row.Card.ElementBaseImage);
-            row.BarB = CreateBar(bars.transform, row.Card.ElementBaseImage);
+            row.BarA = CreateBar(bars.transform, row.Card);
+            row.BarB = CreateBar(bars.transform, row.Card);
         }
 
-        private static Image CreateBar(Transform parent, Image shape)
+        internal static Image CreateBar(Transform parent, PanelElementDescriptor card)
         {
             GameObject bar = new GameObject("Bar", typeof(RectTransform)) { layer = parent.gameObject.layer };
             bar.transform.SetParent(parent, false);
             Image image = bar.AddComponent<Image>();
             image.raycastTarget = false;
-            if (shape != null)
+            // Asked from the card itself: its ElementBaseImage is only filled in by the editor.
+            if (card.TryGetComponent(out Image shape))
             {
+                image.material = shape.material;
                 image.sprite = shape.sprite;
                 image.type = Image.Type.Sliced;
             }

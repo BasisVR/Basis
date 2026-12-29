@@ -21,6 +21,7 @@ namespace Basis.BasisUI.Styling
         {
             if (style == null) return;
             image.color = style.Color;
+            if (UiStyleSettings.ColorsOnly) return;
             image.pixelsPerUnitMultiplier = style.PixelsPerUnitMultiplier;
             if (style.Sprite) image.sprite = style.Sprite;
             if (image.TryGetComponent(out UiRoundMask mask)) mask.Apply();

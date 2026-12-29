@@ -1,3 +1,4 @@
+using Basis.BasisUI.Styling;
 using Unity.Scripting.LifecycleManagement;
 #if !BASIS_DISABLE_MICROPHONE
 using Basis.BasisUI;
@@ -501,38 +502,38 @@ namespace Basis.Scripts.Drivers
         {
             if (IsServerMuted)
             {
-                return ServerMutedColor;
+                return UiColors.Or(UiColorSlot.Muted, ServerMutedColor);
             }
 
             if (IsCurrentlyMuted)
             {
-                return MutedColor;
+                return UiColors.Or(UiColorSlot.Muted, MutedColor);
             }
 
             // A local-only hold (the microphone test) blocks the send exactly like NoOne does,
             // so it has to read the same on the HUD, the menu mute button and the range circle.
             if (BasisTalkModeManager.LocalOnlyHeld)
             {
-                return LocalIsTransmitting ? NoOneColorActive : NoOneColorInactive;
+                return LocalIsTransmitting ? UiColors.Or(UiColorSlot.NoOne, NoOneColorActive) : BasisVoiceColors.Resting(UiColorSlot.NoOne, NoOneColorInactive);
             }
 
             if (BasisAudioTransmission.IsInAnnounceMode)
             {
-                return LocalIsTransmitting ? AnnounceColorActive : AnnounceColorInactive;
+                return LocalIsTransmitting ? UiColors.Or(UiColorSlot.Announce, AnnounceColorActive) : BasisVoiceColors.Resting(UiColorSlot.Announce, AnnounceColorInactive);
             }
 
             switch (BasisTalkModeManager.CurrentMode)
             {
                 case BasisTalkMode.Private:
-                    return LocalIsTransmitting ? PrivateColorActive : PrivateColorInactive;
+                    return LocalIsTransmitting ? UiColors.Or(UiColorSlot.Private, PrivateColorActive) : BasisVoiceColors.Resting(UiColorSlot.Private, PrivateColorInactive);
                 case BasisTalkMode.Direct:
-                    return LocalIsTransmitting ? DirectColorActive : DirectColorInactive;
+                    return LocalIsTransmitting ? UiColors.Or(UiColorSlot.Direct, DirectColorActive) : BasisVoiceColors.Resting(UiColorSlot.Direct, DirectColorInactive);
                 case BasisTalkMode.ThisPerson:
-                    return LocalIsTransmitting ? ThisPersonColorActive : ThisPersonColorInactive;
+                    return LocalIsTransmitting ? UiColors.Or(UiColorSlot.ThisPerson, ThisPersonColorActive) : BasisVoiceColors.Resting(UiColorSlot.ThisPerson, ThisPersonColorInactive);
                 case BasisTalkMode.Shout:
-                    return LocalIsTransmitting ? ShoutColorActive : ShoutColorInactive;
+                    return LocalIsTransmitting ? UiColors.Or(UiColorSlot.Shout, ShoutColorActive) : BasisVoiceColors.Resting(UiColorSlot.Shout, ShoutColorInactive);
                 case BasisTalkMode.NoOne:
-                    return LocalIsTransmitting ? NoOneColorActive : NoOneColorInactive;
+                    return LocalIsTransmitting ? UiColors.Or(UiColorSlot.NoOne, NoOneColorActive) : BasisVoiceColors.Resting(UiColorSlot.NoOne, NoOneColorInactive);
                 default:
                     return LocalIsTransmitting ? UnMutedMutedIconColorActive : UnMutedMutedIconColorInactive;
             }

@@ -11,7 +11,7 @@ namespace Basis.BasisUI
     internal sealed class SettingsProviderBodyFigure
     {
         private const float Height = 236f;
-        private const float Idle = 0.22f;
+        private const float Idle = 0.45f;
 
         private readonly struct Part
         {
@@ -58,6 +58,8 @@ namespace Basis.BasisUI
 
         public Transform Transform => _card.transform;
 
+        public RectTransform Content => _card.ContentParent;
+
         public SettingsProviderBodyFigure(RectTransform parent)
         {
             _card = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, parent);
@@ -69,6 +71,8 @@ namespace Basis.BasisUI
             figure.transform.SetParent(_card.ContentParent, false);
             LayoutElement layout = figure.AddComponent<LayoutElement>();
             layout.minHeight = layout.preferredHeight = Height;
+            // The card does not set the height of what it holds.
+            ((RectTransform)figure.transform).sizeDelta = new Vector2(0f, Height);
             for (int Index = 0; Index < Joints.Length; Index++)
             {
                 CreateShape(figure.transform, Joints[Index]).color = _idle;
@@ -97,13 +101,8 @@ namespace Basis.BasisUI
             }
         }
 
-        public void Show(bool visible)
+        public void Show()
         {
-            _card.SetActive(visible);
-            if (!visible)
-            {
-                return;
-            }
             int count = 0;
             for (int Index = 0; Index < Parts.Length; Index++)
             {
@@ -127,9 +126,12 @@ namespace Basis.BasisUI
             rect.sizeDelta = new Vector2(shape.width, shape.height);
             Image image = part.AddComponent<Image>();
             image.raycastTarget = false;
-            if (_card.ElementBaseImage != null)
+            // Asked from the card itself: its ElementBaseImage is only filled in by the editor.
+            if (_card.TryGetComponent(out Image back))
             {
-                image.sprite = _card.ElementBaseImage.sprite;
+                // Without the menu's own material it would be drawn behind the menu.
+                image.material = back.material;
+                image.sprite = back.sprite;
                 image.type = Image.Type.Sliced;
             }
             return image;

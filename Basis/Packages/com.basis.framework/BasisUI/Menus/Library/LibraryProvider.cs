@@ -1256,6 +1256,7 @@ namespace Basis.BasisUI
                 rt.localScale = Vector3.one * (1f - 0.05f * Index);
 
                 Image layerImage = layerGo.AddComponent<Image>();
+                layerImage.material = BasisWaveformGraphic.ResolveOverlayMaterial();
                 float shade = 1f - 0.22f * Index;
                 layerImage.color = new Color(shade, shade, shade, 1f);
                 layerImage.raycastTarget = false;

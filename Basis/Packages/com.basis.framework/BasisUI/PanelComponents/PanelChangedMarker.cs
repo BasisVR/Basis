@@ -1,3 +1,4 @@
+using Basis.BasisUI.Styling;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -7,7 +8,8 @@ namespace Basis.BasisUI
     public sealed class PanelChangedMarker : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
         private const float HitWidth = 18f, BarWidth = 5f, BarInset = 7f;
-        private static readonly Color BarColor = new Color(0.74f, 0.64f, 1f, 1f);
+        internal static readonly Color StandardColor = new Color(0.74f, 0.64f, 1f, 1f);
+        internal static Color BarColor => UiColors.Or(UiColorSlot.ChangedMark, StandardColor);
         private PanelComponent owner;
         private Image bar;
         private bool pointerInside;
@@ -100,8 +102,21 @@ namespace Basis.BasisUI
                 owner.RequestReset();
             }
         }
+        private void OnEnable()
+        {
+            UiStyleSettings.Updated += Recolor;
+            Recolor();
+        }
+        private void Recolor()
+        {
+            if (bar != null && !pointerInside)
+            {
+                bar.color = BarColor;
+            }
+        }
         private void OnDisable()
         {
+            UiStyleSettings.Updated -= Recolor;
             if (pointerInside)
             {
                 BasisMainMenu.HideTooltip();

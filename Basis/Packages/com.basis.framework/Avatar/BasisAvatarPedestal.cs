@@ -355,7 +355,7 @@ public class BasisAvatarPedestal : BasisInteractableObject
             input.TryGetRole(out BasisBoneTrackedRole role) &&
             Inputs.TryGetByRole(role, out BasisInputWrapper found) &&
             found.GetState() == BasisInteractInputState.Ignored &&
-            IsWithinRange(found.BoneControl.OutgoingWorldData.position, InteractRange);
+            IsWithinRange(found.BoneControl.InteractionWorldData.position, InteractRange);
     }
 
     /// <inheritdoc/>
@@ -366,7 +366,7 @@ public class BasisAvatarPedestal : BasisInteractableObject
             input.TryGetRole(out BasisBoneTrackedRole role) &&
             Inputs.TryGetByRole(role, out BasisInputWrapper found) &&
             found.GetState() == BasisInteractInputState.Hovering &&
-            IsWithinRange(found.BoneControl.OutgoingWorldData.position, InteractRange);
+            IsWithinRange(found.BoneControl.InteractionWorldData.position, InteractRange);
     }
 
     /// <inheritdoc/>

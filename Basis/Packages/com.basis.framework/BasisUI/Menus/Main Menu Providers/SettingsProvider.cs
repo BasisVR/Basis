@@ -317,6 +317,7 @@ namespace Basis.BasisUI
 
             BasisFrameRateVisualization.Attach(panel);
             panel.OnInstanceReleased += BasisReadoutWindow.Close;
+            panel.OnInstanceReleased += BasisColorPickerWindow.Close;
 
             BoundButton?.BindActiveStateToAddressablesInstance(panel);
 
@@ -341,7 +342,6 @@ namespace Basis.BasisUI
             AddLazyTab(tabGroup, "settings.tab.bodytracking", () => SettingsProviderIK.IKTab(tabGroup));
             AddLazyTab(tabGroup, "settings.tab.trackerlinking", () => SettingsProviderTrackerSettings.TrackerSettingsTab(tabGroup));
             AddLazyTab(tabGroup, "settings.tab.downloadsurls", () => SettingsProviderStorage.DownloadsUrlsTab(tabGroup));
-          //  AddLazyTab(tabGroup, "settings.tab.uistyle", () => SettingsProviderUIStyle.UIStyleTab(tabGroup));
             if (SettingsProvider.LicensesBuilder != null)
             {
                 AddLazyTab(tabGroup, "settings.tab.thirdpartylicenses", () =>
@@ -3633,55 +3633,25 @@ namespace Basis.BasisUI
                     new List<string> { BasisSettingsDefaults.MenuStyleModern, BasisSettingsDefaults.MenuStyleClassic },
                     new List<string> { "settings.chat.menuStyle.modern", "settings.chat.menuStyle.classic" });
                 menuStyle.AssignBinding(BasisSettingsDefaults.MenuStyle);
-                menuStyle.OnValueChanged += SettingsProviderUIStyle.ApplyMenuStyle;
+                menuStyle.OnValueChanged += _ => BasisUiColors.Sync();
 
                 PanelToggle reducedMotion = PanelToggle.CreateNewEntry(content);
                 reducedMotion.Descriptor.SetTitle(BasisLocalization.Get("settings.chat.reducedMotion"));
                 reducedMotion.Descriptor.SetTooltip(BasisLocalization.Get("settings.chat.reducedMotion.tooltip"));
                 reducedMotion.AssignBinding(BasisSettingsDefaults.MenuReducedMotion);
-                reducedMotion.OnValueChanged += value => Basis.BasisUI.Styling.UiLook.ReducedMotion = value;
+                reducedMotion.OnValueChanged += _ => BasisUiColors.Sync();
 
                 PanelToggle toggleWhiteEdge = PanelToggle.CreateNewEntry(content);
                 toggleWhiteEdge.Descriptor.SetTitle(BasisLocalization.Get("settings.chat.menuEdge.white"));
                 toggleWhiteEdge.Descriptor.SetTooltip(BasisLocalization.Get("settings.chat.menuEdge.white.tooltip"));
                 toggleWhiteEdge.Descriptor.AddSearchWords("settings.chat.menuEdge.title");
                 toggleWhiteEdge.AssignBinding(BasisSettingsDefaults.MenuEdgeWhite);
-                toggleWhiteEdge.OnValueChanged += (val) => SettingsProviderUIStyle.ApplyEdgeColor(val);
+                toggleWhiteEdge.OnValueChanged += _ => SettingsProviderUIStyle.WhiteEdgePressed();
 
                 BuildMenuBackgroundRows(content, container);
             });
 
-            PanelSectionToggleHelpers.CreateDeferredBoxedSection(container,
-                BasisLocalization.Get("settings.chat.uicolors.title"), content =>
-            {
-                Color raycastColorInit = Basis.Scripts.UI.BasisRaycastLineCustomization.ParseColor(BasisSettingsDefaults.RaycastLineColor.RawValue)
-                    ?? Basis.Scripts.BasisSdk.Highlight.BasisHighlightAccent.For(Basis.Scripts.BasisSdk.Highlight.BasisTargetKind.Press);
-                SettingsProviderUIStyle.AddBindingColorPicker(content,
-                    BasisLocalization.Get("settings.chat.raycast.color"),
-                    BasisSettingsDefaults.RaycastLineColor, raycastColorInit,
-                    c => Basis.Scripts.UI.BasisRaycastLineCustomization.PreviewUiLineColor(c));
-
-                Color highlightColorInit = Basis.Scripts.BasisSdk.Highlight.BasisHighlightConfigOverride.ParseColor(BasisSettingsDefaults.HighlightColor.RawValue)
-                    ?? Basis.Scripts.BasisSdk.Highlight.BasisHighlightAccent.Current;
-                SettingsProviderUIStyle.AddBindingColorPicker(content,
-                    BasisLocalization.Get("settings.chat.pickup.highlightColor"),
-                    BasisSettingsDefaults.HighlightColor, highlightColorInit,
-                    c => Basis.Scripts.BasisSdk.Highlight.BasisHighlightConfigOverride.PreviewColor(c));
-
-                Color pickupLineColorInit = Basis.Scripts.UI.BasisRaycastLineCustomization.ParseColor(BasisSettingsDefaults.PickupLineColor.RawValue)
-                    ?? Basis.Scripts.BasisSdk.Highlight.BasisHighlightAccent.Current;
-                SettingsProviderUIStyle.AddBindingColorPicker(content,
-                    BasisLocalization.Get("settings.chat.pickup.lineColor"),
-                    BasisSettingsDefaults.PickupLineColor, pickupLineColorInit,
-                    c => Basis.Scripts.UI.BasisRaycastLineCustomization.PreviewInteractionLineColor(c));
-
-                Color cursorGlowColorInit = Basis.Scripts.UI.BasisUIBackgroundCustomization.ParseColor(BasisSettingsDefaults.MenuBGCursorGlowColor.RawValue)
-                    ?? Basis.Scripts.UI.BasisUIBackgroundCustomization.DefaultCursorGlowSwatch;
-                SettingsProviderUIStyle.AddBindingColorPicker(content,
-                    BasisLocalization.Get("settings.chat.menuBackground.cursorGlowColor"),
-                    BasisSettingsDefaults.MenuBGCursorGlowColor, cursorGlowColorInit,
-                    c => Basis.Scripts.UI.BasisUIBackgroundCustomization.PreviewCursorGlowColor(c));
-            });
+            SettingsProviderUIStyle.BuildColorSection(container);
         }
 
         // One value for each slider in BuildMenuBackgroundRows, in its order. Standard stands for the defaults.
@@ -3764,9 +3734,6 @@ namespace Basis.BasisUI
             BasisSettingsDefaults.ChatMessageDuration.ResetToDefault();
             SettingsProviderNamePlate.ResetNamePlateDefaults();
             BasisSettingsDefaults.RaycastLineWidth.ResetToDefault();
-            BasisSettingsDefaults.RaycastLineColor.ResetToDefault();
-            BasisSettingsDefaults.HighlightColor.ResetToDefault();
-            BasisSettingsDefaults.PickupLineColor.ResetToDefault();
             BasisSettingsDefaults.MenuBGAccentAmount.ResetToDefault();
             BasisSettingsDefaults.MenuBGAccentFeather.ResetToDefault();
             BasisSettingsDefaults.MenuBGAccentSoftness.ResetToDefault();
@@ -3774,7 +3741,6 @@ namespace Basis.BasisUI
             BasisSettingsDefaults.MenuBGGradientCycle.ResetToDefault();
             BasisSettingsDefaults.MenuBGAnimationSpeed.ResetToDefault();
             BasisSettingsDefaults.MenuBGSheen.ResetToDefault();
-            BasisSettingsDefaults.MenuBGCursorGlowColor.ResetToDefault();
             BasisSettingsDefaults.MenuBGCursorGlow.ResetToDefault();
             BasisSettingsDefaults.MenuBGCursorGlowRadius.ResetToDefault();
             BasisSettingsDefaults.MenuBGVignette.ResetToDefault();

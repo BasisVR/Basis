@@ -124,8 +124,8 @@ namespace Basis.BasisUI
             validationMessageField._inputField.gameObject.SetActive(false); // disable the text input field box
             validationMessageField.Descriptor.SetTitle("AWAITING_INPUT");
             validationMessageField.Descriptor.SetDescription("AWAITING_INPUT");
-            validationMessageField.Descriptor.TitleLabel.color = Color.yellow;
-            validationMessageField.Descriptor.DescriptionLabel.color = Color.yellow;
+            validationMessageField.Descriptor.TitleLabel.color = UiColors.Or(UiPaletteStyle.CautionColor, Color.yellow);
+            validationMessageField.Descriptor.DescriptionLabel.color = UiColors.Or(UiPaletteStyle.CautionColor, Color.yellow);
 
             validationMessageField.Descriptor.SetHeight(50);
             validationMessageField.Descriptor.SetWidth(700);

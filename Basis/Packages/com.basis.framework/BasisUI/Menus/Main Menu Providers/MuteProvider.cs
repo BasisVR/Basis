@@ -1,4 +1,5 @@
 #if !BASIS_DISABLE_MICROPHONE
+using Basis.BasisUI.Styling;
 using Basis.Scripts.Device_Management;
 using Basis.Scripts.Drivers;
 using UnityEngine;
@@ -42,6 +43,8 @@ namespace Basis.BasisUI
             BasisLocalMicrophoneDriver.OnPausedAction += OnMuteChanged;
             BasisLocalMicrophoneIconDriver.OnColorChanged -= OnMicrophoneColorChanged;
             BasisLocalMicrophoneIconDriver.OnColorChanged += OnMicrophoneColorChanged;
+            UiStyleSettings.Updated -= Recolor;
+            UiStyleSettings.Updated += Recolor;
 
             UpdateButtonVisuals(button, BasisLocalMicrophoneDriver.isPaused);
 
@@ -60,6 +63,14 @@ namespace Basis.BasisUI
             UpdateButtonVisuals(BoundButton, isMuted);
         }
 
+        private void Recolor()
+        {
+            if (BoundButton != null && !BoundButton.IsReleased)
+            {
+                ApplyColor(BoundButton, BasisLocalMicrophoneDriver.isPaused);
+            }
+        }
+
         private void OnMicrophoneColorChanged(Color color)
         {
             BasisDeviceManagement.EnqueueOnMainThread(() =>
@@ -72,8 +83,6 @@ namespace Basis.BasisUI
                 ApplyColor(BoundButton, BasisLocalMicrophoneDriver.isPaused);
             });
         }
-
-        private static readonly Color MutedColor = new Color(1f, 0.3f, 0.3f, 1f);
 
         private void UpdateButtonVisuals(PanelButton button, bool isMuted)
         {
@@ -88,7 +97,7 @@ namespace Basis.BasisUI
 
         private static void ApplyColor(PanelButton button, bool isMuted)
         {
-            Color color = isMuted ? MutedColor : BasisLocalMicrophoneIconDriver.LastColor;
+            Color color = isMuted ? UiColors.Or(UiColorSlot.Muted, BasisVoiceColors.Muted) : BasisLocalMicrophoneIconDriver.LastColor;
             button.Descriptor.IconImage.color = color;
             button.Descriptor.TitleLabel.color = color;
         }

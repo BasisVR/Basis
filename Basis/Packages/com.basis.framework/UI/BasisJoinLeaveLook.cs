@@ -445,7 +445,7 @@ namespace Basis.Scripts.UI
                 Place(shape, left + line.Width * 0.5f, y, line.Width, line.Height, PlateRadius, 0f, 0f, Shadow, ShadowStrength * alpha, PlateRim, _plate, _plate.a * alpha);
                 Place(shape + 1, markX, y, MarkSize + 1f, MarkSize + 1f, MarkSize * 0.5f + 0.5f, 0f, 0f, 0f, 0f, 0f, _dark, 0.6f * alpha);
                 bool went = line.Kind == Kind.Left, note = line.Kind == Kind.Note;
-                Color mark = note ? line.Mark : went ? _light : UiLook.FillEnd;
+                Color mark = note ? line.Mark : went ? _light : UiColors.Or(UiPaletteStyle.SuccessColor, UiLook.StandardFillEnd);
                 Place(shape + 2, markX, y, MarkSize, MarkSize, MarkSize * 0.5f, went ? 0.7f : 0f, 0f, 0f, 0f, 0f, mark, alpha);
 
                 // The arrow points at the text for somebody who came and away from it for somebody who went.

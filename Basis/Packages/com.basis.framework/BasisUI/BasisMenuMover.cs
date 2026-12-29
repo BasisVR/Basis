@@ -484,7 +484,7 @@ namespace Basis.BasisUI
                     {
                         break;
                     }
-                    BasisCalibratedCoords leftData = leftHandControl.OutgoingWorldData;
+                    BasisCalibratedCoords leftData = leftHandControl.InteractionWorldData;
                     transform.SetPositionAndRotation(leftData.position, leftData.rotation);
                     break;
 
@@ -493,7 +493,7 @@ namespace Basis.BasisUI
                     {
                         break;
                     }
-                    BasisCalibratedCoords rightData = rightHandControl.OutgoingWorldData;
+                    BasisCalibratedCoords rightData = rightHandControl.InteractionWorldData;
                     transform.SetPositionAndRotation(rightData.position, rightData.rotation);
                     break;
 

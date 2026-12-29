@@ -69,7 +69,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
         {
             _twoHanded = false;
             if (IsHolding(leaving)) Inputs.ChangeStateByRole(leaving.Role, BasisInteractInputState.Ignored);
-            if (IsHolding(staying)) RebaseHoldOntoSource(staying.BoneControl.OutgoingWorldData.position, staying.BoneControl.OutgoingWorldData.rotation);
+            if (IsHolding(staying)) RebaseHoldOntoSource(staying.BoneControl.InteractionWorldData.position, staying.BoneControl.InteractionWorldData.rotation);
         }
 
         public override void InputUpdate()
@@ -121,7 +121,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 pose = new Pose(position, rotation);
                 return true;
             }
-            pose = new Pose(hand.BoneControl.OutgoingWorldData.position, hand.BoneControl.OutgoingWorldData.rotation);
+            pose = new Pose(hand.BoneControl.InteractionWorldData.position, hand.BoneControl.InteractionWorldData.rotation);
             return true;
         }
 

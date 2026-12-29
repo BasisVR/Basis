@@ -231,10 +231,6 @@ namespace Basis.Scripts.Device_Management.Devices.OpenVR
             if (RenderModelAnchor != null)
             {
                 ConvertToScaledDeviceCoord(ref UnscaledDeviceCoord, ref rawScaledDeviceCoord);
-                Vector3 anchorPos = rawScaledDeviceCoord.position;
-                Quaternion anchorRot = rawScaledDeviceCoord.rotation;
-                BasisLocalPlayspaceMover.ApplyFlipToLocalPose(ref anchorPos, ref anchorRot);
-                RenderModelAnchor.SetLocalPositionAndRotation(anchorPos, anchorRot);
             }
 
             float Scale = BasisHeightDriver.DeviceScale;
@@ -287,6 +283,15 @@ namespace Basis.Scripts.Device_Management.Devices.OpenVR
 
             ScaledDeviceCoord.position = wristWorldPos;
             ScaledDeviceCoord.rotation = wristFinalRot;
+
+            if (RenderModelAnchor != null)
+            {
+                Vector3 anchorPos = rawScaledDeviceCoord.position;
+                Quaternion anchorRot = rawScaledDeviceCoord.rotation;
+                CarryToSmoothedPose(ref anchorPos, ref anchorRot);
+                BasisLocalPlayspaceMover.ApplyFlipToLocalPose(ref anchorPos, ref anchorRot);
+                RenderModelAnchor.SetLocalPositionAndRotation(anchorPos, anchorRot);
+            }
 
             HandFinal.position = wristWorldPos;
             HandFinal.rotation = wristFinalRot;

@@ -303,6 +303,9 @@ namespace Basis.Scripts.Device_Management.Devices
         public bool HasRayCastOverrideSupport;
         [System.NonSerialized] public string OverrideKey;
         [System.NonSerialized] public BasisDeviceIgnore IgnoredParts;
+        /// <summary>This device's own smoothing in front of the body and of the body part it drives, null for the same as all others.</summary>
+        public string TrackerSmoothing { get; private set; }
+        public string BodySmoothing { get; private set; }
         [System.NonSerialized] public bool HasNaturalRole;
         [System.NonSerialized] public BasisBoneTrackedRole NaturalRole;
         private bool roleFromOverride, pointerWasActive;
@@ -345,6 +348,8 @@ namespace Basis.Scripts.Device_Management.Devices
             NaturalRole = DeviceMatchSettings.TrackedRole;
             OverrideKey = BasisDeviceOverrides.KeyFor(this);
             IgnoredParts = BasisDeviceOverrides.GetIgnore(OverrideKey);
+            TrackerSmoothing = BasisDeviceOverrides.GetSmoothing(OverrideKey, false);
+            BodySmoothing = BasisDeviceOverrides.GetSmoothing(OverrideKey, true);
             ResolveRole();
 
             // Initialize raycasting helpers if supported
@@ -428,6 +433,37 @@ namespace Basis.Scripts.Device_Management.Devices
                 BasisDeviceOffsetMath.ApplyScaled(ref position, ref rotation, DeviceOffsetPosition, DeviceOffsetRotation, BasisHeightDriver.DeviceScale);
             }
         }
+        private BasisCalibratedCoords smoothedDeviceCoord = BasisCalibratedCoords.Identity;
+        private bool hasSmoothedPose;
+        [System.NonSerialized] public BasisDeviceFilterState TrackerFilter;
+        /// <summary>True while the tracker layer gives this device a pose of its own this frame. <see cref="GetFinalScaledPose"/> stays the raw one.</summary>
+        public bool HasSmoothedPose => hasSmoothedPose;
+        public void SetSmoothedPose(Vector3 position, Quaternion rotation)
+        {
+            smoothedDeviceCoord = new BasisCalibratedCoords(position, rotation);
+            hasSmoothedPose = true;
+        }
+        /// <summary>Where the device is shown and what is attached to it hangs: the smoothed pose where there is one, otherwise the raw one.</summary>
+        public void GetSmoothedScaledPose(out Vector3 position, out Quaternion rotation)
+        {
+            if (!hasSmoothedPose)
+            {
+                GetFinalScaledPose(out position, out rotation);
+                return;
+            }
+            position = smoothedDeviceCoord.position;
+            rotation = smoothedDeviceCoord.rotation;
+        }
+        /// <summary>Moves a pose that sits firmly on the raw device, such as its grip or tip, onto the smoothed one.</summary>
+        public void CarryToSmoothedPose(ref Vector3 position, ref Quaternion rotation)
+        {
+            if (!hasSmoothedPose)
+            {
+                return;
+            }
+            GetFinalScaledPose(out Vector3 rawPosition, out Quaternion rawRotation);
+            BasisTrackerSmoothing.Carry(rawPosition, rawRotation, smoothedDeviceCoord.position, smoothedDeviceCoord.rotation, ref position, ref rotation);
+        }
         public void ComputeUnscaledDeviceCoord(ref BasisCalibratedCoords coords, Vector3 position)
         {
             // Vertical tracking-space offsets (VR only). Seated mode raises the eye to standing height;
@@ -454,6 +490,9 @@ namespace Basis.Scripts.Device_Management.Devices
         {
             Matrix4x4 parentMatrix = BasisLocalPlayer.localToWorldMatrix;
             Quaternion OutGoingRotation = rotation * ActiveRaycastOffset;//HandFinal.rotation
+            // The ray starts at the shown device. Its direction stays raw, the pointer has a smoothing of its own.
+            Quaternion attachedRotation = rotation;
+            CarryToSmoothedPose(ref Position, ref attachedRotation);
 
             RaycastCoord.position = parentMatrix.MultiplyPoint3x4(Position);
             RaycastCoord.rotation = parentMatrix.rotation * OutGoingRotation;
@@ -527,6 +566,8 @@ namespace Basis.Scripts.Device_Management.Devices
         public void RefreshOverrides()
         {
             IgnoredParts = BasisDeviceOverrides.GetIgnore(OverrideKey);
+            TrackerSmoothing = BasisDeviceOverrides.GetSmoothing(OverrideKey, false);
+            BodySmoothing = BasisDeviceOverrides.GetSmoothing(OverrideKey, true);
             ResolveRole();
             if (!IgnoresDevice && !hasRoleAssigned && BasisDeviceManagement.Instance != null)
             {
@@ -783,7 +824,7 @@ namespace Basis.Scripts.Device_Management.Devices
         /// </summary>
         public void ApplyFinalMovement()
         {
-            GetFinalScaledPose(out Vector3 localPosition, out Quaternion localRotation);
+            GetSmoothedScaledPose(out Vector3 localPosition, out Quaternion localRotation);
             // Tip the whole tracking rig (camera via the head device, controllers, trackers) to match the
             // avatar's play-space flip; no-op unless a flip is active. The character controller is untouched.
             BasisLocalPlayspaceMover.ApplyFlipToLocalPose(ref localPosition, ref localRotation);
@@ -959,6 +1000,7 @@ namespace Basis.Scripts.Device_Management.Devices
         /// </summary>
         public void LatePollData()
         {
+            hasSmoothedPose = false;
             LastUpdatePlayerControl();//stays here as late update is good for controller inputs not controller movement.
             LateDoPollData();
             if (IgnoredParts != BasisDeviceIgnore.None)

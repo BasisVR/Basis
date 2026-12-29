@@ -645,7 +645,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             }
 
             // Range check
-            if (!IsWithinRange(found.BoneControl.OutgoingWorldData.position, InteractRange))
+            if (!IsWithinRange(found.BoneControl.InteractionWorldData.position, InteractRange))
             {
              //   BasisDebug.Log("Input was out of interact range", BasisDebug.LogTag.System);
                 return false;

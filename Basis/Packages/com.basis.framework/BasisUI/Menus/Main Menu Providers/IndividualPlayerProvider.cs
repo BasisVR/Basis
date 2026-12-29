@@ -1,4 +1,5 @@
 ﻿using Unity.Scripting.LifecycleManagement;
+using Basis.BasisUI.Styling;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -353,6 +354,7 @@ namespace Basis.BasisUI
         {
             var go = CreateUIObject(name, parent);
             var img = go.AddComponent<Image>();
+            img.material = BasisWaveformGraphic.ResolveOverlayMaterial();
 
             img.sprite = sprite;            // IMPORTANT: Filled images need a sprite
             img.raycastTarget = false;
@@ -385,14 +387,14 @@ namespace Basis.BasisUI
 
             // Recommended band (behind fill)
             var bandRecommended = CreateImage("BandRecommended", root.transform, sprite);
-            bandRecommended.color = new Color(0f, 0.8f, 0.4f, 0.4f);
+            bandRecommended.color = UiColors.Or(UiPaletteStyle.SuccessColor, new Color(0f, 0.8f, 0.4f, 0.4f));
             StretchRect(bandRecommended.rectTransform);
 
             // Overdrive band (behind fill)
             var bandOverdrive = CreateImage("BandOverdrive", root.transform, sprite);
             bandOverdrive.type = Image.Type.Tiled;
             bandOverdrive.pixelsPerUnitMultiplier = 2;
-            bandOverdrive.color = new Color(0.9f, 0f, 0f, 0.4f);
+            bandOverdrive.color = UiColors.Or(UiPaletteStyle.DangerColor, new Color(0.9f, 0f, 0f, 0.4f));
             StretchRect(bandOverdrive.rectTransform);
 
             // Fill bar (must have sprite for fillAmount to work)
@@ -646,9 +648,9 @@ namespace Basis.BasisUI
             {
                 colorKeys = new[]
                 {
-                    new GradientColorKey(new Color(0.1f, 0.4f, 1.0f), 0f),
-                    new GradientColorKey(new Color(0.0f, 1.0f, 0.3f), 1f / 1.5f),
-                    new GradientColorKey(new Color(1.0f, 0.1f, 0.1f), 1f),
+                    new GradientColorKey(UiColors.Or(UiColorSlot.SliderStart, new Color(0.1f, 0.4f, 1.0f)), 0f),
+                    new GradientColorKey(UiColors.Or(UiPaletteStyle.SuccessColor, new Color(0.0f, 1.0f, 0.3f)), 1f / 1.5f),
+                    new GradientColorKey(UiColors.Or(UiPaletteStyle.DangerColor, new Color(1.0f, 0.1f, 0.1f)), 1f),
                 },
                 alphaKeys = new[]
                 {
@@ -709,7 +711,7 @@ namespace Basis.BasisUI
             sampler.peakFallPerSecond = 1.5f;
 
             sampler.inactiveColor = new Color(0.4f, 0.4f, 0.4f, 1f);
-            sampler.overdriveColor = Color.red;
+            sampler.overdriveColor = UiColors.Or(UiPaletteStyle.DangerColor, Color.red);
 
             // Semantic bands (slider space)
             sampler.recommendedMin = 1.0f;
@@ -720,9 +722,9 @@ namespace Basis.BasisUI
             {
                 colorKeys = new[]
                 {
-                    new GradientColorKey(new Color(0.0f, 1.0f, 0.3f), 0f),
-                    new GradientColorKey(new Color(1.0f, 0.9f, 0.0f), 0.7f),
-                    new GradientColorKey(new Color(1.0f, 0.1f, 0.1f), 1f),
+                    new GradientColorKey(UiColors.Or(UiPaletteStyle.SuccessColor, new Color(0.0f, 1.0f, 0.3f)), 0f),
+                    new GradientColorKey(UiColors.Or(UiPaletteStyle.CautionColor, new Color(1.0f, 0.9f, 0.0f)), 0.7f),
+                    new GradientColorKey(UiColors.Or(UiPaletteStyle.DangerColor, new Color(1.0f, 0.1f, 0.1f)), 1f),
                 },
                 alphaKeys = new[]
                 {

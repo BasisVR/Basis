@@ -177,8 +177,8 @@ namespace Basis.Scripts.UI.NamePlate
             UiLook.Changed += OnLookChanged;
             UiLook.MotionChanged -= ApplyLitLook;
             UiLook.MotionChanged += ApplyLitLook;
-            UiStyleSettings.Updated -= ApplyLitLook;
-            UiStyleSettings.Updated += ApplyLitLook;
+            UiStyleSettings.Updated -= OnMenuColorsChanged;
+            UiStyleSettings.Updated += OnMenuColorsChanged;
 
             NamePlateEnabled = BasisSettingsDefaults.NPEnabled.RawValue;
             NamePlateMenuOnly = BasisSettingsDefaults.NPMenuOnly.RawValue;
@@ -378,10 +378,36 @@ namespace Basis.Scripts.UI.NamePlate
             return false;
         }
 
+        private static Color WithAlpha(Color color, float alpha) => new Color(color.r, color.g, color.b, alpha);
+
+        /// <summary>The menu's colours were set again. The plates are only gone through when one of theirs is new.</summary>
+        private static void OnMenuColorsChanged()
+        {
+            int before = VoiceColorsHash();
+            UpdateCachedColors(NamePlateTransparency);
+            if (before != VoiceColorsHash())
+            {
+                OnLookChanged();
+            }
+        }
+
+        private static int VoiceColorsHash()
+        {
+            System.HashCode hash = new System.HashCode();
+            hash.Add(StaticIsTalkingColor);
+            hash.Add(StaticPrivateColor);
+            hash.Add(StaticDirectColor);
+            hash.Add(StaticThisPersonColor);
+            hash.Add(StaticAnnounceColor);
+            hash.Add(StaticShoutColor);
+            hash.Add(StaticNoOneColor);
+            return hash.ToHashCode();
+        }
+
         private static void UpdateCachedColors(float transparency)
         {
             StaticNormalColor = new Color(NormalColor.r, NormalColor.g, NormalColor.b, transparency);
-            StaticIsTalkingColor = new Color(IsTalkingColor.r, IsTalkingColor.g, IsTalkingColor.b, transparency);
+            StaticIsTalkingColor = WithAlpha(UiColors.Or(UiColorSlot.Speaking, IsTalkingColor), transparency);
             StaticOutOfRangeColor = new Color(OutOfRangeColor.r, OutOfRangeColor.g, OutOfRangeColor.b, transparency);
             // Guard against prefabs saved before FailedLoadColor existed — deserialization
             // zeros the struct, which would render the failed plate invisible.
@@ -389,18 +415,18 @@ namespace Basis.Scripts.UI.NamePlate
                 ? new Color(1f, 0.2f, 0.2f, 1f)
                 : FailedLoadColor;
             StaticFailedLoadColor = new Color(failedSource.r, failedSource.g, failedSource.b, transparency);
-            StaticPrivateColor = new Color(PrivateColor.r, PrivateColor.g, PrivateColor.b, transparency);
-            StaticPrivateTalkColor = new Color(PrivateTalkColor.r, PrivateTalkColor.g, PrivateTalkColor.b, transparency);
-            StaticDirectColor = new Color(DirectColor.r, DirectColor.g, DirectColor.b, transparency);
-            StaticDirectTalkColor = new Color(DirectTalkColor.r, DirectTalkColor.g, DirectTalkColor.b, transparency);
-            StaticThisPersonColor = new Color(ThisPersonColor.r, ThisPersonColor.g, ThisPersonColor.b, transparency);
-            StaticThisPersonTalkColor = new Color(ThisPersonTalkColor.r, ThisPersonTalkColor.g, ThisPersonTalkColor.b, transparency);
-            StaticAnnounceColor = new Color(AnnounceColor.r, AnnounceColor.g, AnnounceColor.b, transparency);
-            StaticAnnounceTalkColor = new Color(AnnounceTalkColor.r, AnnounceTalkColor.g, AnnounceTalkColor.b, transparency);
-            StaticShoutColor = new Color(ShoutColor.r, ShoutColor.g, ShoutColor.b, transparency);
-            StaticShoutTalkColor = new Color(ShoutTalkColor.r, ShoutTalkColor.g, ShoutTalkColor.b, transparency);
-            StaticNoOneColor = new Color(NoOneColor.r, NoOneColor.g, NoOneColor.b, transparency);
-            StaticNoOneTalkColor = new Color(NoOneTalkColor.r, NoOneTalkColor.g, NoOneTalkColor.b, transparency);
+            StaticPrivateColor = WithAlpha(UiColors.Or(UiColorSlot.Private, PrivateColor), transparency);
+            StaticPrivateTalkColor = WithAlpha(BasisVoiceColors.Talking(UiColorSlot.Private, PrivateTalkColor), transparency);
+            StaticDirectColor = WithAlpha(UiColors.Or(UiColorSlot.Direct, DirectColor), transparency);
+            StaticDirectTalkColor = WithAlpha(BasisVoiceColors.Talking(UiColorSlot.Direct, DirectTalkColor), transparency);
+            StaticThisPersonColor = WithAlpha(UiColors.Or(UiColorSlot.ThisPerson, ThisPersonColor), transparency);
+            StaticThisPersonTalkColor = WithAlpha(BasisVoiceColors.Talking(UiColorSlot.ThisPerson, ThisPersonTalkColor), transparency);
+            StaticAnnounceColor = WithAlpha(UiColors.Or(UiColorSlot.Announce, AnnounceColor), transparency);
+            StaticAnnounceTalkColor = WithAlpha(BasisVoiceColors.Talking(UiColorSlot.Announce, AnnounceTalkColor), transparency);
+            StaticShoutColor = WithAlpha(UiColors.Or(UiColorSlot.Shout, ShoutColor), transparency);
+            StaticShoutTalkColor = WithAlpha(BasisVoiceColors.Talking(UiColorSlot.Shout, ShoutTalkColor), transparency);
+            StaticNoOneColor = WithAlpha(UiColors.Or(UiColorSlot.NoOne, NoOneColor), transparency);
+            StaticNoOneTalkColor = WithAlpha(BasisVoiceColors.Talking(UiColorSlot.NoOne, NoOneTalkColor), transparency);
             StaticMutedColor = new Color(MutedColor.r, MutedColor.g, MutedColor.b, transparency);
             NormalColorFloat4 = new float4(StaticNormalColor.r, StaticNormalColor.g, StaticNormalColor.b, StaticNormalColor.a);
             ApplyLitLook();
@@ -1012,7 +1038,7 @@ namespace Basis.Scripts.UI.NamePlate
             BasisNetworkModeration.OnGlobalSafeDisplayNamesForcedChanged -= OnSafeDisplayNamesForcedChanged;
             UiLook.Changed -= OnLookChanged;
             UiLook.MotionChanged -= ApplyLitLook;
-            UiStyleSettings.Updated -= ApplyLitLook;
+            UiStyleSettings.Updated -= OnMenuColorsChanged;
 
             for (int i = 0; i < count; i++)
             {

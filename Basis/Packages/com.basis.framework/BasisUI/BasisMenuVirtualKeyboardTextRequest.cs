@@ -1,3 +1,4 @@
+using Basis.BasisUI.Styling;
 using System;
 using Basis.Scripts.Device_Management;
 using TMPro;
@@ -107,8 +108,8 @@ namespace Basis.BasisUI
                 requestWarning = PanelTextField.CreateNew(PanelTextField.TextFieldStyles.EntryWarning, Descriptor.ContentParent);
                 if (!requestWarning) return;
                 if (requestWarning._inputField) requestWarning._inputField.gameObject.SetActive(false);
-                requestWarning.Descriptor.TitleLabel.color = Color.yellow;
-                requestWarning.Descriptor.DescriptionLabel.color = Color.yellow;
+                requestWarning.Descriptor.TitleLabel.color = UiColors.Or(UiPaletteStyle.CautionColor, Color.yellow);
+                requestWarning.Descriptor.DescriptionLabel.color = UiColors.Or(UiPaletteStyle.CautionColor, Color.yellow);
                 requestWarning.Descriptor.SetHeight(70);
             }
             requestWarning.Descriptor.SetTitle(BasisLocalization.Get(RequestWarningTitleKey));

@@ -600,7 +600,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 input.TryGetRole(out BasisBoneTrackedRole role) &&          // has role
                 Inputs.TryGetByRole(role, out BasisInputWrapper found) &&   // input exists within PlayerInteract system
                 found.GetState() == BasisInteractInputState.Ignored &&      // in the correct state for hover
-                IsWithinRange(found.BoneControl.OutgoingWorldData.position, InteractRange) && // within range
+                IsWithinRange(found.BoneControl.InteractionWorldData.position, InteractRange) && // within range
                 CanHoverInjected.AllTrue(input);                            // injected
         }
 
@@ -618,7 +618,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 input.TryGetRole(out BasisBoneTrackedRole role) &&          // has role
                 Inputs.TryGetByRole(role, out BasisInputWrapper found) &&   // input exists within PlayerInteract system
                 found.GetState() == BasisInteractInputState.Hovering &&     // only current hover can interact
-                IsWithinRange(found.BoneControl.OutgoingWorldData.position, InteractRange) && // within range
+                IsWithinRange(found.BoneControl.InteractionWorldData.position, InteractRange) && // within range
                 CanInteractInjected.AllTrue(input);                         // injected
         }
 
@@ -637,7 +637,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             {
                 return false;
             }
-            Vector3 hand = input.Control.OutgoingWorldData.position;
+            Vector3 hand = input.Control.InteractionWorldData.position;
             float radius = BasisPlayerInteract.AvatarScaledRange(GrabRadius);
             return (GetClosestPoint(hand) - hand).sqrMagnitude <= radius * radius;
         }
@@ -725,8 +725,8 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 BasisDebug.Log("InteractStart: " + wrapper.GetState(), BasisDebug.LogTag.Pickups);
                 if (wrapper.GetState() == BasisInteractInputState.Hovering)
                 {
-                    Vector3 inPos = wrapper.BoneControl.OutgoingWorldData.position;
-                    Quaternion inRot = wrapper.BoneControl.OutgoingWorldData.rotation;
+                    Vector3 inPos = wrapper.BoneControl.InteractionWorldData.position;
+                    Quaternion inRot = wrapper.BoneControl.InteractionWorldData.rotation;
                     _weldedHold = TryGetWeldHandPose(wrapper, out Vector3 weldHandPos, out Quaternion weldHandRot);
                     ReleaseFingerPose();
                     _fingerPoseLeft = wrapper.Role == BasisBoneTrackedRole.LeftHand;
@@ -1200,7 +1200,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             }
 
             Vector3 inPos;
-            Quaternion inRot = interactingInput.BoneControl.OutgoingWorldData.rotation;
+            Quaternion inRot = interactingInput.BoneControl.InteractionWorldData.rotation;
             bool inDesktop = BasisDeviceManagement.IsUserInDesktop();
 
             if (inDesktop && LerpsToHand)
@@ -1210,7 +1210,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             }
             else
             {
-                inPos = interactingInput.BoneControl.OutgoingWorldData.position;
+                inPos = interactingInput.BoneControl.InteractionWorldData.position;
             }
 
             bool weldLost = false;

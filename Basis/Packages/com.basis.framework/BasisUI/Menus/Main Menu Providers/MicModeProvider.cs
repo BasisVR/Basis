@@ -1,3 +1,4 @@
+using Basis.BasisUI.Styling;
 using Unity.Scripting.LifecycleManagement;
 #if !BASIS_DISABLE_MICROPHONE
 using Basis.Scripts.Device_Management;
@@ -21,7 +22,17 @@ namespace Basis.BasisUI
             BasisTalkModeManager.OnLocalTalkModeChanged += Refresh;
             BasisSettingsSystem.OnSettingsFinishedChanges -= Refresh;
             BasisSettingsSystem.OnSettingsFinishedChanges += Refresh;
+            UiStyleSettings.Updated -= Recolor;
+            UiStyleSettings.Updated += Recolor;
             Refresh();
+        }
+
+        static void Recolor()
+        {
+            if (_added && _instance.BoundButton != null && !_instance.BoundButton.IsReleased)
+            {
+                _instance.UpdateButtonVisuals(_instance.BoundButton);
+            }
         }
 
         static void Refresh()
@@ -67,12 +78,6 @@ namespace Basis.BasisUI
         }
 
         private static readonly Color NormalColor = Color.white;
-        private static readonly Color PrivateColor = new Color(0.6078432f, 0.1882353f, 1f, 1f);
-        private static readonly Color DirectColor = new Color(0.12156863f, 0.7490196f, 0.3529412f, 1f);
-        private static readonly Color ThisPersonColor = new Color(1f, 0.3098039f, 0.627451f, 1f);
-        private static readonly Color AnnounceColor = new Color(1f, 0.5490196f, 0f, 1f);
-        private static readonly Color ShoutColor = new Color(1f, 0.8117647f, 0.1607843f, 1f);
-        private static readonly Color NoOneColor = new Color(0.3921569f, 0.5882353f, 0.7843137f, 1f);
 
         private void UpdateButtonVisuals(PanelButton button)
         {
@@ -88,12 +93,12 @@ namespace Basis.BasisUI
         {
             switch (mode)
             {
-                case BasisTalkMode.Private: return PrivateColor;
-                case BasisTalkMode.Direct: return DirectColor;
-                case BasisTalkMode.ThisPerson: return ThisPersonColor;
-                case BasisTalkMode.Announce: return AnnounceColor;
-                case BasisTalkMode.Shout: return ShoutColor;
-                case BasisTalkMode.NoOne: return NoOneColor;
+                case BasisTalkMode.Private: return UiColors.Or(UiColorSlot.Private, BasisVoiceColors.Private);
+                case BasisTalkMode.Direct: return UiColors.Or(UiColorSlot.Direct, BasisVoiceColors.Direct);
+                case BasisTalkMode.ThisPerson: return UiColors.Or(UiColorSlot.ThisPerson, BasisVoiceColors.ThisPerson);
+                case BasisTalkMode.Announce: return UiColors.Or(UiColorSlot.Announce, BasisVoiceColors.Announce);
+                case BasisTalkMode.Shout: return UiColors.Or(UiColorSlot.Shout, BasisVoiceColors.Shout);
+                case BasisTalkMode.NoOne: return UiColors.Or(UiColorSlot.NoOne, BasisVoiceColors.NoOne);
                 default: return NormalColor;
             }
         }

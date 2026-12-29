@@ -28,8 +28,10 @@ namespace Basis.BasisUI.Styling
         public const float RevealStiffness = 900f, RevealDamping = 60f, RevealDelay = 0.035f;
 
         /// <summary>A value's own colours, from empty to full.</summary>
-        public static Color FillStart => new Color(0.35f, 0.55f, 0.85f, 1f);
-        public static Color FillEnd => new Color(0.25f, 0.8f, 0.5f, 1f);
+        public static Color FillStart => UiColors.Or(UiColorSlot.SliderStart, StandardFillStart);
+        public static Color FillEnd => UiColors.Or(UiColorSlot.SliderEnd, StandardFillEnd);
+        public static Color StandardFillStart => new Color(0.35f, 0.55f, 0.85f, 1f);
+        public static Color StandardFillEnd => new Color(0.25f, 0.8f, 0.5f, 1f);
 
         /// <summary>A panel's plain colour, for where the moving background is not drawn.</summary>
         public static Color PanelColor(UiStylePalette palette)

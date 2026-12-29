@@ -1,3 +1,4 @@
+using Basis.BasisUI.Styling;
 using Basis.BasisUI;
 using System.Collections.Generic;
 using System.Text;
@@ -14,11 +15,11 @@ public static partial class SettingsProviderKeyboardBindings
     private const float KeyUnit = 52f, KeyInset = 2.5f, FunctionRowGap = 10f, ClusterGap = 0.5f, LegendGap = 14f, LegendHeight = 30f;
     private static readonly Color UnboundKeyColor = new Color(0.17f, 0.16f, 0.23f, 0.92f);
     private static readonly Color ListeningKeyColor = new Color(1f, 1f, 1f, 1f);
-    private static readonly Color ListeningFlashColor = new Color(1f, 0.78f, 0.2f, 1f);
+    private static Color ListeningFlashColor => UiColors.Or(UiPaletteStyle.CautionColor, new Color(1f, 0.78f, 0.2f, 1f));
     private static readonly Color ListeningBannerColor = new Color(0.12f, 0.1f, 0.2f, 0.96f);
     private const float ListeningFlashRate = 3f, ListeningScale = 1.18f, IdleKeyFade = 0.35f;
     private static readonly Color KeyUnderlineColor = new Color(0.62f, 0.61f, 0.68f, 0.55f);
-    private static readonly Color ChangedDotColor = new Color(0.74f, 0.64f, 1f, 1f);
+    private static Color ChangedDotColor => PanelChangedMarker.BarColor;
     private static readonly Color[] CategoryColors =
     {
         new Color(0.36f, 0.56f, 0.98f, 1f),

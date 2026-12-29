@@ -1,3 +1,4 @@
+using Basis.BasisUI.Styling;
 using Unity.Scripting.LifecycleManagement;
 using Basis;
 using Basis.BasisUI;
@@ -615,7 +616,7 @@ public static partial class BasisNetworkPreloadManager
         BasisUILoadingBar.RemoveDisplay(PredownloadHudKey(status.LoadedNetID));
         if (status.Announced) return;
         status.Announced = true;
-        BasisJoinLeaveNotification.ShowNotification(DescribePredownload(status), status.Failed > 0 ? new Color(1f, 0.6f, 0.2f) : new Color(0.5f, 1f, 0.5f));
+        BasisJoinLeaveNotification.ShowNotification(DescribePredownload(status), status.Failed > 0 ? UiColors.Or(UiPaletteStyle.CautionColor, new Color(1f, 0.6f, 0.2f)) : UiColors.Or(UiPaletteStyle.SuccessColor, new Color(0.5f, 1f, 0.5f)));
     }
 
     /// <summary>

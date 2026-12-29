@@ -434,6 +434,7 @@ namespace Basis.Scripts.Drivers
                 BasisLocalMicrophoneDriver.MainThreadOnHasSilence += microphoneIconDriver.MicrophoneNotTransmitting;
                 BasisNetworkModeration.OnAnnounceModeChanged += OnAnnounceModeChangedForIcon;
                 Basis.Scripts.Networking.BasisTalkModeManager.OnLocalTalkModeChanged += microphoneIconDriver.OnTalkModeChanged;
+                Basis.BasisUI.Styling.UiStyleSettings.Updated += microphoneIconDriver.OnTalkModeChanged;
                 BasisNetworkModeration.OnLocalVoiceMutedByModeratorChanged += OnServerVoiceMuteChangedForIcon;
                 BasisNetworkModeration.OnGlobalVoiceChatLockedChanged += OnServerVoiceMuteChangedForIcon;
                 Basis.Scripts.Networking.BasisNetworkManagement.OnlocalPermissionsChanged += microphoneIconDriver.OnServerMuteChanged;
@@ -505,6 +506,7 @@ namespace Basis.Scripts.Drivers
             BasisLocalMicrophoneDriver.OnInitializedAction -= OnMicrophoneDriverInitialized;
             BasisNetworkModeration.OnAnnounceModeChanged -= OnAnnounceModeChangedForIcon;
             Basis.Scripts.Networking.BasisTalkModeManager.OnLocalTalkModeChanged -= microphoneIconDriver.OnTalkModeChanged;
+            Basis.BasisUI.Styling.UiStyleSettings.Updated -= microphoneIconDriver.OnTalkModeChanged;
             BasisNetworkModeration.OnLocalVoiceMutedByModeratorChanged -= OnServerVoiceMuteChangedForIcon;
             BasisNetworkModeration.OnGlobalVoiceChatLockedChanged -= OnServerVoiceMuteChangedForIcon;
             Basis.Scripts.Networking.BasisNetworkManagement.OnlocalPermissionsChanged -= microphoneIconDriver.OnServerMuteChanged;
@@ -533,6 +535,7 @@ namespace Basis.Scripts.Drivers
                 BasisLocalMicrophoneDriver.MainThreadOnHasSilence -= microphoneIconDriver.MicrophoneNotTransmitting;
                 BasisNetworkModeration.OnAnnounceModeChanged -= OnAnnounceModeChangedForIcon;
                 Basis.Scripts.Networking.BasisTalkModeManager.OnLocalTalkModeChanged -= microphoneIconDriver.OnTalkModeChanged;
+                Basis.BasisUI.Styling.UiStyleSettings.Updated -= microphoneIconDriver.OnTalkModeChanged;
                 BasisNetworkModeration.OnLocalVoiceMutedByModeratorChanged -= OnServerVoiceMuteChangedForIcon;
                 BasisNetworkModeration.OnGlobalVoiceChatLockedChanged -= OnServerVoiceMuteChangedForIcon;
                 Basis.Scripts.Networking.BasisNetworkManagement.OnlocalPermissionsChanged -= microphoneIconDriver.OnServerMuteChanged;

@@ -49,6 +49,11 @@ namespace Basis.BasisUI
 
         private Color ShownColor(bool on)
         {
+            UiColorSlot slot = on ? UiColorSlot.SwitchOn : UiColorSlot.SwitchOff;
+            if (UiColors.IsChosen(slot))
+            {
+                return UiColors.Or(slot, default);
+            }
             UiStylePalette palette = UiLook.IsNew ? UiStyleSettings.GetActivePalette() : null;
             if (palette == null)
             {

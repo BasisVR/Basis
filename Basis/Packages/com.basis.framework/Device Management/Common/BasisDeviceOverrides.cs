@@ -1,5 +1,6 @@
 using Unity.Scripting.LifecycleManagement;
 using Basis.Scripts.Device_Management.Devices;
+using Basis.Scripts.Drivers;
 using Basis.Scripts.TransformBinders.BoneControl;
 using System;
 using System.Collections.Generic;
@@ -30,10 +31,15 @@ namespace Basis.Scripts.Device_Management
             public bool HasHand;
             public BasisBoneTrackedRole Hand;
             public BasisDeviceIgnore Ignore;
+            public string TrackerSmoothing;
+            public string BodySmoothing;
+            public bool IsEmpty => !HasHand && Ignore == BasisDeviceIgnore.None && TrackerSmoothing == null && BodySmoothing == null;
         }
         private static readonly Dictionary<string, Entry> entries = new Dictionary<string, Entry>();
         private static bool loaded;
         public static event Action OnChanged;
+        /// <summary>True while any device has a smoothing of its own, so the rig driver has something to look for.</summary>
+        public static bool AnySmoothing { get; private set; }
         public static string KeyFor(BasisInput input)
         {
             if (input == null || string.IsNullOrEmpty(input.UniqueDeviceIdentifier))
@@ -111,6 +117,44 @@ namespace Basis.Scripts.Device_Management
             BasisDeviceIgnore current = GetIgnore(key);
             SetIgnore(key, ignored ? current | part : current & ~part);
         }
+        /// <summary>A device's own smoothing, null while it has the same as all others.</summary>
+        public static string GetSmoothing(string key, bool body)
+        {
+            EnsureLoaded();
+            return !string.IsNullOrEmpty(key) && entries.TryGetValue(key, out Entry entry) ? body ? entry.BodySmoothing : entry.TrackerSmoothing : null;
+        }
+        /// <param name="preset">Off, Light, Heavy or Optical. Anything else gives the device the same as all others.</param>
+        public static void SetSmoothing(string key, bool body, string preset)
+        {
+            preset = SmoothingOrNull(preset);
+            if (string.IsNullOrEmpty(key) || GetSmoothing(key, body) == preset)
+            {
+                return;
+            }
+            Entry entry = GetOrCreate(key);
+            if (body)
+            {
+                entry.BodySmoothing = preset;
+            }
+            else
+            {
+                entry.TrackerSmoothing = preset;
+            }
+            Prune(key, entry);
+            Changed();
+        }
+        private static string SmoothingOrNull(string preset)
+        {
+            return BasisSmoothingProfiles.IsOff(preset) || BasisSmoothingProfiles.TryGetPreset(preset, out _) ? preset : null;
+        }
+        private static void FindSmoothing()
+        {
+            AnySmoothing = false;
+            foreach (Entry entry in entries.Values)
+            {
+                AnySmoothing |= entry.TrackerSmoothing != null || entry.BodySmoothing != null;
+            }
+        }
         public static void ClearAll()
         {
             EnsureLoaded();
@@ -126,6 +170,7 @@ namespace Basis.Scripts.Device_Management
             filePath = path;
             loaded = false;
             entries.Clear();
+            AnySmoothing = false;
         }
         private static Entry GetOrCreate(string key)
         {
@@ -138,13 +183,14 @@ namespace Basis.Scripts.Device_Management
         }
         private static void Prune(string key, Entry entry)
         {
-            if (!entry.HasHand && entry.Ignore == BasisDeviceIgnore.None)
+            if (entry.IsEmpty)
             {
                 entries.Remove(key);
             }
         }
         private static void Changed()
         {
+            FindSmoothing();
             Save();
             PushToDevices();
             OnChanged?.Invoke();
@@ -173,6 +219,8 @@ namespace Basis.Scripts.Device_Management
             public string key;
             public int hand = -1;
             public int ignore;
+            public string trackerSmoothing;
+            public string bodySmoothing;
         }
         [Serializable]
         private class OverridesFile
@@ -209,17 +257,18 @@ namespace Basis.Scripts.Device_Management
                     {
                         continue;
                     }
-                    Entry entry = new Entry { Ignore = (BasisDeviceIgnore)stored.ignore };
+                    Entry entry = new Entry { Ignore = (BasisDeviceIgnore)stored.ignore, TrackerSmoothing = SmoothingOrNull(stored.trackerSmoothing), BodySmoothing = SmoothingOrNull(stored.bodySmoothing) };
                     if (stored.hand >= 0 && Enum.IsDefined(typeof(BasisBoneTrackedRole), stored.hand) && IsHandRole((BasisBoneTrackedRole)stored.hand))
                     {
                         entry.HasHand = true;
                         entry.Hand = (BasisBoneTrackedRole)stored.hand;
                     }
-                    if (entry.HasHand || entry.Ignore != BasisDeviceIgnore.None)
+                    if (!entry.IsEmpty)
                     {
                         entries[stored.key] = entry;
                     }
                 }
+                FindSmoothing();
             }
             catch (Exception exception)
             {
@@ -233,7 +282,7 @@ namespace Basis.Scripts.Device_Management
                 OverridesFile data = new OverridesFile();
                 foreach (KeyValuePair<string, Entry> pair in entries)
                 {
-                    data.entries.Add(new OverrideEntry { key = pair.Key, hand = pair.Value.HasHand ? (int)pair.Value.Hand : -1, ignore = (int)pair.Value.Ignore });
+                    data.entries.Add(new OverrideEntry { key = pair.Key, hand = pair.Value.HasHand ? (int)pair.Value.Hand : -1, ignore = (int)pair.Value.Ignore, trackerSmoothing = pair.Value.TrackerSmoothing, bodySmoothing = pair.Value.BodySmoothing });
                 }
                 File.WriteAllText(FilePath, JsonUtility.ToJson(data, true));
             }

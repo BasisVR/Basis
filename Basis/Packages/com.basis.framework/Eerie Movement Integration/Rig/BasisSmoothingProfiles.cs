@@ -20,7 +20,7 @@ namespace Basis.Scripts.Drivers
     }
     public static class BasisSmoothingProfiles
     {
-        public const int GroupCount = 7;
+        public const int GroupCount = 8;
         private const float SmoothingReferenceFps = 90f;
         public static float FramerateIndependentAlpha(float speed, float dt)
         {
@@ -80,13 +80,28 @@ namespace Basis.Scripts.Drivers
                 default: return PresetStandard;
             }
         }
+        /// <summary>
+        /// What a body part gets: its own choice, else the profile of the body, else what its hardware calls for.
+        /// The head and the hands have no part in the profile.
+        /// </summary>
+        public static string Resolve(int group, string preset, string profile, BasisTrackingHardware hardware)
+        {
+            if (IsAuto(preset) && group > (int)BasisSmoothingGroup.Hands)
+            {
+                // A body part's Custom has values of its own, the profile's are the ones Standard uses.
+                preset = IsCustom(profile) ? PresetStandard : profile;
+            }
+            return IsAuto(preset) ? PresetForHardware(hardware) : preset;
+        }
         public static bool TryGetGroupForRole(BasisBoneTrackedRole role, out int group)
         {
             switch (role)
             {
                 case BasisBoneTrackedRole.CenterEye: case BasisBoneTrackedRole.Head: group = (int)BasisSmoothingGroup.Head;
                     return true;
-                case BasisBoneTrackedRole.LeftHand: case BasisBoneTrackedRole.RightHand: case BasisBoneTrackedRole.LeftShoulder: case BasisBoneTrackedRole.RightShoulder: group = (int)BasisSmoothingGroup.Hands;
+                case BasisBoneTrackedRole.LeftHand: case BasisBoneTrackedRole.RightHand: group = (int)BasisSmoothingGroup.Hands;
+                    return true;
+                case BasisBoneTrackedRole.LeftShoulder: case BasisBoneTrackedRole.RightShoulder: group = (int)BasisSmoothingGroup.Shoulders;
                     return true;
                 case BasisBoneTrackedRole.LeftLowerArm: case BasisBoneTrackedRole.RightLowerArm: group = (int)BasisSmoothingGroup.Elbows;
                     return true;
@@ -123,8 +138,8 @@ namespace Basis.Scripts.Drivers
             map[BasisLocalRigDriver.sHead] = (byte)BasisSmoothingGroup.Head;
             map[BasisLocalRigDriver.sLeftHand] = (byte)BasisSmoothingGroup.Hands;
             map[BasisLocalRigDriver.sRightHand] = (byte)BasisSmoothingGroup.Hands;
-            map[BasisLocalRigDriver.sLeftShoulder] = (byte)BasisSmoothingGroup.Hands;
-            map[BasisLocalRigDriver.sRightShoulder] = (byte)BasisSmoothingGroup.Hands;
+            map[BasisLocalRigDriver.sLeftShoulder] = (byte)BasisSmoothingGroup.Shoulders;
+            map[BasisLocalRigDriver.sRightShoulder] = (byte)BasisSmoothingGroup.Shoulders;
             map[BasisLocalRigDriver.sLeftLowerArm] = (byte)BasisSmoothingGroup.Elbows;
             map[BasisLocalRigDriver.sRightLowerArm] = (byte)BasisSmoothingGroup.Elbows;
             map[BasisLocalRigDriver.sChest] = (byte)BasisSmoothingGroup.Chest;
