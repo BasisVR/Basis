@@ -43,7 +43,7 @@ namespace Basis.Scripts.Networking
             localId = (ushort)LocalPlayerPeer.RemoteId;
             return true;
         }
-        public static void Connect(ushort port, string ipString, string primitivePassword, bool isHostMode, string networkStackId = "", bool legacyLogin = false, ushort protocolVersion = 0)
+        public static void Connect(ushort port, string ipString, string primitivePassword, bool isHostMode, string networkStackId = "", ushort protocolVersion = 0)
         {
             BNL.LogOutput -= LogOutput;
             BNL.LogOutput += LogOutput;
@@ -52,7 +52,7 @@ namespace Basis.Scripts.Networking
             BNL.LogErrorOutput -= LogErrorOutput;
             BNL.LogErrorOutput += LogErrorOutput;
 
-            string stackIdentityProvider = legacyLogin ? null : BasisNetworkStackRegistry.IdentityProviderFor(BasisNetworkStackRegistry.ParseStackList(networkStackId)[0]);
+            string stackIdentityProvider = BasisNetworkStackRegistry.IdentityProviderFor(BasisNetworkStackRegistry.ParseStackList(networkStackId)[0]);
             PlayerIdentity identity = (string.IsNullOrEmpty(stackIdentityProvider) ? null : BasisPlayerIdentityRegistry.Resolve(stackIdentityProvider)) ?? BasisPlayerIdentityRegistry.ResolveActive();
             string uuid = identity?.Uuid ?? string.Empty;
             string companyName = Application.companyName, productName = Application.productName;
@@ -158,7 +158,7 @@ namespace Basis.Scripts.Networking
                     // Pass the token into anything that supports cancellation
                     LocalPlayerPeer = NetworkClient.StartClient(
                         ipString, port, readyMessage,
-                        Encoding.UTF8.GetBytes(primitivePassword), companyName, productName, serverConfig, legacyLogin: legacyLogin, protocolVersion: protocolVersion);
+                        Encoding.UTF8.GetBytes(primitivePassword), companyName, productName, serverConfig, protocolVersion: protocolVersion);
 
                     NetworkClient.listener.PeerConnectedEvent -= PeerConnectedEvent;
                     NetworkClient.listener.PeerConnectedEvent += PeerConnectedEvent;
@@ -224,7 +224,7 @@ namespace Basis.Scripts.Networking
                     return;
                 }
                 BasisDebug.Log("SetupLocalPlayer On MainThread");
-                BasisServerProtocolMemory.NoteJoined(NetworkClient.LegacyLogin, NetworkClient.ProtocolVersion);
+                BasisServerProtocolMemory.NoteJoined(NetworkClient.ProtocolVersion);
                 try
                 {
 #if UNITY_SERVER
@@ -263,7 +263,6 @@ namespace Basis.Scripts.Networking
                     // check whether the rest of the server can actually fetch it. Has to run after
                     // LocalPlayerIsConnected, which is the flag the check gates on.
                     BasisLocalAvatarNetworkNotice.NotifyIfLocalOnly();
-                    NotifyIfLegacyServer();
                 }
                 catch (Exception ex)
                 {
@@ -271,67 +270,30 @@ namespace Basis.Scripts.Networking
                 }
             });
         }
-        private static void NotifyIfLegacyServer()
-        {
-            if (NetworkClient == null)
-            {
-                return;
-            }
-            string title, body;
-            if (NetworkClient.LegacyLogin)
-            {
-                BasisDebug.LogWarning($"Joined a server on network protocol v{BasisNetworkVersion.LegacyLoginVersion} using its older login.", BasisDebug.LogTag.Networking);
-                title = BasisLocalization.Get("network.legacyServer.title");
-                body = BasisLocalization.Get("network.legacyServer.body", BasisNetworkVersion.LegacyLoginVersion);
-            }
-            else if (BasisNetworkVersion.SendsUnlockPasswords(false, NetworkClient.ProtocolVersion))
-            {
-                BasisDebug.LogWarning($"Joined a server on network protocol v{NetworkClient.ProtocolVersion} as v{NetworkClient.ProtocolVersion}; unlock passwords go through this server the old way.", BasisDebug.LogTag.Networking);
-                title = BasisLocalization.Get("network.passwordServer.title");
-                body = BasisLocalization.Get("network.passwordServer.body", NetworkClient.ProtocolVersion, BasisNetworkVersion.ServerVersion);
-            }
-            else
-            {
-                return;
-            }
-            if (!BasisNotificationCenter.RouteToNotifications && !BasisMainMenu.Instance)
-            {
-                BasisMainMenu.Open();
-            }
-            BasisMenuDialoguePanel.CreateNew(title, body, BasisLocalization.Get("ui.ok"), (Action<bool>)null, true, BasisPanelSeverity.Caution);
-        }
-        public static bool TryRetryWithLegacyLogin(ushort serverVersion)
+        public static bool TryRetryOnServerProtocol(ushort serverVersion)
         {
             BasisServerProtocolMemory.NoteServerVersion(serverVersion);
             if (NetworkClient == null || !BasisConnectionService.HasReconnectTarget)
             {
                 return false;
             }
-            bool legacyLogin;
             ushort protocolVersion;
-            if (NetworkClient.ProtocolVersion == BasisNetworkVersion.ServerVersion && !NetworkClient.LegacyLogin)
+            if (NetworkClient.ProtocolVersion == BasisNetworkVersion.ServerVersion)
             {
-                if (!BasisNetworkVersion.TryGetFallback(serverVersion, out legacyLogin, out protocolVersion))
+                if (!BasisNetworkVersion.TryGetFallback(serverVersion, out protocolVersion))
                 {
                     return false;
                 }
             }
-            else if (!BasisServerProtocolMemory.TryGetCorrection(serverVersion, NetworkClient.LegacyLogin, NetworkClient.LegacyLogin ? (ushort)0 : NetworkClient.ProtocolVersion, out legacyLogin, out protocolVersion))
+            else if (!BasisServerProtocolMemory.TryGetCorrection(serverVersion, NetworkClient.ProtocolVersion, out protocolVersion))
             {
                 return false;
             }
-            if (!legacyLogin && protocolVersion == 0)
-            {
-                BasisDebug.Log($"Server is on network protocol v{serverVersion} now; reconnecting as v{serverVersion}.", BasisDebug.LogTag.Networking);
-            }
-            else
-            {
-                BasisDebug.LogWarning(legacyLogin ? $"Server is out of date (network protocol v{serverVersion}); reconnecting with its older login." : $"Server is on network protocol v{serverVersion}; reconnecting as v{serverVersion}, which shares unlock passwords the old way.", BasisDebug.LogTag.Networking);
-            }
-            _ = ReconnectWithLegacyLoginAsync(serverVersion, legacyLogin, protocolVersion);
+            BasisDebug.Log($"Server is on network protocol v{serverVersion}; reconnecting as v{serverVersion}.", BasisDebug.LogTag.Networking);
+            _ = ReconnectOnServerProtocolAsync(serverVersion, protocolVersion);
             return true;
         }
-        private static async Task ReconnectWithLegacyLoginAsync(ushort serverVersion, bool legacyLogin, ushort protocolVersion)
+        private static async Task ReconnectOnServerProtocolAsync(ushort serverVersion, ushort protocolVersion)
         {
             using CancellationTokenSource cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
             try
@@ -343,7 +305,7 @@ namespace Basis.Scripts.Networking
                 BasisConnectionService.ReportConnectionError(BasisLocalization.Get("menu.servers.reject.updateServer.body", serverVersion, BasisNetworkVersion.ServerVersion));
                 return;
             }
-            await BasisConnectionService.ReconnectAsync(legacyLogin, protocolVersion);
+            await BasisConnectionService.ReconnectAsync(protocolVersion);
         }
         public static Action OnRebootComplete;
         public static void HandleDisconnection(NetPeer peer, DisconnectInfo disconnectInfo)

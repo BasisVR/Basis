@@ -30,7 +30,7 @@ namespace Basis.Scripts.Networking
         }
         public static string Share(string url, string versionTag, string location, string password)
         {
-            if (BasisNetworkManagement.SendsUnlockPasswords || string.IsNullOrEmpty(url) || string.IsNullOrEmpty(password) || BasisEncryptionWrapper.IsKeyRequest(password)) return password;
+            if (string.IsNullOrEmpty(url) || string.IsNullOrEmpty(password) || BasisEncryptionWrapper.IsKeyRequest(password)) return password;
             byte[] contentId = BasisContentKeyProtocol.ContentId(url, versionTag);
             string source = string.IsNullOrEmpty(location) ? url : location;
             if (sharedPasswords.Count >= MaxSharedPasswords)

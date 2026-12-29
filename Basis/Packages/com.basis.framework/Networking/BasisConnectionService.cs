@@ -71,13 +71,13 @@ namespace Basis.Scripts.Networking
         /// <summary>
         /// Re-issues the last connection, used by <see cref="BasisNetworkConnectionWatchdog"/>.
         /// </summary>
-        public static Task ReconnectAsync(bool legacyLogin = false, ushort protocolVersion = 0)
+        public static Task ReconnectAsync(ushort protocolVersion = 0)
         {
             if (!HasReconnectTarget)
             {
                 return Task.CompletedTask;
             }
-            return ConnectAsync(_lastTarget, _lastUserName, false, legacyLogin, protocolVersion);
+            return ConnectAsync(_lastTarget, _lastUserName, false, protocolVersion);
         }
 
         public static void ReportConnectionProgress(float progress, string message) =>
@@ -125,7 +125,7 @@ namespace Basis.Scripts.Networking
         /// before invoking this; both the Servers panel Connect button and the
         /// <c>--connection=</c> CLI bootstrap call this directly.
         /// </summary>
-        public static async Task ConnectAsync(ServerDirectoryEntry entry, string userName, bool isHostMode = false, bool legacyLogin = false, ushort protocolVersion = 0)
+        public static async Task ConnectAsync(ServerDirectoryEntry entry, string userName, bool isHostMode = false, ushort protocolVersion = 0)
         {
             if (ConnectInProgress)
             {
@@ -161,7 +161,7 @@ namespace Basis.Scripts.Networking
                 string portString = entry.Target?.Get(ConnectionTarget.Keys.Port) ?? string.Empty;
                 ushort port;
                 if (!ushort.TryParse(portString, out port)) port = HostPortConnectionTargetParser.DefaultPort;
-                BasisServerProtocolMemory.BeginJoin(isHostMode ? null : address, port, ref legacyLogin, ref protocolVersion);
+                BasisServerProtocolMemory.BeginJoin(isHostMode ? null : address, port, ref protocolVersion);
                 string stackId = entry.Target?.StackId ?? BasisNetworkStackRegistry.DefaultId;
 
                 BasisNetworkManagement.Port = port;
@@ -169,7 +169,6 @@ namespace Basis.Scripts.Networking
                 BasisNetworkManagement.Password = entry.HasPassword ? entry.Password : string.Empty;
                 BasisNetworkManagement.IsHostMode = isHostMode;
                 BasisNetworkManagement.NetworkStackId = stackId;
-                BasisNetworkManagement.LegacyLogin = legacyLogin;
                 BasisNetworkManagement.ProtocolVersion = protocolVersion;
 
                 ReportConnectionProgress(60f, BasisLocalization.Get("menu.servers.status.loadingBundle"));

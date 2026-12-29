@@ -392,23 +392,14 @@ public sealed class ContentKeyExchangeTests
     [Fact]
     public void CurrentClientsFallBackOnlyToServersTheyCanSpeakTo()
     {
-        Assert.True(BasisNetworkVersion.TryGetFallback(BasisNetworkVersion.PasswordRecordsVersion, out bool legacy, out ushort protocol));
-        Assert.False(legacy);
-        Assert.Equal(57, protocol);
-        Assert.True(BasisNetworkVersion.TryGetFallback(BasisNetworkVersion.LegacyLoginVersion, out legacy, out protocol));
-        Assert.True(legacy);
-        Assert.Equal(0, protocol);
-        Assert.True(BasisNetworkVersion.TryGetFallback(58, out legacy, out protocol));
-        Assert.False(legacy);
+        Assert.Equal(58, BasisNetworkVersion.OldestServerVersion);
+        Assert.True(BasisNetworkVersion.TryGetFallback(58, out ushort protocol));
         Assert.Equal(58, protocol);
-        Assert.False(BasisNetworkVersion.TryGetFallback(56, out _, out _));
-        Assert.False(BasisNetworkVersion.TryGetFallback(BasisNetworkVersion.ServerVersion, out _, out _));
-        Assert.False(BasisNetworkVersion.TryGetFallback((ushort)(BasisNetworkVersion.ServerVersion + 1), out _, out _));
-        Assert.True(BasisNetworkVersion.SendsUnlockPasswords(false, 57));
-        Assert.False(BasisNetworkVersion.SendsUnlockPasswords(false, 58));
-        Assert.True(BasisNetworkVersion.SendsUnlockPasswords(true, 0));
-        Assert.False(BasisNetworkVersion.SendsUnlockPasswords(false, 0));
-        Assert.False(BasisNetworkVersion.SendsUnlockPasswords(false, BasisNetworkVersion.ServerVersion));
+        foreach (ushort refused in new ushort[] { 0, 54, 55, 56, 57, BasisNetworkVersion.ServerVersion, (ushort)(BasisNetworkVersion.ServerVersion + 1) })
+        {
+            Assert.False(BasisNetworkVersion.TryGetFallback(refused, out protocol));
+            Assert.Equal(0, protocol);
+        }
         NetworkClient client = new NetworkClient();
         Assert.Equal(0, client.ProtocolVersion);
     }

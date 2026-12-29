@@ -18,11 +18,11 @@ namespace Basis.BasisUI.Styling
         public const float TrackAlpha = 0.6f, ChipRadius = 27f, PanelShade = 0.6f, LeavingAlpha = 0.9f;
 
         public const float HoverScale = 1.0125f, PressDepth = 10.56f, LargestPress = 0.08f, IconHoverScale = 1.1f, GrabScale = 1.12f, ClosedScale = 0.94f;
-        public const float DrawerSlide = 70f, PageSlide = 24f, MarkerSlide = 18f, SectionSlide = 24f, TooltipSlide = 12f;
+        public const float DrawerSlide = 70f, MarkerSlide = 18f, SectionSlide = 24f, TooltipSlide = 12f;
         public const float ButtonStiffness = 420f, ButtonDamping = 26f, DrawerStiffness = 340f, DrawerDamping = 30f, MarkerStiffness = 360f, MarkerDamping = 28f;
         /// <summary>With the drawers' stiffness this comes to rest without going past.</summary>
         public const float CalmDamping = 37f;
-        public const float FadeIn = 0.15f, FadeOut = 0.12f, PageFadeOut = 0.06f, Stagger = 0.02f;
+        public const float FadeIn = 0.15f, FadeOut = 0.12f, Stagger = 0.02f;
 
         /// <summary>A new page waits about two frames for its layout and is there after another eighth of a second.</summary>
         public const float RevealStiffness = 900f, RevealDamping = 60f, RevealDelay = 0.035f;

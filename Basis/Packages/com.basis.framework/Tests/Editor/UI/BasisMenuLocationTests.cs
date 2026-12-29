@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Basis.BasisUI;
+using Basis.Scripts.BasisSdk.Players;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -236,6 +237,80 @@ namespace Basis.Tests.UI
             Assert.That(row.TryApplyShareValue("bool", "true"), Is.True);
             Assert.That(applied, Is.True);
             Assert.That(row.Value, Is.True);
+        }
+
+        private const string SomebodysUuid = "0f2c9a1e-5b7d-4c3e-9f10-2a6b8c4d7e91";
+        private const string SomebodysName = "Somebody zz";
+
+        [Test]
+        public void NothingOnAPlayersPageCanBeShared()
+        {
+            WithOpenPanel(new IndividualPlayerProvider(), () =>
+            {
+                AssertNoShare(Toggle(_content, BasisLocalization.Get(RowKey)));
+                AssertNoShare(Toggle(_content, SomebodysName));
+                AssertNoShare(PanelSectionToggleHelpers.CreateDeferredBoxedSection(_content, BasisLocalization.Get(SectionKey), _ => { }, _ => { }));
+            });
+        }
+
+        [Test]
+        public void ARowAboutOnePlayerIsNotSharedFromAnyWindowAndItsNeighbourStillIs()
+        {
+            WithOpenPanel(new Basis.BasisUI.SettingsProvider(), () =>
+            {
+                PlayerModerationTools.ModerationColumn column = PlayerModerationTools.BuildColumn(_content, _content, "Rows");
+                PanelToggle row = Toggle(column.Rect, BasisLocalization.Get(RowKey));
+                column.SetTarget(SomebodysUuid);
+                AssertNoShare(row);
+
+                PanelToggle neighbour = Toggle(_content, BasisLocalization.Get(RowKey));
+                Assert.That(BasisContentShareSetting.TryCapture(neighbour, out var location, out var value), Is.True);
+                AssertSaysNothingAboutAPlayer(location);
+                AssertSaysNothingAboutAPlayer(value);
+            });
+        }
+
+        private static void AssertNoShare(PanelComponent control)
+        {
+            bool captured = BasisContentShareSetting.TryCapture(control, out var location, out var value);
+            AssertSaysNothingAboutAPlayer(location);
+            AssertSaysNothingAboutAPlayer(value);
+            Assert.That(captured, Is.False);
+            Assert.That(BasisMenuLocation.IsOnOpenPanel(control), Is.False, "the share is not offered either");
+        }
+
+        private static void AssertSaysNothingAboutAPlayer(SerializableBasis.ContentShareSetting.Contents contents)
+        {
+            if (contents == null) return;
+            string sent = SerializableBasis.ContentShareSetting.Write(contents);
+            Assert.That(sent, Does.Not.Contain(SomebodysUuid));
+            Assert.That(sent, Does.Not.Contain(SomebodysName));
+        }
+
+        /// <summary>The menu with a bare panel around the content of these tests, as if the provider had opened it for somebody.</summary>
+        private void WithOpenPanel(BasisMenuActionProvider<BasisMainMenu> provider, Action body)
+        {
+            BasisMenuBase<BasisMainMenu> previous = BasisMenuBase<BasisMainMenu>.Instance;
+            BasisRemotePlayer previousPlayer = IndividualPlayerProvider.remotePlayer;
+            BasisMainMenu menu = (BasisMainMenu)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(BasisMainMenu));
+            GameObject panelObject = new GameObject("Panel", typeof(RectTransform));
+            _roots.Add(panelObject);
+            BasisMenuPanel panel = panelObject.AddComponent<BasisMenuPanel>();
+            _content.SetParent(panelObject.transform, false);
+            panel.Descriptor.ContentParent = _content;
+            try
+            {
+                IndividualPlayerProvider.remotePlayer = new BasisRemotePlayer { UUID = SomebodysUuid, DisplayName = SomebodysName, SafeDisplayName = SomebodysName };
+                menu.ActiveMenu = panel;
+                menu.ActiveProvider = provider;
+                BasisMenuBase<BasisMainMenu>.Instance = menu;
+                body();
+            }
+            finally
+            {
+                BasisMenuBase<BasisMainMenu>.Instance = previous;
+                IndividualPlayerProvider.remotePlayer = previousPlayer;
+            }
         }
 
         private PanelToggle Toggle(RectTransform parent, string title)

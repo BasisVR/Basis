@@ -10,8 +10,7 @@ namespace Basis.Network.Core
         // 54: CompactMerged mixed framing adds raw Ack/Channeled entries (wire-format change).
         // 55: connection request carries the client's company and product name after the
         // protocol version; the server rejects any pair it does not support (wire-format change).
-        // ServerUUID is an optional trailing ServerMetaDataMessage field: protocol-55 clients
-        // ignore it, while newer clients treat its absence from a protocol-55 server as empty.
+        // ServerUUID is an optional trailing ServerMetaDataMessage field; without it the value is empty.
         // 56: DID login is bound to the connection. The connection request carries the client's
         // X25519 key before the ReadyMessage, the challenge adds the server's X25519 key and
         // ServerUUID, the signature covers BasisDidLoginTranscript, and client-to-server user data
@@ -28,7 +27,8 @@ namespace Basis.Network.Core
         // still applies.
         // 58: avatar, prop, world and share records no longer carry the unlock password. Receivers ask
         // through the basis.contentkeys plugin and get the file's keys from anyone holding them, sealed
-        // to the requester and checked against the hash the content's origin published.
+        // to the requester and checked against the hash the content's origin published. This is the oldest
+        // protocol still spoken: servers and clients on 57 or older are told to update.
         // 59: avatar host relay adds OpAskShare/OpShareAnswer (client to server) and OpShareAsked/
         // OpShareAnswered (server to client), so a player whose avatar download failed can ask the
         // wearer to share it through the server. Nothing else changed on the wire: a 59 server accepts
@@ -36,21 +36,17 @@ namespace Basis.Network.Core
         // and does not ask. GlobalGetLockState ends with AvatarShareRequestsLocked (after
         // KeepSharedMediaOnLeave); 58 clients stop reading before it.
         public static ushort ServerVersion = 59;
-        public static ushort LegacyLoginVersion = 55;
-        // Newest protocol whose records still carry unlock passwords. A current client joins a server
-        // on it with the current login, asks for this version, and sends passwords the old way.
-        public static ushort PasswordRecordsVersion = 57;
         // Oldest client protocol a current server accepts as is.
         public static ushort OldestClientVersion = 58;
+        // Oldest server protocol a current client joins, by asking for the server's own version.
+        public static ushort OldestServerVersion = 58;
         public static ushort ShareAskVersion = 59;
         public static bool AcceptsClient(ushort clientVersion) => clientVersion >= OldestClientVersion && clientVersion <= ServerVersion;
-        public static bool TryGetFallback(ushort serverVersion, out bool legacyLogin, out ushort protocolVersion)
+        public static bool TryGetFallback(ushort serverVersion, out ushort protocolVersion)
         {
-            legacyLogin = serverVersion == LegacyLoginVersion;
-            protocolVersion = serverVersion >= PasswordRecordsVersion && serverVersion < ServerVersion ? serverVersion : (ushort)0;
-            return legacyLogin || protocolVersion != 0;
+            protocolVersion = serverVersion >= OldestServerVersion && serverVersion < ServerVersion ? serverVersion : (ushort)0;
+            return protocolVersion != 0;
         }
-        public static bool SendsUnlockPasswords(bool legacyLogin, ushort protocolVersion) => legacyLogin || (protocolVersion != 0 && protocolVersion <= PasswordRecordsVersion);
         public const byte CapabilityBatchedOwnership = 1, CapabilityProtectionSettings = 2, CapabilityDirectCameraPip = 4;
         public const byte ClientCapabilities = CapabilityBatchedOwnership | CapabilityProtectionSettings | CapabilityDirectCameraPip;
         public static byte ReadCapabilities(NetDataReader reader) => reader != null && reader.TryGetByte(out byte flags) ? flags : (byte)0;

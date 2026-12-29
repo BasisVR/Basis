@@ -71,10 +71,6 @@ namespace BasisNetworkClient
                 BNL.LogError("No identity to answer the login challenge with");
                 return false;
             }
-            if (Client.LegacyLogin)
-            {
-                return RespondToLegacyChallenge(PrivateKey, Reader, Writer);
-            }
 
             BytesMessage ChallengeBytes = new BytesMessage();
             if (!ChallengeBytes.Deserialize(Reader, out byte[] Nonce) || Nonce.Length < BasisDidLoginTranscript.MinNonceSize ||
@@ -102,32 +98,12 @@ namespace BasisNetworkClient
                 BNL.LogError("Unable to set up the connection key");
                 return false;
             }
-            WriteResponse(Writer, sig);
-            return true;
-        }
-        private static bool RespondToLegacyChallenge(PrivKey PrivateKey, NetPacketReader Reader, NetDataWriter Writer)
-        {
-            BytesMessage ChallengeBytes = new BytesMessage();
-            if (!ChallengeBytes.Deserialize(Reader, out byte[] Nonce) || !BasisDidLoginTranscript.IsLegacyNonce(Nonce))
-            {
-                BNL.LogError("Malformed auth challenge from server");
-                return false;
-            }
-            if (Ed25519.Sign(PrivateKey, new Payload(Nonce), out Signature sig) == false || sig == null)
-            {
-                BNL.LogError("Unable to sign Key");
-                return false;
-            }
-            WriteResponse(Writer, sig);
-            return true;
-        }
-        private static void WriteResponse(NetDataWriter Writer, Signature sig)
-        {
             // for simplicity, use an empty fragment since the client only has one pubkey
             BytesMessage SignatureBytes = new BytesMessage();
             BytesMessage FragmentBytes = new BytesMessage();
             SignatureBytes.Serialize(Writer, sig.V);
             FragmentBytes.Serialize(Writer, Encoding.UTF8.GetBytes("N/A"));
+            return true;
         }
         public static (PubKey, PrivKey) RandomKeyPair(CryptoRng rng)
         {

@@ -5,6 +5,8 @@ using Basis.Scripts.BasisSdk.Interactions;
 using Basis.Scripts.UI;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Basis.BasisUI
 {
@@ -99,6 +101,10 @@ namespace Basis.BasisUI
             label.textWrappingMode = TextWrappingModes.Normal;
             label.enableAutoSizing = true;
             captionRect.sizeDelta = new Vector2(width, -Inset * 2f);
+            if (PageOf(group) is LibraryProvider.Page page)
+            {
+                CaptionLink.Create(captionRect, CaptionLeft + width + CaptionGap * 0.5f, label, dim, page);
+            }
 
             inside.offsetMin = new Vector2(CaptionLeft + width + CaptionGap, Inset);
             inside.offsetMax = new Vector2(-EndInset, -Inset);
@@ -108,6 +114,66 @@ namespace Basis.BasisUI
                 layout.spacing = 0f;
             }
             return new Plate { Group = group, Panel = panel, Content = scroll.ContentParent, CaptionWidth = width, IsNew = true };
+        }
+
+        /// <summary>The library page that lists what a plate is about, none for the add-ons.</summary>
+        internal static LibraryProvider.Page? PageOf(BasisMenuGroup group) => group switch
+        {
+            BasisMenuGroup.Props => LibraryProvider.Page.Prop,
+            BasisMenuGroup.World => LibraryProvider.Page.Instantiated,
+            _ => null,
+        };
+
+        /// <summary>Makes a plate's caption open its page in the library. The area reaches from the plate's edge to its first button.</summary>
+        private sealed class CaptionLink : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+        {
+            private TextMeshProUGUI _label;
+            private CanvasGroup _dim;
+            private LibraryProvider.Page _page;
+            private bool _hovered;
+
+            public static void Create(RectTransform caption, float width, TextMeshProUGUI label, CanvasGroup dim, LibraryProvider.Page page)
+            {
+                RectTransform area = BasisWorldPanelKit.CreateRect("Caption Link", caption.parent, Vector2.zero, Vector2.zero);
+                area.anchorMin = Vector2.zero;
+                area.anchorMax = new Vector2(0f, 1f);
+                area.pivot = new Vector2(0f, 0.5f);
+                area.sizeDelta = new Vector2(width, 0f);
+                area.anchoredPosition = Vector2.zero;
+                area.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                area.gameObject.AddComponent<Image>().color = Color.clear;
+                CaptionLink link = area.gameObject.AddComponent<CaptionLink>();
+                link._label = label;
+                link._dim = dim;
+                link._page = page;
+            }
+
+            public void OnPointerEnter(PointerEventData eventData)
+            {
+                SetHovered(true);
+                BasisMainMenu.ShowTooltip(LibraryProvider.NameOf(_page), (RectTransform)transform);
+            }
+            public void OnPointerExit(PointerEventData eventData) => Leave();
+            public void OnPointerClick(PointerEventData eventData) => LibraryProvider.OpenToPage(_page);
+            private void OnDisable() => Leave();
+
+            private void Leave()
+            {
+                if (_hovered)
+                {
+                    SetHovered(false);
+                    BasisMainMenu.HideTooltip();
+                }
+            }
+            private void SetHovered(bool hovered)
+            {
+                _hovered = hovered;
+                if (_label != null)
+                {
+                    _dim.alpha = hovered ? 1f : CaptionAlpha;
+                    _label.fontStyle = hovered ? _label.fontStyle | FontStyles.Underline : _label.fontStyle & ~FontStyles.Underline;
+                }
+            }
         }
 
         /// <summary>Puts the icon beside the name, since there is no height for one above the other.</summary>

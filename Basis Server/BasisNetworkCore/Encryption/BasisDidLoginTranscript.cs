@@ -25,10 +25,6 @@ namespace Basis.Network.Core
 
 		private static readonly byte[] Tag = Encoding.ASCII.GetBytes("basis-did-login-v2");
 
-		public const int LegacyNonceSize = 256;
-
-		public static bool IsLegacyNonce(ReadOnlySpan<byte> nonce) => nonce.Length == LegacyNonceSize && !nonce.StartsWith((ReadOnlySpan<byte>)Tag);
-
 		public static byte[] HashConnectionPayload(byte[] data, int offset, int count)
 		{
 			using (SHA256 sha = SHA256.Create())

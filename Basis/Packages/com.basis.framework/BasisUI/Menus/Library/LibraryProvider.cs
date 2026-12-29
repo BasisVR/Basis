@@ -992,6 +992,32 @@ namespace Basis.BasisUI
             };
         }
 
+        /// <summary>Opens the library on a page, or turns to that page when the library is open already.</summary>
+        public static void OpenToPage(Page page)
+        {
+            string title = BasisLocalization.Get("menu.provider.library");
+            if (BasisMainMenu.ActiveMenuTitle != title)
+            {
+                _currentPage = page;
+                BasisMainMenu.OpenWithProvider(title);
+                return;
+            }
+            if (tabGroup != null && tabGroup.Value != (int)page && tabGroup.SelectionButtons[(int)page] is PanelButton button && button)
+            {
+                button.OnClicked?.Invoke();
+            }
+        }
+
+        /// <summary>What a page is called, together with the library it is in.</summary>
+        internal static string NameOf(Page page) => BasisLocalization.Get("menu.provider.library") + ": " + BasisLocalization.Get(page switch
+        {
+            Page.Prop => "library.tab.props",
+            Page.World => "library.tab.worlds",
+            Page.Avatar => "library.tab.avatars",
+            Page.Folders => "library.tab.folders",
+            _ => "library.tab.instantiated",
+        });
+
         public static void TrySwitchToTabFromItemType(BundledContentHolder.Mode type)
         {
             // change the focus of the UI to goto where the users newly added content is

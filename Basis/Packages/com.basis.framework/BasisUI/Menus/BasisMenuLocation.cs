@@ -22,6 +22,8 @@ namespace Basis.BasisUI
         public const string NoTab = "-";
         public const string PathSeparator = " › ";
         private const string Step = ">";
+        /// <summary>A place no share can name: a window that answers with it offers no share of its controls.</summary>
+        public const string NoSharePlace = Step;
         private const char PlaceMark = '@';
         private const char TitleKeyMark = '#';
         private const char TitleTextMark = '=';
@@ -85,6 +87,7 @@ namespace Basis.BasisUI
             label = null;
             BasisMenuPanel panel = OpenPanel();
             if (control == null || panel == null || !control.transform.IsChildOf(panel.transform)) return false;
+            if (PlayerModerationTools.IsAboutOnePlayer(control)) return false;
             provider = BasisMainMenu.ActivePanelProvider;
             if (provider == null) return false;
             if (provider is IBasisMenuSharePlace places)

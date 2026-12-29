@@ -16,7 +16,6 @@ namespace Basis.BasisUI
 
         private CanvasGroup _canvasGroup;
         private TweenCanvasGroupAlpha _fadeTween;
-        private bool _hasBeenShown;
 
         public static PanelTabPage CreateNew(Component parent) =>
             CreateNew<PanelTabPage>(TabPageStyles.Default, parent);
@@ -107,41 +106,18 @@ namespace Basis.BasisUI
             gameObject.SetActive(true);
         }
 
-        private void ShowInNewLook(bool value, CanvasGroup group, Vector2 side)
+        /// <summary>
+        /// One page takes the other's place within the frame. A page has no ground of its own, so with a fade the bare panel would
+        /// light up between the two.
+        /// </summary>
+        private void ShowInNewLook(bool value, CanvasGroup group)
         {
-            bool wasShown = gameObject.activeSelf && group.interactable;
             group.interactable = group.blocksRaycasts = value;
-            if (!value)
-            {
-                if (gameObject.activeInHierarchy && group.alpha > 0f)
-                {
-                    _fadeTween = group.TweenAlpha(UiLook.PageFadeOut, group.alpha, 0f).SetEase(Easing.OutCubic).AddCallback(() =>
-                    {
-                        if (this != null) gameObject.SetActive(false);
-                    });
-                    return;
-                }
-                group.alpha = 0f;
-                gameObject.SetActive(false);
-                return;
-            }
-            // A page built for this very press stands there in full already, it has to come in like the others.
-            bool isNew = !_hasBeenShown && side != Vector2.zero;
-            _hasBeenShown = true;
-            wasShown &= !isNew;
-            float from = gameObject.activeSelf && !isNew ? group.alpha : 0f;
-            gameObject.SetActive(true);
-            if (!wasShown || from == 0f)
-            {
-                from = wasShown ? 0f : from;
-                UiMotion.SlideIn(rectTransform, side * UiLook.PageSlide, damping: UiLook.CalmDamping);
-            }
-            group.alpha = from;
-            _fadeTween = group.TweenAlpha(UiLook.FadeIn, from, 1f).SetEase(Easing.OutCubic);
+            group.alpha = value ? 1f : 0f;
+            gameObject.SetActive(value);
         }
 
-        /// <summary>Shows or hides the page. <paramref name="side"/> is where a shown one comes in from, none for in place.</summary>
-        public void ShowPage(bool value, Vector2 side = default)
+        public void ShowPage(bool value)
         {
             if (!Application.isPlaying)
             {
@@ -156,7 +132,7 @@ namespace Basis.BasisUI
 
             if (UiLook.IsNew)
             {
-                ShowInNewLook(value, cg, side);
+                ShowInNewLook(value, cg);
                 return;
             }
 

@@ -245,70 +245,23 @@ public class BasisContentKeyUnityTests
     }
 
     [Test]
-    public void OnAVersion57ServerPasswordsAreSentTheOldWay()
+    public void PasswordsAreNeverSentWhateverTheServerSpeaks()
     {
-        bool legacy = BasisNetworkManagement.LegacyLogin;
         ushort protocol = BasisNetworkManagement.ProtocolVersion;
         try
         {
-            BasisContentKeyClient.Reset();
-            BasisNetworkManagement.LegacyLogin = false;
-            BasisNetworkManagement.ProtocolVersion = BasisNetworkVersion.PasswordRecordsVersion;
-            Assert.IsTrue(BasisNetworkManagement.SendsUnlockPasswords);
-            Assert.AreEqual(Password, BasisContentKeyClient.Share("https://example.invalid/a.bee", string.Empty, "https://example.invalid/a.bee", Password));
-            BasisNetworkManagement.ProtocolVersion = 0;
-            BasisNetworkManagement.LegacyLogin = true;
-            Assert.AreEqual(Password, BasisContentKeyClient.Share("https://example.invalid/a.bee", string.Empty, "https://example.invalid/a.bee", Password));
-            BasisNetworkManagement.LegacyLogin = false;
-            Assert.IsFalse(BasisNetworkManagement.SendsUnlockPasswords);
-            Assert.IsTrue(BasisContentKeyProtocol.IsMarker(BasisContentKeyClient.Share("https://example.invalid/a.bee", string.Empty, "https://example.invalid/a.bee", Password)));
+            foreach (ushort spoken in new ushort[] { 0, BasisNetworkVersion.OldestServerVersion, BasisNetworkVersion.ServerVersion })
+            {
+                BasisContentKeyClient.Reset();
+                BasisNetworkManagement.ProtocolVersion = spoken;
+                Assert.IsTrue(BasisContentKeyProtocol.IsMarker(BasisContentKeyClient.Share("https://example.invalid/a.bee", string.Empty, "https://example.invalid/a.bee", Password)));
+            }
         }
         finally
         {
-            BasisNetworkManagement.LegacyLogin = legacy;
             BasisNetworkManagement.ProtocolVersion = protocol;
             BasisContentKeyClient.Reset();
         }
-    }
-
-    [Test]
-    public void EveryLanguageExplainsTheVersion57Server()
-    {
-        string folder = Path.GetFullPath("Packages/com.basis.framework/BasisUI/Localization/Languages");
-        string[] files = Directory.GetFiles(folder, "*.json");
-        Assert.GreaterOrEqual(files.Length, 16);
-        foreach (string file in files)
-        {
-            string text = File.ReadAllText(file);
-            StringAssert.Contains("\"network.passwordServer.title\"", text, file);
-            string body = JsonValueAfter(text, "\"network.passwordServer.body\"");
-            Assert.IsNotNull(body, file);
-            StringAssert.Contains("{0}", body, file);
-            StringAssert.Contains("{1}", body, file);
-            if (Path.GetFileNameWithoutExtension(file) == "en")
-            {
-                string english = string.Format(body, BasisNetworkVersion.PasswordRecordsVersion, BasisNetworkVersion.ServerVersion);
-                StringAssert.Contains("v57", english);
-                StringAssert.Contains("v58", english);
-            }
-        }
-    }
-
-    private static string JsonValueAfter(string text, string key)
-    {
-        int at = text.IndexOf(key, StringComparison.Ordinal);
-        if (at < 0) return null;
-        at = text.IndexOf("\"value\"", at + key.Length, StringComparison.Ordinal);
-        if (at < 0) return null;
-        at = text.IndexOf('"', text.IndexOf(':', at) + 1) + 1;
-        System.Text.StringBuilder value = new System.Text.StringBuilder();
-        for (int i = at; i < text.Length; i++)
-        {
-            if (text[i] == '\\') { value.Append(text[++i]); continue; }
-            if (text[i] == '"') return value.ToString();
-            value.Append(text[i]);
-        }
-        return null;
     }
 
     [UnityTest]

@@ -543,12 +543,12 @@ public class ControlAndResourceMessageRoundTripTests
     }
 
     [Fact]
-    public void ServerMetaDataMessage_Protocol55PayloadWithoutServerUuid_RemainsReadable()
+    public void ServerMetaDataMessage_PayloadWithoutServerUuid_RemainsReadable()
     {
         var client = new ClientMetaDataMessage
         {
-            playerUUID = "legacy-client",
-            playerDisplayName = "Protocol 55",
+            playerUUID = "no-server-uuid",
+            playerDisplayName = "Player",
             playerPlatform = "Desktop",
         };
         var writer = new NetDataWriter();
@@ -567,7 +567,7 @@ public class ControlAndResourceMessageRoundTripTests
         var back = new ServerMetaDataMessage();
         back.Deserialize(ReaderFor(writer));
 
-        Assert.Equal("legacy-client", back.ClientMetaDataMessage.playerUUID);
+        Assert.Equal("no-server-uuid", back.ClientMetaDataMessage.playerUUID);
         Assert.Equal(32, back.PeerLimit);
         Assert.True(back.UplinkDeltaEnabled);
         Assert.Equal(200, back.ImageShareEgressMegabitsPerSecond);

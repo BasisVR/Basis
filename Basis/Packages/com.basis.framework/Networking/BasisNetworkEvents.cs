@@ -1049,7 +1049,7 @@ public static partial class BasisNetworkEvents
                 {
                     case BasisNetworkCommons.RejectKind_VersionMismatch:
                     {
-                        if (BasisNetworkConnection.TryRetryWithLegacyLogin(aux0))
+                        if (BasisNetworkConnection.TryRetryOnServerProtocol(aux0))
                         {
                             return;
                         }

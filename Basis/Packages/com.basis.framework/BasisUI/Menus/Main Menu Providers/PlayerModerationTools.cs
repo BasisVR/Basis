@@ -91,6 +91,13 @@ namespace Basis.BasisUI
                 : BasisAnnounceAudioDriver.IsInAnnounceMode(player.playerId);
         }
 
+        /// <summary>Whether the control stands among the rows for one player, which are never shared.</summary>
+        internal static bool IsAboutOnePlayer(PanelComponent control)
+        {
+            ModerationColumn column = control.GetComponentInParent<ModerationColumn>(true);
+            return column != null && column.HasTarget;
+        }
+
         // ---- Locomotion values, also used by the server's own policy on the Admin tab ----
 
         /// <summary>
@@ -774,6 +781,7 @@ namespace Basis.BasisUI
             public Action<BasisNetworkModeration.MuteStateResult> MuteStateReceived;
 
             public string Uuid { get; private set; } = string.Empty;
+            public bool HasTarget => _targeted;
 
             private BasisNetworkPlayer _shown;
             private bool _targeted;

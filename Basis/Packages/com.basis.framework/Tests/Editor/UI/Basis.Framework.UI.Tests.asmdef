@@ -5,6 +5,7 @@
         "Basis Framework",
         "BasisSDK",
         "BasisCommon",
+        "BasisNetworkCore",
         "UnityEngine.UI",
         "Unity.TextMeshPro",
         "UnityEngine.TestRunner"

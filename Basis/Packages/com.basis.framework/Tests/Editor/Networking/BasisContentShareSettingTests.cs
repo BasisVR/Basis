@@ -82,11 +82,11 @@ public class BasisContentShareSettingTests
         Assert.AreEqual("#camera.section.lens>camera.focalLength", read.Key);
         Assert.AreEqual("35", read.Value);
 
-        ContentShareSetting.Contents player = Value(ContentShareSetting.NumberType, "0.5", "50%");
-        player.Menu = "individualplayer";
-        player.Tab = "@0f2c9a1e-5b7d-4c3e-9f10-2a6b8c4d7e91>menu.individualPlayer.audio";
-        player.Key = "#menu.individualPlayer.volume";
-        Assert.IsTrue(ContentShareSetting.TryRead(ContentShareSetting.Write(player), out ContentShareSetting.Contents readPlayer));
-        Assert.AreEqual(player.Tab, readPlayer.Tab);
+        ContentShareSetting.Contents item = Value(ContentShareSetting.NumberType, "0.5", "50%");
+        item.Menu = "library";
+        item.Tab = "@0f2c9a1e5b7d4c3e9f102a6b8c4d7e91>settings.tab.audio";
+        item.Key = "#settings.audio.volume";
+        Assert.IsTrue(ContentShareSetting.TryRead(ContentShareSetting.Write(item), out ContentShareSetting.Contents readItem));
+        Assert.AreEqual(item.Tab, readItem.Tab);
     }
 }

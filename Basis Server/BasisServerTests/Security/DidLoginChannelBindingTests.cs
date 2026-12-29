@@ -5,6 +5,7 @@ using Basis.Contrib.Auth.DecentralizedIds.Newtypes;
 using Basis.Contrib.Crypto;
 using Basis.Network.Core;
 using Basis.Network.Server.Generic;
+using BasisNetworkClient;
 using BasisNetworkCore.Security;
 using BasisNetworkServer.Security;
 using Xunit;
@@ -158,6 +159,22 @@ public class DidLoginChannelBindingTests
         byte[] transcript = BasisDidLoginTranscript.Build(did.V, "did:key:server-b", nonce, Side.Create().Public, Side.Create().Public, PayloadHash());
 
         Assert.False(await Verifies(did, nonce, transcript, Sign(key, nonce)));
+    }
+
+    [Theory]
+    [InlineData(32)]
+    [InlineData(256)]
+    public void Client_RefusesToSignAChallengeThatIsOnlyANonce(int size)
+    {
+        var (key, did) = NewPlayer();
+        byte[] nonce = new byte[size];
+        CryptoRng.Fill(nonce);
+        var challenge = new NetDataWriter();
+        new BytesMessage().Serialize(challenge, nonce);
+        var client = new NetworkClient { ConnectionPublicKey = Side.Create().Public, ConnectionPayloadHash = PayloadHash() };
+
+        Assert.False(BasisDIDAuthIdentityClient.RespondToChallenge(client, key, did.V, NetPacketReader.Create(challenge.CopyData(), 0, challenge.Length, static () => { }), out NetDataWriter answer));
+        Assert.Equal(0, answer.Length);
     }
 
     [Fact]
@@ -567,7 +584,7 @@ public class DidLoginAdmissionTests
             writer.Put(BasisNetworkVersion.ServerVersion);
             BasisNetworkApplication.Write(writer, BasisNetworkApplication.DefaultCompanyName, BasisNetworkApplication.DefaultProductName);
             new BytesMessage().Serialize(writer, new byte[] { 1 });
-            // A pre-56 client goes straight from the password to the ReadyMessage.
+            // No connection key: the ReadyMessage follows the password directly.
             LifecycleSupport.MakeReady(LifecycleSupport.NewUuid(), "Connie").Serialize(writer);
             BasisServerHandle.BasisServerHandleEvents.HandleConnectionRequest(LifecycleSupport.Request(writer.CopyData(), accepted: peer));
 

@@ -21,7 +21,6 @@ namespace Basis.Network
         public NetPeer[] FinalPeers;
         public NetworkClient[] FinalClients;
         public static int Size;
-        public static bool UseLegacyLogin;
         public static ushort UseProtocolVersion;
 
         // Cached once — config doesn't change at runtime
@@ -169,7 +168,7 @@ namespace Basis.Network
                 };
                 var netClient = new NetworkClient();
                 identity.Client = netClient;
-                var peer = netClient.StartClient(ConfigManager.Ip, ConfigManager.Port, readyMessage, _cachedPasswordBytes, ConfigManager.CompanyName, ConfigManager.ProductName, CreateConfig(), manualMode: true, legacyLogin: UseLegacyLogin, protocolVersion: UseProtocolVersion);
+                var peer = netClient.StartClient(ConfigManager.Ip, ConfigManager.Port, readyMessage, _cachedPasswordBytes, ConfigManager.CompanyName, ConfigManager.ProductName, CreateConfig(), manualMode: true, protocolVersion: UseProtocolVersion);
 
                 if (peer != null)
                 {
@@ -177,7 +176,7 @@ namespace Basis.Network
                     int clientIndex = Index;
                     netClient.listener.NetworkReceiveEvent += (p, r, ch, m) => MessageHandler.OnReceive(identity, clientIndex, p, r, ch, m);
                     netClient.listener.PeerDisconnectedEvent += MessageHandler.OnDisconnect;
-                    netClient.listener.PeerDisconnectedEvent += (p, info) => RetryIfLegacyServer(clientIndex, netClient, info);
+                    netClient.listener.PeerDisconnectedEvent += (p, info) => RetryIfOlderServer(clientIndex, netClient, info);
 
                     Volatile.Write(ref FinalClients[Index], netClient);
                     Volatile.Write(ref FinalPeers[Index], peer);
@@ -243,14 +242,14 @@ namespace Basis.Network
 
             var netClient = new NetworkClient();
             identity.Client = netClient;
-            var peer = netClient.StartClient(ConfigManager.Ip, ConfigManager.Port, readyMessage, _cachedPasswordBytes, ConfigManager.CompanyName, ConfigManager.ProductName, CreateConfig(), manualMode: true, legacyLogin: UseLegacyLogin, protocolVersion: UseProtocolVersion);
+            var peer = netClient.StartClient(ConfigManager.Ip, ConfigManager.Port, readyMessage, _cachedPasswordBytes, ConfigManager.CompanyName, ConfigManager.ProductName, CreateConfig(), manualMode: true, protocolVersion: UseProtocolVersion);
 
             if (peer != null)
             {
                 peer.Tag = identity;
                 netClient.listener.NetworkReceiveEvent += (p, r, ch, m) => MessageHandler.OnReceive(identity, index, p, r, ch, m);
                 netClient.listener.PeerDisconnectedEvent += MessageHandler.OnDisconnect;
-                netClient.listener.PeerDisconnectedEvent += (p, info) => RetryIfLegacyServer(index, netClient, info);
+                netClient.listener.PeerDisconnectedEvent += (p, info) => RetryIfOlderServer(index, netClient, info);
 
                 Interlocked.Exchange(ref FinalClients[index], netClient);
                 Interlocked.Exchange(ref FinalPeers[index], peer);
@@ -262,23 +261,21 @@ namespace Basis.Network
                 BNL.Log($"Reconnected: {name} ({identity.Did}) at index {index}");
             }
         }
-        private void RetryIfLegacyServer(int index, NetworkClient client, DisconnectInfo info)
+        private void RetryIfOlderServer(int index, NetworkClient client, DisconnectInfo info)
         {
-            if (client.ProtocolVersion != BasisNetworkVersion.ServerVersion || !IsOlderServerReject(info, out bool legacy, out ushort protocol))
+            if (client.ProtocolVersion != BasisNetworkVersion.ServerVersion || !IsOlderServerReject(info, out ushort protocol))
             {
                 return;
             }
-            if (UseLegacyLogin != legacy || UseProtocolVersion != protocol)
+            if (UseProtocolVersion != protocol)
             {
-                UseLegacyLogin = legacy;
                 UseProtocolVersion = protocol;
-                BNL.LogWarning(legacy ? $"Server is out of date (network protocol v{BasisNetworkVersion.LegacyLoginVersion}); connecting with its older login." : $"Server is on network protocol v{protocol}; connecting as v{protocol} and sending unlock passwords the old way.");
+                BNL.LogWarning($"Server is on network protocol v{protocol}; connecting as v{protocol}.");
             }
             _ = Task.Run(() => ReconnectClientAsync(index));
         }
-        private static bool IsOlderServerReject(DisconnectInfo info, out bool legacyLogin, out ushort protocolVersion)
+        private static bool IsOlderServerReject(DisconnectInfo info, out ushort protocolVersion)
         {
-            legacyLogin = false;
             protocolVersion = 0;
             NetDataReader data = info.AdditionalData;
             if (info.Reason != DisconnectReason.ConnectionRejected || data == null || data.AvailableBytes < 9)
@@ -288,7 +285,7 @@ namespace Basis.Network
             byte[] raw = data.RawData;
             int p = data.Position;
             uint magic = (uint)(raw[p] | (raw[p + 1] << 8) | (raw[p + 2] << 16) | (raw[p + 3] << 24));
-            return magic == BasisNetworkCommons.RejectMagic && raw[p + 4] == BasisNetworkCommons.RejectKind_VersionMismatch && BasisNetworkVersion.TryGetFallback((ushort)(raw[p + 5] | (raw[p + 6] << 8)), out legacyLogin, out protocolVersion);
+            return magic == BasisNetworkCommons.RejectMagic && raw[p + 4] == BasisNetworkCommons.RejectKind_VersionMismatch && BasisNetworkVersion.TryGetFallback((ushort)(raw[p + 5] | (raw[p + 6] << 8)), out protocolVersion);
         }
         /// <summary>
         /// Leaves the server cleanly, then tears down.

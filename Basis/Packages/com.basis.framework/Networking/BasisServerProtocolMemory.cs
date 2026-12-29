@@ -51,30 +51,21 @@ namespace Basis.Scripts.Networking
         /// A join is starting: what it speaks first. A join that already asks for an older protocol (a retry) keeps it;
         /// otherwise a remembered server gets its fallback.
         /// </summary>
-        public static void BeginJoin(string host, ushort port, ref bool legacyLogin, ref ushort protocolVersion)
+        public static void BeginJoin(string host, ushort port, ref ushort protocolVersion)
         {
             LastHost = host;
             LastPort = port;
             SpeaksRemembered = false;
-            if (legacyLogin || protocolVersion != 0)
+            if (protocolVersion != 0)
             {
                 return;
             }
             ushort remembered = Remembered(host, port);
-            if (remembered != 0 && BasisNetworkVersion.TryGetFallback(remembered, out bool rememberedLegacy, out ushort rememberedProtocol))
+            if (remembered != 0 && BasisNetworkVersion.TryGetFallback(remembered, out ushort rememberedProtocol))
             {
-                legacyLogin = rememberedLegacy;
                 protocolVersion = rememberedProtocol;
                 SpeaksRemembered = true;
-                string speaks = rememberedLegacy ? "its older login" : $"v{rememberedProtocol}";
-                if (BasisNetworkVersion.SendsUnlockPasswords(rememberedLegacy, rememberedProtocol))
-                {
-                    BasisDebug.LogWarning($"{host}:{port} was on network protocol v{remembered}; connecting with {speaks}, which shares unlock passwords the old way.", BasisDebug.LogTag.Networking);
-                }
-                else
-                {
-                    BasisDebug.Log($"{host}:{port} was on network protocol v{remembered}; connecting with {speaks}.", BasisDebug.LogTag.Networking);
-                }
+                BasisDebug.Log($"{host}:{port} was on network protocol v{remembered}; connecting with v{rememberedProtocol}.", BasisDebug.LogTag.Networking);
             }
         }
 
@@ -86,7 +77,7 @@ namespace Basis.Scripts.Networking
             {
                 return;
             }
-            if (BasisNetworkVersion.TryGetFallback(serverVersion, out _, out _))
+            if (BasisNetworkVersion.TryGetFallback(serverVersion, out _))
             {
                 if (Entries.TryGetValue(key, out ushort kept) && kept == serverVersion)
                 {
@@ -106,29 +97,28 @@ namespace Basis.Scripts.Networking
         /// what the server named (this client's own protocol for a server on it). Clears the remembered flag, so a corrected
         /// attempt is never corrected again.
         /// </summary>
-        public static bool TryGetCorrection(ushort serverVersion, bool attemptLegacy, ushort attemptProtocol, out bool legacyLogin, out ushort protocolVersion)
+        public static bool TryGetCorrection(ushort serverVersion, ushort attemptProtocol, out ushort protocolVersion)
         {
             bool remembered = SpeaksRemembered;
             SpeaksRemembered = false;
-            legacyLogin = false;
             protocolVersion = 0;
             if (!remembered)
             {
                 return false;
             }
-            if (!BasisNetworkVersion.TryGetFallback(serverVersion, out legacyLogin, out protocolVersion) && serverVersion != BasisNetworkVersion.ServerVersion)
+            if (!BasisNetworkVersion.TryGetFallback(serverVersion, out protocolVersion) && serverVersion != BasisNetworkVersion.ServerVersion)
             {
                 return false;
             }
-            ushort attemptWire = attemptLegacy ? BasisNetworkVersion.LegacyLoginVersion : attemptProtocol != 0 ? attemptProtocol : BasisNetworkVersion.ServerVersion;
-            ushort correctionWire = legacyLogin ? BasisNetworkVersion.LegacyLoginVersion : protocolVersion != 0 ? protocolVersion : BasisNetworkVersion.ServerVersion;
-            return legacyLogin != attemptLegacy || correctionWire != attemptWire;
+            ushort attemptWire = attemptProtocol != 0 ? attemptProtocol : BasisNetworkVersion.ServerVersion;
+            ushort correctionWire = protocolVersion != 0 ? protocolVersion : BasisNetworkVersion.ServerVersion;
+            return correctionWire != attemptWire;
         }
 
         /// <summary>The session joined on this client's own protocol: the next join speaks it.</summary>
-        public static void NoteJoined(bool legacyLogin, ushort protocolVersion)
+        public static void NoteJoined(ushort protocolVersion)
         {
-            if (!legacyLogin && (protocolVersion == 0 || protocolVersion == BasisNetworkVersion.ServerVersion))
+            if (protocolVersion == 0 || protocolVersion == BasisNetworkVersion.ServerVersion)
             {
                 Forget();
             }
@@ -167,7 +157,7 @@ namespace Basis.Scripts.Networking
                 string line = raw.Trim();
                 int equals = line.LastIndexOf('=');
                 if (equals > 0 && ushort.TryParse(line.Substring(equals + 1), NumberStyles.None, CultureInfo.InvariantCulture, out ushort version)
-                    && BasisNetworkVersion.TryGetFallback(version, out _, out _))
+                    && BasisNetworkVersion.TryGetFallback(version, out _))
                 {
                     entries[line.Substring(0, equals)] = version;
                 }

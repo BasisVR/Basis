@@ -13,7 +13,6 @@ public class NetworkClient
     private byte[] ConnectionPrivateKey;
     public byte[] ConnectionPublicKey;
     public byte[] ConnectionPayloadHash;
-    public bool LegacyLogin;
     public ushort ProtocolVersion;
     /// <summary>
     /// initial data is typically the 
@@ -21,7 +20,7 @@ public class NetworkClient
     /// <param name="IP"></param>
     /// <param name="port"></param>
     /// <param name="ReadyMessage"></param>
-    public NetPeer StartClient(string IP, int port, ReadyMessage ReadyMessage, byte[] AuthenticationMessage, string CompanyName, string ProductName, Configuration Configuration, bool manualMode = false, bool legacyLogin = false, ushort protocolVersion = 0)
+    public NetPeer StartClient(string IP, int port, ReadyMessage ReadyMessage, byte[] AuthenticationMessage, string CompanyName, string ProductName, Configuration Configuration, bool manualMode = false, ushort protocolVersion = 0)
     {
         if (IsInUse == false)
         {
@@ -33,35 +32,19 @@ public class NetworkClient
                 client.Start();
             NetDataWriter Writer = new NetDataWriter(true,12);
             //this is the only time we dont put key!
-            LegacyLogin = legacyLogin;
-            ProtocolVersion = legacyLogin ? BasisNetworkVersion.LegacyLoginVersion : protocolVersion != 0 ? protocolVersion : BasisNetworkVersion.ServerVersion;
+            ProtocolVersion = protocolVersion != 0 ? protocolVersion : BasisNetworkVersion.ServerVersion;
             Writer.Put(ProtocolVersion);
             BasisNetworkApplication.Write(Writer, CompanyName, ProductName);
             BytesMessage AuthBytes = new BytesMessage();
             AuthBytes.Serialize(Writer, AuthenticationMessage);
             int PayloadStart = Writer.Length;
-            ConnectionPayloadHash = null;
-            if (legacyLogin)
-            {
-                ConnectionPrivateKey = null;
-                ConnectionPublicKey = null;
-            }
-            else
-            {
-                BasisCryptoHandshake.GenerateKeyPair(out ConnectionPrivateKey, out ConnectionPublicKey);
-                AuthBytes.Serialize(Writer, ConnectionPublicKey);
-            }
+            BasisCryptoHandshake.GenerateKeyPair(out ConnectionPrivateKey, out ConnectionPublicKey);
+            AuthBytes.Serialize(Writer, ConnectionPublicKey);
             ReadyMessage.Serialize(Writer);
             Writer.Put(BasisNetworkVersion.ClientCapabilities);
-            if (!legacyLogin)
-            {
-                ConnectionPayloadHash = BasisDidLoginTranscript.HashConnectionPayload(Writer.Data, PayloadStart, Writer.Length - PayloadStart);
-            }
+            ConnectionPayloadHash = BasisDidLoginTranscript.HashConnectionPayload(Writer.Data, PayloadStart, Writer.Length - PayloadStart);
             peer = client.Connect(IP, port, Writer);
-            if (!legacyLogin)
-            {
-                peer?.ExpectSealedOutbound();
-            }
+            peer?.ExpectSealedOutbound();
             IsInUse = true;
             return peer;
         }
