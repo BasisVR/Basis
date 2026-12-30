@@ -49,11 +49,11 @@ namespace Basis.Scripts.Avatar
                     foreach (var s in samples)
                     {
                         if (s == null) continue;
-                        if (s.NearOrigin) stale++;
+                        if (s.Stale) stale++;
                         if (s.Assigned)
                         {
                             assigned++;
-                            if (!s.NearOrigin && (s.AssignedScore - threshold) < k_MarginalBand) marginal++;
+                            if ((s.AssignedScore - threshold) < k_MarginalBand) marginal++;
                         }
                     }
                 }
@@ -82,7 +82,7 @@ namespace Basis.Scripts.Avatar
             }
         }
 
-        // Staleness is an automatic fail (a dead tracker bound to a role); otherwise grade on coverage
+        // Staleness is an automatic fail (a tracker had no usable pose); otherwise grade on coverage
         // and how many trackers only just cleared the accept threshold.
         static string ComputeGrade(int assigned, int expected, int stale, int marginal)
         {
@@ -102,13 +102,7 @@ namespace Basis.Scripts.Avatar
             if (TrackersStale > 0) sb.Append("   ").Append(BasisLocalization.Get("calibration.report.stale", TrackersStale));
             if (TrackersMarginal > 0) sb.Append("   ").Append(BasisLocalization.Get("calibration.report.marginal", TrackersMarginal));
             if (EyeHeight > 0f) sb.Append("   ").Append(BasisLocalization.Get("calibration.report.eye", EyeHeight.ToString("0.00")));
-            sb.Append('\n');
-
-            if (TrackersStale > 0)
-            {
-                sb.Append(BasisLocalization.Get("calibration.report.staleWarning"));
-            }
-            return sb.ToString().TrimEnd();
+            return sb.ToString();
         }
     }
 }

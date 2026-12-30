@@ -505,7 +505,7 @@ public sealed class BasisConstellationTab : BasisEditorTabPage
             }
 
             // Short label
-            string lbl = s.NearOrigin ? BasisEditorLocalization.Get("editor.constellation.staleDevice", ShortDeviceId(s.DeviceId)) : ShortDeviceId(s.DeviceId);
+            string lbl = s.Stale ? BasisEditorLocalization.Get("editor.constellation.staleDevice", ShortDeviceId(s.DeviceId)) : ShortDeviceId(s.DeviceId);
             DrawTextWithShadow(new Vector2(sp.x + dotR + 2, sp.y + 2), lbl, FadeColor(c, 0.9f));
         }
     }
@@ -542,7 +542,7 @@ public sealed class BasisConstellationTab : BasisEditorTabPage
                 Host.Repaint();
             }
 
-            string lbl = s.NearOrigin
+            string lbl = s.Stale
                 ? BasisEditorLocalization.Get("editor.constellation.stalePoll")
                 : $"z={s.BodyLocal.z:+0.00;-0.00;0.00}m";
             DrawTextWithShadow(new Vector2(sp.x + dotR + 2, sp.y + 2), lbl, FadeColor(c, 0.85f));
@@ -551,7 +551,7 @@ public sealed class BasisConstellationTab : BasisEditorTabPage
 
     private static Color SampleColor(BasisAvatarIKStageCalibration.ConstellationDebug.DebugSample s)
     {
-        if (s.NearOrigin) return StaleColor;
+        if (s.Stale) return StaleColor;
         return s.Assigned ? ScoreToColor(s.AssignedScore) : BadColor;
     }
 
@@ -565,7 +565,7 @@ public sealed class BasisConstellationTab : BasisEditorTabPage
             DrawLegendDot(OkayColor, BasisEditorLocalization.Get("editor.constellation.legendOkay"));
             DrawLegendDot(MarginalColor, BasisEditorLocalization.Get("editor.constellation.legendMarginal"));
             DrawLegendDot(BadColor, BasisEditorLocalization.Get("editor.constellation.legendRejected"));
-            DrawLegendDot(StaleColor, BasisEditorLocalization.Get("editor.constellation.legendStale"));
+            DrawLegendDot(StaleColor, BasisEditorLocalization.Get("editor.constellation.stalePoll"));
             DrawLegendDot(PriorIdleColor, BasisEditorLocalization.Get("editor.constellation.legendPriorIdle"));
             DrawLegendDot(DisabledColor, BasisEditorLocalization.Get("editor.constellation.legendPriorDisabled"));
             GUILayout.FlexibleSpace();
@@ -604,7 +604,7 @@ public sealed class BasisConstellationTab : BasisEditorTabPage
     {
         List<string> issues = new List<string>();
 
-        // Near-origin trackers come first — they're almost certainly a polling bug, not a calibration mistake.
+        // Show rejected poses before reporting placement or fit problems.
         for (int i = 0; i < BasisAvatarIKStageCalibration.ConstellationDebug.Samples.Count; i++)
         {
             var s = BasisAvatarIKStageCalibration.ConstellationDebug.Samples[i];
@@ -612,12 +612,16 @@ public sealed class BasisConstellationTab : BasisEditorTabPage
             {
                 issues.Add(BasisEditorLocalization.Get("editor.constellation.issuePolledAtOrigin", ShortDeviceId(s.DeviceId), s.RawUnscaled.x, s.RawUnscaled.y, s.RawUnscaled.z));
             }
+            else if (s.Stale)
+            {
+                issues.Add(BasisEditorLocalization.Get("editor.constellation.staleDevice", ShortDeviceId(s.DeviceId)));
+            }
         }
 
         for (int i = 0; i < BasisAvatarIKStageCalibration.ConstellationDebug.Samples.Count; i++)
         {
             var s = BasisAvatarIKStageCalibration.ConstellationDebug.Samples[i];
-            if (s.NearOrigin) continue; // already reported above
+            if (s.Stale) continue; // already reported above
             if (!s.Assigned)
             {
                 float sd = s.BestAnyScore <= 0f ? Mathf.Sqrt(-s.BestAnyScore) : 0f;
@@ -698,7 +702,7 @@ public sealed class BasisConstellationTab : BasisEditorTabPage
 
                 var prevCol = GUI.contentColor;
                 GUI.contentColor = SampleColor(s);
-                if (s.NearOrigin)
+                if (s.Stale)
                 {
                     GUILayout.Label(BasisEditorLocalization.Get("editor.constellation.staleCell"), GUILayout.Width(150));
                     GUILayout.Label("—", GUILayout.Width(100));
@@ -720,8 +724,8 @@ public sealed class BasisConstellationTab : BasisEditorTabPage
                 GUILayout.Label(s.LateralRatio.ToString("F2"), GUILayout.Width(70));
                 GUILayout.Label(s.BodyLocal.z.ToString("F2"), GUILayout.Width(70));
 
-                float bsd = Mathf.Sqrt(Mathf.Max(0f, -s.BestAnyScore));
-                GUILayout.Label($"{s.BestAnyRole} ({bsd:F1}σ)", GUILayout.Width(150));
+                string bestAlt = s.Stale ? "—" : $"{s.BestAnyRole} ({Mathf.Sqrt(Mathf.Max(0f, -s.BestAnyScore)):F1}σ)";
+                GUILayout.Label(bestAlt, GUILayout.Width(150));
 
                 EditorGUILayout.EndHorizontal();
             }
