@@ -434,9 +434,9 @@ namespace Basis.Scripts.BasisSdk.Interactions
             transform.localPosition = p;
         }
 
-        private Vector3 magicNumberHandOffsetRight = new(0.26f, -0.14f, 0.24f); // right, down, forward
+        private static readonly Vector3 magicNumberHandOffsetRight = new(0.26f, -0.14f, 0.24f); // right, down, forward
         private Quaternion magicNumberHandRotationRight = Quaternion.Euler(00, 010, -100);
-        private Vector3 magicNumberHandOffsetLeft = new(-0.26f, -0.14f, 0.24f); // left, down, forward
+        private static readonly Vector3 magicNumberHandOffsetLeft = new(-0.26f, -0.14f, 0.24f); // left, down, forward
         private Quaternion magicNumberHandRotationLeft = Quaternion.Euler(0, -10, -80);
         private Vector3 magicNumberItemDeltaRight = new(-.05f, .025f, .05f); // slightly inward from right hand
         private Vector3 magicNumberItemDeltaLeft = new(.05f, .025f, .05f);   // slightly inward from left hand
@@ -1885,15 +1885,20 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
         private void OverrideDesktopHandTarget()
         {
-            BasisLocalBoneControl eye = BasisLocalBoneDriver.EyeControl;
-            BasisLocalBoneControl hand = useHandBoneControl;
-
-            Vector3 offset = useMagicNumberHandOffset * BasisHeightDriver.AvatarToDefaultRatioScaledWithAvatarScale;
-
-            hand.SetIncoming(
-                eye.IncomingData.position + eye.IncomingData.rotation * offset,
-                eye.IncomingData.rotation * useMagicNumberHandRotation);
+            useHandBoneControl.SetIncoming(
+                DesktopHandPosition(useMagicNumberHandOffset),
+                BasisLocalBoneDriver.EyeControl.IncomingData.rotation * useMagicNumberHandRotation);
         }
+
+        private static Vector3 DesktopHandPosition(Vector3 offset)
+        {
+            BasisCalibratedCoords eye = BasisLocalBoneDriver.EyeControl.IncomingData;
+            return eye.position + eye.rotation * (offset * BasisHeightDriver.AvatarToDefaultRatioScaledWithAvatarScale);
+        }
+
+        /// <summary>Where the dominant hand holds things on desktop, whether or not it is holding anything.</summary>
+        public static Vector3 DesktopHandWorldPosition => BasisLocalPlayer.localToWorldMatrix.MultiplyPoint3x4(
+            DesktopHandPosition(BasisDominantHand.IsLeftHanded ? magicNumberHandOffsetLeft : magicNumberHandOffsetRight));
 
         private void UpdateDominantHandValues()
         {

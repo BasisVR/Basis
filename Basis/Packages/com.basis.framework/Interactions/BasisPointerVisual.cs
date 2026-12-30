@@ -1,7 +1,6 @@
 using Basis.BasisUI;
 using Basis.Scripts.BasisSdk.Players;
 using Basis.Scripts.Common;
-using Basis.Scripts.Drivers;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.Rendering;
@@ -135,14 +134,10 @@ namespace Basis.Scripts.BasisSdk.Interactions
             line.widthMultiplier = 1f;
         }
 
-        /// <summary>Where the beam leaves from. On desktop the aim comes from the eye, where a beam would be seen end on, so it starts at the hand.</summary>
+        /// <summary>Where the beam leaves from. On desktop the aim comes from the eye, where a beam would be seen end on, so it starts where the hand holds things.</summary>
         public static Vector3 BeamOrigin(Vector3 aimOrigin, bool desktopEye)
         {
-            if (!desktopEye)
-            {
-                return aimOrigin;
-            }
-            return (BasisDominantHand.IsLeftHanded ? BasisLocalBoneDriver.LeftHandControl : BasisLocalBoneDriver.RightHandControl).OutgoingWorldData.position;
+            return desktopEye ? BasisPickupInteractable.DesktopHandWorldPosition : aimOrigin;
         }
 
         /// <summary>Eases the beam into a new bend. The first one after the beam was hidden is taken as it is.</summary>
