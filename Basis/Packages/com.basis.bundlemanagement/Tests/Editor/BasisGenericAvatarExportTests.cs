@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Basis.Scripts.BasisSdk;
+using GLTFast;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -13,6 +14,7 @@ public class BasisGenericAvatarExportTests
     private readonly List<Object> toDestroy = new List<Object>();
     private GameObject avatar;
     private Transform hips, chest;
+    private GltfImport gltf;
 
     [SetUp]
     public void SetUp()
@@ -32,6 +34,65 @@ public class BasisGenericAvatarExportTests
             if (item != null) Object.DestroyImmediate(item);
         }
         toDestroy.Clear();
+        gltf?.Dispose();
+        gltf = null;
+    }
+
+    [Test]
+    public void EmptyBoneSlots_AreRemoved_AndEveryVertexKeepsItsBone()
+    {
+        Mesh mesh = NewMesh(5, 3, 1, 3);
+        SkinnedMeshRenderer body = NewRenderer(mesh, null, hips, null, chest, null);
+        List<Mesh> duplicates = new List<Mesh>();
+
+        BasisGenericAvatarGlb.RemoveMissingBones(avatar, duplicates);
+        toDestroy.AddRange(duplicates);
+
+        CollectionAssert.AreEqual(new[] { hips, chest }, body.bones);
+        CollectionAssert.AreEqual(new[] { 1, 0, 1 }, body.sharedMesh.GetAllBoneWeights().Select(weight => weight.boneIndex));
+        CollectionAssert.AreEqual(new[] { mesh.bindposes[1], mesh.bindposes[3] }, body.sharedMesh.bindposes);
+        Assert.AreNotSame(mesh, body.sharedMesh);
+        Assert.AreEqual(5, mesh.bindposes.Length, "the asset is not changed");
+        CollectionAssert.AreEqual(new[] { 3, 1, 3 }, mesh.GetAllBoneWeights().Select(weight => weight.boneIndex), "the asset is not changed");
+    }
+
+    [Test]
+    public void VerticesOfAMissingBone_FollowTheRenderer()
+    {
+        SkinnedMeshRenderer body = NewRenderer(NewMesh(3, 0, 1, 2), null, hips, null);
+        List<Mesh> duplicates = new List<Mesh>();
+
+        BasisGenericAvatarGlb.RemoveMissingBones(avatar, duplicates);
+        toDestroy.AddRange(duplicates);
+
+        CollectionAssert.AreEqual(new[] { hips, body.transform }, body.bones);
+        CollectionAssert.AreEqual(new[] { 1, 0, 1 }, body.sharedMesh.GetAllBoneWeights().Select(weight => weight.boneIndex));
+        Assert.AreEqual(Matrix4x4.identity, body.sharedMesh.bindposes[1]);
+    }
+
+    [Test]
+    public void MeshesWithAllTheirBones_AreLeftAlone()
+    {
+        Mesh mesh = NewMesh(2, 0, 1, 1);
+        SkinnedMeshRenderer body = NewRenderer(mesh, hips, chest);
+        List<Mesh> duplicates = new List<Mesh>();
+
+        BasisGenericAvatarGlb.RemoveMissingBones(avatar, duplicates);
+
+        Assert.AreSame(mesh, body.sharedMesh);
+        Assert.IsEmpty(duplicates);
+    }
+
+    [UnityTest]
+    public IEnumerator EveryVertexFollowsTheSameBone_AfterExportAndImport([Values] bool emptySlots)
+    {
+        Mesh mesh = NewMesh(5, 3, 1, 3);
+        Transform other = emptySlots ? null : Child("Other", avatar.transform, Vector3.zero);
+        NewRenderer(mesh, other, hips, other, chest, other);
+        SkinnedMeshRenderer imported = null;
+        yield return ExportAndImport(renderer => imported = renderer);
+        Assert.IsNotNull(imported, "it is not skinned anymore");
+        CollectionAssert.AreEqual(new[] { "Chest", "Hips", "Chest" }, imported.sharedMesh.GetAllBoneWeights().Where(weight => weight.weight > 0f).Select(weight => imported.bones[weight.boneIndex].name));
     }
 
     /// The editor gives the vertices of unreadable meshes, but not within the player loop, which is where a build continues after an await.
@@ -61,6 +122,26 @@ public class BasisGenericAvatarExportTests
     {
         await Task.Yield();
         action();
+    }
+
+    private IEnumerator ExportAndImport(System.Action<SkinnedMeshRenderer> done)
+    {
+        List<Mesh> duplicates = new List<Mesh>();
+        BasisGenericAvatarGlb.RemoveMissingBones(avatar, duplicates);
+        toDestroy.AddRange(duplicates);
+        Task<byte[]> export = BasisGenericAvatarGlb.ExportGlb(avatar);
+        yield return Finish(export);
+        Assert.IsNotNull(export.Result);
+
+        gltf = new GltfImport(BasisGltfNoDownloadProvider.Instance, new UninterruptedDeferAgent());
+        Task<bool> load = gltf.Load(export.Result);
+        yield return Finish(load);
+        Assert.IsTrue(load.Result);
+        GameObject holder = new GameObject("Imported");
+        toDestroy.Add(holder);
+        Task<bool> instantiate = gltf.InstantiateMainSceneAsync(holder.transform);
+        yield return Finish(instantiate);
+        done(holder.GetComponentInChildren<SkinnedMeshRenderer>(true));
     }
 
     private static IEnumerator Finish(Task task)
