@@ -379,7 +379,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
         private const float FlightMaxDuration = 0.24f;
         private const float FlightSwingTimePerMetre = 0.09f;
         private const float FlightMaxSwingTime = 0.24f;
-        private const float FlightNearDistance = 0.3f;
+        internal const float FlightNearDistance = 0.3f;
         private float _flightDuration = lerpToHandDuration;
         private bool _steeredFlight;
         private bool _justLanded;
@@ -411,6 +411,9 @@ namespace Basis.Scripts.BasisSdk.Interactions
         protected internal virtual bool HoldFollowsHand => !IsMotionLocked;
 
         private bool LerpsToHand => LerpToHandOnPickup && hingeAxis == BasisAxisType.None;
+
+        /// <summary>Whether a hold from a distance leaves this out there instead of bringing it to the hand.</summary>
+        internal bool HoldsInPlace => IsMotionLocked || (!LerpToHandOnPickup && !_gripAlignedHold);
 
         internal bool IsMotionLocked => constrainToAxis != BasisAxisType.None || hingeAxis != BasisAxisType.None;
 
