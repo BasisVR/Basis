@@ -417,6 +417,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             {
                 state.pointer.Curve.Track(state.input.BasisPointRaycaster.ray, Time.deltaTime);
             }
+            state.pointer.TrackGrab(state);
 
             BasisInteractableObject target = state.lastTarget;
             if (target != null && target.IsHoveredBy(state.input))
