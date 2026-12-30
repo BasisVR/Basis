@@ -43,7 +43,10 @@ namespace Basis.Framework.Tests
             driver = new BasisLocalCharacterDriver();
             player.LocalCharacterDriver = driver;
             LocalPlayerInstance.SetValue(null, player);
-            BasisDeviceManagement management = (BasisDeviceManagement)FormatterServices.GetUninitializedObject(typeof(BasisDeviceManagement));
+            GameObject managementObject = new GameObject("Device management");
+            managementObject.SetActive(false);
+            spawned.Add(managementObject);
+            BasisDeviceManagement management = managementObject.AddComponent<BasisDeviceManagement>(); // a component that Unity did not create counts as null
             management.AllInputDevices = new BasisObservableList<BasisInput>();
             management.CurrentMode = BasisConstants.OpenXRLoader;
             BasisDeviceManagement.Instance = management;

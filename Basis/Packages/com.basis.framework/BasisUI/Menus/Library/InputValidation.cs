@@ -209,7 +209,7 @@ namespace Basis.BasisUI
         public static void SplitUrlFragmentPassword(string rawUrl, string rawPassword, out string url, out string password)
         {
             url = StripSurroundingQuotes(rawUrl);
-            password = (rawPassword ?? string.Empty).Trim();
+            password = BasisEncryptionWrapper.RestoreGrantToken((rawPassword ?? string.Empty).Trim());
 
             int hashIndex = url.IndexOf('#');
             if (hashIndex < 0) return;
@@ -219,7 +219,7 @@ namespace Basis.BasisUI
 
             if (string.IsNullOrEmpty(password) && !string.IsNullOrEmpty(fragment))
             {
-                password = ResolveFragmentPassword(fragment);
+                password = BasisEncryptionWrapper.RestoreGrantToken(ResolveFragmentPassword(fragment));
             }
         }
 

@@ -876,11 +876,23 @@
     },
     {
       "key": "camera.video.status.refused",
-      "value": "This PC cannot write {0} at this size and rate. Videos save as AVI."
+      "value": "{0} did not work in a test at this size and rate. A recording tries again and saves as AVI only if that fails too."
     },
     {
       "key": "camera.video.status.switched",
       "value": "The {0} encoder stopped. The rest was saved as AVI."
+    },
+    {
+      "key": "camera.video.status.wentOn",
+      "value": "An encoder stopped. The video goes on in {0}."
+    },
+    {
+      "key": "camera.video.status.smaller",
+      "value": "This PC has no encoder for the chosen size. Videos are saved at {0} x {1}."
+    },
+    {
+      "key": "camera.video.status.reason",
+      "value": "Reason: {0}"
     },
     {
       "key": "camera.video.minuteSize",
@@ -1081,6 +1093,74 @@
     {
       "key": "camera.fieldOfView",
       "value": "Field Of View"
+    },
+    {
+      "key": "camera.lensFocalLength",
+      "value": "Lens Focal Length"
+    },
+    {
+      "key": "camera.lensFocalLength.description",
+      "value": "The full frame focal length for this field of view, or the one for the camera body's own film or sensor when it has one. The blur's Focal Length is separate."
+    },
+    {
+      "key": "camera.physicalCamera",
+      "value": "Physical Camera"
+    },
+    {
+      "key": "camera.physicalCamera.description",
+      "value": "Measures the lens like a real camera: the focal length counts for the width of the film, and the blur follows the lens and the film. Panini projection is not counted."
+    },
+    {
+      "key": "camera.physicalCamera.focus",
+      "value": "Aperture and Focus"
+    },
+    {
+      "key": "camera.filmFormat",
+      "value": "Film Format"
+    },
+    {
+      "key": "camera.filmFormat.description",
+      "value": "The size of the film or sensor behind the lens. The focal length stays, so a smaller format shows less of the scene."
+    },
+    {
+      "key": "camera.filmFormat.custom",
+      "value": "Custom"
+    },
+    {
+      "key": "camera.filmFormat.body",
+      "value": "This camera body has its own film or sensor."
+    },
+    {
+      "key": "camera.filmFormat.fullFrame",
+      "value": "Full Frame"
+    },
+    {
+      "key": "camera.filmFormat.super35",
+      "value": "Super 35"
+    },
+    {
+      "key": "camera.filmFormat.apsc",
+      "value": "APS-C"
+    },
+    {
+      "key": "camera.filmFormat.microFourThirds",
+      "value": "Micro 4/3"
+    },
+    {
+      "key": "camera.filmFormat.super16",
+      "value": "Super 16"
+    },
+    {
+      "key": "camera.filmFormat.film65",
+      "value": "65 mm"
+    },
+    {
+      "key": "camera.focusBreathing",
+      "value": "Focus Breathing"
+    },
+    {
+      "key": "camera.focusBreathing.description",
+      "value": "How much the picture narrows as the focus comes nearer. 100 % is a simple lens, 0 % a film lens that hides it. The field of view and the focal length are the ones for a far focus."
     },
     {
       "key": "camera.msaa",
@@ -1656,7 +1736,7 @@
     },
     {
       "key": "camera.motionBlur.description",
-      "value": "Smears the picture along its movement. A photo taken while everything holds still stays sharp."
+      "value": "Smears the picture along its movement. A photo taken while everything holds still stays sharp. With Physical Camera on, the angle beside the name is the shutter angle."
     },
     {
       "key": "camera.motionBlurClamp",
@@ -9697,7 +9777,7 @@
     },
     {
       "key": "settings.graphics.rtao.enable.tooltip",
-      "value": "Darken the creases and contact points on avatars, so a hand resting on an arm reads as touching it rather than floating over it. This only looks at avatars, local and remote - the world around them is not traced, which is what keeps it affordable. Costs real frame time, so it is off by default."
+      "value": "Darken the creases and contact points on avatars, so a hand resting on an arm reads as touching it rather than floating over it. When ray traced, this only looks at avatars, local and remote, unless \"Occlusion From\" is set to include the world. Leaving the world out keeps it affordable. Costs real frame time, so it is off by default."
     },
     {
       "key": "settings.graphics.rtao.mode",
@@ -9933,7 +10013,7 @@
     },
     {
       "key": "settings.graphics.gi.enable.tooltip",
-      "value": "Bounce light from everything on screen, avatars included, onto everything else. Expensive, especially in VR, so it is off by default. When off, worlds cannot switch it on for you."
+      "value": "Lets light bounce onto the world and avatars, from the sources picked under \"Bounce Light From\". Expensive, especially in VR, so it is off by default. When off, worlds cannot switch it on for you."
     },
     {
       "key": "settings.graphics.gi.mode",
@@ -11976,6 +12056,10 @@
       "value": "{0}, on the {1} stick. That stick no longer walks or turns forward and back."
     },
     {
+      "key": "settings.controls.joystickBind.status.boundSideways",
+      "value": "{0}, on the {1}. That stick no longer walks or turns sideways."
+    },
+    {
       "key": "settings.controls.joystickBind.status.unnamed",
       "value": "A slider"
     },
@@ -11998,6 +12082,42 @@
     {
       "key": "ui.joystickBind.hint.bound",
       "value": "On the {0} thumbstick — push forward and back to move it."
+    },
+    {
+      "key": "ui.joystickBind.connect",
+      "value": "Connect to Joystick"
+    },
+    {
+      "key": "ui.joystickBind.disconnect",
+      "value": "Remove Connection"
+    },
+    {
+      "key": "ui.joystickBind.accept",
+      "value": "Connect"
+    },
+    {
+      "key": "ui.joystickBind.stick.left",
+      "value": "Left Joystick"
+    },
+    {
+      "key": "ui.joystickBind.stick.right",
+      "value": "Right Joystick"
+    },
+    {
+      "key": "ui.joystickBind.direction",
+      "value": "Direction"
+    },
+    {
+      "key": "ui.joystickBind.direction.vertical",
+      "value": "Up / Down"
+    },
+    {
+      "key": "ui.joystickBind.direction.horizontal",
+      "value": "Left / Right"
+    },
+    {
+      "key": "ui.joystickBind.invert",
+      "value": "Invert"
     },
     {
       "key": "ui.hand.left",
@@ -13945,7 +14065,7 @@
     },
     {
       "key": "settings.developer.footPlacement",
-      "value": "Foot Placement"
+      "value": "Foot Placement Gizmo"
     },
     {
       "key": "settings.developer.interactionHover",

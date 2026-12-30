@@ -98,7 +98,7 @@ namespace Basis.Scripts.Networking
             {
                 string path = Path.Combine(Application.persistentDataPath, FileName);
                 SavedServerListWrapper wrapper = new SavedServerListWrapper { Entries = entries ?? new List<SavedServerEntry>() };
-                File.WriteAllText(path, JsonUtility.ToJson(wrapper, prettyPrint: true));
+                Basis.Scripts.Common.BasisDataStore.WriteAllTextAtomic(path, JsonUtility.ToJson(wrapper, prettyPrint: true));
             }
             catch (Exception ex)
             {

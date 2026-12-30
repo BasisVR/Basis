@@ -112,7 +112,7 @@ namespace Basis.Scripts.Rendering
         public static readonly BasisRangedSetting SurfaceCacheSpatialSampleCount = new("surfacecachespatialsamplecount", 8f, 1f, 8f, 0);
         public static readonly BasisRangedSetting SurfaceCacheSpatialRadius = new("surfacecachespatialradius", 1f, 0.1f, 4f, 2);
         public static readonly BasisRangedSetting SurfaceCacheLookupSampleCount = new("surfacecachelookupsamplecount", 16f, 0f, 16f, 0);
-        public static readonly BasisRangedSetting SurfaceCacheDenoisingPasses = new("surfacecachedenoisingpasses", 4f, 0f, 4f, 0);
+        public static readonly BasisRangedSetting SurfaceCacheDenoisingPasses = new("surfacecachedenoisingpasses", 3f, 0f, 4f, 0);
 
         public static readonly BasisChoiceSetting<int> SsrPreset = new("ssrpreset", new[] { "Fast", "Balanced", "High Quality", "Best Quality", Custom }, new[] { 0, 1, 2, 3, 4 }, 3);
         public static readonly BasisSettingsBinding<bool> SsrTransparents = new("ssrtransparents", new BasisPlatformDefault<bool>(true));
@@ -208,6 +208,8 @@ namespace Basis.Scripts.Rendering
                 gi.volumeResolution.value = SurfaceCacheVolumeResolution.Whole;
                 gi.volumeDistanceFallback.value = SurfaceCacheDistanceFallback.RawValue;
                 gi.lightTransportSampleCount.value = SurfaceCacheSampleCount.Whole;
+                // Every quality preset looks at two lamps per sample.
+                gi.lightTransportPunctualLightCandidateCount.value = SurfaceCacheSampleCount.Whole * 2;
                 gi.lightTransportWarmupSampleMultiplier.value = SurfaceCacheWarmUpMultiplier.Whole;
                 gi.lightTransportMultiBounce.value = SurfaceCacheMultiBounce.RawValue;
                 gi.lightTransportDefragCount.value = SurfaceCacheDefragCount.Whole;

@@ -17,6 +17,9 @@ namespace Basis.Scripts.BasisSdk.Interactions
         private bool _twoHanded, _welded;
         private Quaternion _leftOffset, _rightOffset, _aim;
 
+        protected override bool SwingsOnLine => false;
+        protected override bool CanBeHeldAway => !_twoHanded;
+
         public override void OnInteractStart(BasisInput input)
         {
             if (!_twoHanded && Join(input)) return;

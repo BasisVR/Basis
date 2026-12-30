@@ -137,6 +137,8 @@ namespace Basis.Scripts.Networking.Sync
             return (ushort)((s2 << 8) | s1);
         }
 
+        internal static bool IsKeyframe(byte[] buf, int length) => buf != null && length >= HeaderSize && length <= buf.Length && (buf[1] & FlagKeyframe) != 0;
+
         public static bool Deserialize(BasisSyncSchema schema, byte[] buf, int length, BasisSyncValues baseline, out byte seq, out bool keyframe, out ushort intervalMs)
         {
             seq = 0;
@@ -293,7 +295,8 @@ namespace Basis.Scripts.Networking.Sync
                 case BasisSyncPool.Continuous:
                     for (int c = 0; c < f.ContComponents; c++)
                     {
-                        if (!r.SkipBits(ContBits(schema, f.Offset + c))) return false;
+                        int ci = f.Offset + c;
+                        if (!TryDecodeCont(ref r, schema.QuantMode(ci), schema.QuantMin(ci), schema.QuantMax(ci), schema.QuantBits(ci), out _)) return false;
                     }
                     return true;
                 case BasisSyncPool.Rotation:

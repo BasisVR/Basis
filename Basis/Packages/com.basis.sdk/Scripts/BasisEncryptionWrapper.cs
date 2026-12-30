@@ -99,6 +99,16 @@ public static partial class BasisEncryptionWrapper
             return null;
         }
     }
+    /// <summary>An entered password as it is used: a key token that a text field or a chat cut is made whole, everything else is unchanged.</summary>
+    public static string RestoreGrantToken(string password)
+    {
+        if (string.IsNullOrEmpty(password) || !password.StartsWith(KeyGrantPrefix.Substring(1), StringComparison.Ordinal))
+        {
+            return password;
+        }
+        string token = KeyGrantPrefix[0] + password;
+        return GrantToken(GrantBytes(token)) == token ? token : password;
+    }
     private static byte[] GrantKeyFor(string token, byte[] salt, int outputBytes)
     {
         if (!grantCache.TryGetValue(token, out byte[] grant))

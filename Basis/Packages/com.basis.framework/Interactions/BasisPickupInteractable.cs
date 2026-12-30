@@ -83,7 +83,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
         /// <summary>
         /// Desktop-only zoom step in Unity units per mouse wheel tick.
         /// </summary>
-        [Tooltip("Unity units per scroll step")]
+        [Tooltip("Unity units per scroll step. In VR the thumbstick moves an object held at a distance by the same setting. 0 turns both off, for an object that a script elsewhere in the world steers with the stick")]
         public float DesktopZoopSpeed = 0.2f;
 
         /// <summary>
@@ -379,7 +379,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
         private const float FlightMaxDuration = 0.24f;
         private const float FlightSwingTimePerMetre = 0.09f;
         private const float FlightMaxSwingTime = 0.24f;
-        internal const float FlightNearDistance = 0.3f;
+        private const float FlightNearDistance = 0.3f;
         private float _flightDuration = lerpToHandDuration;
         private bool _steeredFlight;
         private bool _justLanded;
@@ -388,6 +388,15 @@ namespace Basis.Scripts.BasisSdk.Interactions
         private BasisGrabCurve _flightCurve;
         private Vector3 _flightBend;
         private Vector3 _flightPlayerStart;
+        private bool _comesToHand;
+        private bool _away;
+        private bool _stickPushed;
+        private bool _stickIsScripts;
+        private Vector3 _heldPoint;
+        private Vector3 _heldAim;
+        private Vector3 _heldLag;
+        private BasisHeldSwing _swing;
+        private int _swingFrame;
         private float _flightProgress;
         private bool _lerping;
         private bool _weldedHold;
@@ -412,8 +421,11 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
         private bool LerpsToHand => LerpToHandOnPickup && hingeAxis == BasisAxisType.None;
 
-        /// <summary>Whether a hold from a distance leaves this out there instead of bringing it to the hand.</summary>
-        internal bool HoldsInPlace => IsMotionLocked || (!LerpToHandOnPickup && !_gripAlignedHold);
+        /// <summary>Whether it may trail the hand while it is held at a distance.</summary>
+        protected virtual bool SwingsOnLine => HoldFollowsHand;
+
+        /// <summary>False while something else than one hand's beam decides where it is.</summary>
+        protected virtual bool CanBeHeldAway => true;
 
         internal bool IsMotionLocked => constrainToAxis != BasisAxisType.None || hingeAxis != BasisAxisType.None;
 
@@ -806,6 +818,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                         : Quaternion.Inverse(ActiveRotation) * (GetClosestPoint(inPos) - ActivePosition);
                     _hingeHandAngle = CurrentHingeAngle();
                     PlanFlight(input, ActivePosition, inPos + inRot * offsetPos);
+                    TakeHeldPoint(input, inPos, ActivePosition, ActiveRotation);
 
                     InputConstraint.Enabled = true;
                     PulseHighlight();
@@ -868,6 +881,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
                     InputConstraint.Enabled = false;
                     _lerping = false;
+                    LeaveHeldLine();
                     ReleaseFingerPose();
                     _weldedHold = false;
                     _gripAlignedHold = false;
@@ -1178,6 +1192,113 @@ namespace Basis.Scripts.BasisSdk.Interactions
             return _lerping && _steeredFlight;
         }
 
+        /// <summary>Remembers where the beam took hold of it. What comes to the hand is held where the hand is.</summary>
+        private void TakeHeldPoint(BasisInput input, Vector3 hand, Vector3 position, Quaternion rotation)
+        {
+            _comesToHand = (LerpsToHand || _gripAlignedHold) && constrainToAxis == BasisAxisType.None;
+            LeaveHeldLine();
+            if (_comesToHand)
+            {
+                _heldPoint = transform.InverseTransformPoint(position + rotation * _grabPoint);
+                return;
+            }
+            if (IsInHandReach(input) || !BasisPlayerInteract.TryGetTargetPoint(input, out Vector3 aimed))
+            {
+                aimed = hand;
+            }
+            _heldPoint = transform.InverseTransformPoint(GetClosestPoint(aimed));
+        }
+
+        private void LeaveHeldLine()
+        {
+            _away = false;
+            _stickPushed = false;
+            _stickIsScripts = false;
+            _swing.Stop();
+        }
+
+        /// <summary>A script of this object reads the stick of the hand that holds it: the stick is the script's until it is let go of.</summary>
+        public void LeaveStickToScript() => _stickIsScripts = true;
+
+        private Vector3 HeldOffset => Vector3.Scale(_heldPoint, transform.lossyScale);
+
+        /// <summary>
+        /// Where the beam holds this while it is held at a distance, and where the hand alone would have that point.
+        /// False for what is at the hand.
+        /// </summary>
+        internal bool TryGetHeldLine(out Vector3 end, out Vector3 aim)
+        {
+            end = _away ? transform.TransformPoint(_heldPoint) : default;
+            aim = _heldAim;
+            return _away;
+        }
+
+        /// <summary>How long the beam to a point of it is. On desktop a hold turns about the eye and the beam leaves the hand.</summary>
+        private static float BeamLength(Vector3 hand, Vector3 point, bool desktop) => Vector3.Distance(desktop ? DesktopHandWorldPosition : hand, point);
+
+        private bool StaysAway(float beam) => BasisHeldSwing.IsAway(beam, BasisPlayerInteract.AvatarScaledRange(1f), _away);
+
+        /// <summary>Lets it trail the hand on the end of the beam. A <paramref name="level"/> one does not tip with it.</summary>
+        private void Swing(Vector3 hand, float beam, Vector3 offset, bool level, ref Vector3 position, ref Quaternion rotation)
+        {
+            float give = BasisHeldSwing.Give;
+            if (give <= 0f)
+            {
+                _swing.Stop();
+                return;
+            }
+
+            Matrix4x4 player = BasisLocalPlayer.localToWorldMatrix;
+            Quaternion facing = player.rotation;
+            // Letting go reads the pose again in the same frame.
+            if (_swingFrame != Time.frameCount)
+            {
+                _swingFrame = Time.frameCount;
+                Vector3 origin = player.GetPosition();
+                Quaternion inverse = Quaternion.Inverse(facing);
+                _heldLag = _swing.Follow(inverse * (hand - origin), inverse * (_heldAim - origin), give, BasisPlayerInteract.AvatarScaledRange(1f), Time.deltaTime, beam);
+            }
+
+            Vector3 point = _heldAim + facing * _heldLag;
+            if (!level)
+            {
+                rotation = Quaternion.FromToRotation(_heldAim - hand, point - hand) * rotation;
+            }
+            position = point - rotation * offset;
+        }
+
+        /// <summary>The stick of the holding hand moves what it holds at a distance along the beam.</summary>
+        private void PollStick(BasisInputWrapper hand)
+        {
+            // One that has just reached the hand keeps the stick until it rests, or the player would walk off with it.
+            bool wanted = (_away || _stickPushed) && !_comesToHand && !_stickIsScripts && HoldFollowsHand && DesktopZoopSpeed > 0f;
+            _stickPushed = false;
+            if (!wanted || InputKey == BasisInputKey.Primary2DAxis || InputKey == BasisInputKey.Primary2DAxisClick)
+            {
+                return;
+            }
+
+            float push = BasisPanelJoystickBind.HeldPush(hand.Role, this, hand.Source.CurrentInputState.Primary2DAxisRaw);
+            _stickPushed = push != 0f;
+            // Over a menu the same stick scrolls.
+            if (!_stickPushed || BasisOneHanded.PointsAtUI(hand.Role))
+            {
+                return;
+            }
+
+            ref BasisConstraintSourceData source = ref InputConstraint.sources[0];
+            Vector3 held = source.positionOffset + source.rotationOffset * HeldOffset;
+            float distance = held.magnitude;
+            if (distance <= 1e-4f)
+            {
+                return;
+            }
+            float metre = BasisPlayerInteract.AvatarScaledRange(1f);
+            float max = DesktopZoopMaxDistance + BasisHeightDriver.FallbackHeightInMeters / 2f;
+            float next = BasisHeldSwing.Push(distance, push, DesktopZoopSpeed, DesktopZoopMinDistance, max, metre, Time.deltaTime);
+            source.positionOffset += held * (next / distance - 1f);
+        }
+
         internal static float FlightDuration(float metre, float distance)
         {
             return Mathf.Min(lerpToHandDuration + distance / metre * FlightTimePerMetre, FlightMaxDuration);
@@ -1273,6 +1394,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 {
                     _previousDistance = -1;
                 }
+                PollStick(interactingInput);
             }
 
             if (pollControls)
@@ -1329,6 +1451,8 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
             if (InputConstraint.Evaluate(out Vector3 pos, out Quaternion rot))
             {
+                Vector3 heldOffset = HeldOffset;
+                _heldAim = pos + rot * heldOffset;
                 if (hingeAxis != BasisAxisType.None)
                 {
                     bool forceHingeSnap = BasisSettingsDefaults.ForceRotationSnap.RawValue;
@@ -1336,6 +1460,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                         ? (forceHingeSnap ? BasisSettingsDefaults.RotationSnapDegrees.RawValue : rotationSnapDegrees) : 0f, out pos, out rot);
                     ApplyHeldPose(ref pos, ref rot);
                     CalculateVelocity(pos, rot);
+                    _away = StaysAway(BeamLength(inPos, pos + rot * heldOffset, inDesktop));
                     return;
                 }
 
@@ -1357,13 +1482,28 @@ namespace Basis.Scripts.BasisSdk.Interactions
                     pos += BasisGrabCurve.Offset(_flightBend, weight);
                 }
 
+                bool forceRotationSnap = BasisSettingsDefaults.ForceRotationSnap.RawValue;
+                bool rotationSnaps = enableRotationSnap || forceRotationSnap;
+                if (HoldFollowsHand)
+                {
+                    float beam = BeamLength(inPos, _heldAim, inDesktop);
+                    _away = CanBeHeldAway && (!_comesToHand || inDesktop) && !_lerping && StaysAway(beam);
+                    if (_away && SwingsOnLine)
+                    {
+                        Swing(inPos, beam, heldOffset, rotationSnaps, ref pos, ref rot);
+                    }
+                    else
+                    {
+                        _swing.Stop();
+                    }
+                }
+
                 bool forceGridSnap = BasisSettingsDefaults.ForceGridSnap.RawValue;
                 if (enableGridSnap || forceGridSnap)
                 {
                     pos = SnapPositionToGrid(pos, forceGridSnap ? BasisSettingsDefaults.GridSnapSize.RawValue : gridSnapSize);
                 }
-                bool forceRotationSnap = BasisSettingsDefaults.ForceRotationSnap.RawValue;
-                if (enableRotationSnap || forceRotationSnap)
+                if (rotationSnaps)
                 {
                     rot = SnapRotationToDegrees(rot, forceRotationSnap ? BasisSettingsDefaults.RotationSnapDegrees.RawValue : rotationSnapDegrees);
                 }
@@ -1376,6 +1516,10 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
                 ApplyHeldPose(ref pos, ref rot);
                 CalculateVelocity(pos, rot);
+                if (!HoldFollowsHand)
+                {
+                    _away = StaysAway(BeamLength(inPos, pos + rot * heldOffset, inDesktop));
+                }
                 if (_fingerWrapPending && !_lerping)
                 {
                     ApplyFingerWrap(interactingInput, pos, rot);

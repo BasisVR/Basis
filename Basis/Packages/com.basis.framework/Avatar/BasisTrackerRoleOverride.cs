@@ -184,7 +184,7 @@ namespace Basis.Scripts.Avatar
                     data.entries.Add(new OverrideEntry { id = kvp.Key, role = (int)kvp.Value });
                 }
                 string json = JsonUtility.ToJson(data, true);
-                File.WriteAllText(FilePath, json);
+                Basis.Scripts.Common.BasisDataStore.WriteAllTextAtomic(FilePath, json);
             }
             catch (Exception ex)
             {

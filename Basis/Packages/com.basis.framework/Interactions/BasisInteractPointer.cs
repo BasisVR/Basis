@@ -14,7 +14,6 @@ namespace Basis.Scripts.BasisSdk.Interactions
     public sealed class BasisInteractPointer
     {
         private const float DesktopDotOffAim = 0.6f;
-        private const float CarryMargin = 1.1f;
 
         private readonly BasisInput _input;
         private readonly BasisPointerVisual.Shared _shared;
@@ -23,9 +22,6 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
         private BasisInteractableObject _target;
         private bool _held;
-        private BasisInteractableObject _grabbed;
-        private Vector3 _grabbedAt;
-        private bool _carrying;
 
         public BasisInteractPointer(BasisInput input, BasisPointerVisual.Shared shared)
         {
@@ -41,23 +37,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
         public void Hide()
         {
             Track(null, false);
-            _carrying = false;
             _visual.Hide();
-        }
-
-        /// <summary>Keeps the spot a target was grabbed at. Call once a frame, whether or not anything is shown.</summary>
-        public void TrackGrab(in BasisInteractInput state)
-        {
-            BasisInteractableObject grabbed = state.lastTarget != null && state.lastTarget.IsInteractingWith(_input) ? state.lastTarget : null;
-            if (ReferenceEquals(grabbed, _grabbed))
-            {
-                return;
-            }
-            _grabbed = grabbed;
-            if (grabbed != null)
-            {
-                _grabbedAt = grabbed.transform.InverseTransformPoint(state.targetPoint);
-            }
         }
 
         public void Show(in BasisInteractInput state, bool desktopEye, bool showLine)
@@ -86,17 +66,22 @@ namespace Basis.Scripts.BasisSdk.Interactions
             bool reaching = lit && state.targetReach != BasisInteractReach.InHand;
             Vector3 flight = default;
             Vector3 flightBend = default;
+            Vector3 heldAim = default;
             BasisPickupInteractable pickup = held ? target as BasisPickupInteractable : null;
-            bool inPlace = pickup != null && pickup.HoldsInPlace;
-            bool flying = pickup != null && !inPlace && pickup.TryGetFlight(out flight, out flightBend);
-            Vector3 origin = BasisPointerVisual.BeamOrigin(_input.RaycastCoord.position, desktopEye);
-            Vector3 grabbedAt = inPlace ? target.transform.TransformPoint(_grabbedAt) : default;
-            float atHand = BasisPlayerInteract.AvatarScaledRange(BasisPickupInteractable.FlightNearDistance);
-            _carrying = inPlace && Vector3.Distance(origin, grabbedAt) > (_carrying ? atHand : atHand * CarryMargin);
-            if ((reaching || flying || _carrying) && showLine && (!desktopEye || BasisSettingsDefaults.GrabBeamDesktop.RawValue))
+            bool away = pickup != null && pickup.TryGetHeldLine(out flight, out heldAim);
+            bool flying = !away && pickup != null && pickup.TryGetFlight(out flight, out flightBend);
+            if ((reaching || flying || away) && showLine && (!desktopEye || BasisSettingsDefaults.GrabBeamDesktop.RawValue))
             {
-                Vector3 end = flying ? flight : _carrying ? grabbedAt : state.targetPoint;
-                if (flying)
+                Vector3 origin = BasisPointerVisual.BeamOrigin(_input.RaycastCoord.position, desktopEye);
+                Vector3 end = flying || away ? flight : state.targetPoint;
+                Vector3 aim = _input.RaycastCoord.rotation * Vector3.forward;
+                Vector3 start = BasisPlayerInteract.RayVisualStart(origin, origin + aim * Vector3.Distance(origin, end));
+                if (away)
+                {
+                    // It leaves the hand towards where the hand wants it and ends where it is.
+                    _visual.BendTowards(BasisHeldSwing.Give > 0f ? BasisMenuSwing.Bend(start, (heldAim - start).normalized, end) : Vector3.zero);
+                }
+                else if (flying)
                 {
                     _visual.SetBend(flightBend);
                 }
@@ -104,8 +89,6 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 {
                     _visual.BendTowards(Curve.Bend(Curve.TrailAt(end), Vector3.Distance(origin, end)));
                 }
-                Vector3 aim = _input.RaycastCoord.rotation * Vector3.forward;
-                Vector3 start = BasisPlayerInteract.RayVisualStart(origin, origin + aim * Vector3.Distance(origin, end));
                 _visual.DrawLine(_shared, _input.InteractionLineRenderer, start, end, eye, BasisRaycastLineCustomization.InteractionLineColor ?? BasisHighlightAccent.AtHand(target.Kind), color);
             }
             else

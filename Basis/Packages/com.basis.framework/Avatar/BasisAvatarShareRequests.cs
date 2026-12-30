@@ -74,8 +74,9 @@ namespace Basis.Scripts.Avatar
             waiting[url] = new List<ushort> { requester };
             string name = BasisNetworkPlayers.RemotePlayers.TryGetValue(requester, out BasisRemotePlayer remote) && remote != null ? remote.SafeDisplayName : null;
             if (string.IsNullOrWhiteSpace(name)) name = BasisLocalization.Get("network.avatarRequest.someone");
-            if (!BasisNotificationCenter.RouteToNotifications && !BasisMainMenu.Instance) BasisMainMenu.Open();
-            BasisMenuDialoguePanel.CreateNew(BasisLocalization.Get("network.avatarRequest.title"), BasisLocalization.Get("network.avatarRequest.body", name), BasisLocalization.Get("network.avatarShare.accept"), BasisLocalization.Get("network.avatarShare.deny"), share =>
+            bool parked = BasisNotificationCenter.RouteToNotifications;
+            if (!parked && !BasisMainMenu.Instance) BasisMainMenu.Open();
+            BasisMenuDialoguePanel panel = BasisMenuDialoguePanel.CreateNew(BasisLocalization.Get("network.avatarRequest.title"), BasisLocalization.Get("network.avatarRequest.body", name), BasisLocalization.Get("network.avatarShare.accept"), BasisLocalization.Get("network.avatarShare.deny"), share =>
             {
                 if (!waiting.TryGetValue(url, out List<ushort> requesters)) return;
                 waiting.Remove(url);
@@ -88,6 +89,14 @@ namespace Basis.Scripts.Avatar
                 declined.Add(url);
                 foreach (ushort id in requesters) BasisAvatarHostClient.AnswerShare(id, url, null);
             }, true, BasisPanelSeverity.Caution);
+            if (panel == null && !parked && waiting.TryGetValue(url, out List<ushort> unasked))
+            {
+                waiting.Remove(url);
+                foreach (ushort id in unasked)
+                {
+                    BasisAvatarHostClient.AnswerShare(id, url, null);
+                }
+            }
         }
         private static async Task ServeAsync(string url, List<ushort> requesters)
         {

@@ -9,7 +9,7 @@ namespace Basis.BasisUI
 {
     public sealed class BasisPerformanceRow : MonoBehaviour
     {
-        private const float NameShare = 0.44f;
+        private const float NameShare = 0.5f;
         private const float Indent = 24f;
         private const float ArrowWidth = 32f;
         private const float MsWidth = 116f;
@@ -21,6 +21,8 @@ namespace Basis.BasisUI
         private const float ZeroAlpha = 0.55f;
         private const float CollapsedArrowAngle = 90f;
         private const float MinFontShare = 0.6f;
+        private const float LinkRoom = 150f;
+        private const float LinkFontShare = 0.85f;
         private const string ArrowGlyph = "\u25bc";
         private const int Unknown = -1;
 
@@ -37,6 +39,7 @@ namespace Basis.BasisUI
         private Image _fill;
         private Image _markEdge;
         private RectTransform _rows;
+        private BasisSettingLink _link;
         private Color _textColor;
         private Color _mark;
         private int _depth;
@@ -49,6 +52,8 @@ namespace Basis.BasisUI
         public float Ms { get; private set; }
         public float Fill => _scaleMs > 0f ? Mathf.Clamp01(Ms / _scaleMs) : 0f;
         public bool Marked { get; private set; }
+        /// <summary>The setting that lowers this row, null while none is named.</summary>
+        public BasisSettingLink Link => _link != null && _link.gameObject.activeSelf ? _link : null;
         public bool Expanded => _rows != null && _rows.gameObject.activeSelf;
 
         public static float ScaleMs(double targetMs, double frameMs) => (float)(targetMs > 0.0 ? targetMs : Math.Max(0.0, frameMs));
@@ -82,7 +87,54 @@ namespace Basis.BasisUI
             if (!string.Equals(_name.text, text, StringComparison.Ordinal))
             {
                 _name.text = text;
+                PlaceLink();
             }
+        }
+
+        /// <summary>Names the setting that lowers this row behind the row's own name, as a link to it.</summary>
+        public void ShowLink(string text, string help, Action go)
+        {
+            if (_link == null)
+            {
+                _link = BasisSettingLink.Create(_line, _reference, LinkFontShare, ChildHeight);
+            }
+
+            _link.Lead(text, help, go);
+            _link.gameObject.SetActive(true);
+            PlaceLink();
+        }
+
+        public void HideLink()
+        {
+            if (Link != null)
+            {
+                _link.gameObject.SetActive(false);
+                PlaceLink();
+            }
+        }
+
+        private void OnRectTransformDimensionsChange() => PlaceLink();
+
+        // The name goes first and the link has what is left before the bar, but never less than LinkRoom.
+        private void PlaceLink()
+        {
+            if (_link == null)
+            {
+                return;
+            }
+
+            float left = _depth * Indent + ArrowWidth, right = ((RectTransform)transform).rect.width * NameShare - Gap, room = right - left, name = room;
+            if (Link != null)
+            {
+                float whole = Mathf.Ceil(_name.GetPreferredValues(_name.text, float.PositiveInfinity, float.PositiveInfinity).x);
+                name = Mathf.Max(0f, Mathf.Min(whole, room - Gap - LinkRoom));
+                RectTransform link = (RectTransform)_link.transform;
+                link.anchorMin = Vector2.zero;
+                link.anchorMax = new Vector2(0f, 1f);
+                link.offsetMin = new Vector2(left + name + Gap, 0f);
+                link.offsetMax = new Vector2(Mathf.Max(left + name + Gap, right), 0f);
+            }
+            _name.rectTransform.offsetMax = new Vector2(name - room - Gap, 0f);
         }
 
         public RectTransform Foldable(bool open, Action<bool> toggled)

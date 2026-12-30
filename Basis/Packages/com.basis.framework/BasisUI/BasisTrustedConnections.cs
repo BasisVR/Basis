@@ -72,7 +72,7 @@ namespace Basis.BasisUI
                 {
                     data.entries.Add(new Entry { uuid = kv.Key, policy = kv.Value.ToString() });
                 }
-                File.WriteAllText(FilePath, JsonUtility.ToJson(data, true));
+                Basis.Scripts.Common.BasisDataStore.WriteAllTextAtomic(FilePath, JsonUtility.ToJson(data, true));
             }
             catch (Exception ex)
             {

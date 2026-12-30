@@ -143,6 +143,41 @@ namespace Basis.Tests.UI
             Assert.That(password, Is.EqualTo("hunter2"));
         }
 
+        private static string KeyToken()
+        {
+            byte[] grant = new byte[2 + 2 * BasisEncryptionWrapper.GrantEntryBytes];
+            grant[0] = 2;
+            for (int i = 2; i < grant.Length; i++)
+            {
+                grant[i] = (byte)(i * 7);
+            }
+            return BasisEncryptionWrapper.GrantToken(grant);
+        }
+
+        [Test]
+        public void SplitUrlFragmentPassword_MakesACutKeyTokenWhole()
+        {
+            string token = KeyToken(), cut = token.Substring(1);
+            foreach (string entered in new[] { cut, token, "  " + cut + "\n" })
+            {
+                InputValidation.SplitUrlFragmentPassword("https://example.com/thing.bee", entered, out _, out string typed);
+                Assert.That(typed == token, Is.True, "typed or pasted into the field");
+            }
+            InputValidation.SplitUrlFragmentPassword("https://example.com/thing.bee#" + cut, string.Empty, out _, out string linked);
+            Assert.That(linked == token, Is.True, "behind the address");
+        }
+
+        [Test]
+        public void SplitUrlFragmentPassword_LeavesPasswordsThatOnlyResembleAKeyTokenAlone()
+        {
+            string cut = KeyToken().Substring(1), start = BasisEncryptionWrapper.KeyGrantPrefix.Substring(1);
+            foreach (string password in new[] { start, start + "hunter2", start + "AQID", cut.Substring(0, cut.Length - 4), cut + "AAAA", cut.Insert(start.Length, " "), "x" + cut, cut.ToUpperInvariant(), BasisEncryptionWrapper.KeyRequestPrefix.Substring(1) + "1" })
+            {
+                InputValidation.SplitUrlFragmentPassword("https://example.com/thing.bee", password, out _, out string result);
+                Assert.That(result == password, Is.True);
+            }
+        }
+
         [TestCase('"')]
         [TestCase('\u201C')]
         [TestCase('\u201D')]

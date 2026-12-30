@@ -71,7 +71,7 @@ public class BasisBuildDialogAndSettings : IPreprocessBuildWithReport
         // 2) Force CoreCLR-only targets
         if (CoreClrOnlyTargets.Contains(target))
         {
-            SetBackendIfNeeded(namedBuildTarget, currentBackend, IsLinuxArm64(target) ? ScriptingImplementation.IL2CPP : ScriptingImplementation.CoreCLR);
+            SetLinuxBackend(namedBuildTarget);
             return;
         }
 
@@ -107,6 +107,12 @@ public class BasisBuildDialogAndSettings : IPreprocessBuildWithReport
         }
 
         SetBackendIfNeeded(namedBuildTarget, currentBackend, desired);
+    }
+
+    /// <summary>CoreCLR has no Linux player for Arm64, that one is built with IL2CPP.</summary>
+    internal static void SetLinuxBackend(UnityEditor.Build.NamedBuildTarget namedBuildTarget)
+    {
+        SetBackendIfNeeded(namedBuildTarget, PlayerSettings.GetScriptingBackend(namedBuildTarget), IsLinuxArm64(BuildTarget.StandaloneLinux64) ? ScriptingImplementation.IL2CPP : ScriptingImplementation.CoreCLR);
     }
 
     private static void BumpVersionsIfNeeded(BuildTarget target)

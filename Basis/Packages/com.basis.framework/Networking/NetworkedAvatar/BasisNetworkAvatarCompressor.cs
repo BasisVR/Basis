@@ -99,6 +99,8 @@ namespace Basis.Scripts.Networking.NetworkedAvatar
         static double sLastSentTime;
         static bool sHasLastSent;
         public static double IdleHeartbeatSeconds = BasisAvatarIdleSuppression.DefaultHeartbeatSeconds;
+        /// <summary>A direct link counts as dead after 1.5 s without a packet, so a still player sends more often while one is up.</summary>
+        public const double DirectLinkHeartbeatSeconds = 0.5;
 
         // Deadband suppression: RAW (pre-quantization) values of the last frame actually sent,
         // flattened into one float[]. VR sensor noise crosses quantization steps every frame, so
@@ -241,6 +243,7 @@ namespace Basis.Scripts.Networking.NetworkedAvatar
             bool p2pTopologyChanged = p2pSessions != sLastP2PSessionCount;
             sLastP2PSessionCount = p2pSessions;
             if (p2pTopologyChanged) sUplinkForceKeyframe = true;
+            double heartbeatSeconds = p2pSessions > 0 ? System.Math.Min(IdleHeartbeatSeconds, DirectLinkHeartbeatSeconds) : IdleHeartbeatSeconds;
 
             bool mustSend = p2pTopologyChanged || BasisAvatarIdleSuppression.ShouldSend(
                     transmitter.storedAvatarData.LASM.array,
@@ -250,11 +253,11 @@ namespace Basis.Scripts.Networking.NetworkedAvatar
                     linkedChanged,
                     timeAsDouble,
                     sLastSentTime,
-                    IdleHeartbeatSeconds);
+                    heartbeatSeconds);
             if (mustSend && !p2pTopologyChanged && DeadbandSuppression
                 && !hasAdditional && !linkedChanged && sHasLastSent
                 && sRawCaptured && sHasRawLastSent
-                && timeAsDouble - sLastSentTime < IdleHeartbeatSeconds
+                && timeAsDouble - sLastSentTime < heartbeatSeconds
                 && RawPoseWithinDeadband())
             {
                 mustSend = false;

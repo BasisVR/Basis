@@ -164,7 +164,7 @@ public static partial class BasisPlayerSettingsManager
         {
             cache[key] = settings;
             string json = JsonUtility.ToJson(settings, false);
-            await BasisTasks.Run(() => File.WriteAllText(path, json));
+            await BasisTasks.Run(() => Basis.Scripts.Common.BasisDataStore.WriteAllTextAtomic(path, json));
         }
         finally
         {

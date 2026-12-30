@@ -96,7 +96,7 @@ namespace Basis.BasisUI
                 TrustedUrlData data = new TrustedUrlData();
                 data.urls.AddRange(_userUrls);
                 string json = JsonUtility.ToJson(data, true);
-                File.WriteAllText(FilePath, json);
+                Basis.Scripts.Common.BasisDataStore.WriteAllTextAtomic(FilePath, json);
             }
             catch (Exception e)
             {

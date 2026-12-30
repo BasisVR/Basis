@@ -27,6 +27,8 @@ namespace Basis.Scripts.Networking.Sync
         // sliding out of its stale timeline. Kept above the server's slowest distance-reduced send rate
         // (2.55 s stock) so legitimately slow far-object streams still interpolate smoothly.
         private const double MaxPlayableWindowSeconds = 3.0;
+        // A keyframe the sequence window refuses is taken after this long without an accepted packet: the copy missed half the byte's range.
+        internal const double ResyncSilenceSeconds = 2.0;
 
         private sealed class SyncFrame
         {
@@ -58,6 +60,7 @@ namespace Basis.Scripts.Networking.Sync
         private double _interpTime;
 
         private byte _highestSeq;
+        private double _lastTakenAt;
         private byte _sortRef;
         private int _seenPackets;
         private bool _hasKeyframe;
@@ -131,6 +134,7 @@ namespace Basis.Scripts.Networking.Sync
         public float InterpTime => _next != null ? (float)_interpTime : 0f;
         public BasisSyncValues CurrentValues => _current != null ? _current.Values : null;
         public BasisSyncValues NextValues => _next != null ? _next.Values : (_current != null ? _current.Values : null);
+        public BasisSyncValues LatestValues => _current != null ? _baseline : null;
         public int BufferedFrameCount => _staged.Count;
         public float DynamicDepth => _dynamicDepth;
         public float BytesPerSecond => _bytesPerSecond;
@@ -188,13 +192,18 @@ namespace Basis.Scripts.Networking.Sync
                 {
                     RawPacket rp = _arrived[i];
 
+                    bool resync = false;
                     if (_seenPackets != 0)
                     {
                         byte fwd = (byte)(rp.Seq - _highestSeq);
                         if (fwd == 0 || fwd >= 128)
                         {
-                            ReturnRaw(rp);
-                            continue;
+                            resync = fwd != 0 && BasisSyncCodec.IsKeyframe(rp.Bytes, rp.Len) && _floorClock - _lastTakenAt > ResyncSilenceSeconds;
+                            if (!resync)
+                            {
+                                ReturnRaw(rp);
+                                continue;
+                            }
                         }
                     }
 
@@ -213,6 +222,7 @@ namespace Basis.Scripts.Networking.Sync
 
                     _highestSeq = seq;
                     _seenPackets = 1;
+                    _lastTakenAt = _floorClock;
 
                     double interval = intervalMs > 0 ? intervalMs / 1000.0 : DefaultInterval;
                     if (!_serverClockSeeded)
@@ -231,7 +241,7 @@ namespace Basis.Scripts.Networking.Sync
                     frame.Interval = interval;
                     frame.ServerTime = _serverClock;
 
-                    if (_teleportEnabled && _haveLastCont && _teleportCount > 0 && ContJumpSq(frame.Values.Cont) > _teleportThresholdSq)
+                    if (resync || (_teleportEnabled && _haveLastCont && _teleportCount > 0 && ContJumpSq(frame.Values.Cont) > _teleportThresholdSq))
                     {
                         SnapTo(frame);
                     }

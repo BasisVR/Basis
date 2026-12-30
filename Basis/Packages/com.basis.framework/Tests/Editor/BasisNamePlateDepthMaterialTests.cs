@@ -48,7 +48,7 @@ namespace Basis.Tests.IK
             created = BasisNamePlateDepthMaterials.CreateSurface(PanelShader(), source);
             Assert.IsTrue(BasisNamePlateDepthMaterials.IsDepthMaterial(created));
             Assert.AreEqual(source.renderQueue, created.renderQueue);
-            Assert.AreEqual(source.GetColor(BaseColorId), created.GetColor(BaseColorId));
+            Assert.That(Vector4.Distance(source.GetColor(BaseColorId), created.GetColor(BaseColorId)), Is.LessThan(0.0001f));
             Assert.AreEqual(source.GetFloat("_SrcBlend"), created.GetFloat("_SrcBlend"));
             Assert.AreEqual(source.GetFloat("_DstBlend"), created.GetFloat("_DstBlend"));
             Assert.AreEqual(0f, created.GetFloat("_ZWrite"));

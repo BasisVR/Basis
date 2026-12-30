@@ -183,6 +183,10 @@ namespace Basis.BasisUI
         {
             base.OnComponentUsed();
             SetValue(ToggleComponent != null && ToggleComponent.isOn);
+            if (Expanded)
+            {
+                SettingsProviderBottleneckHints.HeaderOpened(this);
+            }
         }
 
         public void SetTitle(string title)

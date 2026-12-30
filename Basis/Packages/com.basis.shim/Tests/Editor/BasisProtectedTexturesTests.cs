@@ -213,6 +213,21 @@ namespace Basis.Tests.Sync
             Assert.IsTrue(BasisProtectedTextures.IsProtected(destination));
         }
         [Test]
+        public void MaterialBlit_CarriesProtectionOfTheMaterialsOwnTextures()
+        {
+            RenderTexture plain = Target(), held = Target(), destination = Target();
+            Material material = Own(new Material(Shader.Find("Unlit/Transparent Cutout")));
+            material.mainTexture = held;
+            MethodInfo blit = Redirect(Box(typeof(CilboxSceneBasis)), typeof(Graphics), "Blit", typeof(Texture), typeof(RenderTexture), typeof(Material), typeof(int));
+            blit.Invoke(null, new object[] { plain, destination, material, 0 });
+            Assert.IsFalse(BasisProtectedTextures.IsProtected(destination));
+            material.mainTexture = held;
+            BasisProtectedTextures.Protect(held);
+            Assert.IsFalse(BasisProtectedTextures.Showing);
+            blit.Invoke(null, new object[] { plain, destination, material, 0 });
+            Assert.IsTrue(BasisProtectedTextures.IsProtected(destination));
+        }
+        [Test]
         public void AsyncReadback_OfAProtectedTexture_ReturnsBlankPixels()
         {
             if (!SystemInfo.supportsAsyncGPUReadback)

@@ -61,6 +61,10 @@ public static class BasisHeadlessBuild
             PropertyInfo linuxArchitecture = BasisBuildDialogAndSettings.LinuxArchitectureProperty ?? throw new BuildFailedException("Linux build support is not installed in this editor.");
             linuxArchitecture.SetValue(null, (OSArchitecture)ParseLinuxArchitecture(linuxArchitectureArg));
             Debug.Log($"[BasisHeadlessBuild] Linux architecture(set)={linuxArchitecture.GetValue(null)}");
+            // Before the Addressables build, which refuses a backend the architecture has no player for.
+            NamedBuildTarget namedTarget = standaloneSubtarget == StandaloneBuildSubtarget.Server ? NamedBuildTarget.Server : NamedBuildTarget.Standalone;
+            BasisBuildDialogAndSettings.SetLinuxBackend(namedTarget);
+            Debug.Log($"[BasisHeadlessBuild] Scripting backend(set)={PlayerSettings.GetScriptingBackend(namedTarget)}");
         }
         Debug.Log($"[BasisHeadlessBuild] activeBuildTarget(after)={EditorUserBuildSettings.activeBuildTarget}");
         Debug.Log($"[BasisHeadlessBuild] standaloneBuildSubtarget(set)={EditorUserBuildSettings.standaloneBuildSubtarget}");

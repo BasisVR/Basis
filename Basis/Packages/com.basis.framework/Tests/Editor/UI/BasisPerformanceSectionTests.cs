@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Basis.BasisUI;
 using Basis.Scripts.Drivers;
 using NUnit.Framework;
@@ -67,6 +68,71 @@ namespace Basis.Tests.UI
         }
 
         [Test]
+        public void TheLimitingSidesSettingsAreNamed_AndClickingOneOpensItsSection()
+        {
+            BuildPage();
+            Show(BasisFrameBottleneckKind.Balanced, main: 9, render: 3, gpu: 9);
+            Assert.That(SettingsProviderFrameBottleneck.Links.Count, Is.Zero);
+
+            BuildPage();
+            Show(BasisFrameBottleneckKind.Gpu, main: 5, render: 4, gpu: 20);
+            BasisSettingLinkList links = SettingsProviderFrameBottleneck.Links;
+            Assert.That(links.Count, Is.EqualTo(SettingsProviderBottleneckLinks.Listed));
+            Assert.That(links[0].Text, Is.EqualTo(BasisLocalization.Get("settings.graphics.renderScale")));
+            Assert.That(links[0].Help, Does.EndWith(links[0].Text).And.Not.EqualTo(links[0].Text));
+            Assert.That(Row(BasisSettingsDefaults.RenderResolution), Is.Null, "its section is still closed and its rows unmade");
+
+            links[0].Press();
+            PanelComponent row = Row(BasisSettingsDefaults.RenderResolution);
+            Assert.That(row, Is.Not.Null);
+            Assert.That(PanelSectionToggle.GetOwningSection(row.transform).Expanded, Is.True);
+
+            Assert.That(links.More, Is.Not.Null);
+            links.More.Press();
+            Assert.That(links.More, Is.Null);
+            Assert.That(links.Count, Is.GreaterThan(SettingsProviderBottleneckLinks.Listed + 1));
+
+            BuildPage();
+            Show(BasisFrameBottleneckKind.Cpu, main: 20, render: 4, gpu: 5);
+            Assert.That(SettingsProviderFrameBottleneck.Links[0].Text, Is.EqualTo(BasisLocalization.Get("settings.general.avatarRange")));
+        }
+
+        [Test]
+        public void EveryLinkLeadsToALitRowOfTheGraphicsPage()
+        {
+            FieldInfo built = typeof(SettingsProviderBottleneckHints).GetField("_table", BindingFlags.NonPublic | BindingFlags.Static);
+            BuildPage();
+            SettingsProviderBottleneckHints.Bind(_page);
+            Dictionary<string, BasisFrameCostSide> table = (Dictionary<string, BasisFrameCostSide>)built.GetValue(null);
+            foreach (BasisFrameCostSide side in new[] { BasisFrameCostSide.Cpu, BasisFrameCostSide.Gpu })
+            {
+                foreach (SettingsProviderBottleneckLinks.Link link in SettingsProviderBottleneckLinks.For(side))
+                {
+                    foreach (SettingsProviderBottleneckLinks.Target target in link.Targets)
+                    {
+                        Assert.That(BasisLocalization.Get(target.TitleKey), Is.Not.EqualTo(target.TitleKey));
+                        if (!target.Always)
+                        {
+                            continue; // A package brings and lights it.
+                        }
+                        Assert.That(table.TryGetValue(target.Key, out BasisFrameCostSide lit) && (lit & side) != 0, Is.True, target.Key);
+                        if (link == SettingsProviderBottleneckLinks.Foveation)
+                        {
+                            continue; // Only there with a headset.
+                        }
+                        PanelComponent row = BasisPanelSearch.RevealControl(_page.ContentParent, control => control.BoundSettingKey == target.Key);
+                        Assert.That(row, Is.Not.Null, target.Key);
+                        List<PanelSectionToggle> chain = new List<PanelSectionToggle>();
+                        PanelSectionToggle.GetSectionChain(PanelSectionToggle.GetOwningSection(row.transform), chain);
+                        Assert.That(chain.ConvertAll(section => section.Descriptor.Title), Is.EqualTo(Array.ConvertAll(target.Sections, key => BasisLocalization.Get(key))), target.Key);
+                    }
+                }
+            }
+            Assert.That(SettingsProviderBottleneckLinks.GpuParts, Has.Length.EqualTo(BasisPerformanceBarData.GpuSegmentCount));
+            Assert.That(SettingsProviderBottleneckLinks.CpuParts, Has.Length.EqualTo(BasisPerformanceBarData.CpuSegmentCount));
+        }
+
+        [Test]
         public void EveryVerdictHasItsOwnSentence()
         {
             HashSet<string> keys = new HashSet<string>();
@@ -94,6 +160,21 @@ namespace Basis.Tests.UI
             Assert.That(BasisPerformanceRow.MsText(1.234f), Is.EqualTo("1.23 ms"));
             Assert.That(BasisPerformanceRow.MsText(float.NaN), Is.EqualTo("0.00 ms"));
         }
+
+        private PanelElementDescriptor _page;
+
+        private void BuildPage()
+        {
+            for (int i = _host.childCount - 1; i >= 0; i--)
+            {
+                UnityEngine.Object.DestroyImmediate(_host.GetChild(i).gameObject);
+            }
+            _page = PanelTabPage.CreateVertical(_host).Descriptor;
+            Basis.BasisUI.SettingsProvider.BuildGraphicsPage(_page.ContentParent);
+        }
+
+        private PanelComponent Row(IBasisSettingsBinding binding) =>
+            Array.Find(_page.GetComponentsInChildren<PanelComponent>(true), row => row.BoundSettingKey == binding.BindingKey);
 
         private void Build(bool developer)
         {

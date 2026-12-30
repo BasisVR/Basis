@@ -1,124 +1,184 @@
-using Unity.Scripting.LifecycleManagement;
 using System.Reflection;
-using System.Runtime.Serialization;
 using Basis.BasisUI;
 using Basis.Scripts.TransformBinders.BoneControl;
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Basis.Tests.UI
 {
     /// <summary>
-    /// A thumbstick handed to a settings slider must stop driving the player.
+    /// A thumbstick handed to a slider must move that slider and nothing else.
     ///
-    /// <para>The gate used to drop only forward/back, which left the same stick strafing through
-    /// <c>MovementVector.x</c> and turning through <c>Rotation.x</c> — snap turn reads that axis
-    /// and so was never suppressed at all — and left <c>IsLocomoting</c> true for the length of a
-    /// sweep, which is what unplants the feet. A stick is never pushed exactly forward, so every
-    /// sweep leaked some of it.</para>
+    /// <para>A stick is never pushed exactly forward, so a push belongs to the direction it starts
+    /// in until the stick is back at centre: none of a sweep reaches <c>MovementVector</c> or
+    /// <c>Rotation</c>, where it would strafe, turn or unplant the feet, and a push in the free
+    /// direction still walks or turns.</para>
     ///
-    /// <para>Driven by reflection: the bind's state and the dispatch role are both private, and
-    /// the alternative is standing up a local player, a device and a live panel to assert one
-    /// axis. Both are restored in teardown so the statics do not leak into other fixtures.</para>
+    /// <para>The dispatch role is private, and the alternative is standing up a local player and a
+    /// device to assert one axis.</para>
     /// </summary>
     [NoAutoStaticsCleanup]
     public class BasisJoystickBindLocomotionTests
     {
         private const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Static;
+        private const BasisBoneTrackedRole Left = BasisBoneTrackedRole.LeftHand, Right = BasisBoneTrackedRole.RightHand;
 
-        private static readonly FieldInfo BindingField = typeof(BasisPanelJoystickBind).GetField("_binding", Private);
-        private static readonly FieldInfo RoleField = typeof(BasisPanelJoystickBind).GetField("_role", Private);
         private static readonly FieldInfo DispatchRoleField = typeof(BasisActionDriver).GetField("s_DispatchRole", Private);
         private static readonly MethodInfo LocomotionAxisMethod = typeof(BasisActionDriver).GetMethod("LocomotionAxis", Private);
 
-        private object _savedBinding;
-        private object _savedRole;
         private object _savedDispatchRole;
+        private float _now;
+
+        private sealed class Dial : BasisJoystickTarget
+        {
+            public float Value = 5f;
+            public int Written;
+            public bool Usable = true, Alive = true;
+            public override string Label => "Dial";
+            public override bool IsAlive => Alive;
+            public override bool CanMove => Usable;
+            public override float Current => Value;
+            public override bool IsSameAs(BasisJoystickTarget other) => ReferenceEquals(this, other);
+            public override bool TryReadRange(out float min, out float max, out bool wholeNumbers)
+            {
+                min = 0f;
+                max = 10f;
+                wholeNumbers = false;
+                return true;
+            }
+            public override void Begin()
+            {
+            }
+            public override void Move(float value, bool notify) => Value = value;
+            public override void End(float value)
+            {
+                Value = value;
+                Written++;
+            }
+        }
 
         [SetUp]
         public void SetUp()
         {
-            Assert.That(BindingField, Is.Not.Null, "BasisPanelJoystickBind._binding was renamed; this test needs updating.");
-            Assert.That(RoleField, Is.Not.Null, "BasisPanelJoystickBind._role was renamed; this test needs updating.");
             Assert.That(DispatchRoleField, Is.Not.Null, "BasisActionDriver.s_DispatchRole was renamed; this test needs updating.");
             Assert.That(LocomotionAxisMethod, Is.Not.Null, "BasisActionDriver.LocomotionAxis was renamed; this test needs updating.");
-
-            _savedBinding = BindingField.GetValue(null);
-            _savedRole = RoleField.GetValue(null);
             _savedDispatchRole = DispatchRoleField.GetValue(null);
+            _now = 1f;
+            BasisPanelJoystickBind.Clear();
         }
 
         [TearDown]
         public void TearDown()
         {
-            BindingField.SetValue(null, _savedBinding);
-            RoleField.SetValue(null, _savedRole);
+            BasisPanelJoystickBind.Clear();
+            DispatchedAxis(Left, Vector2.zero);
+            DispatchedAxis(Right, Vector2.zero);
             DispatchRoleField.SetValue(null, _savedDispatchRole);
-        }
-
-        /// <summary>
-        /// Puts a bind on <paramref name="role"/> without a slider, a device, or a loaded settings
-        /// store behind it. The binding is left unconstructed on purpose: what is under test only
-        /// asks whether a stick is spoken for, and building a real one would pull the settings
-        /// system into a fixture that has nothing to do with it.
-        /// </summary>
-        private static void BindStickTo(BasisBoneTrackedRole role)
-        {
-            BindingField.SetValue(null, FormatterServices.GetUninitializedObject(BindingField.FieldType));
-            RoleField.SetValue(null, role);
         }
 
         private static Vector2 DispatchedAxis(BasisBoneTrackedRole role, Vector2 axis)
         {
             DispatchRoleField.SetValue(null, role);
-            return (Vector2)LocomotionAxisMethod.Invoke(null, new object[] { axis });
+            return (Vector2)LocomotionAxisMethod.Invoke(null, new object[] { axis, axis });
+        }
+
+        /// <summary>Ten frames of a hundredth of a second.</summary>
+        private void Push(BasisBoneTrackedRole role, Vector2 stick)
+        {
+            for (int Index = 0; Index < 10; Index++)
+            {
+                _now += 0.01f;
+                BasisPanelJoystickBind.Advance(hand => hand == role ? stick : Vector2.zero, 0.01f, _now);
+            }
         }
 
         [Test]
         public void AnUnboundStickIsPassedThrough()
         {
-            BindingField.SetValue(null, null);
-
             Vector2 pushed = new Vector2(0.4f, 0.9f);
-            Assert.That(DispatchedAxis(BasisBoneTrackedRole.LeftHand, pushed), Is.EqualTo(pushed));
+            Assert.That(DispatchedAxis(Left, pushed), Is.EqualTo(pushed));
         }
 
         [Test]
-        public void ABoundStickDrivesNothing()
+        public void ASweepDrivesNothingElse()
         {
-            BindStickTo(BasisBoneTrackedRole.LeftHand);
+            BasisPanelJoystickBind.Bind(new Dial(), Left);
 
-            // A real sweep: pushed forward to move the value, with the sideways wobble a thumb
-            // always adds. Every component of it has to be dropped, not just the forward one.
-            Assert.That(DispatchedAxis(BasisBoneTrackedRole.LeftHand, new Vector2(0.3f, 0.9f)), Is.EqualTo(Vector2.zero));
+            // Pushed forward to move the value, with the sideways wobble a thumb always adds, all
+            // the way back to centre.
+            Assert.That(DispatchedAxis(Left, new Vector2(0.3f, 0.9f)), Is.EqualTo(Vector2.zero));
+            Assert.That(DispatchedAxis(Left, new Vector2(0.9f, 0.3f)), Is.EqualTo(Vector2.zero));
+            Assert.That(DispatchedAxis(Left, new Vector2(0.1f, 0f)), Is.EqualTo(Vector2.zero));
         }
 
         [Test]
-        public void ABoundStickCannotStrafe()
+        public void TheFreeDirectionStillWalksAndTurns()
         {
-            BindStickTo(BasisBoneTrackedRole.LeftHand);
+            Dial dial = new Dial();
+            BasisPanelJoystickBind.Bind(dial, Right);
 
-            // x alone is what reaches MovementVector.x. It survived the old gate untouched.
-            Assert.That(DispatchedAxis(BasisBoneTrackedRole.LeftHand, new Vector2(1f, 0f)), Is.EqualTo(Vector2.zero));
-        }
+            Assert.That(DispatchedAxis(Right, new Vector2(-1f, 0.2f)), Is.EqualTo(new Vector2(-1f, 0f)));
+            Push(Right, new Vector2(-0.3f, 0.9f));
+            Assert.That(dial.Value, Is.EqualTo(5f), "The push began sideways.");
 
-        [Test]
-        public void ABoundStickCannotTurn()
-        {
-            BindStickTo(BasisBoneTrackedRole.RightHand);
-
-            // Turning reads the same x, so the old gate suppressed none of it.
-            Assert.That(DispatchedAxis(BasisBoneTrackedRole.RightHand, new Vector2(-1f, 0.2f)), Is.EqualTo(Vector2.zero));
+            Push(Right, Vector2.zero);
+            BasisPanelJoystickBind.Bind(new Dial(), Right, BasisStickAxis.Horizontal);
+            Assert.That(DispatchedAxis(Right, new Vector2(-1f, 0.2f)), Is.EqualTo(Vector2.zero));
         }
 
         [Test]
         public void TheOtherHandKeepsItsStick()
         {
-            BindStickTo(BasisBoneTrackedRole.LeftHand);
+            BasisPanelJoystickBind.Bind(new Dial(), Left);
 
             Vector2 pushed = new Vector2(0.6f, -0.8f);
-            Assert.That(DispatchedAxis(BasisBoneTrackedRole.RightHand, pushed), Is.EqualTo(pushed),
+            Assert.That(DispatchedAxis(Right, pushed), Is.EqualTo(pushed),
                 "A bind costs locomotion on the hand that was given away and nothing else.");
+        }
+
+        [TestCase(BasisStickAxis.Vertical, false, 6f)]
+        [TestCase(BasisStickAxis.Vertical, true, 4f)]
+        [TestCase(BasisStickAxis.Horizontal, false, 6f)]
+        [TestCase(BasisStickAxis.Horizontal, true, 4f)]
+        public void TheStickMovesTheValueAndWritesItOnce(BasisStickAxis axis, bool invert, float expected)
+        {
+            Dial dial = new Dial();
+            BasisPanelJoystickBind.Bind(dial, Left, axis, invert, 1f);
+
+            Push(Left, axis == BasisStickAxis.Vertical ? Vector2.up : Vector2.right);
+            Assert.That(dial.Value, Is.EqualTo(expected).Within(0.001f));
+            Assert.That(dial.Written, Is.Zero);
+            Push(Left, Vector2.zero);
+            Assert.That(dial.Value, Is.EqualTo(expected).Within(0.001f));
+            Assert.That(dial.Written, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ANewBindTakesTheDirectionAndASliderHasOneStick()
+        {
+            Dial first = new Dial(), second = new Dial();
+            BasisPanelJoystickBind.Bind(first, Left, sweepSeconds: 1f);
+            Push(Left, Vector2.up);
+            BasisPanelJoystickBind.Bind(second, Left, sweepSeconds: 1f);
+            Assert.That(first.Written, Is.EqualTo(1), "Its sweep is written out.");
+
+            BasisPanelJoystickBind.Bind(second, Right, BasisStickAxis.Horizontal);
+            Assert.That(BasisPanelJoystickBind.CapturesStick(Left), Is.False);
+            Assert.That(BasisPanelJoystickBind.IsTaken(Right, BasisStickAxis.Horizontal), Is.True);
+            Assert.That(BasisPanelJoystickBind.IsTaken(Right, BasisStickAxis.Vertical), Is.False);
+        }
+
+        [Test]
+        public void WhatIsGoneGivesItsStickBackAndWhatCannotBeUsedRests()
+        {
+            Dial dial = new Dial { Usable = false };
+            BasisPanelJoystickBind.Bind(dial, Left, sweepSeconds: 1f);
+            Push(Left, Vector2.up);
+            Assert.That(dial.Value, Is.EqualTo(5f));
+            dial.Alive = false;
+            Push(Left, Vector2.zero);
+            Assert.That(BasisPanelJoystickBind.HasBinding, Is.False);
         }
     }
 }

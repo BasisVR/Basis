@@ -99,6 +99,7 @@ namespace Basis.Scripts.Networking.Sync
         private int _directIdleKeyframes;
         private int _lastDirectTopology = -1;
         private double _sampledAt = -1.0;
+        private int _localVersion, _relayQuietVersion = -1, _directQuietVersion = -1;
         private byte[] _directSendBuffer;
         private ushort[] _relayTargets;
         private ushort _lastKnownOwnerId;
@@ -280,6 +281,10 @@ namespace Basis.Scripts.Networking.Sync
                 _cachedRecipients = null;
                 return;
             }
+            if (HasNewRecipient(_cachedRecipients, recipients, recipientCount))
+            {
+                _forceKeyframe = true;
+            }
             if (_recipientArray == null || _recipientArray.Length != recipientCount)
             {
                 _recipientArray = new ushort[recipientCount];
@@ -289,6 +294,22 @@ namespace Basis.Scripts.Networking.Sync
                 _recipientArray[i] = recipients[i];
             }
             _cachedRecipients = _recipientArray;
+        }
+
+        /// <summary>
+        /// True when a player is in range who was not at the last pass. An object at rest stops re-sending,
+        /// so a player who walks into its relevance radius needs a keyframe of the current state.
+        /// </summary>
+        internal static bool HasNewRecipient(ushort[] previous, ushort[] recipients, int recipientCount)
+        {
+            for (int i = 0; i < recipientCount; i++)
+            {
+                if (previous == null || Array.IndexOf(previous, recipients[i]) < 0)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         // ── Field declaration (call in Awake, before the object is network-ready) ──
@@ -325,21 +346,48 @@ namespace Basis.Scripts.Networking.Sync
         }
 
         // ── Local writes (owner) ──
+        internal int LocalVersion => _localVersion;
+
+        private void WriteCont(int index, float v)
+        {
+            if (_local.Cont[index] != v)
+            {
+                unchecked { _localVersion++; }
+            }
+            _local.Cont[index] = v;
+        }
+
+        private void WriteDisc(BasisSyncHandle h, int v)
+        {
+            int index = _schema.GetField(h.FieldIndex).Offset;
+            if (_local.Disc[index] != v)
+            {
+                unchecked { _localVersion++; }
+            }
+            _local.Disc[index] = v;
+        }
+
         public void LocalSet(BasisSyncHandle h, Vector3 v)
         {
             RequireContinuous(h);
             EnsureBuffers();
             BasisSyncField f = _schema.GetField(h.FieldIndex);
-            _local.Cont[f.Offset] = v.x;
-            _local.Cont[f.Offset + 1] = v.y;
-            _local.Cont[f.Offset + 2] = v.z;
+            WriteCont(f.Offset, v.x);
+            WriteCont(f.Offset + 1, v.y);
+            WriteCont(f.Offset + 2, v.z);
         }
 
         public void LocalSet(BasisSyncHandle h, Quaternion q)
         {
             Require(h, BasisSyncFieldType.Rotation);
             EnsureBuffers();
-            _local.Rot[_schema.GetField(h.FieldIndex).Offset] = new quaternion(q.x, q.y, q.z, q.w);
+            int index = _schema.GetField(h.FieldIndex).Offset;
+            quaternion value = new quaternion(q.x, q.y, q.z, q.w);
+            if (!_local.Rot[index].Equals(value))
+            {
+                unchecked { _localVersion++; }
+            }
+            _local.Rot[index] = value;
         }
 
         public void LocalSet(BasisSyncHandle h, float v)
@@ -347,21 +395,21 @@ namespace Basis.Scripts.Networking.Sync
             if (h.Type != BasisSyncFieldType.Float && h.Type != BasisSyncFieldType.Angle)
                 throw new ArgumentException($"BasisSyncHandle is {h.Type}, expected Float or Angle.");
             EnsureBuffers();
-            _local.Cont[_schema.GetField(h.FieldIndex).Offset] = v;
+            WriteCont(_schema.GetField(h.FieldIndex).Offset, v);
         }
 
         public void LocalSet(BasisSyncHandle h, int v)
         {
             Require(h, BasisSyncFieldType.Int);
             EnsureBuffers();
-            _local.Disc[_schema.GetField(h.FieldIndex).Offset] = v;
+            WriteDisc(h, v);
         }
 
         public void LocalSet(BasisSyncHandle h, ushort v)
         {
             Require(h, BasisSyncFieldType.UShort);
             EnsureBuffers();
-            _local.Disc[_schema.GetField(h.FieldIndex).Offset] = v;
+            WriteDisc(h, v);
         }
 
         public void LocalSet(BasisSyncHandle h, Vector2 v)
@@ -369,8 +417,8 @@ namespace Basis.Scripts.Networking.Sync
             Require(h, BasisSyncFieldType.Vector2);
             EnsureBuffers();
             BasisSyncField f = _schema.GetField(h.FieldIndex);
-            _local.Cont[f.Offset] = v.x;
-            _local.Cont[f.Offset + 1] = v.y;
+            WriteCont(f.Offset, v.x);
+            WriteCont(f.Offset + 1, v.y);
         }
 
         public void LocalSet(BasisSyncHandle h, Vector4 v)
@@ -378,10 +426,10 @@ namespace Basis.Scripts.Networking.Sync
             Require(h, BasisSyncFieldType.Vector4);
             EnsureBuffers();
             BasisSyncField f = _schema.GetField(h.FieldIndex);
-            _local.Cont[f.Offset] = v.x;
-            _local.Cont[f.Offset + 1] = v.y;
-            _local.Cont[f.Offset + 2] = v.z;
-            _local.Cont[f.Offset + 3] = v.w;
+            WriteCont(f.Offset, v.x);
+            WriteCont(f.Offset + 1, v.y);
+            WriteCont(f.Offset + 2, v.z);
+            WriteCont(f.Offset + 3, v.w);
         }
 
         public void LocalSet(BasisSyncHandle h, Color c)
@@ -389,31 +437,31 @@ namespace Basis.Scripts.Networking.Sync
             Require(h, BasisSyncFieldType.Color);
             EnsureBuffers();
             BasisSyncField f = _schema.GetField(h.FieldIndex);
-            _local.Cont[f.Offset] = c.r;
-            _local.Cont[f.Offset + 1] = c.g;
-            _local.Cont[f.Offset + 2] = c.b;
-            _local.Cont[f.Offset + 3] = c.a;
+            WriteCont(f.Offset, c.r);
+            WriteCont(f.Offset + 1, c.g);
+            WriteCont(f.Offset + 2, c.b);
+            WriteCont(f.Offset + 3, c.a);
         }
 
         public void LocalSet(BasisSyncHandle h, bool value)
         {
             Require(h, BasisSyncFieldType.Bool);
             EnsureBuffers();
-            _local.Disc[_schema.GetField(h.FieldIndex).Offset] = value ? 1 : 0;
+            WriteDisc(h, value ? 1 : 0);
         }
 
         public void LocalSet(BasisSyncHandle h, byte value)
         {
             Require(h, BasisSyncFieldType.Byte);
             EnsureBuffers();
-            _local.Disc[_schema.GetField(h.FieldIndex).Offset] = value;
+            WriteDisc(h, value);
         }
 
         public void LocalSet(BasisSyncHandle h, uint value)
         {
             Require(h, BasisSyncFieldType.UInt);
             EnsureBuffers();
-            _local.Disc[_schema.GetField(h.FieldIndex).Offset] = (int)value;
+            WriteDisc(h, (int)value);
         }
 
         // ── Remote reads (any client; returns owner's authoritative value on the owner) ──
@@ -593,11 +641,15 @@ namespace Basis.Scripts.Networking.Sync
         {
             if (!HasNetworkID) return;
             EnsureBuffers();
+            _lastSentDirect.CopyFrom(_local);
+            _local.CopyFrom(_receiver.LatestValues);
             OnBeforeTransmit();
 
             unchecked { _seq++; }
+            _relayQuietVersion = _directQuietVersion = _localVersion - 1;
             ushort intervalMs = (ushort)math.clamp((int)math.round(SendIntervalSeconds * 1000.0), 1, 65535);
             int len = BasisSyncCodec.Serialize(_schema, _local, true, _dirtyMask, _seq, intervalMs, _scratch, UseChecksum);
+            _local.CopyFrom(_lastSentDirect);
 
             if (_sendBuffer == null || _sendBuffer.Length != len) _sendBuffer = new byte[len];
             Array.Copy(_scratch, 0, _sendBuffer, 0, len);
@@ -723,7 +775,7 @@ namespace Basis.Scripts.Networking.Sync
 
             bool anyChange = false;
             bool discreteChange = false;
-            int fieldCount = _schema.FieldCount;
+            int fieldCount = _relayQuietVersion == _localVersion ? 0 : _schema.FieldCount;
             for (int fi = 0; fi < fieldCount; fi++)
             {
                 if (!FieldChanged(fi, _lastSent)) continue;
@@ -738,6 +790,10 @@ namespace Basis.Scripts.Networking.Sync
             bool keyframe = _forceKeyframe || _lastSendTime <= 0 || periodicDue;
 
             if (discreteChange) keyframe = true;
+            if (!anyChange)
+            {
+                _relayQuietVersion = _localVersion;
+            }
             if (!keyframe && !anyChange) return;
             if (anyChange) { _idleKeyframeBackoff = 0; _idleKeyframesAtCap = 0; }
 
@@ -788,6 +844,7 @@ namespace Basis.Scripts.Networking.Sync
             }
 
             _lastSent.CopyFrom(_local);
+            _relayQuietVersion = _localVersion;
             _lastSendWasIdle = !anyChange;
             if (keyframe)
             {
@@ -901,7 +958,7 @@ namespace Basis.Scripts.Networking.Sync
             for (int i = 0; i < dirtyBytes; i++) _dirtyMask[i] = 0;
             bool anyChange = false;
             bool discreteChange = false;
-            int fieldCount = _schema.FieldCount;
+            int fieldCount = _directQuietVersion == _localVersion ? 0 : _schema.FieldCount;
             for (int fi = 0; fi < fieldCount; fi++)
             {
                 if (!FieldChanged(fi, _lastSentDirect)) continue;
@@ -913,6 +970,10 @@ namespace Basis.Scripts.Networking.Sync
             float keyframeInterval = P2PKeyframeIntervalSeconds > 0f ? P2PKeyframeIntervalSeconds : KeyframeIntervalSeconds;
             bool periodicDue = time - _lastDirectKeyframeTime >= keyframeInterval && (anyChange || _directDirtySinceKeyframe || _directIdleKeyframes < MaxIdleKeyframesAtCap);
             bool keyframe = _forceDirectKeyframe || _lastDirectSendTime <= 0 || periodicDue || discreteChange;
+            if (!anyChange)
+            {
+                _directQuietVersion = _localVersion;
+            }
             if (!keyframe && !anyChange) return;
 
             double elapsed = _lastDirectSendTime > 0 ? StampInterval(time - _lastDirectSendTime, interval, _lastDirectWasIdle) : interval;
@@ -930,6 +991,7 @@ namespace Basis.Scripts.Networking.Sync
             SendCustomNetworkEventDirect(_directSendBuffer, dm, recipients, false);
 
             _lastSentDirect.CopyFrom(_local);
+            _directQuietVersion = _localVersion;
             _lastDirectWasIdle = !anyChange;
             if (anyChange)
             {
@@ -954,10 +1016,17 @@ namespace Basis.Scripts.Networking.Sync
         {
             if (!HasNetworkID) return;
             EnsureBuffers();
+            _relayQuietVersion = _directQuietVersion = _localVersion - 1;
 
             if (IsOwnedLocallyOnClient)
             {
-                if (_isRemoteRegistered) { BasisSyncDriver.UnregisterRemote(this); _isRemoteRegistered = false; _receiver.Reset(); }
+                if (_isRemoteRegistered)
+                {
+                    BasisSyncDriver.UnregisterRemote(this);
+                    _isRemoteRegistered = false;
+                    AdoptReceived(_local, _lastSent, _receiver.LatestValues);
+                    _receiver.Reset();
+                }
                 if (!_isOwnedRegistered) { BasisSyncDriver.RegisterOwned(this); _isOwnedRegistered = true; }
                 _forceKeyframe = true;
                 // Stale from any previous tenure as owner — left alone, the first packet after re-grabbing
@@ -980,8 +1049,46 @@ namespace Basis.Scripts.Networking.Sync
             }
             else
             {
-                if (_isOwnedRegistered) { BasisSyncDriver.UnregisterOwned(this); _isOwnedRegistered = false; }
+                if (_isOwnedRegistered)
+                {
+                    BasisSyncDriver.UnregisterOwned(this);
+                    _isOwnedRegistered = false;
+                    _lastSent.CopyFrom(_local);
+                }
                 if (!_isRemoteRegistered) { BasisSyncDriver.RegisterRemote(this); _isRemoteRegistered = true; }
+            }
+        }
+
+        /// <summary>
+        /// A new owner goes on from the values it received. A value written here since this copy stopped sending
+        /// (it differs from <paramref name="untouched"/>) was meant for the moment the ownership arrives and stays.
+        /// </summary>
+        internal static void AdoptReceived(BasisSyncValues local, BasisSyncValues untouched, BasisSyncValues received)
+        {
+            if (received == null)
+            {
+                return;
+            }
+            for (int i = 0; i < local.Cont.Length; i++)
+            {
+                if (local.Cont[i] == untouched.Cont[i])
+                {
+                    local.Cont[i] = received.Cont[i];
+                }
+            }
+            for (int i = 0; i < local.Rot.Length; i++)
+            {
+                if (local.Rot[i].Equals(untouched.Rot[i]))
+                {
+                    local.Rot[i] = received.Rot[i];
+                }
+            }
+            for (int i = 0; i < local.Disc.Length; i++)
+            {
+                if (local.Disc[i] == untouched.Disc[i])
+                {
+                    local.Disc[i] = received.Disc[i];
+                }
             }
         }
 

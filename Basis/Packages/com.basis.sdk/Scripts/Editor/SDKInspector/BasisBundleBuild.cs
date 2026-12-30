@@ -726,8 +726,14 @@ public static class BasisBundleBuild
         }
         finally
         {
-            RestoreOriginalBuildTarget(originalActiveTarget);
-            EditorApplication.UnlockReloadAssemblies();
+            try
+            {
+                RestoreOriginalBuildTarget(originalActiveTarget);
+            }
+            finally
+            {
+                EditorApplication.UnlockReloadAssemblies();
+            }
         }
     }
     /// <summary>

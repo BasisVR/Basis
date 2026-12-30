@@ -37,7 +37,7 @@ namespace Basis.Scripts.Common
             }
         }
 
-        private static void WriteAllTextAtomic(string filePath, string contents)
+        public static void WriteAllTextAtomic(string filePath, string contents)
         {
             string tempPath = filePath + ".tmp";
             File.WriteAllText(tempPath, contents);
