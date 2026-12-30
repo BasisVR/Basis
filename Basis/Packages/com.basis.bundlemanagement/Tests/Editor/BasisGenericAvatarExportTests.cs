@@ -6,6 +6,7 @@ using Basis.Scripts.BasisSdk;
 using GLTFast;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.TestTools;
 
 /// Avatars that Unity shows fine, but which the export of the generic (glTF) section had trouble with.
@@ -84,9 +85,11 @@ public class BasisGenericAvatarExportTests
     }
 
     [UnityTest]
-    public IEnumerator EveryVertexFollowsTheSameBone_AfterExportAndImport([Values] bool emptySlots)
+    public IEnumerator EveryVertexFollowsTheSameBone_AfterExportAndImport([Values] bool emptySlots, [Values] bool storedWithoutWeights)
     {
         Mesh mesh = NewMesh(5, 3, 1, 3);
+        if (storedWithoutWeights) mesh.SetBoneWeights(mesh.GetBonesPerVertex(), mesh.GetAllBoneWeights());
+        Assert.AreEqual(!storedWithoutWeights, mesh.HasVertexAttribute(VertexAttribute.BlendWeight));
         Transform other = emptySlots ? null : Child("Other", avatar.transform, Vector3.zero);
         NewRenderer(mesh, other, hips, other, chest, other);
         SkinnedMeshRenderer imported = null;
@@ -128,6 +131,7 @@ public class BasisGenericAvatarExportTests
     {
         List<Mesh> duplicates = new List<Mesh>();
         BasisGenericAvatarGlb.RemoveMissingBones(avatar, duplicates);
+        BasisGenericAvatarGlb.StoreSkinWeights(avatar, duplicates);
         toDestroy.AddRange(duplicates);
         Task<byte[]> export = BasisGenericAvatarGlb.ExportGlb(avatar);
         yield return Finish(export);

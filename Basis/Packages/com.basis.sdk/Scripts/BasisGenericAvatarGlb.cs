@@ -7,6 +7,7 @@ using GLTFast;
 using GLTFast.Export;
 using Unity.Collections;
 using UnityEngine;
+using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
 public static class BasisGenericAvatarGlb
 {
@@ -14,6 +15,7 @@ public static class BasisGenericAvatarGlb
     {
         BasisGenericBlendshapeSidecar sidecar = BakeAndCollectBlendshapes(cloneAvatar, duplicatedMeshes);
         RemoveMissingBones(clone, duplicatedMeshes);
+        StoreSkinWeights(clone, duplicatedMeshes);
         NormalizeMaterialsForGltf(clone, temporaryMaterials, temporaryTextures);
         BasisGenericAvatarData avatarData = BasisGenericAvatarData.Capture(cloneAvatar);
         if (avatarData == null)
@@ -485,8 +487,31 @@ public static class BasisGenericAvatarGlb
     }
 
     /// <summary>
+    /// Unity stores no weights for a mesh whose vertices all follow a single bone. glTFast then exports the bones
+    /// without weights, and imports the mesh as a rigid one which does not follow them.
+    /// </summary>
+    public static void StoreSkinWeights(GameObject clone, List<Mesh> duplicatedMeshes)
+    {
+        SkinnedMeshRenderer[] renderers = clone.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        for (int rendererIndex = 0; rendererIndex < renderers.Length; rendererIndex++)
+        {
+            SkinnedMeshRenderer renderer = renderers[rendererIndex];
+            Mesh mesh = renderer.sharedMesh;
+            if (mesh == null || !mesh.HasVertexAttribute(VertexAttribute.BlendIndices) || mesh.HasVertexAttribute(VertexAttribute.BlendWeight))
+            {
+                continue;
+            }
+            mesh = DuplicateOnce(mesh, duplicatedMeshes);
+            using NativeArray<byte> bonesPerVertex = new NativeArray<byte>(mesh.GetBonesPerVertex(), Allocator.Temp);
+            using NativeArray<BoneWeight1> weights = new NativeArray<BoneWeight1>(mesh.GetAllBoneWeights(), Allocator.Temp);
+            SetBoneWeights(mesh, bonesPerVertex, weights);
+            renderer.sharedMesh = mesh;
+        }
+    }
+
+    /// <summary>
     /// Gives vertices that follow a single bone a second one without any weight, otherwise Unity may leave out the
-    /// weights of the whole mesh. glTFast then exports no weights either, and imports it as a rigid mesh.
+    /// weights of the whole mesh, see <see cref="StoreSkinWeights"/>.
     /// </summary>
     public static void SetBoneWeights(Mesh mesh, NativeArray<byte> bonesPerVertex, NativeArray<BoneWeight1> weights)
     {
