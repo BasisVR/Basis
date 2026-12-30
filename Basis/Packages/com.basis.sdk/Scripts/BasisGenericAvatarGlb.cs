@@ -325,6 +325,7 @@ public static class BasisGenericAvatarGlb
             working.name = source.name;
             duplicatedMeshes.Add(working);
             renderer.sharedMesh = working;
+            MakeReadable(working);
 
             try
             {
@@ -394,6 +395,24 @@ public static class BasisGenericAvatarGlb
             }
         }
         return sidecar;
+    }
+
+    /// <summary>
+    /// Within the player loop, where a build continues after an await, the editor gives no vertices of meshes that
+    /// have Read/Write off, so nothing could be baked into their duplicate. It does keep their data.
+    /// Only call this on a duplicate, never on the user's asset.
+    /// </summary>
+    public static void MakeReadable(Mesh duplicate)
+    {
+#if UNITY_EDITOR
+        if (duplicate.isReadable)
+        {
+            return;
+        }
+        using UnityEditor.SerializedObject serialized = new UnityEditor.SerializedObject(duplicate);
+        serialized.FindProperty("m_IsReadable").boolValue = true;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+#endif
     }
 
     private static HashSet<int> CollectDriverShapeIndices(BasisAvatar avatar, SkinnedMeshRenderer renderer, int blendShapeCount)
