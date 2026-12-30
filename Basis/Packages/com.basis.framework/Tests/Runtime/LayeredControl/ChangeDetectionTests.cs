@@ -112,6 +112,64 @@ namespace Basis.Scripts.LayeredControl.Tests
         }
 
         [Test]
+        public void OpaqueTopLayer_ChangesFollowedByUnmasking()
+        {
+            var p = FloatProp(0f, O(1f, 1f), O(0.5f, 10f), O(0.5f, 20f));
+            p.ApplyIfChanged();
+            for (var i = 2; i < 6; i++)
+            {
+                p.overrides[0].value = (float)i;
+                p.overrides[2].value = i * 10f; // masked, together with a visible change
+                var e = p.LayerEvaluations;
+                Assert.IsTrue(p.ApplyIfChanged());
+                Assert.AreEqual(1, p.LayerEvaluations - e);
+                Near(i, T.Prop);
+            }
+            p.overrides[0].opacity = 0f; // 0.5 of 10 over (0.5 of 50 over 0)
+            Assert.IsTrue(p.ApplyIfChanged());
+            Near(17.5f, T.Prop);
+            p.overrides[0].opacity = 1f;
+            Assert.IsTrue(p.ApplyIfChanged());
+            Near(5f, T.Prop);
+        }
+
+        /// Whatever changed, and whenever it was hidden, the result is the same as for a property that never remembers anything.
+        [Test]
+        public void RandomChanges_GiveTheSameAsAFreshEvaluation([NUnit.Framework.Range(1, 20)] int seed)
+        {
+            var random = new System.Random(seed);
+            var fresh = Go.AddComponent<LayeredControlTestTarget>();
+            float Opacity() => random.Next(3) == 0 ? 0f : random.Next(2) == 0 ? 1f : (float)random.NextDouble();
+            float Value() => random.Next(4);
+            ControlledOverride Layer() => random.Next(5) == 0 ? M(Opacity(), O(Opacity(), Value()), O(Opacity(), Value())) : O(Opacity(), Value());
+
+            var p = FloatProp(0f, Layer(), Layer(), Layer(), Layer());
+            for (var step = 0; step < 1000; step++)
+            {
+                for (var changes = random.Next(3); changes >= 0; changes--)
+                {
+                    var i = random.Next(p.overrides.Count);
+                    switch (random.Next(12))
+                    {
+                        case 0: p.initialValue = Value(); break;
+                        case 1: p.overrides[i] = Layer(); break;
+                        case 2: if (p.overrides.Count < 6) p.overrides.Insert(i, Layer()); break;
+                        case 3: if (p.overrides.Count > 2) p.overrides.RemoveAt(i); break;
+                        case 4: p.overrides.Reverse(); break;
+                        case 5: case 6: case 7: p.overrides[i].opacity = Opacity(); break;
+                        case 8: case 9: if (p.overrides[0].type == ControlledOverrideType.Single) p.overrides[0].value = Value(); break;
+                        default: if (p.overrides[i].type == ControlledOverrideType.Single) p.overrides[i].value = Value(); break;
+                    }
+                }
+                p.ApplyIfChanged();
+                var other = Prop(fresh, 0f, P("Prop")).With(p.overrides.ToArray());
+                other.initialValue = p.initialValue;
+                other.Apply();
+                Near(fresh.Prop, T.Prop, 1e-4f, $"step {step}");
+            }
+        }
+
+        [Test]
         public void TopLayerChange_EvaluatesOneLayer()
         {
             var p = FloatProp(0f, O(0.5f, 1f), O(0.5f, 2f), O(0.5f, 3f), O(0.5f, 4f), O(0.5f, 5f));

@@ -98,6 +98,12 @@ namespace Basis.Scripts.LayeredControl
             return plan;
         }
 
+        /// WriteMember for a number written to a blend shape.
+        public static void WriteBlendShape(SkinnedMeshRenderer smr, ControlledAccessor step, float weight, ref StepPlan plan)
+        {
+            smr.SetBlendShapeWeight(PlanFor(ref plan, smr, step).blendIndex, weight);
+        }
+
         private static StepPlan Resolve(object container, ControlledAccessor step)
         {
             var type = container.GetType();

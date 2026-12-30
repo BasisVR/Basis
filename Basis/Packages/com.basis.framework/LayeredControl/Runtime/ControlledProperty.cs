@@ -108,6 +108,16 @@ namespace Basis.Scripts.LayeredControl
                 return WriteIfDifferent(_resolved[0]);
             }
 
+            // 0. A fully opaque layer on top hides all the others, so only that one is checked. The snapshot of the others stays as it is:
+            //    whatever changed in them is found below, once the top layer stops hiding them.
+            if (count > 0 && _layers[0].weight >= 1f && _layers[0].type == ControlledOverrideType.Single && IsOpaqueSingle(overrides[0]))
+            {
+                if (!_layers[0].Sync(overrides[0], 0, out _)) return false;
+                LayerEvaluations++;
+                _resolved[0] = _layers[0].value;
+                return WriteIfDifferent(_resolved[0]);
+            }
+
             // 1. Find the layers that changed in a way that matters, and update the snapshot.
             var first = -1;
             var last = -1;
@@ -159,6 +169,8 @@ namespace Basis.Scripts.LayeredControl
 
             return WriteIfDifferent(_resolved[0]);
         }
+
+        private static bool IsOpaqueSingle(ControlledOverride layer) => layer != null && layer.type == ControlledOverrideType.Single && layer.opacity >= 1f;
 
         /// Forgets the evaluation cache and the last written value; the next ApplyIfChanged starts over.
         public void Invalidate()
@@ -323,6 +335,15 @@ namespace Basis.Scripts.LayeredControl
             ReplacedMaterialSlot = false;
             try
             {
+                // Face tracking changes many blend shapes every frame: they skip the steps that only concern the other accessors.
+                if (value.IsNumber && accessor.Count == 1 && accessor[0].type == ControlledAccessorType.BlendShape && target is SkinnedMeshRenderer smr)
+                {
+                    LayeredControlReflection.WriteBlendShape(smr, accessor[0], (float)value.Number, ref WritePlan(0));
+                    _hasWritten = true;
+                    _written = value;
+                    return true;
+                }
+
                 var toWrite = value;
                 var isSlot = TryGetMaterialSlot(out _, out _);
                 if (isSlot && value.Reference is Material source)
@@ -426,12 +447,15 @@ namespace Basis.Scripts.LayeredControl
 
         private bool TryGetMaterialSlotPrefix(out Renderer renderer, out int slot, out int length)
         {
-            renderer = target as Renderer;
+            renderer = null;
             slot = 0;
             length = 0;
-            if (renderer == null || accessor == null || accessor.Count == 0) return false;
+            // The accessor is checked first, as comparing a component to null asks Unity.
+            if (accessor == null || accessor.Count == 0) return false;
             var first = accessor[0];
             if (first == null || first.type != ControlledAccessorType.Property) return false;
+            renderer = target as Renderer;
+            if (renderer == null) return false;
             switch (first.name)
             {
                 case "material":
