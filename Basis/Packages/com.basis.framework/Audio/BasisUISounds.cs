@@ -1,6 +1,8 @@
 using Unity.Scripting.LifecycleManagement;
 using Basis.BasisUI;
+using Basis.Scripts.Device_Management;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace Basis.Scripts.Audio
 {
@@ -9,6 +11,7 @@ namespace Basis.Scripts.Audio
     {
         private static BasisSoundPack _pack;
         private static bool _resolved;
+        private static AudioSource _pressSource;
 
         public static BasisSoundPack Pack
         {
@@ -68,6 +71,62 @@ namespace Basis.Scripts.Audio
                 }
             }
             return fallback;
+        }
+
+        /// <summary>The click of a control, from where that control is. Set up like the click of the Freehand menu.</summary>
+        public static void PlayPress(Vector3 position)
+        {
+            if (!IsEnabled(BasisUISoundEvent.Press))
+            {
+                return;
+            }
+            AudioClip clip = Resolve(BasisUISoundEvent.Press, BasisDeviceManagement.Instance != null ? BasisDeviceManagement.Instance.pressUI : null);
+            if (clip == null)
+            {
+                return;
+            }
+            if (_pressSource == null)
+            {
+                _pressSource = MakePressSource();
+            }
+            if (_pressSource.outputAudioMixerGroup == null)
+            {
+                _pressSource.outputAudioMixerGroup = MenuGroup();
+            }
+            // The group sets how loud the menus are. Without it that has to be done here.
+            _pressSource.volume = _pressSource.outputAudioMixerGroup != null ? PressVolume : PressVolume * SMModuleAudio.ActiveMenusVolume;
+            _pressSource.transform.position = position;
+            _pressSource.PlayOneShot(clip);
+        }
+        private const float PressVolume = 0.7f;
+        private static AudioSource MakePressSource()
+        {
+            GameObject holder = new GameObject("Basis UI Press Sound");
+            Object.DontDestroyOnLoad(holder);
+            AudioSource source = holder.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 1f;
+            source.dopplerLevel = 0f;
+            source.rolloffMode = AudioRolloffMode.Logarithmic;
+            source.minDistance = 1f;
+            source.maxDistance = 25f;
+            return source;
+        }
+        private static AudioMixerGroup MenuGroup()
+        {
+            SMModuleAudio audio = SMModuleAudio.Instance;
+            if (audio == null || audio.Mixer == null)
+            {
+                return null;
+            }
+            foreach (AudioMixerGroup group in audio.Mixer.FindMatchingGroups("menu"))
+            {
+                if (group.name == "menu")
+                {
+                    return group;
+                }
+            }
+            return null;
         }
 
         public static void PlayAt(BasisUISoundEvent soundEvent, AudioClip fallback, Vector3 position, float volume)

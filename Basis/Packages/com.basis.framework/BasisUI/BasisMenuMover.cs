@@ -90,6 +90,13 @@ namespace Basis.BasisUI
         private bool _hasLastStableWrite;
         private Vector3 _lastStablePos;
         private Quaternion _lastStableRot;
+        private readonly BasisMenuGrab _grab = new BasisMenuGrab();
+
+        /// <summary>After the hands have aimed for this frame's picture.</summary>
+        private const int GrabPriority = 101;
+
+        /// <summary>A grabbed menu stops this far short of where it would come back to the player by itself.</summary>
+        private const float GrabReachShare = 0.95f;
 
         private void OnEnable()
         {
@@ -106,10 +113,13 @@ namespace Basis.BasisUI
             BasisDeviceManagement.OnBootModeChanged += OnBootModeChanged;
             BasisLocalPlayer.OnPlayersHeightChangedNextFrame += OnAvatarHeightChange;
             BasisHeightDriver.OnDeviceScaleChanged += OnDeviceScaleChanged;
+            BasisLocalPlayer.AfterSimulateOnRender.AddAction(GrabPriority, MoveGrabbed);
         }
 
         private void OnDisable()
         {
+            BasisLocalPlayer.AfterSimulateOnRender.RemoveAction(GrabPriority, MoveGrabbed);
+            _grab.End();
             BasisHeightDriver.OnDeviceScaleChanged -= OnDeviceScaleChanged;
             if (BasisLocalPlayer.PlayerReady)
             {
@@ -173,6 +183,8 @@ namespace Basis.BasisUI
         /// </summary>
         private void OnDeviceScaleChanged(BasisHeightDriver.BasisDeviceScaleChange change)
         {
+            // What the hand has hold of would no longer be under its beam.
+            _grab.End();
             if (InUse != PanelGroupRootMode.PlaySpaceStable || !_stableHasAnchor || !BasisLocalPlayer.PlayerReady)
             {
                 return;
@@ -544,6 +556,52 @@ namespace Basis.BasisUI
             BasisPhysicsSyncGate.MarkColliderMoved();
         }
 
+        private void MoveGrabbed()
+        {
+            if (InUse != PanelGroupRootMode.PlaySpaceStable || !_stableHasAnchor || !BasisLocalPlayer.PlayerReady)
+            {
+                _grab.End();
+                return;
+            }
+
+            Pose menu = new Pose(transform.position, transform.rotation);
+            if (!_grab.Tick(transform, ref menu))
+            {
+                return;
+            }
+
+            if (TryGetReturnDistance(out Vector3 head, out float furthest))
+            {
+                Vector3 away = menu.position + menu.rotation * Vector3.Scale(transform.lossyScale, GroupOffset.localPosition) - head;
+                float over = away.magnitude - furthest * GrabReachShare;
+                if (over > 0f)
+                {
+                    Vector3 back = away.normalized * over;
+                    menu.position -= back;
+                    _grab.KeepWithin(back);
+                }
+            }
+
+            BasisLocalPlayer.Instance.PlayerSelf.GetPositionAndRotation(out Vector3 playPosWS, out Quaternion playRotWS);
+            _stableLocalPos = Quaternion.Inverse(playRotWS) * (menu.position - playPosWS);
+            _stableLocalRot = Quaternion.Inverse(BasisLocalPlayspaceMover.ApplyFlipToWorldRotation(playRotWS)) * menu.rotation;
+            UpdateUILocationPlaySpace();
+        }
+
+        /// <summary>How far from the head the menu may be before it comes back in front of the player. False when it never does.</summary>
+        private bool TryGetReturnDistance(out Vector3 head, out float furthest)
+        {
+            head = default;
+            furthest = 0f;
+            if (!BasisSettingsDefaults.MenuTeleport.RawValue || !BasisLocalCameraDriver.HasInstance || GroupOffset == null)
+            {
+                return false;
+            }
+            BasisLocalCameraDriver.GetPositionAndRotation(out head, out _);
+            furthest = Mathf.Max(BasisSettingsDefaults.MenuTeleportDistance.RawValue * Mathf.Abs(transform.lossyScale.z), 0.01f);
+            return true;
+        }
+
         private static float ExtractPitchDegreesNoRoll(Quaternion localRot)
         {
             // Pitch from forward.y (roll-proof).
@@ -560,18 +618,14 @@ namespace Basis.BasisUI
             // If already anchored, verify we didn't drift too far away.
             if (_stableHasAnchor)
             {
-                if (!BasisSettingsDefaults.MenuTeleport.RawValue || !BasisLocalCameraDriver.HasInstance || GroupOffset == null)
+                if (_grab.Moving || !TryGetReturnDistance(out Vector3 camPosWS, out float maxAllowed))
                 {
-                    // Can't validate; keep anchor.
+                    // Held, or it never comes back; keep anchor.
                     return;
                 }
 
-                BasisLocalCameraDriver.GetPositionAndRotation(out Vector3 camPosWS, out _);
-
                 // Measure distance from head to the actual UI group (not the root).
                 float currentDist = Vector3.Distance(camPosWS, GroupOffset.position);
-
-                float maxAllowed = Mathf.Max(BasisSettingsDefaults.MenuTeleportDistance.RawValue * Mathf.Abs(transform.lossyScale.z), 0.01f);
 
                 if (currentDist > maxAllowed)
                 {

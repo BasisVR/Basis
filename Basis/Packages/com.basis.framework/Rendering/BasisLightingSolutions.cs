@@ -7,6 +7,10 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
+#if BASIS_HAS_RTAO && !UNITY_ANDROID && !UNITY_WEBGL
+using Basis.Rendering.RTAO;
+#endif
+
 namespace Basis.Scripts.Rendering
 {
     [AutoStaticsCleanup]
@@ -68,6 +72,32 @@ namespace Basis.Scripts.Rendering
 #else
         public static bool HasUnityGlobalIllumination => false;
 #endif
+
+        /// <summary>
+        /// Whether something this camera draws goes over the finished opaque picture, whatever a surface's shader is. A mirror's
+        /// glass shows a picture that had all of it already.
+        /// </summary>
+        public static bool PaintsOverOpaques(Camera camera)
+        {
+            if (ambientOcclusionRunning && BasisUnityLightingSettings.SsaoAfterOpaque.RawValue)
+            {
+                return true;
+            }
+#if BASIS_HAS_RTAO && !UNITY_ANDROID && !UNITY_WEBGL
+            if (BasisRTAOFeature.RuntimeEnabled && BasisRTAOFeature.HasApplyModeOverride
+                && BasisRTAOFeature.ApplyModeOverride == BasisRTAOApplyMode.AfterOpaque && BasisRTAOFeature.AcceptsCamera(camera))
+            {
+                return true;
+            }
+#endif
+#if BASIS_HAS_GI && !UNITY_ANDROID && !UNITY_WEBGL
+            if (BasisGlobalIlluminationSettings.Current.DiffuseActive())
+            {
+                return true;
+            }
+#endif
+            return false;
+        }
 
         /// <summary>Whether this device has any ambient occlusion to draw, Basis' own or the built-in one, whatever is chosen.</summary>
         public static bool CanDrawAmbientOcclusion

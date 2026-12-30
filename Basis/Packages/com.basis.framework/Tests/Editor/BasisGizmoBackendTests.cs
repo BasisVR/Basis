@@ -375,10 +375,10 @@ namespace Basis.Tests.IK
         {
             // ZTest is driven per-material off _ZTest — a shader that lost the property
             // would silently pin every gizmo to whatever state it hardcoded instead.
-            foreach (string shaderName in new[] { "BasisGizmoSphereInstanced", "BasisGizmoLine" })
+            foreach (string shaderName in new[] { "Basis/GizmoSphereInstanced", "Basis/GizmoLine" })
             {
-                Shader shader = Resources.Load<Shader>(shaderName);
-                Assert.IsNotNull(shader, $"{shaderName} missing from Resources");
+                Shader shader = Shader.Find(shaderName);
+                Assert.IsNotNull(shader, $"{shaderName} is missing");
                 Material material = new Material(shader);
                 Assert.IsTrue(material.HasProperty("_ZTest"), $"{shaderName} has no _ZTest property");
                 Object.DestroyImmediate(material);
@@ -388,7 +388,7 @@ namespace Basis.Tests.IK
         [Test]
         public void DrawOnTop_DrivesMaterialDepthStateBothWays()
         {
-            Shader shader = Resources.Load<Shader>("BasisGizmoSphereInstanced");
+            Shader shader = Shader.Find("Basis/GizmoSphereInstanced");
             Assert.IsNotNull(shader);
             Material material = new Material(shader);
             bool original = BasisGizmoManager.DrawOnTop;

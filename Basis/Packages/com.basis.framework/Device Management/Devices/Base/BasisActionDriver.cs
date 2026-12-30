@@ -829,7 +829,8 @@ public static partial class BasisActionDriver
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void DescendOnGripButton(ref BasisInputState current, ref BasisInputState last)
     {
-        BasisLocalPlayer.Instance.LocalCharacterDriver.IsDescendHeld = current.GripButton;
+        BasisLocalPlayer.Instance.LocalCharacterDriver.IsDescendHeld = current.GripButton
+            && !BasisOneHanded.PointsAtUI(BasisBoneTrackedRole.RightHand) && !BasisOneHanded.PointsAtUI(BasisBoneTrackedRole.LeftHand);
     }
 
     private static void OneHandedControl(BasisBoneTrackedRole role, ref BasisInputState current, ref BasisInputState last)

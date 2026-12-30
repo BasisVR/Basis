@@ -28,7 +28,7 @@ namespace Basis.BasisUI
         private const float Stiffness = 380f, Damping = 32f, LongestTick = 1f / 30f, LongestStep = 1f / 90f;
         private const float SideGap = 16f, Gap = 8f, RowGap = 4f, BarOverlap = 3f, AreaInset = 8f, SideColumn = 0.3f, NarrowControl = 460f, HeaderHeight = 100f;
         private const float BelowBar = -738f, AboveBar = -498f;
-        private const float LoadingWidth = 430f, LoadingInset = 24f, LoadingText = 20f, SmallestLoadingText = 14f, TextY = 7f, TrackY = -15f, TrackHeight = 8f, PercentWidth = 70f;
+        private const float LoadingWidth = 430f, WidestLoading = 860f, LoadingInset = 24f, LoadingText = 20f, SmallestLoadingText = 14f, TextY = 7f, TrackY = -15f, TrackHeight = 8f, PercentWidth = 70f;
         private const float GlideRate = 10f, UnknownWidth = 0.28f, UnknownSeconds = 2.4f;
 
         private sealed class Chip
@@ -87,7 +87,7 @@ namespace Basis.BasisUI
         private RectTransform _fill;
         private Image _fillImage;
         private bool _loads, _unknown;
-        private float _percentage, _shown, _time;
+        private float _percentage, _shown, _time, _loadWidth = LoadingWidth;
         private int _whole = -1;
 
         /// <param name="material">What the menu's own pictures are drawn with.</param>
@@ -175,14 +175,22 @@ namespace Basis.BasisUI
                 return;
             }
             CreateLoading();
-            if (!_loads || _unknown != unknown || percentage < _percentage - 1f)
+            bool fresh = !_loads || _unknown != unknown || percentage < _percentage - 1f;
+            if (fresh)
             {
+                _loadWidth = LoadingWidth;
                 _shown = _load.Alpha > 0f && _unknown == unknown && percentage >= _percentage - 1f ? _shown : 0f;
             }
             _loads = true;
             _unknown = unknown;
             _percentage = Mathf.Clamp(percentage, 0f, 100f);
-            _loadLabel.text = text;
+            if (fresh || _loadLabel.text != text)
+            {
+                _loadLabel.text = text;
+                // Longer than the chip at its smallest letters: the chip grows, and stays that wide until something else loads.
+                float wide = _loadLabel.GetPreferredValues(text, Mathf.Infinity, Mathf.Infinity).x * (SmallestLoadingText / LoadingText);
+                _loadWidth = Mathf.Clamp(Mathf.Ceil(wide) + 1f + LoadingInset * 2f + PercentWidth, _loadWidth, WidestLoading);
+            }
             int whole = unknown ? -1 : Mathf.RoundToInt(_percentage);
             if (_whole != whole)
             {
@@ -388,7 +396,7 @@ namespace Basis.BasisUI
             {
                 return false;
             }
-            Vector2 place = new Vector2(0f, _rowBelow() ? AboveBar : BelowBar), size = new Vector2(LoadingWidth, Height);
+            Vector2 place = new Vector2(0f, _rowBelow() ? AboveBar : BelowBar), size = new Vector2(_loadWidth, Height);
             bool covered = _tip != null && _wanted && _wait <= 0f && Mathf.Abs(_tipPlace.x - place.x) < (_tipGoalSize.x + size.x) * 0.5f && Mathf.Abs(_tipPlace.y - place.y) < (_tipGoalSize.y + size.y) * 0.5f;
             bool seen = _loads && !covered;
             if (seen && _load.Alpha <= 0f)
@@ -409,7 +417,7 @@ namespace Basis.BasisUI
 
             bool still = UiLook.ReducedMotion;
             _shown = still || _percentage - _shown < 0.05f ? Mathf.Max(_shown, _percentage) : _shown + (_percentage - _shown) * (1f - Mathf.Exp(-GlideRate * step));
-            float room = LoadingWidth - LoadingInset * 2f, amount = Mathf.Clamp01(_shown / 100f), width = TrackHeight + (room - TrackHeight) * amount, start = 0f, strength = 1f;
+            float room = _loadWidth - LoadingInset * 2f, amount = Mathf.Clamp01(_shown / 100f), width = TrackHeight + (room - TrackHeight) * amount, start = 0f, strength = 1f;
             if (_unknown)
             {
                 _time = Mathf.Repeat(_time + step, UnknownSeconds);

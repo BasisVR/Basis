@@ -1,5 +1,6 @@
 using Unity.Scripting.LifecycleManagement;
 using Basis.BasisUI;
+using Basis.Scripts.Audio;
 using Basis.Scripts.BasisSdk.Interactions;
 using Basis.Scripts.Device_Management;
 using Basis.Scripts.Device_Management.Devices;
@@ -23,6 +24,19 @@ namespace Basis.Scripts.UI
         public bool HasEvent = false;
 
         private Vector2 _vrScrollStick;
+
+        private static bool HoldsMenu(List<BasisInput> inputs, int count)
+        {
+            for (int index = 0; index < count; index++)
+            {
+                BasisInput input = inputs[index];
+                if (input != null && input.BasisUIRaycast != null && input.BasisUIRaycast.HoldsMenu)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
 
         private static bool IsTriggerDown(BasisInput input, bool wasDown)
         {
@@ -71,7 +85,8 @@ namespace Basis.Scripts.UI
             // list with the old cached count throws ArgumentOutOfRange.
             List<BasisInput> snapshot = Inputs;
             int DevicesCount = snapshot.Count;
-            _vrScrollStick = ReadScrollStick(snapshot, DevicesCount, BasisOneHanded.HandOr(BasisBoneTrackedRole.RightHand));
+            // While a hand has hold of the menu the stick moves that and scrolls nothing.
+            _vrScrollStick = HoldsMenu(snapshot, DevicesCount) ? Vector2.zero : ReadScrollStick(snapshot, DevicesCount, BasisOneHanded.HandOr(BasisBoneTrackedRole.RightHand));
             HasTarget = false;
             var EffectiveMouseAction = false;
 
@@ -416,7 +431,10 @@ namespace Basis.Scripts.UI
                 {
                     BaseInput.PlayHaptic(0.1f, 0.1f, 0.5f);
                 }
-                // BaseInput.PlaySoundEffect("press", SMModuleAudio.ActiveMenusVolume / 80);
+                if (!pressClickHandler.TryGetComponent(out Selectable control) || control.IsInteractable())
+                {
+                    BasisUISounds.PlayPress(pressClickHandler.transform.position);
+                }
                 BasisUserActivation.Note(pressClickHandler);
                 ExecuteEvents.Execute(pressClickHandler, CurrentEventData, ExecuteEvents.pointerClickHandler);
             }

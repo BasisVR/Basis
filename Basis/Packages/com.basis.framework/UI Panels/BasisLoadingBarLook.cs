@@ -17,7 +17,7 @@ namespace Basis.Scripts.UI.UI_Panels
         // Millimetres, from the middle of the microphone icon. The plate is lower than the icon and lets the world through.
         private const float PlateLeft = 25f, PlateWidth = 144f, PlateHeight = 31f, PlateRadius = 10f, Inset = 5.5f, PlateAlpha = 0.38f;
         private const float TrackHeight = 6f, TrackY = -9f, FillInset = 0.8f, TextY = 4f, TextHeight = 17f, PercentWidth = 31f, TextGap = 3f;
-        private const float LabelSize = 108f, SmallestLabelSize = 58f, PercentSize = 102f;
+        private const float LabelSize = 108f, SmallestLabelSize = 44f, PercentSize = 102f;
         private const float GlideRate = 10f, LongestStep = 1f / 30f, FullHold = 0.15f, LongestFinish = 0.6f, UnknownWidth = 0.28f, UnknownSeconds = 2.4f;
         private const float Shadow = UiLook.PanelShadow * 0.6f, ShadowStrength = UiLook.PanelShadowStrength * 0.4f;
         // The plate is too clear to carry white letters over a bright world, so they get a dark edge of their own.

@@ -41,6 +41,8 @@ namespace Basis.Scripts.UI
         public bool HadRaycastUITarget = false;
         public bool HadUISurface = false;
         public bool WasCorrectLayer = false;
+        /// <summary>This pointer is moving the menu. It counts as on a menu, but nothing on it is hovered or pressed.</summary>
+        internal bool HoldsMenu;
         /// <summary>Whether the UI this pointer is on is a menu that draws over the world.</summary>
         public bool HitIsOverlay => HitCollider != null && IsOverlayLayer(HitCollider.gameObject.layer);
         static readonly Vector3[] s_Corners = new Vector3[4];
@@ -125,6 +127,15 @@ namespace Basis.Scripts.UI
             HadToolkitPanelTarget = false;
             HadUISurface = false;
             HitToolkitPanel = null;
+
+            if (HoldsMenu)
+            {
+                HadRaycastUITarget = true;
+                HadUISurface = true;
+                WasCorrectLayer = false;
+                ResetCursorType();
+                return;
+            }
 
             int hitCount = BasisPointRaycaster.PhysicHitCount;
             if (hitCount == 0)
@@ -504,7 +515,12 @@ namespace Basis.Scripts.UI
         /// leaves the hand along the controller's real aim and bends onto the smoothed hit, on top of the
         /// bend the hand's motion puts in it.
         /// </summary>
-        private void DrawPointer(Vector3 point)
+        private void DrawPointer(Vector3 point) => DrawPointer(point, null);
+
+        /// <summary>Draws the beam to the point a menu is held at. It leaves the hand along its aim and bends to where the menu is.</summary>
+        internal void DrawHeld(Vector3 point, Vector3 aim) => DrawPointer(point, aim);
+
+        private void DrawPointer(Vector3 point, Vector3? heldAim)
         {
             BasisPlayerInteract interact = BasisPlayerInteract.Instance;
             // A free mouse on desktop has the system's cursor.
@@ -524,13 +540,20 @@ namespace Basis.Scripts.UI
                 Vector3 start = BasisPlayerInteract.RayVisualStart(BasisPointerVisual.BeamOrigin(BasisPointRaycaster.ray.origin, _desktopEye), point);
                 float length = Vector3.Distance(start, point);
 
-                BasisGrabCurve curve = BasisPlayerInteract.CurveOf(BasisInput);
-                Vector3 bend = curve != null ? curve.Bend(curve.TrailAt(point), length) : Vector3.zero;
-                if (BasisSettingsDefaults.PointerCurvedLine.RawValue && BasisPointRaycaster.IsSmoothing)
+                if (heldAim is Vector3 aim)
                 {
-                    bend += (BasisPointRaycaster.RawDirection * length - (point - start)) * 0.5f;
+                    Visual.SetBend(BasisMenuSwing.Bend(start, aim, point));
                 }
-                Visual.BendTowards(bend);
+                else
+                {
+                    BasisGrabCurve curve = BasisPlayerInteract.CurveOf(BasisInput);
+                    Vector3 bend = curve != null ? curve.Bend(curve.TrailAt(point), length) : Vector3.zero;
+                    if (BasisSettingsDefaults.PointerCurvedLine.RawValue && BasisPointRaycaster.IsSmoothing)
+                    {
+                        bend += (BasisPointRaycaster.RawDirection * length - (point - start)) * 0.5f;
+                    }
+                    Visual.BendTowards(bend);
+                }
                 Visual.DrawLine(interact.PointerAssets, LineRenderer, start, point, eye, BasisRaycastLineCustomization.UiLineColor ?? BasisHighlightAccent.AtHand(BasisTargetKind.Press), color);
             }
             else
@@ -538,7 +561,7 @@ namespace Basis.Scripts.UI
                 Visual.HideLine();
             }
 
-            bool pressed = CurrentEventData != null && CurrentEventData.WasLastDown;
+            bool pressed = heldAim.HasValue || (CurrentEventData != null && CurrentEventData.WasLastDown);
             Visual.DrawDot(interact.PointerAssets, point, BasisSettingsDefaults.GrabDotSize.RawValue * (pressed ? PressedDotScale : 1f), eye, eyeRotation, color);
         }
 
@@ -581,6 +604,8 @@ namespace Basis.Scripts.UI
         /// line tip and reticle touch the panel the user actually sees, whatever the collider depth
         /// convention. Falls back to the raw hit when no canvas is resolved or the geometry is odd.
         /// </summary>
+        internal Vector3 SurfacePoint => GetVisualSurfacePoint();
+
         private Vector3 GetVisualSurfacePoint()
         {
             // Panel hits already resolve on the panel plane, not the collider face.

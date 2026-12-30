@@ -88,7 +88,8 @@ namespace Basis.Scripts.Networking
 
         public static void RequestRefresh()
         {
-            if (!BasisNetworkConnection.LocalPlayerIsConnected || Application.platform == RuntimePlatform.WebGLPlayer)
+            // Its name and message are all a query adds to what the connection knows, and once is enough for those.
+            if (Info != null || !BasisNetworkConnection.LocalPlayerIsConnected || Application.platform == RuntimePlatform.WebGLPlayer)
             {
                 return;
             }

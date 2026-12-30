@@ -445,7 +445,7 @@
     "m_ObjectId": "06711317563f4c96bd8aa55c5f39518a",
     "m_KeepLightingVariants": false,
     "m_DefaultDecalBlending": true,
-    "m_DefaultSSAO": true,
+    "m_DefaultSSAO": false,
     "m_ScreenSpaceReflectionsContributeTransparent": true,
     "m_WritesColor": true,
     "m_ReceiveFog": false

@@ -5,7 +5,8 @@ hover, press, grab (picking an object up), chat notify, and the camera countdown
 tick, so different actions no longer share one clip. Mic mute/unmute and the camera
 shutter deliberately keep the framework's original clips, and the menu makes no
 sound. The clips are sourced from Kenney's CC0 "Interface Sounds" pack
-(https://kenney.nl/assets/interface-sounds).
+(https://kenney.nl/assets/interface-sounds), except the press sound: that is
+the CC0 tap by Haï~ from the Freehand menu.
 
 Two of these were outright reuse bugs before the pack: a chat message played the
 button-press clip, and grabbing an object played the UI *hover* clip. The chat and
@@ -28,4 +29,4 @@ audio and reassign it on `Resources/BasisSoundPack.asset`.
 ## License
 
 All audio in this package is derived from Kenney's CC0 "Interface Sounds" pack
-and remains under CC0-1.0 (public domain). See `LICENSE.md`.
+and, for `button press.wav`, from Haï~'s CC0 `click.wav`, and remains under CC0-1.0 (public domain). See `LICENSE.md`.

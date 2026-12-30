@@ -77,6 +77,11 @@ namespace Basis.BasisUI
             BasisInput input = ResolvePointerDevice(eventData);
             if (_hovered == component && ReferenceEquals(_hoveredInput, input)) return;
 
+            // A pointer arriving from outside enters a control first and then everything around it, up to the page. Those,
+            // and whatever another hand's pointer touches that offers nothing, leave the control in place.
+            if (_hovered != null && !component.HasPanelOptions
+                && (!ReferenceEquals(_hoveredInput, input) || _hovered.transform.IsChildOf(component.transform))) return;
+
             bool wasIdle = _hovered == null;
             _hovered = component;
             _hoveredInput = input;

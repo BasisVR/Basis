@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 using UnityEngine.Rendering;
 
 /// <summary>
@@ -1554,21 +1555,28 @@ public static partial class BasisGizmoManager
         }
     }
 
+    private const string SphereMaterialAddress = "BasisGizmoSphere";
+    private static bool _sphereMaterialMissing;
+
     private static bool EnsureSphereResources()
     {
         if (_sphereMaterial == null)
         {
-            Shader shader = Resources.Load<Shader>("BasisGizmoSphereInstanced");
-            if (shader == null)
+            // Asked for once: this runs every frame.
+            if (_sphereMaterialMissing)
             {
-                shader = Shader.Find("Basis/GizmoSphereInstanced");
-            }
-            if (shader == null)
-            {
-                LogMissingShaderOnce("BasisGizmoSphereInstanced");
                 return false;
             }
-            _sphereMaterial = new Material(shader)
+            // An asset and not a material made from the shader: a build drops the instanced variants of a shader
+            // that no material asset draws instanced.
+            Material source = Addressables.LoadAssetAsync<Material>(SphereMaterialAddress).WaitForCompletion();
+            if (source == null || source.shader == null)
+            {
+                _sphereMaterialMissing = true;
+                LogMissingShaderOnce(SphereMaterialAddress);
+                return false;
+            }
+            _sphereMaterial = new Material(source)
             {
                 enableInstancing = true,
             };
@@ -1637,7 +1645,7 @@ public static partial class BasisGizmoManager
     {
         if (_missingShadersLogged.Add(shaderName))
         {
-            BasisDebug.LogError($"Gizmo shader '{shaderName}' missing from Resources — gizmos will not render.", BasisDebug.LogTag.Gizmo);
+            BasisDebug.LogError($"Gizmo shader '{shaderName}' could not be loaded — gizmos will not render.", BasisDebug.LogTag.Gizmo);
         }
     }
 

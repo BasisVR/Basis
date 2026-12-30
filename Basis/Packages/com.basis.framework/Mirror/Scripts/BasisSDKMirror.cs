@@ -6,6 +6,7 @@ using Basis.Scripts.BasisSdk.Interactions;
 using Basis.Scripts.Device_Management;
 using Basis.Scripts.Device_Management.Devices.Desktop;
 using Basis.Scripts.Drivers;
+using Basis.Scripts.Rendering;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -352,6 +353,7 @@ public partial class BasisSDKMirror : MonoBehaviour
     [NonSerialized] private Material cutoutMaterial;
     [NonSerialized] private CutoutCoveragePass cutoutCoveragePass;
     [NonSerialized] private bool cutoutEnabled;
+    [NonSerialized] private GlassPass glassPass;
 
     public bool CutoutEnabled => cutoutEnabled;
 
@@ -864,6 +866,8 @@ public partial class BasisSDKMirror : MonoBehaviour
         BasisHighlightManager.SetOutlineOnly(Renderer, false);
         BasisMirrorRegistry.Remove(this);
         DestroyCutoutResources();
+        glassPass?.Dispose();
+        glassPass = null;
         BasisDeviceManagement.OnBootModeChanged -= BootModeChanged;
         BasisSettingsDefaults.MirrorQuality.OnChanged -= OnMirrorQualityChanged;
         BasisSettingsDefaults.UseMirrorQualityOverride.OnChanged -= OnMirrorQualityOverrideChanged;
@@ -1550,6 +1554,40 @@ public partial class BasisSDKMirror : MonoBehaviour
             ApplyStereoSurface(true);
             primaryBound = true;
         }
+
+        KeepPictureClean(renderingCamera);
+    }
+
+    /// <summary>
+    /// Ambient occlusion and bounce light laid over a camera's finished opaque picture land on the glass too, on a
+    /// reflection that already had both. Drawing the glass once more after them puts its own picture back.
+    /// </summary>
+    private void KeepPictureClean(Camera viewer)
+    {
+        Material surface = Renderer.sharedMaterial;
+        if (surface == null || surface.renderQueue > (int)RenderQueue.GeometryLast) return;
+        if (!Renderer.enabled || Renderer.forceRenderingOff || !Renderer.gameObject.activeInHierarchy) return;
+        if ((viewer.cullingMask & (1 << Renderer.gameObject.layer)) == 0) return;
+        if (IsOwnCamera(viewer) || !BasisLightingSolutions.PaintsOverOpaques(viewer)) return;
+        if (!viewer.TryGetComponent(out UniversalAdditionalCameraData viewerData) || viewerData.renderType != CameraRenderType.Base) return;
+        ScriptableRenderer renderer = viewerData.scriptableRenderer;
+        if (renderer == null) return;
+
+        glassPass ??= new GlassPass();
+        if (glassPass.Setup(Renderer, surface, reflectionBlock))
+        {
+            renderer.EnqueuePass(glassPass);
+        }
+    }
+
+    private bool IsOwnCamera(Camera camera)
+    {
+        if (ReferenceEquals(camera, LeftCamera) || ReferenceEquals(camera, RightCamera)) return true;
+        foreach (KeyValuePair<Camera, SecondaryViewerState> pair in secondaryViewers)
+        {
+            if (ReferenceEquals(camera, pair.Value.Camera)) return true;
+        }
+        return false;
     }
 
     private void BindReflectionTextures(RenderTexture left, RenderTexture right)
@@ -1771,6 +1809,102 @@ public partial class BasisSDKMirror : MonoBehaviour
                 camera.backgroundColor = refCamera.backgroundColor;
                 camera.clearFlags = refCamera.clearFlags;
                 break;
+        }
+    }
+
+    private sealed class GlassPass : ScriptableRenderPass
+    {
+        private sealed class PassData
+        {
+            public Renderer Glass;
+            public Material Material;
+            public List<int> Passes;
+        }
+
+        private readonly List<int> passes = new List<int>(3);
+        private Renderer glass;
+        private Material material;
+        private Shader shader;
+
+        public GlassPass()
+        {
+            // Global illumination composites right before the transparents. Whatever comes later belongs on the glass.
+            renderPassEvent = RenderPassEvent.BeforeRenderingTransparents + 1;
+        }
+
+        public bool Setup(Renderer renderer, Material surface, MaterialPropertyBlock textures)
+        {
+            if (textures == null) return false;
+            if (material == null || shader != surface.shader)
+            {
+                CoreUtils.Destroy(material);
+                shader = surface.shader;
+                material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+                FindPasses();
+            }
+            if (passes.Count == 0) return false;
+
+            glass = renderer;
+            // The pictures are on the renderer's property block. They go on the copy as well, so nothing hangs on whether a
+            // command buffer draw reads that block.
+            material.CopyPropertiesFromMaterial(surface);
+            CopyTexture(textures, ReflectionTexLeftId);
+            CopyTexture(textures, ReflectionTexRightId);
+            CopyTexture(textures, ReflectionTexStereoId);
+            return true;
+        }
+
+        private void CopyTexture(MaterialPropertyBlock textures, int id)
+        {
+            Texture texture = textures.GetTexture(id);
+            if (texture != null && material.HasTexture(id)) material.SetTexture(id, texture);
+        }
+
+        private void FindPasses()
+        {
+            passes.Clear();
+            ShaderTagId lightModeTag = new ShaderTagId("LightMode");
+            int count = shader.passCount;
+            for (int index = 0; index < count; index++)
+            {
+                string lightMode = shader.FindPassTagValue(index, lightModeTag).name;
+                if (string.IsNullOrEmpty(lightMode) || lightMode == "SRPDefaultUnlit" || lightMode == "UniversalForward" || lightMode == "UniversalForwardOnly") passes.Add(index);
+            }
+        }
+
+        public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
+        {
+            if (glass == null || material == null) return;
+#if BASIS_HAS_VOLUMETRIC_FOG
+            // Fog that was moved to before the transparents is on the glass by now and has to stay there.
+            VolumetricFogVolumeComponent fog = VolumeManager.instance.stack?.GetComponent<VolumetricFogVolumeComponent>();
+            if (fog != null && fog.IsActive() && fog.renderPassEvent.value == VolumetricFogRenderPassEvent.BeforeRenderingTransparents) return;
+#endif
+            UniversalResourceData resourceData = frameData.Get<UniversalResourceData>();
+            if (!resourceData.activeColorTexture.IsValid() || !resourceData.activeDepthTexture.IsValid()) return;
+
+            using (IRasterRenderGraphBuilder builder = renderGraph.AddRasterRenderPass("Basis Mirror Glass", out PassData passData))
+            {
+                passData.Glass = glass;
+                passData.Material = material;
+                passData.Passes = passes;
+                builder.SetRenderAttachment(resourceData.activeColorTexture, 0, AccessFlags.ReadWrite);
+                builder.SetRenderAttachmentDepth(resourceData.activeDepthTexture, AccessFlags.ReadWrite);
+                builder.AllowPassCulling(false);
+                builder.SetRenderFunc(static (PassData data, RasterGraphContext context) =>
+                {
+                    for (int index = 0; index < data.Passes.Count; index++)
+                    {
+                        context.cmd.DrawRenderer(data.Glass, data.Material, 0, data.Passes[index]);
+                    }
+                });
+            }
+        }
+
+        public void Dispose()
+        {
+            CoreUtils.Destroy(material);
+            material = null;
         }
     }
 

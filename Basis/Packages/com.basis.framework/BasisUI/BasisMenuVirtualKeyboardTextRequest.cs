@@ -21,6 +21,15 @@ namespace Basis.BasisUI
         public static string TextRequestText(object owner) => IsTextRequestOpen(owner) && Instance.RequestField ? Instance.RequestField.text : null;
         public static bool OpenTextRequest(object owner, string asker, string prompt, string text, int characterLimit, TMP_InputField.ContentType contentType, Action<string> onSubmitted, Action onCancelled)
         {
+            return OpenTextRequest(owner, asker, null, prompt, text, characterLimit, contentType, onSubmitted, onCancelled);
+        }
+        /// <summary>For the menu's own questions: titled with what is asked for, and without the warning about who asks.</summary>
+        public static bool OpenOwnTextRequest(object owner, string title, string prompt, int characterLimit, Action<string> onSubmitted)
+        {
+            return OpenTextRequest(owner, null, title, prompt, null, characterLimit, TMP_InputField.ContentType.Standard, onSubmitted, null);
+        }
+        private static bool OpenTextRequest(object owner, string asker, string ownTitle, string prompt, string text, int characterLimit, TMP_InputField.ContentType contentType, Action<string> onSubmitted, Action onCancelled)
+        {
             if (owner == null) return false;
             BasisMenuVirtualKeyboardPanel panel = CreateNew(null, null);
             if (!panel) return false;
@@ -38,9 +47,16 @@ namespace Basis.BasisUI
             field.stringPosition = start.Length;
             field.onSubmit.AddListener(panel.HandleRequestFieldSubmit);
             if (panel.DisplayField._placeholderLabel) panel.DisplayField._placeholderLabel.text = string.IsNullOrWhiteSpace(prompt) ? BasisLocalization.Get(DisplayPlaceholderKey) : NoParse(prompt);
-            string shown = NoParse(string.IsNullOrWhiteSpace(asker) ? "?" : asker);
-            panel.Descriptor.SetTitle(BasisLocalization.Get(RequestTitleKey, shown));
-            panel.ShowRequestWarning(shown);
+            if (ownTitle != null)
+            {
+                panel.Descriptor.SetTitle(ownTitle);
+            }
+            else
+            {
+                string shown = NoParse(string.IsNullOrWhiteSpace(asker) ? "?" : asker);
+                panel.Descriptor.SetTitle(BasisLocalization.Get(RequestTitleKey, shown));
+                panel.ShowRequestWarning(shown);
+            }
             panel.requestOwner = owner;
             panel.requestSubmitted = onSubmitted;
             panel.requestCancelled = onCancelled;

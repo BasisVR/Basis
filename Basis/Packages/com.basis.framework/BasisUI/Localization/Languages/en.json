@@ -387,6 +387,18 @@
       "value": "Sets the camera to everything saved in this preset. The camera stays where it is."
     },
     {
+      "key": "camera.ownPreset.saveNew",
+      "value": "Save New"
+    },
+    {
+      "key": "camera.ownPreset.numbered",
+      "value": "Preset {0}"
+    },
+    {
+      "key": "camera.ownPreset.savedAs",
+      "value": "Saved as {0}"
+    },
+    {
       "key": "camera.ownPreset.saved",
       "value": "Saved. It is in the list below."
     },
@@ -2909,6 +2921,14 @@
     {
       "key": "camera.smoothDrag.leash.description",
       "value": "Furthest the camera may fall behind your hand before it is pulled along."
+    },
+    {
+      "key": "camera.followPlaySpace",
+      "value": "Follow Play Space"
+    },
+    {
+      "key": "camera.followPlaySpace.description",
+      "value": "The camera you have let go of comes along when you move with the thumbstick, teleport or ride something. Off, it stays where it is in the world."
     },
     {
       "key": "camera.resize",
@@ -18400,6 +18420,30 @@
     {
       "key": "camera.moveStyle.simple.description",
       "value": "Starts fast and slows down toward the end."
+    },
+    {
+      "key": "camera.keepOut",
+      "value": "Keep-Out Zone"
+    },
+    {
+      "key": "camera.keepOut.description",
+      "value": "Keeps the camera from getting too close to the person it follows."
+    },
+    {
+      "key": "camera.keepOut.capsule",
+      "value": "Capsule"
+    },
+    {
+      "key": "camera.keepOut.sphere",
+      "value": "Sphere"
+    },
+    {
+      "key": "camera.keepOutDistance",
+      "value": "Keep-Out Distance"
+    },
+    {
+      "key": "camera.keepOutDistance.description",
+      "value": "How close the camera may get. Capsule measures from the whole body, Sphere from its middle."
     },
     {
       "key": "camera.freeDistance",

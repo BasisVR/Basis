@@ -314,13 +314,13 @@ public static partial class SettingsProviderIK
 
         CreateCollapsibleSection(tabDesc, tabDesc,
             BasisLocalization.Get("settings.bodyTracking.section.limbs"),
-            BasisLocalization.Get("settings.bodyTracking.section.limbs.description"), false,
+            BasisLocalization.Get("settings.bodyTracking.section.armSolver.description"), false,
             limbParent => SettingsProviderArmsPosture.BuildArms(limbParent, tabDesc.ContentParent),
             "settings.bodyTracking.section.shoulders.title", "settings.bodyTracking.section.armSolver.title", "settings.bodyTracking.advanced", "settings.bodyTracking.colliders.title");
 
         CreateCollapsibleSection(tabDesc, tabDesc,
             BasisLocalization.Get("settings.bodyTracking.section.posture"),
-            BasisLocalization.Get("settings.bodyTracking.section.posture.description"), false,
+            BasisLocalization.Get("settings.bodyTracking.section.virtualSpine.description"), false,
             postureParent => SettingsProviderArmsPosture.BuildPosture(postureParent, tabDesc.ContentParent),
             "settings.bodyTracking.section.spineHead", "settings.bodyTracking.section.spineDynamics.title", "settings.bodyTracking.section.virtualSpine.title", "settings.bodyTracking.section.headSwing.title");
 
