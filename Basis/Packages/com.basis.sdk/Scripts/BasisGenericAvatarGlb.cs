@@ -5,13 +5,17 @@ using System.Threading.Tasks;
 using Basis.Scripts.BasisSdk;
 using GLTFast;
 using GLTFast.Export;
+using Unity.Collections;
 using UnityEngine;
+using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
 public static class BasisGenericAvatarGlb
 {
     public static async Task<(byte[] SectionPayload, byte[] Glb, BasisGenericAvatarData AvatarData)> BuildSectionPayload(GameObject clone, BasisAvatar cloneAvatar, List<Mesh> duplicatedMeshes, List<Material> temporaryMaterials, List<Texture2D> temporaryTextures, IDeferAgent deferAgent = null)
     {
         BasisGenericBlendshapeSidecar sidecar = BakeAndCollectBlendshapes(cloneAvatar, duplicatedMeshes);
+        RemoveMissingBones(clone, duplicatedMeshes);
+        StoreSkinWeights(clone, duplicatedMeshes);
         NormalizeMaterialsForGltf(clone, temporaryMaterials, temporaryTextures);
         BasisGenericAvatarData avatarData = BasisGenericAvatarData.Capture(cloneAvatar);
         if (avatarData == null)
@@ -325,6 +329,7 @@ public static class BasisGenericAvatarGlb
             working.name = source.name;
             duplicatedMeshes.Add(working);
             renderer.sharedMesh = working;
+            MakeReadable(working);
 
             try
             {
@@ -394,6 +399,154 @@ public static class BasisGenericAvatarGlb
             }
         }
         return sidecar;
+    }
+
+    /// <summary>
+    /// Within the player loop, where a build continues after an await, the editor gives no vertices of meshes that
+    /// have Read/Write off, so nothing could be baked into their duplicate. It does keep their data.
+    /// Only call this on a duplicate, never on the user's asset.
+    /// </summary>
+    public static void MakeReadable(Mesh duplicate)
+    {
+#if UNITY_EDITOR
+        if (duplicate.isReadable)
+        {
+            return;
+        }
+        using UnityEditor.SerializedObject serialized = new UnityEditor.SerializedObject(duplicate);
+        serialized.FindProperty("m_IsReadable").boolValue = true;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+#endif
+    }
+
+    /// <summary>
+    /// Takes the empty slots out of the bone list of every skinned mesh on the clone, on a duplicate of the mesh.
+    /// They are common on avatars whose unused bones were deleted, and Unity ignores them, but glTFast throws on the
+    /// first one, which would leave the avatar without a generic section. Vertices that do follow a missing bone
+    /// follow the renderer instead.
+    /// </summary>
+    public static void RemoveMissingBones(GameObject clone, List<Mesh> duplicatedMeshes)
+    {
+        SkinnedMeshRenderer[] renderers = clone.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        for (int rendererIndex = 0; rendererIndex < renderers.Length; rendererIndex++)
+        {
+            SkinnedMeshRenderer renderer = renderers[rendererIndex];
+            Mesh mesh = renderer.sharedMesh;
+            Transform[] bones = renderer.bones;
+            if (mesh == null || Array.TrueForAll(bones, bone => bone != null))
+            {
+                continue;
+            }
+            mesh = DuplicateOnce(mesh, duplicatedMeshes);
+
+            Matrix4x4[] bindposes = mesh.bindposes;
+            List<Transform> keptBones = new List<Transform>(bones.Length);
+            List<Matrix4x4> keptBindposes = new List<Matrix4x4>(bones.Length);
+            int[] newIndices = new int[bones.Length];
+            for (int i = 0; i < bones.Length; i++)
+            {
+                newIndices[i] = -1;
+                if (bones[i] == null)
+                {
+                    continue;
+                }
+                newIndices[i] = keptBones.Count;
+                keptBones.Add(bones[i]);
+                keptBindposes.Add(i < bindposes.Length ? bindposes[i] : Matrix4x4.identity);
+            }
+
+            using NativeArray<byte> bonesPerVertex = new NativeArray<byte>(mesh.GetBonesPerVertex(), Allocator.Temp);
+            using NativeArray<BoneWeight1> weights = new NativeArray<BoneWeight1>(mesh.GetAllBoneWeights(), Allocator.Temp);
+            NativeArray<BoneWeight1> newWeights = weights;
+            int rendererBone = -1;
+            for (int i = 0; i < newWeights.Length; i++)
+            {
+                BoneWeight1 weight = newWeights[i];
+                int index = weight.boneIndex < newIndices.Length ? newIndices[weight.boneIndex] : -1;
+                if (index < 0 && weight.weight > 0f)
+                {
+                    if (rendererBone < 0)
+                    {
+                        rendererBone = keptBones.Count;
+                        keptBones.Add(renderer.transform);
+                        keptBindposes.Add(Matrix4x4.identity);
+                    }
+                    index = rendererBone;
+                }
+                weight.boneIndex = Mathf.Max(index, 0);
+                newWeights[i] = weight;
+            }
+            if (newWeights.Length > 0)
+            {
+                SetBoneWeights(mesh, bonesPerVertex, newWeights);
+            }
+            mesh.bindposes = keptBindposes.ToArray();
+            renderer.sharedMesh = mesh;
+            renderer.bones = keptBones.ToArray();
+        }
+    }
+
+    /// <summary>
+    /// Unity stores no weights for a mesh whose vertices all follow a single bone. glTFast then exports the bones
+    /// without weights, and imports the mesh as a rigid one which does not follow them.
+    /// </summary>
+    public static void StoreSkinWeights(GameObject clone, List<Mesh> duplicatedMeshes)
+    {
+        SkinnedMeshRenderer[] renderers = clone.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        for (int rendererIndex = 0; rendererIndex < renderers.Length; rendererIndex++)
+        {
+            SkinnedMeshRenderer renderer = renderers[rendererIndex];
+            Mesh mesh = renderer.sharedMesh;
+            if (mesh == null || !mesh.HasVertexAttribute(VertexAttribute.BlendIndices) || mesh.HasVertexAttribute(VertexAttribute.BlendWeight))
+            {
+                continue;
+            }
+            mesh = DuplicateOnce(mesh, duplicatedMeshes);
+            using NativeArray<byte> bonesPerVertex = new NativeArray<byte>(mesh.GetBonesPerVertex(), Allocator.Temp);
+            using NativeArray<BoneWeight1> weights = new NativeArray<BoneWeight1>(mesh.GetAllBoneWeights(), Allocator.Temp);
+            SetBoneWeights(mesh, bonesPerVertex, weights);
+            renderer.sharedMesh = mesh;
+        }
+    }
+
+    /// <summary>
+    /// Gives vertices that follow a single bone a second one without any weight, otherwise Unity may leave out the
+    /// weights of the whole mesh, see <see cref="StoreSkinWeights"/>.
+    /// </summary>
+    public static void SetBoneWeights(Mesh mesh, NativeArray<byte> bonesPerVertex, NativeArray<BoneWeight1> weights)
+    {
+        List<BoneWeight1> padded = new List<BoneWeight1>(weights.Length * 2);
+        using NativeArray<byte> paddedPerVertex = new NativeArray<byte>(bonesPerVertex, Allocator.Temp);
+        NativeArray<byte> counts = paddedPerVertex;
+        int next = 0;
+        for (int vertex = 0; vertex < bonesPerVertex.Length; vertex++)
+        {
+            int count = bonesPerVertex[vertex];
+            for (int i = 0; i < count; i++)
+            {
+                padded.Add(weights[next++]);
+            }
+            if (count == 1)
+            {
+                padded.Add(default);
+                counts[vertex] = 2;
+            }
+        }
+        using NativeArray<BoneWeight1> paddedWeights = new NativeArray<BoneWeight1>(padded.ToArray(), Allocator.Temp);
+        mesh.SetBoneWeights(counts, paddedWeights);
+    }
+
+    public static Mesh DuplicateOnce(Mesh mesh, List<Mesh> duplicatedMeshes)
+    {
+        if (duplicatedMeshes.Contains(mesh))
+        {
+            return mesh;
+        }
+        Mesh duplicate = Object.Instantiate(mesh);
+        duplicate.name = mesh.name;
+        duplicatedMeshes.Add(duplicate);
+        MakeReadable(duplicate);
+        return duplicate;
     }
 
     private static HashSet<int> CollectDriverShapeIndices(BasisAvatar avatar, SkinnedMeshRenderer renderer, int blendShapeCount)
