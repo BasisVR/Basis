@@ -311,10 +311,13 @@ namespace Basis.Tests.IK
             try
             {
                 BasisGizmoManager.RenderInAllCameras = false;
-                BasisGizmoManager.RenderLayer = 9;
+                int avatarLayer = LayerMask.NameToLayer("LocalPlayerAvatar");
+                Assert.That(avatarLayer, Is.GreaterThanOrEqualTo(0));
+                Assert.AreNotEqual(BasisGizmoManager.DefaultRenderLayer, avatarLayer);
+                BasisGizmoManager.RenderLayer = avatarLayer;
 
                 BasisGizmoManager.RenderInAllCameras = true;
-                Assert.AreEqual(9, BasisGizmoManager.RenderLayer, "an explicit layer outranks the toggle");
+                Assert.AreEqual(avatarLayer, BasisGizmoManager.RenderLayer, "an explicit layer outranks the toggle");
                 Assert.AreEqual(0, BasisGizmoManager.DefaultRenderLayer, "which the restore then picks up");
             }
             finally
