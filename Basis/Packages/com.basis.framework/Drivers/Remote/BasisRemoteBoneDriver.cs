@@ -306,7 +306,7 @@ struct ApplyMouthJob : IJobParallelForTransform
 }
 
 /// <summary>
-/// Positions the floating nameplate relative to the avatar and rotates it to face the camera (yaw only).
+/// Positions the floating nameplate relative to the avatar, sizes it by distance and rotates it to face the camera (yaw only).
 /// Height comes from the avatar's own measured crown (see
 /// <see cref="Basis.Scripts.UI.NamePlate.BasisNamePlateAnchorMath"/>), not a shared constant.
 /// </summary>
@@ -317,12 +317,10 @@ public struct MappedNameplateApplyJob : IJobParallelForTransform
     public float3 CameraPosition;
 
     /// <summary>
-    /// Half the plate's rendered height, in world metres. The plate's origin is the centre of its
-    /// panel, so without this the bottom half of every plate hangs below the point we aim it at.
-    /// It is a per-frame uniform rather than part of the per-avatar measurement because plate size
-    /// tracks the VIEWER's scale and nameplate-size setting.
+    /// Sizes the plate for how far it is, and lifts it by half its height: its origin is the centre of
+    /// its panel, so without that the bottom half of every plate hangs below the point we aim it at.
     /// </summary>
-    public float PanelHalfHeightWorld;
+    public Basis.Scripts.UI.NamePlate.BasisNamePlateDistance Distance;
 
     /// <summary>Input pose data (per-avatar) for nameplate placement.</summary>
     [ReadOnly] public NativeArray<RemoteFrameOutput> NamePlateIn;
@@ -347,15 +345,9 @@ public struct MappedNameplateApplyJob : IJobParallelForTransform
         var data = NamePlateIn[jobIndex];
         float3 hips = data.pos_Hips;
 
-        float3 nameplatePos = new float3(
-            hips.x,
-            Basis.Scripts.UI.NamePlate.BasisNamePlateAnchorMath.AnchorWorldY(hips.y, data.NamePlateHeightAboveHips, PanelHalfHeightWorld),
-            hips.z);
-
-        // Face the camera (yaw only) with zero-distance guard.
-        float3 toCam = CameraPosition - nameplatePos;
-        float2 xz = new float2(toCam.x, toCam.z);
-        float yaw = math.lengthsq(xz) > 1e-12f ? math.atan2(xz.x, xz.y) : 0f;
+        float3 nameplatePos = Distance.Place(
+            new float3(hips.x, hips.y + data.NamePlateHeightAboveHips, hips.z), CameraPosition, out float scale, out _);
+        float yaw = Basis.Scripts.UI.NamePlate.BasisNamePlateDistance.Yaw(nameplatePos, CameraPosition);
         float4 last = LastPose[key];
         bool unwritten = (math.asuint(last.x) & 0x7F800000u) == 0x7F800000u;
         if ((state & 2) == 0 && !unwritten && math.lengthsq(nameplatePos - last.xyz) < 4e-6f)
@@ -365,6 +357,7 @@ public struct MappedNameplateApplyJob : IJobParallelForTransform
         }
         LastPose[key] = new float4(nameplatePos, yaw);
         tx.SetPositionAndRotation(nameplatePos, quaternion.RotateY(yaw));
+        tx.localScale = new float3(scale);
     }
 }
 
@@ -2081,7 +2074,7 @@ public static partial class RemoteBoneJobSystem
         var nameplateJob = new MappedNameplateApplyJob
         {
             CameraPosition = CameraPosition,
-            PanelHalfHeightWorld = Basis.Scripts.UI.NamePlate.BasisRemoteNamePlateDriver.PanelHalfHeightWorld(),
+            Distance = Basis.Scripts.UI.NamePlate.BasisNamePlateDistance.Current(),
             NamePlateIn = sOut.AsDeferredJobArray(),
             PlayerKeys = sKeyArray,
             PlateActive = NamePlateActiveMap(),

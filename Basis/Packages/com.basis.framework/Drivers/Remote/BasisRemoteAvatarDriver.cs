@@ -546,18 +546,13 @@ namespace Basis.Scripts.Drivers
             Transform namePlate = RemotePlayer.NamePlateTransformProvider?.Invoke();
             if (namePlate != null)
             {
-                float3 platePosition = new float3(
-                    hipsWorldPos.x,
-                    BasisNamePlateAnchorMath.AnchorWorldY(
-                        hipsWorldPos.y,
-                        NamePlateHeightAboveHipsModel * rootScaleY,
-                        BasisRemoteNamePlateDriver.PanelHalfHeightWorld()),
-                    hipsWorldPos.z);
-
-                float3 toCamera = (float3)BasisLocalCameraDriver.Position - platePosition;
-                float2 flat = new float2(toCamera.x, toCamera.z);
-                float yaw = math.lengthsq(flat) > 1e-12f ? math.atan2(flat.x, flat.y) : 0f;
+                float3 viewer = BasisLocalCameraDriver.Position;
+                float3 platePosition = BasisNamePlateDistance.Current().Place(
+                    new float3(hipsWorldPos.x, hipsWorldPos.y + (NamePlateHeightAboveHipsModel * rootScaleY), hipsWorldPos.z),
+                    viewer, out float plateScale, out _);
+                float yaw = BasisNamePlateDistance.Yaw(platePosition, viewer);
                 namePlate.SetPositionAndRotation(platePosition, quaternion.RotateY(yaw));
+                namePlate.localScale = new float3(plateScale);
             }
 
             Transform mouth = RemotePlayer.MouthTransform;

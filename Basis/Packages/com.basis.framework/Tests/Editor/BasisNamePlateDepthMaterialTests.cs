@@ -9,10 +9,7 @@ namespace Basis.Tests.IK
 {
     public class BasisNamePlateDepthMaterialTests
     {
-        const string TransparentPath = "Packages/com.basis.sdk/Materials/TransParentNamePlateMaterial.mat";
-        const string OpaquePath = "Packages/com.basis.sdk/Materials/OpaqueNamePlateMaterial.mat";
         const string FontPath = "Packages/com.basis.sdk/Fonts/Poppins-Regular SDF NamePlate.asset";
-        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         static readonly int MainTexId = Shader.PropertyToID("_MainTex");
         Material created;
         [TearDown]
@@ -22,12 +19,6 @@ namespace Basis.Tests.IK
         }
         static Shader PanelShader() => Shader.Find(BasisNamePlateDepthMaterials.PanelShaderName);
         static Shader TextShader() => Shader.Find(BasisNamePlateDepthMaterials.TextShaderName);
-        static Material Load(string path)
-        {
-            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            Assert.IsNotNull(material, path + " is missing");
-            return material;
-        }
         [Test]
         public void ShadersParseAndDeclareTheObjectKeyword()
         {
@@ -42,28 +33,17 @@ namespace Basis.Tests.IK
             CollectionAssert.Contains(text.keywordSpace.keywordNames, BasisNamePlateDepthMaterials.ObjectKeyword);
         }
         [Test]
-        public void TransparentBubbleKeepsItsBlendQueueAndColor()
+        public void PanelMaterialsDrawForOneRendererOrForAll()
         {
-            Material source = Load(TransparentPath);
-            created = BasisNamePlateDepthMaterials.CreateSurface(PanelShader(), source);
+            created = BasisNamePlateDepthMaterials.CreatePanel(PanelShader(), BasisNamePlateDepthMaterials.ObjectKeyword);
             Assert.IsTrue(BasisNamePlateDepthMaterials.IsDepthMaterial(created));
-            Assert.AreEqual(source.renderQueue, created.renderQueue);
-            Assert.That(Vector4.Distance(source.GetColor(BaseColorId), created.GetColor(BaseColorId)), Is.LessThan(0.0001f));
-            Assert.AreEqual(source.GetFloat("_SrcBlend"), created.GetFloat("_SrcBlend"));
-            Assert.AreEqual(source.GetFloat("_DstBlend"), created.GetFloat("_DstBlend"));
-            Assert.AreEqual(0f, created.GetFloat("_ZWrite"));
-            Assert.AreEqual(0f, created.GetFloat("_Sheen"));
-        }
-        [Test]
-        public void OpaqueBubbleStaysSolidButLeavesTheOpaquePass()
-        {
-            Material source = Load(OpaquePath);
-            created = BasisNamePlateDepthMaterials.CreateSurface(PanelShader(), source);
+            Assert.IsFalse(created.IsKeywordEnabled(BasisNamePlateDepthMaterials.GpuKeyword));
             Assert.Greater(created.renderQueue, (int)RenderQueue.GeometryLast, "a depth-primed opaque pass would drop a shader with no DepthOnly pass");
-            Assert.AreEqual(1f, created.GetColor(BaseColorId).a);
-            Assert.AreEqual((float)BlendMode.One, created.GetFloat("_SrcBlend"));
-            Assert.AreEqual((float)BlendMode.Zero, created.GetFloat("_DstBlend"));
-            Assert.AreEqual(1f, created.GetFloat("_ZWrite"));
+            Object.DestroyImmediate(created);
+
+            created = BasisNamePlateDepthMaterials.CreatePanel(PanelShader(), BasisNamePlateDepthMaterials.GpuKeyword);
+            Assert.IsFalse(BasisNamePlateDepthMaterials.IsDepthMaterial(created));
+            Assert.IsTrue(created.IsKeywordEnabled(BasisNamePlateDepthMaterials.GpuKeyword));
         }
         [Test]
         public void TextCloneKeepsTheAtlasAndUnderlay()
@@ -99,10 +79,8 @@ namespace Basis.Tests.IK
         [Test]
         public void ConvertedMaterialsPassThroughUnchanged()
         {
-            created = BasisNamePlateDepthMaterials.CreateSurface(PanelShader(), Load(TransparentPath));
-            Assert.AreSame(created, BasisNamePlateDepthMaterials.Surface(created));
+            created = BasisNamePlateDepthMaterials.CreatePanel(PanelShader(), BasisNamePlateDepthMaterials.ObjectKeyword);
             Assert.AreSame(created, BasisNamePlateDepthMaterials.Text(created));
-            Assert.IsNull(BasisNamePlateDepthMaterials.Surface(null));
             Assert.IsNull(BasisNamePlateDepthMaterials.Text(null));
             Assert.DoesNotThrow(() => BasisNamePlateDepthMaterials.Apply(null));
         }

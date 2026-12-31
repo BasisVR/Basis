@@ -1,4 +1,5 @@
 using Basis.BasisUI;
+using Basis.Scripts.Audio;
 using Basis.Scripts.BasisSdk.Players;
 using Basis.Scripts.Drivers;
 using Basis.Scripts.Networking;
@@ -9,19 +10,16 @@ using UnityEngine;
 namespace Basis.Scripts.UI.NamePlate
 {
     /// <summary>
-    /// The local player's own nameplate, above their head and for them only: the name, the talk colour and the chat they
-    /// send, drawn as others see it. Nothing points at it or presses it.
+    /// The local player's own nameplate, above their head and for them only: the name, how they are talking and the chat
+    /// they send, drawn as others see it. Nothing points at it or presses it.
     /// </summary>
     public static class BasisLocalNamePlate
     {
-        private static readonly int ColorId = Shader.PropertyToID("_BaseColor");
-        private static readonly int LitId = Shader.PropertyToID("_Lit");
-
         private static GameObject root;
         private static Transform self;
         private static MeshFilter nameFilter;
         private static MeshRenderer nameRenderer;
-        private static MaterialPropertyBlock block;
+        private static BasisNamePlateSingle plate;
         private static TextMeshPro chatText;
         private static MeshFilter bubbleFilter;
         private static MeshRenderer bubbleRenderer;
@@ -29,13 +27,12 @@ namespace Basis.Scripts.UI.NamePlate
         private static string bakedName;
         private static bool bakedSafe;
         private static Material bakedMaterial;
-        private static Color shownColor;
-        private static float shownLit;
-        private static double lastTalk;
         private static double chatSetTime;
         private static bool hasChat;
+        private static bool chatFitted;
+        private static bool chatSettled;
         private static bool layoutNameHidden;
-        private static float layoutChatScale;
+        private static float chatHalfHeight;
 
         /// <summary>Hips to the plate's bottom edge in the T-pose, at avatar scale 1.</summary>
         private static float heightAboveHips = BasisNamePlateAnchorMath.LegacyHeightAboveHips;
@@ -80,16 +77,11 @@ namespace Basis.Scripts.UI.NamePlate
             nameObject.transform.SetParent(self, false);
             nameFilter = nameObject.AddComponent<MeshFilter>();
             nameRenderer = nameObject.AddComponent<MeshRenderer>();
-            nameRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            nameRenderer.receiveShadows = false;
-            nameRenderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
-            nameRenderer.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
-            nameRenderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
-            BasisNamePlateViews.Register(nameRenderer, self);
-            block = new MaterialPropertyBlock();
+            BasisNamePlateSingle.QuietRenderer(nameRenderer);
+            BasisNamePlateViews.Register(nameRenderer, self, true);
+            plate = new BasisNamePlateSingle();
             bakedName = null;
             bakedMaterial = null;
-            lastTalk = double.NegativeInfinity;
             root.SetActive(false);
 
             BasisLocalCameraDriver.BeforeRender += Present;
@@ -115,6 +107,7 @@ namespace Basis.Scripts.UI.NamePlate
             self = null;
             nameFilter = null;
             nameRenderer = null;
+            plate = null;
             chatText = null;
             bubbleFilter = null;
             bubbleRenderer = null;
@@ -161,7 +154,7 @@ namespace Basis.Scripts.UI.NamePlate
         {
             if (!BasisLocalMicrophoneDriver.isPaused)
             {
-                lastTalk = Time.timeAsDouble;
+                plate.State.TalkTime = Time.timeAsDouble;
             }
         }
 
@@ -169,15 +162,12 @@ namespace Basis.Scripts.UI.NamePlate
         {
             if (chatText == null)
             {
-                BasisRemoteNamePlate.CreateChatDisplay(self, root.layer, BasisRemoteNamePlateDriver.Text != null ? BasisRemoteNamePlateDriver.Text.font : null,
-                    out chatText, out bubbleFilter, out bubbleRenderer);
+                BasisRemoteNamePlate.CreateChatDisplay(self, root.layer, out chatText, out bubbleFilter, out bubbleRenderer);
             }
-            BasisTMPFontFallbacks.ApplyFontForText(chatText, message);
-            chatText.text = message;
+            BasisRemoteNamePlateDriver.SetChatMessage(chatText, message);
             chatSetTime = Time.timeAsDouble;
             hasChat = true;
-            // The bubble is measured from the text, which lays itself out only while it is active.
-            layoutChatScale = -1f;
+            chatFitted = false;
         }
 
         private static void Present()
@@ -207,23 +197,21 @@ namespace Basis.Scripts.UI.NamePlate
                 nameRenderer.enabled = showName;
             }
 
-            float scale = BasisRemoteNamePlateDriver.PlateWorldScale();
+            BasisNamePlateDistance distance = BasisNamePlateDistance.Current();
+            Vector3 viewer = BasisLocalCameraDriver.Position;
             Vector3 hipsPosition = hips.position;
             float height = heightAboveHips * BasisLocalAvatarDriver.Instance.CurrentApplyScale();
-            Vector3 position = new Vector3(hipsPosition.x,
-                BasisNamePlateAnchorMath.AnchorWorldY(hipsPosition.y, height, BasisRemoteNamePlateDriver.PanelHalfHeightWorld()), hipsPosition.z);
-            Vector3 toViewer = BasisLocalCameraDriver.Position - position;
-            float yaw = toViewer.x * toViewer.x + toViewer.z * toViewer.z > 1e-10f ? Mathf.Atan2(toViewer.x, toViewer.z) * Mathf.Rad2Deg : self.eulerAngles.y;
-            self.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            Vector3 position = distance.Place(new Vector3(hipsPosition.x, hipsPosition.y + height, hipsPosition.z), viewer, out float scale, out _);
+            self.SetPositionAndRotation(position, Quaternion.Euler(0f, BasisNamePlateDistance.Yaw(position, viewer) * Mathf.Rad2Deg, 0f));
             self.localScale = new Vector3(scale, scale, scale);
 
             if (showName)
             {
-                ApplyColor(now);
+                Present(now);
             }
             if (hasChat)
             {
-                LayoutChat(!showName);
+                LayoutChat(!showName, now);
             }
         }
 
@@ -231,7 +219,7 @@ namespace Basis.Scripts.UI.NamePlate
         {
             BasisLocalPlayer player = BasisLocalPlayer.Instance;
             bool safe = BasisNetworkModeration.GlobalSafeDisplayNamesForced;
-            Material material = BasisRemoteNamePlateDriver.SelectedNamePlateMaterial;
+            Material material = BasisNamePlateDepthMaterials.Panel;
             if (bakedMaterial != null && bakedMaterial == material && bakedSafe == safe && bakedName == player.DisplayName)
             {
                 return true;
@@ -239,7 +227,7 @@ namespace Basis.Scripts.UI.NamePlate
 
             Mesh old = nameFilter.sharedMesh;
             string shown = safe ? BasisRemotePlayer.BuildSafeDisplayName(player.DisplayName) : player.DisplayName;
-            if (material == null || !BasisRemoteNamePlateDriver.BakeNameMesh(shown ?? string.Empty, nameFilter, nameRenderer))
+            if (material == null || !BasisRemoteNamePlateDriver.BakeNameMesh(shown ?? string.Empty, nameFilter, nameRenderer, out plate.State.NameHalfWidth))
             {
                 return false;
             }
@@ -248,51 +236,39 @@ namespace Basis.Scripts.UI.NamePlate
                 Object.Destroy(old);
             }
 
-            Material[] materials = nameRenderer.sharedMaterials;
-            materials[0] = BasisNamePlateDepthMaterials.Surface(materials[0]);
-            for (int Index = 1; Index < materials.Length; Index++)
-            {
-                materials[Index] = BasisNamePlateDepthMaterials.Text(materials[Index]);
-            }
-            nameRenderer.sharedMaterials = materials;
-
             bakedName = player.DisplayName;
             bakedSafe = safe;
             bakedMaterial = material;
-            shownColor = default;
             return true;
         }
 
-        private static void ApplyColor(double now)
+        private static void Present(double now)
         {
-            BasisTalkMode mode = BasisTalkModeManager.CurrentMode;
-            Color rest = BasisLocalMicrophoneDriver.isPaused ? BasisRemoteNamePlateDriver.StaticMutedColor : BasisRemoteNamePlateDriver.GetModeRestingColor(mode);
-            float fade = Mathf.Clamp01((float)(now - lastTalk - BasisRemoteNamePlateDriver.returnDelay) / BasisRemoteNamePlateDriver.transitionDuration);
-            Color color = Color.Lerp(BasisRemoteNamePlateDriver.GetModeTalkColor(mode), rest, fade);
-            float lit = 1f - fade;
-            if (color == shownColor && lit == shownLit)
-            {
-                return;
-            }
-            shownColor = color;
-            shownLit = lit;
-            block.SetColor(ColorId, color);
-            block.SetFloat(LitId, lit);
-            nameRenderer.SetPropertyBlock(block, 0);
+            BasisRemoteNamePlateDriver.ApplyMode(ref plate.State, BasisTalkModeManager.CurrentMode);
+            plate.State.VoiceLevel = BasisLocalMicrophoneDriver.isPaused ? 0f : BasisVoiceLevel.RmsToUnit(BasisVoiceLevel.LocalVoiceRms);
+            plate.Present(nameRenderer, now, Time.deltaTime, 1f, 1f);
         }
 
-        private static void LayoutChat(bool nameHidden)
+        private static void LayoutChat(bool nameHidden, double now)
         {
-            float chatScale = BasisRemoteNamePlateDriver.ChatSize / Mathf.Max(BasisRemoteNamePlateDriver.NamePlateSize, 0.0001f);
-            if (chatScale == layoutChatScale && nameHidden == layoutNameHidden)
+            if (!chatFitted || nameHidden != layoutNameHidden)
             {
-                return;
+                chatFitted = true;
+                chatSettled = false;
+                layoutNameHidden = nameHidden;
+                // The bubble is measured from the text, which lays itself out only while it is active.
+                chatText.gameObject.SetActive(true);
+                bubbleFilter.gameObject.SetActive(true);
+                chatHalfHeight = BasisRemoteNamePlateDriver.FitChatBubble(chatText, bubbleRenderer, false);
             }
-            layoutChatScale = chatScale;
-            layoutNameHidden = nameHidden;
-            chatText.gameObject.SetActive(true);
-            bubbleFilter.gameObject.SetActive(true);
-            BasisRemoteNamePlateDriver.GenerateChatBubble(chatText, chatText.transform, bubbleFilter, bubbleRenderer, nameHidden);
+            double left = chatSetTime + BasisNetworkHandleChat.MessageDisplayDuration - now;
+            if (!chatSettled || left <= BasisRemoteNamePlateDriver.ChatFadeOut)
+            {
+                chatSettled = BasisRemoteNamePlateDriver.PlaceChat(chatText, bubbleRenderer, chatHalfHeight, nameHidden, now - chatSetTime, left);
+            }
         }
+
+        /// <summary>The nameplate settings changed, and the chat's size is one of them.</summary>
+        internal static void RefreshChatSize() => chatSettled = false;
     }
 }

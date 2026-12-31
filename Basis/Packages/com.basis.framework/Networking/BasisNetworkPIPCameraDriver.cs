@@ -77,7 +77,7 @@ public static partial class BasisNetworkPIPCameraDriver
 
     private const float NamePlateScale = 0.015f;
     private const float NamePlateMargin = 0.04f;
-    private const float NamePlateMeshHalfHeight = 4.5f;
+    private const float NamePlateMeshHalfHeight = BasisNamePlateAnchorMath.PanelHalfHeightUnits;
     private const string NamePlateLayerName = "UI";
 
     private const int InitialCapacity = 16;
@@ -625,7 +625,7 @@ public static partial class BasisNetworkPIPCameraDriver
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         renderer.receiveShadows = false;
 
-        Basis.Scripts.UI.NamePlate.BasisNamePlateViews.Register(renderer, plateGo.transform);
+        Basis.Scripts.UI.NamePlate.BasisNamePlateViews.Register(renderer, plateGo.transform, false);
 
         int index = currentPositions.Length;
         currentPositions.Add(position);
@@ -773,7 +773,11 @@ public static partial class BasisNetworkPIPCameraDriver
             plate.Filter.sharedMesh = null;
         }
 
-        return BasisRemoteNamePlateDriver.BakeNameMesh(displayName, plate.Filter, plate.Renderer);
+        if (!BasisRemoteNamePlateDriver.BakeNameMesh(displayName, plate.Filter, plate.Renderer, out float halfWidth)) return false;
+        BasisNamePlateSingle look = new BasisNamePlateSingle();
+        look.State.NameHalfWidth = halfWidth;
+        look.Present(plate.Renderer, 0.0, 0f, 1f, 0f);
+        return true;
     }
 
     private static void ClearRemotePIPsInternal()

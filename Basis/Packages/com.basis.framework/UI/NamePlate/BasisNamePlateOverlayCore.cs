@@ -3,8 +3,8 @@ using System.Collections.Generic;
 namespace Basis.Scripts.UI.NamePlate
 {
     /// <summary>
-    /// Pure policy math for the nameplate overlay limiter (chat bubbles and avatar-loading
-    /// displays): nearest-K selection, loading-text quantization, and chat-display idle
+    /// Pure policy math for the nameplate overlay limiter (chat bubbles): nearest-K selection,
+    /// when an avatar load is over, and chat-display idle
     /// release. No UnityEngine dependencies beyond containers so the whole surface is
     /// unit-testable — the Unity side lives in <see cref="BasisNamePlateOverlayLimiter"/>.
     /// </summary>
@@ -63,24 +63,6 @@ namespace Basis.Scripts.UI.NamePlate
             public int Compare(int a, int b) => Distances[a].CompareTo(Distances[b]);
         }
         private static readonly DistanceComparer DistanceOrder = new DistanceComparer();
-
-        /// <summary>
-        /// Quantizes a 0–100 progress value into buckets of <paramref name="stepPercent"/> so
-        /// the loading label only re-tessellates when the bucket changes. A non-positive step
-        /// means every whole percent is its own bucket.
-        /// </summary>
-        public static int ProgressBucket(float progress, float stepPercent)
-        {
-            if (progress < 0f)
-            {
-                progress = 0f;
-            }
-            if (stepPercent <= 0f)
-            {
-                stepPercent = 1f;
-            }
-            return (int)(progress / stepPercent);
-        }
 
         /// <summary>
         /// True when a created-but-empty chat display has sat unused long enough to give its

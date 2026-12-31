@@ -120,45 +120,6 @@ namespace Basis.Tests.IK
             Assert.AreEqual(new List<bool> { false, false, false, false, true }, visible);
         }
 
-        // ── ProgressBucket ──────────────────────────────────────────────────
-
-        [Test]
-        public void ProgressBucket_QuantizesIntoSteps()
-        {
-            Assert.AreEqual(0, BasisNamePlateOverlayCore.ProgressBucket(0f, 5f));
-            Assert.AreEqual(0, BasisNamePlateOverlayCore.ProgressBucket(4.99f, 5f));
-            Assert.AreEqual(1, BasisNamePlateOverlayCore.ProgressBucket(5f, 5f));
-            Assert.AreEqual(13, BasisNamePlateOverlayCore.ProgressBucket(67.2f, 5f));
-            Assert.AreEqual(19, BasisNamePlateOverlayCore.ProgressBucket(99f, 5f));
-        }
-
-        [Test]
-        public void ProgressBucket_SameBucketMeansNoTextRewrite()
-        {
-            // The consumer only rewrites the label when the bucket changes — values inside
-            // one step must map to one bucket.
-            int a = BasisNamePlateOverlayCore.ProgressBucket(41.1f, 5f);
-            int b = BasisNamePlateOverlayCore.ProgressBucket(44.9f, 5f);
-            Assert.AreEqual(a, b);
-
-            int c = BasisNamePlateOverlayCore.ProgressBucket(45.0f, 5f);
-            Assert.AreNotEqual(b, c);
-        }
-
-        [Test]
-        public void ProgressBucket_NonPositiveStep_FallsBackToWholePercents()
-        {
-            Assert.AreEqual(4, BasisNamePlateOverlayCore.ProgressBucket(4.2f, 0f));
-            Assert.AreEqual(4, BasisNamePlateOverlayCore.ProgressBucket(4.9f, -1f));
-            Assert.AreEqual(5, BasisNamePlateOverlayCore.ProgressBucket(5.0f, 0f));
-        }
-
-        [Test]
-        public void ProgressBucket_NegativeProgress_ClampsToFirstBucket()
-        {
-            Assert.AreEqual(0, BasisNamePlateOverlayCore.ProgressBucket(-25f, 5f));
-        }
-
         // ── ShouldReleaseChatDisplay ────────────────────────────────────────
 
         [Test]

@@ -5,13 +5,12 @@ using UnityEngine;
 namespace Basis.Scripts.UI.NamePlate
 {
     /// <summary>
-    /// Bounds the per-frame cost of the TMP-based nameplate overlays — chat bubbles and
-    /// avatar-loading displays — regardless of player count: only the
-    /// <see cref="MaxVisibleChatBubbles"/> / <see cref="MaxVisibleLoadingDisplays"/> nearest
+    /// Bounds the per-frame cost of the nameplates' chat bubbles, which are TMP objects of their
+    /// own, regardless of player count: only the <see cref="MaxVisibleChatBubbles"/> nearest
     /// to the viewer actually render; the rest keep their state but their objects are
     /// deactivated and skip every text/mesh write. Fed each frame by
-    /// <see cref="BasisRemoteNamePlateDriver.CompleteNamePlates"/> (BeginFrame → Consider* over
-    /// the driver's chat and loading plate lists → Apply), so only plates that actually carry an
+    /// <see cref="BasisRemoteNamePlateDriver.CompleteNamePlates"/> (BeginFrame → Consider over
+    /// the driver's chat plate list → Apply), so only plates that actually carry an
     /// overlay are visited. Selection math lives in <see cref="BasisNamePlateOverlayCore"/>.
     /// </summary>
     [AutoStaticsCleanup]
@@ -21,26 +20,13 @@ namespace Basis.Scripts.UI.NamePlate
         public static int MaxVisibleChatBubbles = 24;
 
         /// <summary>
-        /// Avatar-loading texts + bars rendered at once — the nearest win. Generous on
-        /// purpose: the bucket quantization already bounds the TMP rebuild cost, so this
-        /// only limits draw calls, and a mass join legitimately has dozens of players
-        /// loading at once — capping tighter reads as "the loading bar is broken".
-        /// </summary>
-        public static int MaxVisibleLoadingDisplays = 64;
-
-        /// <summary>
         /// Seconds a created-but-empty chat display may idle before its TMP + bubble objects
         /// are destroyed (they lazily re-create on the next message). Bounds the old
         /// "every player who ever chatted keeps a TMP forever" accumulation.
         /// </summary>
         public static double ChatDisplayIdleReleaseSeconds = 30.0;
 
-        /// <summary>Loading-label quantization step — the text only rebuilds when the
-        /// progress crosses into a new bucket (the bar still moves every report).</summary>
-        public static float LoadingTextStepPercent = 5f;
-
         private static readonly List<BasisRemoteNamePlate> _chat = new List<BasisRemoteNamePlate>(64);
-        private static readonly List<BasisRemoteNamePlate> _loading = new List<BasisRemoteNamePlate>(64);
         private static readonly List<float> _distances = new List<float>(64);
         private static readonly List<int> _indexScratch = new List<int>(64);
         private static readonly List<bool> _visible = new List<bool>(64);
@@ -50,7 +36,6 @@ namespace Basis.Scripts.UI.NamePlate
         internal static void BeginFrame()
         {
             _chat.Clear();
-            _loading.Clear();
         }
 
         internal static void Consider(BasisRemoteNamePlate plate)
@@ -58,26 +43,6 @@ namespace Basis.Scripts.UI.NamePlate
             if (plate.HasActiveChatOverlay)
             {
                 _chat.Add(plate);
-            }
-            if (plate.HasActiveLoadingOverlay)
-            {
-                _loading.Add(plate);
-            }
-        }
-
-        internal static void ConsiderChat(BasisRemoteNamePlate plate)
-        {
-            if (plate.HasActiveChatOverlay)
-            {
-                _chat.Add(plate);
-            }
-        }
-
-        internal static void ConsiderLoading(BasisRemoteNamePlate plate)
-        {
-            if (plate.HasActiveLoadingOverlay)
-            {
-                _loading.Add(plate);
             }
         }
 
@@ -95,17 +60,6 @@ namespace Basis.Scripts.UI.NamePlate
                 }
             }
 
-            int loadingCount = _loading.Count;
-            if (loadingCount > 0)
-            {
-                RankDistances(_loading, viewerPosition);
-                BasisNamePlateOverlayCore.SelectNearest(_distances, MaxVisibleLoadingDisplays, _indexScratch, _visible);
-                for (int i = 0; i < loadingCount; i++)
-                {
-                    _loading[i].SetLoadingOverlayCulled(!_visible[i]);
-                    if (_visible[i]) TrackPlate(_loading[i]);
-                }
-            }
             foreach (int key in _trackedKeys)
             {
                 if (!_trackedScratch.Contains(key)) RemoteBoneJobSystem.SetNamePlateTracked(key, false);

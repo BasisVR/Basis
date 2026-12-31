@@ -4,6 +4,8 @@
 // vertex stage, so the CPU uploads only the small per-plate matrix buffer instead of the whole text
 // vertex buffer every frame. Face/outline/underlay match the mobile shader; bevel/glow/env are not
 // needed for nameplates.
+// How soft an edge is comes from the screen, pixel by pixel. TMP has it from the scale its text was laid
+// out at, which says nothing about a baked name on a plate of any size.
 
 Shader "Basis/NamePlate/Text" {
 
@@ -53,6 +55,9 @@ Properties {
 
 	_CullMode			("Cull Mode", Float) = 0
 	_ColorMask			("Color Mask", Float) = 15
+
+	_PlateOpacity		("Plate Opacity", Range(0,1)) = 1
+	_PlatePull			("Plate Depth Pull", float) = 1
 }
 
 SubShader {
@@ -100,8 +105,13 @@ SubShader {
 		#include "Packages/com.basis.textmeshpro/Shaders/TMPro_Properties.cginc"
 
 		#if !defined(BASIS_NAMEPLATE_OBJECT)
-		// 4 columns (float4) per plate, matching Unity's column-major Matrix4x4 memory.
+		// 4 columns (float4) per plate, matching Unity's column-major Matrix4x4 memory. What is left over in
+		// them (w) says how visible the plate is and how far its icons push the name aside.
 		StructuredBuffer<float4> _PlateMatrices;
+		#define _PlatePull 1.0
+		#else
+		float _PlateOpacity;
+		float _PlatePull;
 		#endif
 
 		struct vertex_t {
@@ -123,11 +133,10 @@ SubShader {
 			fixed4	faceColor		: COLOR;
 			fixed4	outlineColor	: COLOR1;
 			float4	texcoord0		: TEXCOORD0;			// Texture UV, Mask UV
-			half4	param			: TEXCOORD1;			// Scale(x), BiasIn(y), BiasOut(z), Bias(w)
+			float4	param			: TEXCOORD1;			// Weight(x), Outline(y), Underlay weight(z)
 			half4	mask			: TEXCOORD2;			// Position in clip space(xy), Softness(zw)
 			#if (UNDERLAY_ON | UNDERLAY_INNER)
 			float4	texcoord1		: TEXCOORD3;			// Texture UV, alpha, reserved
-			half2	underlayParam	: TEXCOORD4;			// Scale(x), Bias(y)
 			#endif
 		};
 
@@ -136,6 +145,7 @@ SubShader {
         int _UIVertexColorAlwaysGammaSpace;
 
 		float _BasisNamePlateDepthPull;
+		float4 _BasisNamePlateGround;
 
 		float4 PulledClipPos(float3 objectPos)
 		{
@@ -144,7 +154,7 @@ SubShader {
 			{
 				float3 toPoint = worldPos - _WorldSpaceCameraPos;
 				float dist = max(length(toPoint), 1e-5);
-				float pulled = max(dist - _BasisNamePlateDepthPull, min(dist, max(dist * 0.5, _ProjectionParams.y * 2.0)));
+				float pulled = max(dist - _BasisNamePlateDepthPull * _PlatePull, min(dist, max(dist * 0.5, _ProjectionParams.y * 2.0)));
 				worldPos = _WorldSpaceCameraPos + toPoint * (pulled / dist);
 			}
 			return UnityWorldToClipPos(worldPos);
@@ -168,11 +178,14 @@ SubShader {
 			#if !defined(BASIS_NAMEPLATE_OBJECT)
 			// Per-plate GPU billboard: plate-local glyph -> the merge's local space.
 			int b = ((int)(input.plate.x + 0.5)) * 4;
+			input.color.a *= _PlateMatrices[b].w;
 			float3 bp = (_PlateMatrices[b]     * vert.x
 			           + _PlateMatrices[b + 1] * vert.y
 			           + _PlateMatrices[b + 2] * vert.z
 			           + _PlateMatrices[b + 3]).xyz;
 			vert = float4(bp, 1.0);
+			#else
+			input.color.a *= _PlateOpacity;
 			#endif
 
 			float4 vPosition = UnityObjectToClipPos(vert);
@@ -180,18 +193,8 @@ SubShader {
 			float2 pixelSize = vPosition.w;
 			pixelSize /= float2(_ScaleX, _ScaleY) * abs(mul((float2x2)UNITY_MATRIX_P, _ScreenParams.xy));
 
-			float scale = rsqrt(dot(pixelSize, pixelSize));
-			scale *= abs(input.texcoord0.w) * _GradientScale * (_Sharpness + 1);
-			if(UNITY_MATRIX_P[3][3] == 0) scale = lerp(abs(scale) * (1 - _PerspectiveFilter), scale, abs(dot(UnityObjectToWorldDir(input.normal.xyz), normalize(WorldSpaceViewDir(vert)))));
-
 			float weight = lerp(_WeightNormal, _WeightBold, bold) / 4.0;
 			weight = (weight + _FaceDilate) * _ScaleRatioA * 0.5;
-
-			float layerScale = scale;
-
-			scale /= 1 + (_OutlineSoftness * _ScaleRatioA * scale);
-			float bias = (0.5 - weight) * scale - 0.5;
-			float outline = _OutlineWidth * _ScaleRatioA * 0.5 * scale;
 
             if (_UIVertexColorAlwaysGammaSpace && !IsGammaSpace())
             {
@@ -208,12 +211,8 @@ SubShader {
 			fixed4 outlineColor = _OutlineColor;
 			outlineColor.a *= opacity;
 			outlineColor.rgb *= outlineColor.a;
-			outlineColor = lerp(faceColor, outlineColor, sqrt(min(1.0, (outline * 2))));
 
 			#if (UNDERLAY_ON | UNDERLAY_INNER)
-			layerScale /= 1 + ((_UnderlaySoftness * _ScaleRatioC) * layerScale);
-			float layerBias = (.5 - weight) * layerScale - .5 - ((_UnderlayDilate * _ScaleRatioC) * .5 * layerScale);
-
 			float x = -(_UnderlayOffsetX * _ScaleRatioC) * _GradientScale / _TextureWidth;
 			float y = -(_UnderlayOffsetY * _ScaleRatioC) * _GradientScale / _TextureHeight;
 			float2 layerOffset = float2(x, y);
@@ -228,41 +227,61 @@ SubShader {
 			output.faceColor = faceColor;
 			output.outlineColor = outlineColor;
 			output.texcoord0 = float4(input.texcoord0.x, input.texcoord0.y, maskUV.x, maskUV.y);
-			output.param = half4(scale, bias - outline, bias + outline, bias);
+			output.param = float4(weight, _OutlineWidth * _ScaleRatioA * 0.5, weight + _UnderlayDilate * _ScaleRatioC * 0.5, 0);
 
 			const half2 maskSoftness = half2(max(_UIMaskSoftnessX, _MaskSoftnessX), max(_UIMaskSoftnessY, _MaskSoftnessY));
 			output.mask = half4(vert.xy * 2 - clampedRect.xy - clampedRect.zw, 0.25 / (0.25 * maskSoftness + pixelSize.xy));
 			#if (UNDERLAY_ON || UNDERLAY_INNER)
 			output.texcoord1 = float4(input.texcoord0 + layerOffset, input.color.a, 0);
-			output.underlayParam = half2(layerScale, layerBias);
 			#endif
 
 			return output;
 		}
 
 
+		// How much of the pixel is inside, for each of 4 weights: 4 looks at it, as thin strokes far away are finer than a pixel.
+		float4 Inside(float2 uv, float2 dx, float2 dy, float scale, float4 weights)
+		{
+			float4 bias = (0.5 - weights) * scale - 0.5;
+			float4 inside = saturate(tex2D(_MainTex, uv + dx * 0.125 + dy * 0.375).a * scale - bias);
+			inside += saturate(tex2D(_MainTex, uv - dx * 0.125 - dy * 0.375).a * scale - bias);
+			inside += saturate(tex2D(_MainTex, uv + dx * 0.375 - dy * 0.125).a * scale - bias);
+			inside += saturate(tex2D(_MainTex, uv - dx * 0.375 + dy * 0.125).a * scale - bias);
+			return inside * 0.25;
+		}
+
 		// PIXEL SHADER
-		fixed4 PixShader(pixel_t input) : SV_Target
+		float4 PixShader(pixel_t input) : SV_Target
 		{
 			UNITY_SETUP_INSTANCE_ID(input);
 
-			half d = tex2D(_MainTex, input.texcoord0.xy).a * input.param.x;
-			half4 c = input.faceColor * saturate(d - input.param.w);
+			float2 uv = input.texcoord0.xy;
+			float2 dx = ddx(uv), dy = ddy(uv);
+			float2 across = dx * float2(_TextureWidth, _TextureHeight), down = dy * float2(_TextureWidth, _TextureHeight);
+			float texels = max(sqrt((dot(across, across) + dot(down, down)) * 0.5), 1e-4);
+			float edge = 2.0 * _GradientScale * (_Sharpness + 1) / texels;
+
+			float weight = input.param.x, outline = input.param.y;
+			float scale = edge / (1 + _OutlineSoftness * _ScaleRatioA * edge);
+			float4 inside = Inside(uv, dx, dy, scale, float4(weight, weight - outline, weight + outline, 0));
+			float4 c = input.faceColor * inside.x;
 
 			#ifdef OUTLINE_ON
-			c = lerp(input.outlineColor, input.faceColor, saturate(d - input.param.z));
-			c *= saturate(d - input.param.y);
+			c = lerp(lerp(input.faceColor, input.outlineColor, sqrt(saturate(outline * scale * 2))), input.faceColor, inside.y);
+			c *= inside.z;
 			#endif
 
+			#if (UNDERLAY_ON | UNDERLAY_INNER)
+			// It is there for names on a see-through plate. On a solid one it is only dirt around the letters.
+			float clearPlate = 1 - _BasisNamePlateGround.a;
+			float layerScale = edge / (1 + _UnderlaySoftness * _ScaleRatioC * edge);
+			float layer = saturate(tex2D(_MainTex, input.texcoord1.xy).a * layerScale - ((0.5 - input.param.z) * layerScale - 0.5));
+			float4 layerColor = float4(_UnderlayColor.rgb, 1) * (_UnderlayColor.a * clearPlate * clearPlate * clearPlate);
 			#if UNDERLAY_ON
-			d = tex2D(_MainTex, input.texcoord1.xy).a * input.underlayParam.x;
-			c += float4(_UnderlayColor.rgb * _UnderlayColor.a, _UnderlayColor.a) * saturate(d - input.underlayParam.y) * (1 - c.a);
+			c += layerColor * layer * (1 - c.a);
+			#else
+			c += layerColor * (1 - layer) * inside.y * (1 - c.a);
 			#endif
-
-			#if UNDERLAY_INNER
-			half sd = saturate(d - input.param.z);
-			d = tex2D(_MainTex, input.texcoord1.xy).a * input.underlayParam.x;
-			c += float4(_UnderlayColor.rgb * _UnderlayColor.a, _UnderlayColor.a) * (1 - saturate(d - input.underlayParam.y)) * sd * (1 - c.a);
 			#endif
 
 			// Alternative implementation to UnityGet2DClipping with support for softness.
