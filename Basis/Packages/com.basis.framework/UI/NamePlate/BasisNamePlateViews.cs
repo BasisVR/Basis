@@ -18,13 +18,17 @@ namespace Basis.Scripts.UI.NamePlate
             public Renderer Renderer;
             /// <summary>What turns to face the viewer, or null when the renderer's own shader does it.</summary>
             public Transform Facing;
+            /// <summary>Whether it is sized by distance (<see cref="BasisNamePlateDistance"/>).</summary>
+            public bool Sized;
         }
 
         private struct Changed
         {
             public Renderer Renderer;
             public Transform Facing;
+            public Vector3 Position;
             public Quaternion Rotation;
+            public Vector3 Scale;
             public int Layer;
             public bool Hidden;
         }
@@ -37,14 +41,14 @@ namespace Basis.Scripts.UI.NamePlate
         /// <summary>A camera's own state is in place and <see cref="End"/> is still owed.</summary>
         public static bool Active { get; private set; }
 
-        internal static void Register(Renderer renderer, Transform facing)
+        internal static void Register(Renderer renderer, Transform facing, bool sized)
         {
             if (plates.Count >= pruneAt)
             {
                 plates.RemoveAll(plate => plate.Renderer == null);
                 pruneAt = Mathf.Max(FirstPrune, plates.Count * 2);
             }
-            plates.Add(new Plate { Renderer = renderer, Facing = facing });
+            plates.Add(new Plate { Renderer = renderer, Facing = facing, Sized = sized });
         }
 
         /// <summary>Call right before <paramref name="view"/> is culled; pair with <see cref="End"/>.</summary>
@@ -71,6 +75,7 @@ namespace Basis.Scripts.UI.NamePlate
             viewer.GetPositionAndRotation(out Vector3 position, out Quaternion rotation);
             BasisGlobalNamePlateRenderer.BeginView(position, rotation * Vector3.forward);
 
+            BasisNamePlateDistance distance = BasisNamePlateDistance.Current();
             int seen = 0;
             while ((mask & (1 << seen)) == 0)
             {
@@ -95,11 +100,19 @@ namespace Basis.Scripts.UI.NamePlate
                 {
                     plate.Facing.GetPositionAndRotation(out Vector3 at, out change.Rotation);
                     change.Facing = plate.Facing;
-                    Vector3 toViewer = position - at;
-                    if (toViewer.x * toViewer.x + toViewer.z * toViewer.z > 1e-10f)
+                    change.Position = at;
+                    change.Scale = plate.Facing.localScale;
+                    if (plate.Sized)
                     {
-                        plate.Facing.rotation = Quaternion.Euler(0f, Mathf.Atan2(toViewer.x, toViewer.z) * Mathf.Rad2Deg, 0f);
+                        at.y -= BasisNamePlateAnchorMath.PanelHalfHeightUnits * change.Scale.y;
+                        at = distance.Place(at, position, out float scale, out _);
+                        plate.Facing.localScale = new Vector3(scale, scale, scale);
                     }
+                    Vector3 toViewer = position - at;
+                    Quaternion facing = toViewer.x * toViewer.x + toViewer.z * toViewer.z > 1e-10f
+                        ? Quaternion.Euler(0f, Mathf.Atan2(toViewer.x, toViewer.z) * Mathf.Rad2Deg, 0f)
+                        : change.Rotation;
+                    plate.Facing.SetPositionAndRotation(at, facing);
                 }
                 changed.Add(change);
             }
@@ -135,7 +148,8 @@ namespace Basis.Scripts.UI.NamePlate
                 }
                 if (change.Facing != null)
                 {
-                    change.Facing.rotation = change.Rotation;
+                    change.Facing.SetPositionAndRotation(change.Position, change.Rotation);
+                    change.Facing.localScale = change.Scale;
                 }
             }
             changed.Clear();

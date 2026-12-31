@@ -10,16 +10,13 @@ using Basis.Scripts.TransformBinders.BoneControl;
 using System.Threading;
 using System.Threading.Tasks;
 using TMPro;
-using Unity.Mathematics;
 using UnityEngine;
 
 namespace Basis.Scripts.UI.NamePlate
 {
     public class BasisRemoteNamePlate : BasisInteractableObject
     {
-        public SpriteRenderer LoadingBar;
         public MeshFilter Filter;
-        public TextMeshPro LoadingText;
         [System.NonSerialized] public BasisRemotePlayer BasisRemotePlayer;
         public bool HasRendererCheckWiredUp = false;
 
@@ -29,42 +26,36 @@ namespace Basis.Scripts.UI.NamePlate
             get => Volatile.Read(ref _isVisible) == 1;
             private set => Volatile.Write(ref _isVisible, value ? 1 : 0);
         }
-        /// <summary>Raw int for job gather — avoids bool→ushort conversion.</summary>
-        internal int IsVisibleRaw => Volatile.Read(ref _isVisible);
-
-        /// <summary>Slot in BasisRemoteNamePlateDriver's plates/jobStates arrays; -1 until registered.
-        /// Maintained by ApplyPendingStructuralChanges, including swap-back moves.</summary>
+        /// <summary>Place in BasisRemoteNamePlateDriver's plates array; -1 until registered.</summary>
         internal int RegistryIndex = -1;
         internal int ChatRegistryIndex = -1;
-        internal int LoadingRegistryIndex = -1;
+        /// <summary>Whether the driver is following this player's voice.</summary>
+        internal bool IsTalking;
 
         /// <summary>Cached gameObject-active state for the global merge gather, so it never calls the
         /// (managed→native) isActiveAndEnabled per plate per frame. Maintained by
         /// <see cref="Initialize"/> and <see cref="RefreshActiveState"/>.</summary>
         internal bool RenderActive;
         internal bool NameHidden;
-        /// <summary>Slot in BasisGlobalNamePlateRenderer's merge snapshot; -1 when not in it.
-        /// Written only by the renderer's topology rebuild.</summary>
-        internal int GlobalIndex = -1;
+        /// <summary>Slot in BasisGlobalNamePlateRenderer's shared meshes; -1 without one.</summary>
+        internal int Slot = -1;
+        /// <summary>Whether the shared text meshes have this plate's name in them yet.</summary>
+        internal bool InSharedText;
+
+        /// <summary>Everything the plate shows. <see cref="PushState"/> after changing it.</summary>
+        internal BasisNamePlateState State = NewState();
+        /// <summary>What an avatar load last said it was doing.</summary>
+        internal string LoadingInfo;
+        private BasisNamePlateSingle single;
 
         public bool HasProgressBarVisible = false;
         public MeshRenderer Renderer;
-        public Color CurrentColor;
         public Transform Self;
 
-        // ---- Global single-draw nameplate parts (consumed by BasisGlobalNamePlateRenderer) ----
-        // When the global path is active these hold this plate's baked geometry in plate-local
-        // space; the per-plate MeshRenderer above is disabled and the merge draws them instead.
-        internal Mesh GlobalPanelMesh;
-        internal Mesh[] GlobalTextMeshes;
-        internal Material[] GlobalTextMaterials;
-        internal bool HasGlobalParts;
-
-        /// <summary>True when this plate is baked and active, so the global merge should include it.</summary>
-        internal bool IsGloballyRenderable => HasGlobalParts && Self != null && !NameHidden && isActiveAndEnabled;
-
-        private static readonly int ColorId = Shader.PropertyToID("_BaseColor"); // or "_Color" for Built-in RP
-        private MaterialPropertyBlock mpb;
+        // This name's glyphs in plate-local space, one mesh per font atlas, for BasisGlobalNamePlateRenderer to
+        // merge. The per-plate MeshRenderer above is disabled while it does the drawing.
+        internal Mesh[] TextMeshes;
+        internal Material[] TextMaterials;
 
         // --------- Chat text display above nameplate ---------
         /// <summary>
@@ -92,27 +83,20 @@ namespace Basis.Scripts.UI.NamePlate
         /// Whether there is an active chat message being displayed.
         /// </summary>
         private bool hasChatMessage;
-        private string currentChatMessage;
-        private readonly string[] currentChatMessageWithTyping = new string[TypingIndicatorFrames.Length];
         private bool wantsTypingIndicator;
-        private int typingAnimationFrame = -1;
-        private double typingAnimationStartTime;
-        private string typingIndicatorText = "...";
-        private string visibleChatText;
 
         // ---- Overlay limiter state (see BasisNamePlateOverlayLimiter) ----
         // Culled overlays keep their message/progress state but deactivate their objects and
         // skip every text/mesh write until the nearest-K ranking readmits them.
         private bool chatOverlayCulled;
-        private bool loadingOverlayCulled;
         private double chatDisplayLastActiveTime;
-        private int loadingTextBucket = int.MinValue;
+        private double chatShownTime;
+        private float chatHalfHeight;
+        private bool chatSettled;
+        private bool ShowsTypingOnly => wantsTypingIndicator && !hasChatMessage;
 
         /// <summary>True while a chat message or typing indicator wants to display.</summary>
         internal bool HasActiveChatOverlay => HasBubbleText() && ChatText != null;
-
-        /// <summary>True while the avatar-loading text + bar want to display.</summary>
-        internal bool HasActiveLoadingOverlay => HasProgressBarVisible && !NameHidden;
 
         internal void SetChatOverlayCulled(bool culled)
         {
@@ -124,48 +108,14 @@ namespace Basis.Scripts.UI.NamePlate
             RefreshChatLayout();
         }
 
-        internal void SetLoadingOverlayCulled(bool culled)
-        {
-            if (loadingOverlayCulled == culled)
-            {
-                return;
-            }
-            loadingOverlayCulled = culled;
-            if (!culled)
-            {
-                // Force the next progress report to rewrite the label — its text went stale
-                // while writes were skipped.
-                loadingTextBucket = int.MinValue;
-            }
-            ApplyLoadingOverlayActive();
-        }
+        private static int showings;
 
-        private void ApplyLoadingOverlayActive()
+        private static BasisNamePlateState NewState() => new BasisNamePlateState
         {
-            bool show = HasProgressBarVisible && !loadingOverlayCulled && !NameHidden;
-            if (LoadingText != null && LoadingText.gameObject.activeSelf != show)
-            {
-                LoadingText.gameObject.SetActive(show);
-            }
-            if (LoadingBar != null && LoadingBar.gameObject.activeSelf != show)
-            {
-                LoadingBar.gameObject.SetActive(show);
-            }
-        }
-
-        private static readonly string[] TypingIndicatorFrames =
-        {
-            ".",
-            "..",
-            "..."
+            TalkTime = double.NegativeInfinity,
+            Progress = -1f,
         };
 
-        // --------- Update-driven "talk pulse" state (replaces coroutine) ---------
-        private bool isPulsingTalk;
-        private double talkStartTime;
-        private Color talkColorCached;
-        private float4 talkColorFloat4;
-        private float4 restingColorFloat4;
         /// <summary>
         /// can only be called once after that the text is nuked and a mesh render is just used with a filter
         /// </summary>
@@ -176,34 +126,25 @@ namespace Basis.Scripts.UI.NamePlate
             BasisRemotePlayer.AudioReceived += OnAudioReceived;
             BasisRemotePlayer.OnAvatarSwitched += RebuildRenderCheck;
 
-            BasisRemotePlayer.OnAvatarFailedStateChanged += RefreshFailedStateColor;
+            BasisRemotePlayer.OnAvatarFailedStateChanged += RefreshState;
             BasisRemotePlayer.OnChatMessageReceived += SetChatText;
             BasisRemotePlayer.OnChatTypingStateChanged += SetTypingIndicatorVisible;
             BasisRemotePlayer.OnNamePlateActiveStateShouldRefresh += RefreshActiveState;
             BasisRemotePlayer.OnRemotePlayerDestroying += HandlePlayerDestroying;
-            BasisRemotePlayer.OnTalkModeChanged += HandleTalkModeChanged;
+            BasisRemotePlayer.OnTalkModeChanged += RefreshState;
             BasisRemotePlayer.NamePlateTransformProvider = GetSelfTransform;
 
             Self = this.transform;
             Self.localScale = Vector3.one * BasisRemoteNamePlateDriver.PlateWorldScale();
             InteractRange = BasisRemoteNamePlateDriver.NamePlateSelectDistance;
 
-            // Global path renders the name through the shared merged mesh; the per-plate
-            // renderer stays off (the BoxCollider still drives interaction independently).
-            if (BasisRemoteNamePlateDriver.UseGlobalNamePlateMesh && Renderer != null)
-            {
-                Renderer.enabled = false;
-            }
+            // The shared mesh draws the name; the per-plate renderer stays off (the BoxCollider still
+            // drives interaction independently).
+            Renderer.enabled = !BasisRemoteNamePlateDriver.UseGlobalNamePlateMesh;
 
             BasisRemoteNamePlateDriver.QueueTextBake(BasisRemotePlayer, this);
-            LoadingText.enableVertexGradient = false;
-            BasisNamePlateDepthMaterials.Apply(LoadingText);
-            mpb = new MaterialPropertyBlock();
-            Renderer.GetPropertyBlock(mpb, 0);
-            ApplyTalkModeColors();
             BasisRemoteNamePlateDriver.Register(this);
-            if (HasProgressBarVisible) BasisRemoteNamePlateDriver.SetLoadingPlateRegistered(this, true);
-
+            RefreshState();
             RefreshActiveState();
             SetTypingIndicatorVisible(BasisRemotePlayer.IsChatTyping);
 
@@ -212,33 +153,70 @@ namespace Basis.Scripts.UI.NamePlate
 
         private Transform GetSelfTransform() => Self;
 
-        /// <summary>
-        /// Stores freshly baked global-render parts, releasing any previous ones. Called by
-        /// <see cref="BasisRemoteNamePlateDriver.BakeNameMeshGlobal"/>.
-        /// </summary>
-        internal void SetGlobalParts(Mesh panelMesh, Mesh[] textMeshes, Material[] textMaterials)
+        /// <summary>Stores a freshly baked name for the shared renderer, releasing any previous one.</summary>
+        internal void SetTextParts(Mesh[] textMeshes, Material[] textMaterials)
         {
-            DestroyGlobalParts();
-            GlobalPanelMesh = panelMesh;
-            GlobalTextMeshes = textMeshes;
-            GlobalTextMaterials = textMaterials;
-            HasGlobalParts = panelMesh != null;
+            DestroyTextParts();
+            TextMeshes = textMeshes;
+            TextMaterials = textMaterials;
         }
 
-        private void DestroyGlobalParts()
+        private void DestroyTextParts()
         {
-            if (GlobalPanelMesh != null) Destroy(GlobalPanelMesh);
-            if (GlobalTextMeshes != null)
+            if (TextMeshes != null)
             {
-                for (int i = 0; i < GlobalTextMeshes.Length; i++)
+                for (int i = 0; i < TextMeshes.Length; i++)
                 {
-                    if (GlobalTextMeshes[i] != null) Destroy(GlobalTextMeshes[i]);
+                    if (TextMeshes[i] != null) Destroy(TextMeshes[i]);
                 }
             }
-            GlobalPanelMesh = null;
-            GlobalTextMeshes = null;
-            GlobalTextMaterials = null;
-            HasGlobalParts = false;
+            TextMeshes = null;
+            TextMaterials = null;
+        }
+
+        internal void SetNameWidth(float halfWidth)
+        {
+            State.NameHalfWidth = halfWidth;
+            FitCollider();
+            PushState();
+        }
+
+        private void PushState() => BasisGlobalNamePlateRenderer.Push(this);
+
+        /// <summary>Takes in what the player is like now: talk mode, or an avatar that failed to load.</summary>
+        public void RefreshState()
+        {
+            BasisRemotePlayer player = BasisRemotePlayer;
+            if (this == null || player == null) return;
+            BasisRemoteNamePlateDriver.ApplyMode(ref State, player.TalkMode, player.HasFailedAvatarLoadGlobally);
+            FitCollider();
+            PushState();
+        }
+
+        /// <summary>What can be pointed at is what can be seen.</summary>
+        private void FitCollider()
+        {
+            float width = 2f * BasisNamePlateLayout.HalfWidth(State);
+            Collider[] colliders = GetColliders();
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                if (colliders[i] is BoxCollider box && Mathf.Abs(box.size.x - width) > 0.5f)
+                {
+                    box.size = new Vector3(width, box.size.y, box.size.z);
+                    BasisPhysicsSyncGate.MarkColliderMoved();
+                }
+            }
+        }
+
+        /// <summary>Draws this plate with its own renderer, where the shared mesh cannot be used.</summary>
+        internal void PresentSingle(double now, float deltaTime, in BasisNamePlateDistance distance, Vector3 viewer)
+        {
+            if (!RenderActive || NameHidden || Self == null) return;
+            single ??= new BasisNamePlateSingle();
+            single.State = State;
+            float away = Vector3.Distance(Self.position, viewer);
+            float talking = State.Chatting != 0 || now - State.TalkTime < BasisNamePlateMotion.TalkTail ? 1f : 0f;
+            single.Present(Renderer, now, deltaTime, distance.OpacityAt(away, talking), 1f);
         }
 
         private void HandlePlayerDestroying()
@@ -265,7 +243,9 @@ namespace Basis.Scripts.UI.NamePlate
             bool wasNameHidden = NameHidden;
             RenderActive = BasisRemoteNamePlateDriver.ShouldPlateBeActive(this);
             NameHidden = !(RenderActive && BasisRemoteNamePlateDriver.NamesVisible());
-            BasisGlobalNamePlateRenderer.PushPlateState(this);
+            if (RenderActive && !NameHidden && (!wasActive || wasNameHidden)) State.Showing = ++showings;
+            if (!RenderActive || NameHidden) PointAt(false);
+            PushState();
             gameObject.SetActive(RenderActive);
             PushPoseGate(RenderActive);
 
@@ -280,7 +260,6 @@ namespace Basis.Scripts.UI.NamePlate
                 {
                     Renderer.enabled = !NameHidden;
                 }
-                ApplyLoadingOverlayActive();
             }
 
             if (RenderActive && (!wasActive || NameHidden != wasNameHidden))
@@ -292,6 +271,8 @@ namespace Basis.Scripts.UI.NamePlate
         private void RefreshChatPresence()
         {
             BasisRemoteNamePlateDriver.SetChatPlateRegistered(this, hasChatMessage || wantsTypingIndicator || ChatText != null);
+            State.Chatting = HasBubbleText() ? (byte)1 : (byte)0;
+            PushState();
             if (BasisRemoteNamePlateDriver.ShouldPlateBeActive(this) != RenderActive)
             {
                 RefreshActiveState();
@@ -306,7 +287,7 @@ namespace Basis.Scripts.UI.NamePlate
         /// Tells the bone system whether this plate still needs its transform posed each frame.
         /// While it is off, <c>MappedNameplateApplyJob</c> skips the plate's slot entirely — the
         /// merged name mesh is built from the network pose rather than this transform, so the only
-        /// things it drives are the child chat/loading overlays and the interaction collider, all
+        /// things it drives are the child chat bubble and the interaction collider, both
         /// of which are deactivated along with the plate.
         /// </summary>
         private void PushPoseGate(bool active)
@@ -335,48 +316,7 @@ namespace Basis.Scripts.UI.NamePlate
             BasisRemotePlayer.AlwaysShowAvatar = settings.AlwaysShowAvatar;
             RefreshActiveState();
         }
-        private void SetPlateColor(Color c)
-        {
-            // Failed-load state pins the plate to red regardless of what the caller asked for.
-            if (BasisRemotePlayer != null && BasisRemotePlayer.HasFailedAvatarLoadGlobally)
-            {
-                c = BasisRemoteNamePlateDriver.StaticFailedLoadColor;
-            }
 
-            // Single source of truth; the global merge reads CurrentColor each frame.
-            CurrentColor = c;
-            BasisGlobalNamePlateRenderer.PushPlateState(this);
-
-            if (BasisRemoteNamePlateDriver.UseGlobalNamePlateMesh) return;
-
-            mpb.SetColor(ColorId, c);
-            Renderer.SetPropertyBlock(mpb, 0);
-        }
-
-        /// <summary>
-        /// Immediately re-applies the plate color based on the current failed-load state.
-        /// Call when the player's <see cref="BasisRemotePlayer.HasFailedAvatarLoadGlobally"/>
-        /// flag changes so the visual updates without waiting for the next pulse tick.
-        /// </summary>
-        public void RefreshFailedStateColor()
-        {
-            if (mpb == null) return;
-            if (BasisRemotePlayer == null) return;
-
-            if (BasisRemotePlayer.HasFailedAvatarLoadGlobally)
-            {
-                // Kill any in-flight talking pulse so the job doesn't keep writing over red.
-                isPulsingTalk = false;
-                Color red = BasisRemoteNamePlateDriver.StaticFailedLoadColor;
-                SetPlateColor(red);
-            }
-            else
-            {
-                Color normal = BasisRemoteNamePlateDriver.GetModeRestingColor(BasisRemotePlayer != null ? BasisRemotePlayer.TalkMode : BasisTalkMode.Normal);
-                SetPlateColor(normal);
-            }
-            BasisRemoteNamePlateDriver.SyncPlateJobState(this);
-        }
         private void EnsureChatDisplayCreated()
         {
             if (ChatText == null)
@@ -387,13 +327,13 @@ namespace Basis.Scripts.UI.NamePlate
 
         private void CreateChatTextDisplay()
         {
-            CreateChatDisplay(Self, gameObject.layer, LoadingText != null ? LoadingText.font : null, out ChatText, out ChatBubbleFilter, out ChatBubbleRenderer);
+            CreateChatDisplay(Self, gameObject.layer, out ChatText, out ChatBubbleFilter, out ChatBubbleRenderer);
             chatDisplayLastActiveTime = Time.timeAsDouble;
             chatOverlayCulled = false;
         }
 
         /// <summary>The bubble and its text over a plate, both hidden, for a remote's plate and for the local player's own.</summary>
-        internal static void CreateChatDisplay(Transform plate, int layer, TMP_FontAsset font, out TextMeshPro chatText, out MeshFilter bubbleFilter, out MeshRenderer bubbleRenderer)
+        internal static void CreateChatDisplay(Transform plate, int layer, out TextMeshPro chatText, out MeshFilter bubbleFilter, out MeshRenderer bubbleRenderer)
         {
             // Create the chat bubble background object
             GameObject chatBubbleObj = new GameObject("ChatBubble");
@@ -403,17 +343,13 @@ namespace Basis.Scripts.UI.NamePlate
             chatBubbleObj.layer = layer;
 
             bubbleFilter = chatBubbleObj.AddComponent<MeshFilter>();
+            bubbleFilter.sharedMesh = BasisNamePlateQuads.NewBox();
             bubbleRenderer = chatBubbleObj.AddComponent<MeshRenderer>();
 
-            if (BasisRemoteNamePlateDriver.SelectedNamePlateMaterial != null)
-            {
-                bubbleRenderer.sharedMaterial = BasisNamePlateDepthMaterials.Surface(BasisRemoteNamePlateDriver.SelectedNamePlateMaterial);
-                bubbleRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                bubbleRenderer.receiveShadows = false;
-                bubbleRenderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
-            }
+            bubbleRenderer.sharedMaterial = BasisNamePlateDepthMaterials.Panel;
+            BasisNamePlateSingle.QuietRenderer(bubbleRenderer);
             chatBubbleObj.SetActive(false);
-            BasisNamePlateViews.Register(bubbleRenderer, plate);
+            BasisNamePlateViews.Register(bubbleRenderer, plate, true);
 
             // Create the chat text TMP object
             GameObject chatTextObj = new GameObject("ChatText");
@@ -425,38 +361,17 @@ namespace Basis.Scripts.UI.NamePlate
 
             chatText = chatTextObj.AddComponent<TextMeshPro>();
             chatText.alignment = TextAlignmentOptions.Center;
-            chatText.fontSize = 28;
-            chatText.enableAutoSizing = true;
-            chatText.fontSizeMin = 14;
-            chatText.fontSizeMax = 28;
-            chatText.color = Color.white;
-            chatText.textWrappingMode =  TextWrappingModes.Normal;
-            chatText.overflowMode = TextOverflowModes.Truncate;
+            chatText.fontSize = BasisRemoteNamePlateDriver.ChatFontSize;
+            chatText.color = BasisRemoteNamePlateDriver.BubbleTextColor;
+            chatText.textWrappingMode = TextWrappingModes.Normal;
+            chatText.overflowMode = TextOverflowModes.Ellipsis;
             // Sanitized on send only, so the received text is whatever the sender transmitted.
             chatText.richText = false;
 
-            // Use same font as the loading text if available
-            if (font != null)
-            {
-                chatText.font = font;
-            }
-            BasisNamePlateDepthMaterials.Apply(chatText);
-
-            // Size the rect to fit above nameplate
-            if (chatText.TryGetComponent(out RectTransform chatRect))
-            {
-                chatRect.sizeDelta = new Vector2(58, 10);
-            }
-
-            // Overlay text — never part of shadows, probes or per-object motion vectors.
             if (chatTextObj.TryGetComponent(out MeshRenderer chatTextRenderer))
             {
-                chatTextRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                chatTextRenderer.receiveShadows = false;
-                chatTextRenderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
-                chatTextRenderer.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
-                chatTextRenderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
-                BasisNamePlateViews.Register(chatTextRenderer, plate);
+                BasisNamePlateSingle.QuietRenderer(chatTextRenderer);
+                BasisNamePlateViews.Register(chatTextRenderer, plate, true);
             }
 
             chatTextObj.SetActive(false);
@@ -465,14 +380,9 @@ namespace Basis.Scripts.UI.NamePlate
         public void DeInitialize()
         {
             BasisRemoteNamePlateDriver.Unregister(this);
-            // Drop out of the global merge gather immediately: snapArr can still hold this plate until
-            // its deferred topology rebuild, and a recycled playerId must not resurface our name on the
-            // new player. Replaces the per-plate Unity null check in GatherFromBoneSystem.
             RenderActive = false;
-            BasisGlobalNamePlateRenderer.PushPlateState(this);
             PushPoseGate(false);
             BasisRemoteNamePlateDriver.SetChatPlateRegistered(this, false);
-            BasisRemoteNamePlateDriver.SetLoadingPlateRegistered(this, false);
             if (BasisRemotePlayer != null)
             {
                 // Unsubscribe all events we hooked up
@@ -480,12 +390,12 @@ namespace Basis.Scripts.UI.NamePlate
                 BasisRemotePlayer.AudioReceived -= OnAudioReceived;
                 BasisRemotePlayer.OnAvatarSwitched -= RebuildRenderCheck;
 
-                BasisRemotePlayer.OnAvatarFailedStateChanged -= RefreshFailedStateColor;
+                BasisRemotePlayer.OnAvatarFailedStateChanged -= RefreshState;
                 BasisRemotePlayer.OnChatMessageReceived -= SetChatText;
                 BasisRemotePlayer.OnChatTypingStateChanged -= SetTypingIndicatorVisible;
                 BasisRemotePlayer.OnNamePlateActiveStateShouldRefresh -= RefreshActiveState;
                 BasisRemotePlayer.OnRemotePlayerDestroying -= HandlePlayerDestroying;
-                BasisRemotePlayer.OnTalkModeChanged -= HandleTalkModeChanged;
+                BasisRemotePlayer.OnTalkModeChanged -= RefreshState;
                 if (BasisRemotePlayer.NamePlateTransformProvider == GetSelfTransform)
                 {
                     BasisRemotePlayer.NamePlateTransformProvider = null;
@@ -497,16 +407,12 @@ namespace Basis.Scripts.UI.NamePlate
             if (ChatText != null) Destroy(ChatText.gameObject);
             if (ChatBubbleFilter != null) Destroy(ChatBubbleFilter.gameObject);
             if (Filter != null && Filter.sharedMesh != null && Filter.sharedMesh.name == BasisRemoteNamePlateDriver.CombinedNameplateMeshName) Destroy(Filter.sharedMesh);
-            DestroyGlobalParts();
+            DestroyTextParts();
             hasChatMessage = false;
             wantsTypingIndicator = false;
 
             // Clean up rendering resources
             DeInitializeCallToRender();
-
-            // Stop any active pulse
-            isPulsingTalk = false;
-            BasisRemoteNamePlateDriver.SyncPlateJobState(this);
         }
 
         public void RebuildRenderCheck()
@@ -517,6 +423,7 @@ namespace Basis.Scripts.UI.NamePlate
             }
 
             HasRendererCheckWiredUp = false;
+            RefreshState();
 
             if (BasisRemotePlayer != null && BasisRemotePlayer.FaceRenderer != null)
             {
@@ -533,17 +440,10 @@ namespace Basis.Scripts.UI.NamePlate
             UpdateFaceVisibility(true);
         }
 
-        private void UpdateFaceVisibility(bool State)
+        private void UpdateFaceVisibility(bool visible)
         {
-            IsVisible = State;
+            IsVisible = visible;
             RefreshActiveState();
-
-            // If we get hidden, just stop the pulse (avoids Update doing work on hidden plate)
-            if (!State)
-            {
-                isPulsingTalk = false;
-            }
-            BasisRemoteNamePlateDriver.SyncPlateJobState(this);
         }
 
         /// <summary>
@@ -551,14 +451,14 @@ namespace Basis.Scripts.UI.NamePlate
         /// user. Main-thread only — touches Unity components (audio source volume).
         /// </summary>
         /// <remarks>
-        /// Covers every state that should prevent a talking pulse:
-        /// face-visibility, failed-load pin, block state (local or remote temp),
+        /// Covers every state that should keep a plate from lighting up:
+        /// face-visibility, block state (local or remote temp),
         /// audio receiver presence, out-of-range (signalled by <c>HasAudioSource==false</c>,
         /// since <see cref="Basis.Scripts.Networking.Receivers.BasisAudioReceiver.StopAudio"/>
         /// fires on the out-of-range transition), and individual-player mute
         /// (<c>audioSource.volume==0</c>, set by <c>ChangeRemotePlayersVolumeSettings</c>).
         /// Continuous audio streams from speakers the user can't hear will repeatedly
-        /// fail this check and so never latch the pulse.
+        /// fail this check and so never light it.
         /// </remarks>
         public bool CanCurrentlyBeHeard()
         {
@@ -566,7 +466,6 @@ namespace Basis.Scripts.UI.NamePlate
 
             var player = BasisRemotePlayer;
             if (player == null) return false;
-            if (player.HasFailedAvatarLoadGlobally) return false;
             if (player.IsEffectivelyBlocked) return false;
 
             var receiver = player.NetworkReceiver;
@@ -591,7 +490,6 @@ namespace Basis.Scripts.UI.NamePlate
 
             var player = BasisRemotePlayer;
             if (player == null) return;
-            if (player.HasFailedAvatarLoadGlobally) return;
             if (player.IsEffectivelyBlocked) return;
 
             var receiver = player.NetworkReceiver;
@@ -615,70 +513,25 @@ namespace Basis.Scripts.UI.NamePlate
             // can't be done safely off the main thread.
             if (!CanCurrentlyBeHeard()) return;
 
-            talkColorCached = BasisRemoteNamePlateDriver.GetModeLitColor(BasisRemotePlayer != null ? BasisRemotePlayer.TalkMode : BasisTalkMode.Normal);
-            talkColorFloat4 = new float4(talkColorCached.r, talkColorCached.g, talkColorCached.b, talkColorCached.a);
-
-            // Start pulse timeline
-            talkStartTime = Time.timeAsDouble;
-            isPulsingTalk = true;
-
-            // Stage 1: snap to talk color
-            SetPlateColor(talkColorCached);
-            BasisRemoteNamePlateDriver.SyncPlateJobState(this);
-        }
-        internal bool GetIsPulsingForJob() => isPulsingTalk;
-        internal float4 GetRestingColorFloat4ForJob() => restingColorFloat4;
-        internal void StopPulseFromJob()
-        {
-            isPulsingTalk = false;
-            BasisRemoteNamePlateDriver.SyncPlateJobState(this);
+            State.TalkTime = Time.timeAsDouble;
+            PushState();
+            BasisRemoteNamePlateDriver.SetTalking(this);
         }
 
-        internal BasisRemoteNamePlateDriver.PlateJobState BuildJobState()
+        /// <summary>Follows the voice while it is heard. False once the plate has come to rest.</summary>
+        internal bool UpdateVoice(double now)
         {
-            return new BasisRemoteNamePlateDriver.PlateJobState
+            // Out of range, muted here or blocked in the middle of a word: no waiting for the rest of it.
+            if (!CanCurrentlyBeHeard())
             {
-                talkStartTime = talkStartTime,
-                talkColor = talkColorFloat4,
-                restingColor = restingColorFloat4,
-                isPulsing = isPulsingTalk ? (byte)1 : (byte)0,
-                isVisible = (byte)IsVisibleRaw,
-            };
-        }
-
-        private void HandleTalkModeChanged()
-        {
-            // A mode/mute change must recolor the plate immediately, even mid-pulse,
-            // so it doesn't wait for the player to talk before showing the new color.
-            isPulsingTalk = false;
-            ApplyTalkModeColors();
-        }
-
-        /// <summary>
-        /// Recomputes this plate's resting + talking colors from the player's current
-        /// talk mode and snaps to the resting color when not mid-pulse.
-        /// </summary>
-        public void ApplyTalkModeColors()
-        {
-            BasisTalkMode mode = BasisRemotePlayer != null ? BasisRemotePlayer.TalkMode : BasisTalkMode.Normal;
-
-            Color resting = BasisRemoteNamePlateDriver.GetModeRestingColor(mode);
-            restingColorFloat4 = new float4(resting.r, resting.g, resting.b, resting.a);
-
-            Color talk = BasisRemoteNamePlateDriver.GetModeLitColor(mode);
-            talkColorCached = talk;
-            talkColorFloat4 = new float4(talk.r, talk.g, talk.b, talk.a);
-
-            if (!isPulsingTalk)
-            {
-                SetPlateColor(resting);
+                State.TalkTime = double.NegativeInfinity;
+                State.VoiceLevel = 0f;
+                PushState();
+                return false;
             }
-            BasisRemoteNamePlateDriver.SyncPlateJobState(this);
-        }
-
-        internal void ApplyColorFromJob(Color c)
-        {
-            SetPlateColor(c);
+            State.VoiceLevel = BasisRemotePlayer.NetworkReceiver.AudioReceiverModule.VoiceLevel01;
+            PushState();
+            return now - State.TalkTime < BasisNamePlateMotion.TalkTail;
         }
 
         /// <summary>
@@ -692,24 +545,17 @@ namespace Basis.Scripts.UI.NamePlate
                 if (ChatText == null) return;
 
                 hasChatMessage = false;
-                currentChatMessage = null;
-                RefreshCachedChatTypingText();
-                if (wantsTypingIndicator)
-                {
-                    typingAnimationFrame = -1;
-                }
                 RefreshChatPresence();
                 return;
             }
 
             EnsureChatDisplayCreated();
-            BasisTMPFontFallbacks.ApplyFontForText(ChatText, message);
+            BasisRemoteNamePlateDriver.SetChatMessage(ChatText, message);
 
-            currentChatMessage = message;
+            if (!HasBubbleText()) chatShownTime = Time.timeAsDouble;
             chatMessageSetTime = Time.timeAsDouble;
             chatDisplayLastActiveTime = chatMessageSetTime;
             hasChatMessage = true;
-            RefreshCachedChatTypingText();
             RefreshChatPresence();
         }
 
@@ -744,7 +590,6 @@ namespace Basis.Scripts.UI.NamePlate
             ChatText = null;
             ChatBubbleFilter = null;
             ChatBubbleRenderer = null;
-            visibleChatText = null;
             chatOverlayCulled = false;
             BasisRemoteNamePlateDriver.SetChatPlateRegistered(this, hasChatMessage || wantsTypingIndicator);
         }
@@ -760,117 +605,14 @@ namespace Basis.Scripts.UI.NamePlate
                 chatDisplayLastActiveTime = Time.timeAsDouble;
             }
 
+            if (visible && !HasBubbleText()) chatShownTime = Time.timeAsDouble;
             wantsTypingIndicator = visible;
-            if (visible)
-            {
-                typingAnimationStartTime = Time.timeAsDouble;
-                typingAnimationFrame = -1;
-                typingIndicatorText = TypingIndicatorFrames[TypingIndicatorFrames.Length - 1];
-            }
-
-            RefreshCachedChatTypingText();
             RefreshChatPresence();
-        }
-
-        public bool UpdateTypingIndicatorAnimation() => UpdateTypingIndicatorAnimation(Time.timeAsDouble);
-
-        public bool UpdateTypingIndicatorAnimation(double now)
-        {
-            if (!wantsTypingIndicator)
-            {
-                return false;
-            }
-
-            int frame = (int)((now - typingAnimationStartTime) / 0.4d) % TypingIndicatorFrames.Length;
-            if (frame == typingAnimationFrame)
-            {
-                return false;
-            }
-
-            typingAnimationFrame = frame;
-            typingIndicatorText = TypingIndicatorFrames[frame];
-            return true;
-        }
-
-        public void RefreshTypingIndicatorAnimation(double now)
-        {
-            if (UpdateTypingIndicatorAnimation(now))
-            {
-                UpdateChatTextVisual();
-            }
-        }
-
-        public TextMeshPro GetBubbleSourceText()
-        {
-            if (ChatText != null && ChatText.gameObject.activeSelf)
-            {
-                return ChatText;
-            }
-
-            return null;
         }
 
         private void UpdateChatTextVisual()
         {
-            if (ChatText == null)
-            {
-                return;
-            }
-
-            if (chatOverlayCulled)
-            {
-                // Beyond the nearest-K cap: hide and skip the text write. The cache resets so
-                // readmission rewrites the label from current state.
-                visibleChatText = null;
-                ChatText.gameObject.SetActive(false);
-                return;
-            }
-
-            if (hasChatMessage)
-            {
-                string text = wantsTypingIndicator
-                    ? currentChatMessageWithTyping[typingAnimationFrame < 0 ? TypingIndicatorFrames.Length - 1 : typingAnimationFrame]
-                    : currentChatMessage;
-                if (!ReferenceEquals(visibleChatText, text))
-                {
-                    visibleChatText = text;
-                    ChatText.text = text;
-                }
-                ChatText.gameObject.SetActive(true);
-                return;
-            }
-
-            if (wantsTypingIndicator)
-            {
-                UpdateTypingIndicatorAnimation();
-                if (!ReferenceEquals(visibleChatText, typingIndicatorText))
-                {
-                    visibleChatText = typingIndicatorText;
-                    ChatText.text = typingIndicatorText;
-                }
-                ChatText.gameObject.SetActive(true);
-                return;
-            }
-
-            visibleChatText = null;
-            ChatText.gameObject.SetActive(false);
-        }
-
-        private void RefreshCachedChatTypingText()
-        {
-            if (!wantsTypingIndicator || !hasChatMessage || string.IsNullOrEmpty(currentChatMessage))
-            {
-                for (int Index = 0; Index < currentChatMessageWithTyping.Length; Index++)
-                {
-                    currentChatMessageWithTyping[Index] = null;
-                }
-                return;
-            }
-
-            for (int Index = 0; Index < TypingIndicatorFrames.Length; Index++)
-            {
-                currentChatMessageWithTyping[Index] = currentChatMessage + "\n" + TypingIndicatorFrames[Index];
-            }
+            if (ChatText != null) ChatText.gameObject.SetActive(hasChatMessage && !chatOverlayCulled);
         }
 
         private bool HasBubbleText()
@@ -896,8 +638,18 @@ namespace Basis.Scripts.UI.NamePlate
                 return;
             }
 
-            BasisRemoteNamePlateDriver.GenerateChatBubble(this);
+            chatHalfHeight = BasisRemoteNamePlateDriver.FitChatBubble(ChatText, ChatBubbleRenderer, ShowsTypingOnly);
+            chatSettled = false;
+            AnimateChat(Time.timeAsDouble);
             ChatBubbleFilter.gameObject.SetActive(true);
+        }
+
+        internal void AnimateChat(double now)
+        {
+            if (ChatText == null) return;
+            double left = hasChatMessage && !wantsTypingIndicator ? chatMessageSetTime + BasisNetworkHandleChat.MessageDisplayDuration - now : double.PositiveInfinity;
+            if (chatSettled && left > BasisRemoteNamePlateDriver.ChatFadeOut) return;
+            chatSettled = BasisRemoteNamePlateDriver.PlaceChat(ChatText, ChatBubbleRenderer, chatHalfHeight, NameHidden, now - chatShownTime, left);
         }
 
         internal void RefreshChatLayout()
@@ -919,49 +671,10 @@ namespace Basis.Scripts.UI.NamePlate
             BasisDeviceManagement.EnqueueOnMainThread(() =>
             {
                 if (this == null) return;
-                if (BasisNamePlateOverlayCore.IsLoadingComplete(progress))
-                {
-                    HasProgressBarVisible = false;
-                    BasisRemoteNamePlateDriver.SetLoadingPlateRegistered(this, false);
-                    loadingTextBucket = int.MinValue;
-                    ApplyLoadingOverlayActive();
-                }
-                else
-                {
-                    if (HasProgressBarVisible == false)
-                    {
-                        HasProgressBarVisible = true;
-                        BasisRemoteNamePlateDriver.SetLoadingPlateRegistered(this, true);
-                        ApplyLoadingOverlayActive();
-                    }
-
-                    // Culled by the nearest-K cap: state is tracked but every text/bar write is
-                    // skipped — TMP re-tessellation for far-away loading labels is the whole cost.
-                    if (loadingOverlayCulled)
-                    {
-                        return;
-                    }
-
-                    // The label only rewrites when progress crosses a quantization bucket; the
-                    // bar (a cheap sprite resize) still tracks every report.
-                    int bucket = BasisNamePlateOverlayCore.ProgressBucket(progress, BasisNamePlateOverlayLimiter.LoadingTextStepPercent);
-                    if (bucket != loadingTextBucket)
-                    {
-                        loadingTextBucket = bucket;
-                        if (LoadingText.text != info)
-                        {
-                            LoadingText.text = info;
-                        }
-                    }
-
-                    Vector2 scale = LoadingBar.size;
-                    float NewX = progress / 2;
-                    if (scale.x != NewX)
-                    {
-                        scale.x = NewX;
-                        LoadingBar.size = scale;
-                    }
-                }
+                HasProgressBarVisible = !BasisNamePlateOverlayCore.IsLoadingComplete(progress);
+                State.Progress = HasProgressBarVisible ? Mathf.Clamp01(progress * 0.01f) : -1f;
+                LoadingInfo = HasProgressBarVisible ? info : null;
+                PushState();
             });
         }
         public override bool PointerClaimedByUI(BasisInput input)
@@ -1013,7 +726,7 @@ namespace Basis.Scripts.UI.NamePlate
                 BasisDebug.LogWarning(nameof(BasisPickupInteractable) + " did not find role for input on hover");
 
             OnHoverStartEvent?.Invoke(input);
-            HighlightObject(true);
+            PointAt(true);
         }
         public override void OnHoverEnd(BasisInput input, bool willInteract)
         {
@@ -1027,7 +740,7 @@ namespace Basis.Scripts.UI.NamePlate
                     }
                 }
                 OnHoverEndEvent?.Invoke(input, willInteract);
-                HighlightObject(false);
+                PointAt(Inputs.AnyInfluencing());
             }
         }
         public override void OnInteractStart(BasisInput input)
@@ -1061,8 +774,12 @@ namespace Basis.Scripts.UI.NamePlate
                 }
             }
         }
-        public void HighlightObject(bool IsHighlighted)
+        private void PointAt(bool pointedAt)
         {
+            byte value = pointedAt ? (byte)1 : (byte)0;
+            if (State.PointedAt == value) return;
+            State.PointedAt = value;
+            PushState();
         }
         public void WasPressed(BasisInput input)
         {
