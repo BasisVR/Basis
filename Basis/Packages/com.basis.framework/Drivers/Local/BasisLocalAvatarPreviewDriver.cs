@@ -78,6 +78,7 @@ namespace Basis.Scripts.Drivers
         private float layoutSizeScale;
         private float layoutVRHeight;
         private Vector3 layoutVROffset;
+        private Rect viewportRect;
         private PreviewFraming framing = PreviewFraming.UpperBody;
         private PreviewAnchor anchor = PreviewAnchor.BottomRight;
         private PreviewRotation rotationMode = PreviewRotation.AllowAll;
@@ -124,6 +125,13 @@ namespace Basis.Scripts.Drivers
             {
                 DestroyObjects();
             }
+        }
+
+        /// <summary>Where the preview is on a desktop screen, in viewport units. False while it is off or in VR.</summary>
+        public bool TryGetViewportRect(out Rect rect)
+        {
+            rect = viewportRect;
+            return active && layoutValid && !layoutVR;
         }
 
         public void SetMirror(bool mirrored)
@@ -494,6 +502,12 @@ namespace Basis.Scripts.Drivers
                 // Anchor the sprite's edges to the matching frustum edges, then apply the user's nudge.
                 displayLocal = new Vector3(sx * (halfW - displayWidth * 0.5f) + offsetX * 2f * halfW, sy * (halfH - displayHeight * 0.5f) + offsetY * 2f * halfH, 1f);
                 displayRotation = Quaternion.identity;
+
+                viewportRect = new Rect(
+                    0.5f + (displayLocal.x - displayWidth * 0.5f) / (2f * halfW),
+                    0.5f + (displayLocal.y - displayHeight * 0.5f) / (2f * halfH),
+                    displayWidth / (2f * halfW),
+                    displayHeight / (2f * halfH));
             }
             parentOfUIGO.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             displayGO.transform.SetLocalPositionAndRotation(displayLocal, displayRotation);

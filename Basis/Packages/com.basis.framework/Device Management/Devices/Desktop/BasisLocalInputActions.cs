@@ -482,6 +482,10 @@ namespace Basis.Scripts.Device_Management.Devices.Desktop
 
         public static void OnEscapePerformed(InputAction.CallbackContext ctx)
         {
+            if (BasisChatBox.IsOpen && ctx.control.device is Keyboard)
+            {
+                return;
+            }
             BasisMainMenu.Toggle();
         }
 
@@ -489,9 +493,14 @@ namespace Basis.Scripts.Device_Management.Devices.Desktop
 
         public static void OnOpenChatPerformed(InputAction.CallbackContext ctx)
         {
-            if (BasisInputModuleHandler.Instance == null || BasisInputModuleHandler.Instance.IsTyping() == false)
+            if (IsTyping())
             {
-                SettingsProvider.OpenToTab("settings.tab.chatui");
+                return;
+            }
+
+            if (BasisChatBox.TryOpen() == false)
+            {
+                SettingsProvider.OpenToTab(SettingsProvider.ChatTabKey);
             }
         }
 
