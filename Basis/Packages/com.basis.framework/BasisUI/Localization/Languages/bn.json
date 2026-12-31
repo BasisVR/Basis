@@ -7275,6 +7275,16 @@
     { "key": "settings.slimevr.findPart", "value": "ট্র্যাকার নিজের অংশ খুঁজে নেয়" },
     { "key": "settings.slimevr.findPart.tooltip", "value": "SlimeVR-এ ঠিক করা শরীরের অংশই ট্র্যাকার নেয়।" },
     { "key": "settings.slimevr.calibrateAgain", "value": "রিসেটের পরে ক্যালিব্রেট" },
-    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "SlimeVR-এ সম্পূর্ণ বা মাউন্টিং রিসেটের পরে নিজে থেকেই ক্যালিব্রেট করে।" }
+    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "SlimeVR-এ সম্পূর্ণ বা মাউন্টিং রিসেটের পরে নিজে থেকেই ক্যালিব্রেট করে।" },
+    { "key": "placement.hint.place", "value": "রাখুন" },
+    { "key": "placement.hint.turn", "value": "ঘোরান" },
+    { "key": "placement.hint.matchSurface", "value": "পৃষ্ঠের সাথে মেলান" },
+    { "key": "placement.hint.standUpright", "value": "সোজা দাঁড় করান" },
+    { "key": "placement.hint.baseOnWall", "value": "তলা দেয়ালে রাখুন" },
+    { "key": "placement.hint.cancel", "value": "বাতিল" },
+    { "key": "placement.key.leftClick", "value": "বাম ক্লিক" },
+    { "key": "placement.key.wheel", "value": "হুইল" },
+    { "key": "placement.key.middleClick", "value": "মাঝের ক্লিক" },
+    { "key": "placement.key.rightClick", "value": "ডান ক্লিক" }
   ]
 }

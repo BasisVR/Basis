@@ -734,7 +734,10 @@ public static partial class BasisActionDriver
     {
         if (current.SecondaryButtonGetState == false && last.SecondaryButtonGetState)
         {
-
+            if (Basis.BasisUI.PlacementManager.CancelPlacement())
+            {
+                return;
+            }
             Basis.BasisUI.BasisMainMenu.Toggle();
         }
     }

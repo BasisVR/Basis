@@ -7275,6 +7275,16 @@
     { "key": "settings.slimevr.findPart", "value": "ٹریکرز اپنا حصہ خود پائیں" },
     { "key": "settings.slimevr.findPart.tooltip", "value": "ٹریکرز وہی جسمانی حصہ لیتے ہیں جو SlimeVR میں طے ہے۔" },
     { "key": "settings.slimevr.calibrateAgain", "value": "ری سیٹ کے بعد کیلیبریٹ" },
-    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "SlimeVR میں مکمل یا ماؤنٹنگ ری سیٹ کے بعد خود کیلیبریٹ کرتا ہے۔" }
+    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "SlimeVR میں مکمل یا ماؤنٹنگ ری سیٹ کے بعد خود کیلیبریٹ کرتا ہے۔" },
+    { "key": "placement.hint.place", "value": "رکھیں" },
+    { "key": "placement.hint.turn", "value": "گھمائیں" },
+    { "key": "placement.hint.matchSurface", "value": "سطح کے مطابق" },
+    { "key": "placement.hint.standUpright", "value": "سیدھا کھڑا کریں" },
+    { "key": "placement.hint.baseOnWall", "value": "نچلا حصہ دیوار پر" },
+    { "key": "placement.hint.cancel", "value": "منسوخ کریں" },
+    { "key": "placement.key.leftClick", "value": "بایاں کلک" },
+    { "key": "placement.key.wheel", "value": "وہیل" },
+    { "key": "placement.key.middleClick", "value": "درمیانی کلک" },
+    { "key": "placement.key.rightClick", "value": "دایاں کلک" }
   ]
 }

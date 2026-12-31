@@ -1,4 +1,5 @@
 using Unity.Scripting.LifecycleManagement;
+using Basis.BasisUI;
 using Basis.Scripts.BasisSdk.Interactions;
 using Basis.Scripts.BasisSdk.Players;
 using Basis.Scripts.Device_Management.Devices;
@@ -66,48 +67,83 @@ namespace Basis.Scripts.UI
         public bool BlocksOtherControl => _mode == ControlMode.Placement;
 
         /// <summary>
-        /// Placement OBB result (center/rotation/halfExtents) derived from the best placement hit.
+        /// The box being placed, worked out from this frame's ray.
         /// Consumers should read this instead of raw hits when in Placement mode.
         /// </summary>
         public struct PlacementResult
         {
+            /// <summary>False until the first ray of a placement has been cast.</summary>
+            public bool HasBox;
+            /// <summary>Whether the box is on a surface. It floats along the ray when nothing is hit.</summary>
             public bool HasHit;
             public Ray Ray;
             public RaycastHit Hit;
 
-            // Oriented box for placement preview/validation
             public Vector3 Center;
             public Quaternion Rotation;
 
             // Half size of the placement box in *local* space where local Y is "up"
             public Vector3 Extents;
-            public Vector3 LocalBoundsCenter; // add this
 
-            public float Distance => HasHit ? Hit.distance : float.PositiveInfinity;
+            public bool OnWall;
+            /// <summary>Which way the surface under the whole box faces.</summary>
+            public Vector3 Normal;
+
+            /// <summary>Where the ray meets the surface, or the middle of a floating box.</summary>
+            public Vector3 Point => HasHit ? Hit.point : Center;
         }
         [System.NonSerialized]
         public PlacementResult CurrentPlacement;
+
+        /// <summary>Degrees the player has turned the box away from facing them.</summary>
+        [System.NonSerialized]
+        public float PlacementTurn;
+        /// <summary>Whether the box leans with the ground or ceiling it is on. Upright otherwise.</summary>
+        [System.NonSerialized]
+        public bool PlacementLeansWithGround;
+        /// <summary>Whether the base of the box is on the wall it is held to. Its back is otherwise.</summary>
+        [System.NonSerialized]
+        public bool PlacementStandsOnWall;
+
+        private const float PlacementAirDistance = 3f;
+        private const float PlacementAirClearance = 1f;
+        private const float PlacementNarrowest = 0.1f;
+
+        private readonly BasisPlacementSurface _placementSurface = new BasisPlacementSurface();
+        private Vector3 _placementExtents;
+        private bool _leavingPlacement;
 
         /// <summary>
         /// Enter placement mode and define the placement bounds half extents.
         /// Example half extents: (0.5, 0.1, 0.5) for a 1m x 0.2m x 1m footprint.
         /// </summary>
-        public void EnterPlacementMode(Vector3 halfExtents, Vector3 localBoundsCenter)
+        public void EnterPlacementMode(Vector3 halfExtents)
         {
             _mode = ControlMode.Placement;
-            CurrentPlacement = new PlacementResult
-            {
-                HasHit = false,
-                Ray = ray,
-                Extents = halfExtents,
-                LocalBoundsCenter = localBoundsCenter
-            };
+            _leavingPlacement = false;
+            _placementExtents = halfExtents;
+            PlacementTurn = 0f;
+            PlacementLeansWithGround = true;
+            PlacementStandsOnWall = false;
+            CurrentPlacement = default;
+            _placementSurface.Reset();
         }
+
+        /// <summary>
+        /// Leaves placement mode. While the trigger is still down other consumers stay blocked, so that the press
+        /// that placed something does not also use what is behind it.
+        /// </summary>
         public void ExitPlacementMode()
         {
-            _mode = ControlMode.Normal;
             CurrentPlacement = default;
+            _leavingPlacement = _mode == ControlMode.Placement && TriggerHeld;
+            if (!_leavingPlacement)
+            {
+                _mode = ControlMode.Normal;
+            }
         }
+
+        private bool TriggerHeld => BasisInput != null && BasisInput.CurrentInputState.Trigger > BasisTriggerPressure.TriggerUpThreshold;
 
         /// <summary>
         /// Optional: direct setter if you prefer driving mode externally.
@@ -120,6 +156,7 @@ namespace Basis.Scripts.UI
             }
 
             _mode = mode;
+            _leavingPlacement = false;
 
             if (_mode != ControlMode.Placement)
             {
@@ -181,6 +218,11 @@ namespace Basis.Scripts.UI
         /// </summary>
         public void UpdateRaycast()
         {
+            if (_leavingPlacement && !TriggerHeld)
+            {
+                _leavingPlacement = false;
+                _mode = ControlMode.Normal;
+            }
             UpdateRay();
             ray = SteadyRay(ray);
             CastRay();
@@ -207,7 +249,10 @@ namespace Basis.Scripts.UI
             // Branch per mode
             if (_mode == ControlMode.Placement)
             {
-                UpdatePlacementFromHits();
+                if (!_leavingPlacement)
+                {
+                    UpdatePlacementFromHits();
+                }
                 if (EnableDebug)
                 {
                     UpdateDebug();
@@ -334,7 +379,7 @@ namespace Basis.Scripts.UI
 
         /// <summary>
         /// Placement-focused: pick best placement hit (typically ignoring OverlayUI),
-        /// then compute an oriented bounds (OBB) that sits on the surface.
+        /// then compute the box that sits on it, or floats along the ray when there is none.
         /// </summary>
         private void UpdatePlacementFromHits()
         {
@@ -346,11 +391,11 @@ namespace Basis.Scripts.UI
             for (int i = 0; i < PhysicHitCount; i++)
             {
                 var hit = PhysicHits[i];
-                if (hit.collider == null)
+                if (_resolvedColliders[i] == null || _resolvedColliders[i].isTrigger)
                     continue;
 
                 // Placement should usually ignore UI. If you want UI placement, remove this.
-                int hitLayer = hit.collider.gameObject.layer;
+                int hitLayer = _resolvedLayers[i];
                 if (hitLayer == OverlayUILayer || hitLayer == HandHeldCameraUILayer)
                     continue;
 
@@ -362,85 +407,40 @@ namespace Basis.Scripts.UI
                 }
             }
 
-            if (!has)
+            float airDistance = Mathf.Max(BasisPlayerInteract.AvatarScaledRange(PlacementAirDistance), _placementExtents.magnitude + BasisPlayerInteract.AvatarScaledRange(PlacementAirClearance));
+            Vector3 aimUp = BasisInput.RaycastCoord.rotation * Vector3.up;
+            Vector3 point = has ? best.point : ray.GetPoint(airDistance);
+            if (has)
             {
-                CurrentPlacement = new PlacementResult
-                {
-                    HasHit = false,
-                    Ray = ray,
-                    Extents = CurrentPlacement.Extents // preserve configured extents
-                };
-                return;
+                AimBox(point, _placementSurface.Normal.sqrMagnitude > 0f ? _placementSurface.Normal : best.normal, aimUp, out _, out _, out Quaternion last);
+                int mask = BasisPlayerInteract.Mask & ~((1 << OverlayUILayer) | (1 << HandHeldCameraUILayer));
+                _placementSurface.Measure(point, best.normal, last, _placementExtents, BasisPlayerInteract.AvatarScaledRange(PlacementNarrowest), mask, Time.deltaTime);
+                point += _placementSurface.Normal * _placementSurface.Lift;
             }
-
-            // Compute placement OBB pose (center + rotation)
-            ComputePlacementOBB(best, ray, CurrentPlacement.Extents, CurrentPlacement.LocalBoundsCenter, out var center, out var rot);//ComputePlacementOBB(best, ray, CurrentPlacement.Extents, out var center, out var rot);
+            else
+            {
+                _placementSurface.Reset();
+            }
+            AimBox(point, _placementSurface.Normal, aimUp, out bool onWall, out Vector3 center, out Quaternion rotation);
 
             CurrentPlacement = new PlacementResult
             {
-                HasHit = true,
+                HasBox = true,
+                HasHit = has,
                 Ray = ray,
                 Hit = best,
                 Center = center,
-                Rotation = rot,
-                Extents = CurrentPlacement.Extents
+                Rotation = rotation,
+                Extents = _placementExtents,
+                OnWall = onWall,
+                Normal = _placementSurface.Normal
             };
         }
 
-        /// <summary>
-        /// Build a rotation from hit.normal as up, and ray direction projected onto surface as forward.
-        /// Place the OBB so its "bottom" touches the hit point (local Y assumed up).
-        /// </summary>
-        // private static void ComputePlacementOBB(
-        //     RaycastHit hit,
-        //     Ray ray,
-        //     Vector3 halfExtentsLocal,
-        //     out Vector3 center,
-        //     out Quaternion rotation)
-        // {
-        //     Vector3 up = hit.normal.normalized;
-
-        //     Vector3 forward = Vector3.ProjectOnPlane(ray.direction, up);
-        //     if (forward.sqrMagnitude < 1e-6f)
-        //     {
-        //         forward = Vector3.Cross(up, Vector3.right);
-        //         if (forward.sqrMagnitude < 1e-6f)
-        //             forward = Vector3.Cross(up, Vector3.forward);
-        //     }
-        //     forward.Normalize();
-
-        //     rotation = Quaternion.LookRotation(forward, up);
-
-        //     // local Y is up => halfExtentsLocal.y is "half height"
-        //     center = hit.point + up * halfExtentsLocal.y;
-        // }
-
-        private static void ComputePlacementOBB(
-            RaycastHit hit,
-            Ray ray,
-            Vector3 halfExtentsLocal,
-            Vector3 localBoundsCenter,
-            out Vector3 center,
-            out Quaternion rotation)
+        private void AimBox(Vector3 point, Vector3 normal, Vector3 aimUp, out bool onWall, out Vector3 center, out Quaternion rotation)
         {
-            Vector3 up = hit.normal.normalized;
-
-            Vector3 forward = Vector3.ProjectOnPlane(ray.direction, up);
-            if (forward.sqrMagnitude < 1e-6f)
-            {
-                forward = Vector3.Cross(up, Vector3.right);
-                if (forward.sqrMagnitude < 1e-6f)
-                    forward = Vector3.Cross(up, Vector3.forward);
-            }
-            forward.Normalize();
-
-            rotation = Quaternion.LookRotation(forward, up);
-
-            // Distance from pivot to the very bottom of the bounds in local space
-            float pivotToBottom = localBoundsCenter.y - halfExtentsLocal.y;
-
-            // Lift pivot up by the negated offset so the mesh bottom sits on the surface
-            center = hit.point + up * (-pivotToBottom);
+            onWall = PropSpawnPlacement.IsWall(normal, CurrentPlacement.OnWall);
+            PropSpawnPlacement.ComputeAimedBox(ray.direction, aimUp, point, normal, onWall, _placementExtents, PlacementTurn, onWall ? PlacementStandsOnWall : PlacementLeansWithGround, out center, out rotation);
         }
 
         // Get a span of valid hits (still sorted by original Physics order,
@@ -477,26 +477,10 @@ namespace Basis.Scripts.UI
         /// <summary>
         /// Access placement data when in Placement mode.
         /// </summary>
-        public bool TryGetPlacement(out PlacementResult placement, float maxDistance = float.PositiveInfinity)
+        public bool TryGetPlacement(out PlacementResult placement)
         {
             placement = CurrentPlacement;
-
-            if (_mode != ControlMode.Placement)
-            {
-                return false;
-            }
-
-            if (!placement.HasHit || placement.Hit.collider == null)
-            {
-                return false;
-            }
-
-            if (placement.Hit.distance > maxDistance)
-            {
-                return false;
-            }
-
-            return true;
+            return _mode == ControlMode.Placement && placement.HasBox;
         }
 
         private void UpdateDebug()

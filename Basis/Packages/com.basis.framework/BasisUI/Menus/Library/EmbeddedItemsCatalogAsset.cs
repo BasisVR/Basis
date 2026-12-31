@@ -27,7 +27,7 @@ namespace Basis.BasisUI
         public string DisplayNameKey;
 
         public bool HasCustomBounds;
-        public BasisBounds Bounds = new BasisBounds(Vector3.one, Vector3.zero);
+        public BasisBounds Bounds = new BasisBounds(Vector3.zero, Vector3.one);
 
         public bool HasCustomSpawnOffset;
         public Vector3 SpawnOffsetFromPlayerReference = new Vector3(0f, 0f, 0.5f);

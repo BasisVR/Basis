@@ -7275,6 +7275,16 @@
     { "key": "settings.slimevr.findPart", "value": "追蹤器自動對應身體部位" },
     { "key": "settings.slimevr.findPart.tooltip", "value": "追蹤器使用在 SlimeVR 中設定的身體部位。" },
     { "key": "settings.slimevr.calibrateAgain", "value": "重設後重新校準" },
-    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "在 SlimeVR 中完全重設或配戴重設後自動校準。" }
+    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "在 SlimeVR 中完全重設或配戴重設後自動校準。" },
+    { "key": "placement.hint.place", "value": "放置" },
+    { "key": "placement.hint.turn", "value": "旋轉" },
+    { "key": "placement.hint.matchSurface", "value": "貼合表面" },
+    { "key": "placement.hint.standUpright", "value": "保持直立" },
+    { "key": "placement.hint.baseOnWall", "value": "底部貼牆" },
+    { "key": "placement.hint.cancel", "value": "取消" },
+    { "key": "placement.key.leftClick", "value": "左鍵" },
+    { "key": "placement.key.wheel", "value": "滾輪" },
+    { "key": "placement.key.middleClick", "value": "中鍵" },
+    { "key": "placement.key.rightClick", "value": "右鍵" }
   ]
 }

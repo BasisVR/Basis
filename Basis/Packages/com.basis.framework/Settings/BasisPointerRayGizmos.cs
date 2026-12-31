@@ -97,7 +97,7 @@ public static partial class BasisPointerRayGizmos
                 BasisGizmoManager.UpdateLineGizmo(g.RayLine, start, end);
             }
 
-            bool placing = caster.Mode == BasisPointRaycaster.ControlMode.Placement && caster.CurrentPlacement.HasHit;
+            bool placing = caster.Mode == BasisPointRaycaster.ControlMode.Placement && caster.CurrentPlacement.HasBox;
             if (placing)
             {
                 UpdateBox(ref g, caster.CurrentPlacement, boxWidth);

@@ -53,6 +53,7 @@ public static partial class BasisContentShareManager
     /// The type colour and the label carry which kind it is.
     /// </summary>
     public static string PayloadOrb = "Packages/com.basis.sdk/Prefabs/WorldOrb.prefab";
+    private const float OrbRadius = 0.33f;
     /// <summary>
     /// Drops a content share sphere in front of the local player.
     /// </summary>
@@ -156,7 +157,7 @@ public static partial class BasisContentShareManager
         (Vector3 spawnPos, Quaternion spawnRot, Vector3 spawnScale) placementResult;
         try
         {
-            placementResult = await PlacementManager.BeginPlacement(input, new Vector3(0.5f, 0.5f, 0.5f), new Vector3());
+            placementResult = await PlacementManager.BeginPlacement(input, Vector3.one * OrbRadius, Vector3.zero, false);
         }
         catch (TaskCanceledException)
         {

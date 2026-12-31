@@ -7275,6 +7275,16 @@
     { "key": "settings.slimevr.findPart", "value": "Tracker finden ihr Körperteil" },
     { "key": "settings.slimevr.findPart.tooltip", "value": "Tracker übernehmen das Körperteil, das sie in SlimeVR haben." },
     { "key": "settings.slimevr.calibrateAgain", "value": "Nach einem Reset neu kalibrieren" },
-    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "Kalibriert von selbst nach einem vollständigen oder Montage-Reset in SlimeVR." }
+    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "Kalibriert von selbst nach einem vollständigen oder Montage-Reset in SlimeVR." },
+    { "key": "placement.hint.place", "value": "Platzieren" },
+    { "key": "placement.hint.turn", "value": "Drehen" },
+    { "key": "placement.hint.matchSurface", "value": "An Fläche anpassen" },
+    { "key": "placement.hint.standUpright", "value": "Aufrecht stellen" },
+    { "key": "placement.hint.baseOnWall", "value": "Unterseite an die Wand" },
+    { "key": "placement.hint.cancel", "value": "Abbrechen" },
+    { "key": "placement.key.leftClick", "value": "Linksklick" },
+    { "key": "placement.key.wheel", "value": "Mausrad" },
+    { "key": "placement.key.middleClick", "value": "Mittelklick" },
+    { "key": "placement.key.rightClick", "value": "Rechtsklick" }
   ]
 }

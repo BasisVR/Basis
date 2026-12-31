@@ -7275,6 +7275,16 @@
     { "key": "settings.slimevr.findPart", "value": "I tracker trovano la loro parte" },
     { "key": "settings.slimevr.findPart.tooltip", "value": "I tracker prendono la parte del corpo che hanno in SlimeVR." },
     { "key": "settings.slimevr.calibrateAgain", "value": "Ricalibra dopo un ripristino" },
-    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "Calibra da solo dopo un ripristino completo o di montaggio in SlimeVR." }
+    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "Calibra da solo dopo un ripristino completo o di montaggio in SlimeVR." },
+    { "key": "placement.hint.place", "value": "Posiziona" },
+    { "key": "placement.hint.turn", "value": "Ruota" },
+    { "key": "placement.hint.matchSurface", "value": "Adatta alla superficie" },
+    { "key": "placement.hint.standUpright", "value": "Metti dritto" },
+    { "key": "placement.hint.baseOnWall", "value": "Base contro la parete" },
+    { "key": "placement.hint.cancel", "value": "Annulla" },
+    { "key": "placement.key.leftClick", "value": "Clic sinistro" },
+    { "key": "placement.key.wheel", "value": "Rotellina" },
+    { "key": "placement.key.middleClick", "value": "Clic centrale" },
+    { "key": "placement.key.rightClick", "value": "Clic destro" }
   ]
 }

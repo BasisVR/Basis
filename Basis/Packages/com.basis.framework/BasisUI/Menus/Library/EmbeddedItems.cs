@@ -19,7 +19,7 @@ namespace Basis.BasisUI
         internal const string CatalogAddress = "EmbeddedItemsCatalog";
 
         [NoAutoStaticsCleanup] private static readonly ItemKey[] EmptyKeys = Array.Empty<ItemKey>();
-        private static readonly BasisBounds DefaultBounds = new BasisBounds(Vector3.one, Vector3.zero);
+        private static readonly BasisBounds DefaultBounds = new BasisBounds(Vector3.zero, Vector3.one);
 
         private static readonly Dictionary<string, EmbeddedItemDefinition> DefinitionByUrl = new Dictionary<string, EmbeddedItemDefinition>(StringComparer.Ordinal);
 

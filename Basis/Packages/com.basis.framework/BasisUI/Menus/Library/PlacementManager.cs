@@ -1,9 +1,16 @@
 using Unity.Scripting.LifecycleManagement;
 using System;
 using System.Threading.Tasks;
+using Basis.BasisUI.Styling;
+using Basis.Scripts.BasisSdk.Highlight;
+using Basis.Scripts.BasisSdk.Interactions;
 using Basis.Scripts.BasisSdk.Players;
+using Basis.Scripts.Common;
 using Basis.Scripts.Device_Management;
 using Basis.Scripts.Device_Management.Devices;
+using Basis.Scripts.Drivers;
+using Basis.Scripts.TransformBinders.BoneControl;
+using Basis.Scripts.UI;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
@@ -127,13 +134,13 @@ namespace Basis.BasisUI
 
         public static string SpawnOutlineAddress = "Packages/com.basis.sdk/Prefabs/SpawnOutline.prefab";
 
-        private static readonly int OutlineColorID = Shader.PropertyToID("_OutlineColor");
-        private static readonly int OutlineThickness = Shader.PropertyToID("_OutlineThickness");
-        private static readonly int OutlineCornerScale = Shader.PropertyToID("_OutlineCornerScale");
-        private static readonly int OutlineDotScale = Shader.PropertyToID("_CenterDotScale");
+        private static readonly int BoxColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int BoxFrontId = Shader.PropertyToID("_Front");
+        private static readonly int BoxArrowId = Shader.PropertyToID("_Arrow");
 
-        private const float MinOutlineWorldSize = 0.15f;
-        private const float MinOutlineStrokeScale = 0.08f;
+        private const float MinOutlineWorldSize = 0.04f;
+
+        private static GameObject _outlinePrefab;
 
         private static Vector3 ClampOutlineScale(Vector3 scale)
         {
@@ -143,62 +150,61 @@ namespace Basis.BasisUI
                 Mathf.Max(Mathf.Abs(scale.z), MinOutlineWorldSize));
         }
 
-        private static void SetOutlineColor(GameObject target, Color color)
+        private static GameObject CreateOutline(string name, float front, float arrow)
         {
-            foreach (Renderer r in target.GetComponentsInChildren<Renderer>(true))
+            if (_outlinePrefab == null)
             {
-                foreach (Material mat in r.materials)
-                {
-                    if (mat.HasProperty(OutlineColorID))
-                    {
-                        mat.SetColor(OutlineColorID, color);
-                    }
-                }
+                _outlinePrefab = Addressables.LoadAssetAsync<GameObject>(SpawnOutlineAddress).WaitForCompletion();
             }
-        }
-
-        private static void UpdateOutlineScale(GameObject targetOutlineGameObject)
-        {
-            float scale = Mathf.Max(targetOutlineGameObject.transform.localScale.magnitude / 10f, MinOutlineStrokeScale);
-            foreach (Renderer r in targetOutlineGameObject.GetComponentsInChildren<Renderer>(true))
+            GameObject outline = GameObject.Instantiate(_outlinePrefab, BasisDeviceManagement.Instance.transform);
+            outline.name = name;
+            if (outline.TryGetComponent(out Renderer renderer))
             {
-                foreach (Material mat in r.materials)
-                {
-                    if (mat.HasProperty(OutlineCornerScale))
-                    {
-                        mat.SetFloat(OutlineCornerScale, scale);
-                    }
-
-                    if (mat.HasProperty(OutlineDotScale))
-                    {
-                        mat.SetFloat(OutlineDotScale, scale / 2);
-                    }
-
-                    if (mat.HasProperty(OutlineThickness))
-                    {
-                        mat.SetFloat(OutlineThickness, scale / 5);
-                    }
-                }
+                MaterialPropertyBlock block = new MaterialPropertyBlock();
+                block.SetColor(BoxColorId, BasisHighlightAccent.Current);
+                block.SetFloat(BoxFrontId, front);
+                block.SetFloat(BoxArrowId, arrow);
+                renderer.SetPropertyBlock(block);
             }
+            return outline;
         }
 
         #region PLACEMENT
 
+        /// <summary>After the pointers have cast their rays, the desktop one casts at 100.</summary>
+        private const int PlacementPriority = 101;
+        private const float WheelDegrees = 15f;
+        private const float StickDegreesPerSecond = 150f;
+        private const float TurnEaseSeconds = 0.05f;
+        private const float ArrowShare = 0.4f, SmallestArrow = 0.06f, LargestArrow = 0.4f, ArrowThickness = 0.002f;
+
         public static BasisInput PlacementInput;
-        private static GameObject PlacementCube;
+        private static GameObject _box;
+        private static GameObject _arrow;
+        private static BasisPointerVisual _beam;
+        private static BasisLocks.LockContext _turnLock;
+        private static bool _turnsWithOwnStick;
 
-        private static Action _triggerHandler;
         private static TaskCompletionSource<(Vector3 pos, Quaternion rot, Vector3 scale)> _tcs;
-        private static bool _wasDown = false;
-
-        // NEW: store placement metadata for finalize step
         private static Vector3 _localBoundsCenter;
-        private static Vector3 _halfExtents;
+        private static bool _onDesktop;
+        private static bool _hasFront;
+        private static float _turnGoal;
 
-        public static async Task<(Vector3 pos, Quaternion rot, Vector3 scale)> BeginPlacement(
+        private static bool _triggerReady;
+        private static bool _cancelReady;
+        private static bool _cancelDown;
+        private static bool _tiltDown;
+
+        /// <summary>
+        /// Lets the player put a box of this size somewhere. The task is cancelled when they change their mind.
+        /// </summary>
+        /// <param name="hasFront">False for things that look the same from every side, which cannot be turned.</param>
+        public static Task<(Vector3 pos, Quaternion rot, Vector3 scale)> BeginPlacement(
             BasisInput input,
             Vector3 halfExtents,
-            Vector3 localBoundsCenter)
+            Vector3 localBoundsCenter,
+            bool hasFront = true)
         {
             if (input == null) throw new ArgumentNullException(nameof(input));
             if (input.BasisPointRaycaster == null)
@@ -206,145 +212,264 @@ namespace Basis.BasisUI
                 throw new InvalidOperationException("Cannot begin placement: the input device has no active BasisPointRaycaster.");
             }
 
+            CancelPlacement();
+
             PlacementInput = input;
-
-            // Store for finalize step
             _localBoundsCenter = localBoundsCenter;
-            _halfExtents = halfExtents;
+            _hasFront = hasFront;
+            _onDesktop = BasisPlayerInteract.IsDesktopCenterEye(input);
+            _turnGoal = 0f;
 
-            // Enter placement mode on the raycaster (expects HALF-extents)
-            PlacementInput.BasisPointRaycaster.EnterPlacementMode(halfExtents, localBoundsCenter);
+            // What is still held from the menu does not count as a press here.
+            BasisInputState state = input.CurrentInputState;
+            _triggerReady = state.Trigger <= BasisTriggerPressure.TriggerUpThreshold;
+            _cancelReady = !CancelHeld(state);
+            _cancelDown = false;
+            _tiltDown = true;
 
-            BasisLocalPlayer.AfterSimulateOnLate.AddAction(122, VisualDrive);
+            input.BasisPointRaycaster.EnterPlacementMode(halfExtents);
+            BasisBoneTrackedRole turnHand = default;
+            if (hasFront && !_onDesktop && input.TryGetRole(out BasisBoneTrackedRole hand))
+            {
+                _turnsWithOwnStick = !TryGetTurnHand(out turnHand);
+                if (_turnsWithOwnStick)
+                {
+                    turnHand = hand;
+                }
+                _turnLock = BasisLocks.GetContext(!_turnsWithOwnStick ? BasisLocks.LookRotation : hand == BasisBoneTrackedRole.LeftHand ? BasisLocks.LeftThumbstick : BasisLocks.RightThumbstick);
+                _turnLock.Add(nameof(PlacementManager));
+                input.TakeStickClick();
+            }
+            BasisPlacementHint.Show(input, _onDesktop, hasFront, turnHand);
+            BasisLocalPlayer.AfterSimulateOnRender.AddAction(PlacementPriority, DrivePlacement);
 
             _tcs = new TaskCompletionSource<(Vector3, Quaternion, Vector3)>(TaskCreationOptions.RunContinuationsAsynchronously);
-            _wasDown = false;
-
-            _triggerHandler = PlacementOnTriggerChanged;
-            try { PlacementInput.CurrentInputState.OnTriggerChanged += _triggerHandler; } catch { }
-
-            try { return await _tcs.Task; }
-            finally { CancelPlacement(); }
+            return _tcs.Task;
         }
 
-        public static void CancelPlacement()
+        /// <summary>The hand whose stick turns the player. It turns the box instead, so that walking stays free whichever hand places.</summary>
+        private static bool TryGetTurnHand(out BasisBoneTrackedRole hand)
         {
-            try { if (_triggerHandler != null && PlacementInput?.CurrentInputState != null) PlacementInput.CurrentInputState.OnTriggerChanged -= _triggerHandler; } catch { }
-            try { PlacementInput?.BasisPointRaycaster?.ExitPlacementMode(); } catch { }
-            try { BasisLocalPlayer.AfterSimulateOnLate.RemoveAction(122, VisualDrive); } catch { }
-            try { Addressables.ReleaseInstance(PlacementCube); } catch { }
-            try { if (PlacementCube != null) GameObject.Destroy(PlacementCube); } catch { }
+            if (BasisOneHanded.TryGetHand(out hand))
+            {
+                return true;
+            }
+            foreach (BasisBoneTrackedRole role in BasisActionDriver.GetBindings(BasisActionDriver.ActionId.RotateFromPrimary2DAxis))
+            {
+                if (BasisOneHanded.IsHand(role))
+                {
+                    hand = role;
+                    return true;
+                }
+            }
+            return false;
+        }
 
+        /// <summary>False when nothing was being placed.</summary>
+        public static bool CancelPlacement()
+        {
+            if (_tcs == null)
+            {
+                return false;
+            }
+            TaskCompletionSource<(Vector3, Quaternion, Vector3)> placing = _tcs;
+            StopPlacement();
+            placing.TrySetCanceled();
+            return true;
+        }
+
+        private static void StopPlacement()
+        {
+            _tcs = null;
+            BasisLocalPlayer.AfterSimulateOnRender.RemoveAction(PlacementPriority, DrivePlacement);
+            if (PlacementInput != null && PlacementInput.BasisPointRaycaster != null)
+            {
+                PlacementInput.BasisPointRaycaster.ExitPlacementMode();
+            }
+            PlacementInput = null;
+            _turnLock?.Remove(nameof(PlacementManager));
+            _turnLock = null;
+            _beam?.Hide();
+            BasisPlacementHint.Hide();
+            if (_box != null)
+            {
+                GameObject.Destroy(_box);
+            }
+            if (_arrow != null)
+            {
+                GameObject.Destroy(_arrow);
+            }
+            _box = _arrow = null;
+        }
+
+        private static bool CancelHeld(BasisInputState state)
+        {
+            return _onDesktop ? state.SecondaryTrigger >= BasisTriggerPressure.TriggerDownThreshold : state.SecondaryButtonGetState;
+        }
+
+        private static void DrivePlacement()
+        {
             try
             {
-                if (_tcs != null && !_tcs.Task.IsCompleted)
-                    _tcs.TrySetCanceled();
+                StepPlacement();
             }
-            catch { }
-
-            _tcs = null;
-            _triggerHandler = null;
-            _wasDown = false;
-
-            // NEW: clear stored data
-            _localBoundsCenter = default;
-            _halfExtents = default;
-
-            PlacementInput = null;
+            catch (Exception ex)
+            {
+                BasisDebug.LogError(ex);
+                CancelPlacement();
+            }
         }
 
-        public static void VisualDrive()
+        private static void StepPlacement()
         {
-            if (BasisMainMenu.Instance != null)
+            if (PlacementInput == null || PlacementInput.BasisPointRaycaster == null || BasisMainMenu.Instance != null)
             {
                 CancelPlacement();
                 return;
             }
 
-            if (PlacementCube == null)
-            {
-                var op = Addressables.LoadAssetAsync<GameObject>(SpawnOutlineAddress);
-                GameObject go = op.WaitForCompletion();
-                PlacementCube = GameObject.Instantiate(go, BasisDeviceManagement.Instance.transform);
-                PlacementCube.name = "Placement Outline";
+            BasisInputState state = PlacementInput.CurrentInputState;
+            BasisPointRaycaster caster = PlacementInput.BasisPointRaycaster;
 
-                SetOutlineColor(PlacementCube, Color.purple);
+            // On release, so that the same press does not also open the menu or drop what is held.
+            if (CancelHeld(state))
+            {
+                _cancelDown = _cancelReady;
+            }
+            else if (_cancelDown)
+            {
+                CancelPlacement();
+                return;
+            }
+            else
+            {
+                _cancelReady = true;
             }
 
-            if (PlacementInput != null && PlacementInput.BasisPointRaycaster.TryGetPlacement(out var placement))
+            if (_hasFront)
             {
-                if (placement.HasHit)
+                TurnBox(state, caster);
+            }
+
+            if (!caster.TryGetPlacement(out BasisPointRaycaster.PlacementResult placement))
+            {
+                return;
+            }
+
+            if (_hasFront)
+            {
+                TiltBox(state, caster, placement);
+            }
+
+            if (state.Trigger <= BasisTriggerPressure.TriggerUpThreshold)
+            {
+                _triggerReady = true;
+            }
+            else if (_triggerReady && state.Trigger >= BasisTriggerPressure.TriggerDownThreshold)
+            {
+                Place(placement);
+                return;
+            }
+
+            DrawBox(placement);
+            DrawBeam(placement);
+            BasisPlacementHint.Tick(PlacementInput);
+        }
+
+        private static void TurnBox(BasisInputState state, BasisPointRaycaster caster)
+        {
+            _turnGoal += _onDesktop
+                ? Mathf.Clamp(state.Secondary2DAxisRaw.y, -1f, 1f) * WheelDegrees
+                : -(_turnsWithOwnStick ? state.Primary2DAxisButterfly : BasisLocalPlayer.Instance.LocalCharacterDriver.Rotation).x * StickDegreesPerSecond * Time.deltaTime;
+            bool there = UiLook.ReducedMotion || Mathf.Abs(_turnGoal - caster.PlacementTurn) < 0.05f;
+            caster.PlacementTurn = there ? _turnGoal : Mathf.Lerp(caster.PlacementTurn, _turnGoal, 1f - Mathf.Exp(-Time.deltaTime / TurnEaseSeconds));
+        }
+
+        private static void TiltBox(BasisInputState state, BasisPointRaycaster caster, in BasisPointRaycaster.PlacementResult placement)
+        {
+            if (!_onDesktop)
+            {
+                PlacementInput.TakeStickClick();
+            }
+            bool tilt = _onDesktop ? state.Secondary2DAxisClick : state.Primary2DAxisClick;
+            if (tilt && !_tiltDown && placement.HasHit)
+            {
+                if (placement.OnWall)
                 {
-                    PlacementCube.gameObject.SetActive(true);
-                    PlacementCube.transform.SetPositionAndRotation(placement.Center, placement.Rotation);
-
-                    // placement.Extents is HALF-size; preview cube scale expects FULL size
-                    // TODO: this needs to account for the scale of the object
-                    PlacementCube.transform.localScale = ClampOutlineScale(placement.Extents * 2f);
-
-                    // update its selection
-                    UpdateOutlineScale(PlacementCube);
+                    caster.PlacementStandsOnWall = !caster.PlacementStandsOnWall;
                 }
                 else
                 {
-                    PlacementCube.gameObject.SetActive(false);
+                    caster.PlacementLeansWithGround = !caster.PlacementLeansWithGround;
                 }
+                Buzz(0.02f, 0.15f);
+            }
+            _tiltDown = tilt;
+
+            bool stands = placement.OnWall ? caster.PlacementStandsOnWall : caster.PlacementLeansWithGround;
+            BasisPlacementHint.SetTilt(placement.HasHit, stands ? "placement.hint.standUpright" : placement.OnWall ? "placement.hint.baseOnWall" : "placement.hint.matchSurface");
+        }
+
+        private static void Place(in BasisPointRaycaster.PlacementResult placement)
+        {
+            Buzz(0.05f, 0.4f);
+            PlacementInput.PlaySoundEffect("press", SMModuleAudio.ActiveMenusVolume);
+            TaskCompletionSource<(Vector3, Quaternion, Vector3)> placing = _tcs;
+            Vector3 position = placement.Center - placement.Rotation * _localBoundsCenter;
+            StopPlacement();
+            placing.TrySetResult((position, placement.Rotation, Vector3.one));
+        }
+
+        private static void Buzz(float duration, float amplitude)
+        {
+            if (BasisSettingsDefaults.InteractionHaptics.RawValue)
+            {
+                PlacementInput.PlayHaptic(duration, amplitude, 0.5f);
             }
         }
 
-        private static void PlacementOnTriggerChanged()
+        private static void DrawBox(in BasisPointRaycaster.PlacementResult placement)
         {
-            try
+            if (_box == null)
             {
-                if (PlacementInput?.CurrentInputState == null || _tcs == null) return;
-
-                float TriggerValue = PlacementInput.CurrentInputState.Trigger;
-
-                if (!_wasDown && TriggerValue >= BasisTriggerPressure.TriggerDownThreshold)
-                {
-                    _wasDown = true;
-
-                    if (PlacementInput.BasisPointRaycaster.TryGetPlacement(out var placement))
-                    {
-                        // Place the object so the BOTTOM of its bounds touches the hit point.
-                        // local bottom = localCenter - up * halfHeight
-                        Vector3 localBottom = _localBoundsCenter - Vector3.up * _halfExtents.y;
-
-                        // Solve for pivot position such that pivot + rot*localBottom == hit.point
-                        Vector3 spawnPos = placement.Hit.point - (placement.Rotation * localBottom);
-
-                        _tcs.TrySetResult((spawnPos, placement.Rotation, Vector3.one));
-                        CancelPlacement();
-                        return;
-                    }
-
-                    // if (PlacementInput.BasisPointRaycaster.TryGetPlacement(out var placement))
-                    // {
-                    //     // placement.Center is already the world-space pivot position with bottom
-                    //     // touching the surface, and placement.Rotation is already surface-aligned.
-                    //     // ComputePlacementOBB handles all the offset math — just use it directly.
-                    //     _tcs.TrySetResult((placement.Center, placement.Rotation, Vector3.one));
-                    //     CancelPlacement();
-                    //     return;
-                    // }
-
-                    Transform tr = PlacementInput.transform;
-                    Vector3 fallbackPos = tr.position + tr.forward * 0.75f;
-                    Quaternion fallbackRot = Quaternion.LookRotation(tr.forward, Vector3.up);
-                    _tcs.TrySetResult((fallbackPos, fallbackRot, Vector3.one));
-                    CancelPlacement();
-                    return;
-                }
-
-                if (_wasDown && TriggerValue <= BasisTriggerPressure.TriggerUpThreshold)
-                    _wasDown = false;
+                _box = CreateOutline("Placement Outline", _hasFront ? 1f : 0f, 0f);
+                _arrow = _hasFront ? CreateOutline("Placement Front", 0f, 1f) : null;
             }
-            catch (Exception ex)
+
+            Vector3 size = placement.Extents * 2f;
+            Vector3 shown = ClampOutlineScale(size);
+            // What had to be made bigger to be seen still rests on the surface.
+            Vector3 center = placement.Center;
+            if (placement.HasHit)
             {
-                BasisDebug.LogError(ex);
-                try { if (_tcs != null && !_tcs.Task.IsCompleted) _tcs.TrySetException(ex); } catch { }
-                CancelPlacement();
+                center += placement.Normal * PropSpawnPlacement.Reach(placement.Rotation, placement.Normal, (shown - size) * 0.5f);
             }
+            _box.transform.SetPositionAndRotation(center, placement.Rotation);
+            _box.transform.localScale = shown;
+
+            if (_arrow != null)
+            {
+                float arrow = Mathf.Clamp(Mathf.Min(shown.x, shown.z) * ArrowShare, SmallestArrow, LargestArrow);
+                Vector3 front = new Vector3(0f, shown.y * -0.5f + ArrowThickness, shown.z * 0.5f + arrow * 0.6f);
+                _arrow.transform.SetPositionAndRotation(center + placement.Rotation * front, placement.Rotation);
+                _arrow.transform.localScale = new Vector3(arrow, ArrowThickness, arrow);
+            }
+        }
+
+        private static void DrawBeam(in BasisPointRaycaster.PlacementResult placement)
+        {
+            bool wanted = BasisPlayerInteract.renderInteractLines && (!_onDesktop || (BasisSettingsDefaults.GrabBeamDesktop.RawValue && !BasisPointerVisual.DesktopHidden));
+            BasisPlayerInteract interact = BasisPlayerInteract.Instance;
+            if (!wanted || interact == null || !BasisLocalCameraDriver.HasInstance || BasisLocalCameraDriver.CameraInstance == null)
+            {
+                _beam?.Hide();
+                return;
+            }
+            _beam ??= new BasisPointerVisual(false);
+            Vector3 end = placement.Point;
+            Vector3 origin = BasisPointerVisual.BeamOrigin(PlacementInput.RaycastCoord.position, _onDesktop);
+            Color color = BasisRaycastLineCustomization.InteractionLineColor ?? BasisHighlightAccent.Current;
+            _beam.DrawLine(interact.PointerAssets, PlacementInput.InteractionLineRenderer, BasisPlayerInteract.RayVisualStart(origin, end), end, BasisLocalCameraDriver.CameraInstance.transform.position, color, color);
         }
 
         #endregion
@@ -364,7 +489,6 @@ namespace Basis.BasisUI
             Vector3 worldCenter = selectedGameObjectRef.transform.TransformPoint(connector.Bounds.center);
             selectionGameObjectRef.transform.SetPositionAndRotation(worldCenter, selectedGameObjectRef.transform.rotation);
             selectionGameObjectRef.transform.localScale = ClampOutlineScale(new Vector3(selectedGameObjectRef.transform.localScale.x * connector.Bounds.size.x, selectedGameObjectRef.transform.localScale.y * connector.Bounds.size.y, selectedGameObjectRef.transform.localScale.z * connector.Bounds.size.z));
-            UpdateOutlineScale(selectionGameObjectRef);
         }
 
         public static void SetActiveSelection(BasisRuntimeSpawnRegistry.SpawnInstance spawnInstance)
@@ -397,12 +521,7 @@ namespace Basis.BasisUI
             // Create the outline visual if it doesn't exist yet
             if (selectionGameObjectRef == null)
             {
-                var op = Addressables.LoadAssetAsync<GameObject>(SpawnOutlineAddress);
-                GameObject prefab = op.WaitForCompletion();
-                selectionGameObjectRef = GameObject.Instantiate(prefab, BasisDeviceManagement.Instance.transform);
-                selectionGameObjectRef.name = "Selection Outline";
-
-                SetOutlineColor(selectionGameObjectRef, Color.cyan);
+                selectionGameObjectRef = CreateOutline("Selection Outline", 0f, 0f);
                 BasisLocalPlayer.AfterSimulateOnLate.AddAction(122, UpdateSelectionOutline);
             }
 

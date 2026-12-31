@@ -486,6 +486,10 @@ namespace Basis.Scripts.Device_Management.Devices.Desktop
             {
                 return;
             }
+            if (PlacementManager.CancelPlacement())
+            {
+                return;
+            }
             BasisMainMenu.Toggle();
         }
 

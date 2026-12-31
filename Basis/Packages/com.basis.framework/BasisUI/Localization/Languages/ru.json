@@ -7275,6 +7275,16 @@
     { "key": "settings.slimevr.findPart", "value": "Трекеры сами находят часть тела" },
     { "key": "settings.slimevr.findPart.tooltip", "value": "Трекеры берут часть тела, заданную в SlimeVR." },
     { "key": "settings.slimevr.calibrateAgain", "value": "Калибровать после сброса" },
-    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "Сама калибрует после полного сброса или сброса крепления в SlimeVR." }
+    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "Сама калибрует после полного сброса или сброса крепления в SlimeVR." },
+    { "key": "placement.hint.place", "value": "Поставить" },
+    { "key": "placement.hint.turn", "value": "Повернуть" },
+    { "key": "placement.hint.matchSurface", "value": "По поверхности" },
+    { "key": "placement.hint.standUpright", "value": "Поставить прямо" },
+    { "key": "placement.hint.baseOnWall", "value": "Основанием к стене" },
+    { "key": "placement.hint.cancel", "value": "Отмена" },
+    { "key": "placement.key.leftClick", "value": "Левая кнопка" },
+    { "key": "placement.key.wheel", "value": "Колесо" },
+    { "key": "placement.key.middleClick", "value": "Средняя кнопка" },
+    { "key": "placement.key.rightClick", "value": "Правая кнопка" }
   ]
 }
