@@ -9,6 +9,7 @@ using Basis.Scripts.Drivers;
 using Basis.Scripts.TransformBinders.BoneControl;
 using System;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 
 namespace Basis.BasisUI
@@ -288,10 +289,14 @@ namespace Basis.BasisUI
             section.SetTitle(BasisLocalization.Get("trackerLinking.eyeFace"));
             int start = container.childCount;
 
+            BuildFaceTrackingInput(container);
+
             PanelElementDescriptor eyes = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, container);
             eyes.SetTitle(BasisLocalization.Get("trackerLinking.eyeFace.eyes"));
+            CreateTrackingReset(container, true, "trackerLinking.eyeFace.eyes.reset");
             PanelElementDescriptor face = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, container);
             face.SetTitle(BasisLocalization.Get("trackerLinking.eyeFace.face"));
+            CreateTrackingReset(container, false, "trackerLinking.eyeFace.face.reset");
             int shownEyes = -1;
             bool? shownFace = null;
             void ShowStatus()
@@ -325,6 +330,90 @@ namespace Basis.BasisUI
 
             PanelSectionToggleHelpers.FinalizeBoxedSectionFromIndex(section, container, start, false,
                 _ => PanelSectionToggleHelpers.RebuildSectionLayout(section, container));
+        }
+
+        private static void CreateTrackingReset(RectTransform parent, bool eyes, string descriptionKey)
+        {
+            if (!BasisFaceTrackingInput.CanReset) return;
+            PanelButton button = PanelButton.CreateNew(parent);
+            button.Descriptor.SetTitle(BasisLocalization.Get("trackerLinking.eyeFace.reset"));
+            button.Descriptor.SetDescription(BasisLocalization.Get(descriptionKey));
+            button.OnClicked += () => BasisFaceTrackingInput.Reset(eyes);
+        }
+
+        /// <summary>The smoothing of face tracking, what arrives now, and a card below when the program that sends it seems slowed down.</summary>
+        private static void BuildFaceTrackingInput(RectTransform container)
+        {
+            PanelDropdown smoothing = PanelDropdown.CreateNewEntry(container);
+            smoothing.Descriptor.SetTitle(BasisLocalization.Get("trackerLinking.eyeFace.smoothing"));
+            smoothing.AssignLocalizedEntries(
+                new List<string> { BasisFaceTrackingSmoothing.Always, BasisFaceTrackingSmoothing.BelowNinetyPercentOfFramerate, BasisFaceTrackingSmoothing.Below85, BasisFaceTrackingSmoothing.Never },
+                new List<string> { "trackerLinking.eyeFace.smoothing.always", "trackerLinking.eyeFace.smoothing.below90percent", "trackerLinking.eyeFace.smoothing.below85", "trackerLinking.eyeFace.smoothing.never" });
+            smoothing.AssignBinding(BasisSettingsDefaults.FaceTrackingSmoothing);
+
+            PanelElementDescriptor updates = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, container);
+            updates.SetTitle(BasisLocalization.Get("trackerLinking.eyeFace.updates"));
+            PanelElementDescriptor changes = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, container);
+            changes.SetTitle(BasisLocalization.Get("trackerLinking.eyeFace.changes"));
+
+            PanelElementDescriptor warning = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, container);
+            warning.DisableRichText();
+            BasisPanelTint.Handle tint = BasisPanelTint.Capture(warning);
+            warning.SetTitle(BasisFaceTrackingThrottledNotice.Title);
+            BasisPanelTint.Apply(tint, BasisPanelSeverity.Caution, false);
+            warning.gameObject.SetActive(false);
+
+            string shownUpdates = null, shownChanges = null;
+            void ShowInput()
+            {
+                DescribeSenders(out string nowUpdates, out string nowChanges);
+                if (nowUpdates != shownUpdates) updates.SetDescription(shownUpdates = nowUpdates);
+                if (nowChanges != shownChanges) changes.SetDescription(shownChanges = nowChanges);
+                if (BasisFaceTrackingInput.ThrottledUpdatesPerSecond > 0f && !warning.gameObject.activeSelf)
+                {
+                    warning.SetDescription(BasisFaceTrackingThrottledNotice.Body);
+                    warning.gameObject.SetActive(true);
+                    PanelElementDescriptor.RebuildLayoutChain(container, null);
+                }
+            }
+            ShowInput();
+            updates.gameObject.AddComponent<PanelSlowRefresh>().OnRefresh = ShowInput;
+        }
+
+        private static readonly string[] FacePartKeys =
+        {
+            "trackerLinking.eyeFace.part.gaze", "trackerLinking.eyeFace.part.eyelids", "trackerLinking.eyeFace.part.brows", "trackerLinking.eyeFace.part.mouth",
+        };
+
+        private static void DescribeSenders(out string updates, out string changes)
+        {
+            int count = BasisFaceTrackingInput.SenderCount;
+            if (count == 0)
+            {
+                updates = changes = BasisLocalization.Get("trackerLinking.eyeFace.nothing");
+                return;
+            }
+            StringBuilder updateText = new StringBuilder(), changeText = new StringBuilder();
+            if (count > 1) updateText.Append(string.Format(BasisLocalization.Get("trackerLinking.eyeFace.programs"), count)).Append(' ');
+            for (int i = 0; i < count; i++)
+            {
+                BasisFaceTrackingSender sender = BasisFaceTrackingInput.Senders[i];
+                if (i > 0)
+                {
+                    updateText.Append("; ");
+                    changeText.Append("; ");
+                }
+                updateText.Append(sender.UpdatesPerSecond > 0f ? sender.UpdatesPerSecond.ToString("0") : "?");
+                if (sender.Quiet) updateText.Append(' ').Append(BasisLocalization.Get("trackerLinking.eyeFace.quiet"));
+                for (int part = 0; part < BasisFaceTrackingSender.PartCount; part++)
+                {
+                    if (part > 0) changeText.Append(", ");
+                    changeText.Append(BasisLocalization.Get(FacePartKeys[part])).Append(' ').Append(sender.ChangesPerSecond[part].ToString("0"));
+                    if (sender.Smoothed[part]) changeText.Append(' ').Append(BasisLocalization.Get("trackerLinking.eyeFace.smoothed"));
+                }
+            }
+            updates = updateText.ToString();
+            changes = changeText.ToString();
         }
 
         private static void CreateRenamedToggle(RectTransform parent, string key, string oldKey, BasisSettingsBinding<bool> binding)
@@ -408,6 +497,7 @@ namespace Basis.BasisUI
             SettingsProviderPairTuning.ResetToDefaults();
             SettingsProviderSmoothing.ResetToDefaults();
             BasisSettingsDefaults.EyeTrackingPreferOsc.ResetToDefault();
+            BasisSettingsDefaults.FaceTrackingSmoothing.ResetToDefault();
             BasisSettingsDefaults.EyeFoveationAutoManage.ResetToDefault();
             BasisSettingsDefaults.DisableLipSyncForFaceTracking.ResetToDefault();
             BasisSettingsDefaults.DevAlwaysShowCalibration.ResetToDefault();

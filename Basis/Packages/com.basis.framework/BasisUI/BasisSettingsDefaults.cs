@@ -710,6 +710,8 @@ namespace Basis.BasisUI
         public static BasisSettingsBinding<string> DevGiDebugView = new("devgidebugview", new BasisPlatformDefault<string>("Off"));
 
         public static BasisSettingsBinding<bool> EyeTrackingPreferOsc = new("eyetrackingpreferosc", new BasisPlatformDefault<bool>(true));
+        /// <summary>One of <see cref="Basis.Scripts.Device_Management.EyeTracking.BasisFaceTrackingSmoothing"/>.</summary>
+        public static BasisSettingsBinding<string> FaceTrackingSmoothing = new("facetrackingsmoothing", new BasisPlatformDefault<string>(Basis.Scripts.Device_Management.EyeTracking.BasisFaceTrackingSmoothing.BelowNinetyPercentOfFramerate));
         public static BasisSettingsBinding<bool> EyeFoveationAutoManage = new("eyefoveationautomanage", new BasisPlatformDefault<bool>(true));
 
         public const float VRS_RADIUS_MIN = 0f;
@@ -2387,6 +2389,7 @@ namespace Basis.BasisUI
             EyeMaxLookAngleOverride.OnChanged += _ => ApplyEyeMaxLookAngleOverride();
             EyeMaxLookAngleOverrideDegrees.OnChanged += _ => ApplyEyeMaxLookAngleOverride();
             EyeTrackingPreferOsc.LoadBindingValue();
+            FaceTrackingSmoothing.LoadBindingValue();
             FootIKEnabled.LoadBindingValue();
             DisableAnimationsInFBT.LoadBindingValue();
             LocalHeadBlendShapes.LoadBindingValue();
