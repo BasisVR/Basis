@@ -139,7 +139,24 @@ public static class BasisBundleLoadAsset
         }
         shaders?.Complete();
     }
-    public static async Task<Scene> LoadSceneFromBundleAsync(BasisTrackedBundleWrapper bundle, bool MakeActiveScene, BasisProgressReport progressCallback, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Awaited when a world is ready to appear and held back until it returns. What it returns, if anything,
+    /// runs once that load is over. It is given the load's scene tag.
+    /// </summary>
+    public static Func<object, Task<Action>> BeforeSceneActivation;
+    public static async Task<Scene> LoadSceneFromBundleAsync(BasisTrackedBundleWrapper bundle, bool MakeActiveScene, BasisProgressReport progressCallback, CancellationToken cancellationToken = default, object sceneTag = null)
+    {
+        List<Action> whenOver = new List<Action>(1);
+        try
+        {
+            return await LoadSceneFromBundleStaged(bundle, MakeActiveScene, progressCallback, cancellationToken, sceneTag, whenOver);
+        }
+        finally
+        {
+            for (int i = 0; i < whenOver.Count; i++) whenOver[i]();
+        }
+    }
+    private static async Task<Scene> LoadSceneFromBundleStaged(BasisTrackedBundleWrapper bundle, bool MakeActiveScene, BasisProgressReport progressCallback, CancellationToken cancellationToken, object sceneTag, List<Action> whenOver)
     {
         string UniqueID = BasisGenerateUniqueID.GenerateUniqueID();
         progressCallback = (progressCallback ?? new BasisProgressReport()).BeginLoad(UniqueID);
@@ -183,6 +200,7 @@ public static class BasisBundleLoadAsset
                 if (string.Equals(existing.path, scenePath, StringComparison.OrdinalIgnoreCase)) scenesPresentBeforeLoad.Add(existing);
             }
             BasisWorldSceneGate.Ticket ticket = BasisWorldSceneGate.Expect(scenePath, ChecksRequired, Selector.World, requiresLegacyEmissionUpgrade ? renderers => BasisLegacyMaterialCompatibility.UpgradeEmission(renderers, bundle.BuiltWithUnityVersion) : null);
+            ticket.Tag = sceneTag;
             try
             {
                 AsyncOperation asyncLoad = SceneManager.LoadSceneAsync(scenePath, LoadSceneMode.Additive);
@@ -193,9 +211,25 @@ public static class BasisBundleLoadAsset
                 }
                 long sceneBytes = bundle.LoadableBundle?.BasisBundleConnector != null && bundle.LoadableBundle.BasisBundleConnector.GetPlatform(out BasisBundleGenerated generated) ? Math.Max(1L, generated.EndByte) : 50_000_000L;
                 using BasisLoadStep sceneLoad = BasisLoadPace.Begin(progressCallback.Next(85, 15), BasisLoadStage.Scene, "bundle.scene", sceneBytes, 2e-8d);
+                Func<object, Task<Action>> beforeActivation = BeforeSceneActivation;
+                if (beforeActivation != null) asyncLoad.allowSceneActivation = false;
                 while (!asyncLoad.isDone)
                 {
                     sceneLoad.Observe(asyncLoad.progress);
+                    // Unity stops at 0.9 while activation is held back.
+                    if (beforeActivation != null && asyncLoad.progress >= 0.9f)
+                    {
+                        try
+                        {
+                            Action over = await beforeActivation(sceneTag);
+                            if (over != null) whenOver.Add(over);
+                        }
+                        finally
+                        {
+                            asyncLoad.allowSceneActivation = true;
+                            beforeActivation = null;
+                        }
+                    }
                     await Task.Yield();
                 }
                 sceneLoad.Complete();

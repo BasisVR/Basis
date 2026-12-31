@@ -40,7 +40,7 @@ namespace Basis.BasisUI
 
         private static void OnSceneReady(BasisScene scene)
         {
-            if (scene != null && scene.gameObject.scene.name == BasisSceneFactory.BasisLoadingSceneKey)
+            if (scene != null && (scene.gameObject.scene.name == BasisSceneFactory.BasisLoadingSceneKey || BasisLoadingWorld.Owns(scene.gameObject.scene)))
             {
                 return;
             }

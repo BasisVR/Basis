@@ -62,7 +62,17 @@ public static partial class BasisSceneFactory
     }
     private static void OnSceneReady(BasisScene scene)
     {
+        if (BasisLoadingWorld.Owns(scene.gameObject.scene))
+        {
+            // Loaded to be checked or kept: it takes spawn, camera and lighting only when BasisLoadingWorld shows it.
+            SilenceCamera(scene.MainCamera);
+            return;
+        }
         ReadyOrder(scene);
+        if (!IsPlaceholder(scene))
+        {
+            BasisLoadingWorld.OnWorldArrived(scene.gameObject.scene);
+        }
         if (HeldValid() && scene != heldScene)
         {
             AttachSecondaryScene(scene);
@@ -99,17 +109,57 @@ public static partial class BasisSceneFactory
         heldScene = null;
         heldValid = null;
     }
+    private static void SilenceCamera(Camera camera)
+    {
+        if (camera == null)
+        {
+            return;
+        }
+        camera.enabled = false;
+        if (camera.TryGetComponent(out AudioListener listener))
+        {
+            listener.enabled = false;
+        }
+    }
+    /// <summary>The default loading scene or the floor the client boots on: nothing the user chose.</summary>
+    public static bool IsPlaceholder(BasisScene scene) => scene != null && (IsDefaultLoadingScene(scene) || IsBootFloor(scene));
+    public static bool IsDefaultLoadingScene(BasisScene scene)
+    {
+        return InLoadingScene(scene) || scene.gameObject.scene.path.EndsWith("com.basis.framework/Scenes/loading.unity", StringComparison.OrdinalIgnoreCase);
+    }
+    /// <summary>Only reliable once the floor's objects have all been enabled, which is not yet so from its Awake.</summary>
+    public static bool IsBootFloor(BasisScene scene)
+    {
+        Transform transform = scene.transform;
+        int count = BasisOnSceneLoadCleanup.Live.Count;
+        for (int index = 0; index < count; index++)
+        {
+            if (transform.IsChildOf(BasisOnSceneLoadCleanup.Live[index].transform))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    public static void DestroyBootPlaceholders()
+    {
+        int count = BasisOnSceneLoadCleanup.Live.Count;
+        for (int index = 0; index < count; index++)
+        {
+            Object.Destroy(BasisOnSceneLoadCleanup.Live[index].gameObject);
+        }
+    }
     private static bool InLoadingScene(BasisScene scene)
     {
         return scene != null && _loadingSceneHandle != null && _loadingSceneHandle.Value.IsValid() && scene.gameObject.scene == _loadingSceneHandle.Value.Result.Scene;
     }
     public static bool CanHoldMainScene(BasisScene scene)
     {
-        if (scene == null || !scene.IsReady || !scene.gameObject.scene.isLoaded || InLoadingScene(scene))
+        if (scene == null || !scene.IsReady || !scene.gameObject.scene.isLoaded || InLoadingScene(scene) || BasisLoadingWorld.Owns(scene.gameObject.scene))
         {
             return false;
         }
-        if (BasisScene == null || BasisScene == scene || InLoadingScene(BasisScene))
+        if (BasisScene == null || BasisScene == scene || InLoadingScene(BasisScene) || BasisLoadingWorld.Owns(BasisScene.gameObject.scene))
         {
             return true;
         }
@@ -175,7 +225,10 @@ public static partial class BasisSceneFactory
             // loading screen that is about to come up. Players, avatars and their assets are
             // DontDestroyOnLoad, so they stay referenced through the pass.
             BasisMemoryReclaim.Request("world unload");
-            LoadLoadingScene();
+            if (!BasisLoadingWorld.OnNoWorld())
+            {
+                _ = LoadLoadingScene();
+            }
             return;
         }
         if (BasisScene != null)
@@ -217,7 +270,7 @@ public static partial class BasisSceneFactory
             MakeActive(latest);
         }
     }
-    private static async void LoadLoadingScene()
+    public static async Task LoadLoadingScene()
     {
         if (_isLoadingLoadingScene)
         {
@@ -237,6 +290,11 @@ public static partial class BasisSceneFactory
             await handle.Task;
             _loadingSceneHandle = handle;
             BasisDebug.Log("BasisLoadingScene loaded successfully.", BasisDebug.LogTag.Scene);
+            // The Loading world may have come up while this was on its way.
+            if (BasisLoadingWorld.IsShowing)
+            {
+                UnloadLoadingScene();
+            }
         }
         catch (Exception ex)
         {

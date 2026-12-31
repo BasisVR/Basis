@@ -141,7 +141,15 @@ namespace Basis.Scripts.Networking
                 if (BasisNetworkConnection.LocalPlayerIsConnected)
                 {
                     ReportConnectionProgress(15f, BasisLocalization.Get("menu.servers.status.disconnecting"));
-                    await TeardownAsync();
+                    Action afterLeaving = await BasisLoadingWorld.BeforeServerSwitch(!isHostMode && IsSameServer(_lastTarget, entry));
+                    try
+                    {
+                        await TeardownAsync();
+                    }
+                    finally
+                    {
+                        afterLeaving?.Invoke();
+                    }
                 }
 
                 if (!BasisNetworkManagement.IsInitialized)
@@ -241,6 +249,14 @@ namespace Basis.Scripts.Networking
             {
                 _connectInProgress = false;
             }
+        }
+
+        private static bool IsSameServer(ServerDirectoryEntry a, ServerDirectoryEntry b)
+        {
+            if (a?.Target == null || b?.Target == null) return false;
+            return string.Equals(a.Target.StackId, b.Target.StackId, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(a.Target.Get(ConnectionTarget.Keys.Address), b.Target.Get(ConnectionTarget.Keys.Address), StringComparison.OrdinalIgnoreCase)
+                && a.Target.Get(ConnectionTarget.Keys.Port) == b.Target.Get(ConnectionTarget.Keys.Port);
         }
 
         private static async Task TeardownAsync()

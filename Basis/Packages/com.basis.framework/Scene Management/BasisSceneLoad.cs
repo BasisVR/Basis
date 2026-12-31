@@ -2,6 +2,7 @@ using Unity.Scripting.LifecycleManagement;
 using Basis.Scripts.BasisSdk.Players;
 using System.Threading;
 using System.Threading.Tasks;
+using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
@@ -24,7 +25,9 @@ namespace Basis.Scripts.Drivers
             SetIfPlayerShouldSpawnOnSceneLoad(spawnPlayerOnSceneLoad);
             BasisDebug.Log("Loading Scene " + sceneToLoad, BasisDebug.LogTag.Event);
             string UUID = BasisGenerateUniqueID.GenerateUniqueID();
-            AsyncOperationHandle<SceneInstance> handle = Addressables.LoadSceneAsync(sceneToLoad, mode, activateOnLoad: true, priority: 100, SceneReleaseMode.ReleaseSceneWhenSceneUnloaded);
+            System.Func<object, Task<System.Action>> beforeActivation = BasisBundleLoadAsset.BeforeSceneActivation;
+            System.Action whenOver = null;
+            AsyncOperationHandle<SceneInstance> handle = Addressables.LoadSceneAsync(sceneToLoad, mode, activateOnLoad: beforeActivation == null, priority: 100, SceneReleaseMode.ReleaseSceneWhenSceneUnloaded);
 
             BasisProgressReport load = progressCallback.BeginLoad(UUID);
             BasisProgressReport download = null;
@@ -51,12 +54,19 @@ namespace Basis.Scripts.Drivers
                 }
 
                 await handle.Task;
+                if (beforeActivation != null && handle.Status == AsyncOperationStatus.Succeeded)
+                {
+                    whenOver = await beforeActivation(null);
+                    AsyncOperation activation = handle.Result.ActivateAsync();
+                    await activation;
+                }
                 activate?.Complete();
             }
             finally
             {
                 activate?.Dispose();
                 load.ReportProgress(UUID, 100f, BasisLoadStage.Ready);
+                whenOver?.Invoke();
             }
             BasisDebug.Log($"Loaded Scene {sceneToLoad}", BasisDebug.LogTag.Event);
         }

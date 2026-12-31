@@ -16,6 +16,10 @@ using static BundledContentHolder;
 public static partial class BasisLoadHandler
 {
     public static bool IsInitialized = false;
+    /// <summary>Progress of the latest world load still running, or null. Its <c>Furthest</c> is 0 to 100.</summary>
+    public static BasisProgressReport WorldLoad;
+    /// <summary>When that load began, in <c>Time.unscaledTime</c>.</summary>
+    public static float WorldLoadStartedAt;
     public static ConcurrentDictionary<string, BasisTrackedBundleWrapper> LoadedBundles = new ConcurrentDictionary<string, BasisTrackedBundleWrapper>();
     public static ConcurrentDictionary<string, BasisBEEExtensionMeta> OnDiscData = new ConcurrentDictionary<string, BasisBEEExtensionMeta>();
     public static SemaphoreSlim _initSemaphore = new SemaphoreSlim(1, 1);
@@ -311,7 +315,7 @@ public static partial class BasisLoadHandler
 
         return await HandleFirstBundleLoad(DisabledGameobject,loadableBundle, useContentRemoval, report, cancellationToken, Position, Rotation, Scale, ModifyScale, Selector, Parent, DestroyColliders, ChangeColidersToCorrectLayer, MaxDownloadSizeInMB, HarvestedHeadChop, RendererLayer);
     }
-    public static async Task<Scene> LoadSceneBundle(bool makeActiveScene, BasisLoadableBundle loadableBundle, BasisProgressReport report, CancellationToken cancellationToken, long MaxDownloadSizeInMB = 4L * 1024 * 1024 * 1024)
+    public static async Task<Scene> LoadSceneBundle(bool makeActiveScene, BasisLoadableBundle loadableBundle, BasisProgressReport report, CancellationToken cancellationToken, long MaxDownloadSizeInMB = 4L * 1024 * 1024 * 1024, object sceneTag = null)
     {
         if (report == null)
         {
@@ -320,15 +324,24 @@ public static partial class BasisLoadHandler
         string progressKey = BasisGenerateUniqueID.GenerateUniqueID();
         BasisProgressReport load = report.BeginLoad(progressKey);
         load.ReportProgress(progressKey, 0, BasisLoadStage.Preparing);
+        if (sceneTag == null)
+        {
+            WorldLoad = load;
+            WorldLoadStartedAt = Time.unscaledTime;
+        }
         try
         {
-            Scene scene = await LoadSceneBundleStaged(makeActiveScene, loadableBundle, load, cancellationToken, MaxDownloadSizeInMB);
+            Scene scene = await LoadSceneBundleStaged(makeActiveScene, loadableBundle, load, cancellationToken, MaxDownloadSizeInMB, sceneTag);
             await ThrowIfSceneLoadCancelled(scene, cancellationToken);
             return scene;
         }
         finally
         {
             load.ReportProgress(progressKey, 100, BasisLoadStage.Ready);
+            if (WorldLoad == load)
+            {
+                WorldLoad = null;
+            }
         }
     }
     public static async Task ThrowIfSceneLoadCancelled(Scene scene, CancellationToken cancellationToken)
@@ -347,7 +360,7 @@ public static partial class BasisLoadHandler
         }
         throw new OperationCanceledException(cancellationToken);
     }
-    private static async Task<Scene> LoadSceneBundleStaged(bool makeActiveScene, BasisLoadableBundle loadableBundle, BasisProgressReport load, CancellationToken cancellationToken, long MaxDownloadSizeInMB)
+    private static async Task<Scene> LoadSceneBundleStaged(bool makeActiveScene, BasisLoadableBundle loadableBundle, BasisProgressReport load, CancellationToken cancellationToken, long MaxDownloadSizeInMB, object sceneTag)
     {
         await EnsureInitializationComplete();
         await BasisBeeKeyGrant.EnsureResolvedAsync(loadableBundle, cancellationToken);
@@ -397,7 +410,7 @@ public static partial class BasisLoadHandler
                 }
                 cancellationToken.ThrowIfCancellationRequested();
                 BasisDebug.Log($"Bundle Loaded, Loading Scene", BasisDebug.LogTag.Networking);
-                return await BasisBundleLoadAsset.LoadSceneFromBundleAsync(wrapper, makeActiveScene, load.Next(100, 0), cancellationToken);
+                return await BasisBundleLoadAsset.LoadSceneFromBundleAsync(wrapper, makeActiveScene, load.Next(100, 0), cancellationToken, sceneTag);
             }
             finally
             {
@@ -407,7 +420,7 @@ public static partial class BasisLoadHandler
             }
         }
 
-        return await HandleFirstSceneLoad(loadableBundle, makeActiveScene, load, cancellationToken, MaxDownloadSizeInMB);
+        return await HandleFirstSceneLoad(loadableBundle, makeActiveScene, load, cancellationToken, MaxDownloadSizeInMB, sceneTag);
     }
 
     private static async Task<BasisProgressReport> BundleShare(BasisLoadableBundle loadableBundle, BasisProgressReport load, float shareOnDisc, float shareDownloading)
@@ -427,7 +440,7 @@ public static partial class BasisLoadHandler
         return load.Next(share, 100f - share);
     }
 
-    private static async Task<Scene> HandleFirstSceneLoad(BasisLoadableBundle loadableBundle, bool makeActiveScene, BasisProgressReport load, CancellationToken cancellationToken, long MaxDownloadSizeInMB)
+    private static async Task<Scene> HandleFirstSceneLoad(BasisLoadableBundle loadableBundle, bool makeActiveScene, BasisProgressReport load, CancellationToken cancellationToken, long MaxDownloadSizeInMB, object sceneTag)
     {
         string Key = GetBundleKey(loadableBundle);
         BasisTrackedBundleWrapper wrapper = new BasisTrackedBundleWrapper { AssetBundle = null, LoadableBundle = loadableBundle, RegisteredKey = Key };
@@ -448,7 +461,7 @@ public static partial class BasisLoadHandler
         {
             await BasisBeeManagement.HandleBundleAndMetaLoading(wrapper, await BundleShare(loadableBundle, load, 50, 75), cancellationToken, MaxDownloadSizeInMB);
             cancellationToken.ThrowIfCancellationRequested();
-            return await BasisBundleLoadAsset.LoadSceneFromBundleAsync(wrapper, makeActiveScene, load.Next(100, 0), cancellationToken);
+            return await BasisBundleLoadAsset.LoadSceneFromBundleAsync(wrapper, makeActiveScene, load.Next(100, 0), cancellationToken, sceneTag);
         }
         catch
         {

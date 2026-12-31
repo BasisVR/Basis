@@ -476,6 +476,16 @@ namespace Basis.EventDriver
 
             ProfileLateUpdateInit();
 
+            try
+            {
+                BasisSceneSnapshot.Simulate(unscaledDeltaTime);
+                BasisLoadingWorld.Simulate();
+            }
+            catch (Exception ex)
+            {
+                BasisDebug.LogErrorOnce($"Scene snapshot or Loading world failed: {ex}", BasisDebug.LogTag.Event);
+            }
+
             // Bone-writing systems are fenced from each other through this method, so a local-space
             // scan between them narrows a bad value to the one that just ran. Costs nothing unless
             // the watchdog is armed from Basis/Debug/Finite Watchdog.

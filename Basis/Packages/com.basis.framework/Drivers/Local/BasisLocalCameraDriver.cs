@@ -904,6 +904,17 @@ namespace Basis.Scripts.Drivers
 
             SelfTransform.SetPose(desiredWorldPos, desiredRotation);
         }
+        /// <summary>Moves the smoothed third-person camera along with a teleport of the player, instead of letting it glide there.</summary>
+        public void CarryThirdPerson(Vector3 previousRoot, Vector3 newRoot, Quaternion rootTurn)
+        {
+            if (!_wasThirdPerson)
+            {
+                return;
+            }
+            _currentCamParams.trackingPosition = newRoot + rootTurn * (_currentCamParams.trackingPosition - previousRoot);
+            _currentCamParams.yaw += rootTurn.eulerAngles.y;
+        }
+
         private void OnClipOverrideToggleChanged(bool _) => UpdateCameraScale();
         private void OnClipBindingChangedFloat(float _) => UpdateCameraScale();
 

@@ -1054,6 +1054,52 @@ namespace Basis.BasisUI
 
         #region CreateItemCard, ShowItemOverlay, ApplyMetaDataToButton
 
+        private static void AddLoadingWorldButton(RectTransform parent, BasisDataStoreItemKeys.ItemKey item)
+        {
+            PanelButton button = PanelButton.CreateNew(ButtonStyles.StandardButton, parent);
+            string Title() => BasisLocalization.Get(BasisLoadingWorld.IsSelected(item.Url) ? "library.loadingWorld.remove" : "library.loadingWorld.set");
+            button.Descriptor.SetTitle(Title());
+            button.Descriptor.SetTooltip(BasisLocalization.Get("library.loadingWorld.description"));
+            button.Descriptor.SetSize(new Vector2(700, 80));
+            button.OnClicked += async () =>
+            {
+                string error = null;
+                try
+                {
+                    button.SetInteractable(false, BasisLocalization.Get("library.loadingWorld.busy"));
+                    if (BasisLoadingWorld.IsSelected(item.Url))
+                    {
+                        await BasisLoadingWorld.Clear();
+                    }
+                    else
+                    {
+                        button.Descriptor.SetTitle(BasisLocalization.Get("library.loadingWorld.busy"));
+                        error = await BasisLoadingWorld.TrySelect(item.Url, item.Pass);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    BasisDebug.LogError(ex);
+                    error = "library.loadingWorld.loadFailed";
+                }
+                // The window may have been closed while the world was loading.
+                if (button != null)
+                {
+                    button.Descriptor.SetTitle(Title());
+                    button.SetInteractable(true);
+                }
+                if (error != null && BasisMainMenu.Instance != null)
+                {
+                    if (BasisMainMenu.Instance.Dialogue) BasisMainMenu.Instance.Dialogue.ReleaseInstance();
+                    BasisMainMenu.Instance.OpenDialogue(
+                        BasisLocalization.Get("library.loadingWorld"),
+                        BasisLocalization.Get(error),
+                        BasisLocalization.Get("ui.ok"),
+                        _ => { });
+                }
+            };
+        }
+
         /// <summary>
         /// The item card displayed all around the library menu. A stack with more than one entry
         /// renders as a single card (newest upload in front) that opens a version picker on click.
@@ -1953,6 +1999,11 @@ namespace Basis.BasisUI
                     !item.EmbeddedSettings.IsEmbedded,
                     item.EmbeddedSettings.IsEmbedded ? BasisLocalization.Get("library.disabled.embedded") : null);
 
+                if (item.Mode == BundledContentHolder.Mode.World && !IsEmbeddedAddressable(item) && BasisLoadingWorld.CanSelect)
+                {
+                    AddLoadingWorldButton(advancedActionsPanel.TabButtonParent, item);
+                }
+
                 if (netConnectedForTypes && !isLocalItem && BasisNetworkModeration.LocalPlayerHasNode(BasisPermissions.PermNodes.ResourceSaveToDisk))
                 {
                     saveToServerToggle = PanelToggle.CreateNew(advancedActionsPanel.TabButtonParent, PanelToggle.Styles.Entry);
@@ -2044,6 +2095,8 @@ namespace Basis.BasisUI
                     {
                         // remove the item
                         await BasisDataStoreItemKeys.RemoveKey(item);
+                        // Its switch goes with it, so it could not be turned off any more.
+                        if (BasisLoadingWorld.IsSelected(item.Url)) await BasisLoadingWorld.Clear();
                         // just close the overlay instead.
                         existingItemDialog.CloseWithResult(null);
                         // refresh current tab

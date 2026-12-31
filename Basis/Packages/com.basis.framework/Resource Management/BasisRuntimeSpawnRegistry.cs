@@ -294,10 +294,12 @@ namespace Basis
                                 SceneManager.UnloadSceneAsync(scene);
                             }
                             */
+                            await BasisLoadingWorld.BeforeWorldRemoval(scene);
                             if (scene.IsValid() && scene.isLoaded)
                             {
                                 await SceneManager.UnloadSceneAsync(scene);
                             }
+                            BasisLoadingWorld.AfterWorldRemoval();
                         }
 
                         break;

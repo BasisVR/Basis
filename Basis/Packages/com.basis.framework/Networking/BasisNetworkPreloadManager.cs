@@ -668,35 +668,59 @@ public static partial class BasisNetworkPreloadManager
 
         // Only unload existing scene content when the synchronized resource is a scene.
         // Props (Mode == 0) should never cause scene unloads.
-        if (clearLocalOnSpawn.Remove(netId) && spawnMsg.Swap == BasisPredownloadProtocol.SwapClearAll)
+        bool clearLocal = clearLocalOnSpawn.Remove(netId) && spawnMsg.Swap == BasisPredownloadProtocol.SwapClearAll;
+        bool unloadScenes = preloaded.LoadResource.Mode == 1 && spawnMsg.Swap != BasisPredownloadProtocol.SwapKeepAll;
+        // The old world goes and the new one is already downloaded: a picture of the old one is put up and fades out over
+        // the new one, with nothing in between.
+        Action endSwitch = clearLocal || (unloadScenes && HasSceneContent()) ? await BasisLoadingWorld.BeforeDirectSwitch() : null;
+        try
         {
-            await RemoveLocalWorldsAndProps();
+            if (clearLocal)
+            {
+                await RemoveLocalWorldsAndProps();
+            }
+            if (unloadScenes)
+            {
+                await UnloadAllSceneContent();
+            }
+
+            BasisDebug.Log($"PreloadManager: Spawning preloaded resource {preloaded.LoadResource.CombinedURL} (NetID={netId})", BasisDebug.LogTag.Networking);
+
+            // Now spawn using the existing spawn infrastructure
+            // The LoadStrategy is set back to 0 (Immediate) so SpawnGameObject/SpawnScene
+            // treats it as a normal load
+            LocalLoadResource spawnResource = preloaded.LoadResource;
+            spawnResource.LoadStrategy = 0;
+
+            switch (spawnResource.Mode)
+            {
+                case 0: // GameObject
+                    await BasisNetworkSpawnItem.SpawnGameObject(spawnResource, Selector.Prop);
+                    break;
+                case 1: // Scene
+                    await BasisNetworkSpawnItem.SpawnScene(spawnResource);
+                    break;
+                default:
+                    BasisDebug.LogError($"PreloadManager: Unknown mode {spawnResource.Mode} for spawn");
+                    break;
+            }
         }
-        if (preloaded.LoadResource.Mode == 1 && spawnMsg.Swap != BasisPredownloadProtocol.SwapKeepAll)
+        finally
         {
-            await UnloadAllSceneContent();
+            endSwitch?.Invoke();
         }
+    }
 
-        BasisDebug.Log($"PreloadManager: Spawning preloaded resource {preloaded.LoadResource.CombinedURL} (NetID={netId})", BasisDebug.LogTag.Networking);
-
-        // Now spawn using the existing spawn infrastructure
-        // The LoadStrategy is set back to 0 (Immediate) so SpawnGameObject/SpawnScene
-        // treats it as a normal load
-        LocalLoadResource spawnResource = preloaded.LoadResource;
-        spawnResource.LoadStrategy = 0;
-
-        switch (spawnResource.Mode)
+    private static bool HasSceneContent()
+    {
+        foreach (BasisRuntimeSpawnRegistry.SpawnInstance instance in BasisRuntimeSpawnRegistry.GetAll())
         {
-            case 0: // GameObject
-                await BasisNetworkSpawnItem.SpawnGameObject(spawnResource, Selector.Prop);
-                break;
-            case 1: // Scene
-                await BasisNetworkSpawnItem.SpawnScene(spawnResource);
-                break;
-            default:
-                BasisDebug.LogError($"PreloadManager: Unknown mode {spawnResource.Mode} for spawn");
-                break;
+            if (instance.SpawnMode == BasisRuntimeSpawnRegistry.SpawnMode.Scene)
+            {
+                return true;
+            }
         }
+        return false;
     }
 
     /// <summary>
