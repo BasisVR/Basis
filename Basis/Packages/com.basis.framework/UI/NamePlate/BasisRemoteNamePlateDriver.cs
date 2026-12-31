@@ -63,7 +63,7 @@ namespace Basis.Scripts.UI.NamePlate
         private static Material sharedPanelMaterial;
         private const int NamePlateLayer = 5;
 
-        private const string FontAddress = "Packages/com.basis.sdk/Fonts/Inter_24pt-SemiBold.ttf";
+        private const string FontAddress = "Packages/com.basis.sdk/Fonts/Inter_24pt-Regular.ttf";
 
         public static bool NamePlateEnabled = true;
         public static bool NamePlateMenuOnly = false;
