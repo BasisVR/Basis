@@ -136,14 +136,12 @@ namespace Basis.Scripts.UI
         public void ExitPlacementMode()
         {
             CurrentPlacement = default;
-            _leavingPlacement = _mode == ControlMode.Placement && TriggerHeld;
+            _leavingPlacement = _mode == ControlMode.Placement && BasisInput != null && BasisUIRaycastProcess.IsTriggerDown(BasisInput, _leavingPlacement);
             if (!_leavingPlacement)
             {
                 _mode = ControlMode.Normal;
             }
         }
-
-        private bool TriggerHeld => BasisInput != null && BasisInput.CurrentInputState.Trigger > BasisTriggerPressure.TriggerUpThreshold;
 
         /// <summary>
         /// Optional: direct setter if you prefer driving mode externally.
@@ -218,7 +216,7 @@ namespace Basis.Scripts.UI
         /// </summary>
         public void UpdateRaycast()
         {
-            if (_leavingPlacement && !TriggerHeld)
+            if (_leavingPlacement && !BasisUIRaycastProcess.IsTriggerDown(BasisInput, true))
             {
                 _leavingPlacement = false;
                 _mode = ControlMode.Normal;

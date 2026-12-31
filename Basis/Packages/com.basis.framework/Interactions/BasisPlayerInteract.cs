@@ -261,8 +261,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
                 bool holding = interactInput.lastTarget != null && interactInput.lastTarget.IsInteractingWith(interactInput.input);
                 bool placing = interactInput.input.BasisPointRaycaster != null && interactInput.input.BasisPointRaycaster.BlocksOtherControl;
-                // The grip turns what is being placed, and must not take hold of it once it is there
-                interactInput.suppressGrabUntilRelease |= placing && gripDown && !holding && !desktopEye;
+                interactInput.gripSpent = gripDown && (interactInput.gripSpent || (placing && !holding && !desktopEye));
 
                 // After a grab-again drop, wait for grip release so the same press can't re-grab the pickup
                 if (interactInput.suppressGrabUntilRelease)
@@ -312,6 +311,14 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 hoverSphere.PollSystem(interactInput.input.RaycastCoord.position);
 
                 BasisInteractableObject hitInteractable = pickupBlocked ? null : SelectTarget(ref interactInput, hoverSphere, desktopEye, now);
+
+                // The grip that turned what was being placed must not take hold of it once it is there. What the
+                // trigger uses is hovered before it is pressed, what the grip takes already counts as pressed.
+                if (interactInput.gripSpent && !holding && hitInteractable != null
+                    && hitInteractable.IsInteractTriggered(interactInput.input) && !hitInteractable.IsHoveredBy(interactInput.input))
+                {
+                    hitInteractable = null;
+                }
 
                 if (hitInteractable != null)
                 {

@@ -21,6 +21,8 @@ namespace Basis.Scripts.BasisSdk.Interactions
         [System.NonSerialized]
         public bool suppressGrabUntilRelease;
         [System.NonSerialized]
+        public bool gripSpent;
+        [System.NonSerialized]
         public BasisTargetFocus focus;
         [System.NonSerialized]
         public BasisInteractPointer pointer;

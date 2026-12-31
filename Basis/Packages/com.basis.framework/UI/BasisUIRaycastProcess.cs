@@ -38,7 +38,7 @@ namespace Basis.Scripts.UI
             return false;
         }
 
-        private static bool IsTriggerDown(BasisInput input, bool wasDown)
+        internal static bool IsTriggerDown(BasisInput input, bool wasDown)
         {
             float trigger = input.CurrentInputState.Trigger;
             float press = BasisTriggerPressure.UIClickPressThreshold;

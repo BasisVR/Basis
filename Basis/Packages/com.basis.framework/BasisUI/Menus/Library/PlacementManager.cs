@@ -222,20 +222,27 @@ namespace Basis.BasisUI
 
             // What is still held from the menu does not count as a press here.
             BasisInputState state = input.CurrentInputState;
-            _triggerReady = state.Trigger <= BasisTriggerPressure.TriggerUpThreshold;
+            _triggerReady = !BasisUIRaycastProcess.IsTriggerDown(input, false);
             _cancelReady = !CancelHeld(state);
             _cancelDown = false;
             _tiltDown = true;
 
-            input.BasisPointRaycaster.EnterPlacementMode(halfExtents);
-            if (hasFront && !_onDesktop)
-            {
-                input.TakeStickClick();
-            }
-            BasisPlacementHint.Show(input, _onDesktop, hasFront);
-            BasisLocalPlayer.AfterSimulateOnRender.AddAction(PlacementPriority, DrivePlacement);
-
             _tcs = new TaskCompletionSource<(Vector3, Quaternion, Vector3)>(TaskCreationOptions.RunContinuationsAsynchronously);
+            try
+            {
+                input.BasisPointRaycaster.EnterPlacementMode(halfExtents);
+                if (hasFront && !_onDesktop)
+                {
+                    input.TakeStickClick();
+                }
+                BasisPlacementHint.Show(input, _onDesktop, hasFront);
+                BasisLocalPlayer.AfterSimulateOnRender.AddAction(PlacementPriority, DrivePlacement);
+            }
+            catch
+            {
+                CancelPlacement();
+                throw;
+            }
             return _tcs.Task;
         }
 
@@ -337,11 +344,11 @@ namespace Basis.BasisUI
                 TiltBox(state, caster, placement);
             }
 
-            if (state.Trigger <= BasisTriggerPressure.TriggerUpThreshold)
+            if (!_triggerReady)
             {
-                _triggerReady = true;
+                _triggerReady = !BasisUIRaycastProcess.IsTriggerDown(PlacementInput, true);
             }
-            else if (_triggerReady && state.Trigger >= BasisTriggerPressure.TriggerDownThreshold)
+            else if (state.Trigger >= BasisTriggerPressure.TriggerDownThreshold)
             {
                 Place(placement);
                 return;
