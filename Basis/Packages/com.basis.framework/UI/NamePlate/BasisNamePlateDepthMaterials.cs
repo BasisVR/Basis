@@ -13,9 +13,6 @@ namespace Basis.Scripts.UI.NamePlate
         public const string GpuKeyword = "BASIS_NAMEPLATE_GPU";
         public const string PanelShaderName = "Basis/NamePlate/Panel";
         public const string TextShaderName = "Basis/NamePlate/Text";
-        public static float PullUnits = 50f;
-        private static readonly int DepthPullId = Shader.PropertyToID("_BasisNamePlateDepthPull");
-        private static float appliedPull = float.NaN;
         // By atlas, as TMP destroys and remakes the materials it has for fallback fonts.
         private static readonly Dictionary<Texture, Material> texts = new();
         private static Material panel;
@@ -23,14 +20,6 @@ namespace Basis.Scripts.UI.NamePlate
 
         /// <summary>One for every capsule and bubble; what sets them apart is in their property blocks.</summary>
         public static Material Panel => panel;
-
-        public static void UpdateDepthPull(float plateWorldScale)
-        {
-            float pull = PullUnits * plateWorldScale;
-            if (pull == appliedPull) return;
-            appliedPull = pull;
-            Shader.SetGlobalFloat(DepthPullId, pull);
-        }
 
         public static void Prepare(Shader panelShader)
         {
@@ -84,7 +73,6 @@ namespace Basis.Scripts.UI.NamePlate
             texts.Clear();
             if (panel != null) Object.Destroy(panel);
             panel = null;
-            appliedPull = float.NaN;
         }
     }
 }

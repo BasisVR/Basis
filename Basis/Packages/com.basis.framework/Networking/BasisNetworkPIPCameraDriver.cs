@@ -776,7 +776,7 @@ public static partial class BasisNetworkPIPCameraDriver
         if (!BasisRemoteNamePlateDriver.BakeNameMesh(displayName, plate.Filter, plate.Renderer, out float halfWidth)) return false;
         BasisNamePlateSingle look = new BasisNamePlateSingle();
         look.State.NameHalfWidth = halfWidth;
-        look.Present(plate.Renderer, 0.0, 0f, 1f, 0f);
+        look.Present(plate.Renderer, 0.0, 0f, 1f);
         return true;
     }
 

@@ -88,8 +88,7 @@ namespace Basis.Scripts.UI.NamePlate
     internal sealed class BasisNamePlateSingle
     {
         private static readonly int LookAId = Shader.PropertyToID("_PlateLookA"), LookBId = Shader.PropertyToID("_PlateLookB"),
-            LookCId = Shader.PropertyToID("_PlateLookC"), OpacityId = Shader.PropertyToID("_PlateOpacity"),
-            PullId = Shader.PropertyToID("_PlatePull");
+            LookCId = Shader.PropertyToID("_PlateLookC"), OpacityId = Shader.PropertyToID("_PlateOpacity");
 
         private readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         private BasisNamePlateMotion motion;
@@ -102,14 +101,13 @@ namespace Basis.Scripts.UI.NamePlate
             Showing = 1,
         };
 
-        public void Present(MeshRenderer renderer, double now, float deltaTime, float opacity, float depthPull)
+        public void Present(MeshRenderer renderer, double now, float deltaTime, float opacity)
         {
             motion.Advance(State, now, deltaTime, BasisUI.Styling.UiLook.ReducedMotion, ref look);
             block.SetVector(LookAId, look.Tint);
             block.SetVector(LookBId, look.Name);
             block.SetVector(LookCId, look.Extra);
             block.SetFloat(OpacityId, opacity);
-            block.SetFloat(PullId, depthPull);
             renderer.SetPropertyBlock(block);
         }
 

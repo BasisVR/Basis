@@ -59,24 +59,6 @@ namespace Basis.Tests.IK
             Assert.IsFalse(BasisNamePlateDepthMaterials.IsDepthMaterial(source));
         }
         [Test]
-        public void DepthPullFollowsThePlateScale()
-        {
-            int id = Shader.PropertyToID("_BasisNamePlateDepthPull");
-            float before = Shader.GetGlobalFloat(id);
-            try
-            {
-                BasisNamePlateDepthMaterials.UpdateDepthPull(0.02f);
-                Assert.AreEqual(BasisNamePlateDepthMaterials.PullUnits * 0.02f, Shader.GetGlobalFloat(id), 1e-6f);
-                BasisNamePlateDepthMaterials.UpdateDepthPull(0.01f);
-                Assert.AreEqual(BasisNamePlateDepthMaterials.PullUnits * 0.01f, Shader.GetGlobalFloat(id), 1e-6f);
-            }
-            finally
-            {
-                BasisNamePlateDepthMaterials.Dispose();
-                Shader.SetGlobalFloat(id, before);
-            }
-        }
-        [Test]
         public void ConvertedMaterialsPassThroughUnchanged()
         {
             created = BasisNamePlateDepthMaterials.CreatePanel(PanelShader(), BasisNamePlateDepthMaterials.ObjectKeyword);

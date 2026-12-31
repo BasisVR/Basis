@@ -57,7 +57,6 @@ Properties {
 	_ColorMask			("Color Mask", Float) = 15
 
 	_PlateOpacity		("Plate Opacity", Range(0,1)) = 1
-	_PlatePull			("Plate Depth Pull", float) = 1
 }
 
 SubShader {
@@ -108,10 +107,8 @@ SubShader {
 		// 4 columns (float4) per plate, matching Unity's column-major Matrix4x4 memory. What is left over in
 		// them (w) says how visible the plate is and how far its icons push the name aside.
 		StructuredBuffer<float4> _PlateMatrices;
-		#define _PlatePull 1.0
 		#else
 		float _PlateOpacity;
-		float _PlatePull;
 		#endif
 
 		struct vertex_t {
@@ -144,21 +141,7 @@ SubShader {
         float _UIMaskSoftnessY;
         int _UIVertexColorAlwaysGammaSpace;
 
-		float _BasisNamePlateDepthPull;
 		float4 _BasisNamePlateGround;
-
-		float4 PulledClipPos(float3 objectPos)
-		{
-			float3 worldPos = mul(unity_ObjectToWorld, float4(objectPos, 1.0)).xyz;
-			if (unity_OrthoParams.w < 0.5)
-			{
-				float3 toPoint = worldPos - _WorldSpaceCameraPos;
-				float dist = max(length(toPoint), 1e-5);
-				float pulled = max(dist - _BasisNamePlateDepthPull * _PlatePull, min(dist, max(dist * 0.5, _ProjectionParams.y * 2.0)));
-				worldPos = _WorldSpaceCameraPos + toPoint * (pulled / dist);
-			}
-			return UnityWorldToClipPos(worldPos);
-		}
 
 		pixel_t VertShader(vertex_t input)
 		{
@@ -223,7 +206,7 @@ SubShader {
 			float2 maskUV = (vert.xy - clampedRect.xy) / (clampedRect.zw - clampedRect.xy);
 
 			// Populate structure for pixel shader
-			output.vertex = PulledClipPos(vert.xyz);
+			output.vertex = vPosition;
 			output.faceColor = faceColor;
 			output.outlineColor = outlineColor;
 			output.texcoord0 = float4(input.texcoord0.x, input.texcoord0.y, maskUV.x, maskUV.y);

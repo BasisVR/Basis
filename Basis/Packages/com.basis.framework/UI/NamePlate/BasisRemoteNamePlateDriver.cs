@@ -855,8 +855,6 @@ namespace Basis.Scripts.UI.NamePlate
                 }
             }
 
-            BasisNamePlateDepthMaterials.UpdateDepthPull(PlateWorldScale());
-
             for (int i = talkingPlates.Count - 1; i >= 0; i--)
             {
                 BasisRemoteNamePlate p = talkingPlates[i];

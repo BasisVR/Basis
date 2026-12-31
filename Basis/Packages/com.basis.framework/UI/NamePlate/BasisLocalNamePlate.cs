@@ -246,7 +246,7 @@ namespace Basis.Scripts.UI.NamePlate
         {
             BasisRemoteNamePlateDriver.ApplyMode(ref plate.State, BasisTalkModeManager.CurrentMode);
             plate.State.VoiceLevel = BasisLocalMicrophoneDriver.isPaused ? 0f : BasisVoiceLevel.RmsToUnit(BasisVoiceLevel.LocalVoiceRms);
-            plate.Present(nameRenderer, now, Time.deltaTime, 1f, 1f);
+            plate.Present(nameRenderer, now, Time.deltaTime, 1f);
         }
 
         private static void LayoutChat(bool nameHidden, double now)

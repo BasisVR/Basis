@@ -216,7 +216,7 @@ namespace Basis.Scripts.UI.NamePlate
             single.State = State;
             float away = Vector3.Distance(Self.position, viewer);
             float talking = State.Chatting != 0 || now - State.TalkTime < BasisNamePlateMotion.TalkTail ? 1f : 0f;
-            single.Present(Renderer, now, deltaTime, distance.OpacityAt(away, talking), 1f);
+            single.Present(Renderer, now, deltaTime, distance.OpacityAt(away, talking));
         }
 
         private void HandlePlayerDestroying()
