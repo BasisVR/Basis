@@ -7174,6 +7174,7 @@
     { "key": "placement.key.leftClick", "value": "Clique esquerdo" },
     { "key": "placement.key.wheel", "value": "Roda do mouse" },
     { "key": "placement.key.middleClick", "value": "Clique do meio" },
+    { "key": "placement.key.click", "value": "Clique {0}" },
     { "key": "placement.key.rightClick", "value": "Clique direito" }
   ]
 }

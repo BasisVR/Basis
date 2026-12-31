@@ -7285,6 +7285,7 @@
     { "key": "placement.key.leftClick", "value": "Linksklick" },
     { "key": "placement.key.wheel", "value": "Mausrad" },
     { "key": "placement.key.middleClick", "value": "Mittelklick" },
+    { "key": "placement.key.click", "value": "{0} drücken" },
     { "key": "placement.key.rightClick", "value": "Rechtsklick" }
   ]
 }

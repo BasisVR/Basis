@@ -7285,6 +7285,7 @@
     { "key": "placement.key.leftClick", "value": "बायाँ क्लिक" },
     { "key": "placement.key.wheel", "value": "व्हील" },
     { "key": "placement.key.middleClick", "value": "मध्य क्लिक" },
+    { "key": "placement.key.click", "value": "{0} क्लिक" },
     { "key": "placement.key.rightClick", "value": "दायाँ क्लिक" }
   ]
 }

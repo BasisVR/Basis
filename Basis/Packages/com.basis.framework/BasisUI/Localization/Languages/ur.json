@@ -7285,6 +7285,7 @@
     { "key": "placement.key.leftClick", "value": "بایاں کلک" },
     { "key": "placement.key.wheel", "value": "وہیل" },
     { "key": "placement.key.middleClick", "value": "درمیانی کلک" },
+    { "key": "placement.key.click", "value": "{0} کلک" },
     { "key": "placement.key.rightClick", "value": "دایاں کلک" }
   ]
 }

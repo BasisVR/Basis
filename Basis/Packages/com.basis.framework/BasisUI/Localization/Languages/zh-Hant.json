@@ -7285,6 +7285,7 @@
     { "key": "placement.key.leftClick", "value": "左鍵" },
     { "key": "placement.key.wheel", "value": "滾輪" },
     { "key": "placement.key.middleClick", "value": "中鍵" },
+    { "key": "placement.key.click", "value": "按下{0}" },
     { "key": "placement.key.rightClick", "value": "右鍵" }
   ]
 }

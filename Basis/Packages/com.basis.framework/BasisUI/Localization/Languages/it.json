@@ -7285,6 +7285,7 @@
     { "key": "placement.key.leftClick", "value": "Clic sinistro" },
     { "key": "placement.key.wheel", "value": "Rotellina" },
     { "key": "placement.key.middleClick", "value": "Clic centrale" },
+    { "key": "placement.key.click", "value": "Clic {0}" },
     { "key": "placement.key.rightClick", "value": "Clic destro" }
   ]
 }

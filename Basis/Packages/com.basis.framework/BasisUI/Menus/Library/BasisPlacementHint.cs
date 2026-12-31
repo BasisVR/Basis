@@ -2,7 +2,6 @@ using Basis.BasisUI.Styling;
 using Basis.Scripts.BasisSdk.Interactions;
 using Basis.Scripts.Device_Management.Devices;
 using Basis.Scripts.Drivers;
-using Basis.Scripts.TransformBinders.BoneControl;
 using TMPro;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -44,7 +43,7 @@ namespace Basis.BasisUI
         private static bool _onScreen, _tiltUsable;
         private static string _tiltAction;
 
-        public static void Show(BasisInput input, bool onScreen, bool turns, BasisBoneTrackedRole turnHand)
+        public static void Show(BasisInput input, bool onScreen, bool turns)
         {
             Hide();
             _onScreen = onScreen;
@@ -86,8 +85,8 @@ namespace Basis.BasisUI
             _items = !turns ? new[] { place, cancel } : new[]
             {
                 place,
-                Create(onScreen ? BasisLocalization.Get("placement.key.wheel") : StickName(input, turnHand), "placement.hint.turn"),
-                Create(KeyName(input, BasisInputKey.Primary2DAxisClick, "placement.key.middleClick"), _tiltAction = "placement.hint.standUpright"),
+                Create(onScreen ? BasisLocalization.Get("placement.key.wheel") : ControllerName(input, BasisInputKey.GripButton) + " + " + ControllerName(input, BasisInputKey.Primary2DAxis), "placement.hint.turn"),
+                Create(onScreen ? BasisLocalization.Get("placement.key.middleClick") : StickClickName(input), _tiltAction = "placement.hint.standUpright"),
                 cancel,
             };
             _tiltUsable = true;
@@ -152,17 +151,19 @@ namespace Basis.BasisUI
 
         private static string KeyName(BasisInput input, BasisInputKey key, string onScreenKey)
         {
-            return _onScreen ? BasisLocalization.Get(onScreenKey) : BasisInputDisplayNames.Get(input, key);
+            return _onScreen ? BasisLocalization.Get(onScreenKey) : ControllerName(input, key);
         }
 
-        private static string StickName(BasisInput input, BasisBoneTrackedRole hand)
+        private static string ControllerName(BasisInput input, BasisInputKey key)
         {
-            if (input.TryGetRole(out BasisBoneTrackedRole own) && own == hand)
-            {
-                return BasisInputDisplayNames.Get(input, BasisInputKey.Primary2DAxis);
-            }
-            string handKey = hand == BasisBoneTrackedRole.LeftHand ? "trackerLinking.deviceOverrides.hand.left" : "trackerLinking.deviceOverrides.hand.right";
-            return BasisLocalization.Get(handKey) + ": " + BasisInputDisplayNames.Get(hand, BasisInputKey.Primary2DAxis);
+            return BasisSettingsDefaults.DevGenericInputNames.RawValue ? BasisInputDisplayNames.Generic(key) : BasisInputDisplayNames.Get(input, key);
+        }
+
+        /// <summary>Runtimes name the part of the controller, which is the same for pushing and clicking the stick.</summary>
+        private static string StickClickName(BasisInput input)
+        {
+            string click = ControllerName(input, BasisInputKey.Primary2DAxisClick);
+            return click == ControllerName(input, BasisInputKey.Primary2DAxis) ? BasisLocalization.Get("placement.key.click", click) : click;
         }
 
         private static Item Create(string key, string actionKey)

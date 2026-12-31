@@ -7285,6 +7285,7 @@
     { "key": "placement.key.leftClick", "value": "左クリック" },
     { "key": "placement.key.wheel", "value": "ホイール" },
     { "key": "placement.key.middleClick", "value": "中クリック" },
+    { "key": "placement.key.click", "value": "{0}を押し込む" },
     { "key": "placement.key.rightClick", "value": "右クリック" }
   ]
 }

@@ -7285,6 +7285,7 @@
     { "key": "placement.key.leftClick", "value": "বাম ক্লিক" },
     { "key": "placement.key.wheel", "value": "হুইল" },
     { "key": "placement.key.middleClick", "value": "মাঝের ক্লিক" },
+    { "key": "placement.key.click", "value": "{0} ক্লিক" },
     { "key": "placement.key.rightClick", "value": "ডান ক্লিক" }
   ]
 }

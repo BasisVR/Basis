@@ -7285,6 +7285,7 @@
     { "key": "placement.key.leftClick", "value": "Clic gauche" },
     { "key": "placement.key.wheel", "value": "Molette" },
     { "key": "placement.key.middleClick", "value": "Clic molette" },
+    { "key": "placement.key.click", "value": "Clic {0}" },
     { "key": "placement.key.rightClick", "value": "Clic droit" }
   ]
 }

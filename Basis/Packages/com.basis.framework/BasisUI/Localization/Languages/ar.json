@@ -7285,6 +7285,7 @@
     { "key": "placement.key.leftClick", "value": "نقرة يسرى" },
     { "key": "placement.key.wheel", "value": "عجلة الفأرة" },
     { "key": "placement.key.middleClick", "value": "نقرة وسطى" },
+    { "key": "placement.key.click", "value": "ضغط {0}" },
     { "key": "placement.key.rightClick", "value": "نقرة يمنى" }
   ]
 }

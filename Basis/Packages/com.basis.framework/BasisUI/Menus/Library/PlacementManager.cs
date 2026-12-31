@@ -172,7 +172,7 @@ namespace Basis.BasisUI
         #region PLACEMENT
 
         /// <summary>After the pointers have cast their rays, the desktop one casts at 100.</summary>
-        private const int PlacementPriority = 101;
+        private const int PlacementPriority = 101, StickPriority = 102;
         private const float WheelDegrees = 15f;
         private const float StickDegreesPerSecond = 150f;
         private const float TurnEaseSeconds = 0.05f;
@@ -182,8 +182,8 @@ namespace Basis.BasisUI
         private static GameObject _box;
         private static GameObject _arrow;
         private static BasisPointerVisual _beam;
-        private static BasisLocks.LockContext _turnLock;
-        private static bool _turnsWithOwnStick;
+        private static BasisLocks.LockContext _stickLock;
+        private static BasisInput _stickInput;
 
         private static TaskCompletionSource<(Vector3 pos, Quaternion rot, Vector3 scale)> _tcs;
         private static Vector3 _localBoundsCenter;
@@ -228,42 +228,20 @@ namespace Basis.BasisUI
             _tiltDown = true;
 
             input.BasisPointRaycaster.EnterPlacementMode(halfExtents);
-            BasisBoneTrackedRole turnHand = default;
-            if (hasFront && !_onDesktop && input.TryGetRole(out BasisBoneTrackedRole hand))
+            if (hasFront && !_onDesktop)
             {
-                _turnsWithOwnStick = !TryGetTurnHand(out turnHand);
-                if (_turnsWithOwnStick)
-                {
-                    turnHand = hand;
-                }
-                _turnLock = BasisLocks.GetContext(!_turnsWithOwnStick ? BasisLocks.LookRotation : hand == BasisBoneTrackedRole.LeftHand ? BasisLocks.LeftThumbstick : BasisLocks.RightThumbstick);
-                _turnLock.Add(nameof(PlacementManager));
                 input.TakeStickClick();
             }
-            BasisPlacementHint.Show(input, _onDesktop, hasFront, turnHand);
+            BasisPlacementHint.Show(input, _onDesktop, hasFront);
             BasisLocalPlayer.AfterSimulateOnRender.AddAction(PlacementPriority, DrivePlacement);
 
             _tcs = new TaskCompletionSource<(Vector3, Quaternion, Vector3)>(TaskCreationOptions.RunContinuationsAsynchronously);
             return _tcs.Task;
         }
 
-        /// <summary>The hand whose stick turns the player. It turns the box instead, so that walking stays free whichever hand places.</summary>
-        private static bool TryGetTurnHand(out BasisBoneTrackedRole hand)
-        {
-            if (BasisOneHanded.TryGetHand(out hand))
-            {
-                return true;
-            }
-            foreach (BasisBoneTrackedRole role in BasisActionDriver.GetBindings(BasisActionDriver.ActionId.RotateFromPrimary2DAxis))
-            {
-                if (BasisOneHanded.IsHand(role))
-                {
-                    hand = role;
-                    return true;
-                }
-            }
-            return false;
-        }
+        public static bool IsPlacingWith(BasisInput input) => PlacementInput != null && PlacementInput == input;
+
+        public static bool IsPlacingWith(BasisBoneTrackedRole hand) => PlacementInput != null && PlacementInput.TryGetRole(out BasisBoneTrackedRole role) && role == hand;
 
         /// <summary>False when nothing was being placed.</summary>
         public static bool CancelPlacement()
@@ -287,8 +265,6 @@ namespace Basis.BasisUI
                 PlacementInput.BasisPointRaycaster.ExitPlacementMode();
             }
             PlacementInput = null;
-            _turnLock?.Remove(nameof(PlacementManager));
-            _turnLock = null;
             _beam?.Hide();
             BasisPlacementHint.Hide();
             if (_box != null)
@@ -378,11 +354,43 @@ namespace Basis.BasisUI
 
         private static void TurnBox(BasisInputState state, BasisPointRaycaster caster)
         {
-            _turnGoal += _onDesktop
-                ? Mathf.Clamp(state.Secondary2DAxisRaw.y, -1f, 1f) * WheelDegrees
-                : -(_turnsWithOwnStick ? state.Primary2DAxisButterfly : BasisLocalPlayer.Instance.LocalCharacterDriver.Rotation).x * StickDegreesPerSecond * Time.deltaTime;
+            if (_onDesktop)
+            {
+                _turnGoal += Mathf.Clamp(state.Secondary2DAxisRaw.y, -1f, 1f) * WheelDegrees;
+            }
+            else if (state.GripButton)
+            {
+                TakeStick();
+                _turnGoal -= state.Primary2DAxisButterfly.x * StickDegreesPerSecond * Time.deltaTime;
+            }
             bool there = UiLook.ReducedMotion || Mathf.Abs(_turnGoal - caster.PlacementTurn) < 0.05f;
             caster.PlacementTurn = there ? _turnGoal : Mathf.Lerp(caster.PlacementTurn, _turnGoal, 1f - Mathf.Exp(-Time.deltaTime / TurnEaseSeconds));
+        }
+
+        /// <summary>The stick of the placing hand moves the player unless the grip is held.</summary>
+        private static void TakeStick()
+        {
+            if (_stickLock != null || !PlacementInput.TryGetRole(out BasisBoneTrackedRole hand))
+            {
+                return;
+            }
+            _stickInput = PlacementInput;
+            _stickLock = BasisLocks.GetContext(hand == BasisBoneTrackedRole.LeftHand ? BasisLocks.LeftThumbstick : BasisLocks.RightThumbstick);
+            _stickLock.Add(nameof(PlacementManager));
+            BasisLocalPlayer.AfterSimulateOnRender.AddAction(StickPriority, GiveStickBack);
+        }
+
+        /// <summary>Not before the stick rests, a push that was meant for the box would move the player.</summary>
+        private static void GiveStickBack()
+        {
+            if (_stickInput != null && ((IsPlacingWith(_stickInput) && _stickInput.CurrentInputState.GripButton) || _stickInput.CurrentInputState.Primary2DAxisDeadZoned != Vector2.zero))
+            {
+                return;
+            }
+            BasisLocalPlayer.AfterSimulateOnRender.RemoveAction(StickPriority, GiveStickBack);
+            _stickLock.Remove(nameof(PlacementManager));
+            _stickLock = null;
+            _stickInput = null;
         }
 
         private static void TiltBox(BasisInputState state, BasisPointRaycaster caster, in BasisPointRaycaster.PlacementResult placement)

@@ -7285,6 +7285,7 @@
     { "key": "placement.key.leftClick", "value": "Левая кнопка" },
     { "key": "placement.key.wheel", "value": "Колесо" },
     { "key": "placement.key.middleClick", "value": "Средняя кнопка" },
+    { "key": "placement.key.click", "value": "Нажать {0}" },
     { "key": "placement.key.rightClick", "value": "Правая кнопка" }
   ]
 }

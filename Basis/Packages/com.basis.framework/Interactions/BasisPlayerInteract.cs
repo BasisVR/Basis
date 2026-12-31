@@ -259,6 +259,11 @@ namespace Basis.Scripts.BasisSdk.Interactions
                     continue;
                 }
 
+                bool holding = interactInput.lastTarget != null && interactInput.lastTarget.IsInteractingWith(interactInput.input);
+                bool placing = interactInput.input.BasisPointRaycaster != null && interactInput.input.BasisPointRaycaster.BlocksOtherControl;
+                // The grip turns what is being placed, and must not take hold of it once it is there
+                interactInput.suppressGrabUntilRelease |= placing && gripDown && !holding && !desktopEye;
+
                 // After a grab-again drop, wait for grip release so the same press can't re-grab the pickup
                 if (interactInput.suppressGrabUntilRelease)
                 {
@@ -272,8 +277,8 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
                 // Auto-hold: pressing grab again drops the held pickup (VR only; desktop uses right-click)
                 if (gripPressedAgain
-                    && interactInput.lastTarget != null
-                    && interactInput.lastTarget.IsInteractingWith(interactInput.input)
+                    && holding
+                    && !placing
                     && interactInput.lastTarget.IsAutoHoldActive()
                     && !IsDesktopCenterEye(interactInput.input))
                 {
@@ -293,8 +298,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 // here instead — down in the chain a hand ray that merely crossed an interactable
                 // would swallow a press that was meant for a chain. Desktop keeps both in the chain:
                 // there the trigger IS the pickup button.
-                bool pickupBlocked = BasisHandBlocks.IsBlocked(interactInput.input, BasisHandBlockKind.Pickup)
-                    && (interactInput.lastTarget == null || !interactInput.lastTarget.IsInteractingWith(interactInput.input));
+                bool pickupBlocked = (placing || BasisHandBlocks.IsBlocked(interactInput.input, BasisHandBlockKind.Pickup)) && !holding;
                 if (!desktopEye && triggerPressedAgain && !pickupBlocked)
                 {
                     BasisJiggleGrabDriver.TryBeginGrab(interactInput.input, true);

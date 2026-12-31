@@ -7285,6 +7285,7 @@
     { "key": "placement.key.leftClick", "value": "Clic izquierdo" },
     { "key": "placement.key.wheel", "value": "Rueda" },
     { "key": "placement.key.middleClick", "value": "Clic central" },
+    { "key": "placement.key.click", "value": "Presionar {0}" },
     { "key": "placement.key.rightClick", "value": "Clic derecho" }
   ]
 }
