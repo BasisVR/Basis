@@ -820,7 +820,7 @@
     },
     {
       "key": "camera.video.size",
-      "value": "Size"
+      "value": "Resolution"
     },
     {
       "key": "camera.video.size.description",
@@ -832,11 +832,11 @@
     },
     {
       "key": "camera.video.quality.description",
-      "value": "JPEG quality of each frame. Higher looks better and makes a much larger file."
+      "value": "How good every picture is, however much moves in it. Each step down makes a smaller file."
     },
     {
       "key": "camera.video.format",
-      "value": "Video Format"
+      "value": "Format"
     },
     {
       "key": "camera.video.format.description",
@@ -844,7 +844,7 @@
     },
     {
       "key": "camera.video.format.avi",
-      "value": "AVI (Motion JPEG)"
+      "value": "AVI"
     },
     {
       "key": "camera.video.format.avi.tooltip",
@@ -852,7 +852,7 @@
     },
     {
       "key": "camera.video.format.mp4",
-      "value": "MP4 (H.264, AAC)"
+      "value": "MP4"
     },
     {
       "key": "camera.video.format.mp4.tooltip",
@@ -860,7 +860,7 @@
     },
     {
       "key": "camera.video.format.mkv",
-      "value": "MKV (H.264, Opus)"
+      "value": "MKV"
     },
     {
       "key": "camera.video.format.mkv.tooltip",
@@ -897,6 +897,186 @@
     {
       "key": "camera.video.minuteSize",
       "value": "About {0} MB a minute with these settings."
+    },
+    {
+      "key": "camera.video.evenRate",
+      "value": "{0} (even)"
+    },
+    {
+      "key": "camera.video.custom",
+      "value": "Custom"
+    },
+    {
+      "key": "camera.video.width",
+      "value": "Width"
+    },
+    {
+      "key": "camera.video.quality.maximum",
+      "value": "Maximum"
+    },
+    {
+      "key": "camera.video.quality.indistinguishable",
+      "value": "Indistinguishable"
+    },
+    {
+      "key": "camera.video.quality.veryHigh",
+      "value": "Very High"
+    },
+    {
+      "key": "camera.video.quality.high",
+      "value": "High"
+    },
+    {
+      "key": "camera.video.quality.balanced",
+      "value": "Balanced"
+    },
+    {
+      "key": "camera.video.quality.smallerFiles",
+      "value": "Smaller Files"
+    },
+    {
+      "key": "camera.video.quality.custom",
+      "value": "Custom ({0})"
+    },
+    {
+      "key": "camera.video.advanced",
+      "value": "Advanced Settings"
+    },
+    {
+      "key": "camera.video.advanced.description",
+      "value": "Shows the codec and everything else the encoder is told, below."
+    },
+    {
+      "key": "camera.video.picture",
+      "value": "Picture"
+    },
+    {
+      "key": "camera.video.codec",
+      "value": "Codec"
+    },
+    {
+      "key": "camera.video.codec.description",
+      "value": "What the pictures are written as. Auto takes the best one your graphics card is fast enough for: AV1, then HEVC, then H.264."
+    },
+    {
+      "key": "camera.video.codec.auto",
+      "value": "Auto"
+    },
+    {
+      "key": "camera.video.codec.autoNow",
+      "value": "Auto ({0})"
+    },
+    {
+      "key": "camera.video.rateControl",
+      "value": "Rate Control"
+    },
+    {
+      "key": "camera.video.rateControl.description",
+      "value": "Quality keeps every picture equally good and lets the file grow with what happens in it. The others keep to a bit rate."
+    },
+    {
+      "key": "camera.video.rateControl.variable",
+      "value": "Variable Bit Rate"
+    },
+    {
+      "key": "camera.video.rateControl.constant",
+      "value": "Constant Bit Rate"
+    },
+    {
+      "key": "camera.video.preset",
+      "value": "Encoder Preset"
+    },
+    {
+      "key": "camera.video.preset.description",
+      "value": "How long the encoder may take over a picture. Performance leaves the game the most room."
+    },
+    {
+      "key": "camera.video.preset.automatic",
+      "value": "Automatic"
+    },
+    {
+      "key": "camera.video.preset.performance",
+      "value": "Performance"
+    },
+    {
+      "key": "camera.video.quantizer",
+      "value": "Quality Value"
+    },
+    {
+      "key": "camera.video.quantizer.description",
+      "value": "Lower is better and larger. Very High stands for 18."
+    },
+    {
+      "key": "camera.video.bitRate",
+      "value": "Bit Rate"
+    },
+    {
+      "key": "camera.video.bitRate.description",
+      "value": "Megabits a second for the pictures. More looks better and makes a larger file."
+    },
+    {
+      "key": "camera.video.keyframes",
+      "value": "Keyframe Every"
+    },
+    {
+      "key": "camera.video.keyframes.description",
+      "value": "How often a whole picture is written. A player jumps to these. More of them make a larger file."
+    },
+    {
+      "key": "camera.video.timing",
+      "value": "Frame Timing"
+    },
+    {
+      "key": "camera.video.timing.description",
+      "value": "Constant sets the pictures an even time apart, as editing programs expect. Variable keeps the moment each one was drawn."
+    },
+    {
+      "key": "camera.video.timing.constant",
+      "value": "Constant"
+    },
+    {
+      "key": "camera.video.timing.variable",
+      "value": "Variable"
+    },
+    {
+      "key": "camera.video.more",
+      "value": "More"
+    },
+    {
+      "key": "camera.video.status.onCard",
+      "value": "{0} on your graphics card."
+    },
+    {
+      "key": "camera.video.status.onProcessor",
+      "value": "{0} on your processor."
+    },
+    {
+      "key": "camera.video.status.noCodec",
+      "value": "This PC has no {0} encoder for these settings."
+    },
+    {
+      "key": "camera.video.status.codecMissed",
+      "value": "The {0} encoder did not start. The video is {1}."
+    },
+    {
+      "key": "camera.video.status.roomHours",
+      "value": "{0} GB free, about {1} hours at these settings."
+    },
+    {
+      "key": "camera.video.status.roomMinutes",
+      "value": "{0} GB free, about {1} minutes at these settings."
+    },
+    {
+      "key": "camera.video.free",
+      "value": "{0} GB free"
+    },
+    {
+      "key": "camera.video.dropped",
+      "value": "{0} frames dropped"
+    },
+    {
+      "key": "camera.video.overloaded",
+      "value": "Encoder is overloaded"
     },
     {
       "key": "camera.video.timeLimit",
