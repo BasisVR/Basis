@@ -8,8 +8,6 @@ namespace Basis.Scripts.UI
     [AutoStaticsCleanup]
     public static partial class BasisTextFieldCaret
     {
-        [NoAutoStaticsCleanup] private static readonly Event CaretEvent = new Event();
-
         private static TMP_Text overflowPatchedLabel;
         private static TextOverflowModes overflowPreviousMode;
 
@@ -43,39 +41,96 @@ namespace Basis.Scripts.UI
             overflowPatchedLabel = null;
         }
 
+        // Caret movement is applied directly to the selection positions instead of
+        // synthesising a KeyDown event for ProcessEvent: TMP_InputField and the
+        // legacy InputField both ignore ProcessEvent while unfocused, and on
+        // mobile/VR the field routinely loses focus to the virtual keyboard's
+        // own buttons, which made the caret impossible to move there.
         public static void MoveCaret(TMP_InputField tmp, InputField legacy, int direction, bool shift, bool ctrl)
         {
             if (direction == 0)
             {
                 return;
             }
-
-            CaretEvent.type = EventType.KeyDown;
-            CaretEvent.character = '\0';
-            CaretEvent.keyCode = direction < 0 ? KeyCode.LeftArrow : KeyCode.RightArrow;
-
-            EventModifiers modifiers = EventModifiers.None;
-            if (shift)
-            {
-                modifiers |= EventModifiers.Shift;
-            }
-            if (ctrl)
-            {
-                modifiers |= EventModifiers.Control;
-            }
-            CaretEvent.modifiers = modifiers;
+            int step = direction < 0 ? -1 : 1;
 
             if (tmp != null)
             {
-                tmp.ProcessEvent(CaretEvent);
+                string text = tmp.text ?? string.Empty;
+                int anchor = Mathf.Clamp(tmp.selectionStringAnchorPosition, 0, text.Length);
+                int focus = Mathf.Clamp(tmp.selectionStringFocusPosition, 0, text.Length);
+                if (shift)
+                {
+                    int target = ctrl ? WordJumpTarget(text, focus, step) : focus + step;
+                    tmp.selectionStringAnchorPosition = anchor;
+                    tmp.selectionStringFocusPosition = Mathf.Clamp(target, 0, text.Length);
+                }
+                else if (anchor != focus && !ctrl)
+                {
+                    tmp.stringPosition = step < 0 ? Mathf.Min(anchor, focus) : Mathf.Max(anchor, focus);
+                }
+                else
+                {
+                    int target = ctrl ? WordJumpTarget(text, focus, step) : focus + step;
+                    tmp.stringPosition = Mathf.Clamp(target, 0, text.Length);
+                }
                 tmp.ForceLabelUpdate();
                 EnsureCaretVisible(tmp);
             }
             else if (legacy != null)
             {
-                legacy.ProcessEvent(CaretEvent);
+                string text = legacy.text ?? string.Empty;
+                int anchor = Mathf.Clamp(legacy.selectionAnchorPosition, 0, text.Length);
+                int focus = Mathf.Clamp(legacy.selectionFocusPosition, 0, text.Length);
+                if (shift)
+                {
+                    int target = ctrl ? WordJumpTarget(text, focus, step) : focus + step;
+                    legacy.selectionAnchorPosition = anchor;
+                    legacy.selectionFocusPosition = Mathf.Clamp(target, 0, text.Length);
+                }
+                else if (anchor != focus && !ctrl)
+                {
+                    legacy.caretPosition = step < 0 ? Mathf.Min(anchor, focus) : Mathf.Max(anchor, focus);
+                }
+                else
+                {
+                    int target = ctrl ? WordJumpTarget(text, focus, step) : focus + step;
+                    legacy.caretPosition = Mathf.Clamp(target, 0, text.Length);
+                }
                 legacy.ForceLabelUpdate();
             }
+        }
+
+        private static int WordJumpTarget(string text, int position, int step)
+        {
+            int index = Mathf.Clamp(position, 0, text.Length);
+            if (step < 0)
+            {
+                while (index > 0 && char.IsWhiteSpace(text[index - 1])) index--;
+                while (index > 0 && !char.IsWhiteSpace(text[index - 1])) index--;
+            }
+            else
+            {
+                while (index < text.Length && !char.IsWhiteSpace(text[index])) index++;
+                while (index < text.Length && char.IsWhiteSpace(text[index])) index++;
+            }
+            return index;
+        }
+
+        /// <summary>Current caret index (selection focus end), clamped to the text.</summary>
+        public static int CaretPosition(TMP_InputField tmp, InputField legacy)
+        {
+            if (tmp != null)
+            {
+                int length = tmp.text != null ? tmp.text.Length : 0;
+                return Mathf.Clamp(tmp.selectionStringFocusPosition, 0, length);
+            }
+            if (legacy != null)
+            {
+                int length = legacy.text != null ? legacy.text.Length : 0;
+                return Mathf.Clamp(legacy.selectionFocusPosition, 0, length);
+            }
+            return 0;
         }
 
         public static void EnsureCaretVisible(TMP_InputField tmp)

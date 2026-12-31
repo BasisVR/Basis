@@ -74,6 +74,13 @@ namespace Basis.BasisUI
 
         public const float DeleteRepeatDelay = 0.5f;
         public const float DeleteRepeatInterval = 0.1f;
+        public const float CaretRepeatDelay = 0.5f;
+        public const float CaretRepeatInterval = 0.08f;
+        public const float CaretWeight = 0.75f;
+        // Shown in the mirror display at the caret position so the user can
+        // see where typing/deleting will land (the mirror field itself is
+        // read-only and never shows a real caret).
+        public const string CaretMarker = "|";
 
         // Shifted variants for non-letter keys — the number row swaps to
         // symbols while Shift is on. Caps leaves them alone, like a physical keyboard.
@@ -153,6 +160,10 @@ namespace Basis.BasisUI
         private float _deleteNextRepeatTime;
         private bool _deleteRepeatFired;
 
+        private int _caretHeldDirection;
+        private float _caretNextRepeatTime;
+        private bool _caretRepeatFired;
+
         private struct KeyEntry
         {
             public PanelButton Button;
@@ -171,6 +182,7 @@ namespace Basis.BasisUI
         {
             EndTextRequest(false, true);
             StopDeleteHold();
+            StopCaretHold();
             if (Instance == this)
             {
                 Instance = null;
@@ -390,6 +402,7 @@ namespace Basis.BasisUI
         private void ClearKeyboardArea()
         {
             StopDeleteHold();
+            StopCaretHold();
 
             for (int i = 0; i < _keys.Count; i++)
             {
@@ -654,6 +667,17 @@ namespace Basis.BasisUI
                 PanelButton.ButtonStyles.StandardButton, SpaceWeight,
                 appendValue: " ");
 
+            // Caret keys: without these there is no way to move the caret on
+            // mobile/VR — the mirror display is read-only and tapping the
+            // target field is not always reachable behind this panel.
+            AddKey(_functionRow.transform, "<-",
+                BasisVirtualKeyboardSpecialKey.IsCaretLeftKey,
+                PanelButton.ButtonStyles.StandardButton, CaretWeight);
+
+            AddKey(_functionRow.transform, "->",
+                BasisVirtualKeyboardSpecialKey.IsCaretRightKey,
+                PanelButton.ButtonStyles.StandardButton, CaretWeight);
+
             AddKey(_functionRow.transform, deleteLabel,
                 BasisVirtualKeyboardSpecialKey.IsDeleteKey,
                 PanelButton.ButtonStyles.StandardButton, ModifierWeight);
@@ -722,6 +746,18 @@ namespace Basis.BasisUI
             {
                 button.OnPressed += OnDeletePressed;
                 button.OnReleased += OnDeleteReleased;
+            }
+
+            if (special == BasisVirtualKeyboardSpecialKey.IsCaretLeftKey)
+            {
+                button.OnPressed += () => OnCaretPressed(-1);
+                button.OnReleased += OnCaretReleased;
+            }
+
+            if (special == BasisVirtualKeyboardSpecialKey.IsCaretRightKey)
+            {
+                button.OnPressed += () => OnCaretPressed(1);
+                button.OnReleased += OnCaretReleased;
             }
 
             _keys.Add(new KeyEntry
@@ -882,6 +918,17 @@ namespace Basis.BasisUI
                     UpdateDisplay();
                     return;
 
+                case BasisVirtualKeyboardSpecialKey.IsCaretLeftKey:
+                case BasisVirtualKeyboardSpecialKey.IsCaretRightKey:
+                    if (_caretRepeatFired)
+                    {
+                        _caretRepeatFired = false;
+                        return;
+                    }
+                    MoveCaret(entry.Special == BasisVirtualKeyboardSpecialKey.IsCaretLeftKey ? -1 : 1);
+                    UpdateDisplay();
+                    return;
+
                 case BasisVirtualKeyboardSpecialKey.IsCopyKey:
                     BasisClipboard.Copy(ReadCurrentText(), entry.Button);
                     return;
@@ -914,7 +961,18 @@ namespace Basis.BasisUI
         private void UpdateDisplay()
         {
             if (DisplayField == null || DisplayField._inputField == null) return;
-            DisplayField._inputField.SetTextWithoutNotify(ReadCurrentText());
+            string text = ReadCurrentText() ?? string.Empty;
+            // In text-request mode the display field IS the target field, so
+            // its text must stay exact — no caret marker there.
+            bool displayIsTarget = requestOwner != null
+                || TMPInputField == DisplayField._inputField;
+            if (!displayIsTarget)
+            {
+                int caret = BasisTextFieldCaret.CaretPosition(TMPInputField, InputField);
+                caret = Mathf.Clamp(caret, 0, text.Length);
+                text = text.Insert(caret, CaretMarker);
+            }
+            DisplayField._inputField.SetTextWithoutNotify(text);
             RefreshKeyAvailability();
         }
 
@@ -949,6 +1007,53 @@ namespace Basis.BasisUI
         private void DeleteCharacter()
         {
             BasisTextFieldCaret.DeleteBeforeCaret(TMPInputField, InputField);
+        }
+
+        private void MoveCaret(int direction)
+        {
+            BasisTextFieldCaret.MoveCaret(TMPInputField, InputField, direction, false, false);
+        }
+
+        private void OnCaretPressed(int direction)
+        {
+            _caretRepeatFired = false;
+            if (_caretHeldDirection == direction) return;
+            bool wasHeld = _caretHeldDirection != 0;
+            _caretHeldDirection = direction;
+            _caretNextRepeatTime = Time.unscaledTime + CaretRepeatDelay;
+            if (!wasHeld)
+            {
+                BasisFrameClock.AddRequest();
+                BasisFrameClock.OnTick += TickCaretRepeat;
+            }
+        }
+
+        private void OnCaretReleased()
+        {
+            StopCaretHold();
+        }
+
+        private void StopCaretHold()
+        {
+            if (_caretHeldDirection == 0) return;
+            _caretHeldDirection = 0;
+            BasisFrameClock.OnTick -= TickCaretRepeat;
+            BasisFrameClock.RemoveRequest();
+        }
+
+        private void TickCaretRepeat()
+        {
+            if (!this)
+            {
+                StopCaretHold();
+                return;
+            }
+            if (_caretHeldDirection == 0) return;
+            if (Time.unscaledTime < _caretNextRepeatTime) return;
+            _caretNextRepeatTime = Time.unscaledTime + CaretRepeatInterval;
+            _caretRepeatFired = true;
+            MoveCaret(_caretHeldDirection);
+            UpdateDisplay();
         }
 
         private void OnDeletePressed()
