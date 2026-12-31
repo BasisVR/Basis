@@ -135,6 +135,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: ba88297c91e83983669c4993e8136b37
+    m_Address: Packages/com.basis.framework/Rendering/BasisSceneSnapshot.shader
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: c0ed3296dc31576d460ca8744c686d43
     m_Address: Locomotion.Feminine
     m_ReadOnly: 0

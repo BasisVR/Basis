@@ -15,6 +15,8 @@ public static partial class BasisWorldSceneGate
         public ChecksRequired Checks;
         public Selector Selector;
         public Action<IList<Renderer>> RendererPostprocessor;
+        /// <summary>Lets whoever asked for a load know its scene from another of the same path.</summary>
+        public object Tag;
         public Scene Scene;
         public bool Claimed, Scanned;
         public readonly List<Renderer> Renderers = new List<Renderer>();
@@ -87,6 +89,27 @@ public static partial class BasisWorldSceneGate
             BasisDebug.LogError($"Content Police failed on scene {scene.path}: {ex}", BasisDebug.LogTag.Event);
         }
         if (!ticket.Scanned) Lock(scene);
+    }
+    /// <summary>The tag of the load whose scene is next to appear at this path. Loads finish in the order they started.</summary>
+    public static object PendingTag(string scenePath)
+    {
+        int count = pending.Count;
+        for (int Index = 0; Index < count; Index++)
+        {
+            Ticket ticket = pending[Index];
+            if (!ticket.Claimed && string.Equals(ticket.ScenePath, scenePath, StringComparison.OrdinalIgnoreCase)) return ticket.Tag;
+        }
+        return null;
+    }
+    public static object ClaimedTag(Scene scene)
+    {
+        int count = pending.Count;
+        for (int Index = 0; Index < count; Index++)
+        {
+            Ticket ticket = pending[Index];
+            if (ticket.Claimed && ticket.Scene == scene) return ticket.Tag;
+        }
+        return null;
     }
     public static bool IsClaimed(Scene scene) => scene.IsValid() && claimedScenes.Contains(scene);
     public static void Lock(Scene scene)

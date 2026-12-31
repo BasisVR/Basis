@@ -357,7 +357,7 @@ namespace Basis.Scripts.BasisSdk.Players
         }
         public void OnSceneLoadedCallback(Scene scene, LoadSceneMode mode)
         {
-            if (SpawnPlayerOnSceneLoad && !BasisSceneFactory.IsHeldElsewhere(scene))
+            if (SpawnPlayerOnSceneLoad && !BasisSceneFactory.IsHeldElsewhere(scene) && !BasisLoadingWorld.Owns(scene))
             {
                 // swap over to on scene load
                 BasisSceneFactory.SpawnPlayer(this);

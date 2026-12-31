@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -13,11 +15,15 @@ public class BasisOnSceneLoadCleanup : MonoBehaviour
     /// </summary>
     public LoadSceneMode TriggerOn = LoadSceneMode.Additive;
 
+    /// <summary>The enabled ones, so that nothing has to search the scene for them.</summary>
+    [NoAutoStaticsCleanup] public static readonly List<BasisOnSceneLoadCleanup> Live = new List<BasisOnSceneLoadCleanup>();
+
     /// <summary>
     /// Unity OnEnable hook. Subscribes to the <see cref="SceneManager.sceneLoaded"/> event.
     /// </summary>
     void OnEnable()
     {
+        Live.Add(this);
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
@@ -26,6 +32,7 @@ public class BasisOnSceneLoadCleanup : MonoBehaviour
     /// </summary>
     void OnDisable()
     {
+        Live.Remove(this);
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
@@ -36,7 +43,8 @@ public class BasisOnSceneLoadCleanup : MonoBehaviour
     /// <param name="mode">The load mode used when loading the scene.</param>
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (mode == TriggerOn)
+        // A Loading world being checked or kept hidden is no replacement for the floor underfoot.
+        if (mode == TriggerOn && !BasisLoadingWorld.Owns(scene))
         {
             GameObject.Destroy(this.gameObject);
         }

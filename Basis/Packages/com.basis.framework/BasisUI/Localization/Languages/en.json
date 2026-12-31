@@ -7008,6 +7008,42 @@
       "value": "Local files only exist on your device, so they can't be shared or networked."
     },
     {
+      "key": "library.loadingWorld",
+      "value": "Loading world"
+    },
+    {
+      "key": "library.loadingWorld.set",
+      "value": "Set as Loading world"
+    },
+    {
+      "key": "library.loadingWorld.remove",
+      "value": "Remove as Loading world"
+    },
+    {
+      "key": "library.loadingWorld.description",
+      "value": "Stand in this world while offline, connecting or switching worlds."
+    },
+    {
+      "key": "library.loadingWorld.offlineOnly",
+      "value": "Disconnect from the server to choose a Loading world."
+    },
+    {
+      "key": "library.loadingWorld.busy",
+      "value": "Checking the world..."
+    },
+    {
+      "key": "library.loadingWorld.loadFailed",
+      "value": "Not used: the world could not be loaded."
+    },
+    {
+      "key": "library.loadingWorld.spawnNotOrigin",
+      "value": "Not used: the spawn point is not at (0, 0, 0)."
+    },
+    {
+      "key": "library.loadingWorld.noFloor",
+      "value": "Not used: there is no floor at height 0 around the spawn (1 m x 1 m)."
+    },
+    {
       "key": "library.load",
       "value": "Load"
     },
