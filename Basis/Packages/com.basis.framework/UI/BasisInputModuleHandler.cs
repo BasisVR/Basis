@@ -339,6 +339,7 @@ namespace Basis.Scripts.UI
         {
             var localPlayer = BasisLocalPlayer.Instance; // currently unused but kept for context
             basisUIRaycastProcess.Simulate();
+            BasisChatBox.Simulate();
 
             // Selection moving to a non-field selectable — a dropdown option after typing in its
             // search box, any button — must release the typing locks exactly like a null selection,
