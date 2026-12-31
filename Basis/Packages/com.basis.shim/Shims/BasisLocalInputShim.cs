@@ -20,7 +20,12 @@ namespace Basis.Shims
 
 		public static bool IsAvailable(object self, BasisControllerHand hand) => Cilbox.CilboxInputRequests.Local(self) && BasisControllerInputShim.IsAvailable(hand);
 		public static float GetTrigger(object self, BasisControllerHand hand) => Cilbox.CilboxInputRequests.Local(self) ? BasisControllerInputShim.GetTrigger(hand) : 0f;
-		public static Vector2 GetStick(object self, BasisControllerHand hand) => Cilbox.CilboxInputRequests.Local(self) ? BasisControllerInputShim.GetStick(hand) : Vector2.zero;
+		public static Vector2 GetStick(object self, BasisControllerHand hand)
+		{
+			if (!Cilbox.CilboxInputRequests.Local(self)) return Vector2.zero;
+			Cilbox.CilboxHeldStick.Read(hand, self as Cilbox.CilboxProxy);
+			return BasisControllerInputShim.StickOf(hand);
+		}
 		public static bool GetButton(object self, BasisControllerHand hand, BasisControllerButton button) => Cilbox.CilboxInputRequests.Local(self) && BasisControllerInputShim.GetButton(hand, button);
 		public static bool GetButtonDown(object self, BasisControllerHand hand, BasisControllerButton button) => Cilbox.CilboxInputRequests.Local(self) && BasisControllerInputShim.GetButtonDown(hand, button);
 		public static bool GetButtonUp(object self, BasisControllerHand hand, BasisControllerButton button) => Cilbox.CilboxInputRequests.Local(self) && BasisControllerInputShim.GetButtonUp(hand, button);

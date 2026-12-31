@@ -505,6 +505,8 @@ namespace BasisServerHandle
                         BasisNetworkIDDatabase.Reset();
                         BasisNetworkResourceManagement.Reset();
                         BasisNetworkContentShare.Reset(keepPersistentPortals: true);
+                        BasisNetworkImageCache.Reset();
+                        BasisNetworkClipCache.Reset();
                     }
 
                     if (removed)

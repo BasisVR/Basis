@@ -844,6 +844,32 @@ public class BasisDisconnectLifecycleTests
     }
 
     [Fact]
+    public void LastPeerLeaving_LetsSharedPicturesAndClipsFindTheirNewNetworkId()
+    {
+        using var scope = new ServerStaticsScope();
+        InstallServer();
+        NetworkServer.AuthenticatedPeers.Clear();
+        (_, FakeNetPeer peer) = Connected(LifecycleSupport.NextPeerId());
+        NetworkServer.RebuildPeerSnapshot();
+        BasisNetworkImageCache.Reset();
+        BasisNetworkClipCache.Reset();
+        BasisNetworkIDDatabase.UshortNetworkDatabase[BasisNetworkImageCache.ImageManagerIdentifier] = 40;
+        BasisNetworkIDDatabase.UshortNetworkDatabase[BasisNetworkClipCache.ClipShareIdentifier] = 41;
+        Assert.True(BasisNetworkImageCache.IsImageTraffic(40));
+        Assert.True(BasisNetworkClipCache.IsClipTraffic(41));
+
+        BasisServerHandleEvents.HandlePeerDisconnected(peer, Info());
+
+        BasisNetworkIDDatabase.UshortNetworkDatabase[BasisNetworkImageCache.ImageManagerIdentifier] = 3;
+        BasisNetworkIDDatabase.UshortNetworkDatabase[BasisNetworkClipCache.ClipShareIdentifier] = 4;
+        Assert.True(BasisNetworkImageCache.IsImageTraffic(3));
+        Assert.True(BasisNetworkClipCache.IsClipTraffic(4));
+        BasisNetworkIDDatabase.Reset();
+        BasisNetworkImageCache.Reset();
+        BasisNetworkClipCache.Reset();
+    }
+
+    [Fact]
     public void DisconnectBroadcast_NotifiesEveryOtherPeer_WithTheLeaverId()
     {
         using var scope = new ServerStaticsScope();

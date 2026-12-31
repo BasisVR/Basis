@@ -69,6 +69,9 @@ namespace Basis.BasisUI
         private static PanelElementDescriptor _table;
         private static RectTransform _container;
         private static BasisPanelTint.Handle _tint;
+        private static BasisSettingLinkList _links;
+        private static BasisFrameCostSide _linked = BasisFrameCostSide.None;
+        private static readonly List<BasisSettingLinkList.Target> _targets = new List<BasisSettingLinkList.Target>();
         private static TextMeshProUGUI _note;
 
         private static RectTransform _rows;
@@ -106,6 +109,9 @@ namespace Basis.BasisUI
         internal static BasisPerformanceRow WaitRow => _wait;
         internal static BasisPerformanceRow GpuRow => _gpu;
         internal static PanelElementDescriptor HeldCard => _held;
+        internal static BasisSettingLinkList Links => _links;
+        internal static BasisPerformanceRow GpuPart(BasisPerformanceGpuSegment segment) => _gpuParts[(int)segment];
+        internal static BasisPerformanceRow CpuPart(BasisPerformanceCpuSegment segment) => _cpuParts[(int)segment];
         internal static bool Subscribed => _subscribed;
         internal static bool MeasuringParts => _measuringParts;
 
@@ -164,6 +170,9 @@ namespace Basis.BasisUI
                 title.enableAutoSizing = true;
                 title.textWrappingMode = TextWrappingModes.NoWrap;
             }
+
+            _links = BasisSettingLinkList.Create(group.ContentParent, held.DescriptionLabel, SettingsProviderBottleneckLinks.Listed, RebuildLayout);
+            _linked = BasisFrameCostSide.None;
 
             PanelElementDescriptor table = PanelElementDescriptor.CreateNew(
                 PanelElementDescriptor.ElementStyles.Group, group.ContentParent);
@@ -253,6 +262,7 @@ namespace Basis.BasisUI
             _table = null;
             _container = null;
             _tint = null;
+            _links = null;
         }
 
         private static void Subscribe(GameObject section)
@@ -267,6 +277,7 @@ namespace Basis.BasisUI
             _subscribed = true;
             _refreshAt = Time.unscaledTime + FirstRefreshSeconds;
             MeasureParts();
+            ShowLinks();
         }
 
         private static void Unsubscribe()
@@ -361,6 +372,8 @@ namespace Basis.BasisUI
                 ApplyTint(reading.Kind);
                 MarkRows();
                 SettingsProviderBottleneckHints.Show(reading.Kind);
+                ShowLinks();
+                RebuildLayout();
             }
             else if (renderThread != _renderThread && _refreshCount % RefreshesBeforeVerdictChange == 0)
             {
@@ -379,6 +392,49 @@ namespace Basis.BasisUI
             _layoutFrozen = true;
             FreezeHeldLayout();
             RebuildLayout();
+        }
+
+        private static void ShowLinks()
+        {
+            BasisFrameCostSide side = SettingsProviderBottleneckHints.SideFor(Verdict);
+            SettingsProviderBottleneckLinks.Link[] links = SettingsProviderBottleneckLinks.For(side);
+            _targets.Clear();
+            for (int index = 0; index < links.Length; index++)
+            {
+                if (SettingsProviderBottleneckLinks.TryFind(links[index], _container, out BasisSettingLinkList.Target target))
+                {
+                    _targets.Add(target);
+                }
+            }
+            _links.Show(_targets, side == _linked);
+            _targets.Clear();
+            _linked = side;
+            LinkParts();
+        }
+
+        // The setting a row's cost belongs to, named on it while its side is the one that limits.
+        private static void LinkParts()
+        {
+            if (_builtParts)
+            {
+                LinkParts(_cpuParts, SettingsProviderBottleneckLinks.CpuParts, BasisFrameCostSide.Cpu);
+                LinkParts(_gpuParts, SettingsProviderBottleneckLinks.GpuParts, BasisFrameCostSide.Gpu);
+            }
+        }
+
+        private static void LinkParts(BasisPerformanceRow[] rows, SettingsProviderBottleneckLinks.Link[] links, BasisFrameCostSide side)
+        {
+            for (int index = 0; index < rows.Length; index++)
+            {
+                if (side == _linked && links[index] != null && SettingsProviderBottleneckLinks.TryFind(links[index], _container, out BasisSettingLinkList.Target target))
+                {
+                    rows[index].ShowLink(target.Name == rows[index].Text ? BasisLocalization.Get("settings.title") : target.Name, target.Path, target.Go);
+                }
+                else
+                {
+                    rows[index].HideLink();
+                }
+            }
         }
 
         private static void ShowRows(BasisFrameBottleneckReading reading)
@@ -549,6 +605,7 @@ namespace Basis.BasisUI
             {
                 BuildParts(_main, "main", CpuLabels, _cpuParts);
                 BuildParts(_gpu, "gpu", GpuLabels, _gpuParts);
+                LinkParts();
             }
 
             MarkRows();

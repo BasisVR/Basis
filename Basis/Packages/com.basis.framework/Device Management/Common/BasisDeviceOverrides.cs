@@ -348,7 +348,7 @@ namespace Basis.Scripts.Device_Management
                 {
                     data.entries.Add(new OverrideEntry { key = pair.Key, hand = pair.Value.HasHand ? (int)pair.Value.Hand : -1, ignore = (int)pair.Value.Ignore, trackerSmoothing = pair.Value.Smoothing?.Preset, smoothingValues = WriteValues(pair.Value.Smoothing), smoothingTakenOver = pair.Value.TakenOver, bodySmoothing = pair.Value.BodySmoothing });
                 }
-                File.WriteAllText(FilePath, JsonUtility.ToJson(data, true));
+                Basis.Scripts.Common.BasisDataStore.WriteAllTextAtomic(FilePath, JsonUtility.ToJson(data, true));
             }
             catch (Exception exception)
             {

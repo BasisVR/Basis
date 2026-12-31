@@ -92,7 +92,7 @@ public static partial class BasisMirrorSettingsStore
     {
         try
         {
-            File.WriteAllText(SettingsPath, JsonUtility.ToJson(Current, true));
+            Basis.Scripts.Common.BasisDataStore.WriteAllTextAtomic(SettingsPath, JsonUtility.ToJson(Current, true));
         }
         catch (Exception ex)
         {

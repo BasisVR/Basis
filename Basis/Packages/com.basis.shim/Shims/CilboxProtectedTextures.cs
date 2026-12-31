@@ -65,6 +65,7 @@ namespace Cilbox
 		[NoAutoStaticsCleanup] static readonly ConditionalWeakTable<ComputeShader, Dictionary<long, Texture>> bindings = new ConditionalWeakTable<ComputeShader, Dictionary<long, Texture>>();
 		static readonly Dictionary<long, RenderTexture> blankTextures = new Dictionary<long, RenderTexture>();
 		static readonly HashSet<string> warned = new HashSet<string>();
+		static readonly List<int> slots = new List<int>();
 		internal static bool DeniedType(string sType)
 		{
 			for (int i = 0; i < deniedPrefixes.Length; i++)
@@ -166,9 +167,25 @@ namespace Cilbox
 				Debug.LogWarning(message);
 			}
 		}
-		static void Spread(Texture source, RenderTexture destination, bool sampled)
+		static bool Holds(Material material)
 		{
-			if (destination != null && (BasisProtectedTextures.IsProtected(source) || (sampled && BasisProtectedTextures.Showing)))
+			if (material == null || !BasisProtectedTextures.Any)
+			{
+				return false;
+			}
+			material.GetTexturePropertyNameIDs(slots);
+			for (int i = 0; i < slots.Count; i++)
+			{
+				if (BasisProtectedTextures.IsProtected(material.GetTexture(slots[i])))
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+		static void Spread(Texture source, RenderTexture destination, bool sampled, Material material = null)
+		{
+			if (destination != null && (BasisProtectedTextures.IsProtected(source) || (sampled && (BasisProtectedTextures.Showing || Holds(material)))))
 			{
 				BasisProtectedTextures.Protect(destination);
 			}
@@ -281,35 +298,35 @@ namespace Cilbox
 		static void Graphics_Blit(Texture source, RenderTexture dest, Material mat)
 		{
 			Graphics.Blit(source, dest, mat);
-			Spread(source, dest, true);
+			Spread(source, dest, true, mat);
 		}
 		static void Graphics_Blit(Texture source, Material mat)
 		{
 			RenderTexture dest = RenderTexture.active;
 			Graphics.Blit(source, mat);
-			Spread(source, dest, true);
+			Spread(source, dest, true, mat);
 		}
 		static void Graphics_Blit(Texture source, RenderTexture dest, Material mat, int pass)
 		{
 			Graphics.Blit(source, dest, mat, pass);
-			Spread(source, dest, true);
+			Spread(source, dest, true, mat);
 		}
 		static void Graphics_Blit(Texture source, RenderTexture dest, Material mat, int pass, int destDepthSlice)
 		{
 			Graphics.Blit(source, dest, mat, pass, destDepthSlice);
-			Spread(source, dest, true);
+			Spread(source, dest, true, mat);
 		}
 		static void Graphics_Blit(Texture source, Material mat, int pass)
 		{
 			RenderTexture dest = RenderTexture.active;
 			Graphics.Blit(source, mat, pass);
-			Spread(source, dest, true);
+			Spread(source, dest, true, mat);
 		}
 		static void Graphics_Blit(Texture source, Material mat, int pass, int destDepthSlice)
 		{
 			RenderTexture dest = RenderTexture.active;
 			Graphics.Blit(source, mat, pass, destDepthSlice);
-			Spread(source, dest, true);
+			Spread(source, dest, true, mat);
 		}
 		static AsyncGPUReadbackRequest AsyncGPUReadback_Request(ComputeBuffer src, Action<AsyncGPUReadbackRequest> callback) => AsyncGPUReadback.Request(src, callback);
 		static AsyncGPUReadbackRequest AsyncGPUReadback_Request(ComputeBuffer src, int size, int offset, Action<AsyncGPUReadbackRequest> callback) => AsyncGPUReadback.Request(src, size, offset, callback);

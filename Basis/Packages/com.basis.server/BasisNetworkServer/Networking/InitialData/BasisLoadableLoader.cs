@@ -35,7 +35,7 @@ namespace BasisNetworking.InitialData
                 for (int index = 0; index < configurations.Length; index++)
                 {
                     BasisLoadableConfiguration config = configurations[index];
-                    BNL.Log($"CombinedURL: {config.CombinedURL}, LoadAssetPassword: {config.UnlockPassword}");
+                    BNL.Log($"CombinedURL: {config.CombinedURL}");
                     LocalLoadResource LLR = FromBasisLoadableConfiguration(config);
                     if(string.IsNullOrEmpty(LLR.LoadedNetID))
                     {
@@ -66,7 +66,7 @@ namespace BasisNetworking.InitialData
             {
                 Mode = config.Mode,
                 LoadedNetID = config.LoadedNetID,
-                UnlockPassword = config.UnlockPassword,
+                UnlockPassword = BasisNetworkResourceDisk.SecretFromFile(config.UnlockPassword),
                 CombinedURL = config.CombinedURL,
                 PositionX = config.PositionX,
                 PositionY = config.PositionY,

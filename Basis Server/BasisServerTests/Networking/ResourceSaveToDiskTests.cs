@@ -108,6 +108,37 @@ public class ResourceSaveToDiskTests : IDisposable
     }
 
     [Fact]
+    public void Save_KeepsTheKeysOfContentWithoutAPassword()
+    {
+        (FakeNetPeer admin, string adminUuid) = NewPeer(true);
+        string id = Spawn(adminUuid);
+        byte[] grant = new byte[2 + BasisContentKeyProtocol.GrantEntryBytes];
+        grant[0] = 1;
+        grant[5] = 77;
+        string token = BasisContentKeyProtocol.Token(grant);
+        LocalLoadResource resource = BasisNetworkResourceManagement.UshortNetworkDatabase[id];
+        resource.UnlockPassword = token;
+        BasisNetworkResourceManagement.UshortNetworkDatabase[id] = resource;
+
+        Request(admin, id, ModifyResource.OpSaveToDisk);
+
+        Assert.True(BasisNetworkResourceDisk.IsSaved(id));
+        BasisLoadableConfiguration saved = Assert.Single(BasisLoadableConfiguration.LoadAllFromFolder(folder, out _));
+        Assert.Equal(token, BasisLoadableLoader.FromBasisLoadableConfiguration(saved).UnlockPassword);
+        Assert.Empty(Directory.GetFiles(folder, "*.tmp"));
+    }
+
+    [Theory]
+    [InlineData("pw")]
+    [InlineData("")]
+    [InlineData("basis-keys")]
+    public void Save_LeavesAPlainPasswordAsItIs(string password)
+    {
+        Assert.Equal(password, BasisNetworkResourceDisk.SecretToFile(password));
+        Assert.Equal(password, BasisNetworkResourceDisk.SecretFromFile(password));
+    }
+
+    [Fact]
     public void Save_WithoutPermission_IsRefused()
     {
         (FakeNetPeer player, string uuid) = NewPeer(false);

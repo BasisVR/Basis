@@ -533,7 +533,7 @@ namespace Basis.BasisUI
         public const float GI_SPECULAR_FADE_DISTANCE_MAX = 256f;
         // What the ray traced bounce comes from: Avatars, World, World And Avatars or Avatar Glow. The world
         // stays in the acceleration structure for the avatar choices, because walls still block their light.
-        public static BasisSettingsBinding<string> GlobalIlluminationLayers = new("globalilluminationlayers", new BasisPlatformDefault<string>("World And Avatars"));
+        public static BasisSettingsBinding<string> GlobalIlluminationLayers = new("globalilluminationlayers", new BasisPlatformDefault<string>("Avatar Glow"));
 
         // The tracing internals, exposed so a look problem can be found by moving the thing that causes it
         // rather than by rebuilding. Every one of these was a constant in the shader or the pass until it

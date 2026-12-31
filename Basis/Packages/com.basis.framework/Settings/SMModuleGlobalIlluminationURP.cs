@@ -1069,8 +1069,11 @@ public partial class SMModuleGlobalIlluminationURP : BasisSettingsBase
         target.worldLevels = Mathf.RoundToInt(Mathf.Clamp(state.WorldLevels, BasisSettingsDefaults.GI_WORLD_LEVELS_MIN, BasisSettingsDefaults.GI_WORLD_LEVELS_MAX));
         target.worldVoxelSize = Mathf.Clamp(state.WorldVoxelSize, BasisSettingsDefaults.GI_WORLD_VOXEL_SIZE_MIN, BasisSettingsDefaults.GI_WORLD_VOXEL_SIZE_MAX);
         target.rayTracedSkinnedMeshes = state.SkinnedMeshes;
-        target.rayTracedLayerMask = ReadLayers(state.Layers);
-        target.avatarGlowOnly = ReadAvatarGlowOnly(state.Layers);
+        // Only traced light can come from the glow alone; the other modes keep bouncing the whole room.
+        bool traced = target.IsRayTraced() || target.IsExternal();
+        string layers = !traced && ReadAvatarGlowOnly(state.Layers) ? LayersOptions[2] : state.Layers;
+        target.rayTracedLayerMask = ReadLayers(layers);
+        target.avatarGlowOnly = ReadAvatarGlowOnly(layers);
 
         // Independent of Mode by design (see BasisGlobalIlluminationSettings.specular) - a reflection is
         // Mode still decides the backend: Ray Traced walks the shared acceleration structure, Screen

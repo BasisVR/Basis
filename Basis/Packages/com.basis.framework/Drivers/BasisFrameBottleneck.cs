@@ -195,14 +195,16 @@ namespace Basis.Scripts.Drivers
                 return BasisFrameBottleneckKind.FrameCap;
             }
 
+            // The main and the render thread work at the same time: the longer one holds the frame.
+            double cpuMs = System.Math.Max(reading.CpuBusyMs, reading.RenderThreadMs);
             double gpuGate = previous == BasisFrameBottleneckKind.Gpu ? DominanceReleaseRatio : DominanceRatio;
-            if (reading.GpuMs > reading.CpuBusyMs * gpuGate)
+            if (reading.GpuMs > cpuMs * gpuGate)
             {
                 return BasisFrameBottleneckKind.Gpu;
             }
 
             double cpuGate = previous == BasisFrameBottleneckKind.Cpu ? DominanceReleaseRatio : DominanceRatio;
-            if (reading.CpuBusyMs > reading.GpuMs * cpuGate)
+            if (cpuMs > reading.GpuMs * cpuGate)
             {
                 return BasisFrameBottleneckKind.Cpu;
             }

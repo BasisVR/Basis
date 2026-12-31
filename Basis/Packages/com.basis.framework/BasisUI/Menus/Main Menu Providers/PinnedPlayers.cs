@@ -81,7 +81,7 @@ namespace Basis.BasisUI
                 PinnedData data = new PinnedData();
                 data.uuids.AddRange(_pinned);
                 string json = JsonUtility.ToJson(data, true);
-                File.WriteAllText(FilePath, json);
+                Basis.Scripts.Common.BasisDataStore.WriteAllTextAtomic(FilePath, json);
             }
             catch (Exception e)
             {

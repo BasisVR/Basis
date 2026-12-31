@@ -66,6 +66,9 @@ namespace Basis.Scripts.Networking.Sync
         private BasisSyncHandle _scaleUniform = BasisSyncHandle.Invalid;
         private bool _rotEuler;
         private bool _originalKinematic;
+        private bool _poseRests;
+        private Vector3 _askedPosition, _restPosition;
+        private Quaternion _askedRotation, _restRotation;
 
         private void Reset()
         {
@@ -213,6 +216,8 @@ namespace Basis.Scripts.Networking.Sync
 
             Vector3 p = Body.position;
             Quaternion r = Body.rotation;
+            Vector3 bodyPosition = p;
+            Quaternion bodyRotation = r;
             bool hasSyncedPosition = _posX.IsValid;
             bool hasSyncedRotation = _rotQuat.IsValid || _rotQw.IsValid || _rotEuler;
 
@@ -248,8 +253,18 @@ namespace Basis.Scripts.Networking.Sync
             if (DriveRemoteKinematic)
             {
                 if (!Body.isKinematic) Body.isKinematic = true;
-                Body.position = p;
-                Body.rotation = r;
+                // The pose read back can differ in its last bits from the one asked for: it rests once both stay the same.
+                bool same = p.Equals(_askedPosition) && r.Equals(_askedRotation);
+                if (!same || !_poseRests || !bodyPosition.Equals(_restPosition) || !bodyRotation.Equals(_restRotation))
+                {
+                    Body.position = p;
+                    Body.rotation = r;
+                }
+                _poseRests = same;
+                _askedPosition = p;
+                _askedRotation = r;
+                _restPosition = bodyPosition;
+                _restRotation = bodyRotation;
             }
             else
             {
@@ -270,10 +285,14 @@ namespace Basis.Scripts.Networking.Sync
             else if (_scaleX.IsValid || _scaleY.IsValid || _scaleZ.IsValid)
             {
                 Vector3 s = Body.transform.localScale;
+                Vector3 bodyScale = s;
                 if (_scaleX.IsValid) s.x = GetFloat(_scaleX);
                 if (_scaleY.IsValid) s.y = GetFloat(_scaleY);
                 if (_scaleZ.IsValid) s.z = GetFloat(_scaleZ);
-                Body.transform.localScale = s;
+                if (!s.Equals(bodyScale))
+                {
+                    Body.transform.localScale = s;
+                }
             }
         }
 

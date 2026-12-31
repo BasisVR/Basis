@@ -694,7 +694,7 @@ public static partial class BasisActionDriver
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void SetMovementSpeedMultiplierFromPrimary2DAxis(ref BasisInputState current, ref BasisInputState last)
     {
-        Vector2 axis = LocomotionAxis(current.Primary2DAxisDeadZoned);
+        Vector2 axis = LocomotionAxis(current.Primary2DAxisDeadZoned, current.Primary2DAxisRaw);
         float largestValue = Mathf.Abs(axis.x) > Mathf.Abs(axis.y) ? axis.x : axis.y;
         var controller = BasisLocalPlayer.Instance.LocalCharacterDriver;
         controller.SetMovementSpeedMultiplier(largestValue);
@@ -709,7 +709,7 @@ public static partial class BasisActionDriver
     public static void SetMovementVectorFromPrimary2DAxis(ref BasisInputState current, ref BasisInputState last)
     {
         BasisLocalCharacterDriver controller = BasisLocalPlayer.Instance.LocalCharacterDriver;
-        controller.SetMovementVector(LocomotionAxis(current.Primary2DAxisDeadZoned));
+        controller.SetMovementVector(LocomotionAxis(current.Primary2DAxisDeadZoned, current.Primary2DAxisRaw));
     }
 
     /// <summary>
@@ -803,7 +803,7 @@ public static partial class BasisActionDriver
     public static void RotateFromPrimary2DAxis(ref BasisInputState current, ref BasisInputState last)
     {
         var driver = BasisLocalPlayer.Instance.LocalCharacterDriver;
-        driver.Rotation = LocomotionAxis(current.Primary2DAxisButterfly);
+        driver.Rotation = LocomotionAxis(current.Primary2DAxisButterfly, current.Primary2DAxisRaw);
     }
 
     /// <summary>
@@ -837,7 +837,7 @@ public static partial class BasisActionDriver
     {
         bool overUI = BasisOneHanded.PointsAtUI(role);
         BasisInputModuleHandler module = BasisInputModuleHandler.Instance;
-        OneHandedLocomotion(LocomotionAxis(current.Primary2DAxisRaw), overUI, module != null && module.HasHoverONInput);
+        OneHandedLocomotion(LocomotionAxis(current.Primary2DAxisRaw, current.Primary2DAxisRaw), overUI, module != null && module.HasHoverONInput);
         JumpOnPrimaryButton(ref current, ref last);
         DescendOnGripButton(ref current, ref last);
         ToggleHamburgerOnSecondaryRelease(ref current, ref last);
@@ -894,25 +894,25 @@ public static partial class BasisActionDriver
     private static BasisBoneTrackedRole s_DispatchRole;
 
     /// <summary>
-    /// Stick input for the role being dispatched, dropped entirely while that hand's stick is
-    /// driving a settings slider (<see cref="Basis.BasisUI.BasisPanelJoystickBind"/>). Tuning a
-    /// value must not also move the player.
+    /// Stick input for the role being dispatched, without the pushes that drive a slider
+    /// (<see cref="Basis.BasisUI.BasisPanelJoystickBind"/>). Tuning a value must not also move the
+    /// player.
     ///
-    /// <para>Forward/back alone was not enough. A thumbstick pushed forward is never pushed
-    /// exactly forward, and the sideways part that survived still reached
-    /// <see cref="BasisLocalCharacterDriver.MovementVector"/>.x to strafe and
-    /// <see cref="BasisLocalCharacterDriver.Rotation"/>.x to snap-turn — turning was never
-    /// suppressed at all, since it reads the axis this kept. It also left
+    /// <para>A push belongs to the direction it starts in until the stick is back at centre. A
+    /// thumbstick pushed forward is never pushed exactly forward, and dropping forward/back alone
+    /// let the sideways part reach <see cref="BasisLocalCharacterDriver.MovementVector"/>.x to
+    /// strafe and <see cref="BasisLocalCharacterDriver.Rotation"/>.x to snap-turn. It also left
     /// <see cref="BasisLocalCharacterDriver.IsLocomoting"/> true for the whole sweep, which is
     /// what unplants the feet.</para>
     ///
-    /// <para>Only the bound hand goes quiet. The other stick keeps whatever it was doing, so a
-    /// bind costs locomotion on the hand that was given away and nothing else.</para>
+    /// <para>A push in a direction that no slider has still walks or turns, and the other hand
+    /// keeps whatever it was doing.</para>
     /// </summary>
+    /// <param name="raw">The same stick before any deadzone.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static Vector2 LocomotionAxis(Vector2 axis)
+    private static Vector2 LocomotionAxis(Vector2 axis, Vector2 raw)
     {
-        return Basis.BasisUI.BasisPanelJoystickBind.CapturesStick(s_DispatchRole) ? Vector2.zero : axis;
+        return Basis.BasisUI.BasisPanelJoystickBind.LeftOver(s_DispatchRole, axis, raw);
     }
 
     /// <summary>

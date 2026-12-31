@@ -1,6 +1,7 @@
 using Unity.Scripting.LifecycleManagement;
 using System;
 using Basis.BTween;
+using Basis.Scripts.Device_Management;
 using Basis.Scripts.Networking.NetworkedAvatar;
 using UnityEngine;
 
@@ -288,18 +289,28 @@ namespace Basis.BasisUI
         // in the pre-connect flow the pending connection resumes once the dialogue is closed.
         private static void ShowDisabledHint(Action continueConnect)
         {
+            BasisMenuDialoguePanel hint = null;
             if (BasisMainMenu.Instance != null)
             {
+                BasisMenuDialoguePanel open = BasisMainMenu.Instance.Dialogue;
                 BasisMainMenu.Instance.OpenDialogue(
                     BasisLocalization.Get("settings.highPlayerCap.disabled.title"),
                     BasisLocalization.Get("settings.highPlayerCap.disabled.body"),
                     BasisLocalization.Get("ui.ok"),
-                    _ => continueConnect?.Invoke());
+                    _ => { });
+                hint = BasisMainMenu.Instance.Dialogue != open ? BasisMainMenu.Instance.Dialogue : null;
             }
-            else
+            if (continueConnect == null)
             {
-                continueConnect?.Invoke();
+                return;
             }
+            if (hint == null)
+            {
+                continueConnect.Invoke();
+                return;
+            }
+            hint.CaptureOnClose = false;
+            hint.OnInstanceReleased += () => BasisDeviceManagement.EnqueueOnMainThread(continueConnect);
         }
     }
 }

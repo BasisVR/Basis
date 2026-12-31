@@ -1,4 +1,5 @@
 using Unity.Scripting.LifecycleManagement;
+using Basis.BasisUI;
 using Basis.Scripts.BasisSdk.Players;
 using Basis.Scripts.Device_Management;
 using Basis.Scripts.Device_Management.Devices;
@@ -156,6 +157,8 @@ namespace Basis.Scripts.BasisSdk.Interactions
             }
             PointerAssets?.Release();
             PointerAssets = null;
+            BasisPanelJoystickBind.Held(BasisBoneTrackedRole.LeftHand).GiveBack();
+            BasisPanelJoystickBind.Held(BasisBoneTrackedRole.RightHand).GiveBack();
 
             _directTouch?.Shutdown();
             _directTouch = null;
@@ -374,6 +377,8 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 }
             }
 
+            BasisPanelJoystickBind.TickHeld();
+
             // Poll direct finger touch for VR UI
             _directTouch?.Poll(InteractInputs);
 
@@ -385,6 +390,22 @@ namespace Basis.Scripts.BasisSdk.Interactions
 #if UNITY_EDITOR
             UnityEngine.Profiling.Profiler.EndSample();
 #endif
+        }
+
+        /// <summary>Where this input meets its target.</summary>
+        public static bool TryGetTargetPoint(BasisInput input, out Vector3 point)
+        {
+            BasisInteractInput[] inputs = Instance != null ? Instance.InteractInputs : null;
+            for (int index = 0; inputs != null && index < inputs.Length; index++)
+            {
+                if (ReferenceEquals(inputs[index].input, input))
+                {
+                    point = inputs[index].targetPoint;
+                    return true;
+                }
+            }
+            point = default;
+            return false;
         }
 
         /// <summary>The curve this input's motion is putting in its beam, or null.</summary>

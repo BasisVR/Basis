@@ -145,6 +145,74 @@ namespace Basis.BasisUI
             }
         }
 
+        /// <summary>The player opened a section. If its header is lit, that goes on to the first of the settings it is lit for.</summary>
+        internal static void HeaderOpened(PanelSectionToggle section)
+        {
+            if (_shown == BasisFrameCostSide.None || !TryGetLit(section.Descriptor, out PanelElementDescriptor page))
+            {
+                return;
+            }
+
+            PanelComponent row = FirstLit(section);
+            if (row != null)
+            {
+                SettingsProviderBottleneckLinks.Reveal(page.ContentParent, candidate => ReferenceEquals(candidate, row));
+            }
+        }
+
+        private static bool TryGetLit(PanelElementDescriptor element, out PanelElementDescriptor page)
+        {
+            for (int index = 0; index < Lit.Count; index++)
+            {
+                if (ReferenceEquals(Lit[index].Element, element) && (Lit[index].Side & _shown) != 0)
+                {
+                    page = Lit[index].Page;
+                    return page != null;
+                }
+            }
+            page = null;
+            return false;
+        }
+
+        private static PanelComponent FirstLit(PanelSectionToggle section)
+        {
+            // The first lit row may be one of those that would only come over the next frames.
+            while (section.BuildDeferredContent())
+            {
+            }
+
+            List<Transform> boxes = new();
+            List<PanelSectionToggle> nested = new();
+            section.GetContentContainers(boxes);
+            for (int box = 0; box < boxes.Count; box++)
+            {
+                PanelComponent[] rows = boxes[box].GetComponentsInChildren<PanelComponent>(true);
+                for (int index = 0; index < rows.Length; index++)
+                {
+                    PanelComponent row = rows[index];
+                    if (!row.gameObject.activeSelf || !ReferenceEquals(PanelSectionToggle.GetOwningSection(row.transform), section) || !TryGetLit(row.Descriptor, out _))
+                    {
+                        continue;
+                    }
+                    if (row is PanelSectionToggle inner)
+                    {
+                        nested.Add(inner);
+                    }
+                    else if (row.IsInteractable)
+                    {
+                        return row;
+                    }
+                }
+            }
+
+            PanelComponent found = null;
+            for (int index = 0; index < nested.Count && found == null; index++)
+            {
+                found = FirstLit(nested[index]);
+            }
+            return found;
+        }
+
         public static void Release(PanelElementDescriptor page)
         {
             if (page == null)

@@ -41,7 +41,6 @@ namespace Basis.Tests
             SetField(typeof(BasisDataStoreItemKeys), "keys", new BasisDataStoreItemKeys.ItemKeys { Data = Array.Empty<BasisDataStoreItemKeys.ItemKey>() });
             SetField(typeof(BasisDataStoreItemFolders), "folders", new BasisDataStoreItemFolders.ItemFolders { Data = Array.Empty<BasisDataStoreItemFolders.ItemFolder>() });
             good = JsonUtility.ToJson(new Wrapper { Value = new BasisDataStoreItemKeys.ItemKeys { Data = new[] { Key("https://example.com/mine.BEE") } } });
-            LogAssert.ignoreFailingMessages = true;
         }
 
         [TearDown]
@@ -74,6 +73,7 @@ namespace Basis.Tests
         [UnityTest]
         public IEnumerator FailedRead_NeverOverwritesTheLibrary()
         {
+            LogAssert.ignoreFailingMessages = true;
             File.WriteAllText(keyPath, good);
             using (new FileStream(keyPath, FileMode.Open, FileAccess.Read, FileShare.None))
             {
@@ -89,6 +89,7 @@ namespace Basis.Tests
         [UnityTest]
         public IEnumerator FailedRead_ShowsTheBackupWithoutSavingIt()
         {
+            LogAssert.ignoreFailingMessages = true;
             File.WriteAllText(keyPath, good);
             File.WriteAllText(keyPath + ".bak", good.Replace("mine", "older"));
             using (new FileStream(keyPath, FileMode.Open, FileAccess.Read, FileShare.None))
@@ -102,6 +103,7 @@ namespace Basis.Tests
         [UnityTest]
         public IEnumerator CorruptFile_IsKeptBeforeAnythingReplacesIt()
         {
+            LogAssert.ignoreFailingMessages = true;
             File.WriteAllText(keyPath, Bad);
             yield return Wait(BasisDataStoreItemKeys.LoadKeys());
             string kept = Directory.GetFiles(dir, "ItemKeyStore.json.corrupt_*").Single();
@@ -112,6 +114,7 @@ namespace Basis.Tests
         [UnityTest]
         public IEnumerator CorruptFile_RestoresFromBackup()
         {
+            LogAssert.ignoreFailingMessages = true;
             File.WriteAllText(keyPath, Bad);
             File.WriteAllText(keyPath + ".bak", good);
             yield return Wait(BasisDataStoreItemKeys.LoadKeys());
@@ -122,6 +125,7 @@ namespace Basis.Tests
         [UnityTest]
         public IEnumerator HealthyFile_StillSavesChanges()
         {
+            LogAssert.ignoreFailingMessages = true;
             File.WriteAllText(keyPath, good);
             yield return Wait(BasisDataStoreItemKeys.LoadKeys());
             yield return Wait(BasisDataStoreItemKeys.AddNewKey(Key("https://example.com/later.BEE")));
@@ -134,6 +138,7 @@ namespace Basis.Tests
         [UnityTest]
         public IEnumerator Folders_FailedReadNeverOverwrites()
         {
+            LogAssert.ignoreFailingMessages = true;
             const string folders = "{\"Value\":{\"Data\":[{\"Id\":\"0123456789abcdef0123456789abcdef\",\"Name\":\"Mine\",\"CreatedUtcTicks\":1,\"Items\":[]}]}}";
             File.WriteAllText(folderPath, folders);
             using (new FileStream(folderPath, FileMode.Open, FileAccess.Read, FileShare.None))
@@ -147,6 +152,7 @@ namespace Basis.Tests
         [UnityTest]
         public IEnumerator Folders_CorruptFileIsKept()
         {
+            LogAssert.ignoreFailingMessages = true;
             File.WriteAllText(folderPath, Bad);
             yield return Wait(BasisDataStoreItemFolders.EnsureLoaded());
             yield return Wait(BasisDataStoreItemFolders.CreateFolder("Later"));

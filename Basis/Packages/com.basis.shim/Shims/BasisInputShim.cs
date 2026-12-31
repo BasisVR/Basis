@@ -12,6 +12,7 @@ using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.Utilities;
 
 namespace Basis.Shims
 {
@@ -98,6 +99,8 @@ namespace Cilbox
 		internal const int GateFocus = 0, GatePointer = 1, GateHand = 2;
 		internal int kind, code, gate, index;
 		internal string path;
+		/// <summary>The hand whose thumbstick this reads, or -1.</summary>
+		internal int stickHand = -1;
 		internal InputControl<float> control;
 		internal bool isButton, held, waitRelease;
 		internal float value;
@@ -360,6 +363,7 @@ namespace Cilbox
 			for (int i = 0; i < channels.Count; i++)
 			{
 				CilboxInputChannel channel = channels[i];
+				for (int s = 0; channel.stickHand >= 0 && s < channel.leases.Count; s++) CilboxHeldStick.Read((BasisControllerHand)channel.stickHand, channel.leases[s].owner);
 				bool blocked = channel.gate == CilboxInputChannel.GateFocus ? focusBlocked : channel.gate == CilboxInputChannel.GatePointer ? pointerBlocked : handBlocked;
 				float raw = 0f;
 				if (blocked)
@@ -471,9 +475,17 @@ namespace Cilbox
 				default: return 0f;
 			}
 		}
+		/// <summary>Whether a control is a direction of a tracked controller's stick.</summary>
+		private static int StickHandOf(InputControl control)
+		{
+			if (!(control?.parent is Vector2Control)) return -1;
+			if (control.device.usages.Contains(UnityEngine.InputSystem.CommonUsages.LeftHand)) return (int)BasisControllerHand.Left;
+			return control.device.usages.Contains(UnityEngine.InputSystem.CommonUsages.RightHand) ? (int)BasisControllerHand.Right : -1;
+		}
 		private static void Bind(CilboxInputChannel channel)
 		{
 			channel.control = null;
+			channel.stickHand = -1;
 			switch (channel.kind)
 			{
 				case CilboxInputChannel.KindKey:
@@ -502,6 +514,7 @@ namespace Cilbox
 				case CilboxInputChannel.KindHandAxis:
 					channel.gate = CilboxInputChannel.GateHand;
 					channel.isButton = (channel.code & 0xFF) == (int)BasisInputControllerAxis.Trigger;
+					if ((channel.code & 0xFF) == (int)BasisInputControllerAxis.StickX || (channel.code & 0xFF) == (int)BasisInputControllerAxis.StickY) channel.stickHand = channel.code >> 8;
 					break;
 				case CilboxInputChannel.KindPath:
 					InputControl found = null;
@@ -515,6 +528,7 @@ namespace Cilbox
 					}
 					channel.control = found as InputControl<float>;
 					channel.isButton = found is ButtonControl;
+					channel.stickHand = StickHandOf(found);
 					channel.gate = found != null && found.device is Mouse ? CilboxInputChannel.GatePointer : CilboxInputChannel.GateFocus;
 					break;
 			}

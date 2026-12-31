@@ -138,7 +138,7 @@ namespace Basis.BasisUI
             {
                 SavedApprovals data = new SavedApprovals();
                 data.approvals.AddRange(remembered);
-                File.WriteAllText(FilePath, JsonUtility.ToJson(data, true));
+                Basis.Scripts.Common.BasisDataStore.WriteAllTextAtomic(FilePath, JsonUtility.ToJson(data, true));
             }
             catch (Exception e)
             {

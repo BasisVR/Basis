@@ -354,7 +354,7 @@ namespace Basis.BasisUI
                     Directory.CreateDirectory(folder);
                 }
                 SpawnAnchorFile file = new SpawnAnchorFile { Anchors = Anchors.ToArray(), SelectedIndex = SelectedIndex };
-                File.WriteAllText(resolved, JsonUtility.ToJson(file, true));
+                Basis.Scripts.Common.BasisDataStore.WriteAllTextAtomic(resolved, JsonUtility.ToJson(file, true));
                 return true;
             }
             catch (Exception e)

@@ -82,6 +82,7 @@ namespace Basis.Scripts.Common
             }
         }
         public static bool IsProtected(Texture texture) => texture != null && held.Contains(texture);
+        public static bool Any => held.Count > 0;
         public static bool Showing
         {
             get

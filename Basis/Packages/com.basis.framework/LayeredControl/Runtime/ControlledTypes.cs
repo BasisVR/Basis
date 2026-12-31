@@ -206,7 +206,12 @@ namespace Basis.Scripts.LayeredControl
         }
 
         /// True if this holds the same type and value as other.
-        public bool Matches(in LayeredValue other) => ToLayered().Equals(other);
+        public bool Matches(in LayeredValue other)
+        {
+            // Most layers are floats: they are compared without making a LayeredValue.
+            if (type == ControlValueType.Float) return other.Type == ControlValueType.Float && other.Number.Equals((double)floatValue);
+            return ToLayered().Equals(other);
+        }
 
         /// Sets this ControlValue to a LayeredValue, in place.
         public void Store(in LayeredValue value)
@@ -327,9 +332,16 @@ namespace Basis.Scripts.LayeredControl
 
             if (newType == ControlledOverrideType.Single)
             {
-                var newValue = o?.value != null ? o.value.ToLayered() : LayeredValue.Null;
-                if (!newValue.Equals(value)) valueChanged = true;
-                value = newValue;
+                if (o?.value == null)
+                {
+                    if (!value.IsNull) valueChanged = true;
+                    value = LayeredValue.Null;
+                }
+                else if (!o.value.Matches(value))
+                {
+                    valueChanged = true;
+                    value = o.value.ToLayered();
+                }
                 items = null;
                 dirty = false;
                 return valueChanged;

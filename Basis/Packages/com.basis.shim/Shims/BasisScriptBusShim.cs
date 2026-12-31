@@ -1120,6 +1120,7 @@ namespace Cilbox
 			{
 				Debug.LogException(e);
 			}
+			Basis.Scripts.Common.BasisProtectedTextures.Follow(source, copy);
 			mirror.Seen = source.updateCount;
 			mirror.Fresh = true;
 		}
@@ -1139,9 +1140,10 @@ namespace Cilbox
 			long pixels = 0;
 			int count = mirrors.Count;
 			if (mirrorCursor >= count) mirrorCursor = 0;
+			int start = mirrorCursor;
 			for (int n = 0; n < count && pixels < MaxCopyPixelsPerTick; n++)
 			{
-				int index = (mirrorCursor + n) % count;
+				int index = (start + n) % count;
 				if (index >= mirrors.Count) break;
 				Mirror mirror = mirrors[index];
 				if (mirror.Copy == null || !Live(mirror.Share) || !Live(mirror.For)) continue;

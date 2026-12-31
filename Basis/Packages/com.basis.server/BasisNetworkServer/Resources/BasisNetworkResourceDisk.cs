@@ -158,7 +158,7 @@ public static class BasisNetworkResourceDisk
     {
         Mode = resource.Mode,
         LoadedNetID = resource.LoadedNetID,
-        UnlockPassword = Basis.Network.Server.Generic.BasisContentKeyRelay.SecretFor(resource) ?? string.Empty,
+        UnlockPassword = SecretToFile(Basis.Network.Server.Generic.BasisContentKeyRelay.SecretFor(resource)),
         CombinedURL = resource.CombinedURL ?? string.Empty,
         PositionX = resource.PositionX, PositionY = resource.PositionY, PositionZ = resource.PositionZ,
         QuaternionX = resource.QuaternionX, QuaternionY = resource.QuaternionY, QuaternionZ = resource.QuaternionZ, QuaternionW = resource.QuaternionW,
@@ -168,6 +168,11 @@ public static class BasisNetworkResourceDisk
         Static = resource.Static,
         StaticAdminLocked = resource.StaticAdminLocked,
     };
+
+    /// <summary>XML cannot hold the control character a key token starts with, so the file has the token without it.</summary>
+    public static string SecretToFile(string secret) => BasisContentKeyProtocol.IsToken(secret) ? secret.Substring(1) : secret ?? string.Empty;
+
+    public static string SecretFromFile(string text) => text != null && string.CompareOrdinal(text, 0, BasisContentKeyProtocol.GrantPrefix, 1, BasisContentKeyProtocol.GrantPrefix.Length - 1) == 0 ? BasisContentKeyProtocol.GrantPrefix[0] + text : text;
 
     /// <summary>Net ids come from clients, so only safe characters reach the file name; anything else is hashed.</summary>
     public static string FileNameFor(string loadedNetId)

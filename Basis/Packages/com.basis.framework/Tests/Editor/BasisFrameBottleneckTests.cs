@@ -66,6 +66,26 @@ namespace Basis.Tests.Rendering
         }
 
         [Test]
+        public void RenderThreadOutrunningTheOthers_ReadsCpuLimited()
+        {
+            BasisFrameBottleneckReading reading = new BasisFrameBottleneckReading
+            {
+                FrameMs = 12.5, MainThreadMs = 5.0, RenderThreadMs = 12.0, CpuBusyMs = 5.0, GpuMs = 8.0, HasGpuTiming = true
+            };
+            Assert.AreEqual(BasisFrameBottleneckKind.Cpu, BasisFrameBottleneck.Classify(reading, true));
+        }
+
+        [Test]
+        public void ThreadsThatTogetherOutrunTheGpu_StillReadGpuLimited()
+        {
+            BasisFrameBottleneckReading reading = new BasisFrameBottleneckReading
+            {
+                FrameMs = 8.2, MainThreadMs = 4.0, RenderThreadMs = 5.0, CpuBusyMs = 4.0, GpuMs = 8.0, HasGpuTiming = true
+            };
+            Assert.AreEqual(BasisFrameBottleneckKind.Gpu, BasisFrameBottleneck.Classify(reading, true));
+        }
+
+        [Test]
         public void SidesWithinTheDominanceRatio_ReadBalanced()
         {
             Assert.That(Classify(Reading(frameMs: 20.0, mainMs: 20.0, presentWaitMs: 1.0, gpuMs: 19.5)),

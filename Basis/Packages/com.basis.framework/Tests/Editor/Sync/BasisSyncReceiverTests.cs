@@ -239,5 +239,41 @@ namespace Basis.Tests.Sync
             int consumed = buffered0 - r.BufferedFrameCount;
             Assert.Greater(consumed, 10, "an over-buffered receiver catches up faster than the 1x playback rate");
         }
+
+        [Test]
+        public void Receiver_KeyframeOutsideTheWindow_IsTakenAfterSilence()
+        {
+            var (s, v) = Single(BasisSyncFieldType.Float);
+            var r = new BasisSyncReceiver(s);
+            v.Cont[0] = 1f; FeedKeyframe(r, s, v, 10); r.Advance(Dt);
+
+            v.Cont[0] = 2f; FeedKeyframe(r, s, v, 150); r.Advance(Dt);
+            Assert.AreEqual(1f, r.NextValues.Cont[0], 1e-3f, "without a silence the packet counts as an old one");
+
+            Advance(r, (int)(BasisSyncReceiver.ResyncSilenceSeconds / Dt) + 2);
+            v.Cont[0] = 3f; FeedDelta(r, s, v, 151, new[] { 0 }); r.Advance(Dt);
+            Assert.AreEqual(1f, r.NextValues.Cont[0], 1e-3f, "a delta cannot start over");
+
+            v.Cont[0] = 4f; FeedKeyframe(r, s, v, 152); r.Advance(Dt);
+            Assert.AreEqual(4f, r.CurrentValues.Cont[0], 1e-3f, "the keyframe starts over and is shown at once");
+
+            v.Cont[0] = 5f; FeedDelta(r, s, v, 153, new[] { 0 }); r.Advance(Dt);
+            Assert.AreEqual(5f, r.NextValues.Cont[0], 1e-3f, "the stream goes on from there");
+        }
+
+        [Test]
+        public void Receiver_RefusedPacket_LeavesTheValuesAlone()
+        {
+            var s = Schema(BasisSyncFieldType.Float, BasisSyncFieldType.Float);
+            var r = new BasisSyncReceiver(s);
+            var v = Values(s);
+            v.Cont[0] = 1f; v.Cont[1] = 2f; FeedKeyframe(r, s, v, 1); r.Advance(Dt);
+
+            v.Cont[0] = 7f; v.Cont[1] = float.NaN; FeedKeyframe(r, s, v, 2); r.Advance(Dt);
+            v.Cont[1] = 3f; FeedDelta(r, s, v, 3, new[] { 1 }); r.Advance(Dt);
+
+            Assert.AreEqual(1f, r.NextValues.Cont[0], 1e-3f);
+            Assert.AreEqual(3f, r.NextValues.Cont[1], 1e-3f);
+        }
     }
 }

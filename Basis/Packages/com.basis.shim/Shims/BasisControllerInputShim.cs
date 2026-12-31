@@ -57,6 +57,12 @@ namespace Basis.Shims
 
 		public static Vector2 GetStick(BasisControllerHand hand)
 		{
+			Cilbox.CilboxHeldStick.Read(hand);
+			return StickOf(hand);
+		}
+
+		internal static Vector2 StickOf(BasisControllerHand hand)
+		{
 			HandState state = Live(hand);
 			return state != null ? state.Current.Primary2DAxisDeadZoned : Vector2.zero;
 		}

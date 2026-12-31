@@ -172,7 +172,8 @@ namespace Basis.BasisUI
 
             s_beaconElapsed += deltaTime;
 
-            if (s_beaconTarget.Player == null)
+            // A departed remote still has a managed player, but its Transform was the mouth marker.
+            if (s_beaconTarget.Player == null || s_beaconTarget.Player.Transform == null)
             {
                 ClearHighlight();
                 return;

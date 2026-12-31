@@ -748,6 +748,37 @@ public partial class BasisSDKMirror : MonoBehaviour
     private void Start()
     {
         BasisMirrorSettingsStore.ApplyPersonalMirrorBehavior(this);
+        RestoreHelpers();
+    }
+
+    /// <summary>The scan of a loading world runs after OnEnable and removes the helpers a mirror that starts switched on has added by then.</summary>
+    private void RestoreHelpers()
+    {
+        if (Renderer == null || MirrorsMaterial == null)
+        {
+            return;
+        }
+        if (basisMeshRendererCheck == null)
+        {
+            basisMeshRendererCheck = BasisHelpers.GetOrAddComponent<BasisMeshRendererCheck>(Renderer.gameObject);
+            basisMeshRendererCheck.Check += VisibilityFlag;
+            IsAbleToRender = Renderer.isVisible;
+        }
+        if (IsActive)
+        {
+            SetGazeTarget();
+        }
+    }
+
+    private void SetGazeTarget()
+    {
+        if (gazeTarget == null)
+        {
+            gazeTarget = BasisHelpers.GetOrAddComponent<BasisGazeTarget>(gameObject);
+        }
+        gazeTarget.Priority = 2f;
+        gazeTarget.UseTransformPosition = false;
+        gazeTarget.enabled = true;
     }
 
     private void UpdatePersonalMirrorPlayspace()
@@ -1047,11 +1078,7 @@ public partial class BasisSDKMirror : MonoBehaviour
         BasisMirrorTierScheduler.Register(this);
 
         // Set up gaze target so the eye driver focuses on the player's reflection
-        if (gazeTarget == null)
-            gazeTarget = BasisHelpers.GetOrAddComponent<BasisGazeTarget>(gameObject);
-        gazeTarget.Priority = 2f;
-        gazeTarget.UseTransformPosition = false;
-        gazeTarget.enabled = true;
+        SetGazeTarget();
     }
     private static Vector3 TransformPoint(Vector3 position, Quaternion rotation, Vector3 pointLocal)
     {
