@@ -11,5 +11,7 @@ namespace Basis.Scripts.Virtual_keyboard
         IsCopyKey,
         IsLanguageKey,
         IsShiftKey,
+        IsCaretLeftKey,
+        IsCaretRightKey,
     }
 }
