@@ -12,7 +12,6 @@ Shader "Basis/NamePlate/Panel"
         _PlateLookB ("Look B", Vector) = (0,0,0,0)
         _PlateLookC ("Look C", Vector) = (0,0,0,0)
         _PlateOpacity ("Opacity", Range(0,1)) = 1
-        _PlatePull ("Depth Pull", Float) = 1
     }
 
     SubShader
@@ -66,7 +65,6 @@ Shader "Basis/NamePlate/Panel"
                 float4 c; // pointed at
             };
 
-            float _BasisNamePlateDepthPull;
             float4 _BasisNamePlateGround; // the menu's panel color, how solid it is
             float4 _BasisNamePlateFillStart;
             float4 _BasisNamePlateFillEnd;
@@ -75,24 +73,10 @@ Shader "Basis/NamePlate/Panel"
             #if defined(BASIS_NAMEPLATE_GPU)
                 StructuredBuffer<float4> _PlateMatrices; // 4 columns a plate; w: opacity, -, plate to draw here, -
                 StructuredBuffer<float4> _PlateLooks;    // 3 a plate
-                #define _PlatePull 1.0
             #else
                 float4 _PlateLookA, _PlateLookB, _PlateLookC;
-                float _PlateOpacity, _PlatePull;
+                float _PlateOpacity;
             #endif
-
-            float4 PulledClipPos(float3 objectPos)
-            {
-                float3 worldPos = mul(unity_ObjectToWorld, float4(objectPos, 1.0)).xyz;
-                if (unity_OrthoParams.w < 0.5)
-                {
-                    float3 toPoint = worldPos - _WorldSpaceCameraPos;
-                    float dist = max(length(toPoint), 1e-5);
-                    float pulled = max(dist - _BasisNamePlateDepthPull * _PlatePull, min(dist, max(dist * 0.5, _ProjectionParams.y * 2.0)));
-                    worldPos = _WorldSpaceCameraPos + toPoint * (pulled / dist);
-                }
-                return UnityWorldToClipPos(worldPos);
-            }
 
             v2f vert(appdata v)
             {
@@ -149,7 +133,7 @@ Shader "Basis/NamePlate/Panel"
                 local = (_PlateMatrices[row] * local.x + _PlateMatrices[row + 1] * local.y
                        + _PlateMatrices[row + 2] * local.z + _PlateMatrices[row + 3]).xyz;
             #endif
-                o.pos = PulledClipPos(local);
+                o.pos = UnityObjectToClipPos(local);
                 return o;
             }
 
