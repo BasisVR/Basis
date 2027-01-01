@@ -18,7 +18,7 @@ public static partial class BasisContentShareFolder
         TooLarge,
     }
 
-    private static readonly Color FolderColor = new Color(1f, 0.5f, 0.75f, 1f);
+    private static readonly Color FolderColor = new Color(1f, 0.4f, 0.7f, 1f);
     public const int LabelNameLength = 16;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -140,8 +140,9 @@ public static partial class BasisContentShareFolder
         return ContentShareFolder.Write(folder.Id, folder.Name, folder.Items);
     }
 
-    public static async Task<int> Save(ContentShareFolder.Contents folder)
+    public static async Task<int> Save(ContentShareFolder.Contents folder, BasisContentSphere sphere = null)
     {
+        if (sphere != null) sphere.ShowSaving();
         int unresolved = 0;
         for (int i = folder.Items.Count - 1; i >= 0; i--)
         {
@@ -157,22 +158,29 @@ public static partial class BasisContentShareFolder
             folder.Items[i] = item;
         }
         if (unresolved > 0) BasisDebug.LogWarning($"{unresolved} item(s) in a shared folder were skipped: nobody still here could share their keys.", BasisDebug.LogTag.Networking);
-        if (folder.Items.Count == 0) return 0;
+        if (folder.Items.Count == 0)
+        {
+            BasisContentSphere.ReportFailed(sphere, AddressableAssets.Sprites.FileTray, Quoted(folder), "content.share.failed.keys");
+            return 0;
+        }
         List<BasisDataStoreItemKeys.ItemKey> keys = ToItemKeys(folder);
         string name = DisplayName(folder);
         int added;
         try
         {
             added = await BasisDataStoreItemKeys.AddNewKeys(keys);
+            if (added < 0) throw new System.IO.IOException("The library file could not be written.");
             await BasisDataStoreItemFolders.AddShared(folder.Id, name, keys);
         }
         catch (Exception ex)
         {
             BasisDebug.LogError($"Shared folder '{name}' could not be saved: {ex}", BasisDebug.LogTag.Networking);
+            BasisContentSphere.ReportFailed(sphere, AddressableAssets.Sprites.FileTray, Quoted(folder), "content.share.failed.storage");
             return 0;
         }
         BasisDebug.Log($"Saved shared folder '{name}': {added} new of {keys.Count} items.", BasisDebug.LogTag.Networking);
-        BasisNotificationCenter.LogResolved(BasisLocalization.Get("content.share.folder.saved.title"), BasisLocalization.Get("content.share.folder.saved", Quoted(folder), keys.Count), AddressableAssets.Sprites.FileTray, BasisNotificationStatus.Accepted, BasisNotificationCategory.Content);
+        string title = BasisLocalization.Get("content.share.folder.saved.title");
+        BasisContentSphere.Report(sphere, AddressableAssets.Sprites.FileTray, title, BasisLocalization.Get("content.share.folder.saved", Quoted(folder), keys.Count), null, BasisNotificationStatus.Accepted);
         await LibraryProvider.RefreshIfOpen();
         return added;
     }
@@ -234,14 +242,14 @@ public static partial class BasisContentShareFolder
             menu.OpenDialogue(title, description, accept, BasisLocalization.Get("library.delete"), accepted =>
             {
                 if (!accepted) BasisContentShareManager.RequestRemoveSphere(sphereId);
-                else if (readable) _ = Save(folder);
+                else if (readable) _ = Save(folder, sphere);
             }, category: BasisNotificationCategory.Content);
         }
         else
         {
             menu.OpenDialogue(title, description, accept, accepted =>
             {
-                if (accepted && readable) _ = Save(folder);
+                if (accepted && readable) _ = Save(folder, sphere);
             }, category: BasisNotificationCategory.Content);
         }
         BasisMenuDialoguePanel dialogue = menu.Dialogue;

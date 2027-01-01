@@ -3623,7 +3623,7 @@ namespace Basis.BasisUI
             return button;
         }
 
-        private static string ShareableIcon(BasisShareableKind kind)
+        internal static string ShareableIcon(BasisShareableKind kind)
         {
             switch (kind)
             {

@@ -23608,6 +23608,74 @@
       "value": "Saved the folder {0} and everything in it ({1}) to your library."
     },
     {
+      "key": "content.share.card.from",
+      "value": "From {0}"
+    },
+    {
+      "key": "content.share.card.more",
+      "value": "Open to read it all"
+    },
+    {
+      "key": "content.share.card.items",
+      "value": "{0} items"
+    },
+    {
+      "key": "content.share.card.item",
+      "value": "1 item"
+    },
+    {
+      "key": "content.share.saving",
+      "value": "Saving…"
+    },
+    {
+      "key": "content.share.saved",
+      "value": "Saved"
+    },
+    {
+      "key": "content.share.already",
+      "value": "Already Saved"
+    },
+    {
+      "key": "content.share.failed",
+      "value": "Couldn't Save"
+    },
+    {
+      "key": "content.share.saved.library",
+      "value": "Added to your library: {0}"
+    },
+    {
+      "key": "content.share.already.library",
+      "value": "Already in your library: {0}"
+    },
+    {
+      "key": "content.share.saved.server",
+      "value": "Added to your servers: {0}"
+    },
+    {
+      "key": "content.share.already.server",
+      "value": "Already in your servers: {0}"
+    },
+    {
+      "key": "content.share.saved.payload",
+      "value": "Saved as {0}"
+    },
+    {
+      "key": "content.share.failed.address",
+      "value": "Its address is not a web address."
+    },
+    {
+      "key": "content.share.failed.keys",
+      "value": "Nobody still here can unlock it."
+    },
+    {
+      "key": "content.share.failed.unreadable",
+      "value": "It could not be read."
+    },
+    {
+      "key": "content.share.failed.storage",
+      "value": "The file it is saved in could not be written."
+    },
+    {
       "key": "content.share.folder.paste.title",
       "value": "Pasted Folder"
     },

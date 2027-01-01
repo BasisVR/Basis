@@ -154,7 +154,26 @@ namespace Basis.Scripts.UI
             }
         }
 
+        /// <summary>The player's own menu background, for something else that is drawn in its look.</summary>
+        public static void CopyLook(Material standard, Material target)
+        {
+            target.CopyMatchingPropertiesFromMaterial(standard);
+            ApplyLookTo(target);
+        }
+
         private static void ApplySettingsTo(Material material)
+        {
+            ApplyLookTo(material);
+            material.SetFloat(CursorGlowID, BasisSettingsDefaults.MenuBGCursorGlow.RawValue);
+            material.SetFloat(CursorGlowRadiusID, BasisSettingsDefaults.MenuBGCursorGlowRadius.RawValue);
+            material.SetFloat(GrainID, BasisSettingsDefaults.MenuBGGrain.RawValue);
+            material.SetFloat(GrainScaleID, BasisSettingsDefaults.MenuBGGrainScale.RawValue);
+            Color? glow = ParseColor(BasisSettingsDefaults.MenuBGCursorGlowColor.RawValue);
+            material.SetColor(CursorGlowColorID, glow ?? _defaultCursorGlowColor);
+            ApplyQualityTier(material);
+        }
+
+        private static void ApplyLookTo(Material material)
         {
             material.SetFloat(AccentAmountID, BasisSettingsDefaults.MenuBGAccentAmount.RawValue);
             material.SetFloat(AccentFeatherID, BasisSettingsDefaults.MenuBGAccentFeather.RawValue);
@@ -163,23 +182,14 @@ namespace Basis.Scripts.UI
             material.SetFloat(GradientCycleID, BasisSettingsDefaults.MenuBGGradientCycle.RawValue);
             material.SetFloat(AnimationSpeedID, BasisSettingsDefaults.MenuBGAnimationSpeed.RawValue);
             material.SetFloat(SheenID, BasisSettingsDefaults.MenuBGSheen.RawValue);
-            material.SetFloat(CursorGlowID, BasisSettingsDefaults.MenuBGCursorGlow.RawValue);
-            material.SetFloat(CursorGlowRadiusID, BasisSettingsDefaults.MenuBGCursorGlowRadius.RawValue);
             material.SetFloat(VignetteID, BasisSettingsDefaults.MenuBGVignette.RawValue);
             material.SetFloat(ExposureID, BasisSettingsDefaults.MenuBGExposure.RawValue);
-            material.SetFloat(GrainID, BasisSettingsDefaults.MenuBGGrain.RawValue);
-            material.SetFloat(GrainScaleID, BasisSettingsDefaults.MenuBGGrainScale.RawValue);
-
-            Color? glow = ParseColor(BasisSettingsDefaults.MenuBGCursorGlowColor.RawValue);
-            material.SetColor(CursorGlowColorID, glow ?? _defaultCursorGlowColor);
 
             material.SetColor(GroundColorID, ParseColor(BasisSettingsDefaults.MenuBGColor.RawValue) ?? Color.clear);
             for (int Index = 0; Index < GlowColorIDs.Length; Index++)
             {
                 material.SetColor(GlowColorIDs[Index], ParseColor(BasisSettingsDefaults.MenuBGGlowColors[Index].RawValue) ?? StandardGlows[Index]);
             }
-
-            ApplyQualityTier(material);
         }
 
         public static BasisMenuBackgroundTier ResolveTier(string qualityLevel)

@@ -50,17 +50,23 @@ public partial class BasisContentSphere : BasisInteractableObject
     private float _bobPhase;
     private Vector3 _restPosition;
     private CancellationTokenSource _metaLoadCts;
+    [Tooltip("The label of a portal. Everything else is a card.")]
     public TextMeshPro Label;
+    public BasisShareCard Card;
     public Renderer Renderer;
     public int MaterialIndex;
     public static float BobPhaseClock = 1.5f;
     public static float BobPhaseOffset = 0.05f;
     public static float RotationSpeed = 30f;
     public static int MaxTitleNameLength = 24;
+    public static float SaveMessageSeconds = 2.5f;
     public static float PortalEnterRadius = 0.6f, PortalEnterBelow = 2.2f, PortalEnterAbove = 0.5f, RiftGroundClearance = 0.05f;
     private bool portalOccupied = true;
     private BasisContentSharePortalRift rift;
     public Texture2D texture;
+    private string _contentName;
+    private int _message;
+
     public void Initialize(string sphereNetID, string contentURL, string unlockPassword, ContentShareType contentType, ushort creatorPlayerID, string creatorUUID, string creatorDisplayName, bool sharerProtected)
     {
         SphereNetID = sphereNetID;
@@ -78,26 +84,26 @@ public partial class BasisContentSphere : BasisInteractableObject
         // bundle to introspect, so skip the metadata fetch and just show the
         // address as the label. Inline payloads carry the content itself and
         // have nothing to fetch either.
-        if (contentType == ContentShareType.Server || contentType == ContentShareType.Portal)
+        if (contentType == ContentShareType.Portal)
         {
-            ApplyLocalLabel(ServerAddressLabel());
-            if (contentType == ContentShareType.Portal && ContentSharePortal.TryRead(unlockPassword, out _, out ContentSharePortal.Style style) && style == ContentSharePortal.Style.Rift) BuildRift();
+            ApplyPortalLabel(ServerAddressLabel());
+            if (ContentSharePortal.TryRead(unlockPassword, out _, out ContentSharePortal.Style style) && style == ContentSharePortal.Style.Rift) BuildRift();
+        }
+        else if (contentType == ContentShareType.Server)
+        {
+            ShowCard(ServerAddressLabel());
         }
         else if (ContentSharePayload.IsPayloadType(contentType))
         {
-            ApplyLocalLabel(BasisContentSharePayloadRegistry.Describe(contentType, ContentURL));
+            ShowCard(CardName());
         }
         else
         {
-            _metaLoadCts = new CancellationTokenSource();
+            ShowCard(null);
             _ = LoadMetadataImageAsync(_metaLoadCts.Token);
-            Label.text = GetContentTypeName();
         }
 
-        if (Label != null)
-        {
-            BasisContentSphereBillboardDriver.Register(Label.transform);
-        }
+        if (Label != null) BasisContentSphereBillboardDriver.Register(Label.transform);
     }
 
     private void BuildRift()
@@ -129,11 +135,23 @@ public partial class BasisContentSphere : BasisInteractableObject
         return display;
     }
 
-    /// <summary>
-    /// Labels and colours a sphere whose content never leaves the message, so there is no bundle
-    /// metadata to wait on. A detail of null leaves just the type name.
-    /// </summary>
-    private void ApplyLocalLabel(string detail)
+    private void ShowCard(string itemName)
+    {
+        if (Card == null) return;
+        _metaLoadCts = new CancellationTokenSource();
+        InteractableEnabled = false;
+        Card.SetName(itemName);
+        Card.Describe(ContentType, ContentURL, GetTypeColor(), GetContentTypeName, CreatorSafeDisplayName);
+        Card.Appear(SphereNetID, () => InteractableEnabled = true);
+        if (ContentType == ContentShareType.Folder) _ = ShowFolderAsync(_metaLoadCts.Token);
+        else if (ContentType == ContentShareType.DollyTrack) Card.SetTrack(BasisContentSharePayloadRegistry.Track(ContentType, ContentURL));
+    }
+
+    private string CardName() => ContentType == ContentShareType.Link && BasisContentShareText.TryReadLink(ContentURL, out Uri link, out _)
+        ? link.HostNameType == UriHostNameType.IPv6 ? link.Host : link.IdnHost
+        : BasisContentSharePayloadRegistry.Describe(ContentType, ContentURL);
+
+    private void ApplyPortalLabel(string detail)
     {
         if (Label != null)
         {
@@ -156,9 +174,42 @@ public partial class BasisContentSphere : BasisInteractableObject
         }
     }
 
+    private string IconAddress() => ContentType switch
+    {
+        ContentShareType.Server => AddressableAssets.Sprites.Servers,
+        _ => LibraryProvider.ShareableIcon(BasisContentShareManager.ToShareableKind(ContentType)),
+    };
+
+    internal void ShowSaving()
+    {
+        if (Card == null || Card.Leaving) return;
+        _message++;
+        Card.SetMessage(BasisLocalization.Get("content.share.saving"));
+    }
+
+    /// <summary>Puts how a save went where the name is, for this player only.</summary>
+    private async void ShowResult(string title, string reason, bool worked)
+    {
+        if (Card == null || Card.Leaving) return;
+        int message = ++_message;
+        Card.SetMessage(title, reason, worked);
+        await Task.Delay(TimeSpan.FromSeconds(SaveMessageSeconds));
+        if (this == null || message != _message || Card.Leaving) return;
+        Card.SetMessage(null);
+    }
+
+    /// <summary>A card shows itself out. A portal is gone at once.</summary>
+    internal void Leave()
+    {
+        InteractableEnabled = false;
+        if (Card == null) BasisContentShareManager.ReleaseOrb(this);
+        else Card.Leave(() => BasisContentShareManager.ReleaseOrb(this));
+    }
+
     private void Start()
     {
         _restPosition = transform.position;
+        if (Card != null) return;
         _bobPhase = UnityEngine.Random.value * Mathf.PI * 2f;
         BasisContentSphereBillboardDriver.RegisterSphere(this);
     }
@@ -177,83 +228,61 @@ public partial class BasisContentSphere : BasisInteractableObject
     }
     private async Task LoadMetadataImageAsync(CancellationToken cancellationToken)
     {
+        Texture2D picture = await LoadPictureAsync(ToLoadableBundle(), bundleName =>
+        {
+            _contentName = LabelName(bundleName);
+            Card.SetName(bundleName);
+            BasisShareableRegistry.SetDetail(SphereNetID, _contentName);
+        }, cancellationToken);
+        if (picture != null) Card.SetPicture(picture);
+    }
+
+    private async Task ShowFolderAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Card.LoadFolder((item, cancel) => LoadPictureAsync(ToLoadableBundle(item.Url, item.Password), null, cancel), cancellationToken);
+        }
+        catch (Exception e)
+        {
+            BasisDebug.LogError($"Failed to show what is in shared folder {SphereNetID}: {e}", BasisDebug.LogTag.Networking);
+        }
+    }
+
+    /// <summary>The name and picture content was uploaded with. Null when it has no picture or cannot be reached.</summary>
+    private async Task<Texture2D> LoadPictureAsync(BasisLoadableBundle bundle, Action<string> named, CancellationToken cancellationToken)
+    {
         try
         {
             BasisTrackedBundleWrapper wrapper = new BasisTrackedBundleWrapper
             {
-                LoadableBundle = ToLoadableBundle()
+                LoadableBundle = bundle
             };
 
             BasisProgressReport report = new BasisProgressReport();
             await BasisBeeManagement.HandleMetaOnlyLoad(wrapper, report, cancellationToken);
 
-            if (cancellationToken.IsCancellationRequested || this == null) return;
+            if (cancellationToken.IsCancellationRequested || this == null) return null;
 
-            Color typeColor = GetTypeColor();
-            if (wrapper.LoadableBundle.BasisBundleConnector.ImageBase64 != null)
-            {
-                Texture2D uploaded = await BasisTextureCompression.FromPngBytesAsync(wrapper.LoadableBundle.BasisBundleConnector.ImageBase64);
-                if (cancellationToken.IsCancellationRequested || this == null)
-                {
-                    Destroy(uploaded);
-                    return;
-                }
-                texture = uploaded;
+            string bundleName = wrapper.LoadableBundle.BasisBundleConnector.BasisBundleDescription?.AssetBundleName;
+            if (!string.IsNullOrEmpty(bundleName)) named?.Invoke(bundleName);
 
-                // Blend 50% type color with 50% texture
-                Color[] pixels = texture.GetPixels();
-                await BasisTasks.Run(() =>
-                {
-                    for (int i = 0; i < pixels.Length; i++)
-                    {
-                        pixels[i] = Color.Lerp(typeColor, pixels[i], 0.5f);
-                    }
-                });
-                if (cancellationToken.IsCancellationRequested || this == null || texture == null) return;
-                texture.SetPixels(pixels);
-                texture.Apply();
-
-                // Update label with bundle name if available
-                string bundleName = wrapper.LoadableBundle.BasisBundleConnector.BasisBundleDescription?.AssetBundleName;
-                if (!string.IsNullOrEmpty(bundleName) && Label != null)
-                {
-                    Label.text = $"{GetContentTypeName()}\n{LabelName(bundleName)}";
-                }
-            }
-            else
-            {
-                texture = new Texture2D(1, 1);
-                texture.SetPixel(0, 0, typeColor);
-                texture.Apply();
-            }
-            if (Renderer != null)
-            {
-                MaterialPropertyBlock block = new MaterialPropertyBlock();
-                Renderer.GetPropertyBlock(block, MaterialIndex);
-                block.SetTexture("_MainTex", texture);
-                block.SetTexture("_EmissionMap", texture);
-                Renderer.SetPropertyBlock(block, MaterialIndex);
-            }
-
-            string sharedName = wrapper.LoadableBundle.BasisBundleConnector.BasisBundleDescription?.AssetBundleName;
-            if (!string.IsNullOrEmpty(sharedName))
-            {
-                BasisShareableRegistry.SetDetail(SphereNetID, LabelName(sharedName));
-            }
+            if (string.IsNullOrEmpty(wrapper.LoadableBundle.BasisBundleConnector.ImageBase64)) return null;
+            Texture2D uploaded = await BasisTextureCompression.FromPngBytesAsync(wrapper.LoadableBundle.BasisBundleConnector.ImageBase64);
+            if (!cancellationToken.IsCancellationRequested && this != null) return uploaded;
+            Destroy(uploaded);
         }
         catch (OperationCanceledException) { }
         catch (Exception e)
         {
             BasisDebug.LogError($"Failed to load metadata image for content sphere {SphereNetID}: {e.Message}");
         }
+        return null;
     }
     public override void OnDestroy()
     {
         BasisContentSphereBillboardDriver.UnregisterSphere(this);
-        if (Label != null)
-        {
-            BasisContentSphereBillboardDriver.Unregister(Label.transform);
-        }
+        if (Label != null) BasisContentSphereBillboardDriver.Unregister(Label.transform);
         GameObject.Destroy(texture);
         _metaLoadCts?.Cancel();
         _metaLoadCts?.Dispose();
@@ -278,16 +307,18 @@ public partial class BasisContentSphere : BasisInteractableObject
     /// <summary>
     /// Constructs a BasisLoadableBundle from this sphere's metadata.
     /// </summary>
-    public BasisLoadableBundle ToLoadableBundle()
+    public BasisLoadableBundle ToLoadableBundle() => ToLoadableBundle(ContentURL, UnlockPassword);
+
+    private static BasisLoadableBundle ToLoadableBundle(string url, string password)
     {
         return new BasisLoadableBundle
         {
             BasisRemoteBundleEncrypted = new BasisRemoteEncyptedBundle
             {
-                RemoteBeeFileLocation = ContentURL,
+                RemoteBeeFileLocation = url,
                 IsNetworkSourced = true
             },
-            UnlockPassword = UnlockPassword,
+            UnlockPassword = password,
             BasisBundleConnector = new BasisBundleConnector(),
             BasisLocalEncryptedBundle = new BasisStoredEncryptedBundle()
         };
@@ -410,6 +441,19 @@ public partial class BasisContentSphere : BasisInteractableObject
 
     private async void SaveToLibrary()
     {
+        try
+        {
+            await Save();
+        }
+        catch (Exception ex)
+        {
+            BasisDebug.LogError($"Shared {ContentType} could not be saved: {ex}", BasisDebug.LogTag.Networking);
+            ReportFailed("content.share.failed.storage");
+        }
+    }
+
+    private async Task Save()
+    {
         if (ContentType == ContentShareType.Server)
         {
             SaveServerToSavedList();
@@ -421,10 +465,10 @@ public partial class BasisContentSphere : BasisInteractableObject
             string stored = BasisContentSharePayloadRegistry.Accept(ContentType, ContentURL);
             if (stored == null)
             {
-                BasisDebug.LogWarning($"Shared {GetContentTypeName()} could not be saved.", BasisDebug.LogTag.Networking);
+                ReportFailed("content.share.failed.unreadable");
                 return;
             }
-            BasisDebug.Log($"Saved shared {GetContentTypeName()} as '{stored}'.", BasisDebug.LogTag.Networking);
+            ReportSaved("content.share.saved", "content.share.saved.payload", BasisContentShareText.Plain(stored));
             return;
         }
 
@@ -446,14 +490,15 @@ public partial class BasisContentSphere : BasisInteractableObject
 
         if (!ContentShareFolder.IsShareableUrl(ContentURL) && !BasisServerHostedBee.IsHostedUrl(ContentURL))
         {
-            BasisDebug.LogWarning($"Shared {GetContentTypeName()} could not be saved: its address is not a web address.", BasisDebug.LogTag.Networking);
+            ReportFailed("content.share.failed.address");
             return;
         }
 
+        ShowSaving();
         string pass = await BasisContentKeyClient.ResolvePasswordAsync(ContentURL, string.Empty, UnlockPassword, CancellationToken.None);
         if (string.IsNullOrEmpty(pass))
         {
-            BasisDebug.LogWarning($"Shared {GetContentTypeName()} could not be saved: nobody still here could share its keys.", BasisDebug.LogTag.Networking);
+            ReportFailed("content.share.failed.keys");
             return;
         }
         BasisDataStoreItemKeys.ItemKey key = new BasisDataStoreItemKeys.ItemKey
@@ -464,18 +509,31 @@ public partial class BasisContentSphere : BasisInteractableObject
             Pass = pass,
         };
 
-        await BasisDataStoreItemKeys.AddNewKey(key);
-        BasisDebug.Log($"Saved content sphere to library: {ContentURL} as {mode}", BasisDebug.LogTag.Networking);
+        string named = _contentName ?? GetContentTypeName();
+        switch (await BasisDataStoreItemKeys.AddNewKey(key))
+        {
+            case BasisDataStoreItemKeys.AddResult.Added:
+                ReportSaved("content.share.saved", "content.share.saved.library", named);
+                await LibraryProvider.RefreshIfOpen();
+                break;
+            case BasisDataStoreItemKeys.AddResult.AlreadySaved:
+                ReportSaved("content.share.already", "content.share.already.library", named);
+                break;
+            default:
+                ReportFailed("content.share.failed.storage");
+                break;
+        }
     }
 
     private void SaveServerToSavedList()
     {
         if (!SavedServerStore.TryParseConnectionString(ContentURL, out string address, out ushort port, out bool _, out string password))
         {
-            BasisDebug.LogWarning($"Server share had unparseable connection string: {ContentURL}");
+            ReportFailed("content.share.failed.unreadable");
             return;
         }
 
+        string named = LabelName($"{address}:{port}");
         List<SavedServerEntry> entries = SavedServerStore.Load();
         // Skip duplicates by (address, port) so re-tapping the same orb (or
         // accepting two overlapping shares) doesn't bloat the saved list.
@@ -484,7 +542,7 @@ public partial class BasisContentSphere : BasisInteractableObject
             if (string.Equals(existing.Address, address, StringComparison.OrdinalIgnoreCase)
                 && existing.Port == port)
             {
-                BasisDebug.Log($"Server share '{address}:{port}' already in saved list — skipping.");
+                ReportSaved("content.share.already", "content.share.already.server", named);
                 return;
             }
         }
@@ -498,25 +556,54 @@ public partial class BasisContentSphere : BasisInteractableObject
             HasPassword = !string.IsNullOrEmpty(password),
             Password = password ?? string.Empty,
         });
-        SavedServerStore.Save(entries);
-        BasisDebug.Log($"Saved server share '{address}:{port}' from {CreatorDisplayName}.", BasisDebug.LogTag.Networking);
+        if (SavedServerStore.Save(entries)) ReportSaved("content.share.saved", "content.share.saved.server", named);
+        else ReportFailed("content.share.failed.storage");
     }
+
+    private void ReportSaved(string titleKey, string bodyKey, string named)
+    {
+        string title = BasisLocalization.Get(titleKey);
+        Report(this, IconAddress(), title, BasisLocalization.Get(bodyKey, named), null, BasisNotificationStatus.Accepted);
+    }
+
+    private void ReportFailed(string reasonKey)
+    {
+        ReportFailed(this, IconAddress(), _contentName ?? GetContentTypeName(), reasonKey);
+    }
+
+    internal static void ReportFailed(BasisContentSphere sphere, string icon, string named, string reasonKey)
+    {
+        string title = BasisLocalization.Get("content.share.failed");
+        string reason = BasisLocalization.Get(reasonKey);
+        BasisDebug.LogWarning($"Shared content could not be saved: {reasonKey}", BasisDebug.LogTag.Networking);
+        Report(sphere, icon, title, $"{named}\n{reason}", reason, BasisNotificationStatus.Denied);
+    }
+
+    /// <summary>Tells the player how a save went, on the orb while it is still there and in the notification list.</summary>
+    internal static void Report(BasisContentSphere sphere, string icon, string title, string body, string reason, BasisNotificationStatus status)
+    {
+        BasisNotificationCenter.LogResolved(title, body, icon, status, BasisNotificationCategory.Content);
+        if (sphere != null) sphere.ShowResult(title, reason, status == BasisNotificationStatus.Accepted);
+    }
+
     public void RequestRemove()
     {
         BasisContentShareManager.RequestRemoveSphere(SphereNetID);
     }
 
-    public Color GetTypeColor()
+    public Color GetTypeColor() => TypeColor(ContentType);
+
+    internal static Color TypeColor(ContentShareType type)
     {
-        switch (ContentType)
+        switch (type)
         {
-            case ContentShareType.Avatar: return new Color(0.3f, 0.5f, 1.0f, 1f);
-            case ContentShareType.Prop: return new Color(0.3f, 1.0f, 0.5f, 1f);
-            case ContentShareType.World: return new Color(1.0f, 0.6f, 0.2f, 1f);
-            case ContentShareType.Server: return new Color(0.8f, 0.4f, 1.0f, 1f);
+            case ContentShareType.Avatar: return new Color(0.25f, 0.5f, 1.0f, 1f);
+            case ContentShareType.Prop: return new Color(0.25f, 1.0f, 0.55f, 1f);
+            case ContentShareType.World: return new Color(1.0f, 0.55f, 0.2f, 1f);
+            case ContentShareType.Server: return new Color(0.7f, 0.35f, 1.0f, 1f);
             case ContentShareType.Portal: return new Color(0.2f, 0.9f, 1.0f, 1f);
             default:
-                return BasisContentSharePayloadRegistry.TryGet(ContentType, out BasisContentSharePayloadKind colorKind)
+                return BasisContentSharePayloadRegistry.TryGet(type, out BasisContentSharePayloadKind colorKind)
                     ? colorKind.Color
                     : Color.white;
         }
@@ -584,6 +671,7 @@ public partial class BasisContentSphere : BasisInteractableObject
         Inputs.ChangeStateByRole(found.Value.Role, BasisInteractInputState.Hovering);
         OnHoverStartEvent?.Invoke(input);
         ShowOutline();
+        if (Card != null) Card.Pointed = true;
     }
 
     public override void OnHoverEnd(BasisInput input, bool willInteract)
@@ -596,6 +684,7 @@ public partial class BasisContentSphere : BasisInteractableObject
             }
             OnHoverEndEvent?.Invoke(input, willInteract);
             HideOutline(role);
+            if (Card != null) Card.Pointed = AnyOtherInputHovering(role);
         }
     }
 
@@ -605,6 +694,7 @@ public partial class BasisContentSphere : BasisInteractableObject
 
     protected override Renderer[] OutlineRenderers()
     {
+        if (Card != null) return new Renderer[] { Card.Face };
         return Renderer != null && rift == null ? new[] { Renderer } : null;
     }
 

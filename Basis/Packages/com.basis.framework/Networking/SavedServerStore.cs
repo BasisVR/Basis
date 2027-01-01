@@ -92,17 +92,19 @@ namespace Basis.Scripts.Networking
             }
         }
 
-        public static void Save(List<SavedServerEntry> entries)
+        public static bool Save(List<SavedServerEntry> entries)
         {
             try
             {
                 string path = Path.Combine(Application.persistentDataPath, FileName);
                 SavedServerListWrapper wrapper = new SavedServerListWrapper { Entries = entries ?? new List<SavedServerEntry>() };
                 Basis.Scripts.Common.BasisDataStore.WriteAllTextAtomic(path, JsonUtility.ToJson(wrapper, prettyPrint: true));
+                return true;
             }
             catch (Exception ex)
             {
                 BasisDebug.LogWarning($"SavedServerStore.Save failed: {ex.Message}");
+                return false;
             }
         }
 

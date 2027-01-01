@@ -13,8 +13,8 @@ using static SerializableBasis;
 [AutoStaticsCleanup]
 public static partial class BasisContentShareText
 {
-    private static readonly Color LinkColor = new Color(0.2f, 0.85f, 0.85f, 1f);
-    private static readonly Color TextColor = new Color(1f, 0.85f, 0.35f, 1f);
+    private static readonly Color LinkColor = new Color(0.1f, 0.85f, 0.95f, 1f);
+    private static readonly Color TextColor = new Color(1f, 0.8f, 0.3f, 1f);
 
     private const string SevereHex = "#FF5A4A";
     private const string CautionHex = "#E6C15A";

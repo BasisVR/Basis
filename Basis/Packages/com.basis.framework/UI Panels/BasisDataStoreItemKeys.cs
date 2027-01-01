@@ -118,7 +118,14 @@ namespace Basis.Scripts.UI.UI_Panels
         // the shared keys array or causing lost updates between read and SaveKeysToFile.
         [NoAutoStaticsCleanup] private static readonly SemaphoreSlim _lock = new SemaphoreSlim(1, 1);
 
-        public static async Task AddNewKey(ItemKey newKey)
+        public enum AddResult
+        {
+            Added,
+            AlreadySaved,
+            NotWritten,
+        }
+
+        public static async Task<AddResult> AddNewKey(ItemKey newKey)
         {
             // FIX: Ensure disk state is loaded before mutating, so we never silently
             // overwrite saved data with whatever happens to be in memory.
@@ -133,9 +140,11 @@ namespace Basis.Scripts.UI.UI_Panels
                     System.Array.Resize(ref keys.Data, oldLen + 1);
                     keys.Data[oldLen] = newKey;
 
-                    await SaveKeysToFile();
+                    if (!await SaveKeysToFile()) return AddResult.NotWritten;
                     BasisDebug.Log($"Item key added: {newKey.Url}");
+                    return AddResult.Added;
                 }
+                return AddResult.AlreadySaved;
             }
             finally
             {
@@ -143,6 +152,7 @@ namespace Basis.Scripts.UI.UI_Panels
             }
         }
 
+        /// <summary>Returns how many were new, or -1 when the file could not be written.</summary>
         public static async Task<int> AddNewKeys(IReadOnlyList<ItemKey> newKeys)
         {
             await EnsureLoaded();
@@ -162,7 +172,7 @@ namespace Basis.Scripts.UI.UI_Panels
                 }
                 if (added > 0)
                 {
-                    await SaveKeysToFile();
+                    if (!await SaveKeysToFile()) return -1;
                     BasisDebug.Log($"Item keys added: {added}");
                 }
                 return added;
@@ -449,13 +459,13 @@ namespace Basis.Scripts.UI.UI_Panels
             }
         }
 
-        private static async Task SaveKeysToFile()
+        private static async Task<bool> SaveKeysToFile()
         {
             EnsureInit();
             if (_readOnly)
             {
                 BasisDebug.LogError("Item key file could not be read at launch, so this change was not saved. Restart to reload it.");
-                return;
+                return false;
             }
 
             // FIX: Write to a temp file first, then replace the real file atomically.
@@ -474,7 +484,7 @@ namespace Basis.Scripts.UI.UI_Panels
             catch (System.Exception e)
             {
                 BasisDebug.LogError($"Failed to serialize Item keys: {e}");
-                return;
+                return false;
             }
 
             // FIX: Validate that serialization produced non-empty output before
@@ -482,7 +492,7 @@ namespace Basis.Scripts.UI.UI_Panels
             if (byteData == null || byteData.Length == 0)
             {
                 BasisDebug.LogError("Serialization produced empty output. Aborting save to protect existing data.");
-                return;
+                return false;
             }
 
             // FIX: Separate try/catch for the write so a failed write bails out before
@@ -495,7 +505,7 @@ namespace Basis.Scripts.UI.UI_Panels
             catch (System.Exception e)
             {
                 BasisDebug.LogError($"Failed to write temp file: {e}");
-                return; // bail before touching the real file
+                return false; // bail before touching the real file
             }
 
             // Temp file is confirmed written — now do the atomic swap.
@@ -507,6 +517,7 @@ namespace Basis.Scripts.UI.UI_Panels
                     File.Move(tempPath, FilePath); // first ever save, Replace would throw if destination missing
 
                 BasisDebug.Log($"Item keys saved to file at: {FilePath}");
+                return true;
             }
             catch (System.Exception e)
             {
@@ -519,6 +530,7 @@ namespace Basis.Scripts.UI.UI_Panels
                         File.Delete(tempPath);
                 }
                 catch { /* best-effort cleanup */ }
+                return false;
             }
         }
 

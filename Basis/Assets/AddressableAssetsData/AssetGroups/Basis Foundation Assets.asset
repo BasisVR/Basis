@@ -129,6 +129,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 83fd4a5d1d108a346b179524afaae4e1
+    m_Address: Packages/com.basis.sdk/Prefabs/ShareCard.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 8bb8410078f74e5da455192079c1e176
     m_Address: BasisCameraPassCompose
     m_ReadOnly: 0

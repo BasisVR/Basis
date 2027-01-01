@@ -9,7 +9,7 @@ using static SerializableBasis;
 [AutoStaticsCleanup]
 public static partial class BasisContentShareSetting
 {
-    private static readonly Color SettingColor = new Color(0.55f, 0.75f, 1f, 1f);
+    private static readonly Color SettingColor = new Color(0.62f, 0.64f, 1f, 1f);
     private const string PathSeparator = " › ";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
