@@ -7275,6 +7275,17 @@
     { "key": "settings.slimevr.findPart", "value": "Trackers vinden hun lichaamsdeel" },
     { "key": "settings.slimevr.findPart.tooltip", "value": "Trackers nemen het lichaamsdeel dat ze in SlimeVR hebben." },
     { "key": "settings.slimevr.calibrateAgain", "value": "Opnieuw kalibreren na reset" },
-    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "Kalibreert vanzelf na een volledige of montage-reset in SlimeVR." }
+    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "Kalibreert vanzelf na een volledige of montage-reset in SlimeVR." },
+    { "key": "placement.hint.place", "value": "Plaatsen" },
+    { "key": "placement.hint.turn", "value": "Draaien" },
+    { "key": "placement.hint.matchSurface", "value": "Oppervlak volgen" },
+    { "key": "placement.hint.standUpright", "value": "Rechtop zetten" },
+    { "key": "placement.hint.baseOnWall", "value": "Onderkant tegen de muur" },
+    { "key": "placement.hint.cancel", "value": "Annuleren" },
+    { "key": "placement.key.leftClick", "value": "Linkermuisknop" },
+    { "key": "placement.key.wheel", "value": "Muiswiel" },
+    { "key": "placement.key.middleClick", "value": "Middelste muisknop" },
+    { "key": "placement.key.click", "value": "{0} indrukken" },
+    { "key": "placement.key.rightClick", "value": "Rechtermuisknop" }
   ]
 }

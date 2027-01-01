@@ -1404,7 +1404,8 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 BasisInput useSource = interactingInput.Source;
                 bool uiActive =
                     (useSource.BasisUIRaycast != null && useSource.BasisUIRaycast.HadRaycastUITarget) ||
-                    (BasisDirectTouch.Instance != null && BasisDirectTouch.Instance.IsDeviceTouching(useSource));
+                    (BasisDirectTouch.Instance != null && BasisDirectTouch.Instance.IsDeviceTouching(useSource)) ||
+                    IsPlacing(useSource);
                 bool rawState = HasState(useSource.CurrentInputState, InputKey);
 
                 bool effectiveState;
@@ -1802,7 +1803,8 @@ namespace Basis.Scripts.BasisSdk.Interactions
         private void PollDesktopControl(BasisInput DesktopEye)
         {
             // scroll zoop
-            float mouseScroll = DesktopEye.CurrentInputState.Secondary2DAxisDeadZoned.y; // only ever 1, 0, -1
+            bool placing = IsPlacing(DesktopEye);
+            float mouseScroll = placing ? 0f : DesktopEye.CurrentInputState.Secondary2DAxisDeadZoned.y; // only ever 1, 0, -1
 
             Vector3 currentOffset = InputConstraint.sources[0].positionOffset;
             if (targetOffset == Vector3.zero)
@@ -1837,7 +1839,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
             var dampendOffset = Vector3.SmoothDamp(currentOffset, targetOffset, ref currentZoopVelocity, k_DesktopZoopSmoothing, k_DesktopZoopMaxVelocity);
             InputConstraint.sources[0].positionOffset = dampendOffset;
 
-            if (DesktopEye.CurrentInputState.Secondary2DAxisClick && !DesktopMiddleClickReserved)
+            if (DesktopEye.CurrentInputState.Secondary2DAxisClick && !DesktopMiddleClickReserved && !placing)
             {
                 if (!pauseHead)
                 {
@@ -1953,8 +1955,12 @@ namespace Basis.Scripts.BasisSdk.Interactions
         {
             return input.TryGetRole(out var role) &&
                 role == BasisBoneTrackedRole.CenterEye &&
+                !IsPlacing(input) &&
                 input.CurrentInputState.SecondaryTrigger > BasisTriggerPressure.IsHoldDropTriggeredThreshold;
         }
+
+        /// <summary>While something new is being placed with this input, its buttons are not for what it holds.</summary>
+        private static bool IsPlacing(BasisInput input) => input.BasisPointRaycaster != null && input.BasisPointRaycaster.BlocksOtherControl;
 
         private IEnumerator MoveAfterDelayCoroutine() {
             yield return new WaitForSeconds(delay);

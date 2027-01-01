@@ -695,7 +695,7 @@ namespace Basis.Scripts.Drivers
                         present = true;
                         // Grip is also the pickup input — while this hand is holding an interactable,
                         // don't let it drive the mover until the object is released.
-                        if (IsHandHoldingObject(device) || BasisDeviceOffsetEditor.IsCapturing(device))
+                        if (IsHandHoldingObject(device) || BasisDeviceOffsetEditor.IsCapturing(device) || Basis.BasisUI.PlacementManager.IsPlacingWith(device))
                         {
                             mainHeld = false;
                             rotateHeld = false;

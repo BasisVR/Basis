@@ -259,6 +259,10 @@ namespace Basis.Scripts.BasisSdk.Interactions
                     continue;
                 }
 
+                bool holding = interactInput.lastTarget != null && interactInput.lastTarget.IsInteractingWith(interactInput.input);
+                bool placing = interactInput.input.BasisPointRaycaster != null && interactInput.input.BasisPointRaycaster.BlocksOtherControl;
+                interactInput.gripSpent = gripDown && (interactInput.gripSpent || (placing && !holding && !desktopEye));
+
                 // After a grab-again drop, wait for grip release so the same press can't re-grab the pickup
                 if (interactInput.suppressGrabUntilRelease)
                 {
@@ -272,8 +276,8 @@ namespace Basis.Scripts.BasisSdk.Interactions
 
                 // Auto-hold: pressing grab again drops the held pickup (VR only; desktop uses right-click)
                 if (gripPressedAgain
-                    && interactInput.lastTarget != null
-                    && interactInput.lastTarget.IsInteractingWith(interactInput.input)
+                    && holding
+                    && !placing
                     && interactInput.lastTarget.IsAutoHoldActive()
                     && !IsDesktopCenterEye(interactInput.input))
                 {
@@ -293,8 +297,7 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 // here instead — down in the chain a hand ray that merely crossed an interactable
                 // would swallow a press that was meant for a chain. Desktop keeps both in the chain:
                 // there the trigger IS the pickup button.
-                bool pickupBlocked = BasisHandBlocks.IsBlocked(interactInput.input, BasisHandBlockKind.Pickup)
-                    && (interactInput.lastTarget == null || !interactInput.lastTarget.IsInteractingWith(interactInput.input));
+                bool pickupBlocked = (placing || BasisHandBlocks.IsBlocked(interactInput.input, BasisHandBlockKind.Pickup)) && !holding;
                 if (!desktopEye && triggerPressedAgain && !pickupBlocked)
                 {
                     BasisJiggleGrabDriver.TryBeginGrab(interactInput.input, true);
@@ -308,6 +311,14 @@ namespace Basis.Scripts.BasisSdk.Interactions
                 hoverSphere.PollSystem(interactInput.input.RaycastCoord.position);
 
                 BasisInteractableObject hitInteractable = pickupBlocked ? null : SelectTarget(ref interactInput, hoverSphere, desktopEye, now);
+
+                // The grip that turned what was being placed must not take hold of it once it is there. What the
+                // trigger uses is hovered before it is pressed, what the grip takes already counts as pressed.
+                if (interactInput.gripSpent && !holding && hitInteractable != null
+                    && hitInteractable.IsInteractTriggered(interactInput.input) && !hitInteractable.IsHoveredBy(interactInput.input))
+                {
+                    hitInteractable = null;
+                }
 
                 if (hitInteractable != null)
                 {

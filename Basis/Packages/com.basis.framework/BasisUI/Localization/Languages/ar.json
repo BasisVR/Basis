@@ -7275,6 +7275,17 @@
     { "key": "settings.slimevr.findPart", "value": "المتتبعات تجد جزء الجسم" },
     { "key": "settings.slimevr.findPart.tooltip", "value": "تأخذ المتتبعات جزء الجسم المحدد لها في SlimeVR." },
     { "key": "settings.slimevr.calibrateAgain", "value": "المعايرة بعد إعادة الضبط" },
-    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "يعاير تلقائيًا بعد إعادة ضبط كاملة أو إعادة ضبط التثبيت في SlimeVR." }
+    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "يعاير تلقائيًا بعد إعادة ضبط كاملة أو إعادة ضبط التثبيت في SlimeVR." },
+    { "key": "placement.hint.place", "value": "وضع" },
+    { "key": "placement.hint.turn", "value": "تدوير" },
+    { "key": "placement.hint.matchSurface", "value": "مطابقة السطح" },
+    { "key": "placement.hint.standUpright", "value": "وضع قائم" },
+    { "key": "placement.hint.baseOnWall", "value": "القاعدة على الجدار" },
+    { "key": "placement.hint.cancel", "value": "إلغاء" },
+    { "key": "placement.key.leftClick", "value": "نقرة يسرى" },
+    { "key": "placement.key.wheel", "value": "عجلة الفأرة" },
+    { "key": "placement.key.middleClick", "value": "نقرة وسطى" },
+    { "key": "placement.key.click", "value": "ضغط {0}" },
+    { "key": "placement.key.rightClick", "value": "نقرة يمنى" }
   ]
 }

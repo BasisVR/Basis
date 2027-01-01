@@ -734,7 +734,10 @@ public static partial class BasisActionDriver
     {
         if (current.SecondaryButtonGetState == false && last.SecondaryButtonGetState)
         {
-
+            if (Basis.BasisUI.PlacementManager.CancelPlacement())
+            {
+                return;
+            }
             Basis.BasisUI.BasisMainMenu.Toggle();
         }
     }
@@ -830,6 +833,7 @@ public static partial class BasisActionDriver
     public static void DescendOnGripButton(ref BasisInputState current, ref BasisInputState last)
     {
         BasisLocalPlayer.Instance.LocalCharacterDriver.IsDescendHeld = current.GripButton
+            && !Basis.BasisUI.PlacementManager.IsPlacingWith(s_DispatchRole)
             && !BasisOneHanded.PointsAtUI(BasisBoneTrackedRole.RightHand) && !BasisOneHanded.PointsAtUI(BasisBoneTrackedRole.LeftHand);
     }
 

@@ -7275,6 +7275,17 @@
     { "key": "settings.slimevr.findPart", "value": "ट्रैकर अपना भाग खुद पाएँ" },
     { "key": "settings.slimevr.findPart.tooltip", "value": "ट्रैकर वही शरीर-भाग लेते हैं जो SlimeVR में तय है।" },
     { "key": "settings.slimevr.calibrateAgain", "value": "रीसेट के बाद कैलिब्रेट करें" },
-    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "SlimeVR में फ़ुल या माउंटिंग रीसेट के बाद अपने-आप कैलिब्रेट करता है।" }
+    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "SlimeVR में फ़ुल या माउंटिंग रीसेट के बाद अपने-आप कैलिब्रेट करता है।" },
+    { "key": "placement.hint.place", "value": "रखें" },
+    { "key": "placement.hint.turn", "value": "घुमाएँ" },
+    { "key": "placement.hint.matchSurface", "value": "सतह के अनुसार" },
+    { "key": "placement.hint.standUpright", "value": "सीधा खड़ा करें" },
+    { "key": "placement.hint.baseOnWall", "value": "आधार दीवार पर" },
+    { "key": "placement.hint.cancel", "value": "रद्द करें" },
+    { "key": "placement.key.leftClick", "value": "बायाँ क्लिक" },
+    { "key": "placement.key.wheel", "value": "व्हील" },
+    { "key": "placement.key.middleClick", "value": "मध्य क्लिक" },
+    { "key": "placement.key.click", "value": "{0} क्लिक" },
+    { "key": "placement.key.rightClick", "value": "दायाँ क्लिक" }
   ]
 }

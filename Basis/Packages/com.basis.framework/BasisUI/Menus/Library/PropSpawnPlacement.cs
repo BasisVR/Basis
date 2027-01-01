@@ -210,6 +210,43 @@ namespace Basis.BasisUI
             return Quaternion.LookRotation(projected.normalized, up);
         }
 
+        private const float WallBegins = 0.5f, WallEnds = 0.6f;
+
+        /// <summary>Whether a surface is a wall. One that was stays one a little longer, so that curved ones do not flicker between the two.</summary>
+        internal static bool IsWall(Vector3 normal, bool was) => normal.sqrMagnitude > 0f && Mathf.Abs(normal.y) < (was ? WallEnds : WallBegins);
+
+        /// <summary>
+        /// The box a player is holding out on their pointer. It stands upright and faces them, with its back against
+        /// the wall when it is held to one. With <paramref name="standsOnSurface"/> its base is on the surface instead,
+        /// whichever way that leans. A <paramref name="normal"/> of zero means it floats at <paramref name="point"/>.
+        /// </summary>
+        internal static void ComputeAimedBox(Vector3 aim, Vector3 aimUp, Vector3 point, Vector3 normal, bool onWall, Vector3 halfExtents, float turn, bool standsOnSurface, out Vector3 center, out Quaternion rotation)
+        {
+            bool onSurface = normal.sqrMagnitude > 0f;
+            bool stands = onSurface && standsOnSurface;
+            Vector3 up = stands ? normal : onWall ? Vector3.ProjectOnPlane(Vector3.up, normal).normalized : Vector3.up;
+            Vector3 facing = !onWall ? -aim : stands ? Vector3.down : normal;
+            Vector3 forward = Vector3.ProjectOnPlane(facing, up);
+            if (forward.sqrMagnitude < 1e-4f)
+            {
+                forward = Vector3.ProjectOnPlane(aim.y < 0f ? -aimUp : aimUp, up);
+            }
+            rotation = Quaternion.LookRotation(forward, up) * Quaternion.AngleAxis(turn, Vector3.up);
+
+            center = point;
+            if (onSurface)
+            {
+                center += normal * Reach(rotation, normal, halfExtents);
+            }
+        }
+
+        /// <summary>How far a box reaches from its middle in a direction.</summary>
+        internal static float Reach(Quaternion rotation, Vector3 direction, Vector3 halfExtents)
+        {
+            Vector3 local = Quaternion.Inverse(rotation) * direction;
+            return Mathf.Abs(local.x) * halfExtents.x + Mathf.Abs(local.y) * halfExtents.y + Mathf.Abs(local.z) * halfExtents.z;
+        }
+
         public static Vector3 SeatOnSurface(Vector3 surfacePoint, Quaternion rotation, BasisBounds bounds, Vector3 scale)
         {
             Vector3 localBottom = bounds.center - Vector3.up * bounds.extents.y;

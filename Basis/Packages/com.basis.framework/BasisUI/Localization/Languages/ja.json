@@ -7275,6 +7275,17 @@
     { "key": "settings.slimevr.findPart", "value": "トラッカーの部位を自動設定" },
     { "key": "settings.slimevr.findPart.tooltip", "value": "SlimeVR で設定した部位をそのまま使います。" },
     { "key": "settings.slimevr.calibrateAgain", "value": "リセット後に再調整" },
-    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "SlimeVR の完全リセットや装着リセットの後に自動でキャリブレーションします。" }
+    { "key": "settings.slimevr.calibrateAgain.tooltip", "value": "SlimeVR の完全リセットや装着リセットの後に自動でキャリブレーションします。" },
+    { "key": "placement.hint.place", "value": "置く" },
+    { "key": "placement.hint.turn", "value": "回す" },
+    { "key": "placement.hint.matchSurface", "value": "面に合わせる" },
+    { "key": "placement.hint.standUpright", "value": "まっすぐ立てる" },
+    { "key": "placement.hint.baseOnWall", "value": "底面を壁につける" },
+    { "key": "placement.hint.cancel", "value": "キャンセル" },
+    { "key": "placement.key.leftClick", "value": "左クリック" },
+    { "key": "placement.key.wheel", "value": "ホイール" },
+    { "key": "placement.key.middleClick", "value": "中クリック" },
+    { "key": "placement.key.click", "value": "{0}を押し込む" },
+    { "key": "placement.key.rightClick", "value": "右クリック" }
   ]
 }
