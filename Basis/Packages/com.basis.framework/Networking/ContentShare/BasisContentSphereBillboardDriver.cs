@@ -121,6 +121,7 @@ public static partial class BasisContentSphereBillboardDriver
     public static void ScheduleSimulate()
     {
         if (_scheduled) Complete();
+        BasisShareCard.Simulate(Time.deltaTime);
         if (!BasisLocalCameraDriver.HasInstance) return;
 
         RebuildIfDirty();

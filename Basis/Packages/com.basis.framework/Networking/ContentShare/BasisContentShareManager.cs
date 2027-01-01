@@ -1,6 +1,7 @@
 using Unity.Scripting.LifecycleManagement;
 using Basis.BasisUI;
 using Basis.Network.Core;
+using Basis.Scripts.BasisSdk.Interactions;
 using Basis.Scripts.BasisSdk.Players;
 using Basis.Scripts.Device_Management;
 using Basis.Scripts.Device_Management.Devices;
@@ -38,22 +39,15 @@ public static partial class BasisContentShareManager
     /// Fired when a content sphere is removed.
     /// </summary>
     public static Action<string> OnSphereRemoved;
-    public static string AvatarOrb = "Packages/com.basis.sdk/Prefabs/AvatarOrb.prefab";
-    public static string PropOrb = "Packages/com.basis.sdk/Prefabs/PropOrb.prefab";
-    public static string WorldOrb = "Packages/com.basis.sdk/Prefabs/WorldOrb.prefab";
     /// <summary>
-    /// Server-typed shares reuse the WorldOrb visual until/unless a dedicated
-    /// ServerOrb prefab is added. The interaction script (BasisContentSphere)
-    /// branches on ContentType.Server to handle the "add to saved server list"
-    /// flow instead of the load-bundle flow.
+    /// Shows what is shared: its picture, its text, its value, or the icon of its kind.
     /// </summary>
-    public static string ServerOrb = "Packages/com.basis.sdk/Prefabs/WorldOrb.prefab";
-    /// <summary>
-    /// Inline-payload shares reuse the WorldOrb visual for the same reason server shares do.
-    /// The type colour and the label carry which kind it is.
-    /// </summary>
-    public static string PayloadOrb = "Packages/com.basis.sdk/Prefabs/WorldOrb.prefab";
+    public static string ShareCard = "Packages/com.basis.sdk/Prefabs/ShareCard.prefab";
+    public static string PortalOrb = "Packages/com.basis.sdk/Prefabs/WorldOrb.prefab";
     private const float OrbRadius = 0.33f;
+    private const float CardGap = 0.03f;
+    /// <summary>Half the room of a card, which floats just high enough for what it does while it waits.</summary>
+    private static readonly Vector3 CardRoom = new Vector3(0.26f, BasisShareCardMotion.ReachesDown + CardGap, 0.26f);
     /// <summary>
     /// Drops a content share sphere in front of the local player.
     /// </summary>
@@ -157,7 +151,7 @@ public static partial class BasisContentShareManager
         (Vector3 spawnPos, Quaternion spawnRot, Vector3 spawnScale) placementResult;
         try
         {
-            placementResult = await PlacementManager.BeginPlacement(input, Vector3.one * OrbRadius, Vector3.zero, false);
+            placementResult = await PlacementManager.BeginPlacement(input, contentType == ContentShareType.Portal ? Vector3.one * OrbRadius : CardRoom, Vector3.zero, false);
         }
         catch (TaskCanceledException)
         {
@@ -169,7 +163,7 @@ public static partial class BasisContentShareManager
             BasisDebug.LogError(ex);
             return;
         }
-        Vector3 finalPos = placementResult.spawnPos;
+        Vector3 finalPos = contentType == ContentShareType.Portal ? placementResult.spawnPos : ClearOfGround(placementResult.spawnPos);
 
         ContentShareMessage msg = new ContentShareMessage
         {
@@ -193,6 +187,19 @@ public static partial class BasisContentShareManager
             BasisNetworkCommons.ContentShareChannel,
             DeliveryMethod.ReliableOrdered
         );
+    }
+
+    /// <summary>A card stands upright and turns to everyone, so on a slope it has to clear the ground all around it.</summary>
+    private static Vector3 ClearOfGround(Vector3 placed)
+    {
+        const int around = 8;
+        float height = placed.y;
+        for (int i = 0; i < around; i++)
+        {
+            Vector3 side = Quaternion.Euler(0f, 360f * i / around, 0f) * Vector3.forward * BasisShareCardMotion.ReachesAside;
+            if (Physics.Raycast(placed + side, Vector3.down, out RaycastHit ground, CardRoom.y, BasisPlayerInteract.Mask, QueryTriggerInteraction.Ignore)) height = Mathf.Max(height, ground.point.y + CardRoom.y);
+        }
+        return new Vector3(placed.x, height, placed.z);
     }
 
     /// <summary>
@@ -271,22 +278,18 @@ public static partial class BasisContentShareManager
         switch (serverMsg.contentShareMessage.ContentType)
         {
             case ContentShareType.Avatar:
-                orbKey = AvatarOrb;
-                break;
             case ContentShareType.Prop:
-                orbKey = PropOrb;
-                break;
             case ContentShareType.World:
-                orbKey = WorldOrb;
-                break;
             case ContentShareType.Server:
+                orbKey = ShareCard;
+                break;
             case ContentShareType.Portal:
-                orbKey = ServerOrb;
+                orbKey = PortalOrb;
                 break;
             default:
                 if (ContentSharePayload.IsPayloadType(serverMsg.contentShareMessage.ContentType))
                 {
-                    orbKey = PayloadOrb;
+                    orbKey = ShareCard;
                 }
                 break;
         }
@@ -406,13 +409,13 @@ public static partial class BasisContentShareManager
             BasisDebug.Log($"Content sphere cleanup for a sphere not present locally: {sphereNetID}", BasisDebug.LogTag.Networking);
             return;
         }
-        ReleaseOrb(sphere);
+        if (sphere != null) sphere.Leave();
         BasisDebug.Log($"Content sphere removed: {sphereNetID}", BasisDebug.LogTag.Networking);
         OnSphereRemoved?.Invoke(sphereNetID);
         BasisShareableRegistry.Unregister(sphereNetID);
     }
 
-    private static void ReleaseOrb(BasisContentSphere sphere)
+    internal static void ReleaseOrb(BasisContentSphere sphere)
     {
         if (sphere == null || sphere.gameObject == null)
         {
@@ -440,7 +443,7 @@ public static partial class BasisContentShareManager
         PendingSpheres.Clear();
     }
 
-    private static BasisShareableKind ToShareableKind(ContentShareType type)
+    internal static BasisShareableKind ToShareableKind(ContentShareType type)
     {
         switch (type)
         {

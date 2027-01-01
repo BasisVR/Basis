@@ -112,7 +112,7 @@ namespace Basis.Scripts.Audio
             source.maxDistance = 25f;
             return source;
         }
-        private static AudioMixerGroup MenuGroup()
+        internal static AudioMixerGroup MenuGroup()
         {
             SMModuleAudio audio = SMModuleAudio.Instance;
             if (audio == null || audio.Mixer == null)

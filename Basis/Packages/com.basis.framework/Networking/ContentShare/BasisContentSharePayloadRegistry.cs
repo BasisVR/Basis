@@ -28,6 +28,12 @@ public sealed class BasisContentSharePayloadKind
     public Func<string, string> Describe;
 
     /// <summary>
+    /// Reads the path of a camera track out of a payload, which its card then draws. Also runs on
+    /// another client's string. Null for kinds that are not a track.
+    /// </summary>
+    public Func<string, BasisShareTrack> Track;
+
+    /// <summary>
     /// Takes the payload into the local player's own saved list. Returns the name it was stored
     /// under, or null when it was refused. Also runs on another client's string.
     /// </summary>
@@ -83,6 +89,22 @@ public static partial class BasisContentSharePayloadRegistry
         catch (Exception ex)
         {
             BasisDebug.LogError($"Content share payload of type {type} could not be described: {ex.Message}", BasisDebug.LogTag.Networking);
+            return null;
+        }
+    }
+
+    /// <summary>The path of a shared camera track, or null when there is none. Guarded like the label.</summary>
+    public static BasisShareTrack Track(ContentShareType type, string payload)
+    {
+        if (!TryGet(type, out BasisContentSharePayloadKind kind) || kind.Track == null) return null;
+
+        try
+        {
+            return kind.Track(payload);
+        }
+        catch (Exception ex)
+        {
+            BasisDebug.LogError($"Content share payload of type {type} holds no readable track: {ex.Message}", BasisDebug.LogTag.Networking);
             return null;
         }
     }

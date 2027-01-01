@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Share Card
+  m_Shader: {fileID: 4800000, guid: 2388db83723f9f646b7be175ebe4302d, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _AccentTex1:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _AccentTex2:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _AccentTex3:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BaseTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Icons:
+        m_Texture: {fileID: 2800000, guid: 4ab0a54e15beea04eb333bbbd14b24b1, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Picture:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AccentFeather: 1
+    - _AccentSoftness: 1.75
+    - _BlendFactor: 0.2
+    - _Clear: 0
+    - _Exposure: 0.84
+    - _Focus: 0
+    - _GradientCycle: 15
+    - _GradientStrength: 1
+    - _Halo: 1
+    - _Mark: 1
+    - _Pictured: 0
+    - _SheenStrength: 0.135
+    - _TimeScale: 1
+    - _Value: 1
+    - _Vignette: 0.4
+    m_Colors:
+    - _Crop: {r: 1, g: 1, b: 0, a: 0}
+    - _Glow: {r: 0.03, g: 0.48, b: 0.8, a: 1}
+    - _GlowColor1: {r: 0.93890005, g: 0.03824, b: 0.20391998, a: 1}
+    - _GlowColor2: {r: 0.58137, g: 0.18627995, b: 0.92039, a: 1}
+    - _GlowColor3: {r: 0.22053996, g: 0.51422, b: 0.96608, a: 1}
+    - _GlowColor4: {r: 0.95834, g: 0.23782995, b: 0.36800998, a: 1}
+    - _GroundColor: {r: 0, g: 0, b: 0, a: 0}
+    - _IconUv: {r: 0, g: 0, b: 1, a: 1}
+    - _Open: {r: 1, g: 1, b: 0, a: 0}
+    - _Photo: {r: 0.05, g: 0.218, b: 0.238, a: 0.022}
+    - _Pop: {r: 1, g: 1, b: 0, a: 0}
+    - _Size: {r: 0.48, g: 0.62, b: 0.042, a: 0.0024}
+    - _Tile: {r: 0, g: 0, b: 0, a: 0}
+    - _Tint: {r: 1, g: 1, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
