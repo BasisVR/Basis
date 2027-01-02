@@ -2,6 +2,8 @@ using Basis.BasisUI;
 using Basis.Scripts.Drivers;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace Basis.Framework.Tests
 {
@@ -57,6 +59,19 @@ namespace Basis.Framework.Tests
         [TestCase(1.6f, 0.3f, 1000f, 0.05f, 1000f, TestName = "Scene near is still lowered when it is too far out")]
         [TestCase(1.6f, 0.02f, 1000f, 0.02f, 1000f, TestName = "Scene near already in range is unchanged")]
         [TestCase(0.2f, 0.02f, 1000f, 0.00625f, 1000f, TestName = "Scene near is still lowered for a small avatar")]
+        [TestCase(1.6f, 0.01f, 100f, 0.001f, 204.8f, TestName = "Inspector minimum becomes the closest near")]
+        [TestCase(0.2f, 0.01f, 100f, 0.001f, 100f, TestName = "Inspector minimum becomes the closest near for a small avatar")]
+        [TestCase(0.02f, 0.01f, 100f, 0.000625f, 100f, TestName = "Inspector minimum is still lowered further for a tiny avatar")]
+        [TestCase(1.6f, 0.01f, 250f, 0.001f, 250f, TestName = "Inspector minimum becomes the closest near exactly at the safe limit")]
+        [TestCase(1.6f, 0.01f, 300f, 0.0012f, 300f, TestName = "Inspector minimum follows the safe limit just past it")]
+        [TestCase(1.6f, 0.01f, 1000f, 0.004f, 1000f, TestName = "Inspector minimum follows the safe limit for a large far plane")]
+        [TestCase(0.5f, 0.01f, 1500f, 0.006f, 1500f, TestName = "Inspector minimum follows the safe limit for a small avatar")]
+        [TestCase(1.6f, 0.01f, 5000f, 0.0125f, 5000f, TestName = "Inspector minimum is never raised past its eye height scaling")]
+        [TestCase(1.95f, 0.01f, 100f, 0.001f, 249.6f, TestName = "Inspector minimum becomes the closest near just below the height where it turns unsafe")]
+        [TestCase(2f, 0.01f, 100f, 0.001024f, 256f, TestName = "Inspector minimum follows the safe limit just above that height")]
+        [TestCase(10f, 0.01f, 100f, 0.00512f, 1280f, TestName = "Inspector minimum follows the safe limit for a tall avatar")]
+        [TestCase(100f, 0.01f, 100f, 0.0512f, 12800f, TestName = "Inspector minimum follows the safe limit past the scene's own value")]
+        [TestCase(1.6f, 0.011f, 1000f, 0.011f, 1000f, TestName = "Just above the inspector minimum is kept as is")]
         public void PcClipPlanes(float eyeHeight, float sceneNear, float sceneFar, float expectedNear, float expectedFar)
         {
             BasisHeightDriver.ScaledAvatarEyeHeight = eyeHeight;
@@ -94,6 +109,68 @@ namespace Basis.Framework.Tests
                 }
                 previous = near;
             }
+        }
+
+        [Test]
+        public void InspectorMinimumDrawsWhatItsOwnValueWouldClip()
+        {
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
+            {
+                Assert.Ignore("This run has no graphics device.");
+            }
+            Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            if (!(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset) || unlit == null)
+            {
+                Assert.Ignore("The active render pipeline is not URP.");
+            }
+
+            const int layer = 31;
+            Material material = new Material(unlit);
+            material.SetColor("_BaseColor", Color.red);
+            GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad.layer = layer;
+            Assert.That(quad.TryGetComponent(out MeshRenderer quadRenderer), Is.True);
+            quadRenderer.sharedMaterial = material;
+            // 5 mm away: nearer than 0.01, further than 0.001.
+            quad.transform.position = new Vector3(0f, 0f, 0.005f);
+            RenderTexture target = new RenderTexture(32, 32, 32);
+            Texture2D readback = new Texture2D(32, 32, TextureFormat.RGBA32, false);
+            try
+            {
+                driver.Camera.cullingMask = 1 << layer;
+                driver.Camera.clearFlags = CameraClearFlags.SolidColor;
+                driver.Camera.backgroundColor = Color.black;
+                driver.Camera.targetTexture = target;
+                driver.Camera.GetUniversalAdditionalCameraData().renderPostProcessing = false;
+                BasisHeightDriver.ScaledAvatarEyeHeight = 1.6f;
+
+                driver.SetDesiredClipPlanes(100f, 0.01f);
+                Assert.That(RenderCenter(target, readback).r, Is.GreaterThan(0.9f), "the surface 5 mm away is missing");
+
+                driver.Camera.nearClipPlane = 0.01f;
+                Assert.That(RenderCenter(target, readback).r, Is.LessThan(0.1f), "the surface should be clipped at 0.01, or this test proves nothing");
+            }
+            finally
+            {
+                driver.Camera.targetTexture = null;
+                target.Release();
+                Object.DestroyImmediate(target);
+                Object.DestroyImmediate(readback);
+                Object.DestroyImmediate(quad);
+                Object.DestroyImmediate(material);
+            }
+        }
+
+        private Color RenderCenter(RenderTexture target, Texture2D readback)
+        {
+            // The first frame can still be waiting for the shader.
+            driver.Camera.Render();
+            driver.Camera.Render();
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture.active = target;
+            readback.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0, false);
+            RenderTexture.active = previous;
+            return readback.GetPixel(target.width / 2, target.height / 2);
         }
     }
 }
