@@ -18,6 +18,9 @@ using Object = UnityEngine.Object;
 public static partial class BasisSceneFactory
 {
     public const string BasisLoadingSceneKey = "BasisLoadingScene";
+    /// <summary>Clip planes of a scene that has no camera.</summary>
+    public const float DefaultNearClip = 0.01f;
+    public const float DefaultFarClip = 1000f;
 
     public static BasisScene BasisScene;
     private static float timeSinceLastCheck = 0f;
@@ -340,6 +343,21 @@ public static partial class BasisSceneFactory
         AttachMixerToAllSceneAudioSources();
         RespawnCheckTimer = BasisScene.RespawnCheckTimer;
         RespawnHeight = BasisScene.RespawnHeight;
+        ApplySceneCamera(scene);
+        DestroyForeignMainCameras();
+        if (BasisLocalPlayer.Instance != null)
+        {
+            BasisLocalPlayer = BasisLocalPlayer.Instance;
+        }
+        else
+        {
+            BasisLocalPlayer = GameObject.FindAnyObjectByType<BasisLocalPlayer>(FindObjectsInactive.Exclude);
+        }
+        ForceLoadProbeVolumeData(scene.gameObject.scene);
+    }
+    /// <summary>Gives the local camera the settings of the scene's camera, or the default clip planes when the scene has none.</summary>
+    public static void ApplySceneCamera(BasisScene scene)
+    {
         if (scene.MainCamera != null)
         {
             BNL.Log("Loading Camera Properties From Camera " + scene.MainCamera.gameObject.name);
@@ -355,18 +373,13 @@ public static partial class BasisSceneFactory
         }
         else
         {
-            BasisDebug.Log("No attached camera to scene script Found");
+            BasisDebug.Log("No attached camera to scene script Found, using the default clip planes");
+            // Without this, the clip planes of the scene before it would stay.
+            if (BasisLocalCameraDriver.Instance != null)
+            {
+                BasisLocalCameraDriver.Instance.SetDesiredClipPlanes(DefaultFarClip, DefaultNearClip);
+            }
         }
-        DestroyForeignMainCameras();
-        if (BasisLocalPlayer.Instance != null)
-        {
-            BasisLocalPlayer = BasisLocalPlayer.Instance;
-        }
-        else
-        {
-            BasisLocalPlayer = GameObject.FindAnyObjectByType<BasisLocalPlayer>(FindObjectsInactive.Exclude);
-        }
-        ForceLoadProbeVolumeData(scene.gameObject.scene);
     }
     private static void DestroyForeignMainCameras()
     {
