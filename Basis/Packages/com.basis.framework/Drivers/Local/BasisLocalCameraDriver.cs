@@ -215,6 +215,16 @@ namespace Basis.Scripts.Drivers
         private float DesiredClipFar = 1000.0f;
         /// <summary>The desired near clipping plane from scene settings before avatar overriding.</summary>
         private float DesiredClipNear = 0.001f;
+        /// <summary>
+        /// Largest far/near ratio used on PC when the near plane is kept closer than its eye height scaling.
+        /// This is kept well under the 10,000,000 past which the Unity editor warns about extreme clipping planes, to limit depth fighting.
+        /// </summary>
+        public const float MaxSafeClipRatio = 250000.0f;
+        /// <summary>
+        /// Smallest near plane used on PC when it is kept closer than its eye height scaling.
+        /// The Unity editor warns about extreme clipping planes under this value.
+        /// </summary>
+        public const float MinSafeNearClip = 0.0001f;
 
         /// <summary>Raw left-eye position from the active XR backend: tracking space on OpenXR, head-relative on OpenVR. Not world space; not written in desktop mode.</summary>
         public static Vector3 LeftEye;
@@ -647,10 +657,21 @@ namespace Basis.Scripts.Drivers
             }
             else
             {
-                Camera.nearClipPlane = Mathf.Clamp(DesiredClipNear, eyeHeightMeters / 128.0f, eyeHeightMeters / 32.0f);
-                Camera.farClipPlane = Mathf.Clamp(DesiredClipFar, eyeHeightMeters * 128.0f, eyeHeightMeters * 8192.0f);
+                float far = Mathf.Clamp(DesiredClipFar, eyeHeightMeters * 128.0f, eyeHeightMeters * 8192.0f);
+                Camera.nearClipPlane = ResolveDesktopNear(DesiredClipNear, far, eyeHeightMeters);
+                Camera.farClipPlane = far;
             }
             ClipPlanesApplied?.Invoke();
+        }
+        /// <summary>
+        /// Near plane on PC: scaled by eye height, except that it is not pushed out past the scene's own near plane,
+        /// or past the closest one that is safe for the far plane in use when the scene's own is closer than that.
+        /// </summary>
+        public static float ResolveDesktopNear(float sceneNear, float far, float eyeHeightMeters)
+        {
+            float scaledNear = Mathf.Clamp(sceneNear, eyeHeightMeters / 128.0f, eyeHeightMeters / 32.0f);
+            float closestSafeNear = Mathf.Max(far / MaxSafeClipRatio, MinSafeNearClip);
+            return Mathf.Min(scaledNear, Mathf.Max(sceneNear, closestSafeNear));
         }
         /// <summary>
         /// Generates the collision mask for the camera in third-person mode.
